@@ -12,6 +12,7 @@ import (
 	"net"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
@@ -153,7 +154,7 @@ func isDecodeError(err error) bool {
 }
 
 // Call runs one request with up to MaxRetries retries: transport failures, 429 and 5xx back off with
-// jitter, an unparsable structured reply exponentially; any other HTTP error and a refusal fail at
+// jitter, a structured reply that stays unparsable after repair exponentially; any other HTTP error and a refusal fail at
 // once. An endpoint that refuses output_config gets the schema in the prompt from then on.
 func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 	return l.call(ctx, p, &llm.TokenUsage{})
@@ -190,6 +191,7 @@ func (l *LLM) call(ctx context.Context, p llm.CallParams, stash *llm.TokenUsage)
 			if last {
 				return llm.Result{}, err
 			}
+			l.recordRetried(ctx, p, err, attemptStart, stash)
 			if err := l.sleep(ctx, math.Min(p.InitialBackoff*math.Ldexp(1, attempt), p.MaxBackoff)); err != nil {
 				return llm.Result{}, err
 			}
@@ -203,6 +205,7 @@ func (l *LLM) call(ctx context.Context, p llm.CallParams, stash *llm.TokenUsage)
 				slog.WarnContext(ctx, fmt.Sprintf("%s/%s rejects output_config; structured output falls back to "+
 					"schema-in-prompt from now on: %s", provider, l.opts.Model, se.Msg))
 				l.outputFormatRejected.Store(true)
+				l.recordRetried(ctx, p, err, attemptStart, stash)
 				return l.call(ctx, p, stash)
 			}
 			if se.Status != 429 && se.Status < 500 {
@@ -214,16 +217,15 @@ func (l *LLM) call(ctx context.Context, p llm.CallParams, stash *llm.TokenUsage)
 		if last {
 			return llm.Result{}, err
 		}
-		l.record(ctx, llm.CallRecord{Scope: p.Scope, Messages: p.Messages, Usage: *stash, Duration: clock.Since(attemptStart), Err: err})
-		*stash = llm.TokenUsage{}
-		llm.SetResponseUsage(ctx, llm.TokenUsage{})
+		l.recordRetried(ctx, p, err, attemptStart, stash)
 		if err := l.sleep(ctx, llm.JitteredBackoff(attempt, p.InitialBackoff, p.MaxBackoff, l.random)); err != nil {
 			return llm.Result{}, err
 		}
 	}
 }
 
-// result is the reply of a decoded answer: its text, or the parsed JSON of a structured call.
+// result is the reply of a decoded answer: its text, or the parsed JSON of a structured call,
+// repaired only when the model wrote it to its end.
 func (l *LLM) result(p llm.CallParams, resp any) (any, error) {
 	if r := get(resp, "stop_reason"); r == "refusal" || r == "content_filter" {
 		return nil, &llm.ContentPolicyError{Msg: fmt.Sprintf("Anthropic refused the request (stop_reason=%s); not retrying", r)}
@@ -232,11 +234,16 @@ func (l *LLM) result(p llm.CallParams, resp any) (any, error) {
 	if err != nil || p.ResponseFormat == nil {
 		return content, err
 	}
-	value, err := pyjson.LoadsString(openaicompat.StripCodeFences(content))
-	if err != nil {
-		return nil, openaicompat.Classed(err)
-	}
-	return openaicompat.Validated(p, value)
+	stop := get(resp, "stop_reason")
+	return openaicompat.ParseJSONReply(content, p, stop == "end_turn" || stop == "stop_sequence")
+}
+
+// recordRetried traces a failed attempt that is about to be retried, with the usage of the reply
+// it got (consumed, so a later attempt does not report it again).
+func (l *LLM) recordRetried(ctx context.Context, p llm.CallParams, err error, started time.Time, stash *llm.TokenUsage) {
+	l.record(ctx, llm.CallRecord{Scope: p.Scope, Messages: p.Messages, Usage: *stash, Duration: clock.Since(started), Err: err})
+	*stash = llm.TokenUsage{}
+	llm.SetResponseUsage(ctx, llm.TokenUsage{})
 }
 
 func (l *LLM) record(ctx context.Context, r llm.CallRecord) {

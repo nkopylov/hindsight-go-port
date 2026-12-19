@@ -16,7 +16,6 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
-	"github.com/nkopylov/hindsight-go-port/internal/llm/jsonparse"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/worker/stage"
 )
@@ -155,8 +154,8 @@ func (l *LLM) post(ctx context.Context, p llm.CallParams, req request, payload [
 
 // Call runs one request with up to MaxRetries retries: transport failures and retryable empty
 // replies back off exponentially, HTTP errors with jitter (401/403 fail at once, a far 429
-// reset defers), an unparsable structured reply is re-requested and repaired on the last
-// attempt only after a completed generation.
+// reset defers); a structured reply is repaired locally after a completed generation, and one
+// that stays unparsable is re-requested.
 func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 	start := clock.MonoNow()
 	req := l.buildRequest(ctx, p)
@@ -193,14 +192,15 @@ func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 					return llm.Result{}, qd
 				}
 				if sf.api.code == 400 && p.ResponseFormat != nil {
-					if converted, ok := toolUseFailed(sf.api.body); ok {
-						return l.recovered(ctx, p, converted, start)
+					if result := toolUseFailed(p.ResponseFormat, sf.api.body); result != nil {
+						return l.recovered(ctx, p, result, start)
 					}
 				}
 				lastErr = sf.err
 				if last {
 					return llm.Result{}, sf.err
 				}
+				l.recordRetried(ctx, p, sf.err, attemptStart, &stash)
 				if err := l.sleep(ctx, llm.JitteredBackoff(attempt, p.InitialBackoff, p.MaxBackoff, l.random)); err != nil {
 					return llm.Result{}, err
 				}
@@ -233,29 +233,19 @@ func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 		if p.ResponseFormat == nil {
 			result = stripReasoningTags(content)
 		} else {
-			content = stripReasoningTags(content)
-			value, err := pyjson.LoadsString(stripCodeFences(content))
+			fr, _ := get(choice, "finish_reason").(string)
+			result, err = ParseJSONReply(stripReasoningTags(content), p, slices.Contains(completedFinishReasons, fr))
 			if isDecodeError(err) {
-				value, err = pyjson.LoadsString(content)
-				if isDecodeError(err) {
-					if !last {
-						lastErr = classed(err)
-						if err := l.sleep(ctx, exponential(attempt, p.InitialBackoff, p.MaxBackoff)); err != nil {
-							return llm.Result{}, err
-						}
-						continue
-					}
-					fr, _ := get(choice, "finish_reason").(string)
-					if !slices.Contains(completedFinishReasons, fr) {
-						return llm.Result{}, classed(err)
-					}
-					value, err = jsonparse.Parse(content)
+				lastErr = err
+				if last {
+					return llm.Result{}, err
 				}
+				l.recordRetried(ctx, p, err, attemptStart, &stash)
+				if err := l.sleep(ctx, exponential(attempt, p.InitialBackoff, p.MaxBackoff)); err != nil {
+					return llm.Result{}, err
+				}
+				continue
 			}
-			if err != nil {
-				return llm.Result{}, classed(err)
-			}
-			result, err = Validated(p, value)
 			if err != nil {
 				return llm.Result{}, err
 			}
@@ -272,13 +262,9 @@ func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 	return llm.Result{}, errors.New("LLM call failed after all retries with no exception captured")
 }
 
-// recovered answers a tool_use_failed 400 with the tool call it carried; it is traced as a
-// success with no tokens.
-func (l *LLM) recovered(ctx context.Context, p llm.CallParams, converted *pyjson.OrderedMap, start time.Time) (llm.Result, error) {
-	result, err := Validated(p, converted)
-	if err != nil {
-		return llm.Result{}, err
-	}
+// recovered answers a tool_use_failed 400 with the tool call it carried, unvalidated; it is
+// traced as a success with no tokens.
+func (l *LLM) recovered(ctx context.Context, p llm.CallParams, result any, start time.Time) (llm.Result, error) {
 	l.record(ctx, llm.CallRecord{Scope: p.Scope, Messages: p.Messages, ResponseContent: spanText(result), Duration: clock.Since(start)})
 	return llm.Result{Content: result}, nil
 }

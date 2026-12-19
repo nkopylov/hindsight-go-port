@@ -38,6 +38,16 @@ func retainItems(contents []args.ContentDict) []pipeline.Item {
 				m.Set(f.key, *f.v)
 			}
 		}
+		switch sc := d.ObservationScopes.(type) {
+		case string:
+			m.Set("observation_scopes", sc)
+		case [][]string:
+			l := make([]any, len(sc))
+			for i, s := range sc {
+				l[i] = list(s)
+			}
+			m.Set("observation_scopes", l)
+		}
 		out[i] = m
 	}
 	return out
@@ -60,6 +70,15 @@ func (b *Engine) RetainBatch(ctx context.Context, rc *engine.RequestContext, ban
 		return nil, opErr(err)
 	}
 	return res.MemoryIDs, nil
+}
+
+func (b *Engine) BankTimezone(ctx context.Context, _ *engine.RequestContext, bankID string) (string, error) {
+	res, err := b.E.Resolver.Resolve(ctx, bankID, true)
+	if err != nil {
+		return "", opErr(err)
+	}
+	name, _ := res.Get("default_timezone").(string)
+	return name, nil
 }
 
 func metadata(m *pyjson.OrderedMap) any {

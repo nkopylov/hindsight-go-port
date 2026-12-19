@@ -83,11 +83,7 @@ type Runtime struct {
 // LLMImpl builds the configured LLM implementation with the retain timeout; rec traces its calls
 // (nil: untraced).
 func LLMImpl(e *engine.Engine, clk clock.Clock, rec llm.Recorder) (impl llm.Interface, name, model string, err error) {
-	s := &e.Config.Static
-	if s.LLMProvider != "mock" && (s.RetainLLMProvider != nil || s.RetainLLMModel != nil || s.RetainLLMBaseURL != nil || s.RetainLLMAPIKey != nil) {
-		return nil, "", "", errors.New("a separate retain LLM (HINDSIGHT_API_RETAIN_LLM_PROVIDER/MODEL/BASE_URL/API_KEY) is not wired")
-	}
-	return providers.New(e.Config, llm.ResolveOperationDefaults(s).Retain.Timeout, clk, rec)
+	return providers.New(providers.ForOperation(e.Config, providers.Retain), llm.ResolveOperationDefaults(&e.Config.Static).Retain.Timeout, clk, rec)
 }
 
 // RetainLLM is the retain LLM: the retain call defaults, the permits and the llm_requests

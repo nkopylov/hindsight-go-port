@@ -10,6 +10,7 @@ content-type: application/json
 === response 1
 401
 content-type: application/json
+www-authenticate: Bearer
 
 {"error": "Authorization header required"}
 === request 2: authorization 'Bearer wrong'
@@ -22,6 +23,7 @@ authorization: Bearer wrong
 === response 2
 401
 content-type: application/json
+www-authenticate: Bearer error="invalid_token"
 
 {"error": "Invalid authentication token"}
 === request 3: authorization 'bearer tok-legacy'
@@ -34,6 +36,7 @@ authorization: bearer tok-legacy
 === response 3
 401
 content-type: application/json
+www-authenticate: Bearer error="invalid_token"
 
 {"error": "Invalid authentication token"}
 === request 4: authorization 'Bearer tok-legacy'
@@ -52,7 +55,7 @@ mcp-session-id: <sid-1>
 x-accel-buffering: no
 
 event: message
-data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true}},"serverInfo":{"name":"hindsight-mcp-server","version":"1.3.0"}}}
+data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true}},"serverInfo":{"name":"hindsight-mcp-server","version":"1.3.3"}}}
 
 
 === request 5: authorization 'tok-legacy'
@@ -71,7 +74,7 @@ mcp-session-id: <sid-2>
 x-accel-buffering: no
 
 event: message
-data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true}},"serverInfo":{"name":"hindsight-mcp-server","version":"1.3.0"}}}
+data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true}},"serverInfo":{"name":"hindsight-mcp-server","version":"1.3.3"}}}
 
 
 === request 6: authorization 'Bearer  tok-legacy '
@@ -90,7 +93,7 @@ mcp-session-id: <sid-3>
 x-accel-buffering: no
 
 event: message
-data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true}},"serverInfo":{"name":"hindsight-mcp-server","version":"1.3.0"}}}
+data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true}},"serverInfo":{"name":"hindsight-mcp-server","version":"1.3.3"}}}
 
 
 === request 7: authorization 'Basic dG9rOg=='
@@ -103,6 +106,7 @@ authorization: Basic dG9rOg==
 === response 7
 401
 content-type: application/json
+www-authenticate: Bearer error="invalid_token"
 
 {"error": "Invalid authentication token"}
 === request 8: authorization 'Bearer '
@@ -115,6 +119,7 @@ authorization: Bearer
 === response 8
 401
 content-type: application/json
+www-authenticate: Bearer
 
 {"error": "Authorization header required"}
 === request 9: GET probe, no authorization
@@ -134,6 +139,7 @@ mcp-session-id: <sid-4>
 === response 10
 401
 content-type: application/json
+www-authenticate: Bearer
 
 {"error": "Authorization header required"}
 === request 11: DELETE, no authorization
@@ -143,6 +149,7 @@ DELETE /mcp/
 === response 11
 401
 content-type: application/json
+www-authenticate: Bearer
 
 {"error": "Authorization header required"}
 === end

@@ -10,6 +10,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
@@ -128,7 +129,12 @@ func StartLine(id, query string, tags []string, tagsMatch string) string {
 	if len(tags) > 0 {
 		info = ", tags=" + pyval.ReprStrings(tags) + " (" + tagsMatch + ")"
 	}
-	return fmt.Sprintf("[RECALL %s] Starting recall for query: %s...%s", id, head(query, 50), info)
+	return fmt.Sprintf("[RECALL %s] Starting recall, query_length=%d%s", id, utf8.RuneCountInString(query), info)
+}
+
+// QueryPreviewLine is the DEBUG line with the start of the query; INFO lines carry only its length.
+func QueryPreviewLine(id, query string) string {
+	return fmt.Sprintf("[RECALL %s] query preview: %s", id, pyval.Repr(head(query, 50)))
 }
 
 // QueryLine opens the recall log.
@@ -137,7 +143,7 @@ func QueryLine(id, query string, thinkingBudget, maxTokens int, tags []string, t
 	if len(tags) > 0 {
 		info = ", tags=" + pyval.ReprStrings(tags) + ", tags_match=" + tagsMatch
 	}
-	return fmt.Sprintf("[RECALL %s] Query: '%s...' (budget=%d, max_tokens=%d%s)", id, head(query, 50), thinkingBudget, maxTokens, info)
+	return fmt.Sprintf("[RECALL %s] query_length=%d (budget=%d, max_tokens=%d%s)", id, utf8.RuneCountInString(query), thinkingBudget, maxTokens, info)
 }
 
 // Summary is what the closing line of the recall log reports.

@@ -48,15 +48,16 @@ type Options struct {
 // Names is the registration order of the multi-bank endpoint, which is also the list order.
 var Names = []string{
 	"retain", "sync_retain", "recall", "reflect", "list_banks", "create_bank",
-	"list_mental_models", "get_mental_model", "create_mental_model", "update_mental_model",
+	"list_mental_models", "search_mental_models", "get_mental_model", "create_mental_model", "update_mental_model",
 	"delete_mental_model", "refresh_mental_model", "clear_mental_model",
 	"list_directives", "create_directive", "delete_directive",
 	"list_memories", "get_memory", "update_memory", "invalidate_memory",
-	"list_documents", "get_document", "delete_document",
+	"list_documents", "get_document", "update_document", "delete_document",
 	"list_operations", "get_operation", "cancel_operation", "list_tags",
 	"get_bank", "get_bank_stats", "update_bank", "delete_bank", "clear_memories",
 	"get_page_tree", "search_pages", "get_page", "create_page_folder", "create_page",
 	"update_page_node", "delete_page_node",
+	"list_sessions", "search_sessions", "get_session",
 }
 
 // MultiOnly are the tools the single-bank endpoint does not offer.
@@ -64,21 +65,22 @@ var MultiOnly = set("list_banks", "create_bank", "get_bank_stats")
 
 var ReadOnly = set(
 	"recall", "reflect", "list_banks", "get_bank", "get_bank_stats", "list_mental_models",
-	"get_mental_model", "list_directives", "list_memories", "get_memory", "list_documents",
+	"search_mental_models", "get_mental_model", "list_directives", "list_memories", "get_memory", "list_documents",
 	"get_document", "list_operations", "get_operation", "list_tags", "get_page_tree",
-	"search_pages", "get_page",
+	"search_pages", "get_page", "list_sessions", "search_sessions", "get_session",
 )
 
 var Destructive = set(
 	"delete_bank", "clear_memories", "clear_mental_model", "delete_mental_model",
-	"delete_directive", "delete_document", "invalidate_memory", "delete_page_node",
+	"delete_directive", "delete_document", "update_document", "invalidate_memory", "delete_page_node",
 )
 
 // Unaudited tools get no audit_log row; every other tool does.
 var Unaudited = set(
 	"get_bank", "get_bank_stats", "get_document", "get_page_tree", "get_page", "get_memory",
 	"get_mental_model", "get_operation", "list_banks", "list_directives", "list_documents",
-	"list_memories", "list_mental_models", "list_operations", "list_tags", "search_pages",
+	"list_memories", "list_mental_models", "search_mental_models", "list_operations", "list_tags", "search_pages",
+	"list_sessions", "search_sessions", "get_session",
 )
 
 // Renamed maps the old page-tool names to the current ones. Old names are never listed, but they

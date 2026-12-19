@@ -163,3 +163,74 @@ func TestFlushWaitsForTheRowsOfAnotherFlush(t *testing.T) {
 	close(release)
 	<-done
 }
+
+// test_background_operation_stamps_calls_through_nested_call_metadata (1b19d8e1a).
+func TestBackgroundOperationStampsCalls(t *testing.T) {
+	r := NewRecorder(&config.StaticConfig{LLMTraceEnabled: true}, func() *pool.Pool { return nil }, fq.Names{Configured: "public"},
+		clock.NewFixed(time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)))
+	doc := pyjson.NewOrderedMap()
+	doc.Set("document_id", "doc-1")
+	ctx := llm.WithCallMetadata(llm.WithBackgroundOperation(context.Background(), "op-1"), doc)
+	r.RecordLLMCall(ctx, llm.CallRecord{Scope: "retain_extract_facts"})
+	r.RecordLLMCall(context.Background(), llm.CallRecord{Scope: "retain_extract_facts"})
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if got := *SafeJSON(r.buffer[0].rec.metadata, 0); got != `{"document_id": "doc-1", "operation_id": "op-1"}` {
+		t.Errorf("stamped: %s", got)
+	}
+	if _, ok := r.buffer[1].rec.metadata.Get("operation_id"); ok {
+		t.Error("a call outside a background operation carries an operation_id")
+	}
+}
+
+func recordDetailedCall(t *testing.T, detail string, err error) *record {
+	t.Helper()
+	r := NewRecorder(&config.StaticConfig{LLMTraceEnabled: true, LLMTraceDetail: detail}, func() *pool.Pool { return nil },
+		fq.Names{Configured: "public"}, clock.NewFixed(time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)))
+	bank, op := "bank-x", "retain"
+	doc := pyjson.NewOrderedMap()
+	doc.Set("document_id", "doc-1")
+	ctx := llm.WithTraceContext(context.Background(), llm.NewTraceContext(&bank, &op, doc))
+	r.RecordLLMCall(ctx, llm.CallRecord{Provider: "openai", Model: "gpt-x", Scope: "retain_extract_facts",
+		Messages: []llm.Message{{Role: "user", Content: "secret prompt"}}, ResponseContent: "secret reply",
+		ToolCalls: []llm.ToolCall{{Name: "search"}}, Usage: llm.TokenUsage{InputTokens: 100, OutputTokens: 20, CachedTokens: 5},
+		Duration: 500 * time.Millisecond, FinishReason: "stop", Err: err})
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.buffer[0].rec
+}
+
+// test_metadata_only_trace_keeps_usage_but_no_content and test_full_trace_keeps_prompt_reply_and_request_details
+// (385cf0266).
+func TestTraceDetail(t *testing.T) {
+	for _, err := range []error{nil, fmt.Errorf("provider said: secret prompt: %w", pyErr{})} {
+		m := recordDetailedCall(t, "metadata", err)
+		if m.input != nil || m.output != nil {
+			t.Errorf("metadata: input %v, output %v", m.input, m.output)
+		}
+		if (err == nil) != (m.err == nil) || (m.err != nil && *m.err != "RateLimitError") {
+			t.Errorf("metadata: error %v", m.err)
+		}
+		if got := *SafeJSON(m.llmInfo, 0); got != `{"finish_reason": "stop"}` {
+			t.Errorf("metadata: llm_info %s", got)
+		}
+		if got := *SafeJSON(m.metadata, 0); got != `{"document_id": "doc-1"}` {
+			t.Errorf("metadata: metadata %s", got)
+		}
+		if *m.inputTokens != 100 || *m.outputTokens != 20 || *m.cachedTokens != 5 || *m.totalTokens != 120 || m.durationMs != 500 ||
+			m.traceID == nil || m.parentSpanID == nil {
+			t.Errorf("metadata: usage or ids lost: %+v", m)
+		}
+
+		f := recordDetailedCall(t, "full", err)
+		if got := *SafeJSON(f.input, 0); got != `[{"role": "user", "content": "secret prompt"}]` {
+			t.Errorf("full: input %s", got)
+		}
+		if err == nil && f.output != "secret reply" || err != nil && (f.output != nil || *f.err != ErrorText(err)) {
+			t.Errorf("full: output %v, error %v", f.output, f.err)
+		}
+		if tc, _ := f.llmInfo.Get("tool_calls"); fmt.Sprint(tc) != "[search]" {
+			t.Errorf("full: tool_calls %v", tc)
+		}
+	}
+}

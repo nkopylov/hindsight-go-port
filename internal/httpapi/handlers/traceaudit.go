@@ -36,6 +36,7 @@ func (s *Server) registerTraceAudit() error {
 		{"/v1/default/banks/{bank_id}/audit-logs/{log_id}", t.getAuditLog},
 		{"/v1/default/banks/{bank_id}/llm-requests", t.listLLMRequests},
 		{"/v1/default/banks/{bank_id}/llm-requests/stats", t.llmRequestStats},
+		{"/v1/default/banks/{bank_id}/llm-requests/{request_id}", t.getLLMRequest},
 	} {
 		if err := s.Handle(http.MethodGet, r.path, r.h); err != nil {
 			return err
@@ -95,6 +96,7 @@ func (t traceAuditRoutes) listLLMRequests(w http.ResponseWriter, r *http.Request
 		Status: strValue(b.Values["status"]), Operation: strValue(b.Values["operation"]), Scope: strValue(b.Values["scope"]),
 		CallType: strValue(b.Values["call_type"]), Provider: strValue(b.Values["provider"]), TraceID: strValue(b.Values["trace_id"]),
 		DocumentID: docOptStr(b.Values["document_id"]), MemoryID: docOptStr(b.Values["memory_id"]),
+		OperationID: docOptStr(b.Values["operation_id"]), OtelTraceID: docOptStr(b.Values["otel_trace_id"]),
 		StartDate: start, EndDate: end, Group: group,
 		Limit: docInt(b.Values["limit"], 50), Offset: docOffset(b.Values["offset"]),
 	}
@@ -106,23 +108,47 @@ func (t traceAuditRoutes) listLLMRequests(w http.ResponseWriter, r *http.Request
 	resp := apiresp.LLMRequestListResponse{BankID: bankID, Total: int(l.Total), Limit: int(q.Limit), Offset: int(q.Offset.Int64()),
 		Items: make([]apiresp.LLMRequestEntry, len(l.Items)), RetentionDays: l.RetentionDays}
 	for i, e := range l.Items {
-		it := apiresp.LLMRequestEntry{
-			ID: e.ID, BankID: e.BankID, Operation: e.Operation, Scope: e.Scope, TraceID: e.TraceID, SpanID: e.SpanID,
-			ParentSpanID: e.ParentSpanID, Provider: e.Provider, Model: e.Model, Status: e.Status, StartedAt: e.StartedAt,
-			EndedAt: e.EndedAt, DurationMs: intPtr(e.DurationMs), InputTokens: intPtr(e.InputTokens),
-			OutputTokens: intPtr(e.OutputTokens), CachedTokens: intPtr(e.CachedTokens), ThoughtsTokens: intPtr(e.ThoughtsTokens),
-			TotalTokens: intPtr(e.TotalTokens), Input: apiresp.Any{V: e.Input}, Output: apiresp.Any{V: e.Output}, Error: e.Error,
-		}
-		if it.LLMInfo, err = dictValue(e.LLMInfo, "LLMRequestEntry", "llm_info"); err == nil {
-			it.Metadata, err = dictValue(e.Metadata, "LLMRequestEntry", "metadata")
-		}
-		if err != nil {
+		if resp.Items[i], err = llmRequestEntry(e); err != nil {
 			errmap.Write(w, errmap.Internal(err, where))
 			return
 		}
-		resp.Items[i] = it
 	}
 	writeModel(w, resp)
+}
+
+func llmRequestEntry(e llmtrace.Entry) (apiresp.LLMRequestEntry, error) {
+	it := apiresp.LLMRequestEntry{
+		ID: e.ID, BankID: e.BankID, Operation: e.Operation, Scope: e.Scope, TraceID: e.TraceID, SpanID: e.SpanID,
+		ParentSpanID: e.ParentSpanID, Provider: e.Provider, Model: e.Model, Status: e.Status, StartedAt: e.StartedAt,
+		EndedAt: e.EndedAt, DurationMs: intPtr(e.DurationMs), InputTokens: intPtr(e.InputTokens),
+		OutputTokens: intPtr(e.OutputTokens), CachedTokens: intPtr(e.CachedTokens), ThoughtsTokens: intPtr(e.ThoughtsTokens),
+		TotalTokens: intPtr(e.TotalTokens), Input: apiresp.Any{V: e.Input}, Output: apiresp.Any{V: e.Output}, Error: e.Error,
+	}
+	var err error
+	if it.LLMInfo, err = dictValue(e.LLMInfo, "LLMRequestEntry", "llm_info"); err == nil {
+		it.Metadata, err = dictValue(e.Metadata, "LLMRequestEntry", "metadata")
+	}
+	return it, err
+}
+
+func (t traceAuditRoutes) getLLMRequest(w http.ResponseWriter, r *http.Request, b *binding.Bound) {
+	bankID, requestID := strValue(b.Values["bank_id"]), strValue(b.Values["request_id"])
+	where := "GET /v1/default/banks/" + bankID + "/llm-requests/" + requestID
+	e, err := t.llm.Get(r.Context(), RequestContext(r), bankID, requestID)
+	if err != nil {
+		WriteError(w, err, where)
+		return
+	}
+	if e == nil {
+		errmap.Write(w, errmap.New(http.StatusNotFound, fmt.Sprintf("LLM request '%s' not found", requestID)))
+		return
+	}
+	it, err := llmRequestEntry(*e)
+	if err != nil {
+		errmap.Write(w, errmap.Internal(err, where))
+		return
+	}
+	writeModel(w, it)
 }
 
 func (t traceAuditRoutes) llmRequestStats(w http.ResponseWriter, r *http.Request, b *binding.Bound) {
@@ -141,15 +167,19 @@ func (t traceAuditRoutes) llmRequestStats(w http.ResponseWriter, r *http.Request
 		Buckets: make([]apiresp.LLMRequestStatsBucket, len(st.Buckets)), RetentionDays: st.RetentionDays}
 	for i, x := range st.Buckets {
 		thoughts := int(x.Tokens.Thoughts)
+		ms := int(x.DurationMs)
 		bk := apiresp.LLMRequestStatsBucket{Time: x.Time, Total: int(x.Total), Tokens: apiresp.LLMRequestTokenSums{
-			Input: int(x.Tokens.Input), Output: int(x.Tokens.Output), Cached: int(x.Tokens.Cached), Thoughts: &thoughts, Total: int(x.Tokens.Total)}}
+			Input: int(x.Tokens.Input), Output: int(x.Tokens.Output), Cached: int(x.Tokens.Cached), Thoughts: &thoughts, Total: int(x.Tokens.Total)},
+			DurationMs: &ms}
 		for _, k := range x.StatusKeys {
 			bk.Statuses.Set(k, int(x.Statuses[k]))
 		}
 		if x.SeriesActive {
 			var series apiresp.Map[apiresp.LLMRequestSeriesSums]
 			for _, k := range x.SeriesKeys {
-				series.Set(k, apiresp.LLMRequestSeriesSums{Calls: int(x.Series[k].Calls), Tokens: int(x.Series[k].Tokens)})
+				sums := x.Series[k]
+				errs, ms := int(sums.Errors), int(sums.DurationMs)
+				series.Set(k, apiresp.LLMRequestSeriesSums{Calls: int(sums.Calls), Tokens: int(sums.Tokens), Errors: &errs, DurationMs: &ms})
 			}
 			bk.Series = &series
 		}

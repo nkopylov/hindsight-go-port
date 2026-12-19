@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/google/uuid"
@@ -85,6 +86,7 @@ type Poller struct {
 	monoNow     func() time.Time
 	sleep       func(ctx context.Context, d time.Duration)
 	exitProcess func()
+	selfExit    atomic.Bool
 	timers      clock.Timers
 	rows        rowWriter
 }

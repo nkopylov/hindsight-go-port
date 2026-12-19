@@ -170,8 +170,8 @@ func (p *Poller) Shutdown(timeout time.Duration) {
 	}
 }
 
-// releaseOwnTasks reclaims this worker's processing rows, without a cutoff, in the schema it
-// claimed in; nothing when it never claimed.
+// releaseOwnTasks hands back this worker's processing rows, without a cutoff, in the schema it
+// claimed in; nothing when it never claimed. Only a self-exit (exitSelf) spends a retry on them.
 func (p *Poller) releaseOwnTasks() int {
 	p.mu.Lock()
 	claimed := p.claimed
@@ -179,7 +179,13 @@ func (p *Poller) releaseOwnTasks() int {
 	if !claimed {
 		return 0
 	}
-	n, err := queue.ReclaimOwnProcessingTasks(context.Background(), p.Pool, p.table(), p.WorkerID, p.recoveryMaxRetries(), nil)
+	var n int
+	var err error
+	if p.selfExit.Load() {
+		n, err = queue.ReclaimOwnProcessingTasks(context.Background(), p.Pool, p.table(), p.WorkerID, p.recoveryMaxRetries(), nil)
+	} else {
+		n, err = queue.ReleaseOwnProcessingTasks(context.Background(), p.Pool, p.table(), p.WorkerID)
+	}
 	if err != nil {
 		slog.Warn(fmt.Sprintf("Worker %s failed to release tasks for schema %s: %v", p.WorkerID, p.schemaDisplay(), err))
 		return 0

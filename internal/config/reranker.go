@@ -25,6 +25,7 @@ type RerankMember struct {
 	OpenrouterModel       string  `json:"openrouter_model"`
 	OpenrouterBaseURL     string  `json:"openrouter_base_url"`
 	OpenrouterTimeout     float64 `json:"openrouter_timeout"`
+	OpenrouterExtraBody   JSON    `json:"openrouter_extra_body"`
 	ZeroentropyAPIKey     *string `json:"zeroentropy_api_key"`
 	ZeroentropyModel      string  `json:"zeroentropy_model"`
 	ZeroentropyBaseURL    *string `json:"zeroentropy_base_url"`
@@ -53,7 +54,8 @@ func (s *StaticConfig) RerankerChain() []RerankMember {
 		CohereTimeout: s.RerankerCohereTimeout, CohereMaxConcurrent: s.RerankerCohereMaxConcurrent,
 		OpenrouterAPIKey: s.RerankerOpenrouterAPIKey, OpenrouterModel: s.RerankerOpenrouterModel,
 		OpenrouterBaseURL: s.RerankerOpenrouterBaseURL, OpenrouterTimeout: s.RerankerOpenrouterTimeout,
-		ZeroentropyAPIKey: s.RerankerZeroentropyAPIKey, ZeroentropyModel: s.RerankerZeroentropyModel,
+		OpenrouterExtraBody: s.RerankerOpenrouterExtraBody,
+		ZeroentropyAPIKey:   s.RerankerZeroentropyAPIKey, ZeroentropyModel: s.RerankerZeroentropyModel,
 		ZeroentropyBaseURL: s.RerankerZeroentropyBaseURL, ZeroentropyTimeout: s.RerankerZeroentropyTimeout,
 		SiliconflowAPIKey: s.RerankerSiliconflowAPIKey, SiliconflowModel: s.RerankerSiliconflowModel,
 		SiliconflowBaseURL: s.RerankerSiliconflowBaseURL, SiliconflowTimeout: s.RerankerSiliconflowTimeout,
@@ -111,6 +113,7 @@ func (p *parser) customRerankerMembers() []RerankMember {
 		m.OpenrouterModel = str("OPENROUTER_MODEL", "cohere/rerank-v3.5")
 		m.OpenrouterBaseURL = str("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1/rerank")
 		m.OpenrouterTimeout = p.memberFloat(m.EnvName("OPENROUTER_TIMEOUT"), timeout)
+		m.OpenrouterExtraBody = p.jsonLoads(p.envOr(m.EnvName("OPENROUTER_EXTRA_BODY"), "null"))
 		m.ZeroentropyAPIKey = env("ZEROENTROPY_API_KEY")
 		m.ZeroentropyModel = str("ZEROENTROPY_MODEL", "zerank-2")
 		m.ZeroentropyBaseURL = env("ZEROENTROPY_BASE_URL")

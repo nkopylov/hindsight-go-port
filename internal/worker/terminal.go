@@ -46,6 +46,17 @@ func (p *Poller) operationsTableDropped(ctx context.Context, t *Task, err error)
 	return probe != nil && isMissingRelation(probe)
 }
 
+// exitSelf shuts the process down through the same path as kill; the release that follows
+// spends a retry, as crash recovery would.
+func (p *Poller) exitSelf() {
+	p.selfExit.Store(true)
+	if p.exitProcess != nil {
+		p.exitProcess()
+		return
+	}
+	sigtermSelf()
+}
+
 func sigtermSelf() {
 	if err := syscall.Kill(os.Getpid(), syscall.SIGTERM); err != nil {
 		slog.Error(fmt.Sprintf("Could not signal worker shutdown: %v", err))
@@ -56,15 +67,12 @@ func sigtermSelf() {
 // reports whether it did. A dropped operations table drops the task. Past the deadline the process
 // is sent SIGTERM so that recovery on restart hands the rows back. A cancelled ctx writes nothing.
 func (p *Poller) writeTerminal(ctx context.Context, t *Task, status string, write func(id string) error) bool {
-	monoNow, sleep, exit := p.monoNow, p.sleep, p.exitProcess
+	monoNow, sleep := p.monoNow, p.sleep
 	if monoNow == nil {
 		monoNow = clock.MonoNow
 	}
 	if sleep == nil {
 		sleep = func(ctx context.Context, d time.Duration) { wait(ctx, nil, d) }
-	}
-	if exit == nil {
-		exit = sigtermSelf
 	}
 	deadline := monoNow().Add(terminalWriteDeadline)
 	delay := time.Second
@@ -91,7 +99,7 @@ func (p *Poller) writeTerminal(ctx context.Context, t *Task, status string, writ
 		if monoNow().Add(delay).After(deadline) {
 			slog.ErrorContext(ctx, fmt.Sprintf("Could not mark task %s %s for %.0fs (%s); shutting worker %s down so the task is recovered on restart",
 				t.OperationID, status, terminalWriteDeadline.Seconds(), FormatTaskError(err), p.WorkerID))
-			exit()
+			p.exitSelf()
 			return false
 		}
 		slog.WarnContext(ctx, fmt.Sprintf("Could not mark task %s %s (%s); retrying in %.0fs", t.OperationID, status, FormatTaskError(err), delay.Seconds()))

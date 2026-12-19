@@ -166,7 +166,7 @@ func (l *LLM) buildBody(ctx context.Context, p llm.CallParams, schemaInPrompt bo
 			return nil, fmt.Errorf("gemini: response format %s has no schema", p.ResponseFormat.FormatName())
 		}
 		if schemaInPrompt {
-			text, err := pyjson.Dumps(f.Provider(), pyjson.Options{Indent: pyjson.Spaces(2)})
+			text, err := pyjson.Dumps(f.Provider(), pyjson.Options{Separators: &[2]string{",", ":"}})
 			if err != nil {
 				return nil, err
 			}

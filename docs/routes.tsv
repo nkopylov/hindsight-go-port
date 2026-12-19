@@ -148,4 +148,4 @@ index	method	path	handler	operation_id	in_schema	status_code	response_model	phas
 146	GET	/v1/default/banks/{bank_id}/audit-logs/{log_id}	api_get_audit_log	get_audit_log	true	200	AuditLogEntry	1	implemented
 147	GET	/v1/default/banks/{bank_id}/llm-requests	api_list_llm_requests	list_llm_requests	true	200	LLMRequestListResponse	1	implemented
 148	GET	/v1/default/banks/{bank_id}/llm-requests/stats	api_llm_request_stats	llm_request_stats	true	200	LLMRequestStatsResponse	1	implemented
-149	GET	/v1/default/banks/{bank_id}/llm-requests/{request_id}	api_get_llm_request	get_llm_request	true	200	LLMRequestEntry	1.3.3	stub-501
+149	GET	/v1/default/banks/{bank_id}/llm-requests/{request_id}	api_get_llm_request	get_llm_request	true	200	LLMRequestEntry	1.3.3	implemented

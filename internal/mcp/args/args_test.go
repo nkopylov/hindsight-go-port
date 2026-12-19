@@ -165,7 +165,71 @@ func TestEveryToolDecodes(t *testing.T) {
 			t.Errorf("%s %s: %v", k.mode, k.tool, err)
 		}
 	}
-	if len(decoders) != 39+36 {
-		t.Fatalf("%d decoders, want 75", len(decoders))
+	if len(decoders) != 44+41 {
+		t.Fatalf("%d decoders, want 85", len(decoders))
 	}
+}
+
+// TestObservationScopesDecode is the argument side of TestRetainObservationScopes and the
+// update_document tests: a mode name or a list of tag lists, also sent as a JSON string; an
+// unknown mode is refused.
+func TestObservationScopesDecode(t *testing.T) {
+	for _, mode := range []catalog.Mode{catalog.Multi, catalog.Single} {
+		for _, tool := range []string{"retain", "sync_retain"} {
+			for raw, want := range map[string]string{
+				`{"content":"x","observation_scopes":"shared"}`:             `"shared"`,
+				`{"content":"x","observation_scopes":[["project:orchid"]]}`: `[["project:orchid"]]`,
+				`{"content":"x","observation_scopes":"[[\"a\",\"b\"],[]]"}`: `[["a", "b"], []]`,
+				`{"content":"x","observation_scopes":null}`:                 `null`,
+				`{"content":"x"}`: `null`,
+			} {
+				v, err := Decode(mode, tool, json.RawMessage(raw))
+				if err != nil {
+					t.Fatalf("%s %s %s: %v", mode, tool, raw, err)
+				}
+				var got any
+				switch a := v.(type) {
+				case *catalog.RetainArgs:
+					got = a.ObservationScopes
+				case *catalog.SyncRetainArgs:
+					got = a.ObservationScopes
+				}
+				if l, ok := got.([][]string); ok {
+					out := make([]any, len(l))
+					for i, s := range l {
+						out[i] = strListAny(s)
+					}
+					got = out
+				}
+				if g := dumps(got); g != want {
+					t.Errorf("%s %s %s: %s, want %s", mode, tool, raw, g, want)
+				}
+			}
+			for _, raw := range []string{
+				`{"content":"x","observation_scopes":"everything"}`,
+				`{"content":"x","observation_scopes":[["a", 1]]}`,
+				`{"content":"x","observation_scopes":["a"]}`,
+				`{"content":"x","observation_scopes":5}`,
+			} {
+				if _, err := Decode(mode, tool, json.RawMessage(raw)); err == nil {
+					t.Errorf("%s %s %s: accepted", mode, tool, raw)
+				}
+			}
+		}
+		a, err := DecodeAs[catalog.UpdateDocumentArgs](mode, "update_document", json.RawMessage(`{"document_id":"d","tags":[]}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if a.Tags == nil || len(a.Tags) != 0 || a.AddTags != nil || a.RemoveTags != nil || a.ObservationScopes != nil {
+			t.Errorf("%s update_document: %+v", mode, a)
+		}
+	}
+}
+
+func strListAny(l []string) []any {
+	out := make([]any, len(l))
+	for i, s := range l {
+		out[i] = s
+	}
+	return out
 }

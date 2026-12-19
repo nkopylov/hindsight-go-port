@@ -41,6 +41,7 @@ const (
 	kAnyMap
 	kMapList
 	kModel
+	kScopes
 )
 
 type param struct {
@@ -154,6 +155,7 @@ func buildParams(tool string, schema *pyjson.OrderedMap, typ reflect.Type) []par
 		p.def, _ = node.Get("default")
 		p.array, p.object = coercible(node)
 		body := node
+		var alts []*pyjson.OrderedMap
 		if variants, ok := node.Get("anyOf"); ok {
 			for _, v := range variants.([]any) {
 				vm := v.(*pyjson.OrderedMap)
@@ -161,10 +163,15 @@ func buildParams(tool string, schema *pyjson.OrderedMap, typ reflect.Type) []par
 					p.nullable = true
 				} else {
 					body = vm
+					alts = append(alts, vm)
 				}
 			}
 		}
-		describe(&p, tool, body, typ.Field(idx).Type)
+		if len(alts) > 1 {
+			describeScopes(&p, tool, alts, typ.Field(idx).Type)
+		} else {
+			describe(&p, tool, body, typ.Field(idx).Type)
+		}
 		out = append(out, p)
 	}
 	return out
@@ -262,6 +269,49 @@ func describe(p *param, tool string, body *pyjson.OrderedMap, ft reflect.Type) {
 	if p.kind == 0 {
 		panic(fmt.Sprintf("mcp args: %s.%s: unsupported schema", tool, p.name))
 	}
+}
+
+// describeScopes takes the one union parameter type the tools have: observation_scopes, a scope
+// mode name or a list of tag lists.
+func describeScopes(p *param, tool string, alts []*pyjson.OrderedMap, ft reflect.Type) {
+	if len(alts) != 2 || get(alts[0], "type") != "string" || get(alts[1], "type") != "array" || ft.Kind() != reflect.Interface {
+		panic(fmt.Sprintf("mcp args: %s.%s: unsupported union", tool, p.name))
+	}
+	p.kind = kScopes
+	p.enum = enumOf(get(alts[0], "enum"))
+}
+
+// assignScopes validates a mode name into a string and a list of tag lists into [][]string.
+func assignScopes(f reflect.Value, p param, v any, loc string) (string, string) {
+	if s, ok := v.(string); ok {
+		if !contains(p.enum, s) {
+			return enumMsg(p.enum), loc
+		}
+		f.Set(reflect.ValueOf(s))
+		return "", ""
+	}
+	items, ok := v.([]any)
+	if !ok {
+		return enumMsg(p.enum) + ", or a list of tag lists", loc
+	}
+	out := make([][]string, 0, len(items))
+	for i, it := range items {
+		inner, ok := it.([]any)
+		if !ok {
+			return "Input should be a valid list", fmt.Sprintf("%s.%d", loc, i)
+		}
+		scope := make([]string, 0, len(inner))
+		for j, x := range inner {
+			s, ok := x.(string)
+			if !ok {
+				return "Input should be a valid string", fmt.Sprintf("%s.%d.%d", loc, i, j)
+			}
+			scope = append(scope, s)
+		}
+		out = append(out, scope)
+	}
+	f.Set(reflect.ValueOf(out))
+	return "", ""
 }
 
 func get(m *pyjson.OrderedMap, k string) any {
@@ -413,6 +463,8 @@ func assign(f reflect.Value, p param, v any, present bool, loc string) (string, 
 		f.Set(reflect.ValueOf(out))
 	case kModel:
 		return assignModel(f, p.model, v, loc)
+	case kScopes:
+		return assignScopes(f, p, v, loc)
 	}
 	return "", ""
 }
@@ -524,6 +576,8 @@ func nullMsg(p param) string {
 		return "Input should be a valid list"
 	case kStrMap, kAnyMap, kModel:
 		return "Input should be a valid dictionary"
+	case kScopes:
+		return enumMsg(p.enum) + ", or a list of tag lists"
 	}
 	if len(p.enum) > 0 {
 		return enumMsg(p.enum)

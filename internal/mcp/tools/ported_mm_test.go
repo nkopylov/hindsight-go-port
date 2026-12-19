@@ -153,18 +153,20 @@ func TestPortedMentalModelTools(t *testing.T) {
 		for _, n := range []string{"list_mental_models", "get_mental_model", "create_mental_model", "update_mental_model",
 			"delete_mental_model", "refresh_mental_model", "clear_mental_model", "list_directives", "create_directive",
 			"delete_directive", "get_page_tree", "search_pages", "get_page", "create_page_folder", "create_page",
-			"update_page_node", "delete_page_node"} {
+			"update_page_node", "delete_page_node", "search_mental_models"} {
 			if !Ported(n) {
 				t.Errorf("%s not ported", n)
 			}
 		}
 		all := catalog.Tools(catalog.Multi, catalog.Options{})
+		// The session tools' bodies belong to the sessions lane.
+		sessions := map[string]bool{"list_sessions": true, "search_sessions": true, "get_session": true}
 		for _, tool := range all {
-			if !Ported(tool.Name) {
+			if !Ported(tool.Name) && !sessions[tool.Name] {
 				t.Errorf("%s not ported", tool.Name)
 			}
 		}
-		if len(all) != 39 {
+		if len(all) != 44 {
 			t.Errorf("multi catalogue has %d tools", len(all))
 		}
 	})

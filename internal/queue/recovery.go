@@ -152,6 +152,26 @@ func schemaDisplay(table string) string {
 	return `"` + strings.ReplaceAll(table[1:i], `""`, `"`) + `"`
 }
 
+// ReleaseOwnProcessingTasks hands every row of table workerID still holds back to pending without
+// touching retry_count, and fails none: a signalled stop is not a task failure. It returns how many.
+func ReleaseOwnProcessingTasks(ctx context.Context, p *pool.Pool, table, workerID string) (int, error) {
+	c, err := p.Acquire(ctx)
+	if err != nil {
+		return 0, err
+	}
+	defer c.Release()
+	tag, err := c.Exec(ctx, `
+                    UPDATE `+table+`
+                    SET status = 'pending', worker_id = NULL, claimed_at = NULL, updated_at = now()
+                    WHERE status = 'processing' AND worker_id = $1
+                      AND result_metadata->>'batch_id' IS NULL
+                    `, workerID)
+	if err != nil {
+		return 0, err
+	}
+	return int(tag.RowsAffected()), nil
+}
+
 // ReclaimOwnProcessingTasks hands the rows of table workerID still holds back to pending, or fails
 // them once their retry_count reached maxRetries; a non-nil claimedBefore leaves rows claimed at
 // or after it alone. It returns how many went back to pending.

@@ -93,6 +93,12 @@ func (b *Engine) DeleteDocument(ctx context.Context, rc *engine.RequestContext, 
 	return om("document_deleted", deleted, "memory_units_deleted", res.MemoryUnitsDeleted), nil
 }
 
+func (b *Engine) UpdateDocument(ctx context.Context, rc *engine.RequestContext, documentID, bankID string, u *tools.DocumentUpdate) (bool, error) {
+	ok, err := b.Documents.Update(ctx, rc, bankID, documentID, documents.Update{Tags: u.Tags, AddTags: u.AddTags,
+		RemoveTags: u.RemoveTags, ObservationScopes: u.ObservationScopes})
+	return ok, opErr(err)
+}
+
 // progress is the stored snapshot, its keys in jsonb order.
 func progress(p *operations.Progress) any {
 	if p == nil {
