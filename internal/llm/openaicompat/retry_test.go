@@ -149,8 +149,8 @@ func TestRetryTable(t *testing.T) {
 			requests: 1, want: `"answer"`},
 		{name: "structured strips tags and fences", rf: fmtOnly{},
 			replies: []reply{{content: text("<think>x</think>\n```json\n{\"facts\": []}\n```"), finish: "stop"}}, requests: 1, want: `{"facts": []}`},
-		{name: "bad json retried then repaired", rf: fmtOnly{}, replies: []reply{{content: text(`{"facts": [1, 2`), finish: "stop"}},
-			requests: 4, sleeps: []float64{1, 2, 4}, want: `{"facts": [1, 2]}`},
+		{name: "bad json repaired at once", rf: fmtOnly{}, replies: []reply{{content: text(`{"facts": [1, 2`), finish: "stop"}},
+			requests: 1, want: `{"facts": [1, 2]}`},
 		{name: "bad json without finish reason", rf: fmtOnly{}, replies: []reply{{content: text(`{"facts": [1, 2`), finish: "-"}},
 			requests: 4, sleeps: []float64{1, 2, 4}, class: "JSONDecodeError"},
 	}

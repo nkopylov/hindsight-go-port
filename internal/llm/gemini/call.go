@@ -20,7 +20,6 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
-	"github.com/nkopylov/hindsight-go-port/internal/llm/jsonparse"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/openaicompat"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/worker/stage"
@@ -225,7 +224,7 @@ func blockedReason(resp any) (string, bool) {
 }
 
 // Call runs one request with up to MaxRetries retries. 401, 403 and 400 fail at once, 429 and 5xx
-// back off with jitter, an empty or unparsable reply exponentially. The first unparsable reply to
+// back off with jitter, an empty reply or one that stays unparsable after repair exponentially. The first unparsable reply to
 // a structured call moves the schema into the prompt for the attempts after it. An attempt that
 // hits the deadline is repeated without a pause, at most twice.
 func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
@@ -261,7 +260,7 @@ func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 			}
 			result, err = text, nil
 			if p.ResponseFormat != nil {
-				result, err = jsonparse.Parse(text)
+				result, err = openaicompat.ParseJSONReply(text, p, !strings.Contains(finishReason(resp), "MAX_TOKENS"))
 			}
 		}
 
@@ -305,11 +304,6 @@ func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 			return llm.Result{}, openaicompat.Classed(err)
 		}
 
-		if p.ResponseFormat != nil {
-			if result, err = openaicompat.Validated(p, result); err != nil {
-				return llm.Result{}, err
-			}
-		}
 		reason := finishReason(resp)
 		if strings.Contains(reason, "MAX_TOKENS") && result != "" {
 			slog.WarnContext(ctx, fmt.Sprintf("Gemini response truncated at max_output_tokens (scope=%s, model=%s, output_tokens=%d, "+

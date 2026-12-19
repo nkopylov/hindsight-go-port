@@ -6,7 +6,9 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/llm/jsonparse"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors"
 )
 
 // Helpers the other provider implementations share.
@@ -50,6 +52,30 @@ func Validated(p llm.CallParams, value any) (any, error) {
 		return llm.ValidateReply(m, value)
 	}
 	return value, nil
+}
+
+// ParseJSONReply is a structured reply decoded and validated: the fenced or outermost JSON of
+// content parsed strictly, else, for a complete generation only, repaired with jsonparse.Parse. A
+// repaired reply that fails the schema is a JSONDecodeError, so the caller retries it; strict JSON
+// that fails the schema keeps its ValidationError.
+func ParseJSONReply(content string, p llm.CallParams, complete bool) (any, error) {
+	text := stripCodeFences(content)
+	data, err := pyjson.LoadsString(text)
+	if err == nil {
+		return Validated(p, data)
+	}
+	if !isDecodeError(err) || !complete {
+		return nil, classed(err)
+	}
+	if data, err = jsonparse.Parse(text); err != nil {
+		return nil, classed(err)
+	}
+	result, err := Validated(p, data)
+	var ve *pyerrors.ValidationError
+	if errors.As(err, &ve) {
+		return nil, classed(&pyjson.DecodeError{Msg: "repaired reply does not fit the schema: " + ve.Error(), Lineno: 1, Colno: 1})
+	}
+	return result, err
 }
 
 // PyError is an exception of the Python class class with message msg.

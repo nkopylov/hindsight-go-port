@@ -16,7 +16,6 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
-	"github.com/nkopylov/hindsight-go-port/internal/llm/jsonparse"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/worker/stage"
 )
@@ -155,8 +154,8 @@ func (l *LLM) post(ctx context.Context, p llm.CallParams, req request, payload [
 
 // Call runs one request with up to MaxRetries retries: transport failures and retryable empty
 // replies back off exponentially, HTTP errors with jitter (401/403 fail at once, a far 429
-// reset defers), an unparsable structured reply is re-requested and repaired on the last
-// attempt only after a completed generation.
+// reset defers); a structured reply is repaired locally after a completed generation, and one
+// that stays unparsable is re-requested.
 func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 	start := clock.MonoNow()
 	req := l.buildRequest(ctx, p)
@@ -233,29 +232,18 @@ func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 		if p.ResponseFormat == nil {
 			result = stripReasoningTags(content)
 		} else {
-			content = stripReasoningTags(content)
-			value, err := pyjson.LoadsString(stripCodeFences(content))
+			fr, _ := get(choice, "finish_reason").(string)
+			result, err = ParseJSONReply(stripReasoningTags(content), p, slices.Contains(completedFinishReasons, fr))
 			if isDecodeError(err) {
-				value, err = pyjson.LoadsString(content)
-				if isDecodeError(err) {
-					if !last {
-						lastErr = classed(err)
-						if err := l.sleep(ctx, exponential(attempt, p.InitialBackoff, p.MaxBackoff)); err != nil {
-							return llm.Result{}, err
-						}
-						continue
-					}
-					fr, _ := get(choice, "finish_reason").(string)
-					if !slices.Contains(completedFinishReasons, fr) {
-						return llm.Result{}, classed(err)
-					}
-					value, err = jsonparse.Parse(content)
+				lastErr = err
+				if last {
+					return llm.Result{}, err
 				}
+				if err := l.sleep(ctx, exponential(attempt, p.InitialBackoff, p.MaxBackoff)); err != nil {
+					return llm.Result{}, err
+				}
+				continue
 			}
-			if err != nil {
-				return llm.Result{}, classed(err)
-			}
-			result, err = Validated(p, value)
 			if err != nil {
 				return llm.Result{}, err
 			}

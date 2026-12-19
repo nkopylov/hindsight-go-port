@@ -2792,3 +2792,4 @@ internal/llm/openaicompat.withOpenRouterAttribution	engine/providers/openai_comp
 internal/llm/openaicompat.toolUseFailed	engine/providers/openai_compatible_llm.py:1736	L5
 internal/llm.ValidateReply	engine/llm_wrapper.py:484	L5
 internal/llm.decodeStringified	engine/llm_wrapper.py:510	L5
+internal/llm/openaicompat.ParseJSONReply	engine/providers/openai_compatible_llm.py:212	L5
