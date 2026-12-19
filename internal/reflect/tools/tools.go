@@ -108,5 +108,10 @@ func memoryFact(r *recall.RetrievalResult, entities, sourceFactIDs []string, tag
 	m.Set("metadata", stringMetadata(r.Metadata))
 	m.Set("tags", tags)
 	m.Set("source_fact_ids", optStringList(sourceFactIDs))
+	if n := r.ObservationProofCount(); n != nil {
+		m.Set("proof_count", *n)
+	} else {
+		m.Set("proof_count", nil)
+	}
 	return m
 }
