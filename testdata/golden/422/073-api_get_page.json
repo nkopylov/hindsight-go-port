@@ -1,0 +1,87 @@
+{
+ "route": 73,
+ "name": "api_get_page",
+ "methods": [
+  "GET"
+ ],
+ "path": "/v1/default/banks/{bank_id}/knowledge-base/pages/{page_id}",
+ "cases": [
+  {
+   "name": "valid",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/knowledge-base/pages/x",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Page 'x' not found\"}"
+   }
+  },
+  {
+   "name": "unknown-query",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/knowledge-base/pages/x",
+   "query": "zz_unknown=1\u0026zz_unknown=2\u0026zz_other",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json",
+     "x-ignored-params": "zz_unknown, zz_other"
+    },
+    "body": "{\"detail\":\"Page 'x' not found\"}"
+   }
+  },
+  {
+   "name": "path:bank_id=missing-bank",
+   "method": "GET",
+   "path": "/v1/default/banks/g4-missing/knowledge-base/pages/x",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Page 'x' not found\"}"
+   }
+  },
+  {
+   "name": "path:bank_id=encoded-slash",
+   "method": "GET",
+   "path": "/v1/default/banks/a%2Fb/knowledge-base/pages/x",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Not Found\"}"
+   }
+  },
+  {
+   "name": "routing:trailing-slash",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/knowledge-base/pages/x/",
+   "routing": true,
+   "response": {
+    "status": 307,
+    "headers": {
+     "location": "http://testserver/v1/default/banks/g4bank/knowledge-base/pages/x"
+    },
+    "body": ""
+   }
+  },
+  {
+   "name": "routing:wrong-method",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/knowledge-base/pages/x",
+   "routing": true,
+   "response": {
+    "status": 405,
+    "headers": {
+     "allow": "GET",
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Method Not Allowed\"}"
+   }
+  }
+ ]
+}
