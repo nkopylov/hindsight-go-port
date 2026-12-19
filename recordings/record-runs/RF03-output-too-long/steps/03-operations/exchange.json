@@ -9,9 +9,9 @@
     "offset": 0,
     "operations": [
       {
-        "id": "8a841cde-90ad-4bf3-be10-df8bcbbd8758",
+        "id": "b4eef5a7-3293-48f7-9e70-ca7a965b9fb3",
         "task_type": "batch_retain",
-        "operation_id": "8a841cde-90ad-4bf3-be10-df8bcbbd8758",
+        "operation_id": "b4eef5a7-3293-48f7-9e70-ca7a965b9fb3",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "bakery",
@@ -20,6 +20,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -27,9 +29,9 @@
         "progress": null
       },
       {
-        "id": "62539160-2cc5-47ab-8171-17c3264d7ad9",
+        "id": "3a9cf0cd-ce57-4332-b363-cfb1837e89fe",
         "task_type": "retain",
-        "operation_id": "62539160-2cc5-47ab-8171-17c3264d7ad9",
+        "operation_id": "3a9cf0cd-ce57-4332-b363-cfb1837e89fe",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "bakery",
@@ -38,6 +40,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": "2026-03-01T09:00:00+00:00",
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -53,9 +57,9 @@
         }
       },
       {
-        "id": "e4fa919a-777e-47a5-a5ff-d2600e910c38",
+        "id": "9aefb9f7-e7c1-4757-ae57-19e7c3a5a914",
         "task_type": "retain",
-        "operation_id": "e4fa919a-777e-47a5-a5ff-d2600e910c38",
+        "operation_id": "9aefb9f7-e7c1-4757-ae57-19e7c3a5a914",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "fair",
@@ -64,6 +68,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": "2026-03-01T09:00:00+00:00",
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "failed",
         "error_message": "RuntimeError: Fact extraction failed: 1/1 chunks failed. First failures: chunk 0: RuntimeError: Fact extraction failed: the LLM reply for chunk 1/1 (103 chars) exceeded the output token limit and the chunk is too small to split further. The model may be producing a runaway reply.",
         "retry_count": 0,
@@ -71,9 +77,9 @@
         "progress": null
       },
       {
-        "id": "af692c0d-8950-48d5-bea0-f1f3f66431c3",
+        "id": "f97b4364-81aa-4801-8b27-8f674cf26bb5",
         "task_type": "batch_retain",
-        "operation_id": "af692c0d-8950-48d5-bea0-f1f3f66431c3",
+        "operation_id": "f97b4364-81aa-4801-8b27-8f674cf26bb5",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "fair",
@@ -82,6 +88,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": null,
+        "completed_at": null,
         "status": "failed",
         "error_message": "RuntimeError: Fact extraction failed: 1/1 chunks failed. First failures: chunk 0: RuntimeError: Fact extraction failed: the LLM reply for chunk 1/1 (103 chars) exceeded the output token limit and the chunk is too small to split further. The model may be producing a runaway reply.",
         "retry_count": 0,
@@ -96,6 +104,7 @@
     "offset": 0,
     "operations": [
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "bakery",
@@ -109,11 +118,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+0.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "bakery",
@@ -135,11 +146,13 @@
           "total": 1
         },
         "retry_count": 0,
+        "started_at": "T0+0.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+0.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "fair",
@@ -153,11 +166,13 @@
         "operation_type": "retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+0.000000",
         "status": "failed",
         "task_type": "retain",
         "updated_at": "T0+0.000000"
       },
       {
+        "completed_at": null,
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "fair",
@@ -171,6 +186,7 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "failed",
         "task_type": "batch_retain",
         "updated_at": "T0+0.000000"

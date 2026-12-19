@@ -12,13 +12,6 @@
       },
       {
         "tags": [
-          "family",
-          "travel"
-        ],
-        "count": 3
-      },
-      {
-        "tags": [
           "music"
         ],
         "count": 2
@@ -29,13 +22,26 @@
       },
       {
         "tags": [
+          "family",
+          "travel"
+        ],
+        "count": 1
+      },
+      {
+        "tags": [
           "harbour",
           "work"
         ],
         "count": 1
+      },
+      {
+        "tags": [
+          "travel"
+        ],
+        "count": 1
       }
     ],
-    "total": 5,
+    "total": 6,
     "limit": 100,
     "offset": 0
   },
@@ -47,13 +53,6 @@
         "count": 3,
         "tags": [
           "family"
-        ]
-      },
-      {
-        "count": 3,
-        "tags": [
-          "family",
-          "travel"
         ]
       },
       {
@@ -69,11 +68,24 @@
       {
         "count": 1,
         "tags": [
+          "family",
+          "travel"
+        ]
+      },
+      {
+        "count": 1,
+        "tags": [
           "harbour",
           "work"
         ]
+      },
+      {
+        "count": 1,
+        "tags": [
+          "travel"
+        ]
       }
     ],
-    "total": 5
+    "total": 6
   }
 }

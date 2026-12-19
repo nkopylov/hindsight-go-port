@@ -1,0 +1,53 @@
+{
+  "key": "3175b86c7668e11de8f9aab00e8e367946cee24c49d22129a0fcc8413999d5c1",
+  "key_obj": {
+    "body": {
+      "messages": [
+        {
+          "content": "\n\nRespond with one JSON object holding your answer, shaped as this JSON Schema describes. The schema is a description, not the answer: never repeat it.\n{\"description\":\"Focused 1-by-1 verdict for whether a new observation duplicates an existing one.\",\"properties\":{\"action\":{\"default\":\"keep\",\"enum\":[\"merge\",\"keep\"],\"title\":\"Action\",\"type\":\"string\"},\"reason\":{\"default\":\"\",\"title\":\"Reason\",\"type\":\"string\"},\"text\":{\"default\":\"\",\"title\":\"Text\",\"type\":\"string\"}},\"title\":\"_DedupDecision\",\"type\":\"object\"}\n\nYou reconcile long-term memory observations. A NEW observation is about to be stored, and it is highly similar to an EXISTING one:\n\n[NEW] Every Tuesday Rafael Quintero teaches flamenco guitar at the conservatory in Seville.\n[EXISTING] Rafael Quintero teaches flamenco guitar at the conservatory in Seville every Tuesday.\n\nRespond with ONLY one valid JSON object matching one of these shapes:\n\nFor duplicate facts:\n{\"action\": \"merge\", \"reason\": \"...\", \"text\": \"...\"}\n\nFor distinct facts:\n{\"action\": \"keep\", \"reason\": \"...\", \"text\": \"\"}\n\nDo NOT use key=value lines, markdown fences, or any text outside the JSON object.\n\nIf they assert the SAME fact (wording aside), set \"action\" to \"merge\" and provide \"text\": a single observation that preserves EVERY detail from both. If they differ in ANY important detail — a number/quantity, a named entity or language, a negation, or a condition — set \"action\" to \"keep\" and \"text\" to an empty string.\n\nReturn valid json only.",
+          "role": "user"
+        }
+      ],
+      "model": "openai/gpt-6-luna",
+      "provider": {
+        "require_parameters": true
+      },
+      "response_format": {
+        "type": "json_object"
+      }
+    },
+    "endpoint": "chat"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "chatcmpl-fake-82b9ab0b4a03f5cae7eff43a",
+        "object": "chat.completion",
+        "created": 0,
+        "model": "openai/gpt-6-luna",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "{\"action\":\"merge\",\"reason\":\"fake: the observations say the same\",\"text\":\"Every Tuesday Rafael Quintero teaches flamenco guitar at the conservatory in Seville.\"}",
+              "refusal": null
+            },
+            "finish_reason": "stop",
+            "logprobs": null
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 338,
+          "completion_tokens": 36,
+          "total_tokens": 374,
+          "cost": 0
+        }
+      }
+    }
+  ]
+}

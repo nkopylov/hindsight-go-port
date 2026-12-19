@@ -292,6 +292,9 @@ func negatives() []negCase {
 			 INSERT INTO memory_links (from_unit_id, to_unit_id, link_type, entity_id, weight, bank_id) VALUES ('{U1}', '{U1}', 'semantic', '{X}', 1.0, 'b1')`},
 		{"links_semantic_self_once", "no self-link, 19 identical embeddings", "public",
 			dupUnits(19) + `DELETE FROM memory_links WHERE from_unit_id = '{U1}' AND to_unit_id = '{U1}'`},
+		{"links_semantic_self_once", "no self-link, later chunk that is not the last", "public",
+			`UPDATE chunks SET created_at = created_at + interval '1 hour' WHERE document_id = 'd1';
+			 DELETE FROM memory_links WHERE from_unit_id = '{U1}' AND to_unit_id = '{U1}'`},
 		{"obs_sources_exist", "missing source", "public",
 			`UPDATE memory_units SET source_memory_ids = source_memory_ids || '{X}'::uuid, proof_count = 3 WHERE id = '{U3}'`},
 		{"obs_proof_count", "proof_count off", "public",
@@ -540,7 +543,7 @@ func dupUnits(n int) string {
 		 `, emb, n)
 }
 
-// TestSelfLinkExemptions: the two H-20 cases where the 1.3.0 reference writes no self-link.
+// TestSelfLinkExemptions: the cases where the reference writes no self-link (H-20, and the 1.3.3 append re-cut).
 func TestSelfLinkExemptions(t *testing.T) {
 	s := suite(t)
 	var sql string
@@ -554,6 +557,8 @@ func TestSelfLinkExemptions(t *testing.T) {
 	p := func(n int) string { return id("public", n) }
 	for name, mut := range map[string]string{
 		"delta-written chunk": `UPDATE chunks SET created_at = created_at + interval '1 hour' WHERE chunk_id = 'b1_d1_1';
+			 DELETE FROM memory_links WHERE from_unit_id = '` + p(2) + `' AND to_unit_id = '` + p(2) + `'`,
+		"append re-cut last chunk": `UPDATE chunks SET created_at = created_at + interval '1 hour' WHERE document_id = 'd1';
 			 DELETE FROM memory_links WHERE from_unit_id = '` + p(2) + `' AND to_unit_id = '` + p(2) + `'`,
 		"20 identical embeddings": dupUnits(20) + `DELETE FROM memory_links WHERE from_unit_id = '` + p(1) + `' AND to_unit_id = '` + p(1) + `'`,
 	} {

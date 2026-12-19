@@ -13,7 +13,7 @@
     "nodes_by_fact_type": {
       "world": 2,
       "experience": 0,
-      "observation": 3
+      "observation": 2
     },
     "tags": [],
     "document_metadata": null,
@@ -33,7 +33,7 @@
     "memory_unit_count": 2,
     "nodes_by_fact_type": {
       "experience": 0,
-      "observation": 3,
+      "observation": 2,
       "world": 2
     },
     "observation_scopes": null,

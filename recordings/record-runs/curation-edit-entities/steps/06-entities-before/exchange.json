@@ -5,7 +5,15 @@
   "body": {
     "items": [
       {
-        "id": "5495d4e8-5124-4f3f-8202-56ab944dc6e4",
+        "id": "4fc6f666-bb52-47a0-b6cc-646aaf56f5cd",
+        "canonical_name": "Walter Penrose",
+        "mention_count": 1,
+        "first_seen": "2026-02-10T08:00:00+00:00",
+        "last_seen": "2026-02-10T08:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "b0c5c81b-66b3-4b44-8282-c132d89041b8",
         "canonical_name": "Helena Brock",
         "mention_count": 1,
         "first_seen": "2026-02-10T08:00:00+00:00",
@@ -13,16 +21,8 @@
         "metadata": {}
       },
       {
-        "id": "c13c7b2c-dfdc-407c-ad91-60430aebbeba",
+        "id": "b841ae4f-bca7-45b5-b1f0-850ea35c5553",
         "canonical_name": "Doctor Waller",
-        "mention_count": 1,
-        "first_seen": "2026-02-10T08:00:00+00:00",
-        "last_seen": "2026-02-10T08:00:00+00:00",
-        "metadata": {}
-      },
-      {
-        "id": "d8fbb85d-7562-4c0b-af12-28c36521d6a7",
-        "canonical_name": "Walter Penrose",
         "mention_count": 1,
         "first_seen": "2026-02-10T08:00:00+00:00",
         "last_seen": "2026-02-10T08:00:00+00:00",
@@ -36,6 +36,14 @@
   "normalized_body": {
     "items": [
       {
+        "canonical_name": "Walter Penrose",
+        "first_seen": "T0-1645200.000000",
+        "id": "E3",
+        "last_seen": "T0-1645200.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
         "canonical_name": "Helena Brock",
         "first_seen": "T0-1645200.000000",
         "id": "E2",
@@ -47,14 +55,6 @@
         "canonical_name": "Doctor Waller",
         "first_seen": "T0-1645200.000000",
         "id": "E1",
-        "last_seen": "T0-1645200.000000",
-        "mention_count": 1,
-        "metadata": {}
-      },
-      {
-        "canonical_name": "Walter Penrose",
-        "first_seen": "T0-1645200.000000",
-        "id": "E3",
         "last_seen": "T0-1645200.000000",
         "mention_count": 1,
         "metadata": {}

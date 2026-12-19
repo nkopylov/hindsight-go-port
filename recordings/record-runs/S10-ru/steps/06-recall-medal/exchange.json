@@ -14,70 +14,41 @@
   "body": {
     "results": [
       {
-        "id": "6b0c7ff1-c9e5-492f-b872-3013990ed7ee",
-        "text": "Ёлка заняла второе место на соревнованиях по фигурному катанию.",
+        "id": "a966f001-22ec-4847-a984-71ff9fd5313b",
+        "text": "Ёлка заняла второе место на соревнованиях по фигурному катанию в Твери 27 февраля 2026 года и получила серебряную медаль.",
         "type": "observation",
         "entities": [
           "Ёлка",
-          "Пётр Ильич Соколов",
           "Тверь",
           "серебряная медаль",
           "фигурное катание"
         ],
         "context": null,
-        "occurred_start": "2026-02-26T23:00:00+00:00",
-        "occurred_end": "2026-02-26T23:00:00+00:00",
-        "mentioned_at": "2026-03-01T08:30:00+00:00",
+        "occurred_start": "2026-02-26T23:00:00.010000+00:00",
+        "occurred_end": "2026-02-26T23:00:00.010000+00:00",
+        "mentioned_at": "2026-03-01T08:30:00.010000+00:00",
         "document_id": null,
         "metadata": {},
         "chunk_id": null,
         "tags": [],
         "source_fact_ids": null,
+        "proof_count": 1,
         "scores": {
-          "final": 1.098675799086758,
+          "final": 1.0986757991501777,
           "reranker": null,
-          "semantic": 0.6791467155101967,
+          "semantic": 0.44096512916580255,
           "keyword": null
         },
         "attachments": null
       },
       {
-        "id": "4eff4ea1-50f2-4892-9f88-dc20a6fd3c62",
-        "text": "Ёлка получила серебряную медаль.",
-        "type": "observation",
-        "entities": [
-          "Ёлка",
-          "Пётр Ильич Соколов",
-          "Тверь",
-          "серебряная медаль",
-          "фигурное катание"
-        ],
-        "context": null,
-        "occurred_start": "2026-02-26T23:00:00+00:00",
-        "occurred_end": "2026-02-26T23:00:00+00:00",
-        "mentioned_at": "2026-03-01T08:30:00+00:00",
-        "document_id": null,
-        "metadata": {},
-        "chunk_id": null,
-        "tags": [],
-        "source_fact_ids": null,
-        "scores": {
-          "final": 0.9009141552511416,
-          "reranker": null,
-          "semantic": 0.563777929535966,
-          "keyword": null
-        },
-        "attachments": null
-      },
-      {
-        "id": "702f58aa-791b-4c19-a1da-41579a54b119",
-        "text": "Пётр Ильич Соколов отвёз дочь Ёлку на соревнования по фигурному катанию в Тверь; Ёлка заняла второе место и получила серебряную медаль. | When: 27 февраля 2026 года | Where: Тверь | Involving: Пётр Ильич Соколов и его дочь Ёлка",
+        "id": "cf326844-1f03-4e20-b075-d160a0869ad5",
+        "text": "Пётр Ильич Соколов отвёз дочь Ёлку на соревнования по фигурному катанию в Тверь 27 февраля 2026 года | When: 27 февраля 2026 (позавчера от 1 марта 2026) | Where: Тверь | Involving: Пётр Ильич Соколов (отец), Ёлка (дочь)",
         "type": "world",
         "entities": [
           "Ёлка",
           "Пётр Ильич Соколов",
           "Тверь",
-          "серебряная медаль",
           "фигурное катание"
         ],
         "context": "семейный чат",
@@ -85,27 +56,109 @@
         "occurred_end": "2026-02-26T23:00:00+00:00",
         "mentioned_at": "2026-03-01T08:30:00+00:00",
         "document_id": "ru-skating",
-        "metadata": {},
+        "metadata": null,
         "chunk_id": "s10-ru_ru-skating_0",
         "tags": [],
         "source_fact_ids": null,
+        "proof_count": null,
         "scores": {
-          "final": 0.7031525114155251,
+          "final": 0.9009141552511416,
           "reranker": null,
-          "semantic": 0.5546381527051581,
+          "semantic": null,
           "keyword": null
         },
         "attachments": null
       },
       {
-        "id": "4c5a43d8-2e09-46de-9c71-05a195562a2f",
+        "id": "b86a10df-dd45-409a-b86b-46b132db27fe",
+        "text": "Ёлка заняла второе место на соревнованиях по фигурному катанию в Твери и получила серебряную медаль | When: 27 февраля 2026 (позавчера от 1 марта 2026) | Where: Тверь | Involving: Ёлка (дочь Петра Ильича Соколова)",
+        "type": "world",
+        "entities": [
+          "Ёлка",
+          "Тверь",
+          "серебряная медаль",
+          "фигурное катание"
+        ],
+        "context": "семейный чат",
+        "occurred_start": "2026-02-26T23:00:00.010000+00:00",
+        "occurred_end": "2026-02-26T23:00:00.010000+00:00",
+        "mentioned_at": "2026-03-01T08:30:00.010000+00:00",
+        "document_id": "ru-skating",
+        "metadata": {},
+        "chunk_id": "s10-ru_ru-skating_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "proof_count": null,
+        "scores": {
+          "final": 0.7031525114561137,
+          "reranker": null,
+          "semantic": 0.34080574932115537,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "fad3ab6d-f77a-48aa-aa2e-24c231968722",
+        "text": "Ёлка (из семьи Соколовых) обещала взять с собой на дачу подругу Василису Огнёву | Involving: Ёлка Соколова, Василиса Огнёва (подруга)",
+        "type": "world",
+        "entities": [
+          "Ёлка",
+          "Василиса Огнёва",
+          "семья Соколовых"
+        ],
+        "context": "",
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-03-01T08:45:00.010000+00:00",
+        "document_id": "ru-dacha",
+        "metadata": null,
+        "chunk_id": "s10-ru_ru-dacha_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "proof_count": null,
+        "scores": {
+          "final": 0.5059973744583968,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "633c22ef-4884-4875-badd-76aca050a57a",
+        "text": "Ёлка Соколова обещала взять с собой на дачу подругу Василису Огнёву.",
+        "type": "observation",
+        "entities": [
+          "Ёлка",
+          "Василиса Огнёва",
+          "семья Соколовых"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-03-01T08:45:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "proof_count": 1,
+        "scores": {
+          "final": 0.30799840184424154,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "89a07dde-09c6-4452-b808-9834a58d1b25",
         "text": "Пётр Ильич Соколов отвёз дочь Ёлку на соревнования по фигурному катанию в Тверь 27 февраля 2026 года.",
         "type": "observation",
         "entities": [
           "Ёлка",
           "Пётр Ильич Соколов",
           "Тверь",
-          "серебряная медаль",
           "фигурное катание"
         ],
         "context": null,
@@ -113,72 +166,15 @@
         "occurred_end": "2026-02-26T23:00:00+00:00",
         "mentioned_at": "2026-03-01T08:30:00+00:00",
         "document_id": null,
-        "metadata": {},
+        "metadata": null,
         "chunk_id": null,
         "tags": [],
         "source_fact_ids": null,
+        "proof_count": 1,
         "scores": {
-          "final": 0.5053908675799086,
+          "final": 0.10986757990867577,
           "reranker": null,
-          "semantic": 0.5234669591864701,
-          "keyword": null
-        },
-        "attachments": null
-      },
-      {
-        "id": "7a3c924f-c9c6-4e00-bba3-974f455d2388",
-        "text": "Ёлка обещала взять с собой подругу Василису Огнёву.",
-        "type": "observation",
-        "entities": [
-          "Ёлка",
-          "Василиса Огнёва",
-          "Звенигород",
-          "Семья Соколовых",
-          "дача",
-          "картошка"
-        ],
-        "context": null,
-        "occurred_start": "2026-03-14T23:00:00+00:00",
-        "occurred_end": "2026-03-14T23:00:00+00:00",
-        "mentioned_at": "2026-03-01T08:45:00+00:00",
-        "document_id": null,
-        "metadata": {},
-        "chunk_id": null,
-        "tags": [],
-        "source_fact_ids": null,
-        "scores": {
-          "final": 0.30800000000000005,
-          "reranker": null,
-          "semantic": 0.366736762994855,
-          "keyword": null
-        },
-        "attachments": null
-      },
-      {
-        "id": "397d4848-127c-4a4b-bf68-8f114b05edd8",
-        "text": "Семья Соколовых поедет на дачу под Звенигородом сажать картошку; Ёлка обещала взять с собой подругу Василису Огнёву. | When: 15 марта 2026 года | Where: Дача под Звенигородом | Involving: Семья Соколовых; Ёлка и её подруга Василиса Огнёва",
-        "type": "world",
-        "entities": [
-          "Ёлка",
-          "Василиса Огнёва",
-          "Звенигород",
-          "Семья Соколовых",
-          "дача",
-          "картошка"
-        ],
-        "context": "",
-        "occurred_start": "2026-03-14T23:00:00+00:00",
-        "occurred_end": "2026-03-14T23:00:00+00:00",
-        "mentioned_at": "2026-03-01T08:45:00+00:00",
-        "document_id": "ru-dacha",
-        "metadata": {},
-        "chunk_id": "s10-ru_ru-dacha_0",
-        "tags": [],
-        "source_fact_ids": null,
-        "scores": {
-          "final": 0.10999999999999999,
-          "reranker": null,
-          "semantic": 0.3588423740315002,
+          "semantic": null,
           "keyword": null
         },
         "attachments": null
@@ -187,53 +183,38 @@
     "trace": null,
     "entities": {
       "Ёлка": {
-        "entity_id": "a2e98fc9-428b-4f5d-80fa-fe1b83d9e630",
+        "entity_id": "61481e67-3e1a-4492-b741-8a35eba28667",
         "canonical_name": "Ёлка",
         "observations": []
       },
-      "Пётр Ильич Соколов": {
-        "entity_id": "c61a0937-cca2-4877-9d89-c5e066b68d90",
-        "canonical_name": "Пётр Ильич Соколов",
-        "observations": []
-      },
       "Тверь": {
-        "entity_id": "f65d8dfe-006f-4c14-a090-1416504fd501",
+        "entity_id": "8767a8eb-f02a-4e1f-9767-971d08192482",
         "canonical_name": "Тверь",
         "observations": []
       },
       "серебряная медаль": {
-        "entity_id": "df074ca2-faf3-4a8c-aa62-a4bac771f318",
+        "entity_id": "6d73c4f5-5f2b-4f45-876f-c1a9f9c400e4",
         "canonical_name": "серебряная медаль",
         "observations": []
       },
       "фигурное катание": {
-        "entity_id": "bcfa31f1-7925-4fa8-8ef4-5aa6fc5ddbca",
+        "entity_id": "d415fecd-7c87-4f2f-8e2b-195a521a31c3",
         "canonical_name": "фигурное катание",
         "observations": []
       },
+      "Пётр Ильич Соколов": {
+        "entity_id": "fb329ad3-a488-4e98-af8b-e25d5a41b226",
+        "canonical_name": "Пётр Ильич Соколов",
+        "observations": []
+      },
       "Василиса Огнёва": {
-        "entity_id": "4d6e077b-9adb-4c2a-9c73-deed3364e634",
+        "entity_id": "4bc4157e-8d5a-43be-b88c-67223ace7bae",
         "canonical_name": "Василиса Огнёва",
         "observations": []
       },
-      "Звенигород": {
-        "entity_id": "c6a10c28-a1db-4d39-b2ef-0a668f41f690",
-        "canonical_name": "Звенигород",
-        "observations": []
-      },
-      "Семья Соколовых": {
-        "entity_id": "4a96e0c8-c206-46a3-9209-d8b15729e38b",
-        "canonical_name": "Семья Соколовых",
-        "observations": []
-      },
-      "дача": {
-        "entity_id": "1cd93aab-081c-476b-8c53-eba8d4d3cad3",
-        "canonical_name": "дача",
-        "observations": []
-      },
-      "картошка": {
-        "entity_id": "38a98efe-9634-4d5f-ad96-58cd1d0b2bfa",
-        "canonical_name": "картошка",
+      "семья Соколовых": {
+        "entity_id": "c10d71aa-be8e-44a7-97f4-fe71fe462ef7",
+        "canonical_name": "семья Соколовых",
         "observations": []
       }
     },
@@ -263,34 +244,19 @@
         "entity_id": "E3",
         "observations": []
       },
-      "Звенигород": {
-        "canonical_name": "Звенигород",
-        "entity_id": "E5",
-        "observations": []
-      },
       "Пётр Ильич Соколов": {
         "canonical_name": "Пётр Ильич Соколов",
         "entity_id": "E7",
         "observations": []
       },
-      "Семья Соколовых": {
-        "canonical_name": "Семья Соколовых",
+      "Тверь": {
+        "canonical_name": "Тверь",
         "entity_id": "E8",
         "observations": []
       },
-      "Тверь": {
-        "canonical_name": "Тверь",
-        "entity_id": "E9",
-        "observations": []
-      },
-      "дача": {
-        "canonical_name": "дача",
-        "entity_id": "E13",
-        "observations": []
-      },
-      "картошка": {
-        "canonical_name": "картошка",
-        "entity_id": "E15",
+      "семья Соколовых": {
+        "canonical_name": "семья Соколовых",
+        "entity_id": "E16",
         "observations": []
       },
       "серебряная медаль": {
@@ -300,7 +266,7 @@
       },
       "фигурное катание": {
         "canonical_name": "фигурное катание",
-        "entity_id": "E21",
+        "entity_id": "E20",
         "observations": []
       }
     },
@@ -312,53 +278,25 @@
         "document_id": null,
         "entities": [
           "Ёлка",
-          "Пётр Ильич Соколов",
           "Тверь",
           "серебряная медаль",
           "фигурное катание"
         ],
         "id": "OBS2",
-        "mentioned_at": "T0-1800.000000",
+        "mentioned_at": "T0-1799.990000",
         "metadata": {},
-        "occurred_end": "T0-208800.000000",
-        "occurred_start": "T0-208800.000000",
+        "occurred_end": "T0-208799.990000",
+        "occurred_start": "T0-208799.990000",
+        "proof_count": 1,
         "scores": {
-          "final": 1.098675799086758,
+          "final": 1.0986757991501777,
           "keyword": null,
           "reranker": null,
-          "semantic": 0.6791467155101967
+          "semantic": 0.44096512916580255
         },
         "source_fact_ids": null,
         "tags": [],
-        "text": "Ёлка заняла второе место на соревнованиях по фигурному катанию.",
-        "type": "observation"
-      },
-      {
-        "attachments": null,
-        "chunk_id": null,
-        "context": null,
-        "document_id": null,
-        "entities": [
-          "Ёлка",
-          "Пётр Ильич Соколов",
-          "Тверь",
-          "серебряная медаль",
-          "фигурное катание"
-        ],
-        "id": "OBS8",
-        "mentioned_at": "T0-1800.000000",
-        "metadata": {},
-        "occurred_end": "T0-208800.000000",
-        "occurred_start": "T0-208800.000000",
-        "scores": {
-          "final": 0.9009141552511416,
-          "keyword": null,
-          "reranker": null,
-          "semantic": 0.563777929535966
-        },
-        "source_fact_ids": null,
-        "tags": [],
-        "text": "Ёлка получила серебряную медаль.",
+        "text": "Ёлка заняла второе место на соревнованиях по фигурному катанию в Твери 27 февраля 2026 года и получила серебряную медаль.",
         "type": "observation"
       },
       {
@@ -370,24 +308,106 @@
           "Ёлка",
           "Пётр Ильич Соколов",
           "Тверь",
-          "серебряная медаль",
           "фигурное катание"
         ],
-        "id": "MU4",
+        "id": "MU6",
         "mentioned_at": "T0-1800.000000",
-        "metadata": {},
+        "metadata": null,
         "occurred_end": "T0-208800.000000",
         "occurred_start": "T0-208800.000000",
+        "proof_count": null,
         "scores": {
-          "final": 0.7031525114155251,
+          "final": 0.9009141552511416,
           "keyword": null,
           "reranker": null,
-          "semantic": 0.5546381527051581
+          "semantic": null
         },
         "source_fact_ids": null,
         "tags": [],
-        "text": "Пётр Ильич Соколов отвёз дочь Ёлку на соревнования по фигурному катанию в Тверь; Ёлка заняла второе место и получила серебряную медаль. | When: 27 февраля 2026 года | Where: Тверь | Involving: Пётр Ильич Соколов и его дочь Ёлка",
+        "text": "Пётр Ильич Соколов отвёз дочь Ёлку на соревнования по фигурному катанию в Тверь 27 февраля 2026 года | When: 27 февраля 2026 (позавчера от 1 марта 2026) | Where: Тверь | Involving: Пётр Ильич Соколов (отец), Ёлка (дочь)",
         "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s10-ru_ru-skating_0",
+        "context": "семейный чат",
+        "document_id": "ru-skating",
+        "entities": [
+          "Ёлка",
+          "Тверь",
+          "серебряная медаль",
+          "фигурное катание"
+        ],
+        "id": "MU5",
+        "mentioned_at": "T0-1799.990000",
+        "metadata": {},
+        "occurred_end": "T0-208799.990000",
+        "occurred_start": "T0-208799.990000",
+        "proof_count": null,
+        "scores": {
+          "final": 0.7031525114561137,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.34080574932115537
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Ёлка заняла второе место на соревнованиях по фигурному катанию в Твери и получила серебряную медаль | When: 27 февраля 2026 (позавчера от 1 марта 2026) | Where: Тверь | Involving: Ёлка (дочь Петра Ильича Соколова)",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s10-ru_ru-dacha_0",
+        "context": "",
+        "document_id": "ru-dacha",
+        "entities": [
+          "Ёлка",
+          "Василиса Огнёва",
+          "семья Соколовых"
+        ],
+        "id": "MU1",
+        "mentioned_at": "T0-899.990000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "proof_count": null,
+        "scores": {
+          "final": 0.5059973744583968,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Ёлка (из семьи Соколовых) обещала взять с собой на дачу подругу Василису Огнёву | Involving: Ёлка Соколова, Василиса Огнёва (подруга)",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Ёлка",
+          "Василиса Огнёва",
+          "семья Соколовых"
+        ],
+        "id": "OBS12",
+        "mentioned_at": "T0-899.990000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "proof_count": 1,
+        "scores": {
+          "final": 0.30799840184424154,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Ёлка Соколова обещала взять с собой на дачу подругу Василису Огнёву.",
+        "type": "observation"
       },
       {
         "attachments": null,
@@ -398,82 +418,24 @@
           "Ёлка",
           "Пётр Ильич Соколов",
           "Тверь",
-          "серебряная медаль",
           "фигурное катание"
         ],
-        "id": "OBS6",
+        "id": "OBS5",
         "mentioned_at": "T0-1800.000000",
-        "metadata": {},
+        "metadata": null,
         "occurred_end": "T0-208800.000000",
         "occurred_start": "T0-208800.000000",
+        "proof_count": 1,
         "scores": {
-          "final": 0.5053908675799086,
+          "final": 0.10986757990867577,
           "keyword": null,
           "reranker": null,
-          "semantic": 0.5234669591864701
+          "semantic": null
         },
         "source_fact_ids": null,
         "tags": [],
         "text": "Пётр Ильич Соколов отвёз дочь Ёлку на соревнования по фигурному катанию в Тверь 27 февраля 2026 года.",
         "type": "observation"
-      },
-      {
-        "attachments": null,
-        "chunk_id": null,
-        "context": null,
-        "document_id": null,
-        "entities": [
-          "Ёлка",
-          "Василиса Огнёва",
-          "Звенигород",
-          "Семья Соколовых",
-          "дача",
-          "картошка"
-        ],
-        "id": "OBS5",
-        "mentioned_at": "T0-900.000000",
-        "metadata": {},
-        "occurred_end": "T0+1173600.000000",
-        "occurred_start": "T0+1173600.000000",
-        "scores": {
-          "final": 0.30800000000000005,
-          "keyword": null,
-          "reranker": null,
-          "semantic": 0.366736762994855
-        },
-        "source_fact_ids": null,
-        "tags": [],
-        "text": "Ёлка обещала взять с собой подругу Василису Огнёву.",
-        "type": "observation"
-      },
-      {
-        "attachments": null,
-        "chunk_id": "s10-ru_ru-dacha_0",
-        "context": "",
-        "document_id": "ru-dacha",
-        "entities": [
-          "Ёлка",
-          "Василиса Огнёва",
-          "Звенигород",
-          "Семья Соколовых",
-          "дача",
-          "картошка"
-        ],
-        "id": "MU1",
-        "mentioned_at": "T0-900.000000",
-        "metadata": {},
-        "occurred_end": "T0+1173600.000000",
-        "occurred_start": "T0+1173600.000000",
-        "scores": {
-          "final": 0.10999999999999999,
-          "keyword": null,
-          "reranker": null,
-          "semantic": 0.3588423740315002
-        },
-        "source_fact_ids": null,
-        "tags": [],
-        "text": "Семья Соколовых поедет на дачу под Звенигородом сажать картошку; Ёлка обещала взять с собой подругу Василису Огнёву. | When: 15 марта 2026 года | Where: Дача под Звенигородом | Involving: Семья Соколовых; Ёлка и её подруга Василиса Огнёва",
-        "type": "world"
       }
     ],
     "source_facts": null,
