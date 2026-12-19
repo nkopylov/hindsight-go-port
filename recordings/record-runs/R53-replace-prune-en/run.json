@@ -67,16 +67,25 @@
     "rerecorded": false,
     "usage": {
       "chat": {
+        "replay": {
+          "prompt_tokens": 4,
+          "completion_tokens": 1,
+          "total_tokens": 5
+        },
         "upstream": {
-          "prompt_tokens": 8777,
-          "completion_tokens": 366,
-          "total_tokens": 9143
+          "prompt_tokens": 9958,
+          "completion_tokens": 365,
+          "total_tokens": 10323
         }
       },
       "embeddings": {
+        "replay": {
+          "prompt_tokens": 1,
+          "total_tokens": 1
+        },
         "upstream": {
-          "prompt_tokens": 99,
-          "total_tokens": 99
+          "prompt_tokens": 98,
+          "total_tokens": 98
         }
       }
     }

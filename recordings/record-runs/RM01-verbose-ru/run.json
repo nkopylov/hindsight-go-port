@@ -58,9 +58,9 @@
     "usage": {
       "chat": {
         "upstream": {
-          "prompt_tokens": 11321,
+          "prompt_tokens": 11750,
           "completion_tokens": 1264,
-          "total_tokens": 12585
+          "total_tokens": 13014
         }
       },
       "embeddings": {

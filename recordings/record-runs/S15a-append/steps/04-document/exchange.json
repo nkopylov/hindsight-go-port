@@ -9,11 +9,11 @@
     "content_hash": "0dc2cbba6cf17e06bbca90f6a76ffbee7f5a97544cf15dc7f40976b17a87aab2",
     "created_at": "2026-03-01T09:00:00+00:00",
     "updated_at": "2026-03-01T09:05:00+00:00",
-    "memory_unit_count": 1,
+    "memory_unit_count": 2,
     "nodes_by_fact_type": {
-      "world": 1,
+      "world": 2,
       "experience": 0,
-      "observation": 4
+      "observation": 3
     },
     "tags": [
       "session:s15a"
@@ -43,11 +43,11 @@
       "session_id": "s15a"
     },
     "id": "session-s15a",
-    "memory_unit_count": 1,
+    "memory_unit_count": 2,
     "nodes_by_fact_type": {
       "experience": 0,
-      "observation": 4,
-      "world": 1
+      "observation": 3,
+      "world": 2
     },
     "observation_scopes": "shared",
     "original_text": "Session log: Saskia Thistlewood asked for a reminder to renew the allotment lease before the end of March.\nSession log: Saskia Thistlewood added that the lease costs 48 euros and is paid at the town hall counter.",

@@ -9,9 +9,9 @@
     "offset": 0,
     "operations": [
       {
-        "id": "ec0b611e-6826-49d2-94dc-4fa2eab6c40e",
+        "id": "e4b68d7f-d301-4e0e-a9e1-162963a48ad5",
         "task_type": "batch_retain",
-        "operation_id": "ec0b611e-6826-49d2-94dc-4fa2eab6c40e",
+        "operation_id": "e4b68d7f-d301-4e0e-a9e1-162963a48ad5",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "pottery",
@@ -20,6 +20,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -27,9 +29,9 @@
         "progress": null
       },
       {
-        "id": "11edf0ea-89aa-4bb5-aec2-a3d0509da905",
+        "id": "59d0e6b1-b57a-43b4-8c58-fdc91c8d1321",
         "task_type": "retain",
-        "operation_id": "11edf0ea-89aa-4bb5-aec2-a3d0509da905",
+        "operation_id": "59d0e6b1-b57a-43b4-8c58-fdc91c8d1321",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "pottery",
@@ -38,6 +40,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": "2026-03-01T09:00:00+00:00",
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -53,9 +57,9 @@
         }
       },
       {
-        "id": "cdfcfcb5-ecc2-4de3-af16-b100e6bf0301",
+        "id": "7dd29bd3-09e4-49c1-9d7c-1bf08cd03f18",
         "task_type": "retain",
-        "operation_id": "cdfcfcb5-ecc2-4de3-af16-b100e6bf0301",
+        "operation_id": "7dd29bd3-09e4-49c1-9d7c-1bf08cd03f18",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "bowl",
@@ -64,6 +68,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": "2026-03-01T09:00:00+00:00",
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -79,9 +85,9 @@
         }
       },
       {
-        "id": "0c59ba9b-6ecf-4b3d-b1a2-94b5ee7896c1",
+        "id": "fa5ef5f3-b9f0-4ada-a6dc-281f6e27aacb",
         "task_type": "batch_retain",
-        "operation_id": "0c59ba9b-6ecf-4b3d-b1a2-94b5ee7896c1",
+        "operation_id": "fa5ef5f3-b9f0-4ada-a6dc-281f6e27aacb",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "bowl",
@@ -90,6 +96,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -104,6 +112,7 @@
     "offset": 0,
     "operations": [
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "pottery",
@@ -117,11 +126,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+0.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "pottery",
@@ -143,11 +154,13 @@
           "total": 1
         },
         "retry_count": 0,
+        "started_at": "T0+0.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+0.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "bowl",
@@ -169,11 +182,13 @@
           "total": 1
         },
         "retry_count": 0,
+        "started_at": "T0+0.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+0.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "bowl",
@@ -187,6 +202,7 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+0.000000"

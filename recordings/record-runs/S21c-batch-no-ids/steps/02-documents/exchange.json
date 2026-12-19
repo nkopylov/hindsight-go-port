@@ -5,7 +5,7 @@
   "body": {
     "items": [
       {
-        "id": "0f13e9ff-41bd-4cc8-89f1-6ad65e791c72",
+        "id": "51ded4ee-798d-4e04-9468-0a741a350a57",
         "bank_id": "s21c-batch",
         "content_hash": "9a197e27f68886b3d6203185cb06d2fe4c820c9b30c7d2eaa6815fee322bc3bb",
         "created_at": "2026-03-01T09:00:00+00:00",
@@ -23,7 +23,8 @@
     "total": 1,
     "limit": 100,
     "offset": 0,
-    "total_is_estimate": false
+    "total_is_estimate": false,
+    "next_cursor": null
   },
   "normalized_body": {
     "items": [
@@ -44,6 +45,7 @@
       }
     ],
     "limit": 100,
+    "next_cursor": null,
     "offset": 0,
     "total": 1,
     "total_is_estimate": false

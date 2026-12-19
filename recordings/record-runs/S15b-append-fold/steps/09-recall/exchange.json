@@ -13,67 +13,35 @@
   "body": {
     "results": [
       {
-        "id": "46d7295a-ad13-4d43-be84-a58944a85811",
-        "text": "Dorian Sallow pidió a Casimir Quint que lleve la máquina de coser.",
+        "id": "b0283566-162e-404e-a805-de81a60a9256",
+        "text": "Dorian Sallow asked Casimir Quint to bring the sewing machine to the repair café.",
         "type": "observation",
         "entities": [
           "Casimir Quint",
           "Dorian Sallow",
-          "estaciones de soldadura",
-          "máquina de coser"
+          "sewing machine"
         ],
         "context": null,
         "occurred_start": null,
         "occurred_end": null,
-        "mentioned_at": "2026-03-01T08:52:00+00:00",
+        "mentioned_at": "2026-03-01T08:52:00.010000+00:00",
         "document_id": null,
         "metadata": {},
         "chunk_id": null,
         "tags": [],
         "source_fact_ids": null,
+        "proof_count": 1,
         "scores": {
-          "final": 1.0999969558599696,
+          "final": 1.099996955923389,
           "reranker": null,
-          "semantic": 0.4651598674134625,
+          "semantic": 0.7004148185500407,
           "keyword": null
         },
         "attachments": null
       },
       {
-        "id": "a50f1418-78ba-42df-a1fa-6969a554f2bd",
-        "text": "Dorian Sallow traerá dos estaciones de soldadura y pidió a Casimir Quint que lleve la máquina de coser. | Involving: Dorian Sallow, Casimir Quint",
-        "type": "world",
-        "entities": [
-          "Casimir Quint",
-          "Dorian Sallow",
-          "estaciones de soldadura",
-          "máquina de coser"
-        ],
-        "context": "",
-        "occurred_start": null,
-        "occurred_end": null,
-        "mentioned_at": "2026-03-01T08:52:00+00:00",
-        "document_id": "session-s15b",
-        "metadata": {
-          "platform": "telegram",
-          "session_id": "s15b"
-        },
-        "chunk_id": "s15b-fold_session-s15b_1",
-        "tags": [
-          "session:s15b"
-        ],
-        "source_fact_ids": null,
-        "scores": {
-          "final": 0.7699978691019786,
-          "reranker": null,
-          "semantic": 0.40905981934716196,
-          "keyword": null
-        },
-        "attachments": null
-      },
-      {
-        "id": "897e0432-3786-46f7-a64b-844d1d7759a0",
-        "text": "Dorian Sallow booked the village hall for the repair café scheduled for April 11, 2026.",
+        "id": "c1310060-c378-4166-bdc8-1ac59edbd6d5",
+        "text": "Dorian Sallow booked the village hall for the repair café on April 11, 2026.",
         "type": "observation",
         "entities": [
           "Dorian Sallow",
@@ -89,41 +57,37 @@
         "chunk_id": null,
         "tags": [],
         "source_fact_ids": null,
+        "proof_count": 1,
         "scores": {
-          "final": 0.44000000000000006,
+          "final": 0.6050000000000001,
           "reranker": null,
-          "semantic": 0.34907326741205336,
+          "semantic": 0.47513112277574165,
           "keyword": null
         },
         "attachments": null
       },
       {
-        "id": "94c7c4d5-73e3-4d60-9aae-bd4f53107d8e",
-        "text": "Dorian Sallow booked the village hall for the repair café, scheduled for April 11, 2026. | When: April 11, 2026 | Where: village hall | Involving: Dorian Sallow",
-        "type": "world",
+        "id": "106170b0-8652-47dc-a454-55231d61914d",
+        "text": "Dorian Sallow will bring two soldering stations to the repair café.",
+        "type": "observation",
         "entities": [
           "Dorian Sallow",
-          "repair café",
-          "village hall"
+          "soldering stations"
         ],
-        "context": "",
-        "occurred_start": "2026-04-10T23:00:00+00:00",
-        "occurred_end": "2026-04-10T23:00:00+00:00",
-        "mentioned_at": "2026-03-01T08:50:00+00:00",
-        "document_id": "session-s15b",
-        "metadata": {
-          "platform": "telegram",
-          "session_id": "s15b"
-        },
-        "chunk_id": "s15b-fold_session-s15b_0",
-        "tags": [
-          "session:s15b"
-        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-03-01T08:52:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
         "source_fact_ids": null,
+        "proof_count": 1,
         "scores": {
-          "final": 0.10999999999999999,
+          "final": 0.10999969558599694,
           "reranker": null,
-          "semantic": 0.34359957852751866,
+          "semantic": 0.44642857728259977,
           "keyword": null
         },
         "attachments": null
@@ -132,33 +96,33 @@
     "trace": null,
     "entities": {
       "Casimir Quint": {
-        "entity_id": "da33b034-4e88-42cf-b85e-d32a890e265e",
+        "entity_id": "ebeed042-1cd8-48f7-bbde-ef9a089a60db",
         "canonical_name": "Casimir Quint",
         "observations": []
       },
       "Dorian Sallow": {
-        "entity_id": "fb4da764-5197-4cde-88b9-77f14a13461c",
+        "entity_id": "f3a5ae3d-060c-449c-b459-53be73af7642",
         "canonical_name": "Dorian Sallow",
         "observations": []
       },
-      "estaciones de soldadura": {
-        "entity_id": "989c3b56-b245-4ede-b5f9-17d9376d3d0f",
-        "canonical_name": "estaciones de soldadura",
-        "observations": []
-      },
-      "máquina de coser": {
-        "entity_id": "86274887-d908-4bee-8ff7-718971b2f99e",
-        "canonical_name": "máquina de coser",
+      "sewing machine": {
+        "entity_id": "2c88b883-307c-4e9e-8ef4-d2acc5a97921",
+        "canonical_name": "sewing machine",
         "observations": []
       },
       "repair café": {
-        "entity_id": "f6a0a9f1-44c5-446f-a149-8e9c47d0eb05",
+        "entity_id": "f40d07c0-9614-48eb-836d-ff08dfb2336c",
         "canonical_name": "repair café",
         "observations": []
       },
       "village hall": {
-        "entity_id": "3e86037e-3d04-4a58-8c5b-59c39c2317ed",
+        "entity_id": "6ef32a37-6ec7-4037-bbf5-d8b0946c2744",
         "canonical_name": "village hall",
+        "observations": []
+      },
+      "soldering stations": {
+        "entity_id": "e296b82e-ef58-4efd-bb4c-b3e2f77c1836",
+        "canonical_name": "soldering stations",
         "observations": []
       }
     },
@@ -187,18 +151,18 @@
         "entity_id": "E2",
         "observations": []
       },
-      "estaciones de soldadura": {
-        "canonical_name": "estaciones de soldadura",
+      "repair café": {
+        "canonical_name": "repair café",
         "entity_id": "E3",
         "observations": []
       },
-      "máquina de coser": {
-        "canonical_name": "máquina de coser",
+      "sewing machine": {
+        "canonical_name": "sewing machine",
         "entity_id": "E4",
         "observations": []
       },
-      "repair café": {
-        "canonical_name": "repair café",
+      "soldering stations": {
+        "canonical_name": "soldering stations",
         "entity_id": "E5",
         "observations": []
       },
@@ -217,56 +181,24 @@
         "entities": [
           "Casimir Quint",
           "Dorian Sallow",
-          "estaciones de soldadura",
-          "máquina de coser"
+          "sewing machine"
         ],
         "id": "OBS2",
-        "mentioned_at": "T0-480.000000",
+        "mentioned_at": "T0-479.990000",
         "metadata": {},
         "occurred_end": null,
         "occurred_start": null,
+        "proof_count": 1,
         "scores": {
-          "final": 1.0999969558599696,
+          "final": 1.099996955923389,
           "keyword": null,
           "reranker": null,
-          "semantic": 0.4651598674134625
+          "semantic": 0.7004148185500407
         },
         "source_fact_ids": null,
         "tags": [],
-        "text": "Dorian Sallow pidió a Casimir Quint que lleve la máquina de coser.",
+        "text": "Dorian Sallow asked Casimir Quint to bring the sewing machine to the repair café.",
         "type": "observation"
-      },
-      {
-        "attachments": null,
-        "chunk_id": "s15b-fold_session-s15b_1",
-        "context": "",
-        "document_id": "session-s15b",
-        "entities": [
-          "Casimir Quint",
-          "Dorian Sallow",
-          "estaciones de soldadura",
-          "máquina de coser"
-        ],
-        "id": "MU2",
-        "mentioned_at": "T0-480.000000",
-        "metadata": {
-          "platform": "telegram",
-          "session_id": "s15b"
-        },
-        "occurred_end": null,
-        "occurred_start": null,
-        "scores": {
-          "final": 0.7699978691019786,
-          "keyword": null,
-          "reranker": null,
-          "semantic": 0.40905981934716196
-        },
-        "source_fact_ids": null,
-        "tags": [
-          "session:s15b"
-        ],
-        "text": "Dorian Sallow traerá dos estaciones de soldadura y pidió a Casimir Quint que lleve la máquina de coser. | Involving: Dorian Sallow, Casimir Quint",
-        "type": "world"
       },
       {
         "attachments": null,
@@ -278,52 +210,48 @@
           "repair café",
           "village hall"
         ],
-        "id": "OBS3",
+        "id": "OBS1",
         "mentioned_at": "T0-600.000000",
         "metadata": {},
         "occurred_end": "T0+3506400.000000",
         "occurred_start": "T0+3506400.000000",
+        "proof_count": 1,
         "scores": {
-          "final": 0.44000000000000006,
+          "final": 0.6050000000000001,
           "keyword": null,
           "reranker": null,
-          "semantic": 0.34907326741205336
+          "semantic": 0.47513112277574165
         },
         "source_fact_ids": null,
         "tags": [],
-        "text": "Dorian Sallow booked the village hall for the repair café scheduled for April 11, 2026.",
+        "text": "Dorian Sallow booked the village hall for the repair café on April 11, 2026.",
         "type": "observation"
       },
       {
         "attachments": null,
-        "chunk_id": "s15b-fold_session-s15b_0",
-        "context": "",
-        "document_id": "session-s15b",
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
         "entities": [
           "Dorian Sallow",
-          "repair café",
-          "village hall"
+          "soldering stations"
         ],
-        "id": "MU1",
-        "mentioned_at": "T0-600.000000",
-        "metadata": {
-          "platform": "telegram",
-          "session_id": "s15b"
-        },
-        "occurred_end": "T0+3506400.000000",
-        "occurred_start": "T0+3506400.000000",
+        "id": "OBS3",
+        "mentioned_at": "T0-480.000000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "proof_count": 1,
         "scores": {
-          "final": 0.10999999999999999,
+          "final": 0.10999969558599694,
           "keyword": null,
           "reranker": null,
-          "semantic": 0.34359957852751866
+          "semantic": 0.44642857728259977
         },
         "source_fact_ids": null,
-        "tags": [
-          "session:s15b"
-        ],
-        "text": "Dorian Sallow booked the village hall for the repair café, scheduled for April 11, 2026. | When: April 11, 2026 | Where: village hall | Involving: Dorian Sallow",
-        "type": "world"
+        "tags": [],
+        "text": "Dorian Sallow will bring two soldering stations to the repair café.",
+        "type": "observation"
       }
     ],
     "source_facts": null,

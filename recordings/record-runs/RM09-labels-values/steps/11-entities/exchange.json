@@ -5,7 +5,7 @@
   "body": {
     "items": [
       {
-        "id": "0ecef027-7138-4428-b496-fa6e694d5fc5",
+        "id": "74a9fc71-504d-4bfc-a40d-e61ee863908c",
         "canonical_name": "Craft:Pottery",
         "mention_count": 2,
         "first_seen": "2026-02-11T00:00:00.010000+00:00",
@@ -13,7 +13,7 @@
         "metadata": {}
       },
       {
-        "id": "118e5813-882a-4f3b-bafd-2d399c2d5eac",
+        "id": "5f16668f-3f5d-4e84-8b2d-f1bb3c647d2f",
         "canonical_name": "material:wool",
         "mention_count": 1,
         "first_seen": "2026-02-12T09:00:00.020000+00:00",
@@ -21,15 +21,7 @@
         "metadata": {}
       },
       {
-        "id": "db1f0b54-a89f-4f5b-b029-e0a4bc477e00",
-        "canonical_name": "Craft:weaving",
-        "mention_count": 1,
-        "first_seen": "2026-02-12T09:00:00.020000+00:00",
-        "last_seen": "2026-02-12T09:00:00.020000+00:00",
-        "metadata": {}
-      },
-      {
-        "id": "f8a3ea7c-e6e6-4df7-aa0e-5dd11016e986",
+        "id": "acc64374-bbbf-47d2-b018-7baa6bfb6910",
         "canonical_name": "Lionel Feverel",
         "mention_count": 1,
         "first_seen": "2026-02-12T09:00:00.020000+00:00",
@@ -37,15 +29,15 @@
         "metadata": {}
       },
       {
-        "id": "1dc7255f-bcac-485b-a3f4-bd62d6a5492b",
-        "canonical_name": "material:clay",
+        "id": "f8327d69-1657-4215-8b95-f45345b375f9",
+        "canonical_name": "Craft:weaving",
         "mention_count": 1,
-        "first_seen": "2026-02-12T09:00:00+00:00",
-        "last_seen": "2026-02-12T09:00:00+00:00",
+        "first_seen": "2026-02-12T09:00:00.020000+00:00",
+        "last_seen": "2026-02-12T09:00:00.020000+00:00",
         "metadata": {}
       },
       {
-        "id": "47e74f39-78d9-445f-9271-49277987d0a9",
+        "id": "5cefb229-30da-4322-be6b-b9b225635087",
         "canonical_name": "Ottoline Feverel",
         "mention_count": 1,
         "first_seen": "2026-02-12T09:00:00+00:00",
@@ -53,7 +45,15 @@
         "metadata": {}
       },
       {
-        "id": "ca44fa63-4a50-441e-bd23-2048215b76ae",
+        "id": "967f91cd-c6ff-44cd-9ac0-0a0cffefb06e",
+        "canonical_name": "material:clay",
+        "mention_count": 1,
+        "first_seen": "2026-02-12T09:00:00+00:00",
+        "last_seen": "2026-02-12T09:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "f699a205-808e-46d4-8626-ac186034b833",
         "canonical_name": "material:ash",
         "mention_count": 1,
         "first_seen": "2026-02-12T09:00:00+00:00",
@@ -61,7 +61,7 @@
         "metadata": {}
       },
       {
-        "id": "cf1011a8-94cf-4562-b829-1870f0afa6f5",
+        "id": "b5d75a3f-dd7d-4d22-9171-b2f79cbde250",
         "canonical_name": "Winchcombe",
         "mention_count": 1,
         "first_seen": "2026-02-11T00:00:00.010000+00:00",
@@ -69,7 +69,7 @@
         "metadata": {}
       },
       {
-        "id": "f19244c0-d21a-40a5-8837-d8c49e147d6a",
+        "id": "bf259ede-bcf3-4d8e-8a09-ead940c203d2",
         "canonical_name": "mood:happy",
         "mention_count": 1,
         "first_seen": "2026-02-11T00:00:00.010000+00:00",
@@ -100,14 +100,6 @@
         "metadata": {}
       },
       {
-        "canonical_name": "Craft:weaving",
-        "first_seen": "T0-1468799.980000",
-        "id": "E2",
-        "last_seen": "T0-1468799.980000",
-        "mention_count": 1,
-        "metadata": {}
-      },
-      {
         "canonical_name": "Lionel Feverel",
         "first_seen": "T0-1468799.980000",
         "id": "E3",
@@ -116,10 +108,10 @@
         "metadata": {}
       },
       {
-        "canonical_name": "material:clay",
-        "first_seen": "T0-1468800.000000",
-        "id": "E7",
-        "last_seen": "T0-1468800.000000",
+        "canonical_name": "Craft:weaving",
+        "first_seen": "T0-1468799.980000",
+        "id": "E2",
+        "last_seen": "T0-1468799.980000",
         "mention_count": 1,
         "metadata": {}
       },
@@ -127,6 +119,14 @@
         "canonical_name": "Ottoline Feverel",
         "first_seen": "T0-1468800.000000",
         "id": "E4",
+        "last_seen": "T0-1468800.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "material:clay",
+        "first_seen": "T0-1468800.000000",
+        "id": "E7",
         "last_seen": "T0-1468800.000000",
         "mention_count": 1,
         "metadata": {}

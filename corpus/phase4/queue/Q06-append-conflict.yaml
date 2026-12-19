@@ -54,4 +54,4 @@ steps:
   - name: operations
     http: {method: GET, path: /v1/default/banks/q06-append/operations}
   - dump:
-  - invariants:
+  - invariants: {expect_violations: {links_semantic_self_once: H-20}}

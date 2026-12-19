@@ -9,9 +9,9 @@
     "offset": 0,
     "operations": [
       {
-        "id": "7a6927d3-a68a-4a24-8803-1f436fdf0d7d",
+        "id": "e578885d-7a67-49ce-b5ec-1fcfca0223da",
         "task_type": "graph_maintenance",
-        "operation_id": "7a6927d3-a68a-4a24-8803-1f436fdf0d7d",
+        "operation_id": "e578885d-7a67-49ce-b5ec-1fcfca0223da",
         "operation_type": "graph_maintenance",
         "items_count": 0,
         "document_id": null,
@@ -20,6 +20,8 @@
         "details": null,
         "created_at": "2026-03-01T09:04:00+00:00",
         "updated_at": "2026-03-01T09:04:00+00:00",
+        "started_at": "2026-03-01T09:04:00+00:00",
+        "completed_at": "2026-03-01T09:04:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -27,9 +29,9 @@
         "progress": null
       },
       {
-        "id": "8d5a3660-a1a4-40ba-b716-6bba9af5675b",
+        "id": "4d36d047-8755-475f-bf58-cb45321b97dd",
         "task_type": "graph_maintenance",
-        "operation_id": "8d5a3660-a1a4-40ba-b716-6bba9af5675b",
+        "operation_id": "4d36d047-8755-475f-bf58-cb45321b97dd",
         "operation_type": "graph_maintenance",
         "items_count": 0,
         "document_id": null,
@@ -38,6 +40,8 @@
         "details": null,
         "created_at": "2026-03-01T09:03:00+00:00",
         "updated_at": "2026-03-01T09:03:00+00:00",
+        "started_at": "2026-03-01T09:03:00+00:00",
+        "completed_at": "2026-03-01T09:03:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -45,9 +49,9 @@
         "progress": null
       },
       {
-        "id": "649d6721-7174-4b27-b63d-62cdc77be13a",
+        "id": "e333d063-6f93-49f1-8261-a872e4db4584",
         "task_type": "graph_maintenance",
-        "operation_id": "649d6721-7174-4b27-b63d-62cdc77be13a",
+        "operation_id": "e333d063-6f93-49f1-8261-a872e4db4584",
         "operation_type": "graph_maintenance",
         "items_count": 0,
         "document_id": null,
@@ -56,6 +60,8 @@
         "details": null,
         "created_at": "2026-03-01T09:02:00+00:00",
         "updated_at": "2026-03-01T09:02:00+00:00",
+        "started_at": "2026-03-01T09:02:00+00:00",
+        "completed_at": "2026-03-01T09:02:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -63,9 +69,9 @@
         "progress": null
       },
       {
-        "id": "5c7ab6e0-874b-4295-8551-08cd2bc336bf",
+        "id": "f01b8593-f914-473e-a635-11d5e2a4c4ee",
         "task_type": "graph_maintenance",
-        "operation_id": "5c7ab6e0-874b-4295-8551-08cd2bc336bf",
+        "operation_id": "f01b8593-f914-473e-a635-11d5e2a4c4ee",
         "operation_type": "graph_maintenance",
         "items_count": 0,
         "document_id": null,
@@ -74,6 +80,8 @@
         "details": null,
         "created_at": "2026-03-01T09:01:00+00:00",
         "updated_at": "2026-03-01T09:01:00+00:00",
+        "started_at": "2026-03-01T09:01:00+00:00",
+        "completed_at": "2026-03-01T09:01:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -81,9 +89,9 @@
         "progress": null
       },
       {
-        "id": "e57905dd-9f51-4839-b63d-87587d19954b",
+        "id": "e4113bb6-d18b-41fe-9311-3b7c82f401d6",
         "task_type": "retain",
-        "operation_id": "e57905dd-9f51-4839-b63d-87587d19954b",
+        "operation_id": "e4113bb6-d18b-41fe-9311-3b7c82f401d6",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "clinic",
@@ -92,6 +100,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": "2026-03-01T09:00:00+00:00",
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -107,9 +117,9 @@
         }
       },
       {
-        "id": "a2ce8da4-0f5d-4be7-ac45-f9f1148ecb91",
+        "id": "91b48158-b0c2-4eae-8c2a-5350ed639e1f",
         "task_type": "batch_retain",
-        "operation_id": "a2ce8da4-0f5d-4be7-ac45-f9f1148ecb91",
+        "operation_id": "91b48158-b0c2-4eae-8c2a-5350ed639e1f",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "clinic",
@@ -118,6 +128,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -125,9 +137,9 @@
         "progress": null
       },
       {
-        "id": "9292e19d-f5eb-46ab-b5fd-765194920187",
+        "id": "388f4eb8-6a62-4179-b4a0-45ca7a776f58",
         "task_type": "batch_retain",
-        "operation_id": "9292e19d-f5eb-46ab-b5fd-765194920187",
+        "operation_id": "388f4eb8-6a62-4179-b4a0-45ca7a776f58",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "clinic-2",
@@ -136,6 +148,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -143,9 +157,9 @@
         "progress": null
       },
       {
-        "id": "7079b293-dfd9-4644-ba72-0d178c12443f",
+        "id": "8cf4deaa-6863-4869-89fe-19ea113e77fa",
         "task_type": "retain",
-        "operation_id": "7079b293-dfd9-4644-ba72-0d178c12443f",
+        "operation_id": "8cf4deaa-6863-4869-89fe-19ea113e77fa",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "clinic-2",
@@ -154,6 +168,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": "2026-03-01T09:00:00+00:00",
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -176,6 +192,7 @@
     "offset": 0,
     "operations": [
       {
+        "completed_at": "T0+240.000000",
         "created_at": "T0+240.000000",
         "details": null,
         "document_id": null,
@@ -189,11 +206,13 @@
         "operation_type": "graph_maintenance",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+240.000000",
         "status": "completed",
         "task_type": "graph_maintenance",
         "updated_at": "T0+240.000000"
       },
       {
+        "completed_at": "T0+180.000000",
         "created_at": "T0+180.000000",
         "details": null,
         "document_id": null,
@@ -207,11 +226,13 @@
         "operation_type": "graph_maintenance",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+180.000000",
         "status": "completed",
         "task_type": "graph_maintenance",
         "updated_at": "T0+180.000000"
       },
       {
+        "completed_at": "T0+120.000000",
         "created_at": "T0+120.000000",
         "details": null,
         "document_id": null,
@@ -225,11 +246,13 @@
         "operation_type": "graph_maintenance",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+120.000000",
         "status": "completed",
         "task_type": "graph_maintenance",
         "updated_at": "T0+120.000000"
       },
       {
+        "completed_at": "T0+60.000000",
         "created_at": "T0+60.000000",
         "details": null,
         "document_id": null,
@@ -243,11 +266,13 @@
         "operation_type": "graph_maintenance",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+60.000000",
         "status": "completed",
         "task_type": "graph_maintenance",
         "updated_at": "T0+60.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "clinic",
@@ -269,11 +294,13 @@
           "total": 1
         },
         "retry_count": 0,
+        "started_at": "T0+0.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+0.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "clinic",
@@ -287,11 +314,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+0.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "clinic-2",
@@ -305,11 +334,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+0.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "clinic-2",
@@ -331,6 +362,7 @@
           "total": 1
         },
         "retry_count": 0,
+        "started_at": "T0+0.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+0.000000"

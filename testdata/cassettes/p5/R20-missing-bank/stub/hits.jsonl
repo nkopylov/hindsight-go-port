@@ -1,4 +1,4 @@
 {"seq": 1, "step": "reflect", "tools": ["search_observations"], "rule": 3, "label": "3: reflect"}
 {"seq": 2, "step": "reflect", "tools": ["recall"], "rule": 3, "label": "3: reflect"}
 {"seq": 3, "step": "reflect", "tools": ["search_observations", "recall", "expand", "answer_ready"], "rule": 2, "label": "2: reflect"}
-{"seq": 4, "step": "reflect", "tools": ["done"], "rule": 1, "label": "1: reflect"}
+{"seq": 4, "step": "reflect_closing", "tools": ["done"], "rule": 1, "label": "1: reflect"}

@@ -9,9 +9,9 @@
     "offset": 0,
     "operations": [
       {
-        "id": "afabc4c4-7da0-46e9-a53b-55702e12184f",
+        "id": "f662b7e8-12d6-46c3-808a-e08415b3a4a7",
         "task_type": "retain",
-        "operation_id": "afabc4c4-7da0-46e9-a53b-55702e12184f",
+        "operation_id": "f662b7e8-12d6-46c3-808a-e08415b3a4a7",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "sosnovka-chronicle",
@@ -20,6 +20,8 @@
         "details": null,
         "created_at": "2026-03-01T10:00:00+00:00",
         "updated_at": "2026-03-01T10:00:00+00:00",
+        "started_at": "2026-03-01T10:00:00+00:00",
+        "completed_at": "2026-03-01T10:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -27,9 +29,9 @@
         "progress": null
       },
       {
-        "id": "24754efc-812c-47f7-9860-c74b905727f3",
+        "id": "e3756c0e-bf53-4708-8325-9afa27e85917",
         "task_type": "batch_retain",
-        "operation_id": "24754efc-812c-47f7-9860-c74b905727f3",
+        "operation_id": "e3756c0e-bf53-4708-8325-9afa27e85917",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "sosnovka-chronicle",
@@ -38,6 +40,8 @@
         "details": null,
         "created_at": "2026-03-01T10:00:00+00:00",
         "updated_at": "2026-03-01T10:00:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T10:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -45,9 +49,9 @@
         "progress": null
       },
       {
-        "id": "26572ddc-1d1d-4c17-a26e-8fab715ea069",
+        "id": "e4e62e70-5ce4-4944-8d6f-8c19e4da2ad0",
         "task_type": "graph_maintenance",
-        "operation_id": "26572ddc-1d1d-4c17-a26e-8fab715ea069",
+        "operation_id": "e4e62e70-5ce4-4944-8d6f-8c19e4da2ad0",
         "operation_type": "graph_maintenance",
         "items_count": 0,
         "document_id": null,
@@ -56,6 +60,8 @@
         "details": null,
         "created_at": "2026-03-01T10:00:00+00:00",
         "updated_at": "2026-03-01T10:00:00+00:00",
+        "started_at": "2026-03-01T10:00:00+00:00",
+        "completed_at": "2026-03-01T10:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -63,9 +69,9 @@
         "progress": null
       },
       {
-        "id": "efe2119b-fbab-4deb-9aca-0efa70b73cdb",
+        "id": "f454a348-c409-48c0-a9e1-87fad7fc140b",
         "task_type": "retain",
-        "operation_id": "efe2119b-fbab-4deb-9aca-0efa70b73cdb",
+        "operation_id": "f454a348-c409-48c0-a9e1-87fad7fc140b",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "sosnovka-chronicle",
@@ -74,6 +80,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": "2026-03-01T09:00:00+00:00",
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -89,9 +97,9 @@
         }
       },
       {
-        "id": "afcd83d8-53e8-4e70-998f-34fb714c497f",
+        "id": "bbb23b5f-4741-4069-9203-bad8f0bded49",
         "task_type": "batch_retain",
-        "operation_id": "afcd83d8-53e8-4e70-998f-34fb714c497f",
+        "operation_id": "bbb23b5f-4741-4069-9203-bad8f0bded49",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "sosnovka-chronicle",
@@ -100,6 +108,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -114,6 +124,7 @@
     "offset": 0,
     "operations": [
       {
+        "completed_at": "T0+3600.000000",
         "created_at": "T0+3600.000000",
         "details": null,
         "document_id": "sosnovka-chronicle",
@@ -127,11 +138,13 @@
         "operation_type": "retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+3600.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+3600.000000"
       },
       {
+        "completed_at": "T0+3600.000000",
         "created_at": "T0+3600.000000",
         "details": null,
         "document_id": "sosnovka-chronicle",
@@ -145,11 +158,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+3600.000000"
       },
       {
+        "completed_at": "T0+3600.000000",
         "created_at": "T0+3600.000000",
         "details": null,
         "document_id": null,
@@ -163,11 +178,13 @@
         "operation_type": "graph_maintenance",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+3600.000000",
         "status": "completed",
         "task_type": "graph_maintenance",
         "updated_at": "T0+3600.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "sosnovka-chronicle",
@@ -189,11 +206,13 @@
           "total": 3
         },
         "retry_count": 0,
+        "started_at": "T0+0.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+0.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "sosnovka-chronicle",
@@ -207,6 +226,7 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+0.000000"

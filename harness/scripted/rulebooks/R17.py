@@ -4,7 +4,7 @@ EXPECT = {
     "requests": ["Call `recall` now", "Call `search_observations` now"],
     "responses": ["team:alpha", "team:betta"],
     "trace": [
-        ["reflect", "tools=[recall((query='garden'"],
+        ["reflect", "tools=[recall((query_length=6,"],
     ],
 }
 

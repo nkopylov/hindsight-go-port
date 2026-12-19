@@ -11,47 +11,56 @@
       "name": "02-append-1",
       "kind": "http",
       "endpoint": "POST /v1/default/banks/r16-fold/memories",
-      "status": 200
+      "status": 200,
+      "no_wait": true
     },
     {
       "name": "03-advance_clock",
-      "kind": "advance_clock"
+      "kind": "advance_clock",
+      "no_wait": true
     },
     {
       "name": "04-append-2",
       "kind": "http",
       "endpoint": "POST /v1/default/banks/r16-fold/memories",
-      "status": 200
+      "status": 200,
+      "no_wait": true
     },
     {
       "name": "05-advance_clock",
-      "kind": "advance_clock"
+      "kind": "advance_clock",
+      "no_wait": true
     },
     {
       "name": "06-append-3",
       "kind": "http",
       "endpoint": "POST /v1/default/banks/r16-fold/memories",
-      "status": 200
+      "status": 200,
+      "no_wait": true
     },
     {
       "name": "07-advance_clock",
-      "kind": "advance_clock"
+      "kind": "advance_clock",
+      "no_wait": true
     },
     {
       "name": "08-append-4",
       "kind": "http",
       "endpoint": "POST /v1/default/banks/r16-fold/memories",
-      "status": 200
+      "status": 200,
+      "no_wait": true
     },
     {
       "name": "09-advance_clock",
-      "kind": "advance_clock"
+      "kind": "advance_clock",
+      "no_wait": true
     },
     {
       "name": "10-append-5",
       "kind": "http",
       "endpoint": "POST /v1/default/banks/r16-fold/memories",
-      "status": 200
+      "status": 200,
+      "no_wait": true
     },
     {
       "name": "11-wait_quiescent",
@@ -109,9 +118,9 @@
           "total_tokens": 15
         },
         "upstream": {
-          "prompt_tokens": 3199,
+          "prompt_tokens": 3594,
           "completion_tokens": 887,
-          "total_tokens": 4086
+          "total_tokens": 4481
         }
       },
       "embeddings": {
