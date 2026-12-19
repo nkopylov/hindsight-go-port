@@ -30,6 +30,8 @@
 {"id": "list-content", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models?detail=content"}
 {"id": "list-full", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models?detail=full"}
 {"id": "list-config", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models?detail=config"}
+{"id": "list-basic", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models?detail=basic"}
+{"id": "list-basic-tags", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models?detail=basic&tags=a"}
 {"id": "list-tag-a", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models?tags=a"}
 {"id": "list-tags-all", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models?tags=a&tags=b&tags_match=all"}
 {"id": "list-tags-exact", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models?tags=a&tags_match=exact"}
@@ -44,6 +46,7 @@
 {"id": "list-alias", "method": "GET", "path": "/v1/default/banks/mm-new/mental-models"}
 {"id": "get-m1", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models/m1"}
 {"id": "get-m2", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models/m2"}
+{"id": "get-m1-basic", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models/m1?detail=basic"}
 {"id": "get-m3", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models/m3"}
 {"id": "get-m4", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models/m4"}
 {"id": "get-m1-metadata", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models/m1?detail=metadata"}

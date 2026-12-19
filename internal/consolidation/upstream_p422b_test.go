@@ -394,7 +394,7 @@ func TestActionSourceFactIDsDropRepeats(t *testing.T) {
 	for _, id := range order {
 		creates.Facts = append(creates.Facts, core.FactDecision{FactID: id, Kind: "lasting", Adds: "no", SameAsFact: &a})
 	}
-	got, err := creates.ToActions(map[string]string{}, notes, never, never)
+	got, err := creates.ToActions(map[string]string{}, notes, never, true)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -407,7 +407,7 @@ func TestActionSourceFactIDsDropRepeats(t *testing.T) {
 		updates.Facts = append(updates.Facts, core.FactDecision{FactID: id, Kind: "lasting", Adds: "no",
 			Existing: []core.ObservationChange{{ObservationID: "o", Effect: "changes", Text: "t"}}})
 	}
-	got, err = updates.ToActions(map[string]string{"o": "old"}, notes, never, never)
+	got, err = updates.ToActions(map[string]string{"o": "old"}, notes, never, true)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -419,7 +419,7 @@ func TestActionSourceFactIDsDropRepeats(t *testing.T) {
 func TestBuildObservationsForLLMShowsEachSourceOnce(t *testing.T) {
 	src := append(strings.Split(strings.Repeat("f1,", 3000), ",")[:3000], "f2")
 	out, err := cprompts.ObservationsForLLM([]cprompts.Observation{{ID: "obs", Text: "Alice hikes.", SourceFactIDs: src}},
-		map[string]cprompts.SourceFact{"f1": {Text: "fact f1"}, "f2": {Text: "fact f2"}}, nil, time.UTC)
+		map[string]cprompts.SourceFact{"f1": {Text: "fact f1"}, "f2": {Text: "fact f2"}}, time.UTC)
 	if err != nil || len(out) != 1 {
 		t.Fatalf("%v %v", out, err)
 	}

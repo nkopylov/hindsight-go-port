@@ -50,7 +50,9 @@ func collect(lists [][]*recall.RetrievalResult) *accum {
 		for j, r := range results {
 			rank := j + 1
 			id := r.ID
-			if _, ok := a.retrievals[id]; !ok {
+			if kept, ok := a.retrievals[id]; ok {
+				a.retrievals[id] = mergeRetrieval(kept, r)
+			} else {
 				a.ids = append(a.ids, id)
 				a.retrievals[id] = r
 				a.ranks[id] = &recall.SourceRanks{}
@@ -71,6 +73,53 @@ func collect(lists [][]*recall.RetrievalResult) *accum {
 	return a
 }
 
+// mergeRetrieval fills the fields kept lacks from another arm's row of the same document, first
+// non-nil winning; it returns a copy and never changes either row.
+func mergeRetrieval(kept, other *recall.RetrievalResult) *recall.RetrievalResult {
+	m := *kept
+	changed := false
+	changed = fillPtr(&m.Context, other.Context) || changed
+	changed = fillPtr(&m.EventDate, other.EventDate) || changed
+	changed = fillPtr(&m.OccurredStart, other.OccurredStart) || changed
+	changed = fillPtr(&m.OccurredEnd, other.OccurredEnd) || changed
+	changed = fillPtr(&m.MentionedAt, other.MentionedAt) || changed
+	changed = fillPtr(&m.DocumentID, other.DocumentID) || changed
+	changed = fillPtr(&m.ChunkID, other.ChunkID) || changed
+	changed = fillSlice(&m.Tags, other.Tags) || changed
+	if m.Metadata == nil && m.OtherMetadata == nil && (other.Metadata != nil || other.OtherMetadata != nil) {
+		m.Metadata, m.OtherMetadata, changed = other.Metadata, other.OtherMetadata, true
+	}
+	changed = fillPtr(&m.ProofCount, other.ProofCount) || changed
+	changed = fillSlice(&m.EntityIDs, other.EntityIDs) || changed
+	changed = fillSlice(&m.SourceMemoryIDs, other.SourceMemoryIDs) || changed
+	changed = fillSlice(&m.AttachmentIDs, other.AttachmentIDs) || changed
+	changed = fillPtr(&m.Similarity, other.Similarity) || changed
+	changed = fillPtr(&m.BM25Score, other.BM25Score) || changed
+	changed = fillPtr(&m.Activation, other.Activation) || changed
+	changed = fillPtr(&m.TemporalScore, other.TemporalScore) || changed
+	changed = fillPtr(&m.TemporalProximity, other.TemporalProximity) || changed
+	if !changed {
+		return kept
+	}
+	return &m
+}
+
+func fillPtr[T any](dst **T, src *T) bool {
+	if *dst != nil || src == nil {
+		return false
+	}
+	*dst = src
+	return true
+}
+
+func fillSlice[T any](dst *[]T, src []T) bool {
+	if *dst != nil || src == nil {
+		return false
+	}
+	*dst = src
+	return true
+}
+
 func (a *accum) candidate(id string, score float64, rank int) *recall.MergedCandidate {
 	return &recall.MergedCandidate{
 		Retrieval:   a.retrievals[id],
@@ -82,7 +131,7 @@ func (a *accum) candidate(id string, score float64, rank int) *recall.MergedCand
 }
 
 // ReciprocalRankFusion sums 1/(k+rank) over the lists in list order and orders documents by that
-// sum, descending, ties in first-seen order. Each document keeps the first row seen for it.
+// sum, descending, ties in first-seen order. Each document's row carries every arm's fields.
 func ReciprocalRankFusion(lists [][]*recall.RetrievalResult, k int) []*recall.MergedCandidate {
 	scores := map[string]float64{}
 	for _, results := range lists {

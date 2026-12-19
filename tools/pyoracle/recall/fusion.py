@@ -1,6 +1,7 @@
 """recall.* fusion and strategy-boost oracle functions (plan phase 3 P3.1).
 
-Floats travel as {"f64": "<hex bits>"} both ways. A retrieval row is {"id", "similarity"?, "bm25_score"?};
+Floats travel as {"f64": "<hex bits>"} both ways. A retrieval row is {"id", "similarity"?, "bm25_score"?,
+"activation"?, "temporal_proximity"?};
 its text is "<arm>:<index>" so the caller can tell which row fusion kept. Ordered dicts travel as
 [key, value] pairs.
 """
@@ -31,6 +32,8 @@ def _rows(a):
                     fact_type="world",
                     similarity=_opt_float(r, "similarity"),
                     bm25_score=_opt_float(r, "bm25_score"),
+                    activation=_opt_float(r, "activation"),
+                    temporal_proximity=_opt_float(r, "temporal_proximity"),
                 )
                 for i, r in enumerate(rows)
             ]
@@ -48,6 +51,7 @@ def _merged(mcs):
             "source_ranks": [[k, v] for k, v in mc.source_ranks.items()],
             "semantic": _bits(mc.arm_scores.semantic),
             "keyword": _bits(mc.arm_scores.keyword),
+            "fields": [_bits(getattr(mc.retrieval, k)) for k in ("similarity", "bm25_score", "activation", "temporal_proximity")],
         }
         for mc in mcs
     ]

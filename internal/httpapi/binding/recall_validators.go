@@ -1,7 +1,7 @@
 package binding
 
 import (
-	"github.com/nkopylov/hindsight-go-port/internal/pyre"
+	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 )
 
 func init() {
@@ -12,8 +12,8 @@ func init() {
 }
 
 func recallQueryNotEmpty(_ *Function, in any) (any, []ErrorDetail) {
-	if s, ok := in.(string); ok && len(pyre.TokenizeQuery(s)) == 0 {
-		return nil, valueError(in, "query must contain at least one word character after normalization")
+	if s, ok := in.(string); ok && pyfmt.Strip(s) == "" {
+		return nil, valueError(in, "query must not be blank")
 	}
 	return in, nil
 }

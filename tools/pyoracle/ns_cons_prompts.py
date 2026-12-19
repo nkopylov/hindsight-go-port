@@ -1,8 +1,9 @@
 """Consolidation request building and the schema re-ask for gate G4.2 (plan P4.18).
 
 consolidation.call_with_one_reask runs the real _call_with_one_reask against a fake LLM whose first
-answer is the given reply: it reports the validated answer, the re-ask request it sent, or the
-TypeError a text validator raised. consolidation.render_batch runs _consolidate_batch_with_llm up to
+answer is the given reply, with "incomplete" the lines its completeness check returns for a validated
+answer: it reports the validated answer, the re-ask request it sent, or the TypeError a text
+validator raised. consolidation.render_batch runs _consolidate_batch_with_llm up to
 its first LLM call and reports that call's messages.
 """
 
@@ -40,8 +41,13 @@ def _call_with_one_reask(a):
     c = _cons()
     model = c._build_fact_response_model(_arg(a, "fact_ids", list, []))
     llm = _Second(reply)
+    lines = _arg(a, "incomplete", list, [])
+
+    def incomplete(answer):
+        return list(lines) if isinstance(answer, c._FactBatchResponse) else []
+
     try:
-        out = asyncio.run(c._call_with_one_reask(llm, {"messages": copy.deepcopy(_BASE_MESSAGES)}, model))
+        out = asyncio.run(c._call_with_one_reask(llm, {"messages": copy.deepcopy(_BASE_MESSAGES)}, model, incomplete))
     except TypeError as e:
         return {"outcome": "type_error", "message": str(e)}
     if isinstance(out, dict) and "$reask" in out:
@@ -108,6 +114,9 @@ def seeds():
         ("consolidation.call_with_one_reask", {"reply_json": '{"facts": "oops", "deletes": [{}]}'}, "ok"),
         ("consolidation.call_with_one_reask", {"reply_json": '{"facts": [{"new": [1]}]}'}, "ok"),
         ("consolidation.call_with_one_reask", {"reply_json": '{"facts": [{"fact_id": "F1", "new": ["a"]}]}'}, "ok"),
+        ("consolidation.call_with_one_reask", {"reply_json": '{"facts": "[]", "deletes": []}'}, "ok"),
+        ("consolidation.call_with_one_reask", {"reply_json": '{"facts": []}', "incomplete": ["- fact F1, observation O1"]},
+         "ok"),
         ("consolidation.render_batch", {
             "memories": [{"id": "m1", "text": "Ana moved {x}.", "mentioned_at": {"$dt": "2026-03-05T09:00:00+00:00"}}],
             "observations": [{"id": "o1", "text": "Ana lives in Lyon.", "source_fact_ids": ["s1", "s1"],

@@ -72,8 +72,16 @@ func extreme(later bool, values []any) (*pyiso.DateTime, error) {
 	return best, nil
 }
 
-// LatestTime is when something was last true: the latest of the times it carries, or nil.
-func LatestTime(values ...any) (*pyiso.DateTime, error) { return extreme(true, values) }
+// StatedAt is when something was said, for "stated after": mentioned_at with its seconds and
+// microseconds cut in its own offset, or nil. Not occurred_*: a plan's event date lies after the
+// day it was said.
+func StatedAt(mentionedAt any) (*pyiso.DateTime, error) {
+	d, err := AsDT(mentionedAt)
+	if d != nil {
+		d.Second, d.Microsecond = 0, 0
+	}
+	return d, err
+}
 
 // MinDate is the earliest known time, or nil.
 func MinDate(values ...any) (*pyiso.DateTime, error) { return extreme(false, values) }

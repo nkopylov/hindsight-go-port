@@ -99,7 +99,7 @@ func mmFixture() *echoEngine {
 	r["list_page_nodes"] = pageNodes()
 	r["get_page"] = knowledgePage()
 	r["search_pages"] = []any{om("id", "kp-1", "name", "Deploys", "mental_model_id", "mm-page",
-		"snippet", "How the service is deployed", "score", 0.9, "updated_at", "2026-01-02T00:00:00+00:00")}
+		"snippet", "How the service is deployed", "scores", om("final", 0.9, "semantic", nil, "keyword", nil), "updated_at", "2026-01-02T00:00:00+00:00")}
 	r["create_page_folder"] = knowledgeFolder()
 	r["create_page"] = pageNode()
 	r["update_page_node"] = pageNode()

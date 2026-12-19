@@ -91,3 +91,49 @@ func TestOracleTemporalCoverage(t *testing.T) {
 	}
 	t.Logf("%d cases, %d mismatches", n, fails)
 }
+
+func TestOracleRowProximity(t *testing.T) {
+	n := recallOracleCases(t)
+	r := rand.New(rand.NewPCG(13, 17))
+	type prox struct {
+		row        *recall.RetrievalResult
+		start, end time.Time
+	}
+	cases := make([]prox, n)
+	calls := make([]oracle.BatchCall, n)
+	for i := range cases {
+		base := time.Date(2023+r.IntN(4), time.Month(1+r.IntN(12)), 1+r.IntN(28), 0, 0, 0, 0, time.UTC)
+		span := time.Duration(r.Int64N(60*24*3600*1e6)-24*3600*1e6) * time.Microsecond
+		if r.IntN(8) == 0 {
+			span = 0
+		}
+		c := prox{start: base, end: base.Add(span),
+			row: &recall.RetrievalResult{OccurredStart: coverageTime(r, base), OccurredEnd: coverageTime(r, base), MentionedAt: coverageTime(r, base)}}
+		cases[i] = c
+		calls[i] = oracle.BatchCall{Fn: "recall.row_proximity", Args: map[string]any{
+			"row": map[string]any{"occurred_start": isoArg(c.row.OccurredStart), "occurred_end": isoArg(c.row.OccurredEnd),
+				"mentioned_at": isoArg(c.row.MentionedAt)},
+			"start": pyfmt.Isoformat(c.start), "end": pyfmt.Isoformat(c.end)}}
+	}
+	res, err := oracletest.Pool(t, oracle.Options{}).CallMany(context.Background(), calls, 500)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fails := 0
+	for i, c := range cases {
+		if res[i].Err != nil {
+			t.Fatalf("case %d: python: %v", i, res[i].Err)
+		}
+		got := "null"
+		if p, ok := rowProximity(c.row, unixMicros(c.start), unixMicros(c.end)); ok {
+			b, _ := json.Marshal(f64Arg(&p))
+			got = string(b)
+		}
+		if want := string(res[i].Raw); want != got {
+			if fails++; fails <= 10 {
+				t.Errorf("case %d: python %s, go %s", i, want, got)
+			}
+		}
+	}
+	t.Logf("%d cases, %d mismatches", n, fails)
+}

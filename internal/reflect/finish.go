@@ -377,7 +377,7 @@ func (a *agent) rewriteToLengthBudget(ctx context.Context, answer string, docume
 		return lengthRewrite{markdown: answer, structure: document}, nil
 	}
 	start := clock.MonoNow()
-	msgs := reflectp.LengthRewriteMessages(answer, document != nil, *budget)
+	msgs := reflectp.LengthRewriteMessages(answer, a.p.Query, document != nil, *budget)
 	var usage llm.TokenUsage
 	call := func() (string, error) {
 		r, err := a.p.LLM.Call(ctx, llm.Request{Messages: msgs, Scope: "reflect", Temperature: a.p.Temperature,

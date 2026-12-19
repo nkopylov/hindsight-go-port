@@ -289,10 +289,13 @@ func keyString(key []string) string {
 }
 
 // FairGroupSlice takes oldest-first memories (already in that order) up to limit, at most quota
-// per batch key. scope returns a memory's tags and observation_scopes value.
+// per batch key; a round still short is topped up from the skipped memories, one per key in
+// turn. scope returns a memory's tags and observation_scopes value.
 func FairGroupSlice[M any](memories []M, scope func(M) ([]string, any), limit, quota int) ([]M, error) {
 	var taken []M
 	seen := map[string]int{}
+	var order []string
+	skipped := map[string][]M{}
 	for _, m := range memories {
 		tags, spec := scope(m)
 		key, err := BatchKey(tags, spec)
@@ -301,13 +304,31 @@ func FairGroupSlice[M any](memories []M, scope func(M) ([]string, any), limit, q
 		}
 		k := keyString(key)
 		if seen[k] >= quota {
+			if _, ok := skipped[k]; !ok {
+				order = append(order, k)
+			}
+			skipped[k] = append(skipped[k], m)
 			continue
 		}
 		seen[k]++
 		taken = append(taken, m)
 		if len(taken) >= limit {
-			break
+			return taken, nil
 		}
+	}
+	for len(order) > 0 && len(taken) < limit {
+		var next []string
+		for i, k := range order {
+			taken = append(taken, skipped[k][0])
+			if skipped[k] = skipped[k][1:]; len(skipped[k]) > 0 {
+				next = append(next, k)
+			}
+			if len(taken) >= limit {
+				next = append(next, order[i+1:]...)
+				break
+			}
+		}
+		order = next
 	}
 	return taken, nil
 }

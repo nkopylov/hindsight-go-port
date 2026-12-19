@@ -345,11 +345,15 @@ calls:
   - {id: page-search-limit, tool: search_pages, args: {query: "engine", limit: 0}, bank: mc-pages}
   - {id: page-search-blank, tool: search_pages, args: {query: " "}, bank: mc-pages}
   - {id: page-search-min-scores, tool: search_pages, args: {query: "engine", min_scores: {semantic: 0.5}}, bank: mc-pages}
+  - {id: page-search-min-scores-keyword, tool: search_pages, args: {query: "engine", min_scores: {keyword: 1000000000.0}}, bank: mc-pages}
+  - {id: page-search-min-scores-final, tool: search_pages, args: {query: "engine", min_scores: {final: 0.1}}, bank: mc-pages}
   - {id: mm-search-pages, tool: search_mental_models, args: {query: "engine"}, bank: mc-pages}
   - {id: mm-search-pages-limit, tool: search_mental_models, args: {query: "engine", limit: 0}, bank: mc-pages}
   - {id: mm-search-pages-min-scores, tool: search_mental_models, args: {query: "engine", min_scores: {semantic: 0.5}}, bank: mc-pages}
+  - {id: mm-search-pages-min-scores-reranker, tool: search_mental_models, args: {query: "engine", min_scores: {reranker: 0.1}}, bank: mc-pages}
   - {id: node-rename, tool: update_page_node, args: {node_id: "${page}", name: "Engine room"}, bank: mc-pages}
   - {id: node-move-root, tool: update_page_node, args: {node_id: "${page}", parent_id: root}, bank: mc-pages}
+  - {id: node-rename-taken, tool: update_page_node, args: {node_id: "${page}", name: "NIGHT"}, bank: mc-pages}
   - {id: node-query, tool: update_page_node, args: {node_id: "${page}", source_query: "Who oils the engine?", tags: [oil], max_tokens: 600, refresh_after_consolidation: true}, bank: mc-pages}
   - {id: node-cycle, tool: update_page_node, args: {node_id: "${folder}", parent_id: "${nested}"}, bank: mc-pages}
   - {id: node-self, tool: update_page_node, args: {node_id: "${folder}", parent_id: "${folder}"}, bank: mc-pages}

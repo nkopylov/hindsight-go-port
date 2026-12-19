@@ -79,7 +79,7 @@ func TestValidateReplyErrors(t *testing.T) {
 		if !errors.As(err, &ve) {
 			t.Fatalf("%s: %v", c.reply, err)
 		}
-		corr, err := ReaskCorrection(ve)
+		corr, err := ReaskCorrection(WhySchema, SchemaErrorLines(ve))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -95,7 +95,7 @@ func TestReaskListsTenErrors(t *testing.T) {
 	if !errors.As(err, &ve) || len(ve.Errors) != 12 {
 		t.Fatalf("err %v", err)
 	}
-	corr, _ := ReaskCorrection(ve)
+	corr, _ := ReaskCorrection(WhySchema, SchemaErrorLines(ve))
 	if n := strings.Count(corr, "\n- "); n != 10 || !strings.Contains(corr, "deletes.9:") || strings.Contains(corr, "deletes.10:") {
 		t.Fatalf("correction %q", corr)
 	}
@@ -132,7 +132,7 @@ func TestBuildBatchAliases(t *testing.T) {
 	if !slices.Equal(order, []string{"none", "early", "late"}) || !slices.Equal(b.FactIDs, []string{"F1", "F2", "F3"}) {
 		t.Fatalf("order %v ids %v", order, b.FactIDs)
 	}
-	if b.RealID["F3"] != "late" || b.RealID["O1"] != "o" || b.NewestFact == nil || b.NewestFact.Day != 6 {
-		t.Fatalf("real ids %v newest %v", b.RealID, b.NewestFact)
+	if b.RealID["F3"] != "late" || b.RealID["O1"] != "o" || b.FactTime["late"] == nil || b.FactTime["late"].Day != 6 {
+		t.Fatalf("real ids %v times %v", b.RealID, b.FactTime)
 	}
 }

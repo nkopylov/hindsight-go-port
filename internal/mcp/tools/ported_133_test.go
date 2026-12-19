@@ -31,7 +31,7 @@ func result(t *testing.T, e *echoEngine, multi bool, tool, args string) *pyjson.
 func TestPortedSearchMentalModelsTool(t *testing.T) {
 	refunds := om("id", "mm-refunds", "name", "Refunds", "mental_model_id", "mm-refunds",
 		"source_query", "How are refunds handled?", "snippet", "Refunds go out within 14 days",
-		"score", 0.9, "updated_at", "2026-01-02T00:00:00+00:00")
+		"scores", om("final", 0.9, "semantic", nil, "keyword", nil), "updated_at", "2026-01-02T00:00:00+00:00")
 	fixture := func() *echoEngine {
 		e := newFixture()
 		e.results["search_mental_models"] = []any{refunds}

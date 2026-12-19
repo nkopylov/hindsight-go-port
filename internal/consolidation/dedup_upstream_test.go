@@ -5,6 +5,7 @@ import (
 	"context"
 	"log/slog"
 	"reflect"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -13,6 +14,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/llm/jsonschema"
 	cprompts "github.com/nkopylov/hindsight-go-port/internal/prompts/consolidation"
 	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
@@ -340,7 +342,7 @@ func TestDedupPromptContractRequestsJSONNotKeyValue(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{`{"action": "merge", "text": "...", "reason": "..."}`, `{"action": "keep", "text": "", "reason": "..."}`,
+	for _, want := range []string{`{"action": "merge", "reason": "...", "text": "..."}`, `{"action": "keep", "reason": "...", "text": ""}`,
 		`"text" to an empty string`, "Do NOT use key=value"} {
 		if !strings.Contains(p, want) {
 			t.Errorf("prompt lacks %q", want)
@@ -349,6 +351,35 @@ func TestDedupPromptContractRequestsJSONNotKeyValue(t *testing.T) {
 	for _, bad := range []string{`respond action="merge"`, "{new}", "{existing}"} {
 		if strings.Contains(p, bad) {
 			t.Errorf("prompt has %q", bad)
+		}
+	}
+}
+
+// Ollama's native path sorts schema properties alphabetically; the prompt must show that order.
+func TestDedupKeyOrderSurvivesOllamaAlphabeticalSort(t *testing.T) {
+	props, _ := jsonschema.ConsolidationDedup().Provider().Get("properties")
+	keys := props.(*pyjson.OrderedMap).Keys()
+	if !slices.IsSorted(keys) {
+		t.Fatalf("schema keys %v", keys)
+	}
+	p, err := cprompts.DedupPrompt("n", "e")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, shape := range []string{`{"action": "merge"`, `{"action": "keep"`} {
+		var line string
+		for _, l := range strings.Split(p, "\n") {
+			if strings.HasPrefix(l, shape) {
+				line = l
+				break
+			}
+		}
+		var pos []int
+		for _, k := range keys {
+			pos = append(pos, strings.Index(line, `"`+k+`"`))
+		}
+		if !slices.IsSorted(pos) || slices.Contains(pos, -1) {
+			t.Errorf("line %q key positions %v", line, pos)
 		}
 	}
 }

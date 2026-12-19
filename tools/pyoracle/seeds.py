@@ -288,7 +288,7 @@ def seeds():
     add("mock", "mock.compliant_tool_call", {"tools": tools, "tool_choice": {"mode": "named"}, "messages": []}, "ValueError")
 
     for mod in oracle_fns.NAMESPACE_MODULES:
-        for f, args, expect in mod.seeds():
+        for f, args, expect in getattr(mod, "seeds", list)():
             add(f.split(".")[0], f, args, expect)
 
     # control
