@@ -451,7 +451,9 @@ func TestPortedMergedCandidateCarriesEveryArmsScore(t *testing.T) {
 		return &recall.RetrievalResult{ID: "x", Text: "Alice hiked the Dolomites", FactType: "world"}
 	}
 	for name, fuse := range map[string]func([][]*recall.RetrievalResult) []*recall.MergedCandidate{
-		"rrf":        func(l [][]*recall.RetrievalResult) []*recall.MergedCandidate { return ReciprocalRankFusion(l, DefaultK) },
+		"rrf": func(l [][]*recall.RetrievalResult) []*recall.MergedCandidate {
+			return ReciprocalRankFusion(l, DefaultK)
+		},
 		"interleave": InterleaveFusion,
 	} {
 		semantic, bm25, graph, temporal := r(), r(), r(), r()
