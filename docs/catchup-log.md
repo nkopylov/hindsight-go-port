@@ -700,6 +700,27 @@ Harness notes:
 - The `test_observation_entities_scope.py` recall and tree cases share `EntityRowsForUnitsSQL`,
   which L3 already scoped; they are covered by the store test.
 
+### L2: merges, re-ask stamps, retracted pages, observation tree (PR 2b)
+
+Branch `sync/l2-consolidation-2b`. Ported:
+
+| Commit | Go change | Tests |
+|---|---|---|
+| `e88c9942f` | a create folded into its twin is reported `merged`, not `created`; an update whose rewrite folds into a twin is `multiple` (updated 1, merged 1); scope passes add up `merged` too, so `observations_merged` is no longer always 0. The prompt part ("Marta" / "Marta Ruiz") came with the stage-0 prompts | `TestProcessBatchReportsMergedWhenCreateFoldsIntoTwin`, `TestUpdateFoldedIntoTwinIsAnUpdateAndAMerge` |
+| `f3eecc0f5` | the job passes the facts it may ask again (`Pass.ProcessReaskable`); the write transaction leaves unstamped those the response did not address. On the multi-scope path a fact an earlier scope acted on is not held back, and the last scope's skip reason wins | `TestUnaddressedReaskableFactIsNotStamped`; `TestReaskStampUpstream` (the four tests of `test_consolidation_reask_stamp.py`, all fail without the change) |
+| `85f5e34be` | after a run, every `refresh_after_consolidation` page the tag prefilter skipped is asked whether its grounding cites a memory that is gone, and refreshed if so (`submit.HasRetractedGrounding`, shared with the delete sweep) | `TestConsolidationHookRefreshesATaggedPageWhoseGroundingIsGone` (fails without the change) |
+| `9c40e7861` (tree, submit) | the tree build is sparse: per-node feature slices, seed overlap only against seeds sharing a row, sparse assignment, parent entity counts once per folder, related topics through an entity index with ties to the lower leaf; the dense centroids, `argsortNP` and `pairwiseSum` are gone. Entities are read 5,000 observations a query, the entity map dedupes with a set. The bank-wide consolidation dedupe ignores a pending row without `task_payload` | `TestALargeBankWithManySmallSubjectsBuildsInSeconds` (20,000 observations: 40.5 s and 1.4 GB RSS before, 0.18 s and 0.23 GB after); `TestObservationTreeIsTheSameWhenEntitiesAreReadInPages`; `TestConsolidationSubmitAtomicDedup/APendingRowWithoutATaskDoesNotSwallowTheNextSubmit` |
+| `393f9e37b` | one build per bank at a time (`Service.lock`, a waiter whose request ends leaves the queue); the build stops with the request context (`BuildContext`), checked per node split and per related-topic leaf | `TestTreeBuildsOneAtATimePerBank`, `TestAStoppedBuildReturnsInsteadOfFinishing` |
+
+Checks: tree oracle against 1.3.3, 5,000 random banks and the new `TestOracleLargeBank` (3,000, 8,000 and
+20,000 observations): 0 mismatches. The old dense Go build also matched on these banks, so the change is
+speed and memory, not output. The tree's 499 on disconnect was already in the L5 middleware.
+
+Not ported: the job-level merge-stats tests (`test_dedup_create_fold_is_reported_as_a_merge` and the job part
+of the update one) need a dedup probe and verdict scripted through the job; the job's `merged` counter was
+already there and the batch result is covered by the unit tests. The LLM evals of `e88c9942f` and the system
+story of `85f5e34be` need recordings. Vision flags and the OpenAI timeout of `9c40e7861` are L5's.
+
 ## v1.3.0..47831d5, 2026-12-15 (rehearsal, P6.20)
 
 A triage rehearsal on a real range. Nothing was ported. `47831d5` is upstream `main`, not a release: no tag

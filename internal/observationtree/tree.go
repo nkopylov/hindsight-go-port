@@ -5,6 +5,7 @@ package observationtree
 
 import (
 	"cmp"
+	"context"
 	"slices"
 	"sort"
 	"strings"
@@ -80,8 +81,9 @@ func IterFiles(f *Folder) []File {
 }
 
 type node struct {
-	members     []int
-	centroid    []float64
+	members []int
+	// clustered: grouped by entity (a topic or a rest), so it links to related topics.
+	clustered   bool
 	children    []*node
 	topEntities []string
 	slug        string
@@ -91,6 +93,7 @@ type node struct {
 }
 
 type builder struct {
+	ctx  context.Context
 	logs map[float64]float64
 }
 
@@ -196,16 +199,16 @@ func (b *builder) buildFeatures(obs []Observation) (*features, [][]int) {
 
 func (b *builder) seedEntities(f *features, k int, exclude map[int]bool, minRows int) []int {
 	mass := make([]float64, len(f.vocab))
-	df := make([]int, len(f.vocab))
+	rowsByCol := make([][]int, len(f.vocab))
 	for i, c := range f.cols {
 		mass[c] += f.vals[i]
 		if f.vals[i] > 0 {
-			df[c]++
+			rowsByCol[c] = append(rowsByCol[c], f.rows[i])
 		}
 	}
 	var candidates []int
 	for c := range f.vocab {
-		if df[c] >= minRows && !exclude[c] {
+		if len(rowsByCol[c]) >= minRows && !exclude[c] {
 			candidates = append(candidates, c)
 		}
 	}
@@ -215,24 +218,21 @@ func (b *builder) seedEntities(f *features, k int, exclude map[int]bool, minRows
 		}
 		return strings.Compare(f.vocab[x], f.vocab[y])
 	})
-	rowsOf := map[int]map[int]bool{}
+	// A candidate is compared only with the chosen seeds it shares a row with.
+	seedsOn := map[int][]int{}
+	sizeOf := map[int]int{}
 	var chosen []int
 	for _, c := range candidates {
-		rows := map[int]bool{}
-		for i, col := range f.cols {
-			if col == c && f.vals[i] > 0 {
-				rows[f.rows[i]] = true
+		rows := rowsByCol[c]
+		shared := map[int]int{}
+		for _, r := range rows {
+			for _, o := range seedsOn[r] {
+				shared[o]++
 			}
 		}
 		overlaps := false
-		for _, o := range chosen {
-			inter := 0
-			for r := range rows {
-				if rowsOf[o][r] {
-					inter++
-				}
-			}
-			if float64(inter)/float64(len(rows)+len(rowsOf[o])-inter) > seedOverlap {
+		for o, inter := range shared {
+			if float64(inter)/float64(len(rows)+sizeOf[o]-inter) > seedOverlap {
 				overlaps = true
 				break
 			}
@@ -240,7 +240,10 @@ func (b *builder) seedEntities(f *features, k int, exclude map[int]bool, minRows
 		if overlaps {
 			continue
 		}
-		rowsOf[c] = rows
+		sizeOf[c] = len(rows)
+		for _, r := range rows {
+			seedsOn[r] = append(seedsOn[r], c)
+		}
 		chosen = append(chosen, c)
 		if len(chosen) == k {
 			break
@@ -251,73 +254,91 @@ func (b *builder) seedEntities(f *features, k int, exclude map[int]bool, minRows
 
 func assign(f *features, seeds []int) []int {
 	k := len(seeds)
-	cent := make([][]float64, k)
-	for c, s := range seeds {
-		cent[c] = make([]float64, len(f.vocab))
-		cent[c][s] = 1
+	seedOf := make(map[int]int, k)
+	for g, c := range seeds {
+		seedOf[c] = g
 	}
-	sims := f.sims(cent)
 	labels := make([]int, f.n)
-	var loose []int
-	for i, row := range sims {
-		if j, m := argmax(row); m > 0 {
-			labels[i] = j
-		} else {
-			labels[i] = k
-			loose = append(loose, i)
+	best := make([]float64, f.n)
+	for r := range labels {
+		labels[r] = k
+	}
+	for i, c := range f.cols {
+		g, ok := seedOf[c]
+		if v, r := f.vals[i], f.rows[i]; ok && v > 0 && (labels[r] == k || v > best[r] || (v == best[r] && g < labels[r])) {
+			labels[r], best[r] = g, v
 		}
 	}
-	if len(loose) == 0 || len(loose) >= f.n {
+	loose := 0
+	for _, l := range labels {
+		if l == k {
+			loose++
+		}
+	}
+	if loose == 0 || loose == f.n {
 		return labels
 	}
-	counts := make([][]int, k)
-	for g := range counts {
-		counts[g] = make([]int, len(f.vocab))
-	}
+	type key struct{ g, col int }
+	counts := map[key]int{}
 	for i, r := range f.rows {
 		if labels[r] < k {
-			counts[labels[r]][f.cols[i]]++
+			counts[key{labels[r], f.cols[i]}]++
 		}
+	}
+	carriedBy := map[int][]int{}
+	for kc, n := range counts {
+		if n >= 2 {
+			carriedBy[kc.col] = append(carriedBy[kc.col], kc.g)
+		}
+	}
+	for _, gs := range carriedBy {
+		slices.Sort(gs)
 	}
 	total := f.rowSums()
-	shared := make([][]float64, f.n)
-	for r := range shared {
-		shared[r] = make([]float64, k)
-	}
-	for g := range k {
-		for i, v := range f.vals {
-			carried := 0.0
-			if counts[g][f.cols[i]] >= 2 {
-				carried = 1
-			}
-			shared[f.rows[i]][g] += float64(v * carried)
+	entriesOf := make([][]int, f.n)
+	for i, r := range f.rows {
+		if labels[r] == k {
+			entriesOf[r] = append(entriesOf[r], i)
 		}
 	}
-	part := make([]float64, k)
-	for _, r := range loose {
+	for r, entries := range entriesOf {
+		if labels[r] != k {
+			continue
+		}
+		shared := map[int]float64{}
+		for _, i := range entries {
+			for _, g := range carriedBy[f.cols[i]] {
+				shared[g] += f.vals[i]
+			}
+		}
 		t := total[r]
 		if t == 0 {
 			t = 1
 		}
-		for g := range k {
-			part[g] = shared[r][g] / t
+		join, top := k, 0.0
+		for g, s := range shared {
+			if part := s / t; part >= shareToJoin && (join == k || part > top || (part == top && g < join)) {
+				join, top = g, part
+			}
 		}
-		if j, m := argmax(part); m >= shareToJoin {
-			labels[r] = j
-		}
+		labels[r] = join
 	}
 	return labels
 }
 
-func (b *builder) split(f *features, members []int, depth int, ancestors map[int]bool, leftovers bool) *node {
-	sub := f.subset(members)
-	nd := &node{members: members, centroid: sub.centroids(make([]int, sub.n), 1)[0]}
+// split splits members (observation indices), whose features are sub (one row per member, in
+// order); each child gets its slice of sub.
+func (b *builder) split(sub *features, members []int, depth int, ancestors map[int]bool, leftovers bool) (*node, error) {
+	if err := b.ctx.Err(); err != nil {
+		return nil, err
+	}
+	nd := &node{members: members, clustered: true}
 	minRows := LeafMin
 	if leftovers {
 		minRows = SmallTopicMin
 	}
 	if (len(members) <= LeafMax && !leftovers) || depth >= maxDepth {
-		return nd
+		return nd, nil
 	}
 	local, k, need := sub, len(sub.vocab), 1
 	if !leftovers {
@@ -325,7 +346,7 @@ func (b *builder) split(f *features, members []int, depth int, ancestors map[int
 	}
 	seeds := b.seedEntities(local, k, ancestors, minRows)
 	if len(seeds) < need {
-		return nd
+		return nd, nil
 	}
 	labels := assign(local, seeds)
 	rest := len(seeds)
@@ -345,9 +366,10 @@ func (b *builder) split(f *features, members []int, depth int, ancestors map[int
 	}
 	kept := slices.Compact(slices.Sorted(slices.Values(labels)))
 	if len(kept) < 2 && (!leftovers || kept[0] == rest) {
-		return nd
+		return nd, nil
 	}
 	nd.children = nil
+	parts := sub.partition(labels, rest+1)
 	for _, c := range kept {
 		anc := ancestors
 		if c < rest {
@@ -363,7 +385,10 @@ func (b *builder) split(f *features, members []int, depth int, ancestors map[int
 				sel = append(sel, members[r])
 			}
 		}
-		child := b.split(f, sel, depth+1, anc, c == rest)
+		child, err := b.split(parts[c], sel, depth+1, anc, c == rest)
+		if err != nil {
+			return nil, err
+		}
 		if c < rest {
 			child.seed = local.vocab[seeds[c]]
 		}
@@ -374,16 +399,28 @@ func (b *builder) split(f *features, members []int, depth int, ancestors map[int
 			nd.children = append(nd.children, child)
 		}
 	}
-	return nd
+	return nd, nil
 }
 
-func (b *builder) distinctive(members, parent []int, obsCols [][]int, vocab []string, taken map[string]bool) []string {
-	parentDF := map[int]int{}
-	for _, i := range parent {
+// entityCounts is how many of a folder's observations carry each entity, counted once for all
+// its children.
+type entityCounts struct {
+	df map[int]int
+	n  int
+}
+
+func countsOf(members []int, obsCols [][]int) *entityCounts {
+	df := map[int]int{}
+	for _, i := range members {
 		for _, c := range obsCols[i] {
-			parentDF[c]++
+			df[c]++
 		}
 	}
+	return &entityCounts{df, len(members)}
+}
+
+func (b *builder) distinctive(members []int, parent *entityCounts, obsCols [][]int, vocab []string, taken map[string]bool) []string {
+	parentDF := parent.df
 	df := map[int]int{}
 	for _, i := range members {
 		for _, c := range obsCols[i] {
@@ -394,7 +431,7 @@ func (b *builder) distinctive(members, parent []int, obsCols [][]int, vocab []st
 		score float64
 		name  string
 	}
-	n, parentN := float64(len(members)), float64(len(parent))
+	n, parentN := float64(len(members)), float64(parent.n)
 	var all []scored
 	for c, d := range df {
 		if d >= 2 && !taken[vocab[c]] {
@@ -419,8 +456,9 @@ func (b *builder) distinctive(members, parent []int, obsCols [][]int, vocab []st
 
 func (b *builder) nameChildren(nd *node, obsCols [][]int, vocab []string, taken map[string]bool) {
 	used := map[string]bool{}
+	parent := countsOf(nd.members, obsCols)
 	for _, child := range nd.children {
-		child.topEntities = b.distinctive(child.members, nd.members, obsCols, vocab, taken)
+		child.topEntities = b.distinctive(child.members, parent, obsCols, vocab, taken)
 		if len(child.topEntities) == 0 && !child.rest {
 			df := map[int]int{}
 			for _, i := range child.members {
@@ -536,8 +574,12 @@ func calendarBuckets(ids []int, obs []Observation) map[string][]int {
 
 func (b *builder) splitMisc(nd *node, obs []Observation, obsCols [][]int, vocab []string) {
 	var children []*node
+	var parent *entityCounts
 	for _, child := range nd.children {
 		if child.rest && len(child.children) == 0 && len(child.members) > LeafMax {
+			if parent == nil {
+				parent = countsOf(nd.members, obsCols)
+			}
 			buckets := calendarBuckets(child.members, obs)
 			keys := make([]string, 0, len(buckets))
 			for k := range buckets {
@@ -547,7 +589,7 @@ func (b *builder) splitMisc(nd *node, obs []Observation, obsCols [][]int, vocab 
 			for _, key := range keys {
 				ids := buckets[key]
 				slug := MiscName + "-" + key
-				children = append(children, &node{members: ids, topEntities: b.distinctive(ids, nd.members, obsCols, vocab, nil),
+				children = append(children, &node{members: ids, topEntities: b.distinctive(ids, parent, obsCols, vocab, nil),
 					slug: slug, path: joinPath(nd.path, slug), rest: true})
 			}
 		} else {
@@ -574,7 +616,13 @@ func inZone(o Observation, tz *time.Location) Observation {
 // Build lays observations out as a tree titled bankTitle, with dates shown and calendar files
 // named in tz.
 func Build(observations []Observation, bankTitle string, tz *time.Location) *Folder {
-	b := &builder{logs: map[float64]float64{}}
+	f, _ := BuildContext(context.Background(), observations, bankTitle, tz)
+	return f
+}
+
+// BuildContext is Build that stops with ctx's error once ctx is done.
+func BuildContext(ctx context.Context, observations []Observation, bankTitle string, tz *time.Location) (*Folder, error) {
+	b := &builder{ctx: ctx, logs: map[float64]float64{}}
 	obs := make([]Observation, len(observations))
 	for i, o := range observations {
 		obs[i] = inZone(o, tz)
@@ -593,7 +641,10 @@ func Build(observations []Observation, bankTitle string, tz *time.Location) *Fol
 	}
 	root := &node{members: all}
 	if len(withFeatures) > 0 {
-		clustered := b.split(feats, withFeatures, 0, nil, false)
+		clustered, err := b.split(feats.subset(withFeatures), withFeatures, 0, nil, false)
+		if err != nil {
+			return nil, err
+		}
 		root.children = clustered.children
 		if len(root.children) == 0 {
 			root.children = []*node{clustered}
@@ -617,41 +668,116 @@ func Build(observations []Observation, bankTitle string, tz *time.Location) *Fol
 	b.splitMisc(root, obs, obsCols, feats.vocab)
 	var ls []*node
 	for _, l := range leaves(root) {
-		if l.centroid != nil && l != root {
+		if l.clustered && l != root {
 			ls = append(ls, l)
 		}
 	}
+	related, err := b.related(feats, ls)
+	if err != nil {
+		return nil, err
+	}
+	return render(root, obs, related, bankTitle, tz.String()), nil
+}
+
+// related is each topic's most similar topics in other folders, by the cosine of their centroids;
+// a topic is compared only with the topics sharing one of its entities, ties to the earlier leaf.
+func (b *builder) related(feats *features, ls []*node) (map[string][]*node, error) {
 	related := map[string][]*node{}
-	if len(ls) > 1 {
-		sims := make([][]float64, len(ls))
-		for i, a := range ls {
-			sims[i] = make([]float64, len(ls))
-			for j, c := range ls {
-				if i == j {
-					sims[i][j] = -1
-					continue
-				}
-				s := 0.0
-				for k, x := range a.centroid {
-					s += float64(x * c.centroid[k])
-				}
-				sims[i][j] = s
-			}
-		}
-		neg := make([]float64, len(ls))
-		for i, leaf := range ls {
-			for j, s := range sims[i] {
-				neg[j] = -s
-			}
-			parent := dirname(leaf.path)
-			var order []*node
-			for _, j := range argsortNP(neg) {
-				if len(order) < relatedTop && sims[i][j] > 0 && dirname(ls[j].path) != parent {
-					order = append(order, ls[j])
-				}
-			}
-			related[leaf.path] = order
+	if len(ls) < 2 {
+		return related, nil
+	}
+	leafOf := make([]int, feats.n)
+	for i := range leafOf {
+		leafOf[i] = -1
+	}
+	for i, l := range ls {
+		for _, m := range l.members {
+			leafOf[m] = i
 		}
 	}
-	return render(root, obs, related, bankTitle, tz.String())
+	type entry struct {
+		leaf int
+		w    float64
+	}
+	type colWeight struct {
+		col int
+		w   float64
+	}
+	cols := make([][]int, len(ls))
+	weights := make([]map[int]float64, len(ls))
+	for i := range weights {
+		weights[i] = map[int]float64{}
+	}
+	for i, r := range feats.rows {
+		l := leafOf[r]
+		if l < 0 {
+			continue
+		}
+		c := feats.cols[i]
+		if _, ok := weights[l][c]; !ok {
+			cols[l] = append(cols[l], c)
+		}
+		weights[l][c] += feats.vals[i]
+	}
+	byCol := map[int][]entry{}
+	own := make([][]colWeight, len(ls))
+	for l := range ls {
+		slices.Sort(cols[l])
+		sq := 0.0
+		for _, c := range cols[l] {
+			w := weights[l][c]
+			sq += float64(w * w)
+		}
+		nm := sqrt(sq)
+		if nm == 0 {
+			nm = 1
+		}
+		for _, c := range cols[l] {
+			e := entry{l, weights[l][c] / nm}
+			own[l] = append(own[l], colWeight{c, e.w})
+			byCol[c] = append(byCol[c], e)
+		}
+	}
+	folders := make([]string, len(ls))
+	for i, l := range ls {
+		folders[i] = dirname(l.path)
+	}
+	sims := make([]float64, len(ls))
+	seen := make([]bool, len(ls))
+	for i, leaf := range ls {
+		if err := b.ctx.Err(); err != nil {
+			return nil, err
+		}
+		var touched []int
+		for _, ce := range own[i] {
+			for _, e := range byCol[ce.col] {
+				if !seen[e.leaf] {
+					seen[e.leaf] = true
+					touched = append(touched, e.leaf)
+				}
+				sims[e.leaf] += float64(e.w * ce.w)
+			}
+		}
+		var candidates []int
+		for _, j := range touched {
+			if sims[j] > 0 && folders[j] != folders[i] {
+				candidates = append(candidates, j)
+			}
+		}
+		slices.SortFunc(candidates, func(x, y int) int {
+			if c := cmp.Compare(sims[y], sims[x]); c != 0 {
+				return c
+			}
+			return cmp.Compare(x, y)
+		})
+		var order []*node
+		for _, j := range candidates[:min(relatedTop, len(candidates))] {
+			order = append(order, ls[j])
+		}
+		related[leaf.path] = order
+		for _, j := range touched {
+			sims[j], seen[j] = 0, false
+		}
+	}
+	return related, nil
 }
