@@ -33,7 +33,7 @@ import (
 )
 
 var tasksBoundToBank = []string{"batch_retain", "file_convert_retain", "import_documents", "consolidation",
-	"graph_maintenance", "refresh_mental_model"}
+	"graph_maintenance", "refresh_mental_model", "delete_documents"}
 
 type portedTask struct {
 	operationType string
@@ -52,6 +52,7 @@ var ported = []portedTask{
 	{operationType: "consolidation", taskType: "consolidation", run: (*Executor).runConsolidation, completes: true},
 	{operationType: "refresh_mental_model", taskType: "refresh_mental_model", run: (*Executor).runRefresh, completes: true},
 	{operationType: "webhook_delivery", taskType: "webhook_delivery", run: (*Executor).webhookDelivery},
+	{operationType: "delete_documents", taskType: "delete_documents", run: (*Executor).deleteDocuments},
 }
 
 // PortedOnly is the claim of a worker that shares the queue with one running every task type:

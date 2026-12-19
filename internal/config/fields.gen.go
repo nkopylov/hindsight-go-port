@@ -1935,6 +1935,7 @@ var pyWorkerSlotTypeDefaults = []strInt{
 	{"import_bank", 0},
 	{"export_bank", 0},
 	{"clone_bank", 0},
+	{"delete_documents", 0},
 	{"knowledge_ingest", 0},
 }
 

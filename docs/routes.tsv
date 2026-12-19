@@ -36,7 +36,7 @@ index	method	path	handler	operation_id	in_schema	status_code	response_model	phas
 34	POST	/v1/default/banks/{bank_id}/memories/dry-run-extract	api_dry_run_extract	dry_run_extract_memories	true	200	DryRunExtractionResult	2	implemented
 35	POST	/v1/default/banks/{bank_id}/prompts/preview	api_preview_prompt	preview_prompt	true	200	PromptPreviewResponse	1	implemented
 36	POST	/v1/default/banks/{bank_id}/memories/get	api_get_memories	get_memories	true	200	GetMemoryUnitsResponse	1.3.3	implemented
-37	POST	/v1/default/banks/{bank_id}/memories/invalidate	api_invalidate_memories	invalidate_memories	true	200	InvalidateMemoriesResponse	1.3.3	stub-501
+37	POST	/v1/default/banks/{bank_id}/memories/invalidate	api_invalidate_memories	invalidate_memories	true	200	InvalidateMemoriesResponse	1.3.3	implemented
 38	GET	/v1/default/banks/{bank_id}/memories/{memory_id}	api_get_memory	get_memory	true	200	MemoryUnitResponse	1	implemented
 39	PATCH	/v1/default/banks/{bank_id}/memories/{memory_id}	api_update_memory	update_memory	true	200	MemoryUnitResponse	2	implemented
 40	GET	/v1/default/banks/{bank_id}/memories/{memory_id}/history	api_get_observation_history	get_observation_history	true	200		1	implemented
@@ -98,7 +98,7 @@ index	method	path	handler	operation_id	in_schema	status_code	response_model	phas
 96	GET	/v1/default/banks/{bank_id}/tags	api_list_tags	list_tags	true	200	ListTagsResponse	1	implemented
 97	GET	/v1/default/chunks/{chunk_id:path}	api_get_chunk	get_chunk	true	200	ChunkResponse	1	implemented
 98	PATCH	/v1/default/banks/{bank_id}/documents/{document_id:path}	api_update_document	update_document	true	200	UpdateDocumentResponse	1	implemented
-99	POST	/v1/default/banks/{bank_id}/documents/delete	api_delete_documents	delete_documents	true	200	DeleteDocumentsResponse	1.3.3	stub-501
+99	POST	/v1/default/banks/{bank_id}/documents/delete	api_delete_documents	delete_documents	true	200	DeleteDocumentsResponse	1.3.3	implemented
 100	DELETE	/v1/default/banks/{bank_id}/documents/{document_id:path}	api_delete_document	delete_document	true	200	DeleteDocumentResponse	1	implemented
 101	GET	/v1/default/banks/{bank_id}/operations	api_list_operations	list_operations	true	200	OperationsListResponse	1	implemented
 102	GET	/v1/default/banks/{bank_id}/operations/{operation_id}	api_get_operation_status	get_operation_status	true	200	OperationStatusResponse	1	implemented
