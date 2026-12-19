@@ -866,6 +866,47 @@ story of `85f5e34be` need recordings. Vision flags and the OpenAI timeout of `9c
 - Also fixed: `upstream_consolidation_p422b_integration_test.go` did not build after L4 dropped `depth` from
   `tools.Expand`.
 
+### L2: phase-4 goldens and gates (PR 4)
+
+- `render_sql_phase4.py --check` renders every 1.3.3 golden again (the `pause_automatic` fix is in PR 3). Four
+  files changed after L1's #50: `release_own_tasks` (a signalled stop spends no retry, `#7060`; Go already had
+  `queue.ReleaseOwnProcessingTasks`), `record_mental_model_refresh_failure` (the pause moved to the worker; Go
+  already did that with L4, so `TestGoldenSQLRefreshFailure` now reads two statements), and
+  `retention_audit_log` / `retention_llm_requests`, whose CTE bodies 1.3.3 writes on one line. Go's purge SQL
+  (`maintenance.retentionChunkSQL`) now uses the same text; only whitespace changed.
+- Gates, on this branch (PR 2b, PR 3 and `origin/sync/1.3.3` at `5281d7de`, with the thread-safe
+  libfaketime of #54, `HS_NO_CACHE=1`):
+
+| Gate | Result |
+|---|---|
+| `phase4.sh --prod --quick --only G4.1` | pass: golden SQL files identical, 9 GoldenSQL tests |
+| `phase4-replay.sh --sets consolidation,plus-consolidation` | 22 of 22 green, 0 misses |
+| `phase4-replay.sh --sets queue,maintenance,webhooks` | 27 of 27 green, 0 misses |
+| `phase4-replay.sh --sets synthetic,locomo` | 30 of 31 green, 0 misses. `S21j-reprocess` differs by one SQL line: in `03-reprocess` Python reads `result_metadata` 5 times, Go 4. The extra read is `_operation_committed_document` of `7ff344e46` (reprocess resume, triaged port, L1), not ported yet |
+
+- `go test -tags driver ./internal/consolidation/`: every pair identical, 0 misses (snapshots c01 to c06, re-ask,
+  process c01 to c08, process writes; 1,175 s).
+
+### L2: exit
+
+Drift-map rows of L2 (`docs/reports/catchup/drift-1.3.3.md`), measured again on this branch:
+
+| Row | Before | After |
+|---|---|---|
+| `consolidation` TestDedupPromptContractRequestsJSONNotKeyValue, TestCallWithOneReaskAsksOnceWithTheErrors | fail | pass (PR 1) |
+| `llm/mock` TestGolden (`_DedupDecision` key order) | fail | pass (PR 1) |
+| `prompts/consolidation` TestValidateReplyErrors, TestReaskListsTenErrors | fail | pass (PR 1) |
+| `prompts/reflect` TestGolden, consolidation rows | 40 goldens | pass |
+| `prompts/preview` TestConsolidationGolden | fail | pass |
+| `harness/oracle` TestSeeds `consolidation.latest_time`, `build_observations_for_llm` | 2 | pass |
+| `graphview` TestOracleAssemble | 9147 of 20000 | 0 (PR 2) |
+| httpdiff graph `entities` / `entityName` | 12 requests | 0 (PR 2: `memories-read` 0 of 216, `entities` 0 of 136) |
+| phase4-replay | 15 of 18 reached scenarios miss (prompts) | 0 misses in 80 scenarios; 79 green, `S21j-reprocess` waits on L1 (`7ff344e46`) |
+
+Lane PRs: #38 (PR 1), #45 (PR 2), #49 (PR 2b), #52 (PR 3), this PR (PR 4). Deviations: DV-L2A (PR 2); none
+added after it. Not ported, listed in the PR sections: job-level merge-stats tests, the LLM evals and the
+system story of `e88c9942f` / `85f5e34be`, the Oracle-backend outage count test, and `test_21b_consolidation_outage.py`.
+
 ### Leftovers: the LLM and config parts of `b96249ee0` and `410035a1f`
 
 | Commit | Go | Tests |
