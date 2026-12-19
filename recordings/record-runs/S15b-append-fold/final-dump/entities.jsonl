@@ -1,6 +1,6 @@
-{"bank_id":"s15b-fold","canonical_name":"Casimir Quint","entity_kind":"regular","first_seen":"T0-480.000000","id":"E1","last_seen":"T0-480.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s15b-fold","canonical_name":"Dorian Sallow","entity_kind":"regular","first_seen":"T0-480.000000","id":"E2","last_seen":"T0-480.000000","mention_count":2,"metadata":{}}
-{"bank_id":"s15b-fold","canonical_name":"estaciones de soldadura","entity_kind":"regular","first_seen":"T0-480.000000","id":"E3","last_seen":"T0-480.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s15b-fold","canonical_name":"máquina de coser","entity_kind":"regular","first_seen":"T0-480.000000","id":"E4","last_seen":"T0-480.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s15b-fold","canonical_name":"repair café","entity_kind":"regular","first_seen":"T0+3506400.000000","id":"E5","last_seen":"T0+3506400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s15b-fold","canonical_name":"Casimir Quint","entity_kind":"regular","first_seen":"T0-479.990000","id":"E1","last_seen":"T0-479.990000","mention_count":1,"metadata":{}}
+{"bank_id":"s15b-fold","canonical_name":"Dorian Sallow","entity_kind":"regular","first_seen":"T0-480.000000","id":"E2","last_seen":"T0-480.000000","mention_count":3,"metadata":{}}
+{"bank_id":"s15b-fold","canonical_name":"repair café","entity_kind":"regular","first_seen":"T0+3506400.000000","id":"E3","last_seen":"T0+3506400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s15b-fold","canonical_name":"sewing machine","entity_kind":"regular","first_seen":"T0-479.990000","id":"E4","last_seen":"T0-479.990000","mention_count":1,"metadata":{}}
+{"bank_id":"s15b-fold","canonical_name":"soldering stations","entity_kind":"regular","first_seen":"T0-480.000000","id":"E5","last_seen":"T0-480.000000","mention_count":1,"metadata":{}}
 {"bank_id":"s15b-fold","canonical_name":"village hall","entity_kind":"regular","first_seen":"T0+3506400.000000","id":"E6","last_seen":"T0+3506400.000000","mention_count":1,"metadata":{}}

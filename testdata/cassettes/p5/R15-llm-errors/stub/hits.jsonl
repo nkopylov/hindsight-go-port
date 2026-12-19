@@ -11,11 +11,11 @@
 {"seq": 11, "step": "reflect", "tools": ["search_observations", "recall", "expand", "answer_ready"], "rule": 3, "label": "3: reflect+'What does Ilse grow in her garden?'"}
 {"seq": 12, "step": "reflect", "tools": ["search_observations", "recall", "expand", "answer_ready"], "rule": 3, "label": "3: reflect+'What does Ilse grow in her garden?'"}
 {"seq": 13, "step": "reflect", "tools": ["search_observations", "recall", "expand", "answer_ready"], "rule": 5, "label": "5: reflect+'What does Ilse grow in her garden?'"}
-{"seq": 14, "step": "reflect", "tools": ["done"], "rule": 4, "label": "4: reflect+'What does Ilse grow in her garden?'"}
+{"seq": 14, "step": "reflect_closing", "tools": ["done"], "rule": 4, "label": "4: reflect+'What does Ilse grow in her garden?'"}
 {"seq": 15, "step": "reflect", "tools": ["search_observations"], "rule": 8, "label": "8: reflect+'When did Mats join the garden?'"}
 {"seq": 16, "step": "reflect", "tools": ["recall"], "rule": 8, "label": "8: reflect+'When did Mats join the garden?'"}
 {"seq": 17, "step": "reflect", "tools": ["search_observations", "recall", "expand", "answer_ready"], "rule": 7, "label": "7: reflect+'When did Mats join the garden?'"}
 {"seq": 18, "step": "reflect", "tools": ["search_observations", "recall", "expand", "answer_ready"], "rule": 7, "label": "7: reflect+'When did Mats join the garden?'"}
 {"seq": 19, "step": "reflect", "tools": ["search_observations", "recall", "expand", "answer_ready"], "rule": 7, "label": "7: reflect+'When did Mats join the garden?'"}
 {"seq": 20, "step": "reflect", "tools": ["search_observations", "recall", "expand", "answer_ready"], "rule": 7, "label": "7: reflect+'When did Mats join the garden?'"}
-{"seq": 21, "step": "reflect", "tools": [], "rule": 9, "label": "9: reflect_answer"}
+{"seq": 21, "step": "reflect_answer", "tools": [], "rule": 9, "label": "9: reflect_answer"}

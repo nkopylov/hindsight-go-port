@@ -9,9 +9,9 @@
     "offset": 0,
     "operations": [
       {
-        "id": "0305281c-8e72-4879-8020-ff092178f6d9",
+        "id": "edbc9ffe-0988-4550-80f9-ef4a7dc817c7",
         "task_type": "retain",
-        "operation_id": "0305281c-8e72-4879-8020-ff092178f6d9",
+        "operation_id": "edbc9ffe-0988-4550-80f9-ef4a7dc817c7",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "theater-sitzung",
@@ -20,6 +20,8 @@
         "details": null,
         "created_at": "2026-03-01T09:02:00+00:00",
         "updated_at": "2026-03-01T09:02:00+00:00",
+        "started_at": "2026-03-01T09:02:00+00:00",
+        "completed_at": "2026-03-01T09:02:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -27,9 +29,9 @@
         "progress": null
       },
       {
-        "id": "054ae2e5-88a1-425f-ad80-5b4c3843166d",
+        "id": "a0e8cd0c-d199-409b-bd51-4c109e65e512",
         "task_type": "batch_retain",
-        "operation_id": "054ae2e5-88a1-425f-ad80-5b4c3843166d",
+        "operation_id": "a0e8cd0c-d199-409b-bd51-4c109e65e512",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "theater-sitzung",
@@ -38,6 +40,8 @@
         "details": null,
         "created_at": "2026-03-01T09:02:00+00:00",
         "updated_at": "2026-03-01T09:02:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:02:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -45,9 +49,9 @@
         "progress": null
       },
       {
-        "id": "6e41e55b-8f48-414e-88d5-eeeb59e49f1d",
+        "id": "6a3b4e75-ecf6-46cd-8618-8e2145211dd4",
         "task_type": "retain",
-        "operation_id": "6e41e55b-8f48-414e-88d5-eeeb59e49f1d",
+        "operation_id": "6a3b4e75-ecf6-46cd-8618-8e2145211dd4",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "theater-sitzung",
@@ -56,6 +60,8 @@
         "details": null,
         "created_at": "2026-03-01T09:01:00+00:00",
         "updated_at": "2026-03-01T09:02:00+00:00",
+        "started_at": "2026-03-01T09:02:00+00:00",
+        "completed_at": "2026-03-01T09:02:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -63,9 +69,9 @@
         "progress": null
       },
       {
-        "id": "d4ba600f-7563-4589-849e-c34fcce5cfaa",
+        "id": "9ccf3b20-0952-4e44-ac24-62e8b4d0c104",
         "task_type": "batch_retain",
-        "operation_id": "d4ba600f-7563-4589-849e-c34fcce5cfaa",
+        "operation_id": "9ccf3b20-0952-4e44-ac24-62e8b4d0c104",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "theater-sitzung",
@@ -74,6 +80,8 @@
         "details": null,
         "created_at": "2026-03-01T09:01:00+00:00",
         "updated_at": "2026-03-01T09:02:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:02:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -81,9 +89,29 @@
         "progress": null
       },
       {
-        "id": "b42f785e-d3f2-4f34-b975-556d24936da2",
+        "id": "46208b5d-50ee-4768-9931-9c03d3fc94eb",
+        "task_type": "batch_retain",
+        "operation_id": "46208b5d-50ee-4768-9931-9c03d3fc94eb",
+        "operation_type": "batch_retain",
+        "items_count": 1,
+        "document_id": "theater-sitzung",
+        "filename": null,
+        "mental_model_id": null,
+        "details": null,
+        "created_at": "2026-03-01T09:00:00+00:00",
+        "updated_at": "2026-03-01T09:02:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:02:00+00:00",
+        "status": "completed",
+        "error_message": null,
+        "retry_count": 0,
+        "next_retry_at": null,
+        "progress": null
+      },
+      {
+        "id": "dacff191-04a0-4eb3-98a7-6226cd4813e4",
         "task_type": "retain",
-        "operation_id": "b42f785e-d3f2-4f34-b975-556d24936da2",
+        "operation_id": "dacff191-04a0-4eb3-98a7-6226cd4813e4",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "theater-sitzung",
@@ -92,6 +120,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:02:00+00:00",
+        "started_at": "2026-03-01T09:02:00+00:00",
+        "completed_at": "2026-03-01T09:02:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -105,24 +135,6 @@
             "facts_committed": 3
           }
         }
-      },
-      {
-        "id": "abf1047b-d8c9-4939-b491-221b169e2635",
-        "task_type": "batch_retain",
-        "operation_id": "abf1047b-d8c9-4939-b491-221b169e2635",
-        "operation_type": "batch_retain",
-        "items_count": 1,
-        "document_id": "theater-sitzung",
-        "filename": null,
-        "mental_model_id": null,
-        "details": null,
-        "created_at": "2026-03-01T09:00:00+00:00",
-        "updated_at": "2026-03-01T09:02:00+00:00",
-        "status": "completed",
-        "error_message": null,
-        "retry_count": 0,
-        "next_retry_at": null,
-        "progress": null
       }
     ]
   },
@@ -132,6 +144,7 @@
     "offset": 0,
     "operations": [
       {
+        "completed_at": "T0+120.000000",
         "created_at": "T0+120.000000",
         "details": null,
         "document_id": "theater-sitzung",
@@ -145,11 +158,13 @@
         "operation_type": "retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+120.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+120.000000"
       },
       {
+        "completed_at": "T0+120.000000",
         "created_at": "T0+120.000000",
         "details": null,
         "document_id": "theater-sitzung",
@@ -163,11 +178,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+120.000000"
       },
       {
+        "completed_at": "T0+120.000000",
         "created_at": "T0+60.000000",
         "details": null,
         "document_id": "theater-sitzung",
@@ -181,11 +198,13 @@
         "operation_type": "retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+120.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+120.000000"
       },
       {
+        "completed_at": "T0+120.000000",
         "created_at": "T0+60.000000",
         "details": null,
         "document_id": "theater-sitzung",
@@ -199,11 +218,33 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+120.000000"
       },
       {
+        "completed_at": "T0+120.000000",
+        "created_at": "T0+0.000000",
+        "details": null,
+        "document_id": "theater-sitzung",
+        "error_message": null,
+        "filename": null,
+        "id": "OP4",
+        "items_count": 1,
+        "mental_model_id": null,
+        "next_retry_at": null,
+        "operation_id": "OP4",
+        "operation_type": "batch_retain",
+        "progress": null,
+        "retry_count": 0,
+        "started_at": null,
+        "status": "completed",
+        "task_type": "batch_retain",
+        "updated_at": "T0+120.000000"
+      },
+      {
+        "completed_at": "T0+120.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "theater-sitzung",
@@ -225,26 +266,9 @@
           "total": 3
         },
         "retry_count": 0,
+        "started_at": "T0+120.000000",
         "status": "completed",
         "task_type": "retain",
-        "updated_at": "T0+120.000000"
-      },
-      {
-        "created_at": "T0+0.000000",
-        "details": null,
-        "document_id": "theater-sitzung",
-        "error_message": null,
-        "filename": null,
-        "id": "OP4",
-        "items_count": 1,
-        "mental_model_id": null,
-        "next_retry_at": null,
-        "operation_id": "OP4",
-        "operation_type": "batch_retain",
-        "progress": null,
-        "retry_count": 0,
-        "status": "completed",
-        "task_type": "batch_retain",
         "updated_at": "T0+120.000000"
       }
     ],

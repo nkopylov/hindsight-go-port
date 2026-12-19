@@ -9,9 +9,9 @@
     "offset": 0,
     "operations": [
       {
-        "id": "fc8465e1-2d72-4f0b-b962-26563c3cc1cb",
+        "id": "b4bcd308-3323-4fc2-b4fa-6ddc0a01d3a8",
         "task_type": "retain",
-        "operation_id": "fc8465e1-2d72-4f0b-b962-26563c3cc1cb",
+        "operation_id": "b4bcd308-3323-4fc2-b4fa-6ddc0a01d3a8",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "flood",
@@ -20,6 +20,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": "2026-03-01T09:00:00+00:00",
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -35,9 +37,9 @@
         }
       },
       {
-        "id": "418c21af-3d81-4055-be17-b7d928f2c49b",
+        "id": "3d185e40-c364-42ff-9f05-6cfe3dd2cea1",
         "task_type": "batch_retain",
-        "operation_id": "418c21af-3d81-4055-be17-b7d928f2c49b",
+        "operation_id": "3d185e40-c364-42ff-9f05-6cfe3dd2cea1",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "flood",
@@ -46,6 +48,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -53,9 +57,9 @@
         "progress": null
       },
       {
-        "id": "7a221d3e-0aa2-4a15-a835-df84a1b41291",
+        "id": "669a35a8-bba8-4b75-8bd3-561e643bd2f8",
         "task_type": "batch_retain",
-        "operation_id": "7a221d3e-0aa2-4a15-a835-df84a1b41291",
+        "operation_id": "669a35a8-bba8-4b75-8bd3-561e643bd2f8",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "wildlife",
@@ -64,6 +68,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -71,9 +77,9 @@
         "progress": null
       },
       {
-        "id": "bb6ff80e-4fa9-4f18-9f2b-07d98dadcb23",
+        "id": "2ed1b209-d42e-4373-bcb7-4470aba174d2",
         "task_type": "batch_retain",
-        "operation_id": "bb6ff80e-4fa9-4f18-9f2b-07d98dadcb23",
+        "operation_id": "2ed1b209-d42e-4373-bcb7-4470aba174d2",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "sluice",
@@ -82,6 +88,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -89,9 +97,9 @@
         "progress": null
       },
       {
-        "id": "76866502-8d95-45b1-9501-5b50e53f007e",
+        "id": "6f9ca126-0e08-44fb-8ad5-97ade809f7c4",
         "task_type": "batch_retain",
-        "operation_id": "76866502-8d95-45b1-9501-5b50e53f007e",
+        "operation_id": "6f9ca126-0e08-44fb-8ad5-97ade809f7c4",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "eels",
@@ -100,6 +108,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -107,9 +117,9 @@
         "progress": null
       },
       {
-        "id": "376f1907-3f5c-42c1-8504-3ed61f77f484",
+        "id": "3df8be10-4195-41ae-922c-cd061a232e67",
         "task_type": "retain",
-        "operation_id": "376f1907-3f5c-42c1-8504-3ed61f77f484",
+        "operation_id": "3df8be10-4195-41ae-922c-cd061a232e67",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "wildlife",
@@ -118,6 +128,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": "2026-03-01T09:00:00+00:00",
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -133,9 +145,9 @@
         }
       },
       {
-        "id": "e4741251-f37c-448e-9f6c-289068746502",
+        "id": "12f4fa10-ffc6-453d-af34-8f20c8fe9081",
         "task_type": "retain",
-        "operation_id": "e4741251-f37c-448e-9f6c-289068746502",
+        "operation_id": "12f4fa10-ffc6-453d-af34-8f20c8fe9081",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "sluice",
@@ -144,6 +156,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": "2026-03-01T09:00:00+00:00",
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -159,9 +173,9 @@
         }
       },
       {
-        "id": "4ab3b967-ed2e-4f6b-8be0-3782c2482d4e",
+        "id": "66e1d831-6c86-417a-a247-a43ca81088c2",
         "task_type": "retain",
-        "operation_id": "4ab3b967-ed2e-4f6b-8be0-3782c2482d4e",
+        "operation_id": "66e1d831-6c86-417a-a247-a43ca81088c2",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "eels",
@@ -170,6 +184,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": "2026-03-01T09:00:00+00:00",
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -192,6 +208,7 @@
     "offset": 0,
     "operations": [
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "flood",
@@ -213,11 +230,13 @@
           "total": 2
         },
         "retry_count": 0,
+        "started_at": "T0+0.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+0.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "flood",
@@ -231,11 +250,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+0.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "wildlife",
@@ -249,11 +270,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+0.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "sluice",
@@ -267,11 +290,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+0.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "eels",
@@ -285,11 +310,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+0.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "wildlife",
@@ -311,11 +338,13 @@
           "total": 1
         },
         "retry_count": 0,
+        "started_at": "T0+0.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+0.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "sluice",
@@ -337,11 +366,13 @@
           "total": 1
         },
         "retry_count": 0,
+        "started_at": "T0+0.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+0.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "eels",
@@ -363,6 +394,7 @@
           "total": 1
         },
         "retry_count": 0,
+        "started_at": "T0+0.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+0.000000"

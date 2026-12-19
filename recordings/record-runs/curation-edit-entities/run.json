@@ -40,7 +40,7 @@
     {
       "name": "07-resolve",
       "kind": "http",
-      "endpoint": "PATCH /v1/default/banks/cu-entities/memories/7dd19da6-b822-4843-b947-7defc568518b",
+      "endpoint": "PATCH /v1/default/banks/cu-entities/memories/485be784-7233-481a-a301-ecc58ea3fc5f",
       "status": 200
     },
     {
@@ -50,7 +50,7 @@
     {
       "name": "09-literal",
       "kind": "http",
-      "endpoint": "PATCH /v1/default/banks/cu-entities/memories/7dd19da6-b822-4843-b947-7defc568518b",
+      "endpoint": "PATCH /v1/default/banks/cu-entities/memories/485be784-7233-481a-a301-ecc58ea3fc5f",
       "status": 200
     },
     {
@@ -60,7 +60,7 @@
     {
       "name": "11-entities-and-text",
       "kind": "http",
-      "endpoint": "PATCH /v1/default/banks/cu-entities/memories/3adc0418-5b0d-4746-aa0e-eaf0f3fca83b",
+      "endpoint": "PATCH /v1/default/banks/cu-entities/memories/3bcbfe5f-f12b-48d1-8bbf-c245353db03a",
       "status": 200
     },
     {
@@ -70,7 +70,7 @@
     {
       "name": "13-detach",
       "kind": "http",
-      "endpoint": "PATCH /v1/default/banks/cu-entities/memories/7dd19da6-b822-4843-b947-7defc568518b",
+      "endpoint": "PATCH /v1/default/banks/cu-entities/memories/485be784-7233-481a-a301-ecc58ea3fc5f",
       "status": 200
     },
     {
@@ -111,16 +111,25 @@
     "rerecorded": false,
     "usage": {
       "chat": {
+        "replay": {
+          "prompt_tokens": 4,
+          "completion_tokens": 1,
+          "total_tokens": 5
+        },
         "upstream": {
-          "prompt_tokens": 5844,
-          "completion_tokens": 167,
-          "total_tokens": 6011
+          "prompt_tokens": 6630,
+          "completion_tokens": 166,
+          "total_tokens": 6796
         }
       },
       "embeddings": {
+        "replay": {
+          "prompt_tokens": 1,
+          "total_tokens": 1
+        },
         "upstream": {
-          "prompt_tokens": 124,
-          "total_tokens": 124
+          "prompt_tokens": 123,
+          "total_tokens": 123
         }
       }
     }

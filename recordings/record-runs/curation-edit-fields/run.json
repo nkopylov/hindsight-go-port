@@ -34,7 +34,7 @@
     {
       "name": "06-edit-text",
       "kind": "http",
-      "endpoint": "PATCH /v1/default/banks/cu-fields/memories/6a105db4-7cfe-4db4-8204-a2e782778a33",
+      "endpoint": "PATCH /v1/default/banks/cu-fields/memories/979f3600-4ffc-4e5e-92ea-3ea41188201b",
       "status": 200
     },
     {
@@ -44,7 +44,7 @@
     {
       "name": "08-edit-dates",
       "kind": "http",
-      "endpoint": "PATCH /v1/default/banks/cu-fields/memories/6a105db4-7cfe-4db4-8204-a2e782778a33",
+      "endpoint": "PATCH /v1/default/banks/cu-fields/memories/979f3600-4ffc-4e5e-92ea-3ea41188201b",
       "status": 200
     },
     {
@@ -54,7 +54,7 @@
     {
       "name": "10-clear-dates",
       "kind": "http",
-      "endpoint": "PATCH /v1/default/banks/cu-fields/memories/6a105db4-7cfe-4db4-8204-a2e782778a33",
+      "endpoint": "PATCH /v1/default/banks/cu-fields/memories/979f3600-4ffc-4e5e-92ea-3ea41188201b",
       "status": 200
     },
     {
@@ -64,7 +64,7 @@
     {
       "name": "12-edit-mention",
       "kind": "http",
-      "endpoint": "PATCH /v1/default/banks/cu-fields/memories/2277bd25-96cd-46b6-a25a-82b0557f0c4a",
+      "endpoint": "PATCH /v1/default/banks/cu-fields/memories/336ff774-b49d-4677-a88d-30a3decd004f",
       "status": 200
     },
     {
@@ -74,7 +74,7 @@
     {
       "name": "14-clear-mention",
       "kind": "http",
-      "endpoint": "PATCH /v1/default/banks/cu-fields/memories/2277bd25-96cd-46b6-a25a-82b0557f0c4a",
+      "endpoint": "PATCH /v1/default/banks/cu-fields/memories/336ff774-b49d-4677-a88d-30a3decd004f",
       "status": 200
     },
     {
@@ -84,7 +84,7 @@
     {
       "name": "16-clear-context",
       "kind": "http",
-      "endpoint": "PATCH /v1/default/banks/cu-fields/memories/6a105db4-7cfe-4db4-8204-a2e782778a33",
+      "endpoint": "PATCH /v1/default/banks/cu-fields/memories/979f3600-4ffc-4e5e-92ea-3ea41188201b",
       "status": 200
     },
     {
@@ -94,7 +94,7 @@
     {
       "name": "18-state-only-valid",
       "kind": "http",
-      "endpoint": "PATCH /v1/default/banks/cu-fields/memories/134e5ea9-c94d-44c9-b6f5-35560d5be66d",
+      "endpoint": "PATCH /v1/default/banks/cu-fields/memories/540756c6-540b-4077-8c58-d82950f3084f",
       "status": 200
     },
     {
@@ -135,9 +135,9 @@
           "total_tokens": 5
         },
         "upstream": {
-          "prompt_tokens": 2945,
+          "prompt_tokens": 3340,
           "completion_tokens": 270,
-          "total_tokens": 3215
+          "total_tokens": 3610
         }
       },
       "embeddings": {

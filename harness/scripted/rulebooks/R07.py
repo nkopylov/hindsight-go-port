@@ -7,7 +7,7 @@ EXPECT = {
     "responses": ["expand"],
     "trace": [
         ["reflect", "`search_web` can't be called on this turn"],
-        ["reflect", "expand((memory_ids=[3 ids], depth=chunk))"],
+        ["reflect", "expand((memory_ids=[3 ids]))"],
     ],
 }
 

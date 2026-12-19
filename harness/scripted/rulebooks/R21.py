@@ -4,7 +4,7 @@ EXPECT = {
     "requests": ['"freshness": "slightly_stale"'],
     "absent": ["### Existing observations"],
     "trace": [
-        ["reflect", "/131c, recall((query='Ilse garden crops'"],
+        ["reflect", "/131c, recall((query_length=17,"],
     ],
 }
 
