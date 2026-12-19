@@ -70,7 +70,7 @@ func TestVersionFeaturesForcedOff(t *testing.T) {
 		"HINDSIGHT_API_ENABLE_DOCUMENT_IMPORT_API=true", "HINDSIGHT_API_AUDIT_LOG_ENABLED=true")
 	want := `{"api_version":"1.3.3","features":{"observations":true,"mcp":true,"worker":true,` +
 		`"bank_config_api":true,"bank_llm_health":false,"file_upload_api":false,"document_export_api":false,` +
-		`"document_import_api":false,"knowledge_banks":false,"sessions":false,"audit_log":true,"llm_trace":true,"store_document_text":true}}`
+		`"document_import_api":false,"knowledge_banks":false,"sessions":true,"audit_log":true,"llm_trace":true,"store_document_text":true}}`
 	for _, p := range []string{"/version", "/v1/version"} {
 		a := do(t, s.Handler(), "GET", p, "", "")
 		if a.status != 200 || a.body != want || a.header.Get("Content-Type") != "application/json" {

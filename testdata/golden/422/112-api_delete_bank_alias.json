@@ -1,0 +1,87 @@
+{
+ "route": 112,
+ "name": "api_delete_bank_alias",
+ "methods": [
+  "DELETE"
+ ],
+ "path": "/v1/default/banks/{bank_id}/aliases/{alias}",
+ "cases": [
+  {
+   "name": "valid",
+   "method": "DELETE",
+   "path": "/v1/default/banks/g4bank/aliases/g4alias",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Bank 'g4bank' has no alias 'g4alias'\"}"
+   }
+  },
+  {
+   "name": "unknown-query",
+   "method": "DELETE",
+   "path": "/v1/default/banks/g4bank/aliases/g4alias",
+   "query": "zz_unknown=1\u0026zz_unknown=2\u0026zz_other",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json",
+     "x-ignored-params": "zz_unknown, zz_other"
+    },
+    "body": "{\"detail\":\"Bank 'g4bank' has no alias 'g4alias'\"}"
+   }
+  },
+  {
+   "name": "path:bank_id=missing-bank",
+   "method": "DELETE",
+   "path": "/v1/default/banks/g4-missing/aliases/g4alias",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Bank 'g4-missing' has no alias 'g4alias'\"}"
+   }
+  },
+  {
+   "name": "path:bank_id=encoded-slash",
+   "method": "DELETE",
+   "path": "/v1/default/banks/a%2Fb/aliases/g4alias",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Not Found\"}"
+   }
+  },
+  {
+   "name": "routing:trailing-slash",
+   "method": "DELETE",
+   "path": "/v1/default/banks/g4bank/aliases/g4alias/",
+   "routing": true,
+   "response": {
+    "status": 307,
+    "headers": {
+     "location": "http://testserver/v1/default/banks/g4bank/aliases/g4alias"
+    },
+    "body": ""
+   }
+  },
+  {
+   "name": "routing:wrong-method",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/aliases/g4alias",
+   "routing": true,
+   "response": {
+    "status": 405,
+    "headers": {
+     "allow": "PATCH",
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Method Not Allowed\"}"
+   }
+  }
+ ]
+}

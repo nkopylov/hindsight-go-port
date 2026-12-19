@@ -62,6 +62,7 @@ func (s *Server) version(w http.ResponseWriter, _ *http.Request, _ *binding.Boun
 			DocumentExportAPI: c.Static.EnableDocumentExportAPI,
 			DocumentImportAPI: c.Static.EnableDocumentImportAPI,
 			KnowledgeBanks:    c.Static.EnableKB,
+			Sessions:          c.Static.EnableSessions,
 			AuditLog:          c.Bank.AuditLogEnabled,
 			LLMTrace:          c.Static.LLMTraceEnabled,
 			StoreDocumentText: c.Bank.StoreDocumentText,

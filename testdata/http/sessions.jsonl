@@ -1,0 +1,53 @@
+{"id": "ses-list-missing-bank", "method": "GET", "path": "/v1/default/banks/l6-none/sessions"}
+{"id": "ses-search-missing-bank", "method": "GET", "path": "/v1/default/banks/l6-none/sessions/search?q=hello"}
+{"id": "ses-get-missing-bank", "method": "GET", "path": "/v1/default/banks/l6-none/sessions/x"}
+{"id": "ses-reserved", "method": "POST", "path": "/v1/default/banks/l6-ses/sessions/search", "json": {"messages": [{"id": "m1", "role": "user", "content": "hi"}]}}
+{"id": "ses-bad-role", "method": "POST", "path": "/v1/default/banks/l6-ses/sessions/s1", "json": {"messages": [{"id": "m1", "role": "robot", "content": "hi"}]}}
+{"id": "ses-bad-empty-id", "method": "POST", "path": "/v1/default/banks/l6-ses/sessions/s1", "json": {"messages": [{"id": "", "role": "user", "content": "hi"}]}}
+{"id": "ses-bad-too-long-sid", "method": "POST", "path": "/v1/default/banks/l6-ses/sessions/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "json": {"messages": []}}
+{"id": "ses-bad-tool-call", "method": "POST", "path": "/v1/default/banks/l6-ses/sessions/s1", "json": {"messages": [{"id": "m1", "role": "assistant", "tool_calls": [{"id": "", "function": {"name": "x", "arguments": "{}"}}]}]}}
+{"id": "ses-bad-acked", "method": "POST", "path": "/v1/default/banks/l6-ses/sessions/s1", "json": {"acked_thought": "x"}}
+{"id": "ses-poll-missing", "method": "POST", "path": "/v1/default/banks/l6-ses/sessions/s0", "json": {}}
+{"id": "ses-get-missing", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/s0"}
+{"id": "ses-append-first", "method": "POST", "path": "/v1/default/banks/l6-ses/sessions/s1", "json": {"messages": [{"id": "m1", "role": "system", "content": "You are a coding agent."}, {"id": "m2", "role": "user", "content": "Fix the rounding of half cents in pay/rounding.py please", "timestamp": "2026-01-02T03:04:05Z"}, {"id": "m3", "role": "assistant", "content": [{"type": "text", "text": "Looking at the rounding module."}, {"type": "image_url"}, {"type": "text", "text": "Then the tests."}], "tool_calls": [{"id": "c1", "type": "function", "function": {"name": "Read", "arguments": "{\"file_path\": \"pay/rounding.py\"}"}}, {"id": "c2", "function": {"name": "Bash", "arguments": {"command": "pytest -q tests/test_rounding.py\nsecond line"}}}, {"id": "c3", "function": {"name": "Odd", "arguments": "not json"}}], "model_call": {"id": "call-1", "model": "m-1", "input_tokens": 120, "output_tokens": 30}, "timestamp": "2026-01-02T03:04:06"}, {"id": "m4", "role": "tool", "tool_call_id": "c1", "content": "def round_cents(x):\n    return round(x, 2)\n"}, {"id": "m5", "role": "tool", "tool_call_id": "c2", "is_error": true, "content": "FAILED tests/test_rounding.py::test_half - assert 0.01 == 0.0"}, {"id": "m6", "role": "assistant", "content": "The half cent case rounds up; ledger rules want it down.\n> 🧠 Hindsight thought #4 — keep 7; no change: other task.", "model_call": {}}], "session": {"metadata": {"client": "corpus", "n": "1"}}}}
+{"id": "ses-append-retry", "method": "POST", "path": "/v1/default/banks/l6-ses/sessions/s1", "json": {"messages": [{"id": "m1", "role": "system", "content": "You are a coding agent."}, {"id": "m2", "role": "user", "content": "Fix the rounding of half cents in pay/rounding.py please", "timestamp": "2026-01-02T03:04:05Z"}, {"id": "m3", "role": "assistant", "content": [{"type": "text", "text": "Looking at the rounding module."}, {"type": "image_url"}, {"type": "text", "text": "Then the tests."}], "tool_calls": [{"id": "c1", "type": "function", "function": {"name": "Read", "arguments": "{\"file_path\": \"pay/rounding.py\"}"}}, {"id": "c2", "function": {"name": "Bash", "arguments": {"command": "pytest -q tests/test_rounding.py\nsecond line"}}}, {"id": "c3", "function": {"name": "Odd", "arguments": "not json"}}], "model_call": {"id": "call-1", "model": "m-1", "input_tokens": 120, "output_tokens": 30}, "timestamp": "2026-01-02T03:04:06"}, {"id": "m4", "role": "tool", "tool_call_id": "c1", "content": "def round_cents(x):\n    return round(x, 2)\n"}, {"id": "m5", "role": "tool", "tool_call_id": "c2", "is_error": true, "content": "FAILED tests/test_rounding.py::test_half - assert 0.01 == 0.0"}, {"id": "m6", "role": "assistant", "content": "The half cent case rounds up; ledger rules want it down.\n> 🧠 Hindsight thought #4 — keep 7; no change: other task.", "model_call": {}}]}}
+{"id": "ses-get-1", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/s1"}
+{"id": "ses-turns-all", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/s1/turns"}
+{"id": "ses-turns-page", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/s1/turns?from_seq=2&limit=2"}
+{"id": "ses-turns-range", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/s1/turns?from_seq=2&to_seq=3"}
+{"id": "ses-turns-bad-from", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/s1/turns?from_seq=0"}
+{"id": "ses-turns-missing", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/s0/turns"}
+{"id": "ses-turn-end", "method": "POST", "path": "/v1/default/banks/l6-ses/sessions/s1", "json": {"turn_end": true}}
+{"id": "ses-turn-end-again", "method": "POST", "path": "/v1/default/banks/l6-ses/sessions/s1", "json": {"turn_end": true}}
+{"id": "ses-get-after-turn-end", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/s1"}
+{"id": "ses-poll", "method": "POST", "path": "/v1/default/banks/l6-ses/sessions/s1", "json": {"acked_thought": 3}}
+{"id": "ses-append-opts", "method": "POST", "path": "/v1/default/banks/l6-ses/sessions/s2", "json": {"session": {"document_id": "my-doc", "document": false, "index_tool_output": false, "tags": ["a", "b"], "context": "ctx", "strategy": "s1", "observation_scopes": [["a"], ["b", "c"]]}, "messages": [{"id": "u1", "role": "user", "content": "Deploy the ledger service to staging tonight"}, {"id": "a1", "role": "assistant", "tool_calls": [{"id": "t1", "function": {"name": "Bash", "arguments": {"command": "make deploy"}}}]}, {"id": "t1o", "role": "tool", "tool_call_id": "t1", "content": "deployed ledger rounding fix"}], "turn_end": true}}
+{"id": "ses-get-2", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/s2"}
+{"id": "ses-turns-2", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/s2/turns"}
+{"id": "ses-state-only", "method": "POST", "path": "/v1/default/banks/l6-ses/sessions/s3", "json": {"state": {"files": [{"path": "a.py", "added": 3}], "thought_query": "about a.py"}}}
+{"id": "ses-get-3", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/s3"}
+{"id": "ses-list", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions"}
+{"id": "ses-list-limit", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions?limit=1&offset=1"}
+{"id": "ses-list-q", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions?q=S2"}
+{"id": "ses-list-q-like", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions?q=%25"}
+{"id": "ses-list-q-number", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions?q=%234"}
+{"id": "ses-list-bad-start", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions?start_date=nope"}
+{"id": "ses-list-window", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions?start_date=2000-01-01&end_date=2000-01-02"}
+{"id": "ses-list-limit-trim", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions?limit=5000"}
+{"id": "ses-search", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/search?q=rounding"}
+{"id": "ses-search-role", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/search?q=rounding&role=user"}
+{"id": "ses-search-sessions", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/search?q=rounding&session_ids=s2"}
+{"id": "ses-search-tool-unindexed", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/search?q=deployed"}
+{"id": "ses-search-tool-indexed", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/search?q=FAILED"}
+{"id": "ses-search-no-tokens", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/search?q=%20%20"}
+{"id": "ses-search-empty", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/search?q="}
+{"id": "ses-search-bad-role", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/search?q=x&role=tool"}
+{"id": "ses-search-window", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/search?q=rounding&start_date=2000-01-01T00:00:00&end_date=2001-01-01T00:00:00Z"}
+{"id": "ses-search-limit", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/search?q=rounding%20ledger&limit=1"}
+{"id": "ses-patch", "method": "PATCH", "path": "/v1/default/banks/l6-ses/sessions/s1", "json": {"document": false, "tags": ["x"], "drop_saved_turns": null}}
+{"id": "ses-patch-missing", "method": "PATCH", "path": "/v1/default/banks/l6-ses/sessions/s0", "json": {"document": true}}
+{"id": "ses-patch-bad", "method": "PATCH", "path": "/v1/default/banks/l6-ses/sessions/s1", "json": {"document": "maybe"}}
+{"id": "ses-get-after-patch", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/s1"}
+{"id": "ses-delete", "method": "DELETE", "path": "/v1/default/banks/l6-ses/sessions/s3"}
+{"id": "ses-delete-again", "method": "DELETE", "path": "/v1/default/banks/l6-ses/sessions/s3"}
+{"id": "ses-list-after-delete", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions"}
