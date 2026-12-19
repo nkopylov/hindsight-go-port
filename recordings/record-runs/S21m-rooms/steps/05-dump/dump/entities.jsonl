@@ -1,6 +1,4 @@
-{"bank_id":"s21m-rooms","canonical_name":"Room 102","entity_kind":"regular","first_seen":"T0-255600.000000","id":"E1","last_seen":"T0-255600.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s21m-rooms","canonical_name":"ayuntamiento","entity_kind":"regular","first_seen":"T0-259200.000000","id":"E2","last_seen":"T0-259200.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s21m-rooms","canonical_name":"lámpara","entity_kind":"regular","first_seen":"T0-259200.000000","id":"E3","last_seen":"T0-259200.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s21m-rooms","canonical_name":"proyector","entity_kind":"regular","first_seen":"T0-259200.000000","id":"E4","last_seen":"T0-255600.000000","mention_count":2,"metadata":{}}
-{"bank_id":"s21m-rooms","canonical_name":"sala 101","entity_kind":"regular","first_seen":"T0-259200.000000","id":"E5","last_seen":"T0-259200.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s21m-rooms","canonical_name":"town hall","entity_kind":"regular","first_seen":"T0-255600.000000","id":"E6","last_seen":"T0-255600.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s21m-rooms","canonical_name":"Room 101","entity_kind":"regular","first_seen":"T0-259200.000000","id":"E1","last_seen":"T0-259200.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s21m-rooms","canonical_name":"Room 102","entity_kind":"regular","first_seen":"T0-255600.000000","id":"E2","last_seen":"T0-255600.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s21m-rooms","canonical_name":"projector","entity_kind":"regular","first_seen":"T0-259200.000000","id":"E3","last_seen":"T0-255600.000000","mention_count":2,"metadata":{}}
+{"bank_id":"s21m-rooms","canonical_name":"town hall","entity_kind":"regular","first_seen":"T0-259200.000000","id":"E4","last_seen":"T0-255600.000000","mention_count":2,"metadata":{}}

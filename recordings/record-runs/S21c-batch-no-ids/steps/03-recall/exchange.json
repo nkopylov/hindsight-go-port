@@ -13,8 +13,36 @@
   "body": {
     "results": [
       {
-        "id": "69974a11-7027-4d46-a529-ae02080800ca",
-        "text": "The lantern market opens at dusk on Fridays and closes when the last candle seller leaves. | When: Every Friday",
+        "id": "a1d69eb6-2fee-4b1c-a92d-a771fe191b62",
+        "text": "Pim Quell sells beeswax candles at the lantern market and takes orders for church candles | Where: lantern market | Involving: Pim Quell",
+        "type": "world",
+        "entities": [
+          "Pim Quell",
+          "beeswax candles",
+          "church candles",
+          "lantern market"
+        ],
+        "context": "",
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-02-27T18:30:00+00:00",
+        "document_id": "51ded4ee-798d-4e04-9468-0a741a350a57",
+        "metadata": {},
+        "chunk_id": "s21c-batch_51ded4ee-798d-4e04-9468-0a741a350a57_1",
+        "tags": [],
+        "source_fact_ids": null,
+        "proof_count": null,
+        "scores": {
+          "final": 1.09912100456621,
+          "reranker": null,
+          "semantic": 0.5594309568405151,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "2e7364e0-68c5-4e47-8c6f-1b01783afc1f",
+        "text": "The lantern market opens at dusk on Fridays and closes when the last candle seller leaves | When: Every Friday",
         "type": "world",
         "entities": [
           "candle seller",
@@ -24,42 +52,16 @@
         "occurred_start": null,
         "occurred_end": null,
         "mentioned_at": "2026-02-27T18:00:00+00:00",
-        "document_id": "0f13e9ff-41bd-4cc8-89f1-6ad65e791c72",
+        "document_id": "51ded4ee-798d-4e04-9468-0a741a350a57",
         "metadata": {},
-        "chunk_id": "s21c-batch_0f13e9ff-41bd-4cc8-89f1-6ad65e791c72_0",
+        "chunk_id": "s21c-batch_51ded4ee-798d-4e04-9468-0a741a350a57_0",
         "tags": [],
         "source_fact_ids": null,
+        "proof_count": null,
         "scores": {
-          "final": 1.0991095890410958,
+          "final": 0.10991095890410955,
           "reranker": null,
-          "semantic": 0.6678763774503997,
-          "keyword": null
-        },
-        "attachments": null
-      },
-      {
-        "id": "d97910e3-81c9-4b48-8bec-9d328575a033",
-        "text": "Pim Quell продаёт свечи из пчелиного воска на lantern market и принимает заказы на церковные свечи. | Where: lantern market | Involving: Pim Quell",
-        "type": "world",
-        "entities": [
-          "Pim Quell",
-          "lantern market",
-          "свечи из пчелиного воска",
-          "церковные свечи"
-        ],
-        "context": "",
-        "occurred_start": null,
-        "occurred_end": null,
-        "mentioned_at": "2026-02-27T18:30:00+00:00",
-        "document_id": "0f13e9ff-41bd-4cc8-89f1-6ad65e791c72",
-        "metadata": {},
-        "chunk_id": "s21c-batch_0f13e9ff-41bd-4cc8-89f1-6ad65e791c72_1",
-        "tags": [],
-        "source_fact_ids": null,
-        "scores": {
-          "final": 0.10991210045662099,
-          "reranker": null,
-          "semantic": 0.5528582371182532,
+          "semantic": 0.4166666865348816,
           "keyword": null
         },
         "attachments": null
@@ -67,29 +69,29 @@
     ],
     "trace": null,
     "entities": {
-      "candle seller": {
-        "entity_id": "4f238661-3f9f-4699-bfa5-1eb9e00c186a",
-        "canonical_name": "candle seller",
-        "observations": []
-      },
-      "lantern market": {
-        "entity_id": "e39a3425-9150-4ad6-bf41-c7b7a7e6cd61",
-        "canonical_name": "lantern market",
-        "observations": []
-      },
       "Pim Quell": {
-        "entity_id": "ee3d95fe-9b00-430d-9506-1111cec22871",
+        "entity_id": "33403b64-f29b-4ab2-b9e8-c437ee294dc9",
         "canonical_name": "Pim Quell",
         "observations": []
       },
-      "свечи из пчелиного воска": {
-        "entity_id": "4dffa651-71a8-4f55-8937-59fc3978dce1",
-        "canonical_name": "свечи из пчелиного воска",
+      "beeswax candles": {
+        "entity_id": "ac1d990f-5f13-49b3-96db-b97c725a031d",
+        "canonical_name": "beeswax candles",
         "observations": []
       },
-      "церковные свечи": {
-        "entity_id": "580e764c-2c1e-4634-ad57-b4cec6c043b2",
-        "canonical_name": "церковные свечи",
+      "church candles": {
+        "entity_id": "306d85d3-3203-48b0-b174-853b84ade272",
+        "canonical_name": "church candles",
+        "observations": []
+      },
+      "lantern market": {
+        "entity_id": "d1cc039f-2994-4a95-9b39-a74e2982465b",
+        "canonical_name": "lantern market",
+        "observations": []
+      },
+      "candle seller": {
+        "entity_id": "2d290a80-2e9f-477f-9dff-043c06da9640",
+        "canonical_name": "candle seller",
         "observations": []
       }
     },
@@ -113,28 +115,56 @@
         "entity_id": "E1",
         "observations": []
       },
+      "beeswax candles": {
+        "canonical_name": "beeswax candles",
+        "entity_id": "E2",
+        "observations": []
+      },
       "candle seller": {
         "canonical_name": "candle seller",
-        "entity_id": "E2",
+        "entity_id": "E3",
+        "observations": []
+      },
+      "church candles": {
+        "canonical_name": "church candles",
+        "entity_id": "E4",
         "observations": []
       },
       "lantern market": {
         "canonical_name": "lantern market",
-        "entity_id": "E5",
-        "observations": []
-      },
-      "свечи из пчелиного воска": {
-        "canonical_name": "свечи из пчелиного воска",
         "entity_id": "E7",
-        "observations": []
-      },
-      "церковные свечи": {
-        "canonical_name": "церковные свечи",
-        "entity_id": "E8",
         "observations": []
       }
     },
     "results": [
+      {
+        "attachments": null,
+        "chunk_id": "s21c-batch_DOC1_1",
+        "context": "",
+        "document_id": "DOC1",
+        "entities": [
+          "Pim Quell",
+          "beeswax candles",
+          "church candles",
+          "lantern market"
+        ],
+        "id": "MU2",
+        "mentioned_at": "T0-138600.000000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "proof_count": null,
+        "scores": {
+          "final": 1.09912100456621,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.5594309568405151
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Pim Quell sells beeswax candles at the lantern market and takes orders for church candles | Where: lantern market | Involving: Pim Quell",
+        "type": "world"
+      },
       {
         "attachments": null,
         "chunk_id": "s21c-batch_DOC1_0",
@@ -149,42 +179,16 @@
         "metadata": {},
         "occurred_end": null,
         "occurred_start": null,
+        "proof_count": null,
         "scores": {
-          "final": 1.0991095890410958,
+          "final": 0.10991095890410955,
           "keyword": null,
           "reranker": null,
-          "semantic": 0.6678763774503997
+          "semantic": 0.4166666865348816
         },
         "source_fact_ids": null,
         "tags": [],
-        "text": "The lantern market opens at dusk on Fridays and closes when the last candle seller leaves. | When: Every Friday",
-        "type": "world"
-      },
-      {
-        "attachments": null,
-        "chunk_id": "s21c-batch_DOC1_1",
-        "context": "",
-        "document_id": "DOC1",
-        "entities": [
-          "Pim Quell",
-          "lantern market",
-          "свечи из пчелиного воска",
-          "церковные свечи"
-        ],
-        "id": "MU2",
-        "mentioned_at": "T0-138600.000000",
-        "metadata": {},
-        "occurred_end": null,
-        "occurred_start": null,
-        "scores": {
-          "final": 0.10991210045662099,
-          "keyword": null,
-          "reranker": null,
-          "semantic": 0.5528582371182532
-        },
-        "source_fact_ids": null,
-        "tags": [],
-        "text": "Pim Quell продаёт свечи из пчелиного воска на lantern market и принимает заказы на церковные свечи. | Where: lantern market | Involving: Pim Quell",
+        "text": "The lantern market opens at dusk on Fridays and closes when the last candle seller leaves | When: Every Friday",
         "type": "world"
       }
     ],
