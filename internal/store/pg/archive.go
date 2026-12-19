@@ -95,7 +95,7 @@ func (s *Store) snapshotCausalLinks(ctx context.Context, c *tx.Conn, bankID stri
 	rows, err := c.Query(ctx, `
         SELECT from_unit_id, to_unit_id, link_type, weight
         FROM `+s.Table(ctx, "memory_links")+`
-        WHERE (from_unit_id = ANY($1::uuid[]) OR to_unit_id = ANY($1::uuid[]))
+        WHERE (from_unit_id = ANY($1::uuid[]) OR to_unit_id = ANY($4::uuid[]))
           AND bank_id = $2
           AND link_type = ANY($3::text[])
         UNION
@@ -105,14 +105,14 @@ func (s *Store) snapshotCausalLinks(ctx context.Context, c *tx.Conn, bankID stri
             AS d(from_unit_id uuid, to_unit_id uuid, link_type text, weight float8)
         WHERE a.bank_id = $2
           AND a.causal_links <> '[]'::jsonb
-          AND (d.from_unit_id = ANY($1::uuid[]) OR d.to_unit_id = ANY($1::uuid[]))
+          AND (d.from_unit_id = ANY($5::uuid[]) OR d.to_unit_id = ANY($6::uuid[]))
           -- Same guard as CausalLinkDescriptor.from_json_dict: the column is
           -- schemaless JSON, and a malformed entry would otherwise be copied
           -- forward as a NULL-endpoint descriptor.
           AND d.from_unit_id IS NOT NULL
           AND d.to_unit_id IS NOT NULL
-          AND d.link_type = ANY($3::text[])
-        `, unitIDs, bankID, CausalLinkTypes)
+          AND d.link_type = ANY($7::text[])
+        `, unitIDs, bankID, CausalLinkTypes, unitIDs, unitIDs, unitIDs, CausalLinkTypes)
 	if err != nil {
 		return nil, err
 	}
