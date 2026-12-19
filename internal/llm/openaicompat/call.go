@@ -193,8 +193,8 @@ func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 					return llm.Result{}, qd
 				}
 				if sf.api.code == 400 && p.ResponseFormat != nil {
-					if converted, ok := toolUseFailed(sf.api.body); ok {
-						return l.recovered(ctx, p, converted, start)
+					if result := toolUseFailed(p.ResponseFormat, sf.api.body); result != nil {
+						return l.recovered(ctx, p, result, start)
 					}
 				}
 				lastErr = sf.err
@@ -272,13 +272,9 @@ func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 	return llm.Result{}, errors.New("LLM call failed after all retries with no exception captured")
 }
 
-// recovered answers a tool_use_failed 400 with the tool call it carried; it is traced as a
-// success with no tokens.
-func (l *LLM) recovered(ctx context.Context, p llm.CallParams, converted *pyjson.OrderedMap, start time.Time) (llm.Result, error) {
-	result, err := Validated(p, converted)
-	if err != nil {
-		return llm.Result{}, err
-	}
+// recovered answers a tool_use_failed 400 with the tool call it carried, unvalidated; it is
+// traced as a success with no tokens.
+func (l *LLM) recovered(ctx context.Context, p llm.CallParams, result any, start time.Time) (llm.Result, error) {
 	l.record(ctx, llm.CallRecord{Scope: p.Scope, Messages: p.Messages, ResponseContent: spanText(result), Duration: clock.Since(start)})
 	return llm.Result{Content: result}, nil
 }

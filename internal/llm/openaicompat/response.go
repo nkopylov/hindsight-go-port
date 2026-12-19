@@ -348,41 +348,30 @@ func stripCodeFences(content string) string {
 	return candidate
 }
 
-// toolUseFailed recovers Groq's tool_use_failed 400: the failed generation, a tool call, read as
-// {"actions": [{"tool": name, **arguments}]}.
-func toolUseFailed(body any) (*pyjson.OrderedMap, bool) {
-	info, ok := get(body, "error").(*pyjson.OrderedMap)
-	if !ok || get(info, "code") != "tool_use_failed" {
-		return nil, false
+// toolUseFailed reads the call of Groq's tool_use_failed 400 (body is the unwrapped "error"
+// object) as a tool turn's reply; nil outside a tool turn or for an unreadable call.
+func toolUseFailed(rf llm.ResponseFormat, body any) any {
+	if get(body, "code") != "tool_use_failed" {
+		return nil
 	}
-	gen, _ := get(info, "failed_generation").(string)
+	gen, _ := get(body, "failed_generation").(string)
 	if gen == "" {
-		return nil, false
+		return nil
 	}
-	v, err := pyjson.LoadsString(gen)
+	call, err := pyjson.LoadsString(gen)
 	if err != nil {
-		return nil, false
+		return nil
 	}
-	call, ok := v.(*pyjson.OrderedMap)
-	if !ok {
-		return nil, false
+	_, toolTurn := rf.(*toolschema.Format)
+	fn := pyjson.NewOrderedMap()
+	fn.Set("function", call)
+	native := toolschema.NativeCallReply(toolTurn, []any{fn})
+	if native == nil {
+		return nil
 	}
-	action := pyjson.NewOrderedMap()
-	name, ok := call.Get("name")
-	if !ok {
-		name = ""
+	v, err := pyjson.LoadsString(*native)
+	if err != nil {
+		return nil
 	}
-	action.Set("tool", name)
-	if args, ok := call.Get("arguments"); ok {
-		am, ok := args.(*pyjson.OrderedMap)
-		if !ok {
-			return nil, false
-		}
-		for k, x := range am.All() {
-			action.Set(k, x)
-		}
-	}
-	out := pyjson.NewOrderedMap()
-	out.Set("actions", []any{action})
-	return out, true
+	return v
 }

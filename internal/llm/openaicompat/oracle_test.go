@@ -35,7 +35,8 @@ var (
 		`{"detail": {"retry_after": 7200}}`, `{"error": {"message": "Try again in 5 hours"}}`, `{"message": "Wait 10 seconds and try again"}`,
 		`{"error": {"message": "Usage cap, reset at 2026-12-08T00:00:00Z"}}`, `{"error": {"message": "reset at 2026-12-08 00:00:00 +0100"}}`,
 		`{"error": {"error": {"code": "tool_use_failed", "failed_generation": "{\"name\": \"done\", \"arguments\": {\"x\": 1}}"}}}`,
-		`{"error": {"error": {"code": "tool_use_failed", "failed_generation": "nope"}}}`, `[1, 2]`, `"str"`, `42`,
+		`{"error": {"error": {"code": "tool_use_failed", "failed_generation": "nope"}}}`,
+		`{"error": {"code": "tool_use_failed", "failed_generation": "{\"name\": \"done\", \"arguments\": {\"x\": 1}}"}}`, `[1, 2]`, `"str"`, `42`,
 		`{"error": {"message": "x", "retryAfter": "3600"}}`,
 	}
 	headerSets = []map[string]string{
