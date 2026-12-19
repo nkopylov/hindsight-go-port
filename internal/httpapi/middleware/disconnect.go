@@ -11,14 +11,18 @@ import (
 type abandonKey struct{}
 
 // monitored reports whether a client disconnect cancels the request: recall, reflect, the graph
-// read, knowledge-bank search and the retain POST. path is the decoded path, base path included.
+// read, the observation tree, knowledge-bank, page and mental-model search and the retain POST.
+// path is the decoded path, base path included.
 func monitored(method, path string) bool {
 	switch {
 	case strings.HasSuffix(path, "/memories/recall"), strings.HasSuffix(path, "/reflect"):
 		return true
-	case strings.HasSuffix(path, "/graph") && method == http.MethodGet:
+	case (strings.HasSuffix(path, "/graph") || strings.HasSuffix(path, "/observations/tree")) && method == http.MethodGet:
 		return true
 	case strings.HasPrefix(path, "/v1/default/knowledge-banks/") && strings.HasSuffix(path, "/search"):
+		return true
+	case method == http.MethodGet && (strings.HasSuffix(path, "/pages/search") ||
+		strings.HasSuffix(path, "/knowledge-base/search") || strings.HasSuffix(path, "/mental-models/search")):
 		return true
 	}
 	return strings.HasSuffix(path, "/memories") && method == http.MethodPost

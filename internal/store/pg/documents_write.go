@@ -43,13 +43,16 @@ func (s *Store) DocumentSourceUnits(ctx context.Context, c *tx.Conn, bankID, doc
 	return ids, n, err
 }
 
-// DeleteDocumentRows deletes the document row (its FK cascade takes the units), the units' links
-// first in lock order; it returns whether a row went and the uploaded original's storage key.
+// DeleteDocumentRows deletes the document row (its FK cascade takes the units), first locking the
+// units in id order and then deleting their links in lock order; it returns whether a row went and the uploaded original's storage key.
 func (s *Store) DeleteDocumentRows(ctx context.Context, c *tx.Conn, bankID, documentID string, unitIDs []uuid.UUID) (bool, *string, error) {
 	docs := s.Table(ctx, "documents")
 	var key *string
 	err := c.QueryRow(ctx, "SELECT file_storage_key FROM "+docs+" WHERE id = $1 AND bank_id = $2", documentID, bankID).Scan(&key)
 	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		return false, nil, err
+	}
+	if err := s.lockMemoriesForDelete(ctx, c, bankID, "document_id = $2", documentID); err != nil {
 		return false, nil, err
 	}
 	if err := s.DeleteUnitLinks(ctx, c, bankID, unitIDs, nil); err != nil {
@@ -427,9 +430,12 @@ func (s *Store) BankMemoriesOfType(ctx context.Context, c *tx.Conn, bankID, fact
 	return ids, n, err
 }
 
-// DeleteBankMemoriesOfType deletes a bank's live and archived memories of one fact type, the
-// units' links first in lock order.
+// DeleteBankMemoriesOfType deletes a bank's live and archived memories of one fact type: the
+// rows locked in id order, then their links in lock order, then the rows.
 func (s *Store) DeleteBankMemoriesOfType(ctx context.Context, c *tx.Conn, bankID, factType string, unitIDs []uuid.UUID) error {
+	if err := s.lockMemoriesForDelete(ctx, c, bankID, "fact_type = $2", factType); err != nil {
+		return err
+	}
 	if err := s.DeleteUnitLinks(ctx, c, bankID, unitIDs, nil); err != nil {
 		return err
 	}

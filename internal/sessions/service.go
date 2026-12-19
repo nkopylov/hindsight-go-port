@@ -598,20 +598,13 @@ func (s *Service) Append(ctx context.Context, rc *engine.RequestContext, bankID,
 		}
 	}
 	var done *appended
-	var created bool
-	err = s.e.Pool.RetryTx(ctx, func(ctx context.Context, c *tx.Conn) error {
+	err = s.banks.WriteInBank(ctx, rc, bankID, func(ctx context.Context, c *tx.Conn) error {
 		var err error
-		if created, err = s.banks.EnsureBankExists(ctx, rc, bankID, c); err != nil {
-			return err
-		}
 		done, err = s.write(ctx, c, bankID, sessionID, req, defaults.Merge(optFields), optFields, documentID, optMeta)
 		return err
 	})
 	if err != nil {
 		return nil, err
-	}
-	if created {
-		s.banks.ApplyDefaultTemplate(ctx, rc, bankID)
 	}
 	moment := done.fresh > 0 && done.settings.Thoughts && done.pending
 	unsaved := done.lastSeq - done.savedSeq

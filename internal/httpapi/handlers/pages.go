@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"slices"
 	"time"
@@ -77,7 +78,7 @@ func (s *Server) registerPages() error {
 			}
 		}
 	}
-	return nil
+	return s.handleWith(http.MethodGet, "/v1/default/banks/{bank_id}/mental-models/search", refuseBadTagGroups, p.searchMentalModels)
 }
 
 func writeRawStatus(w http.ResponseWriter, status int, v any) {
@@ -418,6 +419,11 @@ func (p pageRoutes) search(w http.ResponseWriter, r *http.Request, b *binding.Bo
 	}
 	hits, err := p.pages.Search(r.Context(), RequestContext(r), bankID, q, limit.Int64(), f)
 	if err != nil {
+		if r.Context().Err() != nil {
+			slog.Info("[SEARCH_PAGES CANCELLED] bank=" + bankID + " reason=client disconnected")
+			errmap.Write(w, errmap.New(499, "client disconnected"))
+			return
+		}
 		writeCaughtError(w, err, where)
 		return
 	}
@@ -427,6 +433,46 @@ func (p pageRoutes) search(w http.ResponseWriter, r *http.Request, b *binding.Bo
 		m.Set("id", h.ID)
 		m.Set("name", h.Name)
 		m.Set("mental_model_id", strPtrAny(h.MentalModelID))
+		m.Set("source_query", strPtrAny(h.SourceQuery))
+		m.Set("snippet", h.Snippet)
+		m.Set("score", h.Score)
+		m.Set("updated_at", pageISO(h.UpdatedAt))
+		results[i] = m
+	}
+	out := pyjson.NewOrderedMap()
+	out.Set("results", results)
+	out.Set("total", int64(len(results)))
+	writeRaw(w, out)
+}
+
+func (p pageRoutes) searchMentalModels(w http.ResponseWriter, r *http.Request, b *binding.Bound) {
+	bankID, _ := b.Values["bank_id"].(string)
+	where := "GET /v1/default/banks/" + bankID + "/mental-models/search"
+	f, err := pageFilter(b)
+	if err != nil {
+		writePageError(w, err, where)
+		return
+	}
+	q, _ := b.Values["q"].(string)
+	limit := intArg(b.Values["limit"], 10)
+	if !limit.IsInt64() {
+		limit.SetInt64(50)
+	}
+	hits, err := p.pages.SearchMentalModels(r.Context(), RequestContext(r), bankID, q, limit.Int64(), f)
+	if err != nil {
+		if r.Context().Err() != nil {
+			slog.Info("[SEARCH_MENTAL_MODELS CANCELLED] bank=" + bankID + " reason=client disconnected")
+			errmap.Write(w, errmap.New(499, "client disconnected"))
+			return
+		}
+		writeCaughtError(w, err, where)
+		return
+	}
+	results := make([]any, len(hits))
+	for i, h := range hits {
+		m := pyjson.NewOrderedMap()
+		m.Set("id", h.ID)
+		m.Set("name", h.Name)
 		m.Set("source_query", strPtrAny(h.SourceQuery))
 		m.Set("snippet", h.Snippet)
 		m.Set("score", h.Score)

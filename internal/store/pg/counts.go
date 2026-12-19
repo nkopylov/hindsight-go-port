@@ -145,6 +145,11 @@ func (s *Store) MemoriesTimeseries(ctx context.Context, c *tx.Conn, bankID, time
 	if timeField != "created_at" {
 		bucketExpr = "COALESCE(" + timeField + ", created_at)"
 	}
+	window := bucketExpr + " >= $2"
+	if timeField == "created_at" {
+		// updated_at is never earlier than created_at; the extra bound lets the planner use the updated_at index.
+		window += " AND updated_at >= $2"
+	}
 	gc, err := tags.GroupsWhereClause(groups, 3, "")
 	if err != nil {
 		return nil, err
@@ -153,7 +158,7 @@ func (s *Store) MemoriesTimeseries(ctx context.Context, c *tx.Conn, bankID, time
         SELECT date_trunc('`+trunc+`', `+bucketExpr+` AT TIME ZONE 'UTC') AS bucket,
                fact_type, COUNT(*) AS count
         FROM `+s.Table(ctx, "memory_units")+`
-        WHERE bank_id = $1 AND `+bucketExpr+` >= $2 `+gc.SQL+`
+        WHERE bank_id = $1 AND `+window+` `+gc.SQL+`
         GROUP BY bucket, fact_type
         ORDER BY bucket
         `, append([]any{bankID, since}, gc.Params...)...)
