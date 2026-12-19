@@ -94,15 +94,8 @@ func retentionChunkSQL(table, tsCol string) string {
 			" SELECT count(*) FROM removed"
 	}
 	return `
-                    WITH expired AS (
-                        SELECT id FROM ` + table + `
-                        WHERE ` + tsCol + ` < $1
-                        ORDER BY ` + tsCol + `
-                        LIMIT $2
-                        FOR UPDATE SKIP LOCKED
-                    ), removed AS (
-                        DELETE FROM ` + table + ` t USING expired e WHERE t.id = e.id RETURNING 1
-                    )
+                    WITH expired AS (SELECT id FROM ` + table + ` WHERE ` + tsCol + ` < $1 ORDER BY ` + tsCol +
+		` LIMIT $2 FOR UPDATE SKIP LOCKED), removed AS (DELETE FROM ` + table + ` t USING expired e WHERE t.id = e.id RETURNING 1)
                     SELECT count(*) FROM removed
                     `
 }
