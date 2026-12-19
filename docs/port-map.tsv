@@ -2805,6 +2805,7 @@ internal/sessions.Service.thoughtsNumbered	engine/sessions/service.py:460	L6
 internal/mcp/tools.SessionTools.List	mcp_tools.py:5952	L6
 internal/mcp/tools.SessionTools.Search	mcp_tools.py:5981	L6
 internal/mcp/tools.SessionTools.Get	mcp_tools.py:6010	L6
+internal/mcp/tools.init (session tools)	mcp_tools.py:6078	L6
 internal/mcp/tools.clipTurn	mcp_tools.py:5923	L6
 internal/mcp/tools.aware	mcp_tools.py:5902	L6
 internal/httpapi/handlers.Server.registerSessions	api/http.py:325	L6
