@@ -76,7 +76,7 @@
   "requests": [
    {
     "method": "POST",
-    "path": "/v1/models/gemini-2.5-flash:generateContent",
+    "path": "/v1beta/models/gemini-2.5-flash:generateContent",
     "key": "k",
     "content_type": "application/json",
     "body": {
@@ -136,7 +136,7 @@
    },
    {
     "method": "POST",
-    "path": "/v1/models/gemini-2.5-flash:generateContent",
+    "path": "/v1beta/models/gemini-2.5-flash:generateContent",
     "key": "k",
     "content_type": "application/json",
     "body": {
