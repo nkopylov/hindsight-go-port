@@ -290,6 +290,8 @@ var auditedRoutes = map[string]auditSpec{
 	"POST /v1/default/banks/{bank_id}/documents/{document_id:path}/reprocess":          {"reprocess_document", "request"},
 	"PATCH /v1/default/banks/{bank_id}/documents/{document_id:path}":                   {"update_document", "body"},
 	"DELETE /v1/default/banks/{bank_id}/documents/{document_id:path}":                  {"delete_document", ""},
+	"POST /v1/default/banks/{bank_id}/documents/delete":                                {"delete_documents", "body"},
+	"POST /v1/default/banks/{bank_id}/memories/invalidate":                             {"invalidate_memories", "request"},
 	"DELETE /v1/default/banks/{bank_id}/operations/{operation_id}":                     {"cancel_operation", ""},
 	"POST /v1/default/banks/{bank_id}/operations/{operation_id}/retry":                 {"retry_operation", ""},
 	"DELETE /v1/default/banks/{bank_id}/operations/{operation_id}/delete":              {"delete_operation", ""},
@@ -315,6 +317,14 @@ var auditedRoutes = map[string]auditSpec{
 	"POST /v1/default/banks/{bank_id}/memories":                                        {"retain", "request"},
 	"POST /v1/default/banks/{bank_id}/files/retain":                                    {"file_retain", ""},
 	"DELETE /v1/default/banks/{bank_id}/memories":                                      {"clear_memories", ""},
+	"POST /v1/default/banks/{bank_id}/pages/folders":                                   {"create_page_folder", "body"},
+	"POST /v1/default/banks/{bank_id}/pages":                                           {"create_page", "body"},
+	"PATCH /v1/default/banks/{bank_id}/pages/nodes/{node_id}":                          {"update_page_node", "body"},
+	"DELETE /v1/default/banks/{bank_id}/pages/nodes/{node_id}":                         {"delete_page_node", ""},
+	"POST /v1/default/banks/{bank_id}/knowledge-base/folders":                          {"create_page_folder", "body"},
+	"POST /v1/default/banks/{bank_id}/knowledge-base/pages":                            {"create_page", "body"},
+	"PATCH /v1/default/banks/{bank_id}/knowledge-base/nodes/{node_id}":                 {"update_page_node", "body"},
+	"DELETE /v1/default/banks/{bank_id}/knowledge-base/nodes/{node_id}":                {"delete_page_node", ""},
 }
 
 // auditResponseFieldNames maps the serialization names of response fields back to the field

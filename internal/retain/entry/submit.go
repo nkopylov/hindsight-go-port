@@ -13,6 +13,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
+	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
@@ -142,17 +143,8 @@ func (s *Service) SubmitAsyncRetain(ctx context.Context, req AsyncRequest) (*Asy
 	var payloads []*pyjson.OrderedMap
 
 	table := e.Names.Table(ctx, "async_operations")
-	c, err := s.acquire(ctx)
-	if err != nil {
-		return nil, err
-	}
-	var created bool
-	err = c.Transaction(ctx, func(ctx context.Context) error {
+	err = banks.New(e).WriteInBank(ctx, req.RC, req.BankID, func(ctx context.Context, c *tx.Conn) error {
 		payloads = nil
-		var err error
-		if created, err = banks.New(e).EnsureBankExists(ctx, req.RC, req.BankID, c.Conn); err != nil {
-			return err
-		}
 		if _, err := c.Exec(ctx, `
                         INSERT INTO `+table+` (operation_id, bank_id, operation_type, result_metadata, status)
                         VALUES ($1, $2, $3, $4, $5)
@@ -218,7 +210,6 @@ func (s *Service) SubmitAsyncRetain(ctx context.Context, req AsyncRequest) (*Asy
 		}
 		return nil
 	})
-	c.Release()
 	if err != nil {
 		var pg *pgconn.PgError
 		if req.OperationID == "" || !errors.As(err, &pg) || pg.Code != "23505" {
@@ -232,9 +223,6 @@ func (s *Service) SubmitAsyncRetain(ctx context.Context, req AsyncRequest) (*Asy
 			return replay, nil
 		}
 		return nil, err
-	}
-	if created {
-		banks.New(e).ApplyDefaultTemplate(ctx, req.RC, req.BankID)
 	}
 	slog.InfoContext(ctx, fmt.Sprintf("Created parent operation %s with %d child sub-batch(es)", parentID, len(subBatches)))
 	for _, full := range payloads {

@@ -1,0 +1,92 @@
+{
+ "route": 47,
+ "name": "api_stats_summary",
+ "methods": [
+  "GET"
+ ],
+ "path": "/v1/default/banks/{bank_id}/stats/summary",
+ "cases": [
+  {
+   "name": "valid",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/stats/summary",
+   "query": "start_date=%3Cnil%3E\u0026end_date=%3Cnil%3E",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"datetime_from_date_parsing\",\"loc\":[\"query\",\"start_date\"],\"msg\":\"Input should be a valid datetime or date, input is too short\",\"input\":\"\u003cnil\u003e\",\"ctx\":{\"error\":\"input is too short\"}},{\"type\":\"datetime_from_date_parsing\",\"loc\":[\"query\",\"end_date\"],\"msg\":\"Input should be a valid datetime or date, input is too short\",\"input\":\"\u003cnil\u003e\",\"ctx\":{\"error\":\"input is too short\"}}]}"
+   }
+  },
+  {
+   "name": "unknown-query",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/stats/summary",
+   "query": "start_date=%3Cnil%3E\u0026end_date=%3Cnil%3E\u0026zz_unknown=1\u0026zz_unknown=2\u0026zz_other",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json",
+     "x-ignored-params": "zz_unknown, zz_other"
+    },
+    "body": "{\"detail\":[{\"type\":\"datetime_from_date_parsing\",\"loc\":[\"query\",\"start_date\"],\"msg\":\"Input should be a valid datetime or date, input is too short\",\"input\":\"\u003cnil\u003e\",\"ctx\":{\"error\":\"input is too short\"}},{\"type\":\"datetime_from_date_parsing\",\"loc\":[\"query\",\"end_date\"],\"msg\":\"Input should be a valid datetime or date, input is too short\",\"input\":\"\u003cnil\u003e\",\"ctx\":{\"error\":\"input is too short\"}}]}"
+   }
+  },
+  {
+   "name": "path:bank_id=missing-bank",
+   "method": "GET",
+   "path": "/v1/default/banks/g4-missing/stats/summary",
+   "query": "start_date=%3Cnil%3E\u0026end_date=%3Cnil%3E",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"datetime_from_date_parsing\",\"loc\":[\"query\",\"start_date\"],\"msg\":\"Input should be a valid datetime or date, input is too short\",\"input\":\"\u003cnil\u003e\",\"ctx\":{\"error\":\"input is too short\"}},{\"type\":\"datetime_from_date_parsing\",\"loc\":[\"query\",\"end_date\"],\"msg\":\"Input should be a valid datetime or date, input is too short\",\"input\":\"\u003cnil\u003e\",\"ctx\":{\"error\":\"input is too short\"}}]}"
+   }
+  },
+  {
+   "name": "path:bank_id=encoded-slash",
+   "method": "GET",
+   "path": "/v1/default/banks/a%2Fb/stats/summary",
+   "query": "start_date=%3Cnil%3E\u0026end_date=%3Cnil%3E",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Not Found\"}"
+   }
+  },
+  {
+   "name": "routing:trailing-slash",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/stats/summary/",
+   "query": "start_date=%3Cnil%3E\u0026end_date=%3Cnil%3E",
+   "routing": true,
+   "response": {
+    "status": 307,
+    "headers": {
+     "location": "http://testserver/v1/default/banks/g4bank/stats/summary?start_date=%3Cnil%3E\u0026end_date=%3Cnil%3E"
+    },
+    "body": ""
+   }
+  },
+  {
+   "name": "routing:wrong-method",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/stats/summary",
+   "query": "start_date=%3Cnil%3E\u0026end_date=%3Cnil%3E",
+   "routing": true,
+   "response": {
+    "status": 405,
+    "headers": {
+     "allow": "GET",
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Method Not Allowed\"}"
+   }
+  }
+ ]
+}

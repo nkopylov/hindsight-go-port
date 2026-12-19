@@ -21,7 +21,7 @@ const drainTimeout = 5 * time.Second
 
 // DestructiveActions log one line whatever the audit setting.
 var DestructiveActions = map[string]bool{
-	"delete_bank": true, "clear_memories": true, "delete_document": true, "delete_mental_model": true,
+	"delete_bank": true, "clear_memories": true, "delete_document": true, "delete_documents": true, "delete_mental_model": true,
 	"clear_mental_model": true, "delete_page_node": true, "delete_directive": true, "delete_bank_alias": true,
 	"delete_webhook": true, "clear_observations": true, "clear_memory_observations": true,
 	"import_bank_template": true, "import_documents": true, "import_bank_transfer": true,
