@@ -803,6 +803,16 @@ Outside L4, each a minimal change: `internal/httpapi/handlers/mmrefresh.go` pass
 `internal/tasks/classify.go`, `internal/worker/{execute,walltimeout}.go` and `tools/pyoracle/ns_worker.py`
 carry the pause. Agent-days: 1. New deviation rows: DV-L4M1, DV-L4M2.
 
+### Leftovers: the LLM and config parts of `b96249ee0` and `410035a1f`
+
+| Commit | Go | Tests |
+|---|---|---|
+| `b96249ee0` (`tools_via_schema` part) | `toolschema.CallsFromReply` reads a `call` sent as a JSON string as the first object of the stripped string, whatever trails it (`decodedCall`, `pyjson.RawDecodeString`); a string that is no object stays a violation | `TestACallSentAsAStringWithAStrayBraceIsReadAsTheCall` (free, forced) and `TestACallSentAsAStringThatIsNoObjectIsCorrectedOnce` (ports of the two new `test_tools_via_schema.py` tests; both fail before); the `toolschema` oracle draws string calls with stray text: 30,000 cases, 0 mismatches (with the change undone it fails) |
+| `410035a1f` (config part) | with no explicit `REFLECT_MAX_CONTEXT_TOKENS` and an `LLM_OLLAMA_NUM_CTX`, the budget is `max(1, min(100000, int((num_ctx - reply) * 0.9)))`, `reply` the completion cap or a quarter of the window, when the reflect or refresh provider or any `LLM_`, `REFLECT_LLM_`, `MENTAL_MODEL_REFRESH_LLM_<n>_PROVIDER` member is Ollama (case-insensitive); the "leaves no room" warning. The port runs no chains (D9); only the budget reads the member providers | the four new `test_config_validation.py` tests (`reflect_budget_test.go`); `TestOracleReflectBudget` (600 environments against `from_env`, 0 differences; 39 with the step removed) |
+
+The Ollama native path's 4xx retry rule of `410035a1f` has no Go counterpart: Go never uses the native path
+(P2-DV-11, amended). Its test `test_ollama_native_retries_only_what_can_succeed` is not ported.
+
 ## v1.3.0..47831d5, 2026-12-15 (rehearsal, P6.20)
 
 A triage rehearsal on a real range. Nothing was ported. `47831d5` is upstream `main`, not a release: no tag

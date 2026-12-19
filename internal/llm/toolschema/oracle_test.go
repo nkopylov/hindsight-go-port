@@ -184,7 +184,12 @@ func genReply(r *rand.Rand, ts []Tool) string {
 	for _, k := range sample(r, []string{"query", "reason", "tags", "answer", "x"}, r.IntN(4)) {
 		args.Set(k, jvalue(r, 0))
 	}
-	switch r.IntN(9) {
+	switch r.IntN(11) {
+	case 9:
+		call := dumps(om("name", name, "arguments", args))
+		return dumps(om("call", []string{"", " ", "\n"}[r.IntN(3)]+call+[]string{"", "}", "}}", " x", "]"}[r.IntN(5)]))
+	case 10:
+		return dumps(om("call", []string{"recall editors", "", "[1]", `"recall"`, "{bad", "null", `{"name": "recall"`}[r.IntN(7)], "x", r.IntN(2)))
 	case 0:
 		return dumps(om("call", om("name", name, "arguments", args)))
 	case 1:
