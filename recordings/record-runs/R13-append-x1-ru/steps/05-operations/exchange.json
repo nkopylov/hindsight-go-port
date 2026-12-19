@@ -9,9 +9,9 @@
     "offset": 0,
     "operations": [
       {
-        "id": "f13aa429-7a4c-45e6-ba80-96fe3769346c",
+        "id": "63178809-6276-4998-bf7b-aa03e8e0674a",
         "task_type": "batch_retain",
-        "operation_id": "f13aa429-7a4c-45e6-ba80-96fe3769346c",
+        "operation_id": "63178809-6276-4998-bf7b-aa03e8e0674a",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "suzdal-trip",
@@ -20,6 +20,8 @@
         "details": null,
         "created_at": "2026-03-01T10:00:00+00:00",
         "updated_at": "2026-03-01T10:00:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T10:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -27,9 +29,9 @@
         "progress": null
       },
       {
-        "id": "957fcdc8-f0f0-44ce-90e0-798fb22c6f28",
+        "id": "c6eec922-f0c2-4c03-a497-cb9f12edf2a0",
         "task_type": "retain",
-        "operation_id": "957fcdc8-f0f0-44ce-90e0-798fb22c6f28",
+        "operation_id": "c6eec922-f0c2-4c03-a497-cb9f12edf2a0",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "suzdal-trip",
@@ -38,24 +40,18 @@
         "details": null,
         "created_at": "2026-03-01T10:00:00+00:00",
         "updated_at": "2026-03-01T10:00:00+00:00",
+        "started_at": "2026-03-01T10:00:00+00:00",
+        "completed_at": "2026-03-01T10:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
         "next_retry_at": null,
-        "progress": {
-          "stage": "storing",
-          "at": "2026-03-01T10:00:00+00:00",
-          "processed": 1,
-          "total": 1,
-          "detail": {
-            "facts_committed": 2
-          }
-        }
+        "progress": null
       },
       {
-        "id": "cc3bc793-8134-4ac8-926d-f52fdbef24ba",
+        "id": "28fe44d8-96c3-472e-9bda-1cf55d0b1e67",
         "task_type": "graph_maintenance",
-        "operation_id": "cc3bc793-8134-4ac8-926d-f52fdbef24ba",
+        "operation_id": "28fe44d8-96c3-472e-9bda-1cf55d0b1e67",
         "operation_type": "graph_maintenance",
         "items_count": 0,
         "document_id": null,
@@ -64,6 +60,8 @@
         "details": null,
         "created_at": "2026-03-01T10:00:00+00:00",
         "updated_at": "2026-03-01T10:00:00+00:00",
+        "started_at": "2026-03-01T10:00:00+00:00",
+        "completed_at": "2026-03-01T10:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -71,9 +69,9 @@
         "progress": null
       },
       {
-        "id": "e11ec7cf-6e8b-4841-9b92-0cd8074d71b9",
+        "id": "0eaf4e0f-7016-472a-a77a-73c0a5a7aaeb",
         "task_type": "retain",
-        "operation_id": "e11ec7cf-6e8b-4841-9b92-0cd8074d71b9",
+        "operation_id": "0eaf4e0f-7016-472a-a77a-73c0a5a7aaeb",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "suzdal-trip",
@@ -82,6 +80,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": "2026-03-01T09:00:00+00:00",
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -97,9 +97,9 @@
         }
       },
       {
-        "id": "2d31c4f0-77bd-449e-98ea-e6a12cf84f40",
+        "id": "8e9ef90a-c7c5-4cd4-b855-df2bc059cda1",
         "task_type": "batch_retain",
-        "operation_id": "2d31c4f0-77bd-449e-98ea-e6a12cf84f40",
+        "operation_id": "8e9ef90a-c7c5-4cd4-b855-df2bc059cda1",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "suzdal-trip",
@@ -108,6 +108,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -122,6 +124,7 @@
     "offset": 0,
     "operations": [
       {
+        "completed_at": "T0+3600.000000",
         "created_at": "T0+3600.000000",
         "details": null,
         "document_id": "suzdal-trip",
@@ -135,11 +138,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+3600.000000"
       },
       {
+        "completed_at": "T0+3600.000000",
         "created_at": "T0+3600.000000",
         "details": null,
         "document_id": "suzdal-trip",
@@ -151,21 +156,15 @@
         "next_retry_at": null,
         "operation_id": "OP3",
         "operation_type": "retain",
-        "progress": {
-          "at": "T0+3600.000000",
-          "detail": {
-            "facts_committed": 2
-          },
-          "processed": 1,
-          "stage": "storing",
-          "total": 1
-        },
+        "progress": null,
         "retry_count": 0,
+        "started_at": "T0+3600.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+3600.000000"
       },
       {
+        "completed_at": "T0+3600.000000",
         "created_at": "T0+3600.000000",
         "details": null,
         "document_id": null,
@@ -179,11 +178,13 @@
         "operation_type": "graph_maintenance",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+3600.000000",
         "status": "completed",
         "task_type": "graph_maintenance",
         "updated_at": "T0+3600.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "suzdal-trip",
@@ -205,11 +206,13 @@
           "total": 1
         },
         "retry_count": 0,
+        "started_at": "T0+0.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+0.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "suzdal-trip",
@@ -223,6 +226,7 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+0.000000"

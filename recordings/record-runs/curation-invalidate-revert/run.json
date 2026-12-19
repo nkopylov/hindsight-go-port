@@ -38,7 +38,7 @@
     {
       "name": "07-invalidate-storm",
       "kind": "http",
-      "endpoint": "PATCH /v1/default/banks/cu-archive/memories/d77496ec-5b81-4690-b7b0-8cf867e31351",
+      "endpoint": "PATCH /v1/default/banks/cu-archive/memories/3576f853-1256-482c-bebf-88f6c1ba8747",
       "status": 200
     },
     {
@@ -48,19 +48,19 @@
     {
       "name": "09-new-reason",
       "kind": "http",
-      "endpoint": "PATCH /v1/default/banks/cu-archive/memories/d77496ec-5b81-4690-b7b0-8cf867e31351",
+      "endpoint": "PATCH /v1/default/banks/cu-archive/memories/3576f853-1256-482c-bebf-88f6c1ba8747",
       "status": 200
     },
     {
       "name": "10-same-state",
       "kind": "http",
-      "endpoint": "PATCH /v1/default/banks/cu-archive/memories/d77496ec-5b81-4690-b7b0-8cf867e31351",
+      "endpoint": "PATCH /v1/default/banks/cu-archive/memories/3576f853-1256-482c-bebf-88f6c1ba8747",
       "status": 200
     },
     {
       "name": "11-edit-archived",
       "kind": "http",
-      "endpoint": "PATCH /v1/default/banks/cu-archive/memories/d77496ec-5b81-4690-b7b0-8cf867e31351",
+      "endpoint": "PATCH /v1/default/banks/cu-archive/memories/3576f853-1256-482c-bebf-88f6c1ba8747",
       "status": 400
     },
     {
@@ -70,7 +70,7 @@
     {
       "name": "13-invalidate-flood",
       "kind": "http",
-      "endpoint": "PATCH /v1/default/banks/cu-archive/memories/5178c455-5fbe-4565-ade0-14fa407cffcd",
+      "endpoint": "PATCH /v1/default/banks/cu-archive/memories/1666b0aa-607e-4db0-a101-eb318fd98c5f",
       "status": 200
     },
     {
@@ -86,7 +86,7 @@
     {
       "name": "16-revert-storm",
       "kind": "http",
-      "endpoint": "PATCH /v1/default/banks/cu-archive/memories/d77496ec-5b81-4690-b7b0-8cf867e31351",
+      "endpoint": "PATCH /v1/default/banks/cu-archive/memories/3576f853-1256-482c-bebf-88f6c1ba8747",
       "status": 200
     },
     {
@@ -96,7 +96,7 @@
     {
       "name": "18-revert-flood",
       "kind": "http",
-      "endpoint": "PATCH /v1/default/banks/cu-archive/memories/5178c455-5fbe-4565-ade0-14fa407cffcd",
+      "endpoint": "PATCH /v1/default/banks/cu-archive/memories/1666b0aa-607e-4db0-a101-eb318fd98c5f",
       "status": 200
     },
     {
@@ -106,7 +106,7 @@
     {
       "name": "20-edit-and-invalidate",
       "kind": "http",
-      "endpoint": "PATCH /v1/default/banks/cu-archive/memories/f3bf5c44-0316-423e-9107-0ffde6b5dd22",
+      "endpoint": "PATCH /v1/default/banks/cu-archive/memories/7d049a2a-3080-41ce-839f-7864e567cb0d",
       "status": 200
     },
     {
@@ -116,7 +116,7 @@
     {
       "name": "22-get-archived",
       "kind": "http",
-      "endpoint": "GET /v1/default/banks/cu-archive/memories/f3bf5c44-0316-423e-9107-0ffde6b5dd22",
+      "endpoint": "GET /v1/default/banks/cu-archive/memories/7d049a2a-3080-41ce-839f-7864e567cb0d",
       "status": 200
     },
     {
@@ -163,9 +163,9 @@
           "total_tokens": 5
         },
         "upstream": {
-          "prompt_tokens": 2942,
+          "prompt_tokens": 3337,
           "completion_tokens": 242,
-          "total_tokens": 3184
+          "total_tokens": 3579
         }
       },
       "embeddings": {

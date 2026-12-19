@@ -1,12 +1,12 @@
 {
   "method": "PATCH",
-  "path": "/v1/default/banks/cu-fields/memories/134e5ea9-c94d-44c9-b6f5-35560d5be66d",
+  "path": "/v1/default/banks/cu-fields/memories/540756c6-540b-4077-8c58-d82950f3084f",
   "request": {
     "state": "valid"
   },
   "status": 200,
   "body": {
-    "id": "134e5ea9-c94d-44c9-b6f5-35560d5be66d",
+    "id": "540756c6-540b-4077-8c58-d82950f3084f",
     "text": "Oskar Brandt tunes pianos in Uppsala. | Where: Uppsala | Involving: Oskar Brandt, Uppsala",
     "context": "",
     "date": "2026-02-10T08:00:00.020000+00:00",
