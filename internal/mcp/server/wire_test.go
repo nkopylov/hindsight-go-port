@@ -184,6 +184,21 @@ func (b *echoBackend) EnabledTools(_ context.Context, _ *engine.RequestContext, 
 	return nil, nil
 }
 
+// ServerInstructions is the capture's BANK_CONFIG (tools/mcpcapture/edge_cases.py).
+func (b *echoBackend) ServerInstructions(_ context.Context, _ *engine.RequestContext, bank string) (any, error) {
+	switch bank {
+	case "withinstr":
+		return "  Bank instr — для withinstr\n ", nil
+	case "blankinstr":
+		return "   \n", nil
+	case "intinstr":
+		return int64(123), nil
+	case "failinstr":
+		return nil, errors.New("bank config lookup failed")
+	}
+	return nil, nil
+}
+
 func (b *echoBackend) tool(_ context.Context, c *Call) (*Result, error) {
 	b.mu.Lock()
 	b.calls = append(b.calls, *c)
@@ -208,8 +223,9 @@ func (a *recAudit) Log(_ context.Context, r *audit.Record) {
 	a.mu.Unlock()
 }
 
+// The edge cases were recorded on 1.3.3: switch to version.API once it reports 1.3.3.
 func optionsFor(server string, b *echoBackend, a Auditor) Options {
-	o := Options{Version: "1.3.0", Backend: b, Tools: b.tool, Audit: a,
+	o := Options{Version: "1.3.3", Backend: b, Tools: b.tool, Audit: a,
 		Next: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusNotFound)

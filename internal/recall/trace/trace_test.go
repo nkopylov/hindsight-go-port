@@ -55,12 +55,19 @@ func TestRecallLogLines(t *testing.T) {
 		t.Fatalf("id %q want %q", id, want)
 	}
 	q := trace.QueryLine(id, "Ⅰ"+strings.Repeat("q", 60), 100, 4096, nil, "any")
-	if want := "[RECALL " + id + "] Query: 'Ⅰ" + strings.Repeat("q", 49) + "...' (budget=100, max_tokens=4096)"; q != want {
+	if want := "[RECALL " + id + "] query_length=61 (budget=100, max_tokens=4096)"; q != want {
 		t.Fatalf("query %q\nwant %q", q, want)
 	}
 	q = trace.QueryLine("x", "hi", 50, 10, []string{"a", "it's"}, "all_strict")
-	if want := `[RECALL x] Query: 'hi...' (budget=50, max_tokens=10, tags=['a', "it's"], tags_match=all_strict)`; q != want {
+	if want := `[RECALL x] query_length=2 (budget=50, max_tokens=10, tags=['a', "it's"], tags_match=all_strict)`; q != want {
 		t.Fatalf("query %q\nwant %q", q, want)
+	}
+	// The query is the user's words: INFO lines carry its length, the DEBUG line the preview (#7428).
+	if s, want := trace.StartLine("x", "Ⅰ divorce", []string{"a"}, "any"), "[RECALL x] Starting recall, query_length=9, tags=['a'] (any)"; s != want {
+		t.Fatalf("start %q\nwant %q", s, want)
+	}
+	if d, want := trace.QueryPreviewLine("x", "it's "+strings.Repeat("q", 60)), "[RECALL x] query preview: \"it's "+strings.Repeat("q", 45)+"\""; d != want {
+		t.Fatalf("preview %q\nwant %q", d, want)
 	}
 	c := trace.CompleteLine("x", trace.Summary{Facts: 3, FactTokens: 40, Chunks: 1, ChunkTokens: 7,
 		FactTypes: []string{"world", "observation", "world"}, Total: 1234567 * time.Microsecond,

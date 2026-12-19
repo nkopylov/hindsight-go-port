@@ -24,6 +24,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"github.com/nkopylov/hindsight-go-port/internal/admin"
+	"github.com/nkopylov/hindsight-go-port/internal/db/schema"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/dump"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/pgctl"
 )
@@ -171,6 +172,9 @@ func (e *env) checks(ctx context.Context, rep *report, source, dumpFile string) 
 	if err := e.pgTool("pg_restore", "--no-owner", "-d", "src", dumpFile); err != nil {
 		return err
 	}
+	if err := e.migrate(ctx, "src"); err != nil {
+		return err
+	}
 	if source == "synthetic" {
 		if err := e.pgTool("psql", "-v", "ON_ERROR_STOP=1", "-q", "-d", "src", "-f", filepath.Join(e.root, "testdata", "p6", "xcompat-extra.sql")); err != nil {
 			return err
@@ -281,6 +285,22 @@ func (e *env) checks(ctx context.Context, rep *report, source, dumpFile string) 
 
 // makeBlank creates "blank": src's schema and alembic_version with every backed-up table empty,
 // identities restarted, and one junk bank a restore must truncate.
+// migrate brings a restored dump to the schema head both admins back up, at its own embedding dimension.
+func (e *env) migrate(ctx context.Context, db string) error {
+	conn, err := pgx.Connect(ctx, e.srv.URL(db))
+	if err != nil {
+		return err
+	}
+	var dim int
+	err = conn.QueryRow(ctx, `SELECT atttypmod FROM pg_attribute WHERE attrelid = 'public.memory_units'::regclass AND attname = 'embedding'`).Scan(&dim)
+	_ = conn.Close(ctx)
+	if err != nil {
+		return err
+	}
+	_, err = schema.Startup(ctx, e.srv.URL(db), schema.Options{Schemas: []string{"public"}, Configured: "public", Dim: dim, RunMigrations: true})
+	return err
+}
+
 func (e *env) makeBlank(ctx context.Context) error {
 	conn, err := pgx.Connect(ctx, e.srv.URL("src"))
 	if err != nil {

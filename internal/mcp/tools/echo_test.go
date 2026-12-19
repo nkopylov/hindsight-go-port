@@ -162,9 +162,31 @@ func contentNorm(items []args.ContentDict) []any {
 		if d.UpdateMode != nil {
 			m.Set("update_mode", *d.UpdateMode)
 		}
+		if d.ObservationScopes != nil {
+			m.Set("observation_scopes", scopesNorm(d.ObservationScopes))
+		}
 		out[i] = m
 	}
 	return out
+}
+
+func scopesNorm(v any) any {
+	if l, ok := v.([][]string); ok {
+		out := make([]any, len(l))
+		for i, s := range l {
+			out[i] = strList(s)
+		}
+		return out
+	}
+	return v
+}
+
+func minScoresNorm(m *MinScores) any {
+	if m == nil {
+		return nil
+	}
+	return om("<MinScores>", om("semantic", optF(m.Semantic), "keyword", optF(m.Keyword), "reranker", optF(m.Reranker),
+		"final", optF(m.Final)))
 }
 
 func asMap(v any) *pyjson.OrderedMap {
@@ -215,7 +237,7 @@ func (e *echoEngine) RetainBatch(_ context.Context, _ *engine.RequestContext, ba
 func echoRecallResult(text string) *pyjson.OrderedMap {
 	fact := om("id", "echo", "text", text, "fact_type", "world", "entities", nil, "context", nil, "occurred_start", nil,
 		"occurred_end", nil, "mentioned_at", nil, "document_id", nil, "metadata", nil, "chunk_id", nil, "tags", nil,
-		"source_fact_ids", nil, "scores", nil)
+		"source_fact_ids", nil, "proof_count", nil, "scores", nil)
 	return om("results", []any{fact}, "trace", nil, "entities", nil, "chunks", nil, "source_facts", nil,
 		"source_facts_truncated", nil, "documents", nil)
 }
@@ -240,8 +262,7 @@ func (e *echoEngine) Recall(_ context.Context, _ *engine.RequestContext, p *Reca
 		kv = append(kv, "question_date", normDate(*p.QuestionDate))
 	}
 	if p.MinScores != nil {
-		kv = append(kv, "min_scores", om("<MinScores>", om("semantic", optF(p.MinScores.Semantic),
-			"keyword", optF(p.MinScores.Keyword), "reranker", optF(p.MinScores.Reranker), "final", optF(p.MinScores.Final))))
+		kv = append(kv, "min_scores", minScoresNorm(p.MinScores))
 	}
 	if p.TemporalWindow != nil {
 		kv = append(kv, "temporal_window", []any{p.TemporalWindow.Start, p.TemporalWindow.End})
@@ -277,7 +298,7 @@ func (e *echoEngine) Reflect(_ context.Context, _ *engine.RequestContext, p *Ref
 		return r, nil
 	}
 	text, _ := pyjson.Dumps(v, pyjson.Options{})
-	return &ReflectResult{Dump: om("text", text, "based_on", om(), "structured_output", nil, "structured_output_error", nil,
+	return &ReflectResult{Dump: om("text", text, "abstained", false, "based_on", om(), "structured_output", nil, "structured_output_error", nil,
 		"usage", nil, "tool_trace", []any{}, "llm_trace", []any{}, "directives_applied", []any{})}, nil
 }
 
@@ -359,6 +380,27 @@ func (e *echoEngine) GetDocument(_ context.Context, _ *engine.RequestContext, do
 func (e *echoEngine) DeleteDocument(_ context.Context, _ *engine.RequestContext, documentID, bankID string) (*pyjson.OrderedMap, error) {
 	v, err := e.do("delete_document", []any{documentID, bankID})
 	return asMap(v), err
+}
+
+func (e *echoEngine) UpdateDocument(_ context.Context, _ *engine.RequestContext, documentID, bankID string, u *DocumentUpdate) (bool, error) {
+	v, err := e.do("update_document", []any{documentID, bankID}, "tags", optL(u.Tags), "add_tags", optL(u.AddTags),
+		"remove_tags", optL(u.RemoveTags), "observation_scopes", scopesNorm(u.ObservationScopes))
+	if b, ok := v.(bool); ok {
+		return b, err
+	}
+	return v != nil, err
+}
+
+// BankTimezone is resolve_full_config(bank).default_timezone: results["bank_timezone"], else unset.
+func (e *echoEngine) BankTimezone(_ context.Context, _ *engine.RequestContext, bankID string) (string, error) {
+	e.calls = append(e.calls, echoCall{name: "resolve_full_config", args: []any{bankID}, kwargs: om()})
+	switch r := e.results["bank_timezone"].(type) {
+	case string:
+		return r, nil
+	case error:
+		return "", r
+	}
+	return "", nil
 }
 
 func (e *echoEngine) ListOperations(_ context.Context, _ *engine.RequestContext, bankID string, q *OperationsQuery) (any, error) {
@@ -474,8 +516,16 @@ func (e *echoEngine) ListPageNodes(_ context.Context, _ *engine.RequestContext, 
 	return []*pyjson.OrderedMap{}, nil
 }
 
-func (e *echoEngine) SearchPages(_ context.Context, _ *engine.RequestContext, bankID, query string, limit int) ([]any, error) {
-	v, err := e.do("search_pages", nil, "bank_id", bankID, "query", query, "limit", limit)
+func (e *echoEngine) SearchPages(_ context.Context, _ *engine.RequestContext, bankID, query string, limit int, ms *MinScores) ([]any, error) {
+	return e.search("search_pages", bankID, query, limit, ms)
+}
+
+func (e *echoEngine) SearchMentalModels(_ context.Context, _ *engine.RequestContext, bankID, query string, limit int, ms *MinScores) ([]any, error) {
+	return e.search("search_mental_models", bankID, query, limit, ms)
+}
+
+func (e *echoEngine) search(name, bankID, query string, limit int, ms *MinScores) ([]any, error) {
+	v, err := e.do(name, nil, "bank_id", bankID, "query", query, "limit", limit, "min_scores", minScoresNorm(ms))
 	if err != nil || v == nil {
 		return nil, err
 	}

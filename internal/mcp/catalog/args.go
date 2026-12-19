@@ -10,26 +10,28 @@ import (
 // as JSON; nil = null. BankID is multi-bank only (TestCatalogCoverage checks all of it).
 
 type RetainArgs struct {
-	Content    string             `json:"content"`
-	Context    string             `json:"context" default:"\"general\""`
-	Timestamp  *string            `json:"timestamp" default:"null"`
-	Tags       []string           `json:"tags" default:"null"`
-	Metadata   *pyjson.OrderedMap `json:"metadata" default:"null"`
-	DocumentID *string            `json:"document_id" default:"null"`
-	BankID     *string            `json:"bank_id" default:"null"`
-	Strategy   *string            `json:"strategy" default:"null"`
-	UpdateMode *string            `json:"update_mode" default:"null"`
+	Content           string             `json:"content"`
+	Context           string             `json:"context" default:"\"general\""`
+	Timestamp         *string            `json:"timestamp" default:"null"`
+	Tags              []string           `json:"tags" default:"null"`
+	Metadata          *pyjson.OrderedMap `json:"metadata" default:"null"`
+	DocumentID        *string            `json:"document_id" default:"null"`
+	BankID            *string            `json:"bank_id" default:"null"`
+	Strategy          *string            `json:"strategy" default:"null"`
+	UpdateMode        *string            `json:"update_mode" default:"null"`
+	ObservationScopes any                `json:"observation_scopes" default:"null"`
 }
 
 type SyncRetainArgs struct {
-	Content    string             `json:"content"`
-	Context    string             `json:"context" default:"\"general\""`
-	Timestamp  *string            `json:"timestamp" default:"null"`
-	Tags       []string           `json:"tags" default:"null"`
-	Metadata   *pyjson.OrderedMap `json:"metadata" default:"null"`
-	DocumentID *string            `json:"document_id" default:"null"`
-	BankID     *string            `json:"bank_id" default:"null"`
-	Strategy   *string            `json:"strategy" default:"null"`
+	Content           string             `json:"content"`
+	Context           string             `json:"context" default:"\"general\""`
+	Timestamp         *string            `json:"timestamp" default:"null"`
+	Tags              []string           `json:"tags" default:"null"`
+	Metadata          *pyjson.OrderedMap `json:"metadata" default:"null"`
+	DocumentID        *string            `json:"document_id" default:"null"`
+	BankID            *string            `json:"bank_id" default:"null"`
+	Strategy          *string            `json:"strategy" default:"null"`
+	ObservationScopes any                `json:"observation_scopes" default:"null"`
 }
 
 type RecallArgs struct {
@@ -225,6 +227,15 @@ type GetDocumentArgs struct {
 	BankID     *string `json:"bank_id" default:"null"`
 }
 
+type UpdateDocumentArgs struct {
+	DocumentID        string   `json:"document_id"`
+	Tags              []string `json:"tags" default:"null"`
+	AddTags           []string `json:"add_tags" default:"null"`
+	RemoveTags        []string `json:"remove_tags" default:"null"`
+	ObservationScopes any      `json:"observation_scopes" default:"null"`
+	BankID            *string  `json:"bank_id" default:"null"`
+}
+
 type DeleteDocumentArgs struct {
 	DocumentID string  `json:"document_id"`
 	BankID     *string `json:"bank_id" default:"null"`
@@ -285,9 +296,43 @@ type GetPageTreeArgs struct {
 }
 
 type SearchPagesArgs struct {
-	Query  string  `json:"query"`
-	Limit  int     `json:"limit" default:"10"`
-	BankID *string `json:"bank_id" default:"null"`
+	Query     string             `json:"query"`
+	Limit     int                `json:"limit" default:"10"`
+	MinScores *pyjson.OrderedMap `json:"min_scores" default:"null"`
+	BankID    *string            `json:"bank_id" default:"null"`
+}
+
+type SearchMentalModelsArgs struct {
+	Query     string             `json:"query"`
+	Limit     int                `json:"limit" default:"10"`
+	MinScores *pyjson.OrderedMap `json:"min_scores" default:"null"`
+	BankID    *string            `json:"bank_id" default:"null"`
+}
+
+type ListSessionsArgs struct {
+	StartDate *string `json:"start_date" default:"null"`
+	EndDate   *string `json:"end_date" default:"null"`
+	Cursor    *string `json:"cursor" default:"null"`
+	Limit     int     `json:"limit" default:"50"`
+	BankID    *string `json:"bank_id" default:"null"`
+}
+
+type SearchSessionsArgs struct {
+	Query      string   `json:"query"`
+	SessionIDs []string `json:"session_ids" default:"null"`
+	StartDate  *string  `json:"start_date" default:"null"`
+	EndDate    *string  `json:"end_date" default:"null"`
+	Role       *string  `json:"role" default:"null"`
+	Limit      int      `json:"limit" default:"25"`
+	BankID     *string  `json:"bank_id" default:"null"`
+}
+
+type GetSessionArgs struct {
+	SessionID string  `json:"session_id"`
+	FromSeq   int     `json:"from_seq" default:"1"`
+	ToSeq     *int    `json:"to_seq" default:"null"`
+	Limit     int     `json:"limit" default:"60"`
+	BankID    *string `json:"bank_id" default:"null"`
 }
 
 type GetPageArgs struct {
@@ -337,6 +382,7 @@ var argTypes = map[string]reflect.Type{
 	"list_banks":           reflect.TypeFor[ListBanksArgs](),
 	"create_bank":          reflect.TypeFor[CreateBankArgs](),
 	"list_mental_models":   reflect.TypeFor[ListMentalModelsArgs](),
+	"search_mental_models": reflect.TypeFor[SearchMentalModelsArgs](),
 	"get_mental_model":     reflect.TypeFor[GetMentalModelArgs](),
 	"create_mental_model":  reflect.TypeFor[CreateMentalModelArgs](),
 	"update_mental_model":  reflect.TypeFor[UpdateMentalModelArgs](),
@@ -352,6 +398,7 @@ var argTypes = map[string]reflect.Type{
 	"invalidate_memory":    reflect.TypeFor[InvalidateMemoryArgs](),
 	"list_documents":       reflect.TypeFor[ListDocumentsArgs](),
 	"get_document":         reflect.TypeFor[GetDocumentArgs](),
+	"update_document":      reflect.TypeFor[UpdateDocumentArgs](),
 	"delete_document":      reflect.TypeFor[DeleteDocumentArgs](),
 	"list_operations":      reflect.TypeFor[ListOperationsArgs](),
 	"get_operation":        reflect.TypeFor[GetOperationArgs](),
@@ -369,6 +416,9 @@ var argTypes = map[string]reflect.Type{
 	"create_page":          reflect.TypeFor[CreatePageArgs](),
 	"update_page_node":     reflect.TypeFor[UpdatePageNodeArgs](),
 	"delete_page_node":     reflect.TypeFor[DeletePageNodeArgs](),
+	"list_sessions":        reflect.TypeFor[ListSessionsArgs](),
+	"search_sessions":      reflect.TypeFor[SearchSessionsArgs](),
+	"get_session":          reflect.TypeFor[GetSessionArgs](),
 }
 
 // ArgsType is the argument struct type of a canonical tool name.

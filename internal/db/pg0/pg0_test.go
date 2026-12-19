@@ -16,6 +16,7 @@ const fakePG0 = `#!/bin/sh
 echo "$*" >> "$FAKE_DIR/log"
 case "$1" in
 info)
+  if [ -f "$FAKE_DIR/info-fails" ]; then rm "$FAKE_DIR/info-fails"; echo "pg0 info failed" >&2; exit 1; fi
   if [ -f "$FAKE_DIR/state" ]; then cat "$FAKE_DIR/state"; else echo '{"name":"x","running":false}'; fi ;;
 start)
   case "$(cat "$FAKE_DIR/mode")" in
@@ -23,6 +24,9 @@ start)
   silent) exit 3 ;;
   already)
     echo '{"name":"x","running":true,"uri":"postgresql://other@localhost:1/db","data_dir":"/d"}' > "$FAKE_DIR/state"
+    echo "Error: Instance 'x' is already running" >&2; exit 1 ;;
+  already-unknown)
+    echo ok > "$FAKE_DIR/mode"; touch "$FAKE_DIR/info-fails"
     echo "Error: Instance 'x' is already running" >&2; exit 1 ;;
   nouri) echo '{"name":"x","running":true,"data_dir":"/d"}' > "$FAKE_DIR/state" ;;
   *) echo '{"name":"x","running":true,"uri":"postgresql://hindsight:hindsight@localhost:55499/hindsight","data_dir":"/d"}' > "$FAKE_DIR/state" ;;
@@ -96,6 +100,19 @@ func TestStartUsesInstanceAlreadyRunning(t *testing.T) {
 	uri, err := f.instance("x").Start(context.Background())
 	if err != nil || uri != "postgresql://other@localhost:1/db" || len(f.slept) != 0 {
 		t.Fatalf("uri %q, err %v, slept %v", uri, err, f.slept)
+	}
+}
+
+// A status check that fails after "already running" does not fail the start: the normal retry runs.
+func TestStartAlreadyRunningWithFailingStatusCheckRetries(t *testing.T) {
+	f := newFake(t, "already-unknown")
+	uri, err := f.instance("x").Start(context.Background())
+	if err != nil || uri != "postgresql://hindsight:hindsight@localhost:55499/hindsight" {
+		t.Fatalf("uri %q, err %v", uri, err)
+	}
+	starts := slices.DeleteFunc(f.log(t), func(l string) bool { return !strings.HasPrefix(l, "start ") })
+	if len(starts) != 2 || !slices.Equal(f.slept, []time.Duration{4 * time.Second}) {
+		t.Fatalf("starts %q, slept %v", starts, f.slept)
 	}
 }
 

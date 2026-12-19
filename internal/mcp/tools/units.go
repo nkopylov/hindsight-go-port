@@ -15,6 +15,7 @@ func init() {
 	register("invalidate_memory", invalidateMemoryTool)
 	register("list_documents", listDocumentsTool)
 	register("get_document", getDocumentTool)
+	register("update_document", updateDocumentTool)
 	register("delete_document", deleteDocumentTool)
 	register("list_operations", listOperationsTool)
 	register("get_operation", getOperationTool)
@@ -91,6 +92,23 @@ func deleteDocumentTool(ctx context.Context, x *call, a *catalog.DeleteDocumentA
 			return nil, err
 		}
 		return merge(om("status", "deleted", "document_id", a.DocumentID), res), nil
+	})
+}
+
+func updateDocumentTool(ctx context.Context, x *call, a *catalog.UpdateDocumentArgs) (*server.Result, error) {
+	return x.run(ctx, spec{bankID: a.BankID, compact: true, action: "updating document"}, func(bank string) (any, error) {
+		if a.Tags == nil && a.AddTags == nil && a.RemoveTags == nil && a.ObservationScopes == nil {
+			return nil, &toolError{"At least one field (tags, add_tags, remove_tags, observation_scopes) must be provided"}
+		}
+		updated, err := x.Engine.UpdateDocument(ctx, x.rc(), a.DocumentID, bank, &DocumentUpdate{Tags: a.Tags,
+			AddTags: a.AddTags, RemoveTags: a.RemoveTags, ObservationScopes: a.ObservationScopes})
+		if err != nil {
+			return nil, err
+		}
+		if !updated {
+			return nil, notFound("Document '%s' not found in bank '%s'", a.DocumentID, bank)
+		}
+		return om("status", "updated", "document_id", a.DocumentID), nil
 	})
 }
 
