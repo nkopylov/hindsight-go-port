@@ -8,7 +8,7 @@
 {"seq": 8, "step": "reflect", "tools": ["search_observations"], "rule": 8, "label": "8: reflect+'What grows in the community garden?'"}
 {"seq": 9, "step": "reflect", "tools": ["recall"], "rule": 8, "label": "8: reflect+'What grows in the community garden?'"}
 {"seq": 10, "step": "reflect", "tools": ["search_mental_models", "read_mental_models", "search_observations", "recall", "expand", "answer_ready"], "rule": 7, "label": "7: reflect+'What grows in the community garden?'"}
-{"seq": 11, "step": "reflect", "tools": ["done"], "rule": 6, "label": "6: reflect+'What grows in the community garden?'"}
+{"seq": 11, "step": "reflect_closing", "tools": ["done"], "rule": 6, "label": "6: reflect+'What grows in the community garden?'"}
 {"seq": 12, "step": "reflect", "tools": ["search_mental_models"], "rule": 5, "label": "5: reflect+'What does Ilse grow in her garden?'"}
 {"seq": 13, "step": "reflect", "tools": ["search_mental_models", "read_mental_models", "search_observations", "recall", "expand", "answer_ready"], "rule": 4, "label": "4: reflect+'What does Ilse grow in her garden?'"}
-{"seq": 14, "step": "reflect", "tools": ["done"], "rule": 3, "label": "3: reflect+'What does Ilse grow in her garden?'"}
+{"seq": 14, "step": "reflect_closing", "tools": ["done"], "rule": 3, "label": "3: reflect+'What does Ilse grow in her garden?'"}
