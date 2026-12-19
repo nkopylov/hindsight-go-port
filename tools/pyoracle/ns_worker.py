@@ -161,10 +161,7 @@ def _defer_seconds(a):
     orig = poller.random
     poller.random = types.SimpleNamespace(uniform=lambda lo, hi: u)
     try:
-        if a.get("base") is None:
-            v = poller._append_conflict_defer_seconds(_arg(a, "defer_count", int))
-        else:
-            v = poller._append_conflict_defer_seconds(_arg(a, "defer_count", int), float(a["base"]))
+        v = poller._append_conflict_defer_seconds(_arg(a, "defer_count", int))
     finally:
         poller.random = orig
     return {"f64": struct.pack(">d", v).hex()}
