@@ -59,6 +59,10 @@ type Service struct {
 	e      *engine.Engine
 	banks  *banks.Service
 	retain *entry.Service
+	// Reflect, Units and Chunks are what the memory check reads; a check without Reflect fails.
+	Reflect Reflector
+	Units   UnitReader
+	Chunks  ChunkReader
 }
 
 // New returns the session service; retain submits the saves.
@@ -358,7 +362,8 @@ func (s *Service) thoughts(ctx context.Context, c *tx.Conn, bankID, sessionID st
 	return scanThoughts(rows)
 }
 
-func (s *Service) thoughtsNumbered(ctx context.Context, c *tx.Conn, bankID string, numbers []int, sessionID string) ([]*apiresp.ThoughtLog, error) {
+// thoughtsNumbered is _thoughts_numbered: thoughts by bank-wide number, one session's or (nil) the bank's.
+func (s *Service) thoughtsNumbered(ctx context.Context, c *tx.Conn, bankID string, numbers []int, sessionID *string) ([]*apiresp.ThoughtLog, error) {
 	if len(numbers) == 0 {
 		return nil, nil
 	}
@@ -368,9 +373,12 @@ func (s *Service) thoughtsNumbered(ctx context.Context, c *tx.Conn, bankID strin
 		marks[i] = fmt.Sprintf("$%d", i+2)
 		args = append(args, n)
 	}
-	args = append(args, sessionID)
-	rows, err := c.Query(ctx, fmt.Sprintf(`SELECT thought FROM %s WHERE bank_id = $1 AND thought_number IN (%s) AND session_id = $%d`,
-		s.table(ctx, "session_moments"), strings.Join(marks, ", "), len(args)), args...)
+	where := fmt.Sprintf("bank_id = $1 AND thought_number IN (%s)", strings.Join(marks, ", "))
+	if sessionID != nil {
+		args = append(args, *sessionID)
+		where += fmt.Sprintf(" AND session_id = $%d", len(args))
+	}
+	rows, err := c.Query(ctx, fmt.Sprintf(`SELECT thought FROM %s WHERE %s`, s.table(ctx, "session_moments"), where), args...)
 	if err != nil {
 		return nil, err
 	}
@@ -410,8 +418,8 @@ func (s *Service) recentMoments(ctx context.Context, c *tx.Conn, bankID, session
 	return out, rows.Err()
 }
 
-// record is _record: each outcome's count, and one session_moments row each.
-func (s *Service) record(ctx context.Context, c *tx.Conn, bankID, sessionID string, records []apiresp.MomentRecord) error {
+// record is _record: each outcome's count, and one session_moments row each (note on the last).
+func (s *Service) record(ctx context.Context, c *tx.Conn, bankID, sessionID string, records []apiresp.MomentRecord, note *apiresp.ThoughtLog) error {
 	sessions := s.table(ctx, "sessions")
 	var raw []byte
 	if err := c.QueryRow(ctx, `SELECT outcomes FROM `+sessions+` WHERE bank_id = $1 AND session_id = $2`, bankID, sessionID).Scan(&raw); err != nil {
@@ -438,9 +446,13 @@ func (s *Service) record(ctx context.Context, c *tx.Conn, bankID, sessionID stri
 		base = *last
 	}
 	for i, r := range records {
+		var seq, number, thought any
+		if n := note; n != nil && i == len(records)-1 {
+			seq, number, thought = n.Seq, n.Number, pydJSON(n)
+		}
 		if _, err := c.Exec(ctx, `INSERT INTO `+moments+`
                 (bank_id, session_id, seq, at, thought_seq, thought_number, record, thought)
-            VALUES ($1, $2, $3, $4, NULL, NULL, $5::jsonb, NULL)`, bankID, sessionID, base+int64(i)+1, r.At.Time, pydJSON(r)); err != nil {
+            VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, $8::jsonb)`, bankID, sessionID, base+int64(i)+1, r.At.Time, seq, number, pydJSON(r), thought); err != nil {
 			return err
 		}
 	}
@@ -711,7 +723,7 @@ func (s *Service) write(ctx context.Context, c *tx.Conn, bankID, sessionID strin
 			}
 		}
 	}
-	judged, err := s.thoughtsNumbered(ctx, c, bankID, order, sessionID)
+	judged, err := s.thoughtsNumbered(ctx, c, bankID, order, &sessionID)
 	if err != nil {
 		return nil, err
 	}
@@ -775,7 +787,7 @@ func (s *Service) write(ctx context.Context, c *tx.Conn, bankID, sessionID strin
 		for i, p := range passed {
 			records[i] = momentRecord(at, parseIso(p.At, at), p.Trigger, p.Text, p.Seq, p.FromSeq, "not checked: "+p.Reason)
 		}
-		if err := s.record(ctx, c, bankID, sessionID, records); err != nil {
+		if err := s.record(ctx, c, bankID, sessionID, records, nil); err != nil {
 			return nil, err
 		}
 	}
@@ -878,7 +890,7 @@ func (s *Service) queueSync(ctx context.Context, bankID, sessionID string, now b
 // parks the operation (a tasks.DeferOperation) until the earliest wait.
 func (s *Service) RunSync(ctx context.Context, bankID, sessionID string) error {
 	rc := &engine.RequestContext{Internal: true}
-	settle, err := s.runChecks(ctx, bankID, sessionID)
+	settle, err := s.runChecks(ctx, rc, bankID, sessionID)
 	if err != nil {
 		slog.WarnContext(ctx, fmt.Sprintf("session checks failed for %s/%s: %v", bankID, sessionID, err))
 		settle = nil
@@ -899,10 +911,11 @@ func (s *Service) RunSync(ctx context.Context, bankID, sessionID string) error {
 	return nil
 }
 
-func (s *Service) runChecks(ctx context.Context, bankID, sessionID string) (*time.Time, error) {
+func (s *Service) runChecks(ctx context.Context, rc *engine.RequestContext, bankID, sessionID string) (*time.Time, error) {
 	st := &s.e.Config.Static
 	for range maxRounds {
 		var moment *Moment
+		var state *WatchState
 		var skip string
 		var settle *time.Time
 		err := s.e.Pool.Transaction(ctx, func(ctx context.Context, c *tx.Conn) error {
@@ -920,7 +933,7 @@ func (s *Service) runChecks(ctx context.Context, bankID, sessionID string) (*tim
 			if err != nil {
 				return err
 			}
-			state := ParseWatchState(parseJSON(stateRaw))
+			state = ParseWatchState(parseJSON(stateRaw))
 			if requestFile != nil {
 				state.RequestFile = *requestFile
 			}
@@ -941,27 +954,32 @@ func (s *Service) runChecks(ctx context.Context, bankID, sessionID string) (*tim
 			if moment != nil {
 				skip = SkipReason(state, moment)
 			}
-			// The memory check itself is not ported: a moment it would judge is recorded as an error.
-			outcome := "error"
-			if skip != "" {
-				outcome = "skipped: " + skip
+			var checking any
+			if moment != nil && skip == "" {
+				checking = s.now()
 			}
 			if _, err := c.Exec(ctx, `UPDATE `+sessions+` SET watch_state = $3::jsonb, checking_since = $4, pending_since = NULL
-                WHERE bank_id = $1 AND session_id = $2`, bankID, sessionID, state.JSON(), nil); err != nil {
+                WHERE bank_id = $1 AND session_id = $2`, bankID, sessionID, state.JSON(), checking); err != nil {
 				return err
 			}
-			if moment == nil {
+			if moment == nil || skip == "" {
 				return nil
 			}
 			now := s.now()
 			return s.record(ctx, c, bankID, sessionID, []apiresp.MomentRecord{momentRecord(now, parseIso(moment.SeenAt, now),
-				moment.Trigger, moment.Text, moment.Seq, moment.FromSeq, outcome)})
+				moment.Trigger, moment.Text, moment.Seq, moment.FromSeq, "skipped: "+skip)}, nil)
 		})
 		if err != nil {
 			return nil, err
 		}
 		if settle != nil || moment == nil {
 			return settle, nil
+		}
+		if skip != "" {
+			continue
+		}
+		if err := s.check(ctx, rc, bankID, sessionID, moment, state); err != nil {
+			return nil, err
 		}
 	}
 	return nil, nil
