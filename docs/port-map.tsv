@@ -2984,3 +2984,8 @@ internal/retain/pipeline.Pipeline.firstRetainedDate	engine/retain/orchestrator.p
 internal/retain/store.PersistAppendApplied	engine/retain/orchestrator.py:224	1.3.3 catch-up
 internal/retain/store.Store.AppliedAppendOperations	engine/retain/orchestrator.py:242	1.3.3 catch-up
 internal/worker.foldMemberIDs	engine/memory_engine.py:4815	1.3.3 catch-up
+internal/llm/toolschema.decodedCall	engine/providers/tools_via_schema.py:235	L5
+internal/pyjson.RawDecodeString	json/decoder.py:343	L5
+internal/config.parser.sizeReflectBudget	config.py:5258	L5
+internal/config.parser.memberProviders	config.py:3302	L5
+internal/config.reflectContextBudgetFor	config.py:3082	L5

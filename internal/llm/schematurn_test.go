@@ -112,3 +112,51 @@ func TestSingleCallKeepsItsSchemaInTheSystemPrompt(t *testing.T) {
 		t.Errorf("messages %+v", m)
 	}
 }
+
+func schemaCall(t *testing.T, choice llm.ToolChoice, replies ...string) (*llm.ToolCallResult, int) {
+	t.Helper()
+	p, sent := deepseek(t, replies...)
+	strict, retries := false, 0
+	res, err := p.CallWithTools(context.Background(), llm.ToolCallParams{Messages: []llm.Message{{Role: "user", Content: "What does the user prefer?"}},
+		Tools: schemaTools(t), ToolChoice: choice, Scope: "reflect", MaxRetries: &retries, StrictSchema: &strict})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return res, len(*sent)
+}
+
+func callsOf(t *testing.T, res *llm.ToolCallResult) string {
+	t.Helper()
+	var out []string
+	for _, c := range res.ToolCalls {
+		args, err := pyjson.Dumps(c.Arguments, pyjson.Options{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		out = append(out, c.Name+" "+args)
+	}
+	return strings.Join(out, "; ")
+}
+
+// test_tools_via_schema.py (#6956): a call JSON-encoded with one "}" too many is read as the call.
+func TestACallSentAsAStringWithAStrayBraceIsReadAsTheCall(t *testing.T) {
+	inner, _ := json.Marshal(map[string]any{"name": "recall", "arguments": map[string]string{"query": "editors"}})
+	stringified, _ := json.Marshal(map[string]string{"call": string(inner) + "}"})
+	for name, choice := range map[string]llm.ToolChoice{"free": {Mode: llm.ToolChoiceRequired},
+		"forced": {Mode: llm.ToolChoiceNamed, FunctionName: "recall"}} {
+		t.Run(name, func(t *testing.T) {
+			res, n := schemaCall(t, choice, string(stringified))
+			if n != 1 || callsOf(t, res) != `recall {"query": "editors"}` {
+				t.Errorf("%d calls, %s", n, callsOf(t, res))
+			}
+		})
+	}
+}
+
+func TestACallSentAsAStringThatIsNoObjectIsCorrectedOnce(t *testing.T) {
+	res, n := schemaCall(t, llm.ToolChoice{Mode: llm.ToolChoiceRequired}, `{"call": "recall editors"}`,
+		`{"call": {"name": "recall", "arguments": {"query": "editors"}}}`)
+	if n != 2 || callsOf(t, res) != `recall {"query": "editors"}` {
+		t.Errorf("%d calls, %s", n, callsOf(t, res))
+	}
+}
