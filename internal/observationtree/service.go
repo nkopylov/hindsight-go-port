@@ -2,6 +2,8 @@ package observationtree
 
 import (
 	"context"
+	"maps"
+	"sync"
 	"time"
 
 	"github.com/google/uuid"
@@ -12,16 +14,53 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
 )
 
-// Service builds a bank's observation tree from the store.
+// EntityPage is how many observations' entities one query resolves.
+var EntityPage = 5000
+
+// Service builds a bank's observation tree from the store, one build per bank at a time.
 type Service struct {
 	e        *engine.Engine
 	banks    *banks.Service
 	entities *entities.Service
 	store    *pg.Store
+
+	mu    sync.Mutex
+	locks map[string]*bankLock
+}
+
+type bankLock struct {
+	sem  chan struct{}
+	refs int
 }
 
 func New(e *engine.Engine, b *banks.Service) *Service {
-	return &Service{e: e, banks: b, entities: entities.New(e, b), store: pg.New(e.Names)}
+	return &Service{e: e, banks: b, entities: entities.New(e, b), store: pg.New(e.Names), locks: map[string]*bankLock{}}
+}
+
+// lock waits for the bank's build slot; a waiter whose ctx ends leaves the queue.
+func (s *Service) lock(ctx context.Context, bankID string) (func(), error) {
+	s.mu.Lock()
+	l := s.locks[bankID]
+	if l == nil {
+		l = &bankLock{sem: make(chan struct{}, 1)}
+		s.locks[bankID] = l
+	}
+	l.refs++
+	s.mu.Unlock()
+	drop := func() {
+		s.mu.Lock()
+		if l.refs--; l.refs == 0 {
+			delete(s.locks, bankID)
+		}
+		s.mu.Unlock()
+	}
+	select {
+	case l.sem <- struct{}{}:
+		return func() { <-l.sem; drop() }, nil
+	case <-ctx.Done():
+		drop()
+		return nil, ctx.Err()
+	}
 }
 
 // Tree is the tree of the bank's observations that f lets through (Groups may hold fuzzy
@@ -38,6 +77,11 @@ func (s *Service) Tree(ctx context.Context, rc *engine.RequestContext, bankID st
 	if err != nil {
 		return nil, err
 	}
+	unlock, err := s.lock(ctx, bankID)
+	if err != nil {
+		return nil, err
+	}
+	defer unlock()
 	c, err := s.e.Pool.AcquireWithRetry(ctx, time.Duration(s.e.Config.Static.DBPoolSlowAcquireThresholdSeconds*float64(time.Second)))
 	if err != nil {
 		return nil, err
@@ -51,11 +95,16 @@ func (s *Service) Tree(ctx context.Context, rc *engine.RequestContext, bankID st
 	for i, u := range units {
 		ids[i] = u.Get("id").(uuid.UUID).String()
 	}
-	entityMap, err := s.store.RecallEntityMap(ctx, c.Conn, ids)
-	c.Release()
-	if err != nil {
-		return nil, err
+	entityMap := map[string][]pg.RecallEntity{}
+	for start := 0; start < len(ids); start += EntityPage {
+		page, err := s.store.RecallEntityMap(ctx, c.Conn, ids[start:min(start+EntityPage, len(ids))])
+		if err != nil {
+			c.Release()
+			return nil, err
+		}
+		maps.Copy(entityMap, page)
 	}
+	c.Release()
 	obs := make([]Observation, len(units))
 	for i, u := range units {
 		o := Observation{ID: ids[i], Text: u.Get("text").(string), ProofCount: 1, Entities: []string{},
@@ -79,7 +128,7 @@ func (s *Service) Tree(ctx context.Context, rc *engine.RequestContext, bankID st
 			return nil, err
 		}
 	}
-	return Build(obs, bankID, tz), nil
+	return BuildContext(ctx, obs, bankID, tz)
 }
 
 func utcTime(v any) *time.Time {

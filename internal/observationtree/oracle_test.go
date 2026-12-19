@@ -168,3 +168,42 @@ func TestOracleUsefulSlug(t *testing.T) {
 	}
 	t.Logf("%d names, %d mismatches", len(names), bad)
 }
+
+// TestOracleLargeBank compares banks of the upstream large-bank shape (thousands of small
+// subjects, shared entities), where the sparse seed, assign and related-topic paths matter.
+func TestOracleLargeBank(t *testing.T) {
+	pool := oracletest.Pool(t, oracle.Options{Script: filepath.Join(dbtest.RepoRoot(), "tools", "pyoracle", "obstree_server.py")})
+	r := oracletest.Rand(t)
+	for c := range 3 {
+		n := []int{3000, 8000, 20000}[c]
+		subjects := make([][]string, n/60)
+		for s := range subjects {
+			for j := range 3 + r.IntN(23) {
+				subjects[s] = append(subjects[s], fmt.Sprintf("s%d-e%d", s, j))
+			}
+		}
+		obs := make([]Observation, n)
+		args := make([]any, n)
+		for i := range obs {
+			subject := subjects[r.IntN(len(subjects))]
+			var ents []string
+			for _, p := range r.Perm(len(subject))[:min(len(subject), 1+r.IntN(4))] {
+				ents = append(ents, subject[p])
+			}
+			if r.Float64() < 0.4 {
+				ents = append(ents, fmt.Sprintf("shared-%d", r.IntN(n/20)))
+			}
+			when := time.Date(2026, time.Month(1+i%12), 1+i%28, 0, 0, 0, 0, time.UTC)
+			obs[i] = Observation{ID: fmt.Sprintf("%06d", i), Text: fmt.Sprintf("fact %d", i), ProofCount: 1, Entities: ents, MentionedAt: &when}
+			args[i] = map[string]any{"id": obs[i].ID, "text": obs[i].Text, "proof_count": 1, "entities": ents,
+				"occurred_start": nil, "occurred_end": nil, "mentioned_at": when.Format(time.RFC3339), "updated_at": nil, "tags": []string{}}
+		}
+		var want string
+		if err := pool.CallInto(context.Background(), "obstree.build", map[string]any{"observations": args, "bank_title": "Memories"}, &want); err != nil {
+			t.Fatal(err)
+		}
+		if got := body(t, obs, "Memories", time.UTC); got != want {
+			t.Errorf("bank of %d differs\n%s", n, firstDiff(got, want))
+		}
+	}
+}

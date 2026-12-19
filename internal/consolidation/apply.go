@@ -35,10 +35,12 @@ type WriteStore interface {
 }
 
 // FactResult is what a batch did with one of its facts: Action is "created", "updated",
-// "multiple" (both) or "skipped" with a Reason.
+// "merged" (folded into a twin), "multiple" (more than one, with the counts) or "skipped" with a
+// Reason.
 type FactResult struct {
-	Action string
-	Reason string
+	Action                   string
+	Reason                   string
+	Created, Updated, Merged int64
 }
 
 // Map is the result as the job's statistics read it.
@@ -47,10 +49,10 @@ func (r FactResult) Map() *pyjson.OrderedMap {
 	m.Set("action", r.Action)
 	switch r.Action {
 	case "multiple":
-		m.Set("created", int64(1))
-		m.Set("updated", int64(1))
-		m.Set("merged", int64(0))
-		m.Set("total_actions", int64(2))
+		m.Set("created", r.Created)
+		m.Set("updated", r.Updated)
+		m.Set("merged", r.Merged)
+		m.Set("total_actions", r.Created+r.Updated+r.Merged)
 	case "skipped":
 		m.Set("reason", r.Reason)
 	}
@@ -68,6 +70,13 @@ type BatchOutcome struct {
 // Process runs one batch end to end: Prepare, then every write the response decided and the
 // consolidated_at stamps of markConsolidatedIDs in one transaction.
 func (p *Pass) Process(ctx context.Context, memories []Memory, obsTagsOverride, markConsolidatedIDs []string) (*BatchOutcome, error) {
+	return p.ProcessReaskable(ctx, memories, obsTagsOverride, markConsolidatedIDs, nil)
+}
+
+// ProcessReaskable is Process that leaves unstamped the facts of reaskable the response did not
+// address: the caller asks about them again, and that pass stamps them or marks them failed.
+func (p *Pass) ProcessReaskable(ctx context.Context, memories []Memory, obsTagsOverride, markConsolidatedIDs []string,
+	reaskable map[string]bool) (*BatchOutcome, error) {
 	factIDs := make([]string, len(memories))
 	for i, m := range memories {
 		factIDs[i] = m.ID
@@ -77,7 +86,7 @@ func (p *Pass) Process(ctx context.Context, memories []Memory, obsTagsOverride, 
 	if err != nil {
 		return nil, err
 	}
-	return p.Apply(ctx, memories, prepared, markConsolidatedIDs)
+	return p.apply(ctx, memories, prepared, markConsolidatedIDs, reaskable)
 }
 
 type mergedAway struct {
@@ -89,7 +98,15 @@ type mergedAway struct {
 // stale-read discard, deletes, updates with their history and folds, creates or their folds,
 // the merged-away evidence and the stamps.
 func (p *Pass) Apply(ctx context.Context, memories []Memory, prep *Prepared, markConsolidatedIDs []string) (*BatchOutcome, error) {
-	created, updated := map[string]bool{}, map[string]bool{}
+	return p.apply(ctx, memories, prep, markConsolidatedIDs, nil)
+}
+
+func (p *Pass) apply(ctx context.Context, memories []Memory, prep *Prepared, markConsolidatedIDs []string, reaskable map[string]bool) (*BatchOutcome, error) {
+	created, updated, merged := map[string]bool{}, map[string]bool{}, map[string]bool{}
+	honored := make(map[string]bool, len(prep.HonoredSkips))
+	for _, id := range prep.HonoredSkips {
+		honored[id] = true
+	}
 	deleted := 0
 	var stampIDs []string
 	if !prep.LLM.Failed {
@@ -148,7 +165,7 @@ func (p *Pass) Apply(ctx context.Context, memories []Memory, prep *Prepared, mar
 				deletes, updates, creates, stampIDs = nil, nil, nil, nil
 			}
 
-			var merged []mergedAway
+			var mergedAways []mergedAway
 			for _, d := range deletes {
 				if d.IsMerge {
 					gone, err := p.Writes.GetMemories(ctx, c, p.BankID, []string{d.ObservationID})
@@ -156,7 +173,7 @@ func (p *Pass) Apply(ctx context.Context, memories []Memory, prep *Prepared, mar
 						return err
 					}
 					if len(gone) > 0 {
-						merged = append(merged, mergedAway{gone: gone[0], targetID: d.MergedInto})
+						mergedAways = append(mergedAways, mergedAway{gone: gone[0], targetID: d.MergedInto})
 					}
 				}
 				if err := p.executeDelete(ctx, c, d.ObservationID); err != nil {
@@ -179,9 +196,15 @@ func (p *Pass) Apply(ctx context.Context, memories []Memory, prep *Prepared, mar
 					updated[m.ID] = true
 				}
 				if u.Dedup != nil {
-					if _, err := ApplyDedupUpdateFold(ctx, c, p.Writes, prep.Config.TextSearch, p.BankID, prep.Config.DedupThreshold,
-						*u.Dedup, u.Update.ObservationID, u.Update.Text, p.executeDelete); err != nil {
+					folded, err := ApplyDedupUpdateFold(ctx, c, p.Writes, prep.Config.TextSearch, p.BankID, prep.Config.DedupThreshold,
+						*u.Dedup, u.Update.ObservationID, u.Update.Text, p.executeDelete)
+					if err != nil {
 						return err
+					}
+					if folded {
+						for _, m := range u.SourceMems {
+							merged[m.ID] = true
+						}
 					}
 				}
 			}
@@ -198,7 +221,7 @@ func (p *Pass) Apply(ctx context.Context, memories []Memory, prep *Prepared, mar
 						slog.InfoContext(ctx, fmt.Sprintf("[CONSOLIDATION] dedup-merged observation CREATE into %s (cosine>=%.2f)",
 							prefix8(into), prep.Config.DedupThreshold))
 						for _, m := range cr.SourceMems {
-							created[m.ID] = true
+							merged[m.ID] = true
 						}
 						continue
 					}
@@ -216,12 +239,21 @@ func (p *Pass) Apply(ctx context.Context, memories []Memory, prep *Prepared, mar
 				}
 			}
 
-			for _, m := range merged {
+			for _, m := range mergedAways {
 				if err := p.foldDeletedEvidence(ctx, c, prep.Config.TextSearch, m); err != nil {
 					return err
 				}
 			}
 
+			if len(reaskable) > 0 {
+				kept := stampIDs[:0:0]
+				for _, id := range stampIDs {
+					if !reaskable[id] || created[id] || updated[id] || merged[id] || honored[id] {
+						kept = append(kept, id)
+					}
+				}
+				stampIDs = kept
+			}
 			if len(stampIDs) > 0 {
 				uids := make([]uuid.UUID, len(stampIDs))
 				for i, s := range stampIDs {
@@ -243,19 +275,24 @@ func (p *Pass) Apply(ctx context.Context, memories []Memory, prep *Prepared, mar
 		}
 	}
 
-	honored := make(map[string]bool, len(prep.HonoredSkips))
-	for _, id := range prep.HonoredSkips {
-		honored[id] = true
-	}
 	out := &BatchOutcome{Results: make([]FactResult, len(memories)), Deleted: deleted, Failed: prep.LLM.Failed}
+	b2i := func(b bool) int64 {
+		if b {
+			return 1
+		}
+		return 0
+	}
 	for i, m := range memories {
-		switch c, u := created[m.ID], updated[m.ID]; {
-		case c && u:
-			out.Results[i] = FactResult{Action: "multiple"}
-		case c:
+		c, u, g := b2i(created[m.ID]), b2i(updated[m.ID]), b2i(merged[m.ID])
+		switch {
+		case c+u+g > 1:
+			out.Results[i] = FactResult{Action: "multiple", Created: c, Updated: u, Merged: g}
+		case c == 1:
 			out.Results[i] = FactResult{Action: "created"}
-		case u:
+		case u == 1:
 			out.Results[i] = FactResult{Action: "updated"}
+		case g == 1:
+			out.Results[i] = FactResult{Action: "merged"}
 		case honored[m.ID]:
 			out.Results[i] = FactResult{Action: "skipped", Reason: "llm_skipped"}
 		default:
