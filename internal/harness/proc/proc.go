@@ -23,27 +23,22 @@ type Preload struct {
 	ClockFile string // absolute path of the clock file
 }
 
-// FindFaketime locates libfaketime: $HSRUN_FAKETIME_LIB, then the thread-safe build that
-// scripts/harness/build-faketime.sh puts in cacheDir, then the Homebrew / Debian locations. Only the
-// thread-safe ("MT") library is deterministic: the plain one lets a thread read real time (P0.27).
+// FindFaketime locates the thread-safe ("MT") libfaketime: $HSRUN_FAKETIME_LIB, then the build that
+// scripts/harness/build-faketime.sh puts in cacheDir, then the Debian MT locations. The plain library
+// (Homebrew's) is refused: concurrent threads race in its read_config_file and read real time (H-73).
 func FindFaketime(cacheDir string) (string, error) {
 	if p := os.Getenv("HSRUN_FAKETIME_LIB"); p != "" {
 		return p, nil
 	}
 	var cands []string
 	if runtime.GOOS == "darwin" {
-		cands = []string{filepath.Join(cacheDir, "libfaketimeMT.1.dylib"),
-			"/opt/homebrew/lib/faketime/libfaketime.1.dylib", "/usr/local/lib/faketime/libfaketime.1.dylib"}
+		cands = []string{filepath.Join(cacheDir, "libfaketimeMT.1.dylib")}
 	} else {
 		cands = []string{
 			filepath.Join(cacheDir, "libfaketimeMT.so.1"),
 			"/usr/lib/x86_64-linux-gnu/faketime/libfaketimeMT.so.1",
 			"/usr/lib/aarch64-linux-gnu/faketime/libfaketimeMT.so.1",
 			"/usr/local/lib/faketime/libfaketimeMT.so.1",
-			"/usr/lib/x86_64-linux-gnu/faketime/libfaketime.so.1",
-			"/usr/lib/aarch64-linux-gnu/faketime/libfaketime.so.1",
-			"/usr/lib/faketime/libfaketime.so.1",
-			"/usr/local/lib/faketime/libfaketime.so.1",
 		}
 	}
 	for _, c := range cands {
@@ -51,7 +46,8 @@ func FindFaketime(cacheDir string) (string, error) {
 			return c, nil
 		}
 	}
-	return "", fmt.Errorf("libfaketime not found (set HSRUN_FAKETIME_LIB); looked in %s", strings.Join(cands, ", "))
+	return "", fmt.Errorf("thread-safe libfaketime not found: run scripts/harness/build-faketime.sh (or set HSRUN_FAKETIME_LIB); looked in %s",
+		strings.Join(cands, ", "))
 }
 
 // Env returns the preload variables for goos.
