@@ -6,6 +6,7 @@ package tools
 import (
 	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/db/fq"
 	"github.com/nkopylov/hindsight-go-port/internal/mentalmodels"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
@@ -35,6 +36,7 @@ type Tools struct {
 	MentalModels *mentalmodels.Service
 	Recaller     *pipeline.Service
 	Encoding     *tokenizer.Encoding
+	Static       *config.StaticConfig
 }
 
 // PageSnippet is the first PageSnippetChars code points of content, stripped, or EmptyPageNotice.

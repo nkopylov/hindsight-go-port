@@ -105,7 +105,7 @@ func (s *Server) reflectService() (*reflect.Service, error) {
 	s.reflectSvc = &reflect.Service{
 		Engine: e, Banks: s.banks, Directives: directives.New(e, s.banks), Store: store,
 		Tools: &tools.Tools{Names: e.Names, Store: store, MentalModels: mentalmodels.New(e, s.banks, embedDocs),
-			Recaller: recaller, Encoding: enc},
+			Recaller: recaller, Encoding: enc, Static: st},
 		ResolveTagGroups: ents.ResolveFuzzyTagGroups, EmbedQuery: embedQuery, LLM: provider, Encoding: enc,
 	}
 	return s.reflectSvc, nil
