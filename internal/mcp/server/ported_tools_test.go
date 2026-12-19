@@ -298,3 +298,31 @@ func TestPortedServerInstructionsOnInitialize(t *testing.T) {
 		}
 	}
 }
+
+// test_mcp_server_instructions.py, the on_initialize hook tests (#7181): the initialize result of a
+// bank with instructions carries them; without instructions it is the plain result.
+func TestPortedServerInstructionsInitializeResult(t *testing.T) {
+	srv := httptest.NewServer(testHandler(&echoBackend{}))
+	defer srv.Close()
+	r := &replayer{t: t, base: srv.URL, client: srv.Client()}
+	init := []byte(`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"t","version":"0"}}}`)
+	initialize := func(path string) string {
+		hs := [][2]string{{"Accept", "application/json, text/event-stream"}, {"Content-Type", "application/json"}}
+		st, _, body := r.send("POST", path, hs, init, false)
+		if st != 200 {
+			t.Fatalf("%s: status %d", path, st)
+		}
+		return string(sseMessage(t, body))
+	}
+	plain := `"serverInfo":{"name":"hindsight-mcp-server","version":"1.3.3"}}}`
+	t.Run("test_initialize_result_returned_by_the_middleware_carries_the_instructions", func(t *testing.T) {
+		if msg := initialize("/mcp/withinstr/"); !strings.HasSuffix(msg, `,"instructions":"Bank instr — для withinstr"}}`) {
+			t.Errorf("%s", msg)
+		}
+	})
+	t.Run("test_initialize_result_is_untouched_without_instructions", func(t *testing.T) {
+		if msg := initialize("/mcp/b1/"); !strings.HasSuffix(msg, plain) || strings.Contains(msg, "instructions") {
+			t.Errorf("%s", msg)
+		}
+	})
+}

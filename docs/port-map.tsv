@@ -2966,3 +2966,11 @@ internal/worker.Executor.pauseAutomaticRefresh	engine/memory_engine.py:21733	L4
 internal/worker.effects.PauseAutomaticRefresh	engine/memory_engine.py:21733	L4
 internal/prompts/delta.FactDates	engine/reflect/prompts.py:1646	L4
 internal/prompts/delta.shortDate	engine/reflect/prompts.py:1625	L4
+internal/prompts/reflect.withoutRecall	engine/reflect/tools_schema.py:391	L4
+internal/prompts/reflect.ToolsLanguageRule	engine/reflect/prompts.py:155	L4
+internal/reflect.abstainDirective	engine/reflect/agent.py:179	L4
+internal/reflect.saysNothing	engine/reflect/agent.py:2571	L4
+internal/reflect.agent.abstained	engine/reflect/agent.py:1045	L4
+internal/reflect.agent.logInterrupted	engine/reflect/agent.py:861	L4
+internal/reflect.stepTimings	engine/memory_engine.py:17812	L4
+internal/reflect/present.Presenter.presentExpansion	engine/reflect/presentation.py:234	L4

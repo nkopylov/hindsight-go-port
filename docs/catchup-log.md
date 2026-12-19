@@ -545,6 +545,29 @@ Agent-days: 1. New deviation rows: DV-M1.
   `test_reflect_agent.py` (text rewrite after the synthesis, document trim); `reflect.length_rewrite`
   goldens 5/5. No deviation.
 
+Reflect prompts, tools and the abstain loop (PR 2):
+
+| Commit | Go | Tests |
+|---|---|---|
+| `4b8dfb644`, `2a8c23f06`, `aa615783d`, `a70a6b22d`, `939cb51cc` prompt text | `SystemPromptForTools` takes `IncludeRecall` and `IncludeExpand`: recall's level, workflow steps and `is_stale` line appear only when recall is offered; a single level gets its own header; the datetime section moved to `AgentUserPrompt`. `GetReflectTools` swaps the five recall-assuming sentences (`withoutRecall`). `ToolsLanguageRule(hasDirectives)`; the final system prompt adds the directive-precedence line and no longer escapes the mission (`2c4fa7689`) | `reflect` prompt goldens (805 cases, `render_goldens.py --check`), `TestGoldenTools` (256 variants), `toolschema` 226 hashes, `TestOracle` n=3000 |
+| `8dfee9fbc` expand | offered only when `store_document_text` and recall (or observations with source facts) can give it an id with a chunk behind it; `expand` takes ids only (no `depth`, no document fetch) and a result is presented with aliases (`presentExpansion`) | present `TestOracle` n=30000; 4 ported `test_reflect_presentation.py` tests |
+| `111c24e53` abstain and text-only evidence | `Request.Abstain` / `EvidenceTextOnly`, `ReflectResult.Abstained`; the abstain directive in the user prompt; a `done` that says nothing (free turn, closing call, empty synthesis) returns `abstained` with empty text; `based_on` then lists only the directives. HTTP `abstain` keeps `context` apart and returns `abstained`; MCP reflect dumps it. The sessions check sets both flags (DV-S2) | 5 tests of `test_reflect_abstain.py` (the two that need `evidence_is_sufficient_fn` are decision-model, D9); `text_only` presenter test |
+| `55ac52f90` interrupted run | a timeout or cancel logs the completion line as `interrupted` with the agent turns so far; the wall-clock line carries `validate`, `profile`, `config`, `freshness`, `directives_and_pages`, `agent` timings | `test_wall_timeout_logs_the_trace_so_far` |
+| `cedce9774`, `b96249ee0` (agent part), `410035a1f` (agent part) | `done`'s cited ids cap `maxItems` at 256; the warning for a closing reply with no `done`; Ollama and llama.cpp overflow wording | `structured_output` goldens, `TestIsContextOverflowErrorOllamaAndLlamaCpp` |
+
+`testdata/golden/preview` is recaptured from Python 1.3.3 (`scripts/gate/previewcapture.sh`, 61 cases in `base`
+and `lang`, both servers equal); this also refreshes the retain and consolidation preview files. The decision-model
+providers of the reflect preview are 1.3.3's (`openai` and `gemini` added). Not in L4's packages and not done here:
+the `tools_via_schema` JSON-string call (`b96249ee0`) and the `num_ctx` reflect budget in config (`410035a1f`).
+
+Gates on this branch: G5.3 22 of 23 scenarios green; N02 differs only in the stored mental-model
+`reflect_response` (its `based_on` facts lack their dates, `3f0792309`, the L4 refresh PR). `TestOracleOnSnapshot`
+(`internal/reflect/tools`, the 1.3.3 snapshots of the pages PR): 3000 cases, 0 mismatches, against `expand` and
+`search_observations` mismatches before. mcpdiff default and audit, multi and single: 0 differences. S40
+(`scripts/p5/replay.sh S40`, `P5_PROFILE=exact-retain`, the profile it was recorded on): Python and Go 0 misses,
+equal dumps and answers; `hsrun compare` differs only in SQL statement counts of retain (L1) and the worker claim
+(L5). DV-S2 is closed.
+
 ### L3 recall (PR 1): proof_count, literal search text, recall SQL, wordless query, rerank context
 
 | Commit | Go | Tests |

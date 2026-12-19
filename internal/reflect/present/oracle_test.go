@@ -196,6 +196,48 @@ func item(r *rand.Rand, pool []any) any {
 	return m
 }
 
+// expansion is one expand result: the memory asked for, its memory and chunk, or an error.
+func expansion(r *rand.Rand, pool []any) any {
+	m := pyjson.NewOrderedMap()
+	if r.IntN(4) > 0 {
+		m.Set("memory_id", idValue(r, pool))
+	}
+	if r.IntN(4) == 0 {
+		m.Set("error", text(r, 1, 3))
+		return m
+	}
+	if r.IntN(5) > 0 {
+		mem := item(r, pool)
+		if mm, ok := mem.(*pyjson.OrderedMap); ok && r.IntN(3) == 0 {
+			mm.Set("type", pick(r, []any{"observation", "world", nil}))
+		}
+		m.Set("memory", mem)
+	}
+	if r.IntN(3) > 0 {
+		ch := pyjson.NewOrderedMap()
+		if r.IntN(4) > 0 {
+			ch.Set("id", pick(r, []any{uuidVariant(r) + ":0", idValue(r, pool)}))
+		}
+		ch.Set("chunk_text", text(r, 0, 5))
+		if r.IntN(2) == 0 {
+			ch.Set("chunk_index", int64(r.IntN(4)))
+		}
+		if r.IntN(2) == 0 {
+			ch.Set("truncated", pick(r, []any{true, false}))
+		}
+		if r.IntN(2) == 0 {
+			ch.Set("created_at", date(r))
+		}
+		m.Set("chunk", ch)
+	} else if r.IntN(5) == 0 {
+		m.Set("chunk", jvalue(r, 0))
+	}
+	if r.IntN(2) == 0 {
+		m.Set("document_id", text(r, 0, 2))
+	}
+	return m
+}
+
 func toolOutput(r *rand.Rand, pool []any) any {
 	switch r.IntN(12) {
 	case 0:
@@ -218,6 +260,10 @@ func toolOutput(r *rand.Rand, pool []any) any {
 			}
 			l := []any{}
 			for range r.IntN(5) {
+				if k == "results" && r.IntN(3) > 0 {
+					l = append(l, expansion(r, pool))
+					continue
+				}
 				l = append(l, item(r, pool))
 			}
 			out.Set(k, l)
@@ -361,11 +407,6 @@ func genOps(r *rand.Rand) []any {
 	return ops
 }
 
-func get(m *pyjson.OrderedMap, k string) any {
-	v, _ := m.Get(k)
-	return v
-}
-
 func dumpPy(v any) string {
 	s, err := pyjson.Dumps(v, pyjson.Options{DefaultStr: true})
 	if err != nil {
@@ -461,8 +502,8 @@ func boolInt(b bool) int {
 	return 0
 }
 
-func goSteps(tz string, ops []any) any {
-	p := New(tzLocation(tz))
+func goSteps(tz string, textOnly bool, ops []any) any {
+	p := New(tzLocation(tz), textOnly)
 	out := []any{}
 	for _, o := range ops {
 		op := o.(*pyjson.OrderedMap)
@@ -561,10 +602,14 @@ func TestOracle(t *testing.T) {
 			tz := pick(r, tzs)
 			args := pyjson.NewOrderedMap()
 			args.Set("tz", tzArg(tz))
+			textOnly := r.IntN(4) == 0
+			if textOnly {
+				args.Set("text_only", true)
+			}
 			args.Set("ops", genOps(r))
 			raw, dec := encodeArgs(t, args)
 			ops := get(dec, "ops").([]any)
-			cases = append(cases, ocase{"reflect.present_steps", raw, func() (any, error) { return goSteps(tz, ops), nil }})
+			cases = append(cases, ocase{"reflect.present_steps", raw, func() (any, error) { return goSteps(tz, textOnly, ops), nil }})
 
 			ta := pyjson.NewOrderedMap()
 			ta.Set("value", date(r))

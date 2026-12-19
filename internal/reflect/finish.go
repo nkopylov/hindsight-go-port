@@ -119,7 +119,13 @@ func (a *agent) finish(ctx context.Context, iterations int) (*Result, error) {
 			if rejections > 0 {
 				return nil, &doc.SectionsInvalidError{Errors: []string{"(closing done): the model would not re-emit the document"}}
 			}
+			if reply != nil {
+				a.logf(slog.LevelWarn, "closing done reply named no done call; answering through the standalone synthesis prompt")
+			}
 			return a.forcedFinalSynthesis(ctx, iterations)
+		}
+		if a.p.Abstain && saysNothing(closing.Arguments) {
+			return a.abstained(iterations), nil
 		}
 		res, err := a.processClosing(ctx, *closing, reply.FinishReason, iterations)
 		var inv *doc.SectionsInvalidError
@@ -290,7 +296,7 @@ func (a *agent) processDoneTool(ctx context.Context, argv any, iterations int, f
 			return nil, err
 		}
 	}
-	a.logCompletion(answer, iterations, false)
+	a.logCompletion(answer, iterations, "done")
 	return res, nil
 }
 
@@ -480,7 +486,7 @@ func (a *agent) forcedFinalSynthesis(ctx context.Context, iterations int) (*Resu
 			history = chunks[0]
 		}
 		prompt := reflectp.FinalPrompt(p.Encoding, p.Query, history, p.Profile, p.Context, p.MaxContextTokens,
-			p.MaxTokens, p.OutputLanguage)
+			p.MaxTokens, p.OutputLanguage, p.AnswerAsDocument)
 		if answer, err = a.tracked(ctx, prompt, "final", system, nil); err != nil {
 			return nil, err
 		}
@@ -517,10 +523,13 @@ func (a *agent) forcedFinalSynthesis(ctx context.Context, iterations int) (*Resu
 			a.llmTrace = append(a.llmTrace, m.call)
 			sections[i] = m.text
 		}
-		prompt := reflectp.ReducePrompt(p.Query, sections, p.Profile, p.Context, p.MaxTokens, p.OutputLanguage)
+		prompt := reflectp.ReducePrompt(p.Query, sections, p.Profile, p.Context, p.MaxTokens, p.OutputLanguage, p.AnswerAsDocument)
 		if answer, err = a.tracked(ctx, prompt, "final", system, nil); err != nil {
 			return nil, err
 		}
+	}
+	if pyfmt.Strip(answer) == "" && p.Abstain {
+		return a.abstained(iterations), nil
 	}
 	if pyfmt.Strip(answer) == "" {
 		return nil, &NoAnswerError{Msg: fmt.Sprintf("Reflect's final synthesis returned no text after %d iteration(s) "+
@@ -543,7 +552,7 @@ func (a *agent) forcedFinalSynthesis(ctx context.Context, iterations int) (*Resu
 			return nil, err
 		}
 	}
-	a.logCompletion(answer, iterations, true)
+	a.logCompletion(answer, iterations, "forced")
 	return res, nil
 }
 
@@ -556,7 +565,7 @@ func (a *agent) partialResult(iterations int) *Result {
 		LLMTrace: a.llmTrace, Usage: a.usage, DirectivesApplied: a.directivesApplied}
 }
 
-func (a *agent) logCompletion(answer string, iterations int, forced bool) {
+func (a *agent) logCompletion(answer string, iterations int, mode string) {
 	elapsed := clock.Since(a.start).Milliseconds()
 	var tools []string
 	var toolsMS, llmMS int64
@@ -575,12 +584,20 @@ func (a *agent) logCompletion(answer string, iterations int, forced bool) {
 		}
 		return strings.Join(l, ", ")
 	}
-	mode := "done"
-	if forced {
-		mode = "forced"
-	}
 	a.logf(slog.LevelInfo, "%s | query_length=%d | iterations=%d | llm=[%s] (%dms) | tools=[%s] (%dms) | other=%dms | "+
 		"tokens=in:%d,out:%d | answer_length=%d | total=%dms", mode, pyfmt.Len(a.p.Query), iterations, join(calls),
 		llmMS, join(tools), toolsMS, elapsed-llmMS-toolsMS, a.usage.InputTokens, a.usage.OutputTokens, pyfmt.Len(answer), elapsed)
 	a.logf(slog.LevelDebug, "query preview: %s | answer preview: %s", pyval.Repr(pyfmt.Slice(a.p.Query, 0, 50)), pyval.Repr(pyfmt.Slice(answer, 0, 100)))
+}
+
+// logInterrupted is the completion line of a run a timeout or cancel ended: the trace so far,
+// counting the agent turns that completed.
+func (a *agent) logInterrupted() {
+	turns := 0
+	for _, c := range a.llmTrace {
+		if strings.HasPrefix(c.Scope, "agent_") && !strings.HasSuffix(c.Scope, "_err") {
+			turns++
+		}
+	}
+	a.logCompletion("", turns, "interrupted")
 }

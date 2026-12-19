@@ -209,7 +209,7 @@ func (b *Engine) Reflect(ctx context.Context, rc *engine.RequestContext, p *tool
 		llmTrace[i] = om("scope", c.Scope, "duration_ms", c.DurationMS, "started_at_ms", c.StartedAtMS)
 	}
 	u := res.Usage
-	dump := om("text", res.Text,
+	dump := om("text", res.Text, "abstained", res.Abstained,
 		"based_on", om("world", reflectFacts(res.BasedOn.World), "experience", reflectFacts(res.BasedOn.Experience),
 			"opinion", reflectFacts(res.BasedOn.Opinion), "observation", reflectFacts(res.BasedOn.Observation),
 			"mental-models", reflectFacts(res.BasedOn.MentalModels), "directives", directiveRefs(res.BasedOn.Directives)),

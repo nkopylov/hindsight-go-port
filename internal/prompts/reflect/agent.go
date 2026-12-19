@@ -31,6 +31,9 @@ var (
 	PicturesNote = prompts.Text("reflect/pictures_note")
 )
 
+// maxCitedIDs bounds maxItems on done's id fields: grammar-compiling servers refuse large values.
+const maxCitedIDs = 256
+
 const (
 	// DoneRejectedInstruction opens the error of a done call that could not be read.
 	DoneRejectedInstruction = "Your done() call could not be read, so it was discarded. " +
@@ -108,7 +111,7 @@ func requiredSet(v any) (map[string]bool, error) {
 }
 
 // StructuredOutputMessages is the request that extracts the caller's schema from the answer: the
-// schema dumped in the caller's key order and one line per property. The caller builds the
+// schema dumped compactly in the caller's key order and one line per property. The caller builds the
 // response model first; a schema without properties gives ErrNoStructuredProperties, a schema
 // shape the reference fails on gives *Error.
 func StructuredOutputMessages(answer string, schema *pyjson.OrderedMap) ([]llm.Message, error) {
@@ -131,7 +134,7 @@ func StructuredOutputMessages(answer string, schema *pyjson.OrderedMap) ([]llm.M
 	if !ok {
 		return nil, attributeError(props, "items")
 	}
-	schemaStr, err := pyjson.Dumps(schema, pyjson.Options{Indent: pyjson.Spaces(2)})
+	schemaStr, err := pyjson.Dumps(schema, pyjson.Options{Separators: &[2]string{",", ":"}})
 	if err != nil {
 		return nil, err
 	}
@@ -340,7 +343,7 @@ func WithCitedHandles(tools []toolschema.Tool, aliases func(prefix string) []str
 				np.Set(k, v)
 			}
 			np.Set("items", items)
-			np.Set("maxItems", int64(len(handles)))
+			np.Set("maxItems", int64(min(len(handles), maxCitedIDs)))
 			props.(*pyjson.OrderedMap).Set(c.field, np)
 			list, ok := req.([]any)
 			if !ok {

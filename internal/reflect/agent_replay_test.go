@@ -315,9 +315,9 @@ func replayParams(t *testing.T, ctx context.Context, environ []string, bank stri
 			return tl.Recall(ctx, rc, bank, str(q), tools.RecallOptions{MaxTokens: n, ConnectionBudget: 1,
 				MaxChunkTokens: chunks, FactTypes: fts, IncludeChunks: true})
 		},
-		Expand: func(ctx context.Context, ids []any, depth any) (*pyjson.OrderedMap, error) {
+		Expand: func(ctx context.Context, ids []any) (*pyjson.OrderedMap, error) {
 			return withConn(ctx, func(c *pool.Conn) (*pyjson.OrderedMap, error) {
-				return tl.Expand(ctx, c.Conn, bank, strIDs(ids), str(depth), nil, "", nil)
+				return tl.Expand(ctx, c.Conn, bank, strIDs(ids), nil, "", nil)
 			})
 		},
 	}
