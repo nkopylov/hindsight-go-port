@@ -8,8 +8,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/google/uuid"
-
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
@@ -17,6 +15,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/db/schema"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/memories/curation"
 )
 
@@ -238,7 +237,7 @@ func TestBulkInvalidateRejectsBadInput(t *testing.T) {
 	}
 	many := make([]string, 1001)
 	for i := range many {
-		many[i] = uuid.NewString()
+		many[i] = ids.NewUUID().String()
 	}
 	if _, err := v.svc.InvalidateMany(context.Background(), rc, "nope-bank", many, nil); !errors.As(err, &ve) || ve.Msg != "At most 1000 memory_ids per request." {
 		t.Errorf("too many: %v", err)

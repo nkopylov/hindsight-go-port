@@ -21,6 +21,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/schema"
 	"github.com/nkopylov/hindsight-go-port/internal/documents"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
 	"github.com/nkopylov/hindsight-go-port/internal/tags"
 )
@@ -87,7 +88,7 @@ func (v *bulkEnv) count(sql string, args ...any) int {
 }
 
 func (v *bulkEnv) bank() string {
-	id := "bulk-del-" + uuid.NewString()[:8]
+	id := "bulk-del-" + ids.NewHex()[:8]
 	v.exec("INSERT INTO banks (bank_id, name) VALUES ($1, $1)", id)
 	return id
 }
@@ -103,7 +104,7 @@ func (v *bulkEnv) document(bankID, docID string, docTags []string, metadata map[
 		docTags = []string{}
 	}
 	v.exec("INSERT INTO documents (id, bank_id, tags, retain_params) VALUES ($1, $2, $3, $4::jsonb)", docID, bankID, docTags, params)
-	unit := uuid.New()
+	unit := ids.NewUUID()
 	v.exec("INSERT INTO memory_units (id, bank_id, document_id, text, fact_type, consolidated_at) VALUES ($1, $2, $3, $4, 'world', now())",
 		unit, bankID, docID, "fact of "+docID)
 	return unit
@@ -149,7 +150,7 @@ func (v *bulkEnv) ops(bankID, opType string) int {
 
 var issueCounts = documents.DeleteCounts{Documents: 2, MemoryUnits: 2, Observations: 2, SourcesRequeued: 1}
 
-func ids(l ...string) pg.DocumentSelector {
+func selIDs(l ...string) pg.DocumentSelector {
 	return pg.DocumentSelector{DocumentIDs: l, TagsMatch: tags.AnyStrict}
 }
 
@@ -158,7 +159,7 @@ func TestBulkDeleteDryRunCountsSharedObservationsOnce(t *testing.T) {
 	v := openBulk(t)
 	bank := v.bank()
 	v.seedIssueCase(bank)
-	got, err := v.svc.PreviewDelete(context.Background(), v.rc, bank, ids("A", "B"))
+	got, err := v.svc.PreviewDelete(context.Background(), v.rc, bank, selIDs("A", "B"))
 	if err != nil || got != issueCounts {
 		t.Fatalf("counts %+v, err %v", got, err)
 	}
@@ -182,7 +183,7 @@ func TestBulkDeleteCountsWhateverTheBatching(t *testing.T) {
 		t.Cleanup(func() { documents.BulkDeleteBatch = old })
 		bank := v.bank()
 		v.seedIssueCase(bank)
-		got, err := v.svc.DeleteMany(context.Background(), v.rc, bank, ids("A", "B"), "")
+		got, err := v.svc.DeleteMany(context.Background(), v.rc, bank, selIDs("A", "B"), "")
 		if err != nil || got != issueCounts {
 			t.Fatalf("batch %d: counts %+v, err %v", size, got, err)
 		}
@@ -201,7 +202,7 @@ func TestBulkDeleteCountsWhateverTheBatching(t *testing.T) {
 		if g, c := v.ops(bank, "graph_maintenance"), v.ops(bank, "consolidation"); g != 1 || c != 1 {
 			t.Errorf("batch %d: %d graph maintenance and %d consolidation operations, want 1 each", size, g, c)
 		}
-		again, err := v.svc.DeleteMany(context.Background(), v.rc, bank, ids("A", "B"), "")
+		again, err := v.svc.DeleteMany(context.Background(), v.rc, bank, selIDs("A", "B"), "")
 		if err != nil || again != (documents.DeleteCounts{}) {
 			t.Errorf("batch %d: re-send %+v, err %v", size, again, err)
 		}
@@ -217,7 +218,7 @@ func TestBulkDeleteLeavesAnotherBankAlone(t *testing.T) {
 	first, second := v.bank(), v.bank()
 	v.seedIssueCase(first)
 	v.seedIssueCase(second)
-	if got, err := v.svc.DeleteMany(context.Background(), v.rc, first, ids("A", "B"), ""); err != nil || got != issueCounts {
+	if got, err := v.svc.DeleteMany(context.Background(), v.rc, first, selIDs("A", "B"), ""); err != nil || got != issueCounts {
 		t.Fatalf("counts %+v, err %v", got, err)
 	}
 	if d := v.docIDs(first); !slices.Equal(d, []string{"C"}) {
@@ -276,21 +277,21 @@ func TestBulkDeleteRecordsProgress(t *testing.T) {
 	v := openBulk(t)
 	bank := v.bank()
 	v.seedIssueCase(bank)
-	res, err := v.svc.SubmitDelete(context.Background(), v.rc, bank, ids("A", "B"))
+	res, err := v.svc.SubmitDelete(context.Background(), v.rc, bank, selIDs("A", "B"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if n := v.count("SELECT count(*) FROM @async_operations WHERE operation_id = $1 AND task_payload->'selector'->'document_ids' = '[\"A\", \"B\"]'::jsonb AND task_payload->'selector'->>'tags_match' = 'any_strict'", res.OperationID); n != 1 {
 		t.Fatalf("operation payload not stored")
 	}
-	if _, err := v.svc.DeleteMany(context.Background(), v.rc, bank, ids("A", "B"), res.OperationID); err != nil {
+	if _, err := v.svc.DeleteMany(context.Background(), v.rc, bank, selIDs("A", "B"), res.OperationID); err != nil {
 		t.Fatal(err)
 	}
 	want := `{"documents": 2, "memory_units": 2, "observations": 2, "sources_requeued": 1, "documents_selected": 2}`
 	if n := v.count("SELECT count(*) FROM @async_operations WHERE operation_id = $1 AND jsonb_contains(result_metadata, $2::jsonb)", res.OperationID, want); n != 1 {
 		t.Errorf("result_metadata lacks %s", want)
 	}
-	if _, err := v.svc.SubmitDelete(context.Background(), v.rc, "no-such-bank", ids("A")); err == nil || !strings.Contains(err.Error(), "Bank 'no-such-bank' not found") {
+	if _, err := v.svc.SubmitDelete(context.Background(), v.rc, "no-such-bank", selIDs("A")); err == nil || !strings.Contains(err.Error(), "Bank 'no-such-bank' not found") {
 		t.Errorf("missing bank: %v", err)
 	}
 }

@@ -20,6 +20,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/fq"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/links"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
@@ -51,7 +52,7 @@ func (r *webhookRig) engine() *engine.Engine {
 
 // bulkDocument is a document with one consolidated world fact; it returns the fact's id.
 func (r *webhookRig) bulkDocument(bank, docID string) uuid.UUID {
-	unit := uuid.New()
+	unit := ids.NewUUID()
 	r.exec(`INSERT INTO `+fq.StoreTableExplicit("documents", webhookTenant)+` (id, bank_id, tags) VALUES ($1, $2, '{}')`, docID, bank)
 	r.exec(`INSERT INTO `+fq.StoreTableExplicit("memory_units", webhookTenant)+` (id, bank_id, document_id, text, fact_type, consolidated_at)
 		VALUES ($1, $2, $3, $4, 'world', now())`, unit, bank, docID, "fact of "+docID)
@@ -134,14 +135,14 @@ func TestBulkInvalidateHTTP(t *testing.T) {
 	r, bank := newCatchupRig(t)
 	cause, effect := r.bulkDocument(bank, "d1"), r.bulkDocument(bank, "d2")
 	archived := r.bulkDocument(bank, "d3")
-	obs := uuid.New()
+	obs := ids.NewUUID()
 	r.exec(`INSERT INTO `+fq.StoreTableExplicit("memory_units", webhookTenant)+` (id, bank_id, text, fact_type, source_memory_ids) VALUES ($1, $2, 'obs', 'observation', $3::uuid[])`,
 		obs, bank, []string{effect.String()})
 	r.exec(`INSERT INTO `+fq.StoreTableExplicit("memory_links", webhookTenant)+` (from_unit_id, to_unit_id, link_type, weight, bank_id) VALUES ($1, $2, 'caused_by', 0.8, $3)`, effect, cause, bank)
 	if st, body := r.do("PATCH", "/v1/default/banks/"+bank+"/memories/"+archived.String(), map[string]any{"state": "invalidated"}); st != 200 {
 		t.Fatalf("archive: %d %v", st, body)
 	}
-	missing := uuid.New()
+	missing := ids.NewUUID()
 	url := "/v1/default/banks/" + bank + "/memories/invalidate"
 	st, body := r.do("POST", url, map[string]any{"reason": "cleanup", "memory_ids": []string{
 		cause.String(), effect.String(), strings.ToUpper(effect.String()), archived.String(), obs.String(), missing.String()}})
@@ -252,8 +253,8 @@ func TestRemovingAMemoryDoesNotDeadlockAgainstRelink(t *testing.T) {
 	for _, path := range []string{"invalidate", "bulk_invalidate", "delete_document", "delete_type"} {
 		t.Run(path, func(t *testing.T) {
 			r, bank := newCatchupRig(t)
-			victim, gone := uuid.New(), uuid.New()
-			doc := "doc-" + uuid.NewString()[:8]
+			victim, gone := ids.NewUUID(), ids.NewUUID()
+			doc := "doc-" + ids.NewHex()[:8]
 			mu := fq.StoreTableExplicit("memory_units", webhookTenant)
 			r.exec(`INSERT INTO `+fq.StoreTableExplicit("documents", webhookTenant)+` (id, bank_id, original_text, content_hash) VALUES ($1, $2, 'x', 'h')`, doc, bank)
 			r.exec(`INSERT INTO `+mu+` (id, bank_id, text, fact_type, event_date) VALUES ($1, $2, 'f', 'experience', now())`, victim, bank)
