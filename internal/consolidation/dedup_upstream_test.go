@@ -671,14 +671,14 @@ func TestDedupProbeSkipsKeywordArmAndMatchesTheScopeExactly(t *testing.T) {
 	update.d.Probe = p
 	update.reconcile(t)
 	for name, qs := range map[string][]recall.UnifiedQuery{"create": *cq, "update": *uq} {
-		if len(qs) != 1 || qs[0].EnableTextSearch || qs[0].Filter.TagsMatch != tags.Exact {
+		if len(qs) != 1 || qs[0].EnableTextSearch || qs[0].TagsMatch != tags.Exact {
 			t.Errorf("%s probe: %+v", name, qs)
 		}
 	}
 	if _, err := create.d.Adjudicate(context.Background(), "untagged", "", nil, ""); err != nil {
 		t.Fatal(err)
 	}
-	if q := (*cq)[1]; q.Filter.TagsMatch != tags.Exact || len(q.Filter.Tags) != 0 {
+	if q := (*cq)[1]; q.TagsMatch != tags.Exact || len(q.Tags) != 0 {
 		t.Errorf("untagged probe: %+v", q.Filter)
 	}
 }

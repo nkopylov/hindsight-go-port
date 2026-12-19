@@ -653,6 +653,28 @@ the drift map is green.
 
 New deviation rows: DV-L4P1 (the bad-JSON text of `min_scores`). DV-M1 is closed.
 
+### L2: observation scope and sweep locks (PR 2)
+
+Branch `sync/l2-observations`. Ported:
+
+| Commit | Go change | Tests |
+|---|---|---|
+| `8120aa7d8` (rest of it) | the graph view takes an observation's entities from the store's scoped rows (`EntityRowsForUnitsSQL`) and no longer copies its sources' rows; the entity list's observation rows (`VisibleEntityMentionsSQL`) inherit only from sources in scope (`SourceInObservationScopeSQL`) | `TestObservationEntitiesStayInScope` (memory view, graph view, entity list); graphview oracle 20000 cases; httpdiff `memories-read` 0 of 216 differ, `entities` 0 of 136 |
+| `9965684c9` | dedup and consolidation's recall match observations of exactly the fact's scope (`tags_match="exact"`; the empty scope reads untagged observations only) | `TestObservationSearchMatchesTheScopeExactly`; oracle `TestOracleConsolidationCall` |
+| `08ee81773` | the dedup probe reads the dense arm only (no keyword arm) | `TestDedupProbeSkipsKeywordArmAndMatchesTheScopeExactly` |
+| `66a1d4d7f` | the stale-observation sweep reads the citing observations again after locking, until a read finds nothing new to lock | `TestStaleSweepCatchesObservationCommittedAfterItsRead` |
+| `ddd9317cc` | the liveness preflight before the embed reads without row locks (`Store.LiveSourceIDs`) | `TestLivenessPreflightTakesNoRowLocks` |
+| `9ea72760e` | `tag_groups` makes a tagged model a refresh candidate only when it holds a list | `TestNullTagGroupsModelNotACandidateForUntaggedRun` |
+
+Harness notes:
+- The race test does not monkeypatch the read as upstream does. The sweep's lock waits on the racing
+  transaction's `FOR SHARE`, and that transaction commits its observation once the sweep waits. This
+  is the same interleaving; it fails on the old sweep.
+- The null `tag_groups` test checks the candidate predicate directly, where upstream spies on the
+  staleness check.
+- The `test_observation_entities_scope.py` recall and tree cases share `EntityRowsForUnitsSQL`,
+  which L3 already scoped; they are covered by the store test.
+
 ## v1.3.0..47831d5, 2026-12-15 (rehearsal, P6.20)
 
 A triage rehearsal on a real range. Nothing was ported. `47831d5` is upstream `main`, not a release: no tag

@@ -2944,3 +2944,11 @@ internal/httpapi/handlers.modelFloat	api/http.py:4068	L4
 internal/httpapi/handlers.jsonErrorsRepr	api/http.py:4085	L4
 internal/httpapi/handlers.basicAsMetadata	api/http.py:6929	L4
 internal/mcp/backend.pageFloors	mcp_tools.py:2859	L4
+internal/store/pg.SourceInObservationScopeSQL	engine/memories/pg/graph.py:384	L2
+internal/store/pg.Store.LiveSourceIDs	engine/consolidation/consolidator.py:765	L2
+internal/store/pg_test.TestObservationEntitiesStayInScope	tests/test_observation_entities_scope.py:144	L2
+internal/store/pg_test.TestStaleSweepCatchesObservationCommittedAfterItsRead	tests/test_replace_consolidation_orphan_race.py:29	L2
+internal/store/pg_test.TestLivenessPreflightTakesNoRowLocks	tests/test_retain_consolidation_deadlock.py:334	L2
+internal/consolidation_test.TestObservationSearchMatchesTheScopeExactly	tests/test_consolidation_scope_isolation.py:48	L2
+internal/consolidation.TestDedupProbeSkipsKeywordArmAndMatchesTheScopeExactly	tests/test_consolidation_dedup.py:539	L2
+internal/mentalmodels/autorefresh.TestNullTagGroupsModelNotACandidateForUntaggedRun	tests/test_mental_model_consolidation_refresh_scope.py:151	L2
