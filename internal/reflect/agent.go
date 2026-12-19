@@ -247,6 +247,9 @@ func run(ctx context.Context, p Params) (*agent, *Result, error) {
 		return nil, nil, err
 	}
 	res, err := a.loopRun(ctx)
+	if err != nil && ctx.Err() != nil {
+		a.logInterrupted()
+	}
 	return a, res, err
 }
 

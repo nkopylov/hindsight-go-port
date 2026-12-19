@@ -492,7 +492,7 @@ func TestToolArguments(t *testing.T) {
 		{args("mental_model_ids", object()), "read_mental_models", `{"error": "read_mental_models requires mental_model_ids"}`},
 		{args("memory_ids", true), "expand", `{"error": "expand requires memory_ids"}`},
 		{args("memory_ids", "m1", "depth", "document"), "expand", "expand([m1])"},
-		{args("memory_ids", []any{"m1", "m2"}), "expand", "expand([m1 m2],chunk)"},
+		{args("memory_ids", []any{"m1", "m2"}), "expand", "expand([m1 m2])"},
 		{args(), "answer_ready", `{"error": "Unknown tool: answer_ready"}`},
 		{args(), "call=functions.search_web<|x", `{"error": "Tool 'search_web' is not available. Use only the tools provided to you."}`},
 	}

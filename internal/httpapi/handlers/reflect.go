@@ -150,7 +150,10 @@ func (rf *reflecter) reflect(w http.ResponseWriter, r *http.Request, b *binding.
 
 	req := reflect.Request{RC: RequestContext(r), BankID: bankID, TagsMatch: tags.Any, MaxTokens: 4096}
 	query, _ := get("query").(string)
-	if c, _ := get("context").(string); c != "" {
+	req.Abstain, _ = get("abstain").(bool)
+	if c, _ := get("context").(string); c != "" && req.Abstain {
+		req.Context = &c
+	} else if c != "" {
 		query = query + "\n\nAdditional context: " + c
 	}
 	req.Query = query
@@ -198,7 +201,7 @@ func (rf *reflecter) reflect(w http.ResponseWriter, r *http.Request, b *binding.
 		writeReflectError(w, r, bankID, err)
 		return
 	}
-	resp := apiresp.ReflectResponse{Text: res.Text, StructuredOutputError: res.StructuredOutputError}
+	resp := apiresp.ReflectResponse{Text: res.Text, Abstained: res.Abstained, StructuredOutputError: res.StructuredOutputError}
 	if res.StructuredOutput != nil {
 		o := object(res.StructuredOutput)
 		resp.StructuredOutput = &o

@@ -65,7 +65,10 @@ func reflectInputFromSetup(bank string, setup []goldenStep, lang *string) reflec
 			}
 		}
 	}
-	in := reflectInput{Language: lang, ReflectMission: optString(settings["reflect_mission"])}
+	in := reflectInput{Language: lang, ReflectMission: optString(settings["reflect_mission"]), StoreDocumentText: true}
+	if v, ok := settings["store_document_text"].(bool); ok {
+		in.StoreDocumentText = v
+	}
 	if in.ReflectMission != nil && *in.ReflectMission != "" {
 		mission = *in.ReflectMission
 	}
@@ -165,7 +168,10 @@ func TestReflectDecisionOrchestrated(t *testing.T) {
 		{true, "none", &typesafe, true},
 		{true, "hindsight", &none, false},
 		{true, "hindsight", &empty, true},
-		{true, "openai", nil, false},
+		{true, "openai", nil, true},
+		{true, "gemini", nil, true},
+		{true, "cloudflare", nil, true},
+		{true, "anthropic", nil, false},
 	}
 	for i, c := range cases {
 		st := &config.StaticConfig{DecisionModelProvider: c.global, ReflectDecisionModelProvider: c.own}
@@ -175,7 +181,7 @@ func TestReflectDecisionOrchestrated(t *testing.T) {
 	}
 	clk := clock.NewFixed(time.Date(2026, 3, 1, 9, 0, 0, 0, time.UTC))
 	text := func(orchestrated bool) string {
-		p, err := renderReflect(reflectInput{DecisionOrchestrated: orchestrated, TZ: time.UTC}, clk)
+		p, err := renderReflect(reflectInput{DecisionOrchestrated: orchestrated, TZ: time.UTC, StoreDocumentText: true}, clk)
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -296,7 +296,7 @@ func (a *agent) processDoneTool(ctx context.Context, argv any, iterations int, f
 			return nil, err
 		}
 	}
-	a.logCompletion(answer, iterations, false)
+	a.logCompletion(answer, iterations, "done")
 	return res, nil
 }
 
@@ -552,7 +552,7 @@ func (a *agent) forcedFinalSynthesis(ctx context.Context, iterations int) (*Resu
 			return nil, err
 		}
 	}
-	a.logCompletion(answer, iterations, true)
+	a.logCompletion(answer, iterations, "forced")
 	return res, nil
 }
 
@@ -565,7 +565,7 @@ func (a *agent) partialResult(iterations int) *Result {
 		LLMTrace: a.llmTrace, Usage: a.usage, DirectivesApplied: a.directivesApplied}
 }
 
-func (a *agent) logCompletion(answer string, iterations int, forced bool) {
+func (a *agent) logCompletion(answer string, iterations int, mode string) {
 	elapsed := clock.Since(a.start).Milliseconds()
 	var tools []string
 	var toolsMS, llmMS int64
@@ -584,12 +584,20 @@ func (a *agent) logCompletion(answer string, iterations int, forced bool) {
 		}
 		return strings.Join(l, ", ")
 	}
-	mode := "done"
-	if forced {
-		mode = "forced"
-	}
 	a.logf(slog.LevelInfo, "%s | query_length=%d | iterations=%d | llm=[%s] (%dms) | tools=[%s] (%dms) | other=%dms | "+
 		"tokens=in:%d,out:%d | answer_length=%d | total=%dms", mode, pyfmt.Len(a.p.Query), iterations, join(calls),
 		llmMS, join(tools), toolsMS, elapsed-llmMS-toolsMS, a.usage.InputTokens, a.usage.OutputTokens, pyfmt.Len(answer), elapsed)
 	a.logf(slog.LevelDebug, "query preview: %s | answer preview: %s", pyval.Repr(pyfmt.Slice(a.p.Query, 0, 50)), pyval.Repr(pyfmt.Slice(answer, 0, 100)))
+}
+
+// logInterrupted is the completion line of a run a timeout or cancel ended: the trace so far,
+// counting the agent turns that completed.
+func (a *agent) logInterrupted() {
+	turns := 0
+	for _, c := range a.llmTrace {
+		if strings.HasPrefix(c.Scope, "agent_") && !strings.HasSuffix(c.Scope, "_err") {
+			turns++
+		}
+	}
+	a.logCompletion("", turns, "interrupted")
 }

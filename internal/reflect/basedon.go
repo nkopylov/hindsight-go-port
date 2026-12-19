@@ -133,7 +133,11 @@ func collectBasedOn(res *Result, dirs []Directive) (BasedOn, error) {
 	lists := map[string]*[]Fact{"world": &b.World, "experience": &b.Experience, "opinion": &b.Opinion, "observation": &b.Observation}
 	usedMem, usedObs := idSet(res.UsedMemoryIDs), idSet(res.UsedObservationIDs)
 	seen := map[string]bool{}
-	for _, tc := range res.ToolTrace {
+	answeredFrom := res.ToolTrace
+	if res.Abstained {
+		answeredFrom = nil
+	}
+	for _, tc := range answeredFrom {
 		switch tc.Tool {
 		case "recall", "expand":
 			mems, err := tools.ReturnedMemories(tc.Tool, tc.Output)
@@ -208,7 +212,7 @@ func collectBasedOn(res *Result, dirs []Directive) (BasedOn, error) {
 		b.MentalModels = append(b.MentalModels, Fact{ID: key, FactType: "mental-models", Context: &ctx,
 			Text: pyStr(getOr(model, "name", "")) + ": " + pyStr(content)})
 	}
-	for _, tc := range res.ToolTrace {
+	for _, tc := range answeredFrom {
 		switch tc.Tool {
 		case "get_mental_model":
 			if !pyval.Truthy(getOr(tc.Output, "found", nil)) {
