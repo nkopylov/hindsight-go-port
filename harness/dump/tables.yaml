@@ -6,6 +6,7 @@ version: 1
 
 volatile_json_keys:
   - {pattern: "*_ms", reason: "wall-clock durations in milliseconds; not frozen by libfaketime monotonic passthrough"}
+  - {pattern: "ms", reason: "session moment and trace-step durations (MomentRecord.ms, TraceStep.ms); wall-clock, like *_ms"}
   - {pattern: "*duration*", reason: "wall-clock durations; depend on host speed"}
   - {pattern: "elapsed*", reason: "wall-clock durations; depend on host speed"}
   - {pattern: "worker_id", reason: "hostname/pid of the claiming worker process"}
@@ -27,6 +28,7 @@ unordered_json_lists:
   - {key: retraction.fact_ids, reason: "H-56: the trace of a refresh that unsays deleted facts lists them as sorted(retracted.ids), ordered by random UUID value (found by M06, P5.22)"}
   - {key: results.entities, reason: "recall: pg/graph._entity_rows_for_units_sql has no ORDER BY, the join order over random entity UUIDs decides a fact's entity-name order (found by the P0.8 smoke repeat)"}
 
+  - {key: trace.steps, reason: "sessions _trace_steps orders a check's searches and model calls by their start time in ms, which ties and varies with host speed (found by the S40 repeat)"}
 tables:
   alembic_version: {policy: exact}
   async_operations:
