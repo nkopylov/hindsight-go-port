@@ -40,13 +40,14 @@ func OpencodeSession(ctx context.Context, base string, messages []any) (string, 
 	return affinityID(ctx, messages)
 }
 
-// Validated is value as p's response model, unless validation is skipped or the format has none.
+// Validated is value as p's response model (llm.ValidateReply), unless validation is skipped or
+// the format has none.
 func Validated(p llm.CallParams, value any) (any, error) {
 	if p.SkipValidation {
 		return value, nil
 	}
 	if m, ok := p.ResponseFormat.(Model); ok {
-		return m.Validate(value)
+		return llm.ValidateReply(m, value)
 	}
 	return value, nil
 }

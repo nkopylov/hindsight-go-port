@@ -2790,3 +2790,5 @@ internal/llm/providers.RefreshOverride	config.py:6808	L5
 internal/rerank/cohere.Client.body	engine/cross_encoder.py:855	L5
 internal/llm/openaicompat.withOpenRouterAttribution	engine/providers/openai_compatible_headers.py:30	L5
 internal/llm/openaicompat.toolUseFailed	engine/providers/openai_compatible_llm.py:1736	L5
+internal/llm.ValidateReply	engine/llm_wrapper.py:484	L5
+internal/llm.decodeStringified	engine/llm_wrapper.py:510	L5
