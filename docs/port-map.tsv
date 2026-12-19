@@ -2788,3 +2788,4 @@ internal/llm.RecordRetriedAttempt	engine/llm_trace.py:208	L5
 internal/llm/providers.ForOperation	engine/memory_engine.py:1003	L5
 internal/llm/providers.RefreshOverride	config.py:6808	L5
 internal/rerank/cohere.Client.body	engine/cross_encoder.py:855	L5
+internal/llm/openaicompat.withOpenRouterAttribution	engine/providers/openai_compatible_headers.py:30	L5
