@@ -180,6 +180,9 @@ func TestOracleZone(t *testing.T) {
 		"right/UTC", "posix/Europe/Rome", "Asia/Kolkata", " UTC", "UTC ", "utc", "Zulu", "EST5EDT", "CET"}
 	for _, k := range keys {
 		raw, err := o.Call(context.Background(), "config.zone_valid", map[string]any{"key": k})
+		if err != nil && strings.Contains(err.Error(), "IsADirectoryError") && !zoneLoadable(k) {
+			continue // DV-31: a tzdata directory name raises in Python (HTTP 500); Go rejects it
+		}
 		if err != nil {
 			t.Fatalf("%q: %v", k, err)
 		}
