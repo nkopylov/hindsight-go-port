@@ -1,0 +1,4 @@
+{"id": "sav-get-1", "method": "GET", "path": "/v1/default/banks/l6-save/sessions/s1"}
+{"id": "sav-turns-2", "method": "GET", "path": "/v1/default/banks/l6-save/sessions/s2/turns"}
+{"id": "sav-get-2", "method": "GET", "path": "/v1/default/banks/l6-save/sessions/s2"}
+{"id": "sav-doc", "method": "GET", "path": "/v1/default/banks/l6-save/documents/session:s1"}
