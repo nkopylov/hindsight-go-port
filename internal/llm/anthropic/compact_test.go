@@ -28,3 +28,15 @@ func TestPromptSchemaCompact(t *testing.T) {
 		t.Errorf("schema block %.300s, want the compact schema", text)
 	}
 }
+
+// test_opencode_host.py: a configured OpenCode gateway gets the x-opencode-session header.
+func TestConfiguredGatewayGetsTheSessionHeader(t *testing.T) {
+	for base, want := range map[string]bool{"https://gw.internal": true, "https://evil-gw.internal": false} {
+		req := New(Options{APIKey: "k", Model: "claude-x", BaseURL: base, OpencodeDomains: []string{"gw.internal"}}).buildRequest(
+			context.Background(), llm.CallParams{Messages: []llm.Message{{Role: "user", Content: "hi"}}})
+		got := len(req.headers) == 1 && req.headers[0][0] == "x-opencode-session"
+		if got != want {
+			t.Errorf("%s: headers %v", base, req.headers)
+		}
+	}
+}

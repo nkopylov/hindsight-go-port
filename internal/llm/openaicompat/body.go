@@ -226,7 +226,8 @@ func (l *LLM) buildRequest(ctx context.Context, p llm.CallParams) request {
 	}
 
 	var headers [][2]string
-	if l.affinity == affinityXAI || l.affinity == affinityOpenAIKey || hostMatches(hostname(l.baseURL), "opencode.ai") {
+	opencode := isOpencodeHost(l.baseURL, l.opts.OpencodeDomains)
+	if l.affinity == affinityXAI || l.affinity == affinityOpenAIKey || opencode {
 		if id, ok := affinityID(ctx, messages); ok {
 			switch l.affinity {
 			case affinityXAI:
@@ -238,7 +239,7 @@ func (l *LLM) buildRequest(ctx context.Context, p llm.CallParams) request {
 					}
 				}
 			}
-			if hostMatches(hostname(l.baseURL), "opencode.ai") {
+			if opencode {
 				headers = append(headers, [2]string{"x-opencode-session", id})
 			}
 		}

@@ -73,6 +73,8 @@ type Options struct {
 	DefaultHeaders    [][2]string
 	CacheAffinity     *string
 	OllamaNumCtx      *int
+	// OpencodeDomains are the hosts besides opencode.ai that get the x-opencode-session header.
+	OpencodeDomains []string
 
 	JSONMode          *bool
 	RetainJSONMode    *bool
@@ -97,6 +99,7 @@ func OptionsFromConfig(c *config.StaticConfig) (Options, error) {
 		EnforceSchema:     c.LLMOpenaiCompatibleEnforceSchema,
 		LlamacppNoGrammar: c.LlamacppNoGrammar,
 		SendBankAsUser:    c.LLMSendBankAsUser,
+		OpencodeDomains:   c.LLMOpencodeDomains,
 	}
 	if c.LLMAPIKey != nil {
 		o.APIKey = *c.LLMAPIKey

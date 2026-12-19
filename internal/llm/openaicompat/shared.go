@@ -34,9 +34,10 @@ func JSONObject(raw config.JSON) (*pyjson.OrderedMap, error) { return jsonObject
 // HeaderList is a configured JSON object of headers as name-value pairs.
 func HeaderList(raw config.JSON) ([][2]string, error) { return headerList(raw) }
 
-// OpencodeSession is the x-opencode-session value of a request to an opencode.ai base URL.
-func OpencodeSession(ctx context.Context, base string, messages []any) (string, bool) {
-	if !hostMatches(hostname(base), "opencode.ai") {
+// OpencodeSession is the x-opencode-session value of a request to an opencode.ai base URL or one
+// on a configured gateway domain.
+func OpencodeSession(ctx context.Context, base string, domains []string, messages []any) (string, bool) {
+	if !isOpencodeHost(base, domains) {
 		return "", false
 	}
 	return affinityID(ctx, messages)

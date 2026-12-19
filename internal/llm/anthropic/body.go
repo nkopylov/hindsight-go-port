@@ -167,7 +167,7 @@ func (l *LLM) buildRequest(ctx context.Context, p llm.CallParams) request {
 	}
 
 	req := request{body: body, native: native}
-	if id, ok := openaicompat.OpencodeSession(ctx, l.opts.BaseURL, messages); ok {
+	if id, ok := openaicompat.OpencodeSession(ctx, l.opts.BaseURL, l.opts.OpencodeDomains, messages); ok {
 		req.headers = append(req.headers, [2]string{"x-opencode-session", id})
 	}
 	return req
