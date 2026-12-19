@@ -92,6 +92,15 @@ type ResponseRule struct {
 	Reason    string   `yaml:"reason"`
 }
 
+// AcceptedStep is a known difference between two runs of one scenario: diffs of kind What in Step
+// are reported as accepted, not as differences.
+type AcceptedStep struct {
+	Scenario string `yaml:"scenario"`
+	Step     string `yaml:"step"`
+	What     string `yaml:"what"`
+	Reason   string `yaml:"reason"`
+}
+
 // Config is harness/dump/tables.yaml.
 type Config struct {
 	Version            int               `yaml:"version"`
@@ -101,9 +110,17 @@ type Config struct {
 	UnorderedJSONLists []Reasoned        `yaml:"unordered_json_lists"` // "parent.child": a list of ids ordered by random id value, compared as a set
 	Tables             map[string]*Table `yaml:"tables"`
 	Responses          []ResponseRule    `yaml:"responses"`
+	AcceptedSteps      []AcceptedStep    `yaml:"accepted_steps"`
 	// CrossPlatform (D-XPLAT, deviations H-31) widens float_tol columns and response tolerance fields to
 	// CrossPlatformTol absolute; set by --cross-platform, never by tables.yaml.
 	CrossPlatform bool `yaml:"-"`
+}
+
+// Accepted reports whether a diff of kind what in step of scenario is a known difference.
+func (c *Config) Accepted(scenario, step, what string) bool {
+	return slices.ContainsFunc(c.AcceptedSteps, func(a AcceptedStep) bool {
+		return a.Scenario == scenario && a.Step == step && a.What == what
+	})
 }
 
 // CrossPlatformTol bounds pgvector float differences between platforms (D-XPLAT).
@@ -176,6 +193,11 @@ func (c *Config) Validate() error {
 		}
 		if blank(rr.Reason) {
 			bad("responses %s %s: empty reason", rr.Endpoint, rr.List)
+		}
+	}
+	for _, a := range c.AcceptedSteps {
+		if a.Scenario == "" || a.Step == "" || a.What == "" || blank(a.Reason) {
+			bad("accepted_steps %s %s: scenario, step, what and reason required", a.Scenario, a.Step)
 		}
 	}
 	for _, name := range slices.Sorted(maps.Keys(c.Tables)) {
