@@ -9,9 +9,9 @@
     "offset": 0,
     "operations": [
       {
-        "id": "9685ce65-a675-4294-bc16-b274c1bb67bb",
+        "id": "d3620e34-0199-4548-97ff-5fedbf958d9f",
         "task_type": "retain",
-        "operation_id": "9685ce65-a675-4294-bc16-b274c1bb67bb",
+        "operation_id": "d3620e34-0199-4548-97ff-5fedbf958d9f",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "umzug-chat",
@@ -20,24 +20,18 @@
         "details": null,
         "created_at": "2026-03-01T09:20:00+00:00",
         "updated_at": "2026-03-01T09:20:00+00:00",
+        "started_at": "2026-03-01T09:20:00+00:00",
+        "completed_at": "2026-03-01T09:20:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
         "next_retry_at": null,
-        "progress": {
-          "stage": "storing",
-          "at": "2026-03-01T09:20:00+00:00",
-          "processed": 1,
-          "total": 1,
-          "detail": {
-            "facts_committed": 6
-          }
-        }
+        "progress": null
       },
       {
-        "id": "268b8dfb-2b77-4146-9e60-efbb83bfe1ed",
+        "id": "cb24c73d-00fe-4aa2-b356-4b636d33d945",
         "task_type": "batch_retain",
-        "operation_id": "268b8dfb-2b77-4146-9e60-efbb83bfe1ed",
+        "operation_id": "cb24c73d-00fe-4aa2-b356-4b636d33d945",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "umzug-chat",
@@ -46,6 +40,8 @@
         "details": null,
         "created_at": "2026-03-01T09:20:00+00:00",
         "updated_at": "2026-03-01T09:20:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:20:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -53,9 +49,9 @@
         "progress": null
       },
       {
-        "id": "497240a6-1e01-4b12-ba55-db2468d5ddc3",
+        "id": "d8373677-b1e8-45a1-b6fa-19718b2b56f0",
         "task_type": "graph_maintenance",
-        "operation_id": "497240a6-1e01-4b12-ba55-db2468d5ddc3",
+        "operation_id": "d8373677-b1e8-45a1-b6fa-19718b2b56f0",
         "operation_type": "graph_maintenance",
         "items_count": 0,
         "document_id": null,
@@ -64,6 +60,8 @@
         "details": null,
         "created_at": "2026-03-01T09:20:00+00:00",
         "updated_at": "2026-03-01T09:20:00+00:00",
+        "started_at": "2026-03-01T09:20:00+00:00",
+        "completed_at": "2026-03-01T09:20:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -71,9 +69,9 @@
         "progress": null
       },
       {
-        "id": "b8792f9b-c486-4df0-87e2-c573e899cc99",
+        "id": "8d56dded-5da1-45bc-b7ae-cc21f7ce9069",
         "task_type": "batch_retain",
-        "operation_id": "b8792f9b-c486-4df0-87e2-c573e899cc99",
+        "operation_id": "8d56dded-5da1-45bc-b7ae-cc21f7ce9069",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "umzug-chat",
@@ -82,6 +80,8 @@
         "details": null,
         "created_at": "2026-03-01T09:10:00+00:00",
         "updated_at": "2026-03-01T09:10:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:10:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -89,9 +89,9 @@
         "progress": null
       },
       {
-        "id": "fb7d9589-fedb-465d-bf25-98299e5cd413",
+        "id": "7e32b659-4a00-4534-b687-4572cdece0cd",
         "task_type": "retain",
-        "operation_id": "fb7d9589-fedb-465d-bf25-98299e5cd413",
+        "operation_id": "7e32b659-4a00-4534-b687-4572cdece0cd",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "umzug-chat",
@@ -100,24 +100,18 @@
         "details": null,
         "created_at": "2026-03-01T09:10:00+00:00",
         "updated_at": "2026-03-01T09:10:00+00:00",
+        "started_at": "2026-03-01T09:10:00+00:00",
+        "completed_at": "2026-03-01T09:10:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
         "next_retry_at": null,
-        "progress": {
-          "stage": "storing",
-          "at": "2026-03-01T09:10:00+00:00",
-          "processed": 1,
-          "total": 1,
-          "detail": {
-            "facts_committed": 4
-          }
-        }
+        "progress": null
       },
       {
-        "id": "b3a0a2e9-0b6e-4ca8-804c-dc45b24fe559",
+        "id": "113d5d30-0f8f-4ca6-b1a4-8fc4d1a37b60",
         "task_type": "graph_maintenance",
-        "operation_id": "b3a0a2e9-0b6e-4ca8-804c-dc45b24fe559",
+        "operation_id": "113d5d30-0f8f-4ca6-b1a4-8fc4d1a37b60",
         "operation_type": "graph_maintenance",
         "items_count": 0,
         "document_id": null,
@@ -126,6 +120,8 @@
         "details": null,
         "created_at": "2026-03-01T09:10:00+00:00",
         "updated_at": "2026-03-01T09:10:00+00:00",
+        "started_at": "2026-03-01T09:10:00+00:00",
+        "completed_at": "2026-03-01T09:10:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -133,9 +129,9 @@
         "progress": null
       },
       {
-        "id": "64afac82-8a8c-4d13-ae2c-e912587b00e4",
+        "id": "c7a0c47d-0880-4327-972c-717b5d8d4c93",
         "task_type": "retain",
-        "operation_id": "64afac82-8a8c-4d13-ae2c-e912587b00e4",
+        "operation_id": "c7a0c47d-0880-4327-972c-717b5d8d4c93",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "umzug-chat",
@@ -144,6 +140,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": "2026-03-01T09:00:00+00:00",
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -159,9 +157,9 @@
         }
       },
       {
-        "id": "1d973a1a-130d-41d5-97d3-286436127507",
+        "id": "908acd8d-411f-42b4-9a90-8c4f7f76865b",
         "task_type": "batch_retain",
-        "operation_id": "1d973a1a-130d-41d5-97d3-286436127507",
+        "operation_id": "908acd8d-411f-42b4-9a90-8c4f7f76865b",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "umzug-chat",
@@ -170,6 +168,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -184,6 +184,7 @@
     "offset": 0,
     "operations": [
       {
+        "completed_at": "T0+1200.000000",
         "created_at": "T0+1200.000000",
         "details": null,
         "document_id": "umzug-chat",
@@ -195,21 +196,15 @@
         "next_retry_at": null,
         "operation_id": "OP3",
         "operation_type": "retain",
-        "progress": {
-          "at": "T0+1200.000000",
-          "detail": {
-            "facts_committed": 6
-          },
-          "processed": 1,
-          "stage": "storing",
-          "total": 1
-        },
+        "progress": null,
         "retry_count": 0,
+        "started_at": "T0+1200.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+1200.000000"
       },
       {
+        "completed_at": "T0+1200.000000",
         "created_at": "T0+1200.000000",
         "details": null,
         "document_id": "umzug-chat",
@@ -223,11 +218,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+1200.000000"
       },
       {
+        "completed_at": "T0+1200.000000",
         "created_at": "T0+1200.000000",
         "details": null,
         "document_id": null,
@@ -241,11 +238,13 @@
         "operation_type": "graph_maintenance",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+1200.000000",
         "status": "completed",
         "task_type": "graph_maintenance",
         "updated_at": "T0+1200.000000"
       },
       {
+        "completed_at": "T0+600.000000",
         "created_at": "T0+600.000000",
         "details": null,
         "document_id": "umzug-chat",
@@ -259,11 +258,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+600.000000"
       },
       {
+        "completed_at": "T0+600.000000",
         "created_at": "T0+600.000000",
         "details": null,
         "document_id": "umzug-chat",
@@ -275,21 +276,15 @@
         "next_retry_at": null,
         "operation_id": "OP5",
         "operation_type": "retain",
-        "progress": {
-          "at": "T0+600.000000",
-          "detail": {
-            "facts_committed": 4
-          },
-          "processed": 1,
-          "stage": "storing",
-          "total": 1
-        },
+        "progress": null,
         "retry_count": 0,
+        "started_at": "T0+600.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+600.000000"
       },
       {
+        "completed_at": "T0+600.000000",
         "created_at": "T0+600.000000",
         "details": null,
         "document_id": null,
@@ -303,11 +298,13 @@
         "operation_type": "graph_maintenance",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+600.000000",
         "status": "completed",
         "task_type": "graph_maintenance",
         "updated_at": "T0+600.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "umzug-chat",
@@ -329,11 +326,13 @@
           "total": 1
         },
         "retry_count": 0,
+        "started_at": "T0+0.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+0.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "umzug-chat",
@@ -347,6 +346,7 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+0.000000"

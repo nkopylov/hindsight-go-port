@@ -11,37 +11,44 @@
       "name": "02-append-1",
       "kind": "http",
       "endpoint": "POST /v1/default/banks/s21f-fold4/memories",
-      "status": 200
+      "status": 200,
+      "no_wait": true
     },
     {
       "name": "03-advance_clock",
-      "kind": "advance_clock"
+      "kind": "advance_clock",
+      "no_wait": true
     },
     {
       "name": "04-append-2",
       "kind": "http",
       "endpoint": "POST /v1/default/banks/s21f-fold4/memories",
-      "status": 200
+      "status": 200,
+      "no_wait": true
     },
     {
       "name": "05-advance_clock",
-      "kind": "advance_clock"
+      "kind": "advance_clock",
+      "no_wait": true
     },
     {
       "name": "06-append-3",
       "kind": "http",
       "endpoint": "POST /v1/default/banks/s21f-fold4/memories",
-      "status": 200
+      "status": 200,
+      "no_wait": true
     },
     {
       "name": "07-advance_clock",
-      "kind": "advance_clock"
+      "kind": "advance_clock",
+      "no_wait": true
     },
     {
       "name": "08-append-4",
       "kind": "http",
       "endpoint": "POST /v1/default/banks/s21f-fold4/memories",
-      "status": 200
+      "status": 200,
+      "no_wait": true
     },
     {
       "name": "09-restart_server",
@@ -86,29 +93,24 @@
     "usage": {
       "chat": {
         "replay": {
-          "prompt_tokens": 30,
-          "completion_tokens": 15,
-          "total_tokens": 45,
-          "cost": 0.0000105
+          "prompt_tokens": 81,
+          "completion_tokens": 6,
+          "total_tokens": 87
         },
         "upstream": {
-          "prompt_tokens": 16665,
-          "completion_tokens": 1605,
-          "total_tokens": 18270,
-          "reasoning_tokens": 912,
-          "cost": 0.001060315
+          "prompt_tokens": 19125,
+          "completion_tokens": 718,
+          "total_tokens": 19843
         }
       },
       "embeddings": {
         "replay": {
           "prompt_tokens": 3,
-          "total_tokens": 3,
-          "cost": 6.000000000000001e-8
+          "total_tokens": 3
         },
         "upstream": {
-          "prompt_tokens": 507,
-          "total_tokens": 507,
-          "cost": 0.00001014
+          "prompt_tokens": 264,
+          "total_tokens": 264
         }
       }
     }

@@ -30,11 +30,11 @@
     "bank_id": "rm13-strategies",
     "items_count": 3,
     "async": true,
-    "operation_id": "7a221d3e-0aa2-4a15-a835-df84a1b41291",
+    "operation_id": "669a35a8-bba8-4b75-8bd3-561e643bd2f8",
     "operation_ids": [
-      "7a221d3e-0aa2-4a15-a835-df84a1b41291",
-      "bb6ff80e-4fa9-4f18-9f2b-07d98dadcb23",
-      "76866502-8d95-45b1-9501-5b50e53f007e"
+      "669a35a8-bba8-4b75-8bd3-561e643bd2f8",
+      "2ed1b209-d42e-4373-bcb7-4470aba174d2",
+      "6f9ca126-0e08-44fb-8ad5-97ade809f7c4"
     ],
     "usage": null
   },

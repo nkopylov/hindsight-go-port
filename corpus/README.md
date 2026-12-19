@@ -64,8 +64,8 @@ Scenario `tags:` name families. Lint checks three of them:
 expand `${var}` like request bodies.
 
 Recordings (P2.2, D13): R01–R53 are recorded by Python against `hsfakellm` (`exact-fake`) into
-`recordings/retain/`, with record runs in `recordings/record-runs/R*`. The phase-0 scenarios keep their live
-`gpt-6-luna` recordings. `recordings/retain-gate.tsv` (`scripts/harness/retain_recordings.py`) lists every
+`recordings/retain/`, with record runs in `recordings/record-runs/R*`. The phase-0 scenarios are recorded
+with the local Qwen4-35B-A3B and devstub embeddings under the prod model names (D-4, 1.3.3 catch-up). `recordings/retain-gate.tsv` (`scripts/harness/retain_recordings.py`) lists every
 gate scenario with its fixture corpus, source and replay profile. Run gates without `--corpus`. S17 and S30
 replay under `exact`, because their consolidate and reflect steps need auto-consolidation.
 

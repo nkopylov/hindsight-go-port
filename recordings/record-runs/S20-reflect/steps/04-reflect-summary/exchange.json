@@ -7,16 +7,17 @@
   },
   "status": 200,
   "body": {
-    "text": "Fenna Okonkwo-Hart opened her bakery at the east gate in January 2026. Her rye loaf regularly sells out by 10 a.m. every Saturday. Her second oven failed on Thursday, February 26, 2026; as of February 28, she was baking only half her usual amount of rye until a replacement part arrives.",
+    "text": "# Fenna's Bakery\n\n**Fenna Okonkwo-Hart** opened a bakery at the **east gate** in **January 2026**.\n\nHer signature product is a **rye loaf**, which is extremely popular — it **sells out by ten every Saturday**, suggesting strong demand and early-morning queues.\n\nThat is the full extent of what is recorded about the bakery: its owner, location, opening date, and the popularity of its rye loaf.",
+    "abstained": false,
     "based_on": null,
     "structured_output": null,
     "structured_output_error": null,
     "usage": {
-      "input_tokens": 18899,
-      "output_tokens": 252,
-      "total_tokens": 19151,
-      "cached_tokens": 16071,
-      "thoughts_tokens": 291
+      "input_tokens": 22704,
+      "output_tokens": 300,
+      "total_tokens": 23004,
+      "cached_tokens": 0,
+      "thoughts_tokens": 0
     },
     "trace": null
   },
@@ -25,17 +26,18 @@
     "query": "Summarise what is known about Fenna's bakery."
   },
   "normalized_body": {
+    "abstained": false,
     "based_on": null,
     "structured_output": null,
     "structured_output_error": null,
-    "text": "Fenna Okonkwo-Hart opened her bakery at the east gate in January 2026. Her rye loaf regularly sells out by 10 a.m. every Saturday. Her second oven failed on Thursday, February 26, 2026; as of February 28, she was baking only half her usual amount of rye until a replacement part arrives.",
+    "text": "# Fenna's Bakery\n\n**Fenna Okonkwo-Hart** opened a bakery at the **east gate** in **January 2026**.\n\nHer signature product is a **rye loaf**, which is extremely popular — it **sells out by ten every Saturday**, suggesting strong demand and early-morning queues.\n\nThat is the full extent of what is recorded about the bakery: its owner, location, opening date, and the popularity of its rye loaf.",
     "trace": null,
     "usage": {
-      "cached_tokens": 16071,
-      "input_tokens": 18899,
-      "output_tokens": 252,
-      "thoughts_tokens": 291,
-      "total_tokens": 19151
+      "cached_tokens": 0,
+      "input_tokens": 22704,
+      "output_tokens": 300,
+      "thoughts_tokens": 0,
+      "total_tokens": 23004
     }
   }
 }

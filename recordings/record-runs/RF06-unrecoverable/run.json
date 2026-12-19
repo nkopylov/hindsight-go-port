@@ -44,7 +44,7 @@
   "misses": 0,
   "proxy": {
     "requests": {
-      "chat": 25,
+      "chat": 13,
       "embeddings": 2
     },
     "misses": {},
@@ -59,9 +59,9 @@
           "total_tokens": 5
         },
         "upstream": {
-          "prompt_tokens": 75808,
-          "completion_tokens": 2948,
-          "total_tokens": 78756
+          "prompt_tokens": 41815,
+          "completion_tokens": 824,
+          "total_tokens": 42639
         }
       },
       "embeddings": {

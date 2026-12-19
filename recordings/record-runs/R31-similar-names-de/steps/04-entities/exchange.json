@@ -5,15 +5,7 @@
   "body": {
     "items": [
       {
-        "id": "abacecbb-fbb3-4032-b625-3b7483e35435",
-        "canonical_name": "Johann Schmidt",
-        "mention_count": 2,
-        "first_seen": "2026-02-12T08:00:00+00:00",
-        "last_seen": "2026-02-12T09:00:00+00:00",
-        "metadata": {}
-      },
-      {
-        "id": "c3d39494-2c09-4818-ac95-f887ce96f49a",
+        "id": "8165784a-bd49-4855-a3af-b00470d811a0",
         "canonical_name": "Raum",
         "mention_count": 2,
         "first_seen": "2026-02-12T08:00:00+00:00",
@@ -21,7 +13,15 @@
         "metadata": {}
       },
       {
-        "id": "e4cfbbca-f54f-45eb-8c62-6c6d211fd5b6",
+        "id": "ce68b8e6-8afd-4a1f-9fbf-dec0b85008c4",
+        "canonical_name": "Johann Schmidt",
+        "mention_count": 2,
+        "first_seen": "2026-02-12T08:00:00+00:00",
+        "last_seen": "2026-02-12T09:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "db80a4b5-56c9-4e42-a0ba-93d385f151c4",
         "canonical_name": "Übung",
         "mention_count": 1,
         "first_seen": "2026-02-12T09:00:00+00:00",
@@ -29,7 +29,7 @@
         "metadata": {}
       },
       {
-        "id": "7ee49236-316f-420b-8642-26d49182bab5",
+        "id": "f8269033-157d-4d57-b617-99bbf2edfdbb",
         "canonical_name": "Vortrag",
         "mention_count": 1,
         "first_seen": "2026-02-12T08:00:00+00:00",
@@ -44,17 +44,17 @@
   "normalized_body": {
     "items": [
       {
-        "canonical_name": "Johann Schmidt",
+        "canonical_name": "Raum",
         "first_seen": "T0-1472400.000000",
-        "id": "E1",
+        "id": "E2",
         "last_seen": "T0-1468800.000000",
         "mention_count": 2,
         "metadata": {}
       },
       {
-        "canonical_name": "Raum",
+        "canonical_name": "Johann Schmidt",
         "first_seen": "T0-1472400.000000",
-        "id": "E2",
+        "id": "E1",
         "last_seen": "T0-1468800.000000",
         "mention_count": 2,
         "metadata": {}

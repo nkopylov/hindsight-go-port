@@ -11,6 +11,7 @@
     "mental_model_id": null,
     "created_at": "2026-03-01T09:00:00+00:00",
     "updated_at": "2026-03-01T09:00:00+00:00",
+    "started_at": "2026-03-01T09:00:00+00:00",
     "completed_at": "2026-03-01T09:00:00+00:00",
     "error_message": null,
     "retry_count": 0,
@@ -28,7 +29,7 @@
     "details": null,
     "child_operations": [
       {
-        "operation_id": "eb7256c8-9b79-4953-9502-22248195a460",
+        "operation_id": "563dfab7-57e1-45c5-a765-d2a3c511004b",
         "status": "completed",
         "sub_batch_index": 1,
         "items_count": 1,
@@ -67,6 +68,7 @@
       "unit_ids_count": 1
     },
     "retry_count": 0,
+    "started_at": "T0+0.000000",
     "status": "completed",
     "task_payload": null,
     "task_type": "batch_retain",

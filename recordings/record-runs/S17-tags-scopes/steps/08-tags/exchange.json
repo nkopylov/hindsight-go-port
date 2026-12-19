@@ -6,14 +6,14 @@
     "items": [
       {
         "tag": "family",
-        "count": 9
-      },
-      {
-        "tag": "travel",
-        "count": 5
+        "count": 7
       },
       {
         "tag": "music",
+        "count": 4
+      },
+      {
+        "tag": "travel",
         "count": 4
       },
       {
@@ -36,16 +36,16 @@
   "normalized_body": {
     "items": [
       {
-        "count": 9,
+        "count": 7,
         "tag": "family"
-      },
-      {
-        "count": 5,
-        "tag": "travel"
       },
       {
         "count": 4,
         "tag": "music"
+      },
+      {
+        "count": 4,
+        "tag": "travel"
       },
       {
         "count": 2,

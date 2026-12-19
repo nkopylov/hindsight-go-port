@@ -7,11 +7,13 @@
     "total": 0,
     "limit": 100,
     "offset": 0,
-    "total_is_estimate": false
+    "total_is_estimate": false,
+    "next_cursor": null
   },
   "normalized_body": {
     "items": [],
     "limit": 100,
+    "next_cursor": null,
     "offset": 0,
     "total": 0,
     "total_is_estimate": false

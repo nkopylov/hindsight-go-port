@@ -13,8 +13,8 @@
   "body": {
     "results": [
       {
-        "id": "1df412b1-0ca1-4223-bae7-d2f4f19efc98",
-        "text": "Jane Smith, unrelated to John, is the new treasurer of the rowing club. | Involving: Jane Smith",
+        "id": "48019aa6-5847-4b88-8357-9d6dff583b65",
+        "text": "Jane Smith (no relation to John) is the new treasurer of the rowing club | Involving: Jane Smith, John, rowing club",
         "type": "world",
         "entities": [
           "Jane Smith",
@@ -30,10 +30,11 @@
         "chunk_id": "s21l-smith_smith-2_0",
         "tags": [],
         "source_fact_ids": null,
+        "proof_count": null,
         "scores": {
           "final": 1.098904109589041,
           "reranker": null,
-          "semantic": 0.5791565096120116,
+          "semantic": 0.5203164505769947,
           "keyword": null
         },
         "attachments": null
@@ -42,17 +43,17 @@
     "trace": null,
     "entities": {
       "Jane Smith": {
-        "entity_id": "393665e2-e874-4af6-acad-a30f360fa822",
+        "entity_id": "32c650df-5274-4e29-869e-87dc188161c9",
         "canonical_name": "Jane Smith",
         "observations": []
       },
       "John": {
-        "entity_id": "518a44e0-6eec-4d02-94c2-551206ecab2b",
+        "entity_id": "8ebe3b40-2ad3-46cb-b1dc-91ddf458e988",
         "canonical_name": "John",
         "observations": []
       },
       "rowing club": {
-        "entity_id": "b293f04c-f107-4507-b359-96694bbdead7",
+        "entity_id": "2a2b448d-42f7-4b44-add8-e0cb7fd14aa5",
         "canonical_name": "rowing club",
         "observations": []
       }
@@ -84,7 +85,7 @@
       },
       "rowing club": {
         "canonical_name": "rowing club",
-        "entity_id": "E7",
+        "entity_id": "E5",
         "observations": []
       }
     },
@@ -104,15 +105,16 @@
         "metadata": {},
         "occurred_end": null,
         "occurred_start": null,
+        "proof_count": null,
         "scores": {
           "final": 1.098904109589041,
           "keyword": null,
           "reranker": null,
-          "semantic": 0.5791565096120116
+          "semantic": 0.5203164505769947
         },
         "source_fact_ids": null,
         "tags": [],
-        "text": "Jane Smith, unrelated to John, is the new treasurer of the rowing club. | Involving: Jane Smith",
+        "text": "Jane Smith (no relation to John) is the new treasurer of the rowing club | Involving: Jane Smith, John, rowing club",
         "type": "world"
       }
     ],

@@ -5,7 +5,7 @@
   "body": {
     "items": [
       {
-        "id": "7ac9d8be-0433-4c6c-95d3-219c3e2446bf",
+        "id": "37da4f64-2b72-4ab7-af55-aba9f663bc2f",
         "canonical_name": "Edric",
         "mention_count": 1,
         "first_seen": "2026-02-10T09:00:00+00:00",
@@ -13,16 +13,16 @@
         "metadata": {}
       },
       {
-        "id": "9dbc66c1-ed58-4b25-849a-7307976446f4",
-        "canonical_name": "Edric Sallow",
+        "id": "156b4841-1282-4e69-9dbf-2dcbc13c7521",
+        "canonical_name": "Sallow Edric",
         "mention_count": 1,
         "first_seen": "2026-02-09T09:00:00+00:00",
         "last_seen": "2026-02-09T09:00:00+00:00",
         "metadata": {}
       },
       {
-        "id": "c6cfe42b-c764-4cb7-8623-7d4a13f45486",
-        "canonical_name": "Sallow Edric",
+        "id": "f4a78bd2-36cb-4762-82ce-cb5c355f49f2",
+        "canonical_name": "Edric Sallow",
         "mention_count": 1,
         "first_seen": "2026-02-09T09:00:00+00:00",
         "last_seen": "2026-02-09T09:00:00+00:00",
@@ -44,17 +44,17 @@
         "metadata": {}
       },
       {
-        "canonical_name": "Edric Sallow",
+        "canonical_name": "Sallow Edric",
         "first_seen": "T0-1728000.000000",
-        "id": "E1",
+        "id": "E3",
         "last_seen": "T0-1728000.000000",
         "mention_count": 1,
         "metadata": {}
       },
       {
-        "canonical_name": "Sallow Edric",
+        "canonical_name": "Edric Sallow",
         "first_seen": "T0-1728000.000000",
-        "id": "E3",
+        "id": "E1",
         "last_seen": "T0-1728000.000000",
         "mention_count": 1,
         "metadata": {}

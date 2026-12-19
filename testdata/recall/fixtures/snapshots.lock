@@ -2,9 +2,9 @@
   "snapshots": {
     "public-hnsw": {
       "file": "public-hnsw.dump",
-      "bytes": 15581309,
-      "dump_sha256": "741bb20f066bd43552539d1b76b798c9865ea16231a885f72900004e137d2c99",
-      "hsdump_sha256": "9794afcbe0ddf79e58c99d39652071083c1f65e8de26216718e5279528104c20",
+      "bytes": 2479420,
+      "dump_sha256": "76fc4b5ee5a3c7a72f215e6b1ff8954b7741ec1623269e14322d0bdbf159dab0",
+      "hsdump_sha256": "35107e2618841ecdafca619fa093bb2349a450e5174a6b3301461806089603c2",
       "t0": "2026-03-01 09:00:00",
       "spec": "testdata/recall/scenarios/public-build.yaml",
       "profile": "exact-hnsw",
@@ -46,21 +46,21 @@
         "banks": 31,
         "chunks": 110,
         "documents": 69,
-        "entities": 880,
-        "memory_links": 5636,
-        "memory_units": 1919,
-        "memory_units.experience": 1,
-        "memory_units.observation": 1602,
-        "memory_units.world": 316,
-        "unit_entities": 1791
+        "entities": 693,
+        "memory_links": 6046,
+        "memory_units": 1228,
+        "memory_units.experience": 9,
+        "memory_units.observation": 867,
+        "memory_units.world": 352,
+        "unit_entities": 1748
       },
       "vector_indexes": 93
     },
     "public-noindex": {
       "file": "public-noindex.dump",
-      "bytes": 15584772,
-      "dump_sha256": "3e6670a5a238dc4c210357e0a836e03bf7bd0e9f58fba527d91734e445666a1f",
-      "hsdump_sha256": "9794afcbe0ddf79e58c99d39652071083c1f65e8de26216718e5279528104c20",
+      "bytes": 2409665,
+      "dump_sha256": "e8adb2cca58a0330094bcaf51837e682f42ca7d418a33af0ad9c3f18ec3a3a5a",
+      "hsdump_sha256": "35107e2618841ecdafca619fa093bb2349a450e5174a6b3301461806089603c2",
       "t0": "2026-03-01 09:00:00",
       "spec": "testdata/recall/scenarios/public-build.yaml",
       "profile": "exact",
@@ -102,13 +102,13 @@
         "banks": 31,
         "chunks": 110,
         "documents": 69,
-        "entities": 880,
-        "memory_links": 5636,
-        "memory_units": 1919,
-        "memory_units.experience": 1,
-        "memory_units.observation": 1602,
-        "memory_units.world": 316,
-        "unit_entities": 1791
+        "entities": 693,
+        "memory_links": 6046,
+        "memory_units": 1228,
+        "memory_units.experience": 9,
+        "memory_units.observation": 867,
+        "memory_units.world": 352,
+        "unit_entities": 1748
       },
       "vector_indexes": 0
     }

@@ -9,9 +9,9 @@
     "offset": 0,
     "operations": [
       {
-        "id": "554a5a87-f353-4593-b4ed-3eab501f09a9",
+        "id": "1c5f2689-acad-4642-a411-3ac97af45ca6",
         "task_type": "retain",
-        "operation_id": "554a5a87-f353-4593-b4ed-3eab501f09a9",
+        "operation_id": "1c5f2689-acad-4642-a411-3ac97af45ca6",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "choir-log",
@@ -20,6 +20,8 @@
         "details": null,
         "created_at": "2026-03-01T09:03:00+00:00",
         "updated_at": "2026-03-01T09:03:00+00:00",
+        "started_at": "2026-03-01T09:03:00+00:00",
+        "completed_at": "2026-03-01T09:03:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -27,9 +29,9 @@
         "progress": null
       },
       {
-        "id": "5d555a5f-4a45-4d3b-ae64-30861d68fda0",
+        "id": "0beea94f-2f23-4c40-b358-df6e8759e899",
         "task_type": "batch_retain",
-        "operation_id": "5d555a5f-4a45-4d3b-ae64-30861d68fda0",
+        "operation_id": "0beea94f-2f23-4c40-b358-df6e8759e899",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "choir-log",
@@ -38,6 +40,8 @@
         "details": null,
         "created_at": "2026-03-01T09:03:00+00:00",
         "updated_at": "2026-03-01T09:03:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:03:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -45,9 +49,9 @@
         "progress": null
       },
       {
-        "id": "5c3d9cb3-3587-49a0-8e79-322247b1d160",
+        "id": "d418fb70-424f-4dfd-b5f5-4451da2c8952",
         "task_type": "consolidation",
-        "operation_id": "5c3d9cb3-3587-49a0-8e79-322247b1d160",
+        "operation_id": "d418fb70-424f-4dfd-b5f5-4451da2c8952",
         "operation_type": "consolidation",
         "items_count": 0,
         "document_id": null,
@@ -56,6 +60,8 @@
         "details": null,
         "created_at": "2026-03-01T09:03:00+00:00",
         "updated_at": "2026-03-01T09:03:00+00:00",
+        "started_at": "2026-03-01T09:03:00+00:00",
+        "completed_at": "2026-03-01T09:03:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -69,9 +75,9 @@
         }
       },
       {
-        "id": "b8de774f-d2e6-467e-9c4d-2746473e1196",
+        "id": "c8332ca2-d71c-4376-913f-830f293dbf7d",
         "task_type": "retain",
-        "operation_id": "b8de774f-d2e6-467e-9c4d-2746473e1196",
+        "operation_id": "c8332ca2-d71c-4376-913f-830f293dbf7d",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "choir-log",
@@ -80,6 +86,8 @@
         "details": null,
         "created_at": "2026-03-01T09:02:00+00:00",
         "updated_at": "2026-03-01T09:03:00+00:00",
+        "started_at": "2026-03-01T09:03:00+00:00",
+        "completed_at": "2026-03-01T09:03:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -87,9 +95,9 @@
         "progress": null
       },
       {
-        "id": "6854b579-5869-47da-ad5b-e7b772b4948d",
+        "id": "4874ba9f-9755-4b5e-802f-702a8f37200c",
         "task_type": "batch_retain",
-        "operation_id": "6854b579-5869-47da-ad5b-e7b772b4948d",
+        "operation_id": "4874ba9f-9755-4b5e-802f-702a8f37200c",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "choir-log",
@@ -98,6 +106,8 @@
         "details": null,
         "created_at": "2026-03-01T09:02:00+00:00",
         "updated_at": "2026-03-01T09:03:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:03:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -105,9 +115,9 @@
         "progress": null
       },
       {
-        "id": "c7812838-bedf-483b-b903-939eed4dfbec",
+        "id": "5fef2f1f-ee5c-4c91-ab3d-1e9b98a444f8",
         "task_type": "retain",
-        "operation_id": "c7812838-bedf-483b-b903-939eed4dfbec",
+        "operation_id": "5fef2f1f-ee5c-4c91-ab3d-1e9b98a444f8",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "choir-log",
@@ -116,6 +126,8 @@
         "details": null,
         "created_at": "2026-03-01T09:01:00+00:00",
         "updated_at": "2026-03-01T09:03:00+00:00",
+        "started_at": "2026-03-01T09:03:00+00:00",
+        "completed_at": "2026-03-01T09:03:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -123,9 +135,9 @@
         "progress": null
       },
       {
-        "id": "fe1d03c0-25d4-4dad-8ecd-72bbdbdc79e2",
+        "id": "68971b1f-70bd-4a63-addc-6d6b63765fcc",
         "task_type": "batch_retain",
-        "operation_id": "fe1d03c0-25d4-4dad-8ecd-72bbdbdc79e2",
+        "operation_id": "68971b1f-70bd-4a63-addc-6d6b63765fcc",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "choir-log",
@@ -134,6 +146,8 @@
         "details": null,
         "created_at": "2026-03-01T09:01:00+00:00",
         "updated_at": "2026-03-01T09:03:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:03:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -141,9 +155,9 @@
         "progress": null
       },
       {
-        "id": "288f0d84-04bf-4e54-8896-21870c1b842c",
+        "id": "6b087589-6fea-40b3-bf9c-f0fb5061e74a",
         "task_type": "retain",
-        "operation_id": "288f0d84-04bf-4e54-8896-21870c1b842c",
+        "operation_id": "6b087589-6fea-40b3-bf9c-f0fb5061e74a",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "choir-log",
@@ -152,6 +166,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:03:00+00:00",
+        "started_at": "2026-03-01T09:03:00+00:00",
+        "completed_at": "2026-03-01T09:03:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -167,9 +183,9 @@
         }
       },
       {
-        "id": "eef37c71-3ded-4d18-8336-c38c4b97f7a4",
+        "id": "4c274e16-2d09-48ba-b452-2bae8edc9320",
         "task_type": "batch_retain",
-        "operation_id": "eef37c71-3ded-4d18-8336-c38c4b97f7a4",
+        "operation_id": "4c274e16-2d09-48ba-b452-2bae8edc9320",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "choir-log",
@@ -178,6 +194,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:03:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:03:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -192,6 +210,7 @@
     "offset": 0,
     "operations": [
       {
+        "completed_at": "T0+180.000000",
         "created_at": "T0+180.000000",
         "details": null,
         "document_id": "choir-log",
@@ -205,11 +224,13 @@
         "operation_type": "retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+180.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+180.000000"
       },
       {
+        "completed_at": "T0+180.000000",
         "created_at": "T0+180.000000",
         "details": null,
         "document_id": "choir-log",
@@ -223,11 +244,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+180.000000"
       },
       {
+        "completed_at": "T0+180.000000",
         "created_at": "T0+180.000000",
         "details": null,
         "document_id": null,
@@ -247,11 +270,13 @@
           "total": 4
         },
         "retry_count": 0,
+        "started_at": "T0+180.000000",
         "status": "completed",
         "task_type": "consolidation",
         "updated_at": "T0+180.000000"
       },
       {
+        "completed_at": "T0+180.000000",
         "created_at": "T0+120.000000",
         "details": null,
         "document_id": "choir-log",
@@ -265,11 +290,13 @@
         "operation_type": "retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+180.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+180.000000"
       },
       {
+        "completed_at": "T0+180.000000",
         "created_at": "T0+120.000000",
         "details": null,
         "document_id": "choir-log",
@@ -283,11 +310,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+180.000000"
       },
       {
+        "completed_at": "T0+180.000000",
         "created_at": "T0+60.000000",
         "details": null,
         "document_id": "choir-log",
@@ -301,11 +330,13 @@
         "operation_type": "retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+180.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+180.000000"
       },
       {
+        "completed_at": "T0+180.000000",
         "created_at": "T0+60.000000",
         "details": null,
         "document_id": "choir-log",
@@ -319,11 +350,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+180.000000"
       },
       {
+        "completed_at": "T0+180.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "choir-log",
@@ -345,11 +378,13 @@
           "total": 4
         },
         "retry_count": 0,
+        "started_at": "T0+180.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+180.000000"
       },
       {
+        "completed_at": "T0+180.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "choir-log",
@@ -363,6 +398,7 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+180.000000"
