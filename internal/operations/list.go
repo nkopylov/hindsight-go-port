@@ -28,6 +28,7 @@ type Operation struct {
 	Details                             *Details
 	CreatedAt                           string
 	UpdatedAt                           *string
+	StartedAt, CompletedAt              *string
 	Status                              string
 	ErrorMessage                        *string
 	RetryCount                          int64
@@ -72,8 +73,8 @@ func (s *Service) List(ctx context.Context, rc *engine.RequestContext, bankID st
 		return 0, nil, fmt.Errorf("invalid input for query argument $%d: %v (value out of int64 range)", len(params)+2, o.Offset)
 	}
 	rows, err := c.Query(ctx, fmt.Sprintf(`
-                SELECT operation_id, operation_type, created_at, updated_at, status, error_message,
-                       result_metadata, retry_count, next_retry_at
+                SELECT operation_id, operation_type, created_at, updated_at, claimed_at, completed_at,
+                       status, error_message, result_metadata, retry_count, next_retry_at
                 FROM %s
                 WHERE %s
                 ORDER BY created_at DESC
@@ -109,6 +110,8 @@ func listItem(r pg.Record) (Operation, error) {
 		Details:      OperationDetails(typ, md),
 		CreatedAt:    pg.IsoOrEmpty(r.Get("created_at")),
 		UpdatedAt:    isoPtr(r.Get("updated_at")),
+		StartedAt:    isoPtr(r.Get("claimed_at")),
+		CompletedAt:  isoPtr(r.Get("completed_at")),
 		Status:       r.Get("status").(string),
 		ErrorMessage: strPtr(r.Get("error_message")),
 		NextRetryAt:  isoPtr(r.Get("next_retry_at")),

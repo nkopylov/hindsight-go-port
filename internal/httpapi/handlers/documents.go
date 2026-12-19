@@ -11,12 +11,14 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/documents"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/entities"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apireq"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apiresp"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/binding"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/errmap"
 	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
 	"github.com/nkopylov/hindsight-go-port/internal/tags"
 )
 
@@ -30,6 +32,7 @@ type documentRoutes struct {
 func (s *Server) documents() *documents.Service {
 	svc := documents.New(s.d.Engine, s.banks)
 	svc.FlushTraces = s.llmTrace().Flush
+	svc.ResolveTagGroups = entities.New(s.d.Engine, s.banks).ResolveFuzzyTagGroups
 	return svc
 }
 
@@ -57,6 +60,9 @@ func (s *Server) registerDocuments() error {
 		return err
 	}
 	if err := s.Handle(http.MethodPost, doc+"/reprocess", d.reprocess); err != nil {
+		return err
+	}
+	if err := s.Handle(http.MethodPost, "/v1/default/banks/{bank_id}/documents/delete", d.deleteMany); err != nil {
 		return err
 	}
 	return s.Handle(http.MethodDelete, doc, d.delete)
@@ -142,6 +148,52 @@ func (d documentRoutes) delete(w http.ResponseWriter, r *http.Request, b *bindin
 		DocumentID: documentID, MemoryUnitsDeleted: int(res.MemoryUnitsDeleted)})
 }
 
+func (d documentRoutes) deleteMany(w http.ResponseWriter, r *http.Request, b *binding.Bound) {
+	bankID, _ := b.Values["bank_id"].(string)
+	var req apireq.DeleteDocumentsRequest
+	if err := b.DecodeModel("body", &req); err != nil {
+		errmap.WriteEscaped(w, err)
+		return
+	}
+	sel := pg.DocumentSelector{TagsMatch: tags.AnyStrict}
+	if v, ok := set(req.DocumentIds); ok {
+		sel.DocumentIDs = append([]string{}, v...)
+	}
+	if v, ok := set(req.IdPrefix); ok {
+		sel.IDPrefix = &v
+	}
+	if v, ok := set(req.Tags); ok {
+		sel.Tags = v
+	}
+	if req.TagsMatch != nil {
+		sel.TagsMatch = tags.Match(*req.TagsMatch)
+	}
+	if v, ok := set(req.Metadata); ok {
+		sel.Metadata = v
+	}
+	if sel.IsEmpty() {
+		errmap.Write(w, errmap.New(http.StatusUnprocessableEntity, documents.EmptySelectorMsg))
+		return
+	}
+	where := "POST /v1/default/banks/" + bankID + "/documents/delete"
+	if req.DryRun != nil && *req.DryRun {
+		n, err := d.svc.PreviewDelete(r.Context(), RequestContext(r), bankID, sel)
+		if err != nil {
+			WriteError(w, err, where)
+			return
+		}
+		writeModel(w, apiresp.DeleteDocumentsResponse{DryRun: true, Counts: &apiresp.DocumentDeleteCounts{Documents: n.Documents,
+			MemoryUnits: n.MemoryUnits, Observations: n.Observations, SourcesRequeued: n.SourcesRequeued}})
+		return
+	}
+	res, err := d.svc.SubmitDelete(r.Context(), RequestContext(r), bankID, sel)
+	if err != nil {
+		WriteError(w, err, where)
+		return
+	}
+	writeModel(w, apiresp.DeleteDocumentsResponse{OperationID: &res.OperationID})
+}
+
 func docInt(v any, def int64) int64 {
 	if n, ok := v.(int64); ok {
 		return n
@@ -192,6 +244,11 @@ func docDate(w http.ResponseWriter, v any, param string) (*time.Time, bool) {
 
 func (d documentRoutes) list(w http.ResponseWriter, r *http.Request, b *binding.Bound) {
 	bankID, _ := b.Values["bank_id"].(string)
+	groups, err := TagGroupsQuery(b.Values["tag_groups"], stringList(b.Values["tags"]))
+	if err != nil {
+		WriteError(w, err, "/v1/default/banks/"+bankID+"/documents")
+		return
+	}
 	start, ok := docDate(w, b.Values["start_date"], "start_date")
 	if !ok {
 		return
@@ -212,13 +269,15 @@ func (d documentRoutes) list(w http.ResponseWriter, r *http.Request, b *binding.
 	if m, ok := b.Values["tags_match"].(string); ok {
 		q.TagsMatch = tags.Match(m)
 	}
+	q.Cursor = docOptStr(b.Values["cursor"])
+	q.Groups = groups
 	res, err := d.svc.List(r.Context(), RequestContext(r), q)
 	if err != nil {
 		WriteError(w, err, "/v1/default/banks/"+bankID+"/documents")
 		return
 	}
 	resp := apiresp.ListDocumentsResponse{Items: make([]apiresp.DocumentListItem, len(res.Items)), Total: int(res.Total),
-		Limit: int(q.Limit), Offset: int(q.Offset.Int64()), TotalIsEstimate: res.TotalIsEstimate}
+		Limit: int(q.Limit), Offset: int(q.Offset.Int64()), TotalIsEstimate: res.TotalIsEstimate, NextCursor: res.NextCursor}
 	for i, it := range res.Items {
 		resp.Items[i] = apiresp.DocumentListItem{ID: it.ID, BankID: it.BankID, ContentHash: it.ContentHash,
 			CreatedAt: it.CreatedAt, UpdatedAt: it.UpdatedAt, TextLength: int(it.TextLength),
