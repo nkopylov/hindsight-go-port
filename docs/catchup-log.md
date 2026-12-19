@@ -491,6 +491,30 @@ tools and arguments, 11 are equal; the four searches with hits differ only on `s
 
 Agent-days: 1. New deviation rows: DV-M1.
 
+### L2: consolidation prompts and pure functions (PR 1)
+
+Branch `sync/l2-prompts`. Ported:
+
+| Commit | Go change | Tests |
+|---|---|---|
+| `2c4fa7689` (consolidation side) | the mission and capacity note are joined after the input section is formatted, and the output-language directive after the system prompt is: braces in bank text reach the model as written | consolidation goldens; `render.call` and `render_batch` seeds now `ok` |
+| `3056f383e` | no `(stated after this fact)` marks and no `newer_than_input_facts`; a change or end of an observation stated after the fact is its earlier state whatever the model wrote (`ToActions` lost its `marked` argument) | `TestAnOlderChangeNeverOverwritesALaterObservation` and three more `to_actions` tests; oracle `to_actions` |
+| `fd955188b` | "stated after" compares `mentioned_at` cut to the minute (`core.StatedAt` replaces `LatestTime`); facts are ordered by full-precision `mentioned_at` | `TestAnEventDateOrASubMinuteGapDoesNotMarkAnObservationLater`; oracle `stated_at` |
+| `1d7bfdc9c` | the earlier-state note is dated in the bank's time zone | `TestAnEarlierStateNoteIsDatedInTheBankZone` |
+| `d88fb250d` | under a mission an older fact's change writes no note; the observation keeps its text and cites the fact | `TestAnOlderFactAddsNoNoteUnderAMission`; oracle `to_actions` with `earlier_state_notes` |
+| `d7ed512f1` | a newer fact's change or end with no text is asked again (`Batch.BlankCorrections`, the re-ask's `{why}`); still blank, the batch fails fast (`IncompleteAnswerError`); a blank newer change is never written. The first reply goes through `llm.ValidateReply` (fields sent as JSON strings are decoded) | `TestANewerChangeWithNoTextIsAskedAgain`, `…LeftBlankTwiceFailsTheBatch`, `TestAnOlderFactLeftBlankIsNotAskedAgain`; oracle `call_with_one_reask` with `incomplete` |
+| `e88bb71c0` | `_DedupDecision` keys `action`, `reason`, `text` (schema, model JSON, error order) | `TestDedupKeyOrderSurvivesOllamaAlphabeticalSort`; `llm/mock` goldens |
+| `fb48894f1` | under strict schema the request carries one entry shape per verdict (`jsonschema.ConsolidationFactsStrict`); DV-L2A | `testdata/schemas/consolidation/facts-strict-{0,1,8}` |
+| `3b7c5fa0e` | a fair round the quota cannot fill is topped up, one skipped fact per group in turn | `TestFairGroupSliceUpstream` (1.3.3 cases); oracle `fair_group_slice` |
+| `6793f4b37` | a pending count at the 100,000 cap is logged as `N+`, and the round-limit line says `at least N` | `TestFmtPendingMarksTheCap` |
+
+Harness: `tools/schemas/dump_schemas.py` compares the soft path's schema after parsing it (1.3.3 pastes it compact,
+`d4d825b55`) and dumps the strict facts variants; only the consolidation schema files are regenerated here.
+`tools/pyoracle/seeds.py` skips a namespace without `seeds()`; only `consolidation.jsonl` and `render.jsonl` are
+regenerated. The consolidation prompt-preview goldens are recaptured (`scripts/gate/previewcapture.sh`, 61 cases a
+variant, both Python servers equal). The retain and reflect preview goldens also differ at 1.3.3 and are left to L1
+and L4.
+
 ## v1.3.0..47831d5, 2026-12-15 (rehearsal, P6.20)
 
 A triage rehearsal on a real range. Nothing was ported. `47831d5` is upstream `main`, not a release: no tag

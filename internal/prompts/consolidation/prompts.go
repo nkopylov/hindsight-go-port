@@ -31,11 +31,16 @@ var (
 func DefaultLanguageRule() string { return defaultLanguageRule }
 
 // SystemPrompt is the bank-agnostic system instruction; language "" means unset. A language
-// that is not a valid format literal fails as str.format does (*pyfmt.Error).
+// that is not a valid format literal in the language section fails as str.format does
+// (*pyfmt.Error); the output-language directive is joined on after formatting.
 func SystemPrompt(language string) (string, error) {
 	template := systemHead + retain.DefaultLanguageSection(defaultLanguageRule, language) + timeRule + "\n\n" +
-		rules + "\n\n" + inputFormat + "\n\n" + outputSection + retain.OutputLanguageDirective(language)
-	return pyfmt.Format(template, nil, nil)
+		rules + "\n\n" + inputFormat + "\n\n" + outputSection
+	s, err := pyfmt.Format(template, nil, nil)
+	if err != nil {
+		return "", err
+	}
+	return s + retain.OutputLanguageDirective(language), nil
 }
 
 // MissionSection is the MISSION section of the user message; mission "" means the default.
@@ -43,7 +48,7 @@ func MissionSection(mission string) string {
 	if mission == "" {
 		mission = defaultMission
 	}
-	return "## MISSION\n\n" + pyfmt.EscapeForPrompt(mission)
+	return "## MISSION\n\n" + mission
 }
 
 // TimezoneSection names the zone the input's times are shown in; "" reads as UTC.
@@ -55,15 +60,18 @@ func TimezoneSection(timezone string) string {
 		"When the text states a date or a time of day, write that local one as shown."
 }
 
-// Input is the per-batch user message. An empty capacity note is left out. A mission whose
-// braces do not survive str.format fails as it does (*pyfmt.Error).
+// Input is the per-batch user message. An empty capacity note is left out. Only the fixed input
+// section is a template: the bank's text is joined on as written.
 func Input(factsText, observationsText, mission, capacityNote, timezone string) (string, error) {
-	template := MissionSection(mission) + "\n\n"
-	if capacityNote != "" {
-		template += "## CAPACITY CONSTRAINT\n\n" + pyfmt.EscapeForPrompt(capacityNote) + "\n\n"
+	input, err := pyfmt.Format(splitInputSection, nil, map[string]any{"facts_text": factsText, "observations_text": observationsText})
+	if err != nil {
+		return "", err
 	}
-	template += TimezoneSection(timezone) + "\n\n" + splitInputSection
-	return pyfmt.Format(template, nil, map[string]any{"facts_text": factsText, "observations_text": observationsText})
+	head := MissionSection(mission) + "\n\n"
+	if capacityNote != "" {
+		head += "## CAPACITY CONSTRAINT\n\n" + capacityNote + "\n\n"
+	}
+	return head + TimezoneSection(timezone) + "\n\n" + input, nil
 }
 
 // DedupPrompt asks whether the new observation restates the existing one.

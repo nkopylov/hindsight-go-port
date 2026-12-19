@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"math/rand/v2"
+	"strings"
 	"testing"
 
 	"github.com/nkopylov/hindsight-go-port/internal/harness/oracle"
@@ -141,13 +142,27 @@ func messagesValue(msgs []llm.Message) []map[string]string {
 	return out
 }
 
-func reaskWant(reply any) any {
-	resp, err := ValidateReply(reply)
+type replyModel struct{}
+
+func (replyModel) Validate(v any) (any, error) { return ValidateReply(v) }
+
+func reaskWant(reply any, incomplete []string) any {
+	v, err := llm.ValidateReply(replyModel{}, reply)
 	var te *TypeError
 	var ve *pyerrors.ValidationError
 	switch {
+	case err == nil && len(incomplete) > 0:
+		corr, err := ReaskCorrection(WhyIncomplete, strings.Join(incomplete, "\n"))
+		if err != nil {
+			panic(err)
+		}
+		msgs, err := llm.ReaskMessages(baseMessages, reply, corr)
+		if err != nil {
+			panic(err)
+		}
+		return map[string]any{"outcome": "reask", "messages": messagesValue(msgs)}
 	case err == nil:
-		return map[string]any{"outcome": "accepted", "response": resp}
+		return map[string]any{"outcome": "accepted", "response": v}
 	case errors.As(err, &te):
 		return map[string]any{"outcome": "type_error", "message": te.Msg}
 	case errors.As(err, &ve):
@@ -176,9 +191,17 @@ func TestOracleReask(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		want := reaskWant(decoded)
+		var incomplete []string
+		if r.IntN(4) == 0 {
+			incomplete = []string{"- fact F1, observation O1: effect is 'changes' but text is empty; write the observation's full new text"}
+		}
+		want := reaskWant(decoded, incomplete)
 		outcomes[want.(map[string]any)["outcome"].(string)]++
-		cases[i] = oracletest.Case{Fn: "consolidation.call_with_one_reask", Args: map[string]any{"reply_json": text},
+		args := map[string]any{"reply_json": text}
+		if incomplete != nil {
+			args["incomplete"] = incomplete
+		}
+		cases[i] = oracletest.Case{Fn: "consolidation.call_with_one_reask", Args: args,
 			Want: func() any { return want }}
 	}
 	t.Logf("outcomes: %v", outcomes)

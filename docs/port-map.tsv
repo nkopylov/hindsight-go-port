@@ -1693,7 +1693,7 @@ internal/consolidation/core.ConfigForScope	engine/consolidation/consolidator.py:
 internal/consolidation/core.EndSentence	engine/consolidation/consolidator.py:1549	P4.17
 internal/consolidation/core.WithEarlierStates	engine/consolidation/consolidator.py:1561	P4.17
 internal/consolidation/core.AsDT	engine/consolidation/consolidator.py:1690	P4.17
-internal/consolidation/core.LatestTime	engine/consolidation/consolidator.py:1640	P4.17
+internal/consolidation/core.StatedAt	engine/consolidation/consolidator.py:1717	L2
 internal/consolidation/core.FairGroupSlice	engine/consolidation/consolidator.py:1754	P4.17
 internal/consolidation/core.MinDate	engine/consolidation/consolidator.py:3531	P4.17
 internal/consolidation/core.MaxDate	engine/consolidation/consolidator.py:3536	P4.17
@@ -2880,3 +2880,14 @@ internal/store/pg.Store.InvalidateMemories	engine/memories/pg/writes.py:484	L5
 internal/store/pg.Store.InvalidateMemory	engine/memories/pg/writes.py:478	L5
 internal/store/pg.Store.snapshotCausalLinks	engine/memories/pg/links.py:951	L5
 internal/banks.Service.WriteInBank	engine/memory_engine.py:16512	L5
+internal/consolidation.fmtPending	engine/consolidation/consolidator.py:1855	L2
+internal/consolidation.IncompleteAnswerError	engine/consolidation/consolidator.py:4054	L2
+internal/prompts/consolidation.Batch.StatedAfter	engine/consolidation/consolidator.py:4191	L2
+internal/prompts/consolidation.Batch.BlankCorrections	engine/consolidation/consolidator.py:4194	L2
+internal/prompts/consolidation.SchemaErrorLines	engine/consolidation/consolidator.py:4139	L2
+internal/llm/jsonschema.ConsolidationFactsStrict	engine/consolidation/consolidator.py:1574	L2
+internal/consolidation/core.FactBatchResponse.ModelDumpJSON	engine/llm_wrapper.py:562	L2
+internal/consolidation/core.TestAnOlderChangeNeverOverwritesALaterObservation	tests/test_consolidation_fact_format.py:225	L2
+internal/consolidation.TestANewerChangeWithNoTextIsAskedAgain	tests/test_consolidation_fact_format.py:680	L2
+internal/consolidation.TestDedupKeyOrderSurvivesOllamaAlphabeticalSort	tests/test_consolidation_dedup.py:938	L2
+internal/consolidation.TestFmtPendingMarksTheCap	tests/test_consolidation_round_limit.py:149	L2

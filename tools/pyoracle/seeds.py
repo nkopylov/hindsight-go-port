@@ -253,8 +253,7 @@ def seeds():
     now = {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4, "tz": "utc"}
     disp = {"skepticism": 3, "literalism": 3, "empathy": 3}
     for s in STRINGS[:8] + STRINGS[13:21]:
-        add("render", "render.call", {"builder": "consolidation.build_consolidation_system_prompt", "args": [s or None]},
-            "KeyError" if "{" in s else "ok")
+        add("render", "render.call", {"builder": "consolidation.build_consolidation_system_prompt", "args": [s or None]})
         add("render", "render.call", {"builder": "consolidation.build_mission_section", "args": [s]})
         add("render", "render.call", {"builder": "reflect.build_final_system_prompt", "args": [s, None, None]})
         add("render", "render.call", {"builder": "reflect.build_agent_user_prompt", "args": [s, None, s]})
@@ -290,7 +289,7 @@ def seeds():
     add("mock", "mock.compliant_tool_call", {"tools": tools, "tool_choice": {"mode": "named"}, "messages": []}, "ValueError")
 
     for mod in oracle_fns.NAMESPACE_MODULES:
-        for f, args, expect in mod.seeds():
+        for f, args, expect in getattr(mod, "seeds", list)():
             add(f.split(".")[0], f, args, expect)
 
     # control

@@ -155,7 +155,7 @@ func formatOf(t *testing.T, spec any) llm.ResponseFormat {
 		for _, id := range get(spec, "fact_ids").([]any) {
 			ids = append(ids, id.(string))
 		}
-		return consolidation.FactsFormat(ids)
+		return consolidation.FactsFormat(ids, false)
 	case "dedup":
 		return consolidation.DedupFormat()
 	case "delta":
