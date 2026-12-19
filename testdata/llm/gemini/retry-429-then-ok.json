@@ -70,7 +70,7 @@
   "requests": [
    {
     "method": "POST",
-    "path": "/v1/models/gemini-2.5-flash:generateContent",
+    "path": "/v1beta/models/gemini-2.5-flash:generateContent",
     "key": "k",
     "content_type": "application/json",
     "body": {
@@ -97,7 +97,7 @@
    },
    {
     "method": "POST",
-    "path": "/v1/models/gemini-2.5-flash:generateContent",
+    "path": "/v1beta/models/gemini-2.5-flash:generateContent",
     "key": "k",
     "content_type": "application/json",
     "body": {
@@ -124,7 +124,7 @@
    },
    {
     "method": "POST",
-    "path": "/v1/models/gemini-2.5-flash:generateContent",
+    "path": "/v1beta/models/gemini-2.5-flash:generateContent",
     "key": "k",
     "content_type": "application/json",
     "body": {
@@ -155,6 +155,50 @@
    2.0
   ],
   "records": [
+   {
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "scope": "memory",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": "Anna moved to Munich. Вчера шёл дождь."
+     }
+    ],
+    "response_content": null,
+    "finish_reason": null,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0,
+    "error": "ClientError"
+   },
+   {
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "scope": "memory",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": "Anna moved to Munich. Вчера шёл дождь."
+     }
+    ],
+    "response_content": null,
+    "finish_reason": null,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0,
+    "error": "ServerError"
+   },
    {
     "provider": "gemini",
     "model": "gemini-2.5-flash",

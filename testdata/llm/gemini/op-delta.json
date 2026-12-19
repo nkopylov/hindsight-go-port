@@ -56,7 +56,7 @@
   "requests": [
    {
     "method": "POST",
-    "path": "/v1/models/gemini-2.5-flash:generateContent",
+    "path": "/v1beta/models/gemini-2.5-flash:generateContent",
     "key": "k",
     "content_type": "application/json",
     "body": {
@@ -238,7 +238,7 @@
             "type": "OBJECT"
            },
            {
-            "description": "Add a new section with its blocks, after after_section_id (an existing section's id) or at the end when null.",
+            "description": "Add a new section with its blocks, after after_section_id or at the end when null.\n\nafter_section_id is a section's id, or the heading of a section added earlier in this\nreply. Sections sent with the same after_section_id keep the order they were sent in.",
             "properties": {
              "op": {
               "default": "add_section",

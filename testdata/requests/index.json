@@ -9,15 +9,15 @@
   "files": {
    "01-extract.json": {
     "url": "https://openrouter.ai/api/v1/chat/completions",
-    "body_jcs_sha256": "5c243c4c7b5b092256b780baaf781d9a8e906ebf3a37833ce37a8cbed8e0d046"
+    "body_jcs_sha256": "7ab7e11d8e41e5cd2fc1a6e5f3ba76717b8a6cf95234dee5abe6b45fabe1a631"
    },
    "02-reask-envelope.json": {
     "url": "https://openrouter.ai/api/v1/chat/completions",
-    "body_jcs_sha256": "ee2a688fb24c41d971153024bf6288b7dcb51377273fd30c57fd5945a7815953"
+    "body_jcs_sha256": "e0f9499a90d478b2173179455b2cd6255c007ecc4121aa94e634838f3527d8ed"
    },
    "03-reask-shape.json": {
     "url": "https://openrouter.ai/api/v1/chat/completions",
-    "body_jcs_sha256": "aa87b554f34acb8b6e6ba508516c3e5f56a49b53c8acc4a27659cb2addd349b0"
+    "body_jcs_sha256": "1f5205c499c6632994c6ec4cdf0a519c45fad46522c3574d74ee7f84c37364bf"
    },
    "04-probe.json": {
     "url": "https://openrouter.ai/api/v1/chat/completions",
@@ -37,15 +37,15 @@
   "files": {
    "01-extract.json": {
     "url": "https://openrouter.ai/api/v1/chat/completions",
-    "body_jcs_sha256": "d07f0d5b73316bfc6cc7b11ade6cb52037f3da7179cc355c70a9b2d7428a75e8"
+    "body_jcs_sha256": "c207956dde1f1b0704e67404a84275f6ffa83c5be56bea045c7b0783a1fb906d"
    },
    "02-reask-envelope.json": {
     "url": "https://openrouter.ai/api/v1/chat/completions",
-    "body_jcs_sha256": "50d64fc64ad2133f2547cc54fbac7df32b47615d392b30218a59aecc3f99b49e"
+    "body_jcs_sha256": "07b148b66fd1403c2411e8b18f4fb6c2ba285e2aaee0ba5a67b681c0f956e49a"
    },
    "03-reask-shape.json": {
     "url": "https://openrouter.ai/api/v1/chat/completions",
-    "body_jcs_sha256": "123386a08d474aebaad467f7d1eb86813b99f7fa36a453315b85499a9fb4d306"
+    "body_jcs_sha256": "98583394ce0aa1aa5c4f4ab1bac5443a56509b61884d0ccf4f7ebd7aa0242722"
    },
    "04-probe.json": {
     "url": "https://openrouter.ai/api/v1/chat/completions",
@@ -63,15 +63,15 @@
   "files": {
    "01-extract.json": {
     "url": "https://openrouter.ai/api/v1/chat/completions",
-    "body_jcs_sha256": "2d67c3a9cbb13eb686ccec3ea2ac40a22b5afab904198559ab26595138b45e90"
+    "body_jcs_sha256": "67ca46f3150c7129ab64d343cd51382d5d6457e2c833b228fc20fd1ce5bd8c98"
    },
    "02-reask-envelope.json": {
     "url": "https://openrouter.ai/api/v1/chat/completions",
-    "body_jcs_sha256": "c3f42e459ad7477b0994454f7987aed690828a6c2d845ac43a96315ec0d70cba"
+    "body_jcs_sha256": "a20b4de3dfb641b7c442746887960da2f52e84182927a6b32728ce7f4be22595"
    },
    "03-reask-shape.json": {
     "url": "https://openrouter.ai/api/v1/chat/completions",
-    "body_jcs_sha256": "f907587f7c79d94c500ecf57e122f27fb2afd69d8fed02bd52933adce8f0bae1"
+    "body_jcs_sha256": "847977faca88cdf57ad1b06b00a7302bcb9de7d5b9afb3514d91ab0031b49db4"
    },
    "04-probe.json": {
     "url": "https://openrouter.ai/api/v1/chat/completions",
@@ -90,15 +90,15 @@
   "files": {
    "01-extract.json": {
     "url": "https://openrouter.ai/api/v1/chat/completions",
-    "body_jcs_sha256": "9dc13b0f982c442f19ebe76611e6e0a3b1acd0febf88f918944afc50a4066813"
+    "body_jcs_sha256": "60fdad53f5f9e28d0141a5a50b83cf7f2400d8803a149f46a7d5574563caff87"
    },
    "02-reask-envelope.json": {
     "url": "https://openrouter.ai/api/v1/chat/completions",
-    "body_jcs_sha256": "3ff8e3be13f46bf7398826ad1871e5a44d501597f5f534380d120d6da48d1461"
+    "body_jcs_sha256": "a1835cd99b07dede9a201884024cb8a435c1290488ca6b4e7f6863e0273818f1"
    },
    "03-reask-shape.json": {
     "url": "https://openrouter.ai/api/v1/chat/completions",
-    "body_jcs_sha256": "03cd8957f2935289ee37af86d04f306b47593f49c7c76eebd6f82d0db1380e24"
+    "body_jcs_sha256": "7859df38d935c3a6599f4c63723d33fc79fe52504af0ad120877938bb2d91c23"
    },
    "04-probe.json": {
     "url": "https://openrouter.ai/api/v1/chat/completions",
@@ -117,15 +117,15 @@
   "files": {
    "01-extract.json": {
     "url": "https://openrouter.ai/api/v1/chat/completions",
-    "body_jcs_sha256": "e08bcfa89d32644dd14adb3d22fcf2af73a7ec86f408e40ff7d8e22f151ec773"
+    "body_jcs_sha256": "2d0f2bdf137aec7ff9ce400acba7cd30c69c01b6fdc3ee769a615c6d0c1064a7"
    },
    "02-reask-envelope.json": {
     "url": "https://openrouter.ai/api/v1/chat/completions",
-    "body_jcs_sha256": "05eb227a3fbb3d26d7f26c9a55ade4e9143a63519eeb5b31eb679072f70731d0"
+    "body_jcs_sha256": "3d29761f8c38b098c14031a5ed921ea354b39d0af085876967b3986cb0034eac"
    },
    "03-reask-shape.json": {
     "url": "https://openrouter.ai/api/v1/chat/completions",
-    "body_jcs_sha256": "d8c606e15a7575612c8a0792c0ea957640ca39a0319456f6ee3b9a8bd42f9b5d"
+    "body_jcs_sha256": "5c73c008009c7b1d4116cfe44c36c6b383c52b3b564fc53821f60e1658a90c2f"
    },
    "04-probe.json": {
     "url": "https://openrouter.ai/api/v1/chat/completions",
@@ -145,15 +145,15 @@
   "files": {
    "01-extract.json": {
     "url": "https://openrouter.ai/api/v1/chat/completions",
-    "body_jcs_sha256": "0a1dac1e4c5f00caa2e86009082ca2f7a879b715545bac4cc28b21ac88f39d32"
+    "body_jcs_sha256": "ce502869bcdbcb4779ccf32937b0c6078c77809532bfb08dfd4ce1c6648307a2"
    },
    "02-reask-envelope.json": {
     "url": "https://openrouter.ai/api/v1/chat/completions",
-    "body_jcs_sha256": "ba4969892c6b273952b86cdb7505014377ac1e2ff3af3e71b0a50d5d525327be"
+    "body_jcs_sha256": "8929b12f7a8d1b7b300e5d1af49c5f94d3b781e473933c215e77b55bad65e876"
    },
    "03-reask-shape.json": {
     "url": "https://openrouter.ai/api/v1/chat/completions",
-    "body_jcs_sha256": "162004021460f04ea26369755bcb03d7a0f2e71c72e0dcbe2b686237512743c9"
+    "body_jcs_sha256": "8010a24c08285cd979b384e85364440d09be430557ffef49623766a1a8fd0c66"
    },
    "04-probe.json": {
     "url": "https://openrouter.ai/api/v1/chat/completions",
@@ -174,15 +174,15 @@
   "files": {
    "01-extract.json": {
     "url": "https://openrouter.ai/api/v1/chat/completions",
-    "body_jcs_sha256": "afb37ae21c537ef23a903810185b43a474b0f26bbd1254352e8c185d45b5bd5c"
+    "body_jcs_sha256": "ebac49a89c23fa82c387dc21aab813e1db7e291915b31147893b1bf0934ae931"
    },
    "02-reask-envelope.json": {
     "url": "https://openrouter.ai/api/v1/chat/completions",
-    "body_jcs_sha256": "6b9cc6c37afcadbea8b41db3f543f21d4d04a0c561ccf39c6ebcf2347b8f2673"
+    "body_jcs_sha256": "4bcf0a21280706b5a47775e19387540d6fa0de0921d646d11be8f10df51674c0"
    },
    "03-reask-shape.json": {
     "url": "https://openrouter.ai/api/v1/chat/completions",
-    "body_jcs_sha256": "c555768f8b1adff2b056ad1d845422cb0594b8e08a9b0cba27c8a47cf6968848"
+    "body_jcs_sha256": "07042e20d358dc878c2b71b40ee26463014c91d87d1c912144d444f0c9038339"
    },
    "04-probe.json": {
     "url": "https://openrouter.ai/api/v1/chat/completions",
@@ -202,15 +202,15 @@
   "files": {
    "01-extract.json": {
     "url": "http://127.0.0.1:18080/v1/chat/completions",
-    "body_jcs_sha256": "5c243c4c7b5b092256b780baaf781d9a8e906ebf3a37833ce37a8cbed8e0d046"
+    "body_jcs_sha256": "7ab7e11d8e41e5cd2fc1a6e5f3ba76717b8a6cf95234dee5abe6b45fabe1a631"
    },
    "02-reask-envelope.json": {
     "url": "http://127.0.0.1:18080/v1/chat/completions",
-    "body_jcs_sha256": "ee2a688fb24c41d971153024bf6288b7dcb51377273fd30c57fd5945a7815953"
+    "body_jcs_sha256": "e0f9499a90d478b2173179455b2cd6255c007ecc4121aa94e634838f3527d8ed"
    },
    "03-reask-shape.json": {
     "url": "http://127.0.0.1:18080/v1/chat/completions",
-    "body_jcs_sha256": "aa87b554f34acb8b6e6ba508516c3e5f56a49b53c8acc4a27659cb2addd349b0"
+    "body_jcs_sha256": "1f5205c499c6632994c6ec4cdf0a519c45fad46522c3574d74ee7f84c37364bf"
    },
    "04-probe.json": {
     "url": "http://127.0.0.1:18080/v1/chat/completions",
@@ -229,15 +229,15 @@
   "files": {
    "01-extract.json": {
     "url": "https://api.openai.com/v1/chat/completions",
-    "body_jcs_sha256": "cf5a920012f2c5067a6cdb1cd8446d45134ff1d5008d94dfa6d6d6607cc23dc1"
+    "body_jcs_sha256": "78d7ed0efb1db4fb66ffacaf2ee2361e527491d61ae7e54d2b26ba75fcdd3c6c"
    },
    "02-reask-envelope.json": {
     "url": "https://api.openai.com/v1/chat/completions",
-    "body_jcs_sha256": "1c24aca3da545241d9b30976eb629b89c9f0137f309969589b48f08ec37dd23a"
+    "body_jcs_sha256": "da998fe80553f3747a55f9284f326dd085feef3cfaec0226db27e1f3ca19096b"
    },
    "03-reask-shape.json": {
     "url": "https://api.openai.com/v1/chat/completions",
-    "body_jcs_sha256": "f425f2ab0675fbbc5c87ba9a58174a1ddc56121329d9278239094251fab924fa"
+    "body_jcs_sha256": "9783e25750f75e7a3236996c006cb6d1a2782a869e93a6d174f3d93de1b16f9c"
    },
    "04-probe.json": {
     "url": "https://api.openai.com/v1/chat/completions",
@@ -257,15 +257,15 @@
   "files": {
    "01-extract.json": {
     "url": "https://api.openai.com/v1/chat/completions",
-    "body_jcs_sha256": "a0ce5b2b00160939fabfb5190df835057a2fb2a1194169ecec8bed20be23539a"
+    "body_jcs_sha256": "706630cc049bc19a7b8bad35ba7bb74b20166747ec997aa72f0a65740d38dc83"
    },
    "02-reask-envelope.json": {
     "url": "https://api.openai.com/v1/chat/completions",
-    "body_jcs_sha256": "c231a4872df708aa2157962d5813f6e20005aff28462f919fac82adcf02ab05e"
+    "body_jcs_sha256": "56d5f45144dee93115a852f37222f6438ce51de2850552d2c3b3ca62918bbf09"
    },
    "03-reask-shape.json": {
     "url": "https://api.openai.com/v1/chat/completions",
-    "body_jcs_sha256": "31ec5d0cfe475c2f3fa9a42140bff58bcbedf09c201a83b0e520e979c2857e9d"
+    "body_jcs_sha256": "e9482b62cda81a4b310c582af93d00216f3656829012bc0e5d3cfcd8d636cb08"
    },
    "04-probe.json": {
     "url": "https://api.openai.com/v1/chat/completions",
@@ -284,15 +284,15 @@
   "files": {
    "01-extract.json": {
     "url": "https://api.openai.com/v1/chat/completions",
-    "body_jcs_sha256": "944634f8d0339c15651addea6da1fda56c1542085e44d2799fdae4111ac5b8a2"
+    "body_jcs_sha256": "a8eff382c31f8ddb36d0c6d128f4f6e50f890c216477691e015ddfb02922d5c1"
    },
    "02-reask-envelope.json": {
     "url": "https://api.openai.com/v1/chat/completions",
-    "body_jcs_sha256": "b8d13c865a1a8a869936823a91daa0b21fe4b3e25021d5448a51c9acade49b9b"
+    "body_jcs_sha256": "0d6f86ed403bb613997e32d9c33c4a153a4943f301682263bebbb50e48eecf58"
    },
    "03-reask-shape.json": {
     "url": "https://api.openai.com/v1/chat/completions",
-    "body_jcs_sha256": "dfff623290940aff6a330340331316b55aefa0ee6756be04f29d5ea2cfba5c80"
+    "body_jcs_sha256": "8f81f305bedae0e6af3afd1ce5dd1bb0e33642f0f93b0be3e0bd11512dd799b2"
    },
    "04-probe.json": {
     "url": "https://api.openai.com/v1/chat/completions",
@@ -312,15 +312,15 @@
   "files": {
    "01-extract.json": {
     "url": "https://api.openai.com/v1/chat/completions",
-    "body_jcs_sha256": "13f2c495ada393925fe08147d9271f457e877b4d688bfed95d86e02fd288d691"
+    "body_jcs_sha256": "e01f2343a9d30dca8a2e7d4e20cb8db998fee69839bf123c34c15365ee215598"
    },
    "02-reask-envelope.json": {
     "url": "https://api.openai.com/v1/chat/completions",
-    "body_jcs_sha256": "61eb1961fb10d6e3eb1f6af31bf36251242f62379ec491af1b1941734062666e"
+    "body_jcs_sha256": "3f7b7bffe0e3b671ae7224f38466ee3481ff15be6de10d87a0c5e0e2ae659894"
    },
    "03-reask-shape.json": {
     "url": "https://api.openai.com/v1/chat/completions",
-    "body_jcs_sha256": "6d29382d7b7d2d6edcbd282027d6ac495d2a185710a62f28ce09291fc733fa48"
+    "body_jcs_sha256": "42e68ce7a1b5590fba141280af0d75567d4bb4fbb10de6b765b5780d54707d9a"
    },
    "04-probe.json": {
     "url": "https://api.openai.com/v1/chat/completions",
@@ -339,15 +339,15 @@
   "files": {
    "01-extract.json": {
     "url": "http://127.0.0.1:18080/v1/chat/completions",
-    "body_jcs_sha256": "3010fa1af8553da2ac368845491ef2e8af2ca036ec896d39f513a40a36b9479c"
+    "body_jcs_sha256": "71a5368243fc91f9d247a10b1cfe0f2812be4775b5316656f28b582536964382"
    },
    "02-reask-envelope.json": {
     "url": "http://127.0.0.1:18080/v1/chat/completions",
-    "body_jcs_sha256": "239fcbc068281a2a916033dcccffbc5dcff26b347b1fe8e07a0711286711b89d"
+    "body_jcs_sha256": "f647fcaf137b4bbb60dc07d22a88ce30dad78f4fca5f0037dfb1d8682201a596"
    },
    "03-reask-shape.json": {
     "url": "http://127.0.0.1:18080/v1/chat/completions",
-    "body_jcs_sha256": "a918c52f511716435239275b83049b7fb368fb13f02f2987bb471ba9e734685f"
+    "body_jcs_sha256": "f38e76734b72fa43f405a49b35c3e3c8a53b0c97e6766584a3fab2a19fba980a"
    },
    "04-probe.json": {
     "url": "http://127.0.0.1:18080/v1/chat/completions",
@@ -366,15 +366,15 @@
   "files": {
    "01-extract.json": {
     "url": "https://api.groq.com/openai/v1/chat/completions",
-    "body_jcs_sha256": "9972180a9899fe0b72a43c6fe8cc5f41e87ce721f20435f457b453f3b1d5d370"
+    "body_jcs_sha256": "d48824fb6e3fba846e19b7e3628a8f90d54920ebef564440d981141f56e5c379"
    },
    "02-reask-envelope.json": {
     "url": "https://api.groq.com/openai/v1/chat/completions",
-    "body_jcs_sha256": "ce732aa8afbc16ae4d28d30b9aa42b311e2974280a597a9863b6ab4f5fa34145"
+    "body_jcs_sha256": "be47336ae56c265712ab50512d17aa9e20817d5df5e4c53e3cb3b978165d16bd"
    },
    "03-reask-shape.json": {
     "url": "https://api.groq.com/openai/v1/chat/completions",
-    "body_jcs_sha256": "88200a32cd8a2941511ebde62c45f4d295518c5925f430f237ee320857ff387a"
+    "body_jcs_sha256": "f7ff22c029007b7a27051d05ab8a539d2db754ccf1f5122335008774f84f8fa9"
    },
    "04-probe.json": {
     "url": "https://api.groq.com/openai/v1/chat/completions",
@@ -394,15 +394,15 @@
   "files": {
    "01-extract.json": {
     "url": "https://api.groq.com/openai/v1/chat/completions",
-    "body_jcs_sha256": "a3a5af1d2d447e00df63e916fd03b7a0e542a520400d4895d7678402069313aa"
+    "body_jcs_sha256": "1624c71881eb66d66eb7e28608e78f6882d613b7d79fe049b26beb3a5c11a9e3"
    },
    "02-reask-envelope.json": {
     "url": "https://api.groq.com/openai/v1/chat/completions",
-    "body_jcs_sha256": "0c8685aa62a99b7749f8268f68e3a3a961f2dc3efb3236770747eebc5ab6a5e4"
+    "body_jcs_sha256": "8c5a45bf08594cb12caf521bd305d8eb2cb262b748463820b126a9050a1b33fe"
    },
    "03-reask-shape.json": {
     "url": "https://api.groq.com/openai/v1/chat/completions",
-    "body_jcs_sha256": "da990f4753b3549cdc49f13b0e166d38b5a27c49cd93f8b45a2a877ffc4e1ebd"
+    "body_jcs_sha256": "5cffdc65309f655260f886fc2ba586c8b752adf20b8c684690f4b4b1fd492432"
    },
    "04-probe.json": {
     "url": "https://api.groq.com/openai/v1/chat/completions",
@@ -421,15 +421,15 @@
   "files": {
    "01-extract.json": {
     "url": "https://api.groq.com/openai/v1/chat/completions",
-    "body_jcs_sha256": "d2e5fde9fd230f90e43df39711841d2d3efe4d210cdd6f3aa6d4a91cbf9a66af"
+    "body_jcs_sha256": "92e1d6242aec1fc4b95b36c8514ca4dce9fa8cbe61c8d389b1c2d1006d369659"
    },
    "02-reask-envelope.json": {
     "url": "https://api.groq.com/openai/v1/chat/completions",
-    "body_jcs_sha256": "85b8a1b27f191c4002790e7d5321d4745f0c9f5804eb4344a2bcddb8ff91013a"
+    "body_jcs_sha256": "d4d1cd961b8d3a75c3b2a5a41a488a678497595553cb95777fe3f26c9bb1bd60"
    },
    "03-reask-shape.json": {
     "url": "https://api.groq.com/openai/v1/chat/completions",
-    "body_jcs_sha256": "5e1c4fe764adcb309e1032e7e16145fb212a5bab6c35ce5ce3bae679bc379141"
+    "body_jcs_sha256": "1a642dd0eed3930cd8d379a08c6b7e30e5a6fe4984b9067a54108d5e0c7179f0"
    },
    "04-probe.json": {
     "url": "https://api.groq.com/openai/v1/chat/completions",
@@ -448,15 +448,15 @@
   "files": {
    "01-extract.json": {
     "url": "http://localhost:11434/api/chat",
-    "body_jcs_sha256": "e9cca2747db8bfddd5cd6d69ac14054113707f791121868daba089166dfface3"
+    "body_jcs_sha256": "da5965a91cd7a7020ade89cf6ce07ebe2548295e34305e80a02537d692612573"
    },
    "02-reask-envelope.json": {
     "url": "http://localhost:11434/api/chat",
-    "body_jcs_sha256": "be12264c88cafc28223046c9eb56e9e3c795ccc4c87d6fa5b2f63ead53d2f232"
+    "body_jcs_sha256": "e693f54f000529283a1ef142283a46df2f821f9c41550dbb909133dc71105545"
    },
    "03-reask-shape.json": {
     "url": "http://localhost:11434/api/chat",
-    "body_jcs_sha256": "49791f5ca1a4d69fab045071765f8361063694e8f1897f2ce9c7298f2c0e05a0"
+    "body_jcs_sha256": "b1b2305ba556b0610771dd1efed2693a60cc510b3738f3fc257f385d26a8e803"
    },
    "04-probe.json": {
     "url": "http://localhost:11434/v1/chat/completions",
@@ -476,15 +476,15 @@
   "files": {
    "01-extract.json": {
     "url": "http://localhost:11434/api/chat",
-    "body_jcs_sha256": "e9cca2747db8bfddd5cd6d69ac14054113707f791121868daba089166dfface3"
+    "body_jcs_sha256": "da5965a91cd7a7020ade89cf6ce07ebe2548295e34305e80a02537d692612573"
    },
    "02-reask-envelope.json": {
     "url": "http://localhost:11434/api/chat",
-    "body_jcs_sha256": "be12264c88cafc28223046c9eb56e9e3c795ccc4c87d6fa5b2f63ead53d2f232"
+    "body_jcs_sha256": "e693f54f000529283a1ef142283a46df2f821f9c41550dbb909133dc71105545"
    },
    "03-reask-shape.json": {
     "url": "http://localhost:11434/api/chat",
-    "body_jcs_sha256": "49791f5ca1a4d69fab045071765f8361063694e8f1897f2ce9c7298f2c0e05a0"
+    "body_jcs_sha256": "b1b2305ba556b0610771dd1efed2693a60cc510b3738f3fc257f385d26a8e803"
    },
    "04-probe.json": {
     "url": "http://localhost:11434/v1/chat/completions",
@@ -503,15 +503,15 @@
   "files": {
    "01-extract.json": {
     "url": "https://api.anthropic.com/v1/messages",
-    "body_jcs_sha256": "fd0e4c9d8215b9f069dba97ee5332b8bb449410002c8726f5f135402c8bf150a"
+    "body_jcs_sha256": "f0d60d44027797b23980173365e2cbebbd7f9c3fc8c6f3f10751f1a9432700c7"
    },
    "02-reask-envelope.json": {
     "url": "https://api.anthropic.com/v1/messages",
-    "body_jcs_sha256": "c70d7c3baf0861d537536bd26851f17bb14a680026eb4e8e79f0ce4318844c79"
+    "body_jcs_sha256": "df7de9f03410a969d923a9e26512d7e369f69ba043ba9d94f09c9c4a38c366c8"
    },
    "03-reask-shape.json": {
     "url": "https://api.anthropic.com/v1/messages",
-    "body_jcs_sha256": "9027d943ce6a658aac05ab7025be55eba2b2bc6ac3cf09fe9a60faf4195e12be"
+    "body_jcs_sha256": "e5c2361fdb92975461ba7fea113a540ea904c4b459f71c55ad565c91a6208f0b"
    },
    "04-probe.json": {
     "url": "https://api.anthropic.com/v1/messages",
@@ -530,15 +530,15 @@
   "files": {
    "01-extract.json": {
     "url": "https://api.anthropic.com/v1/messages",
-    "body_jcs_sha256": "ab5f4a025926864a3ea779f7253988fa4e1b83b83959718fbf1e519af02664d4"
+    "body_jcs_sha256": "5d6a1e58a3b00956577586bae726d9a210db488b8dde48dd1baa5fe1e152ec52"
    },
    "02-reask-envelope.json": {
     "url": "https://api.anthropic.com/v1/messages",
-    "body_jcs_sha256": "90569c3950fc76ddd26df3eb8ba7ecacc485ef0fab3a49eefed80b36d84c17a3"
+    "body_jcs_sha256": "80035d408e372ada70a2a85c9a4ce8432d55f24623696f8f898449ffb20e16ee"
    },
    "03-reask-shape.json": {
     "url": "https://api.anthropic.com/v1/messages",
-    "body_jcs_sha256": "ed47c69f7b2bce2e8248da9857dd9a2c4ca6654cde5fcdfaf65b4a6d61a70ad5"
+    "body_jcs_sha256": "936047c66bd342bc1b3e3d60b2a43e27ea71b81c99a999a33abe50527601da05"
    },
    "04-probe.json": {
     "url": "https://api.anthropic.com/v1/messages",
@@ -557,19 +557,19 @@
   },
   "files": {
    "01-extract.json": {
-    "url": "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent",
-    "body_jcs_sha256": "f3ac00788b733104cacbafbdd78767deeb14a4ab405f60b345692d3d415052b7"
+    "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+    "body_jcs_sha256": "8702ccb7f458ab7a09c57a8d4757c4d2ad3834a06697f5e4d861e6285b773ec3"
    },
    "02-reask-envelope.json": {
-    "url": "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent",
-    "body_jcs_sha256": "175436c38ae5fe1f6e0bbce150278faafe3da0c3f695d5452947840fdfda850d"
+    "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+    "body_jcs_sha256": "cbad498a08c244c6f207ebb9a21979a48bcb5be7b3fb82db33b3fb9ca1996703"
    },
    "03-reask-shape.json": {
-    "url": "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent",
-    "body_jcs_sha256": "fb6ae785dfcf8ad717c804d36ec4ffcbce5597313d9338f04d614ea1d33ab8ee"
+    "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+    "body_jcs_sha256": "555e0eb8a0c944b1e899170196840f68bb13521499a802ea69c1f793e58e6484"
    },
    "04-probe.json": {
-    "url": "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent",
+    "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
     "body_jcs_sha256": "6b49405c29d5f4e27e6eab82de2c40ebac8cab0dffc1cccdfcbaf68bdd35daf0"
    }
   },
@@ -586,19 +586,19 @@
   },
   "files": {
    "01-extract.json": {
-    "url": "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent",
-    "body_jcs_sha256": "35b681fd61a476a70e12a0a6bb2d30cc9621d2b13d6d7eb30b2c47e6a52dab39"
+    "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+    "body_jcs_sha256": "173e7847a9d59dfb8f3ecf0e211fce6a2258513ec6dd4d3ee6b14afcd239a3e0"
    },
    "02-reask-envelope.json": {
-    "url": "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent",
-    "body_jcs_sha256": "40f49bb43ba36b15eb2595f3c5fae34c779bcb36f369b229088e55aaa599ff15"
+    "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+    "body_jcs_sha256": "9de668c28121e1484099b799ca95b1d6ff9be7bf4ebb6d6998789104c94daac4"
    },
    "03-reask-shape.json": {
-    "url": "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent",
-    "body_jcs_sha256": "0a2dfb87950fe2ce91d8d22c70762bf194fb38d3378a220a50e2a9f24a48dd5a"
+    "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+    "body_jcs_sha256": "622eca8f21602d9e060558b018bf36a9716a3e42cac33078779eda0b620d8e01"
    },
    "04-probe.json": {
-    "url": "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent",
+    "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
     "body_jcs_sha256": "f30082d71490f902c3737f5517a75c05cfe6b305b38956dec35bdd026572ee26"
    }
   },

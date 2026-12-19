@@ -49,6 +49,21 @@ func hostMatches(host, domain string) bool {
 	return host == domain || strings.HasSuffix(host, "."+domain)
 }
 
+// isOpencodeHost is true for a base URL on opencode.ai or on one of the configured gateway
+// domains (exact or parent domain).
+func isOpencodeHost(base string, domains []string) bool {
+	host := hostname(base)
+	if host == "" {
+		return false
+	}
+	for _, d := range append([]string{"opencode.ai"}, domains...) {
+		if hostMatches(host, d) {
+			return true
+		}
+	}
+	return false
+}
+
 func resolveCacheAffinity(m affinityMode, provider, base string) affinityMode {
 	if m != affinityAuto {
 		return m

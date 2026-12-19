@@ -32,6 +32,8 @@ type Client struct {
 	SendTopN bool
 	// BankID is the value of BankHeader; nil or "" sends none.
 	BankID func(context.Context) string
+	// ExtraBody is merged last into every request body.
+	ExtraBody *pyjson.OrderedMap
 
 	timeout time.Duration
 	http    *http.Client
@@ -121,6 +123,11 @@ func (c *Client) body(query string, docs []string) ([]byte, error) {
 	m.Set("return_documents", false)
 	if c.SendTopN {
 		m.Set("top_n", int64(len(docs)))
+	}
+	if c.ExtraBody != nil {
+		for k, v := range c.ExtraBody.All() {
+			m.Set(k, v)
+		}
 	}
 	s, err := pyjson.Dumps(m, pyjson.Options{EnsureASCII: true})
 	return []byte(s), err

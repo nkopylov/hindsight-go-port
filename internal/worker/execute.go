@@ -19,6 +19,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/graphmaint"
+	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/operations"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
@@ -132,6 +133,7 @@ func (x *Executor) Execute(ctx context.Context, t *Task) error {
 			return nil
 		}
 	}
+	ctx = llm.WithBackgroundOperation(ctx, opID)
 	bankID := payloadString(t, "bank_id")
 	if bankID != "" && slices.Contains(tasksBoundToBank, taskType) {
 		bound, err := x.Banks.BindJobBank(ctx, bankID)

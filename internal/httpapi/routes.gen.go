@@ -753,5 +753,5 @@ var Routes = []Route{
 		Path: "/v1/default/banks/{bank_id}/llm-requests/{request_id}", Template: "/v1/default/banks/{bank_id}/llm-requests/{request_id}", Regex: "^/v1/default/banks/(?P<bank_id>[^/]+)/llm\\-requests/(?P<request_id>[^/]+)$", InSchema: true, StatusCode: 0,
 		ResponseModel: "LLMRequestEntry", BodyModel: "", Query: nil, PathParams: []string{"bank_id", "request_id"},
 		Body: nil, HasBodyModel: false, ReportsUnknown: true, Admission: "", Precheck: "",
-		Phase: "1.3.3", Status: "stub-501"},
+		Phase: "1.3.3", Status: "implemented"},
 }

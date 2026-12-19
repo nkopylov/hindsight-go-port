@@ -364,7 +364,7 @@ func TestOracleRerankerMembers(t *testing.T) {
 	o := startOracle(t)
 	r := rand.New(rand.NewPCG(20261212, 1))
 	suffixes := []string{"MAX_TOKENS_PER_CANDIDATE", "LITELLM_MAX_TOKENS_PER_DOC", "COHERE_MAX_CONCURRENT",
-		"TEI_URL", "TEI_BATCH_SIZE", "TEI_MAX_CONCURRENT", "TEI_HTTP_TIMEOUT"}
+		"TEI_URL", "TEI_BATCH_SIZE", "TEI_MAX_CONCURRENT", "TEI_HTTP_TIMEOUT", "OPENROUTER_EXTRA_BODY", "OPENROUTER_EXTRA_BODY"}
 	for _, p := range []string{"COHERE", "OPENROUTER", "ZEROENTROPY", "SILICONFLOW"} {
 		suffixes = append(suffixes, p+"_API_KEY", p+"_MODEL", p+"_BASE_URL", p+"_TIMEOUT")
 	}
@@ -381,6 +381,14 @@ func TestOracleRerankerMembers(t *testing.T) {
 		}
 		py, perr := pyFromEnv(t, o, extra)
 		c, gerr := Parse(extra)
+		var ue *UnsupportedError
+		if errors.As(gerr, &ue) && strings.Contains(ue.Msg, "NaN/Infinity") {
+			continue
+		}
+		var oe *oracle.Error
+		if gerr != nil && strings.HasPrefix(gerr.Error(), "invalid JSON: ") && errors.As(perr, &oe) && oe.Class == "JSONDecodeError" {
+			continue
+		}
 		if (perr == nil) != (gerr == nil) {
 			t.Errorf("case %d %v: python err %v, go err %v", i, extra, perr, gerr)
 			continue

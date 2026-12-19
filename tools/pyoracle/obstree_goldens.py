@@ -1,6 +1,8 @@
 """Golden observation trees for internal/observationtree (plan P4.24).
 
-Run: .venv-ref/bin/python -I tools/pyoracle/obstree_goldens.py [--dumps runs/p023/dumps] [--only NAME]
+Run: .venv-ref/bin/python -I tools/pyoracle/obstree_goldens.py [--dumps runs/p023/dumps] [--only NAME] [--reuse-inputs]
+
+--reuse-inputs rebuilds every existing golden from its stored input (no dumps needed, e.g. after a version bump).
 
 Writes testdata/obstree/<name>.json.gz = {"input": {observations, bank_title, tz}, "output": <body>}, where
 <body> is GET /observations/tree's response body from the reference for that input. Corpora:
@@ -280,14 +282,21 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dumps", default=os.path.join(ROOT, "runs", "p023", "dumps"))
     ap.add_argument("--only")
+    ap.add_argument("--reuse-inputs", action="store_true")
     a = ap.parse_args()
     cases = {}
-    for name, v in synthetic().items():
+    if a.reuse_inputs:
+        for fn in sorted(os.listdir(OUT)):
+            if fn.endswith(".json.gz"):
+                with gzip.open(os.path.join(OUT, fn)) as f:
+                    cases[fn[: -len(".json.gz")]] = json.load(f)["input"]
+    for name, v in ({} if a.reuse_inputs else synthetic()).items():
         bank, tz = v if isinstance(v, tuple) else (v, None)
         cases[name] = {"observations": [_from_tree_obs(o) for o in bank], "bank_title": "Memories", "tz": tz}
-    if os.path.isdir(a.dumps):
-        cases.update(dumps(a.dumps))
-    cases.update(snapshots())
+    if not a.reuse_inputs:
+        if os.path.isdir(a.dumps):
+            cases.update(dumps(a.dumps))
+        cases.update(snapshots())
     os.makedirs(OUT, exist_ok=True)
     for name, inp in sorted(cases.items()):
         if a.only and name != a.only:

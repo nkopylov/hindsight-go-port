@@ -3,6 +3,7 @@ package llm
 import (
 	"context"
 	"sync"
+	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/ids"
@@ -126,6 +127,20 @@ func CallMetadataFrom(ctx context.Context) *pyjson.OrderedMap {
 	return m
 }
 
+type backgroundOperationKey struct{}
+
+// WithBackgroundOperation binds the async operation whose task runs: every traced call inside records it as
+// metadata.operation_id, over any per-call metadata.
+func WithBackgroundOperation(ctx context.Context, operationID string) context.Context {
+	return context.WithValue(ctx, backgroundOperationKey{}, operationID)
+}
+
+// BackgroundOperationFrom is the bound operation id, or "".
+func BackgroundOperationFrom(ctx context.Context) string {
+	id, _ := ctx.Value(backgroundOperationKey{}).(string)
+	return id
+}
+
 type bankIDKey struct{}
 
 // WithBankID binds the bank of the bank-scoped operation running in ctx (nil: none).
@@ -156,6 +171,22 @@ func AddProviderInputTokens(ctx context.Context, n int64) {
 	}
 }
 
+type retriedAttemptKey struct{}
+
+// WithRetriedAttempt binds record to the embedding or rerank call traced under the returned context:
+// RecordRetriedAttempt hands it every failed attempt that is about to be retried.
+func WithRetriedAttempt(ctx context.Context, record func(ctx context.Context, err error, d time.Duration)) context.Context {
+	return context.WithValue(ctx, retriedAttemptKey{}, record)
+}
+
+// RecordRetriedAttempt traces an attempt of duration d that failed with err and is about to be
+// retried; no-op outside a traced embedding or rerank call.
+func RecordRetriedAttempt(ctx context.Context, err error, d time.Duration) {
+	if record, ok := ctx.Value(retriedAttemptKey{}).(func(context.Context, error, time.Duration)); ok {
+		record(ctx, err, d)
+	}
+}
+
 // ModelCallRecord is a traced embedding or rerank call: the chat record plus how many texts went
 // in and the request the row shows as its input.
 type ModelCallRecord struct {
@@ -178,7 +209,17 @@ func TraceModelCall[T any](ctx context.Context, rec ModelCallRecorder, owner Mod
 	request any, call func(context.Context) (T, error), outputOf func(T) any) (T, error) {
 	sink := &inputTokensSink{}
 	start := clock.MonoNow()
-	res, err := call(context.WithValue(ctx, inputTokensKey{}, sink))
+	cctx := context.WithValue(ctx, inputTokensKey{}, sink)
+	if rec != nil {
+		cctx = WithRetriedAttempt(cctx, func(_ context.Context, err error, d time.Duration) {
+			rec.RecordModelCall(ctx, ModelCallRecord{
+				CallRecord:      CallRecord{Provider: owner.Provider, Model: owner.Model, Scope: scope, Duration: d, Err: err},
+				InputCount:      inputCount,
+				StructuredInput: request,
+			})
+		})
+	}
+	res, err := call(cctx)
 	if rec != nil {
 		var out any
 		if outputOf != nil && err == nil {
