@@ -15,6 +15,7 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
+	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
@@ -117,17 +118,9 @@ func (s *Service) Create(ctx context.Context, rc *engine.RequestContext, bankID 
 	if eventTypes == nil {
 		eventTypes = []string{}
 	}
-	c, err := s.acquire(ctx)
-	if err != nil {
-		return nil, err
-	}
-	defer c.Release()
 	var w *Webhook
-	var created bool
-	err = c.Transaction(ctx, func(ctx context.Context) error {
-		if created, err = s.banks.EnsureBankExists(ctx, rc, bankID, c.Conn); err != nil {
-			return err
-		}
+	err = s.banks.WriteInBank(ctx, rc, bankID, func(ctx context.Context, c *tx.Conn) error {
+		var err error
 		w, err = scanWebhook(c.QueryRow(ctx, `
             INSERT INTO `+s.table(ctx, "webhooks")+`
             (id, bank_id, url, secret, event_types, enabled, http_config, created_at, updated_at)
@@ -138,9 +131,6 @@ func (s *Service) Create(ctx context.Context, rc *engine.RequestContext, bankID 
 	})
 	if err != nil {
 		return nil, err
-	}
-	if created {
-		s.banks.ApplyDefaultTemplate(ctx, rc, bankID)
 	}
 	return w, nil
 }

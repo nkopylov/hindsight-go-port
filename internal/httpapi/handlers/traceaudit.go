@@ -260,6 +260,8 @@ var auditedRoutes = map[string]auditSpec{
 	"POST /v1/default/banks/{bank_id}/documents/{document_id:path}/reprocess":          {"reprocess_document", "request"},
 	"PATCH /v1/default/banks/{bank_id}/documents/{document_id:path}":                   {"update_document", "body"},
 	"DELETE /v1/default/banks/{bank_id}/documents/{document_id:path}":                  {"delete_document", ""},
+	"POST /v1/default/banks/{bank_id}/documents/delete":                                {"delete_documents", "body"},
+	"POST /v1/default/banks/{bank_id}/memories/invalidate":                             {"invalidate_memories", "request"},
 	"DELETE /v1/default/banks/{bank_id}/operations/{operation_id}":                     {"cancel_operation", ""},
 	"POST /v1/default/banks/{bank_id}/operations/{operation_id}/retry":                 {"retry_operation", ""},
 	"DELETE /v1/default/banks/{bank_id}/operations/{operation_id}/delete":              {"delete_operation", ""},

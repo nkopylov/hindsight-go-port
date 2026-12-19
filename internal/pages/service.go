@@ -137,10 +137,7 @@ func (s *Service) CreateFolder(ctx context.Context, rc *engine.RequestContext, b
 	}
 	folderID := "kf-" + ids.NewHex()
 	var row *Row
-	err = s.e.Pool.RetryTx(ctx, func(ctx context.Context, c *tx.Conn) error {
-		if _, err := s.banks.EnsureBankExists(ctx, rc, bankID, c); err != nil {
-			return err
-		}
+	err = s.banks.WriteInBank(ctx, rc, bankID, func(ctx context.Context, c *tx.Conn) error {
 		if err := s.lockBank(ctx, c, bankID); err != nil {
 			return err
 		}
@@ -211,13 +208,8 @@ func (s *Service) CreatePage(ctx context.Context, rc *engine.RequestContext, ban
 		return nil, err
 	}
 	pageID := "kp-" + ids.NewHex()
-	var created bool
 	var row *Row
-	err = s.e.Pool.RetryTx(ctx, func(ctx context.Context, c *tx.Conn) error {
-		var err error
-		if created, err = s.banks.EnsureBankExists(ctx, rc, bankID, c); err != nil {
-			return err
-		}
+	err = s.banks.WriteInBank(ctx, rc, bankID, func(ctx context.Context, c *tx.Conn) error {
 		if err := s.lockBank(ctx, c, bankID); err != nil {
 			return err
 		}
@@ -240,9 +232,6 @@ func (s *Service) CreatePage(ctx context.Context, rc *engine.RequestContext, ban
 	}
 	if err != nil {
 		return nil, err
-	}
-	if created {
-		s.banks.ApplyDefaultTemplate(ctx, rc, bankID)
 	}
 	slog.InfoContext(ctx, fmt.Sprintf("[MENTAL_MODELS] Created pinned mental model '%s' for bank %s", in.Name, bankID))
 	return row, nil

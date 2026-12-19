@@ -89,11 +89,13 @@ type CausalLink struct {
 	Weight         float64
 }
 
-func (s *Store) snapshotCausalLinks(ctx context.Context, c *tx.Conn, bankID, unitID string) ([]CausalLink, error) {
+// snapshotCausalLinks maps each of unitIDs to the causal edges its archive row keeps: its live
+// ones and those parked on archived peers. An edge between two of unitIDs is on both lists.
+func (s *Store) snapshotCausalLinks(ctx context.Context, c *tx.Conn, bankID string, unitIDs []string) (map[string][]CausalLink, error) {
 	rows, err := c.Query(ctx, `
         SELECT from_unit_id, to_unit_id, link_type, weight
         FROM `+s.Table(ctx, "memory_links")+`
-        WHERE (from_unit_id = $1 OR to_unit_id = $1)
+        WHERE (from_unit_id = ANY($1::uuid[]) OR to_unit_id = ANY($1::uuid[]))
           AND bank_id = $2
           AND link_type = ANY($3::text[])
         UNION
@@ -103,18 +105,18 @@ func (s *Store) snapshotCausalLinks(ctx context.Context, c *tx.Conn, bankID, uni
             AS d(from_unit_id uuid, to_unit_id uuid, link_type text, weight float8)
         WHERE a.bank_id = $2
           AND a.causal_links <> '[]'::jsonb
-          AND (d.from_unit_id = $1 OR d.to_unit_id = $1)
+          AND (d.from_unit_id = ANY($1::uuid[]) OR d.to_unit_id = ANY($1::uuid[]))
           -- Same guard as CausalLinkDescriptor.from_json_dict: the column is
           -- schemaless JSON, and a malformed entry would otherwise be copied
           -- forward as a NULL-endpoint descriptor.
           AND d.from_unit_id IS NOT NULL
           AND d.to_unit_id IS NOT NULL
           AND d.link_type = ANY($3::text[])
-        `, unitID, bankID, CausalLinkTypes)
+        `, unitIDs, bankID, CausalLinkTypes)
 	if err != nil {
 		return nil, err
 	}
-	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (CausalLink, error) {
+	links, err := pgx.CollectRows(rows, func(r pgx.CollectableRow) (CausalLink, error) {
 		var from, to uuid.UUID
 		var l CausalLink
 		var w *float64
@@ -125,56 +127,119 @@ func (s *Store) snapshotCausalLinks(ctx context.Context, c *tx.Conn, bankID, uni
 		}
 		return l, err
 	})
+	if err != nil {
+		return nil, err
+	}
+	byUnit := make(map[string][]CausalLink, len(unitIDs))
+	for _, u := range unitIDs {
+		byUnit[u] = nil
+	}
+	for _, l := range links {
+		for _, end := range []string{l.From, l.To} {
+			if _, ok := byUnit[end]; ok {
+				byUnit[end] = append(byUnit[end], l)
+			}
+			if l.From == l.To {
+				break
+			}
+		}
+	}
+	return byUnit, nil
 }
 
-// InvalidateMemory moves a live memory to the archive with its entity postings and causal edges
-// as snapshots, then deletes its links and the row; false when there is no such memory.
+// InvalidateMemory moves a live memory to the archive; false when there is no such memory.
 func (s *Store) InvalidateMemory(ctx context.Context, c *tx.Conn, bankID, unitID string, reason *string) (bool, error) {
+	moved, err := s.InvalidateMemories(ctx, c, bankID, []string{unitID}, reason)
+	return len(moved) > 0, err
+}
+
+// InvalidateMemories moves the live unitIDs to the archive with their entity postings and causal
+// edges as snapshots, then deletes their links and rows; it returns the sorted ids it moved. The
+// rows are locked in id order before any link, and every archive row is written before a link goes.
+func (s *Store) InvalidateMemories(ctx context.Context, c *tx.Conn, bankID string, unitIDs []string, reason *string) ([]string, error) {
 	mu := s.Table(ctx, "memory_units")
 	cols, err := s.archiveColumns(ctx, c)
 	if err != nil {
-		return false, err
+		return nil, err
 	}
-	rows, err := c.Query(ctx, "SELECT entity_id FROM "+s.Table(ctx, "unit_entities")+" WHERE unit_id = $1", unitID)
+	var ids []uuid.UUID
+	for _, u := range unitIDs {
+		id, err := uuid.Parse(u)
+		if err != nil {
+			return nil, err
+		}
+		ids = append(ids, id)
+	}
+	if err := s.LockMemoryIDsForDelete(ctx, c, bankID, ids); err != nil {
+		return nil, err
+	}
+	rows, err := c.Query(ctx, "SELECT id FROM "+mu+" WHERE id = ANY($1::uuid[]) AND bank_id = $2", uuidTexts(ids), bankID)
 	if err != nil {
-		return false, err
+		return nil, err
 	}
-	entityIDs, err := pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
+	live, err := pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
 	if err != nil {
-		return false, err
+		return nil, err
 	}
-	causal, err := s.snapshotCausalLinks(ctx, c, bankID, unitID)
+	moved := uuidTexts(live)
+	slices.Sort(moved)
+	if len(moved) == 0 {
+		return []string{}, nil
+	}
+	entityIDs := make(map[string][]string, len(moved))
+	rows, err = c.Query(ctx, "SELECT unit_id, entity_id FROM "+s.Table(ctx, "unit_entities")+" WHERE unit_id = ANY($1::uuid[])", moved)
 	if err != nil {
-		return false, err
+		return nil, err
 	}
-	descriptors := make([]any, len(causal))
-	for i, l := range causal {
-		d := pyjson.NewOrderedMap()
-		d.Set("from_unit_id", l.From)
-		d.Set("to_unit_id", l.To)
-		d.Set("link_type", l.Type)
-		d.Set("weight", l.Weight)
-		descriptors[i] = d
+	for rows.Next() {
+		var u, e uuid.UUID
+		if err := rows.Scan(&u, &e); err != nil {
+			rows.Close()
+			return nil, err
+		}
+		entityIDs[u.String()] = append(entityIDs[u.String()], e.String())
 	}
-	causalText, err := pyjson.Dumps(descriptors, pyjson.Options{EnsureASCII: true})
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	causal, err := s.snapshotCausalLinks(ctx, c, bankID, moved)
 	if err != nil {
-		return false, err
+		return nil, err
 	}
-	rows, err = c.Query(ctx, "INSERT INTO "+s.Table(ctx, "invalidated_memory_units")+" ("+cols+", invalidation_reason, invalidated_at, entity_ids, causal_links) "+
-		"SELECT "+cols+", $2, now(), $3::uuid[], $5::jsonb FROM "+mu+" WHERE id = $1 AND bank_id = $4 "+
-		"RETURNING id", unitID, reason, uuidTexts(entityIDs), bankID, causalText)
-	if err != nil {
-		return false, err
+	insert := "INSERT INTO " + s.Table(ctx, "invalidated_memory_units") + " (" + cols + ", invalidation_reason, invalidated_at, entity_ids, causal_links) " +
+		"SELECT " + cols + ", $2, now(), $3::uuid[], $5::jsonb FROM " + mu + " WHERE id = $1 AND bank_id = $4"
+	for _, u := range moved {
+		descriptors := make([]any, len(causal[u]))
+		for i, l := range causal[u] {
+			d := pyjson.NewOrderedMap()
+			d.Set("from_unit_id", l.From)
+			d.Set("to_unit_id", l.To)
+			d.Set("link_type", l.Type)
+			d.Set("weight", l.Weight)
+			descriptors[i] = d
+		}
+		causalText, err := pyjson.Dumps(descriptors, pyjson.Options{EnsureASCII: true})
+		if err != nil {
+			return nil, err
+		}
+		ents := entityIDs[u]
+		if ents == nil {
+			ents = []string{}
+		}
+		if _, err := c.Exec(ctx, insert, u, reason, ents, bankID, causalText); err != nil {
+			return nil, err
+		}
 	}
-	inserted, err := pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
-	if err != nil || len(inserted) == 0 {
-		return false, err
+	movedIDs := make([]uuid.UUID, len(moved))
+	for i, u := range moved {
+		movedIDs[i] = uuid.MustParse(u)
 	}
-	if err := s.DeleteUnitLinks(ctx, c, bankID, inserted, nil); err != nil {
-		return false, err
+	if err := s.DeleteUnitLinks(ctx, c, bankID, movedIDs, nil); err != nil {
+		return nil, err
 	}
-	_, err = c.Exec(ctx, "DELETE FROM "+mu+" WHERE id = $1 AND bank_id = $2", unitID, bankID)
-	return err == nil, err
+	_, err = c.Exec(ctx, "DELETE FROM "+mu+" WHERE id = ANY($1::uuid[]) AND bank_id = $2", moved, bankID)
+	return moved, err
 }
 
 // SetInvalidationReason rewrites the reason of an archived memory.
