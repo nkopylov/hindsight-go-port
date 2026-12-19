@@ -21,6 +21,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/recall"
 	"github.com/nkopylov/hindsight-go-port/internal/recall/pipeline"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
+	"github.com/nkopylov/hindsight-go-port/internal/tags"
 )
 
 const (
@@ -555,7 +556,7 @@ func (fakePrepareStore) CountObservationsWithTags(context.Context, *tx.Conn, str
 	return 0, nil
 }
 
-func (fakePrepareStore) LockLiveMemoryIDs(_ context.Context, _ *tx.Conn, _ string, ids []string) (map[string]bool, error) {
+func (fakePrepareStore) LiveSourceIDs(_ context.Context, _ *tx.Conn, _ string, ids []string) (map[string]bool, error) {
 	out := map[string]bool{}
 	for _, id := range ids {
 		out[id] = true
@@ -654,5 +655,30 @@ func TestProcessBatchEmbedsRecallQueriesInOneCall(t *testing.T) {
 	want := map[string][]float64{"fact 0": {0}, "fact 1": {1}, "fact 2": {2}}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("recall vectors %v", got)
+	}
+}
+
+// TestDedupProbeSkipsKeywordArmAndMatchesTheScopeExactly ports test_dedup_probe_skips_keyword_arm
+// (08ee81773) and the dedup half of #7546 (9965684c9): both probes read the dense arm only, over
+// observations of exactly the fact's scope.
+func TestDedupProbeSkipsKeywordArmAndMatchesTheScopeExactly(t *testing.T) {
+	create := newCreateCtx(0.97)
+	p, cq := probe()
+	create.d.Probe = p
+	create.reconcile(t)
+	update := newUpdateCtx(0.97)
+	p, uq := probe()
+	update.d.Probe = p
+	update.reconcile(t)
+	for name, qs := range map[string][]recall.UnifiedQuery{"create": *cq, "update": *uq} {
+		if len(qs) != 1 || qs[0].EnableTextSearch || qs[0].Filter.TagsMatch != tags.Exact {
+			t.Errorf("%s probe: %+v", name, qs)
+		}
+	}
+	if _, err := create.d.Adjudicate(context.Background(), "untagged", "", nil, ""); err != nil {
+		t.Fatal(err)
+	}
+	if q := (*cq)[1]; q.Filter.TagsMatch != tags.Exact || len(q.Filter.Tags) != 0 {
+		t.Errorf("untagged probe: %+v", q.Filter)
 	}
 }

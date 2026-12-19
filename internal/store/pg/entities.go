@@ -95,11 +95,12 @@ func entityListItem(r Record) EntityListItem {
 func (s *Store) VisibleEntityMentionsSQL(ctx context.Context, tagClauseSQL, fewEntitiesSQL string) string {
 	ue := s.Table(ctx, "unit_entities")
 	visible := fmt.Sprintf(`(
-            SELECT id, fact_type, COALESCE(occurred_start, mentioned_at, event_date) AS seen_at, source_memory_ids
+            SELECT id, fact_type, tags, COALESCE(occurred_start, mentioned_at, event_date) AS seen_at, source_memory_ids
             FROM %s
             WHERE bank_id = $1 %s
         )`, s.Table(ctx, "memory_units"), tagClauseSQL)
-	sourcesJoin := fmt.Sprintf("FROM %s vu CROSS JOIN LATERAL unnest(vu.source_memory_ids) AS src_id JOIN %s src_ue ON src_ue.unit_id = src_id", visible, ue)
+	sourcesJoin := fmt.Sprintf("FROM %s vu CROSS JOIN LATERAL unnest(vu.source_memory_ids) AS src_id JOIN %s src ON src.id = src_id JOIN %s src_ue ON src_ue.unit_id = src_id",
+		visible, s.Table(ctx, "memory_units"), ue)
 
 	mentions := func(gate string, narrow bool) string {
 		only := func(col string) string {
@@ -122,10 +123,11 @@ func (s *Store) VisibleEntityMentionsSQL(ctx context.Context, tagClauseSQL, fewE
         %s
         WHERE %s
           AND vu.fact_type = 'observation'
+          AND %s
           AND NOT EXISTS (SELECT 1 FROM %s d WHERE d.unit_id = vu.id)
           %s
           %s
-        `, ue, visible, gate, only("ue.entity_id"), sourcesJoin, gate, ue, only("src_ue.entity_id"), cites)
+        `, ue, visible, gate, only("ue.entity_id"), sourcesJoin, gate, SourceInObservationScopeSQL("vu", "src"), ue, only("src_ue.entity_id"), cites)
 	}
 
 	if fewEntitiesSQL == "" {

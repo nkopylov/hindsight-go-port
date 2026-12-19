@@ -18,8 +18,16 @@ const GraphMaxEdges = 10_000
 const graphUnitColumns = "id, text, event_date, context, occurred_start, occurred_end, mentioned_at, " +
 	"document_id, chunk_id, fact_type, tags, created_at, proof_count, source_memory_ids"
 
+// SourceInObservationScopeSQL is a predicate on memory_units aliases obs and src: the source's
+// tags contain the observation's or are contained by them. Only such a source lends an
+// observation its entities.
+func SourceInObservationScopeSQL(obs, src string) string {
+	return fmt.Sprintf("(%s.tags @> %s.tags OR %s.tags <@ %s.tags)", src, obs, src, obs)
+}
+
 // EntityRowsForUnitsSQL selects unit_id, entity_id, canonical_name for the units in the uuid[]
-// parameter $p: direct postings, and for an observation without any, its source memories' postings.
+// parameter $p: direct postings, and for an observation without any, the postings of its source
+// memories inside its scope.
 func (s *Store) EntityRowsForUnitsSQL(ctx context.Context, p int) string {
 	ue, ents, mu := s.Table(ctx, "unit_entities"), s.Table(ctx, "entities"), s.Table(ctx, "memory_units")
 	direct := fmt.Sprintf("SELECT ue.unit_id, e.id AS entity_id, e.canonical_name "+
@@ -29,12 +37,14 @@ func (s *Store) EntityRowsForUnitsSQL(ctx context.Context, p int) string {
 	inherited := fmt.Sprintf("SELECT obs.id AS unit_id, e.id AS entity_id, e.canonical_name "+
 		"FROM %s obs "+
 		"CROSS JOIN LATERAL unnest(obs.source_memory_ids) AS src_id "+
+		"JOIN %s src ON src.id = src_id "+
 		"JOIN %s src_ue ON src_ue.unit_id = src_id "+
 		"JOIN %s e ON e.id = src_ue.entity_id "+
 		"WHERE obs.id = ANY($%d::uuid[]) "+
 		"AND obs.fact_type = 'observation' "+
 		"AND obs.source_memory_ids IS NOT NULL "+
-		"AND NOT EXISTS (SELECT 1 FROM %s d WHERE d.unit_id = obs.id)", mu, ue, ents, p, ue)
+		"AND %s "+
+		"AND NOT EXISTS (SELECT 1 FROM %s d WHERE d.unit_id = obs.id)", mu, mu, ue, ents, p, SourceInObservationScopeSQL("obs", "src"), ue)
 	return "(" + direct + ") UNION (" + inherited + ")"
 }
 
@@ -48,7 +58,8 @@ type GraphQuery struct {
 }
 
 // GraphView is one graph read: the page of units (newest first), how many match, the stored links
-// among the units and their source memories, and those memories' direct entity postings.
+// among the units and their source memories, and those memories' entity rows (an observation's
+// inherited within its scope).
 type GraphView struct {
 	Units      []Record
 	Total      int64
@@ -102,13 +113,7 @@ func (s *Store) GraphView(ctx context.Context, c *tx.Conn, q GraphQuery) (*Graph
 	if out.Links, err = CollectRecords(rows); err != nil {
 		return nil, err
 	}
-	rows, err = c.Query(ctx, fmt.Sprintf(`
-        SELECT ue.unit_id, e.id AS entity_id, e.canonical_name
-        FROM %s ue
-        JOIN %s e ON ue.entity_id = e.id
-        WHERE ue.unit_id = ANY($1::uuid[])
-        ORDER BY ue.unit_id
-        `, s.Table(ctx, "unit_entities"), s.Table(ctx, "entities")), idTexts(ids))
+	rows, err = c.Query(ctx, s.EntityRowsForUnitsSQL(ctx, 1)+" ORDER BY unit_id", idTexts(ids))
 	if err != nil {
 		return nil, err
 	}

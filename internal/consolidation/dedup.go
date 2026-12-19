@@ -208,13 +208,9 @@ func (d *Dedup) Adjudicate(ctx context.Context, anchorText, anchorVec string, ta
 		}
 		anchorVec = pyfmt.ReprFloatList(vecs[0])
 	}
-	match := tags.Any
-	if len(tagList) > 0 {
-		match = tags.AllStrict
-	}
 	results, err := d.Probe(ctx, recall.UnifiedQuery{BankID: d.BankID, FactTypes: []string{"observation"},
 		QueryEmbedding: anchorVec, QueryText: anchorText, Limit: DedupTopK, TemporalSemanticThreshold: 0.1,
-		Filter: recall.Filter{Tags: tagList, TagsMatch: match}, EnableTextSearch: true})
+		Filter: recall.Filter{Tags: tagList, TagsMatch: tags.Exact}})
 	if err != nil {
 		return DedupOutcome{}, err
 	}
