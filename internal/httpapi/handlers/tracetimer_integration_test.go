@@ -10,6 +10,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -182,5 +183,25 @@ func TestDocumentDeleteTakesTheBufferedTraceRows(t *testing.T) {
 	r.s.Drain()
 	if n := r.count("llm_requests WHERE metadata->>'document_id' = 'd1'"); n != 0 {
 		t.Errorf("%d trace rows outlive their document", n)
+	}
+}
+
+// test_dry_run_ignores_deprecated_agent_name (upstream c494ba4d2).
+func TestDryRunIgnoresDeprecatedAgentName(t *testing.T) {
+	r := newTraceRig(t, time.Hour)
+	if c := r.do("POST", "dry-agent/memories/dry-run-extract",
+		map[string]any{"content": "I fixed the deploy script today.", "agent_name": "Hermes Agent"}); c != 200 {
+		t.Fatalf("dry-run-extract: %d", c)
+	}
+	calls := r.llm().MockCalls()
+	if len(calls) == 0 {
+		t.Fatal("no extraction prompt was built")
+	}
+	for _, c := range calls {
+		for _, m := range c.Messages {
+			if strings.Contains(m.Content, "Narrator:") {
+				t.Fatalf("dry run primed a narrator: %s", m.Content)
+			}
+		}
 	}
 }

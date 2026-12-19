@@ -156,8 +156,7 @@ func (rr *retainer) dryRun(w http.ResponseWriter, r *http.Request, b *binding.Bo
 		xs.Prompt.OutputLanguage = v
 	}
 	ctxText, _ := field("context").(string)
-	agent, _ := field("agent_name").(string)
-	c := extract.Content{Content: content, Context: ctxText, AgentName: agent}
+	c := extract.Content{Content: content, Context: ctxText}
 	if ts, ok := field("timestamp").(binding.DateTime); ok {
 		c.EventDate = zonedOf(ts)
 	}

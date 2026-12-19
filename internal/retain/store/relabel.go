@@ -29,22 +29,13 @@ type Relabel struct {
 	Changes              *history.ObservationChanges
 }
 
-// UpdateMemoryUnitsMetadataAndTags writes the document's tags (plus each unit's own label tags),
+// UpdateMemoryUnitsMetadataAndTags writes the document's tag change (RelabelledUnitTags),
 // metadata and observation scopes onto the units whose labels differ, and onto any unit it did
 // not read; the units whose observation scopes move lose their observations and are requeued
 // for consolidation. It returns the number of units updated.
 func (s *Store) UpdateMemoryUnitsMetadataAndTags(ctx context.Context, c *tx.Conn, r Relabel) (int, error) {
 	finalTags := func(existing []string) []string {
-		merged := slices.Clone(r.Tags)
-		if merged == nil {
-			merged = []string{}
-		}
-		for _, t := range entitylabels.CarriedLabelTags(existing, r.LabelKeys, r.PreviousDocumentTags) {
-			if !slices.Contains(merged, t) {
-				merged = append(merged, t)
-			}
-		}
-		return merged
+		return entitylabels.RelabelledUnitTags(existing, r.Tags, r.PreviousDocumentTags, r.LabelKeys)
 	}
 	prior, err := s.PG.DocumentUnitLabels(ctx, c, r.BankID, r.DocumentID)
 	if err != nil {

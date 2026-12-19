@@ -27,11 +27,14 @@ def _renamed(a):
     return me._renamed_scopes(a.get("scopes"), _arg(a, "old_tags", list, None), _arg(a, "new_tags", list))
 
 
-@fn("obscopes.carried_label_tags")
-def _carried(a):
+@fn("obscopes.relabelled_unit_tags")
+def _relabelled(a):
     el = _hs("engine.retain.entity_labels")
-    return el.carried_label_tags(
-        _arg(a, "existing", list, None), set(_arg(a, "keys", list)), _arg(a, "document_tags", list, None)
+    return el.relabelled_unit_tags(
+        _arg(a, "existing", list, None),
+        _arg(a, "new_document_tags", list, None),
+        _arg(a, "previous_document_tags", list, None),
+        set(_arg(a, "keys", list)),
     )
 
 
