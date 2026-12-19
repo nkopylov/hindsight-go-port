@@ -78,7 +78,6 @@ internal/pyfmt.RoundDigits	engine/memory_engine.py:7283	P1.5
 internal/pyfmt.FloatRepr	engine/memory_engine.py:7283	P1.5
 internal/pyfmt.Repr	engine/memory_engine.py:7292	P1.5
 internal/pyfmt.Format	engine/consolidation/prompts.py:257	P1.4
-internal/pyfmt.EscapeForPrompt	engine/prompt_utils.py:14	P1.4
 internal/pyiso.FromISOFormat	engine/memory_engine.py:14074	P1.8
 internal/pyiso.ParseISODatetime	api/http.py:449	P1.8
 internal/pyiso.FromISOFormatReplaceZ	engine/retain/orchestrator.py:600	P1.8
