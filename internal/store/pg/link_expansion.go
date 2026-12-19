@@ -160,15 +160,15 @@ func (s *Store) entityExpansionCTE(ctx context.Context, q GraphExpansionQuery) s
                     LIMIT ` + strconv.Itoa(q.PerEntityLimit) + `
                 ) t
                 JOIN ` + mu + ` mk ON mk.id = t.unit_id
-                GROUP BY t.unit_id, mk.text, mk.occurred_start, mk.mentioned_at
-                ORDER BY score DESC, mk.text COLLATE "C", mk.occurred_start NULLS FIRST, mk.mentioned_at NULLS FIRST, id
+                GROUP BY t.unit_id, mk.text, mk.occurred_start, mk.mentioned_at, mk.chunk_id
+                ORDER BY score DESC, mk.text COLLATE "C", mk.occurred_start NULLS FIRST, mk.mentioned_at NULLS FIRST, mk.chunk_id COLLATE "C" NULLS FIRST, id
                 LIMIT $3
             ),
             entity_expanded AS (
                 SELECT ` + memoryUnitColumns("mu", 23) + `,
                        es.score, 'entity'::text AS source
                 FROM entity_scored es JOIN ` + mu + ` mu ON mu.id = es.id
-                ORDER BY es.score DESC, mu.text COLLATE "C", mu.occurred_start NULLS FIRST, mu.mentioned_at NULLS FIRST, es.id
+                ORDER BY es.score DESC, mu.text COLLATE "C", mu.occurred_start NULLS FIRST, mu.mentioned_at NULLS FIRST, mu.chunk_id COLLATE "C" NULLS FIRST, es.id
             )`
 }
 
@@ -198,15 +198,15 @@ func (s *Store) semanticCausalCTE(ctx context.Context, q GraphExpansionQuery) st
                       ` + window + `
                 ) sem_raw
                 JOIN ` + mu + ` mk ON mk.id = sem_raw.id
-                GROUP BY sem_raw.id, mk.text, mk.occurred_start, mk.mentioned_at
-                ORDER BY score DESC, mk.text COLLATE "C", mk.occurred_start NULLS FIRST, mk.mentioned_at NULLS FIRST, id
+                GROUP BY sem_raw.id, mk.text, mk.occurred_start, mk.mentioned_at, mk.chunk_id
+                ORDER BY score DESC, mk.text COLLATE "C", mk.occurred_start NULLS FIRST, mk.mentioned_at NULLS FIRST, mk.chunk_id COLLATE "C" NULLS FIRST, id
                 LIMIT $3
             ),
             semantic_expanded AS (
                 SELECT ` + memoryUnitColumns("mu", 23) + `,
                        ss.score, 'semantic'::text AS source
                 FROM semantic_scored ss JOIN ` + mu + ` mu ON mu.id = ss.id
-                ORDER BY ss.score DESC, mu.text COLLATE "C", mu.occurred_start NULLS FIRST, mu.mentioned_at NULLS FIRST, ss.id
+                ORDER BY ss.score DESC, mu.text COLLATE "C", mu.occurred_start NULLS FIRST, mu.mentioned_at NULLS FIRST, mu.chunk_id COLLATE "C" NULLS FIRST, ss.id
             ),
             causal_scored AS (
                 SELECT DISTINCT ON (mu.id) mu.id, ml.weight AS score
@@ -283,8 +283,8 @@ func (s *Store) observationExpansionSQL(ctx context.Context, q GraphExpansionQue
                 CROSS JOIN LATERAL unnest(c.source_memory_ids) AS s(source_id)
                 JOIN connected_sources cs ON cs.source_id = s.source_id
                 JOIN ` + mu + ` mk ON mk.id = c.id
-                GROUP BY c.id, mk.text, mk.occurred_start, mk.mentioned_at
-                ORDER BY score DESC, mk.text COLLATE "C", mk.occurred_start NULLS FIRST, mk.mentioned_at NULLS FIRST, c.id
+                GROUP BY c.id, mk.text, mk.occurred_start, mk.mentioned_at, mk.chunk_id
+                ORDER BY score DESC, mk.text COLLATE "C", mk.occurred_start NULLS FIRST, mk.mentioned_at NULLS FIRST, mk.chunk_id COLLATE "C" NULLS FIRST, c.id
                 LIMIT $2
             ),
             observation_entity_expanded AS (
@@ -294,7 +294,7 @@ func (s *Store) observationExpansionSQL(ctx context.Context, q GraphExpansionQue
                     'entity'::text AS source
                 FROM scored sc
                 JOIN ` + mu + ` mu ON mu.id = sc.id
-                ORDER BY sc.score DESC, mu.text COLLATE "C", mu.occurred_start NULLS FIRST, mu.mentioned_at NULLS FIRST, sc.id
+                ORDER BY sc.score DESC, mu.text COLLATE "C", mu.occurred_start NULLS FIRST, mu.mentioned_at NULLS FIRST, mu.chunk_id COLLATE "C" NULLS FIRST, sc.id
             ),
             -- GROUP BY + MAX(weight) for semantic, DISTINCT ON for causal,
             -- hardcoded to fact_type='observation', ids first and columns after.
@@ -316,14 +316,14 @@ func (s *Store) observationExpansionSQL(ctx context.Context, q GraphExpansionQue
                       ` + window + `
                 ) sem_raw
                 JOIN ` + mu + ` mk ON mk.id = sem_raw.id
-                GROUP BY sem_raw.id, mk.text, mk.occurred_start, mk.mentioned_at
-                ORDER BY score DESC, mk.text COLLATE "C", mk.occurred_start NULLS FIRST, mk.mentioned_at NULLS FIRST, id LIMIT $2
+                GROUP BY sem_raw.id, mk.text, mk.occurred_start, mk.mentioned_at, mk.chunk_id
+                ORDER BY score DESC, mk.text COLLATE "C", mk.occurred_start NULLS FIRST, mk.mentioned_at NULLS FIRST, mk.chunk_id COLLATE "C" NULLS FIRST, id LIMIT $2
             ),
             semantic_expanded AS (
                 SELECT ` + memoryUnitColumns("mu", 23) + `,
                        ss.score, 'semantic'::text AS source
                 FROM semantic_scored ss JOIN ` + mu + ` mu ON mu.id = ss.id
-                ORDER BY ss.score DESC, mu.text COLLATE "C", mu.occurred_start NULLS FIRST, mu.mentioned_at NULLS FIRST, ss.id
+                ORDER BY ss.score DESC, mu.text COLLATE "C", mu.occurred_start NULLS FIRST, mu.mentioned_at NULLS FIRST, mu.chunk_id COLLATE "C" NULLS FIRST, ss.id
             ),
             causal_scored AS (
                 SELECT DISTINCT ON (mu.id) mu.id, ml.weight AS score

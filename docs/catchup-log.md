@@ -610,6 +610,37 @@ Tests:
 `TestRecallHTTPGolden` (stage-1b `public-noindex` snapshot) on PR 1 + PR 2: 1 of 180 bodies differs (`en-0130`, a
 German date only text2date finds); with the text2date PR merged as well, 0 of 180.
 
+### L3 recall (PR 3): the H6 L01 tie
+
+Stage 1b found L01 `28-locomo-q031` and `29-locomo-q033` not identical under H6. MockLLM extracts the same fact
+from neighbouring chunks of one session (`session~5F3_0` and `_1`), so the RP-3 key reached the random id.
+`chunk_id` (`COLLATE "C"`, `NULLS FIRST`) now goes before `id` in refpatches 03, 04, 06, 07 and 08 and in the Go
+mirror (`recall.CompareTieKey`, the expansion CTEs, the spreading LATERAL). The recall SQL goldens are regenerated
+and `applied.lock` is updated. The shared reference venv has to be re-patched (`scripts/harness/apply-refpatches.sh`)
+after the merge.
+
+| H6 L01, exact-mock | before | after |
+|---|---|---|
+| runs, pairs | 4, 6 | 6, 15 |
+| `28-locomo-q031` differs | 6 of 6 | 0 of 15 |
+| `29-locomo-q033` differs | 5 of 6 | 11 of 15 |
+| replay misses | 0 | 0 |
+
+The rest of q033 is a second tie. Consolidation turns the two twin facts into two observations (`OBS33` from `MU28`,
+`OBS34` from `MU34`) that are equal in every field the key reads: text, times, tags, and a `chunk_id` that is NULL.
+Only their sources differ. Whichever one wins the id tie also decides which graph expansion follows, so results
+below rank 53 change. A content key would need the sources' chunks, which takes a join in every arm. This stays open
+(see the PR).
+
+`scripts/p3/gate.sh public` on this branch (base with #36, #37 and #40):
+
+| Gate | Result | Cause | Owner |
+|---|---|---|---|
+| G3-B, C, F, G, H, J, K, M3a-graph-order, D-E5, D-E5b | pass | | |
+| G3-A | fail | `TestOracleConsolidationRecall`: Go still scopes consolidation recall with all_strict/any, but 1.3.3 uses `exact` (`9965684c9`). It fails on the base branch as well | L2 |
+| G3-D-E1…E4 (self), G3-E | fail | the Python reference against itself: in 1 to 4 of 4300 requests, a relative date resolves from the real wall clock instead of the frozen one (`sy-ru-13.sdk` "three days ago" gives 2026-12-16 against 2026-02-26; `dt-0036.hermes` "2 weeks ago" is the same). libfaketime falls through to real time now and then | harness |
+| G3-I | fail | lint 0 issues; the unstable-sort check flags `slices.SortFunc` in `internal/store/pg/bulkdelete.go:240` (`81382cc6c`) | L5 |
+
 ### L2: consolidation prompts and pure functions (PR 1)
 
 Branch `sync/l2-prompts`. Ported:

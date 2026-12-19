@@ -32,6 +32,16 @@ func TestOrderSeedIDs(t *testing.T) {
 	}
 }
 
+func TestCompareTieKeyChunkBeforeID(t *testing.T) {
+	c0, c1 := "s_0", "s_1"
+	a := &RetrievalResult{ID: "a", Text: "same", FactType: "world", ChunkID: &c1}
+	b := &RetrievalResult{ID: "b", Text: "same", FactType: "world", ChunkID: &c0}
+	none := &RetrievalResult{ID: "c", Text: "same", FactType: "world"}
+	if CompareTieKey(b, a) >= 0 || CompareTieKey(none, b) >= 0 {
+		t.Fatal("chunk id does not decide before id")
+	}
+}
+
 func TestMergeGraph(t *testing.T) {
 	a, b, c, d := unit("4", "alpha"), unit("3", "beta", "x"), unit("2", "gamma"), unit("1", "delta", "x")
 	e := Expansion{

@@ -2,8 +2,8 @@ RP-3h (docs/deviations.md, Reference patches), recall SQL LIMIT ties (05 §9 #4-
 (pg/recall.py, after 04/06) and the graph expansion CTEs (`entity_expanded`, `semantic_expanded`,
 `observation_entity_expanded` and the observation `semantic_expanded`, db/ops_postgresql.py, after 01) break equal
 weights/scores by content, K = (text COLLATE "C", [fact_type,] occurred_start NULLS FIRST, mentioned_at NULLS FIRST,
-id), before their LIMIT, instead of heap/plan order. Since 1.3.3 the expansion ranks ids in `*_scored` CTEs with an
-`id` tie-break (random UUIDs); K goes before that `id` there and in the `*_expanded` re-sort.
+chunk_id COLLATE "C" NULLS FIRST, id), before their LIMIT, instead of heap/plan order. Since 1.3.3 the expansion
+ranks ids in `*_scored` CTEs with an `id` tie-break (random UUIDs); K goes before that `id` there and in the `*_expanded` re-sort.
 This changes recall SQL text: phase 3 runs without it (phase-3 §1.3 item 4, apply-refpatches.sh --without 08).
 Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, never to reference/.
 
@@ -16,8 +16,8 @@ Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, 
 -                GROUP BY t.unit_id
 -                ORDER BY score DESC, id
 +                JOIN {mu_table} mk ON mk.id = t.unit_id
-+                GROUP BY t.unit_id, mk.text, mk.occurred_start, mk.mentioned_at
-+                ORDER BY score DESC, mk.text COLLATE "C", mk.occurred_start NULLS FIRST, mk.mentioned_at NULLS FIRST, id
++                GROUP BY t.unit_id, mk.text, mk.occurred_start, mk.mentioned_at, mk.chunk_id
++                ORDER BY score DESC, mk.text COLLATE "C", mk.occurred_start NULLS FIRST, mk.mentioned_at NULLS FIRST, mk.chunk_id COLLATE "C" NULLS FIRST, id
                  LIMIT $3
              ),
              entity_expanded AS (
@@ -25,7 +25,7 @@ Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, 
                         es.score, 'entity'::text AS source
                  FROM entity_scored es JOIN {mu_table} mu ON mu.id = es.id
 -                ORDER BY es.score DESC, es.id
-+                ORDER BY es.score DESC, mu.text COLLATE "C", mu.occurred_start NULLS FIRST, mu.mentioned_at NULLS FIRST, es.id
++                ORDER BY es.score DESC, mu.text COLLATE "C", mu.occurred_start NULLS FIRST, mu.mentioned_at NULLS FIRST, mu.chunk_id COLLATE "C" NULLS FIRST, es.id
              )"""
  
      def build_semantic_causal_cte(
@@ -45,8 +45,8 @@ Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, 
 -                GROUP BY id
 -                ORDER BY score DESC, id
 +                JOIN {mu_table} mk ON mk.id = sem_raw.id
-+                GROUP BY sem_raw.id, mk.text, mk.occurred_start, mk.mentioned_at
-+                ORDER BY score DESC, mk.text COLLATE "C", mk.occurred_start NULLS FIRST, mk.mentioned_at NULLS FIRST, id
++                GROUP BY sem_raw.id, mk.text, mk.occurred_start, mk.mentioned_at, mk.chunk_id
++                ORDER BY score DESC, mk.text COLLATE "C", mk.occurred_start NULLS FIRST, mk.mentioned_at NULLS FIRST, mk.chunk_id COLLATE "C" NULLS FIRST, id
                  LIMIT $3
              ),
              semantic_expanded AS (
@@ -54,7 +54,7 @@ Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, 
                         ss.score, 'semantic'::text AS source
                  FROM semantic_scored ss JOIN {mu_table} mu ON mu.id = ss.id
 -                ORDER BY ss.score DESC, ss.id
-+                ORDER BY ss.score DESC, mu.text COLLATE "C", mu.occurred_start NULLS FIRST, mu.mentioned_at NULLS FIRST, ss.id
++                ORDER BY ss.score DESC, mu.text COLLATE "C", mu.occurred_start NULLS FIRST, mu.mentioned_at NULLS FIRST, mu.chunk_id COLLATE "C" NULLS FIRST, ss.id
              ),
              causal_scored AS (
                  SELECT DISTINCT ON (mu.id) mu.id, ml.weight AS score
@@ -65,8 +65,8 @@ Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, 
 -                GROUP BY c.id
 -                ORDER BY score DESC, c.id
 +                JOIN {mu_table} mk ON mk.id = c.id
-+                GROUP BY c.id, mk.text, mk.occurred_start, mk.mentioned_at
-+                ORDER BY score DESC, mk.text COLLATE "C", mk.occurred_start NULLS FIRST, mk.mentioned_at NULLS FIRST, c.id
++                GROUP BY c.id, mk.text, mk.occurred_start, mk.mentioned_at, mk.chunk_id
++                ORDER BY score DESC, mk.text COLLATE "C", mk.occurred_start NULLS FIRST, mk.mentioned_at NULLS FIRST, mk.chunk_id COLLATE "C" NULLS FIRST, c.id
                  LIMIT $2
              ),
              observation_entity_expanded AS (
@@ -75,7 +75,7 @@ Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, 
                  FROM scored sc
                  JOIN {mu_table} mu ON mu.id = sc.id
 -                ORDER BY sc.score DESC, sc.id
-+                ORDER BY sc.score DESC, mu.text COLLATE "C", mu.occurred_start NULLS FIRST, mu.mentioned_at NULLS FIRST, sc.id
++                ORDER BY sc.score DESC, mu.text COLLATE "C", mu.occurred_start NULLS FIRST, mu.mentioned_at NULLS FIRST, mu.chunk_id COLLATE "C" NULLS FIRST, sc.id
              ),
              -- GROUP BY + MAX(weight) for semantic, DISTINCT ON for causal,
              -- hardcoded to fact_type='observation', ids first and columns after.
@@ -92,21 +92,21 @@ Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, 
 -                GROUP BY id
 -                ORDER BY score DESC, id LIMIT $2
 +                JOIN {mu_table} mk ON mk.id = sem_raw.id
-+                GROUP BY sem_raw.id, mk.text, mk.occurred_start, mk.mentioned_at
-+                ORDER BY score DESC, mk.text COLLATE "C", mk.occurred_start NULLS FIRST, mk.mentioned_at NULLS FIRST, id LIMIT $2
++                GROUP BY sem_raw.id, mk.text, mk.occurred_start, mk.mentioned_at, mk.chunk_id
++                ORDER BY score DESC, mk.text COLLATE "C", mk.occurred_start NULLS FIRST, mk.mentioned_at NULLS FIRST, mk.chunk_id COLLATE "C" NULLS FIRST, id LIMIT $2
              ),
              semantic_expanded AS (
                  SELECT {memory_unit_columns("mu", indent=23)},
                         ss.score, 'semantic'::text AS source
                  FROM semantic_scored ss JOIN {mu_table} mu ON mu.id = ss.id
 -                ORDER BY ss.score DESC, ss.id
-+                ORDER BY ss.score DESC, mu.text COLLATE "C", mu.occurred_start NULLS FIRST, mu.mentioned_at NULLS FIRST, ss.id
++                ORDER BY ss.score DESC, mu.text COLLATE "C", mu.occurred_start NULLS FIRST, mu.mentioned_at NULLS FIRST, mu.chunk_id COLLATE "C" NULLS FIRST, ss.id
              ),
              causal_scored AS (
                  SELECT DISTINCT ON (mu.id) mu.id, ml.weight AS score
 --- a/hindsight_api/engine/memories/pg/recall.py
 +++ b/hindsight_api/engine/memories/pg/recall.py
-@@ -674,10 +674,12 @@
+@@ -675,10 +675,12 @@
                  CROSS JOIN LATERAL (
                      SELECT ml.to_unit_id, ml.weight, ml.link_type
                      FROM {fq_table("memory_links")} ml
@@ -116,7 +116,7 @@ Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, 
                        AND ml.weight >= 0.1
 -                    ORDER BY ml.weight DESC
 +                    ORDER BY ml.weight DESC, mt.text COLLATE "C", mt.fact_type, mt.occurred_start NULLS FIRST,
-+                             mt.mentioned_at NULLS FIRST, ml.link_type, ml.to_unit_id
++                             mt.mentioned_at NULLS FIRST, mt.chunk_id COLLATE "C" NULLS FIRST, ml.link_type, ml.to_unit_id
                      LIMIT $5
                  ) l
                  JOIN {fq_table("memory_units")} mu ON mu.id = l.to_unit_id
