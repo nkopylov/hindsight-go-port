@@ -535,6 +535,14 @@ and `lang`, both servers equal); this also refreshes the retain and consolidatio
 providers of the reflect preview are 1.3.3's (`openai` and `gemini` added). Not in L4's packages and not done here:
 the `tools_via_schema` JSON-string call (`b96249ee0`) and the `num_ctx` reflect budget in config (`410035a1f`).
 
+Gates on this branch: G5.3 22 of 23 scenarios green; N02 differs only in the stored mental-model
+`reflect_response` (its `based_on` facts lack their dates, `3f0792309`, the L4 refresh PR). `TestOracleOnSnapshot`
+(`internal/reflect/tools`, the 1.3.3 snapshots of the pages PR): 3000 cases, 0 mismatches, against `expand` and
+`search_observations` mismatches before. mcpdiff default and audit, multi and single: 0 differences. S40
+(`scripts/p5/replay.sh S40`, `P5_PROFILE=exact-retain`, the profile it was recorded on): Python and Go 0 misses,
+equal dumps and answers; `hsrun compare` differs only in SQL statement counts of retain (L1) and the worker claim
+(L5). DV-S2 is closed.
+
 ### L3 recall (PR 1): proof_count, literal search text, recall SQL, wordless query, rerank context
 
 | Commit | Go | Tests |
