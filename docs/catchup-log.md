@@ -438,6 +438,32 @@ consolidation with an LLM. The stats corpus covers the summary instead (19 cases
 - Session config: all 11 `HINDSIGHT_API_*SESSION*` keys of 1.3.3 are parsed with the same defaults and used.
   With this PR, `SESSION_RETENTION_DAYS` is used too.
 
+### L6: the memory check (PR 3 of 4)
+
+`internal/sessions.Service.check` ports `_check`: one reflect per settled moment (budget low, 600 tokens,
+mental models excluded, 120 s), then the filters (`says_no_problem`, `retells_instructions`, `is_repeat`,
+`_from_this_session`), `_source_of` for the quote, the bank-wide thought number under the bank row lock, and
+the moment record with its trace. `runChecks` sets `checking_since` and runs the check after the take.
+The handlers give the service the reflect service, `memories.Get` and `documents.GetChunk`.
+
+- DV-S2 changes: the check runs; what is left is reflect's `abstain` and text-only evidence (L4, `111c24e53`).
+- MCP: `internal/mcp/tools.SessionTools` holds the bodies of `list_sessions`, `search_sessions` and
+  `get_session` (`_list_sessions`, `_search_sessions`, `_get_session`, `_clip_turn`, `_aware`). The catalog
+  entries and the tools/list goldens are L5's (MCP registry); the three `register` lines follow them.
+- Retain hooks: the `retain` outbox and "retain session" of 1.3.3 belong to store-owned memories
+  (`MemoriesExtension`, D9), not to live sessions. `test_retain_outbox_session.py` is not ported.
+- Ported tests: the check, source and numbering tests of `test_sessions.py` (`check_integration_test.go`: 21 tests
+  for 22 Python ones) and `test_mcp_session_tools_list_search_and_read_within_hatchery_limits`. Not ported:
+  `test_oracle_sessions.py` (Oracle, D9), `test_session_turn_store_routing.py` (extension turn stores, D9;
+  `turn_snippet` is `ts_headline` in Go), `test_session_watch_question_behaviour.py` (a live model and an LLM
+  judge on the 1.3.3 reflect with `abstain`, L4).
+- Replay: `corpus/synthetic/S40-session-thoughts.yaml` (a rule, a request, an edit against it). Recorded
+  against Python 1.3.3 with the local `qwen4-35b-a3b` through stage 1b's `local_upstream.py` (D-4, no
+  spend): 12 chat and 7 embedding recordings. `hsrun repeat --server python --mode replay --runs 2`: identical,
+  0 misses. Go misses on the retain chat (L1) and, after that, on reflect (L4).
+- `harness/dump/tables.yaml`: `ms` is volatile (moment and trace-step durations) and `trace.steps` is
+  unordered (`_trace_steps` sorts by start time in ms, which ties).
+
 ### L5: MCP
 
 The catalogue follows 1.3.3: 44 tools on `/mcp/` and 41 on `/mcp/{bank}/`. The three session tools are

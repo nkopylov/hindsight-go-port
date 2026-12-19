@@ -2796,6 +2796,17 @@ internal/sessions.Service.searchTurns	engine/sessions/turns.py:232	L6
 internal/sessions.Service.dropUpTo	engine/sessions/turns.py:369	L6
 internal/sessions.idfTermCTEs	knowledge/store.py:1515	L6
 internal/sessions.IndexedText	_text_search.py:75	L6
+internal/sessions.Service.check	engine/sessions/service.py:1093	L6
+internal/sessions.Service.fromThisSession	engine/sessions/service.py:1302	L6
+internal/sessions.Service.sourceOf	engine/sessions/service.py:1341	L6
+internal/sessions.traceSteps	engine/sessions/service.py:515	L6
+internal/sessions.Service.recentThoughts	engine/sessions/service.py:445	L6
+internal/sessions.Service.thoughtsNumbered	engine/sessions/service.py:460	L6
+internal/mcp/tools.SessionTools.List	mcp_tools.py:5952	L6
+internal/mcp/tools.SessionTools.Search	mcp_tools.py:5981	L6
+internal/mcp/tools.SessionTools.Get	mcp_tools.py:6010	L6
+internal/mcp/tools.clipTurn	mcp_tools.py:5923	L6
+internal/mcp/tools.aware	mcp_tools.py:5902	L6
 internal/httpapi/handlers.Server.registerSessions	api/http.py:325	L6
 internal/httpapi/handlers.Server.appendSession	api/http.py:8159	L6
 internal/httpapi/handlers.Server.listSessions	api/http.py:8186	L6
