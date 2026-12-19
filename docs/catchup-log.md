@@ -420,6 +420,24 @@ test runs only the paths with a Go route (`delete_one` and `delete_many` have no
 Not ported as tests: upstream `test_memories_timeseries_counts_every_row_in_the_window` needs retain and
 consolidation with an LLM. The stats corpus covers the summary instead (19 cases, all equal to Python).
 
+### L6: retention and the session turn index (PR 4 of 4)
+
+- Maintenance: with sessions on and `SESSION_RETENTION_DAYS` > 0 (default 7), the retention sweep removes
+  `session_moments` older than the window by `at` and `session_turns` by `created_at`. Both are keyed by
+  `(bank_id, session_id, seq)`. A turn not yet saved into its session's document stays, unless the session
+  has `document` off. The session row and its counts stay. The chunk SQL matches the 1.3.3 render
+  (`testdata/sql/phase4/retention_session_{moments,turns}.sql`, two new cases in `render_sql_phase4.py`).
+  `test_retention_removes_old_moments_and_saved_turns_never_an_unsaved_one` and
+  `test_retention_removes_old_turns_of_a_session_that_does_not_save` are ported as
+  `TestSessionRetention`, and the gate (sessions on, days > 0) as `TestSessionRetentionRunsOnlyWithSessionsOn`.
+- Startup: a missing `idx_session_turns_text_search` is rebuilt the way `create_session_turns_native_index`
+  builds it (GIN on `(bank_id, search_vector)`, `fastupdate = off`), as 1.3.3's text-search reconcile
+  does. Verify no longer refuses that schema. Like 1.3.3, the reconcile skips a table that does not exist.
+  `expected.fingerprint` was regenerated (`schemasnap -head`): the index moves to the optional section.
+  `TestVerifyRebuildsIndexes` drops it too. This closes the Stage 1 note above.
+- Session config: all 11 `HINDSIGHT_API_*SESSION*` keys of 1.3.3 are parsed with the same defaults and used.
+  With this PR, `SESSION_RETENTION_DAYS` is used too.
+
 ### L6: the memory check (PR 3 of 4)
 
 `internal/sessions.Service.check` ports `_check`: one reflect per settled moment (budget low, 600 tokens,
