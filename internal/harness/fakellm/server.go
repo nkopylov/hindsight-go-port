@@ -85,7 +85,7 @@ func (s *Server) Handler() http.Handler {
 	serve := http.HandlerFunc(s.serve)
 	messages, generate := Messages(serve), Generate(serve)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		path := strings.TrimPrefix(strings.TrimRight(r.URL.Path, "/"), "/v1")
+		path := apiPath(r.URL.Path)
 		switch {
 		case r.Method == http.MethodPost && path == "/messages":
 			messages.ServeHTTP(w, r)
@@ -98,7 +98,7 @@ func (s *Server) Handler() http.Handler {
 }
 
 func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
-	path := strings.TrimPrefix(strings.TrimRight(r.URL.Path, "/"), "/v1")
+	path := apiPath(r.URL.Path)
 	if r.Method != http.MethodPost || (path != "/chat/completions" && path != "/embeddings") {
 		writeError(w, http.StatusNotFound, "fake: no route "+r.Method+" "+r.URL.Path)
 		return
@@ -309,4 +309,13 @@ func (r *Running) Close() error {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	return r.srv.Shutdown(ctx)
+}
+
+// apiPath is the request path without its trailing "/" and its "/v1beta" (Gemini) or "/v1" prefix.
+func apiPath(p string) string {
+	p = strings.TrimRight(p, "/")
+	if rest, ok := strings.CutPrefix(p, "/v1beta"); ok {
+		return rest
+	}
+	return strings.TrimPrefix(p, "/v1")
 }
