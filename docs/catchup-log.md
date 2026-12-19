@@ -361,6 +361,23 @@ target (DV6-10).
   engine tests and the three of `test_chunk_position_label.py` (integration, MockLLM).
 - Not ported: the `_llm` tests (live model), `test_batch_api.py` (Batch API, P2-DV-5).
 
+### L1: retain lock order, exact entity lookup, deadlock retry (PR 2)
+
+- `dcfd4b767`: retain writes its temporal, semantic and causal links in one sorted insert
+  (`links.CreateRetainLinks`); a link batch above the chunk size takes `FOR KEY SHARE` on every endpoint first;
+  the entity stats flush locks every entity it touches ascending `FOR NO KEY UPDATE`, in its own transaction;
+  document delete and chunk delete lock their memories ascending first. `CausalLinks` now raises for any fact
+  without a unit id, as `_causal_links` does; the `retain.causal_links` binding calls `_causal_links`.
+- `e046e8165`: every entity text is looked up by exact lowercased name first (`ProbeExactEntities`, which
+  replaces `ProbeLabelEntities`); a regular text's hit skips the trigram probe, and co-occurrence is read only
+  for probed candidates plus exact hits an undecided mention names as nearby.
+- `bff870f88`: a streaming or delta write that dies as a deadlock victim runs again in place, up to 3 more
+  times (`pool.RetryIf` with `pool.IsDeadlock`); a new document is marked tracked only after its commit.
+- Tests: seeds `retain.causal_links` 3; oracle `retain.causal_links`; ported `test_entity_resolver_exact_first.py`
+  (4, SQL tracer), `test_retain_write_deadlock_retry.py` (2, a trigger raises 40P01 once) and the
+  `retry_if=is_deadlock` cases of `test_db_utils.py`. `phase2-replay --only R01` is green.
+- Not ported: `test_retain_lock_order_deadlocks.py` (concurrent-writer timing tests), the Oracle paths.
+
 ### L5 LLM layer
 
 Branch `sync/l5-llm`. Ported: 8d2fd7d0b (default model `gpt-6-luna`), the version bump 931ace5ed/a37f1f3bc/b4d423257

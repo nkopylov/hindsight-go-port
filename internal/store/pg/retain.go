@@ -263,6 +263,9 @@ func (s *Store) DocumentUnitIDs(ctx context.Context, c *tx.Conn, bankID, documen
 
 // DeleteDocumentUnits deletes every memory unit of the document.
 func (s *Store) DeleteDocumentUnits(ctx context.Context, c *tx.Conn, bankID, documentID string) error {
+	if err := s.lockMemoriesForDelete(ctx, c, bankID, "document_id = $2", documentID); err != nil {
+		return err
+	}
 	_, err := c.Exec(ctx, "DELETE FROM "+s.Table(ctx, "memory_units")+" WHERE document_id = $1 AND bank_id = $2", documentID, bankID)
 	return err
 }
@@ -359,6 +362,9 @@ func (s *Store) MemoryIDsForChunks(ctx context.Context, c *tx.Conn, bankID strin
 // links and then the chunks in a total order.
 func (s *Store) DeleteChunks(ctx context.Context, c *tx.Conn, bankID string, chunkIDs []string) error {
 	mu, ml, ch := s.Table(ctx, "memory_units"), s.Table(ctx, "memory_links"), s.Table(ctx, "chunks")
+	if err := s.lockMemoriesForDelete(ctx, c, bankID, "chunk_id = ANY($2::text[])", chunkIDs); err != nil {
+		return err
+	}
 	if _, err := c.Exec(ctx, `
         WITH target_units AS MATERIALIZED (
             SELECT id

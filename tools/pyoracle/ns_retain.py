@@ -838,26 +838,17 @@ def _lock_order_key(a):
     return [{"link": r, "key": links._lock_order_key(r)} for r in rows]
 
 
-class _LinkCapturingOps:
-    def __init__(self):
-        self.links = None
-
-    async def bulk_insert_links(self, conn, table, links, bank_id, nil_entity, chunk_size):
-        self.links = list(links)
-
-
 @fn("retain.causal_links")
 def _causal_links(a):
-    """_write_causal_links_batch with a capturing ops: the count and the rows handed to the bulk insert."""
+    """_causal_links: the count and the rows in the order _bulk_insert_links writes them."""
     links = _links()
     taxonomy = _arg(a, "taxonomy", str, "canonical")
     if taxonomy not in ("canonical", "legacy"):
         raise OracleArgError("taxonomy must be canonical or legacy")
     allowed = links.CANONICAL_CAUSAL_LINK_TYPES if taxonomy == "canonical" else links.LEGACY_CAUSAL_LINK_TYPES
     per_fact = [[_causal(r) for r in rels] for rels in _arg(a, "relations_per_fact", list)]
-    ops = _LinkCapturingOps()
-    count = asyncio.run(links._write_causal_links_batch(None, "b", _arg(a, "unit_ids", list), per_fact, allowed, ops=ops))
-    return {"count": count, "links": ops.links}
+    rows = links._causal_links(_arg(a, "unit_ids", list), per_fact, allowed)
+    return {"count": len(rows), "links": sorted(rows, key=links._lock_order_key)}
 
 
 @fn("retain.compute_semantic_links_within_batch")

@@ -17,6 +17,8 @@ type EntityCandidate struct {
 	LastSeen      *time.Time
 	MentionCount  *int64
 	QueryText     string
+	// EntityKind is set by ProbeExactEntities only.
+	EntityKind string
 }
 
 // MissingEntity is an existing entity whose lowercased name equals InputName's.
@@ -48,7 +50,7 @@ func (s *Store) HasPgTrgm(ctx context.Context, c *tx.Conn) (bool, error) {
 	return ok, err
 }
 
-func scanCandidates(rows pgx.Rows, err error) ([]EntityCandidate, error) {
+func scanCandidates(rows pgx.Rows, err error, withKind bool) ([]EntityCandidate, error) {
 	if err != nil {
 		return nil, err
 	}
@@ -58,7 +60,11 @@ func scanCandidates(rows pgx.Rows, err error) ([]EntityCandidate, error) {
 		var c EntityCandidate
 		var id uuid.UUID
 		var metadata any
-		if err := rows.Scan(&id, &c.CanonicalName, &metadata, &c.LastSeen, &c.MentionCount, &c.QueryText); err != nil {
+		dest := []any{&id, &c.CanonicalName, &metadata, &c.LastSeen, &c.MentionCount}
+		if withKind {
+			dest = append(dest, &c.EntityKind)
+		}
+		if err := rows.Scan(append(dest, &c.QueryText)...); err != nil {
 			return nil, err
 		}
 		c.ID = id.String()
@@ -67,18 +73,18 @@ func scanCandidates(rows pgx.Rows, err error) ([]EntityCandidate, error) {
 	return out, rows.Err()
 }
 
-// ProbeLabelEntities is the exact case-insensitive lookup of label texts.
-func (s *Store) ProbeLabelEntities(ctx context.Context, c *tx.Conn, bankID string, texts []string) ([]EntityCandidate, error) {
+// ProbeExactEntities is the exact case-insensitive lookup of texts, with each row's entity_kind.
+func (s *Store) ProbeExactEntities(ctx context.Context, c *tx.Conn, bankID string, texts []string) ([]EntityCandidate, error) {
 	rows, err := c.Query(ctx, `
                         SELECT e.id, e.canonical_name, e.metadata, e.last_seen, e.mention_count,
-                               q.query_text
+                               e.entity_kind, q.query_text
                         FROM unnest($2::text[]) AS q(query_text)
                         JOIN `+s.Table(ctx, "entities")+` e ON (
                             e.bank_id = $1
                             AND LOWER(e.canonical_name) = LOWER(q.query_text)
                         )
                         `, bankID, texts)
-	return scanCandidates(rows, err)
+	return scanCandidates(rows, err, true)
 }
 
 // ProbeTrigramEntities returns, per text, the at most limit non-label entities whose lowercased
@@ -99,7 +105,7 @@ func (s *Store) ProbeTrigramEntities(ctx context.Context, c *tx.Conn, bankID str
                             LIMIT $3
                         ) c
                         `, bankID, texts, limit)
-	return scanCandidates(rows, err)
+	return scanCandidates(rows, err, false)
 }
 
 // EntityCooccurrencePairs are the co-occurrence rows touching any of ids.
@@ -254,4 +260,10 @@ func (s *Store) FlushEntityCooccurrences(ctx context.Context, c *tx.Conn, pairs 
 		b.Queue(query, id1, id2, p.Count, p.LastCooccurred)
 	}
 	return c.Raw().SendBatch(ctx, b).Close()
+}
+
+// LockEntitiesForUpdate locks the entities ids, ascending, FOR NO KEY UPDATE.
+func (s *Store) LockEntitiesForUpdate(ctx context.Context, c *tx.Conn, ids []string) error {
+	_, err := c.Exec(ctx, "SELECT id FROM "+s.Table(ctx, "entities")+" WHERE id = ANY($1::uuid[]) ORDER BY id FOR NO KEY UPDATE", ids)
+	return err
 }
