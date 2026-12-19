@@ -19,6 +19,8 @@ import (
 // Tools runs tool bodies against an Engine; Call is the server's ToolFunc.
 type Tools struct {
 	Engine Engine
+	// Sessions backs list_sessions, search_sessions and get_session.
+	Sessions *SessionTools
 	// Logger receives the failure log lines; slog.Default when nil.
 	Logger *slog.Logger
 }

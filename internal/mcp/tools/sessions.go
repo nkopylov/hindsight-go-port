@@ -10,11 +10,38 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apiresp"
 	"github.com/nkopylov/hindsight-go-port/internal/mcp/args"
+	"github.com/nkopylov/hindsight-go-port/internal/mcp/catalog"
+	"github.com/nkopylov/hindsight-go-port/internal/mcp/server"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyre"
 	"github.com/nkopylov/hindsight-go-port/internal/sessions"
 )
+
+func init() {
+	register("list_sessions", func(ctx context.Context, x *call, a *catalog.ListSessionsArgs) (*server.Result, error) {
+		return x.run(ctx, spec{bankID: a.BankID, action: "listing sessions"}, func(bank string) (any, error) {
+			return x.sessions().List(ctx, x.rc(), bank, a.StartDate, a.EndDate, a.Cursor, a.Limit)
+		})
+	})
+	register("search_sessions", func(ctx context.Context, x *call, a *catalog.SearchSessionsArgs) (*server.Result, error) {
+		return x.run(ctx, spec{bankID: a.BankID, action: "searching sessions"}, func(bank string) (any, error) {
+			return x.sessions().Search(ctx, x.rc(), bank, a.Query, a.SessionIDs, a.StartDate, a.EndDate, a.Role, a.Limit)
+		})
+	})
+	register("get_session", func(ctx context.Context, x *call, a *catalog.GetSessionArgs) (*server.Result, error) {
+		return x.run(ctx, spec{bankID: a.BankID, action: "reading a session"}, func(bank string) (any, error) {
+			return x.sessions().Get(ctx, x.rc(), bank, a.SessionID, a.FromSeq, a.ToSeq, a.Limit)
+		})
+	})
+}
+
+func (x *call) sessions() *SessionTools {
+	if x.Sessions == nil {
+		return &SessionTools{}
+	}
+	return x.Sessions
+}
 
 // The session tools' limits (mcp_tools.py).
 const (
