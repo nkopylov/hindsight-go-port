@@ -1,0 +1,578 @@
+{
+ "route": 37,
+ "name": "api_invalidate_memories",
+ "methods": [
+  "POST"
+ ],
+ "path": "/v1/default/banks/{bank_id}/memories/invalidate",
+ "cases": [
+  {
+   "name": "valid",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/memories/invalidate",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"memory_ids\": [\"g4\"]}",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Invalid memory_id: 'g4' is not a valid UUID\"}"
+   }
+  },
+  {
+   "name": "unknown-query",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/memories/invalidate",
+   "query": "zz_unknown=1\u0026zz_unknown=2\u0026zz_other",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"memory_ids\": [\"g4\"]}",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json",
+     "x-ignored-params": "zz_unknown, zz_other"
+    },
+    "body": "{\"detail\":\"Invalid memory_id: 'g4' is not a valid UUID\"}"
+   }
+  },
+  {
+   "name": "body:unknown-key",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/memories/invalidate",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"memory_ids\": [\"g4\"], \"zz_unknown\": 1}",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json",
+     "x-ignored-params": "zz_unknown"
+    },
+    "body": "{\"detail\":\"Invalid memory_id: 'g4' is not a valid UUID\"}"
+   }
+  },
+  {
+   "name": "body:malformed",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/memories/invalidate",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"a\": ",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"json_invalid\",\"loc\":[\"body\",6],\"msg\":\"JSON decode error\",\"input\":{},\"ctx\":{\"error\":\"Expecting value\"}}]}"
+   }
+  },
+  {
+   "name": "body:trailing-data",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/memories/invalidate",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"memory_ids\": [\"g4\"]} x",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"json_invalid\",\"loc\":[\"body\",23],\"msg\":\"JSON decode error\",\"input\":{},\"ctx\":{\"error\":\"Extra data\"}}]}"
+   }
+  },
+  {
+   "name": "body:empty",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/memories/invalidate",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
+   }
+  },
+  {
+   "name": "body:no-content-type",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/memories/invalidate",
+   "body": "{\"memory_ids\": [\"g4\"]}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":\"{\\\"memory_ids\\\": [\\\"g4\\\"]}\"}]}"
+   }
+  },
+  {
+   "name": "body:text-plain",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/memories/invalidate",
+   "headers": [
+    [
+     "Content-Type",
+     "text/plain"
+    ]
+   ],
+   "body": "{\"memory_ids\": [\"g4\"]}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":\"{\\\"memory_ids\\\": [\\\"g4\\\"]}\"}]}"
+   }
+  },
+  {
+   "name": "body:vnd-json",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/memories/invalidate",
+   "headers": [
+    [
+     "Content-Type",
+     "application/vnd.api+json"
+    ]
+   ],
+   "body": "{\"memory_ids\": [\"g4\"]}",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Invalid memory_id: 'g4' is not a valid UUID\"}"
+   }
+  },
+  {
+   "name": "body:json-charset",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/memories/invalidate",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=utf-8"
+    ]
+   ],
+   "body": "{\"memory_ids\": [\"g4\"]}",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Invalid memory_id: 'g4' is not a valid UUID\"}"
+   }
+  },
+  {
+   "name": "body:array",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/memories/invalidate",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "[]",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":[]}]}"
+   }
+  },
+  {
+   "name": "body:string",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/memories/invalidate",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "\"x\"",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":\"x\"}]}"
+   }
+  },
+  {
+   "name": "body:null",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/memories/invalidate",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "null",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":null}]}"
+   }
+  },
+  {
+   "name": "body:number",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/memories/invalidate",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "5",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":5}]}"
+   }
+  },
+  {
+   "name": "body:invalid-utf8",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/memories/invalidate",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body_b64": "eyJhIjogIv8ifQ==",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"There was an error parsing the body\"}"
+   }
+  },
+  {
+   "name": "body:missing:memory_ids",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/memories/invalidate",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"memory_ids\"],\"msg\":\"Field required\",\"input\":{}}]}"
+   }
+  },
+  {
+   "name": "body:memory_ids=null",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/memories/invalidate",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"memory_ids\": null}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"list_type\",\"loc\":[\"body\",\"memory_ids\"],\"msg\":\"Input should be a valid list\",\"input\":null}]}"
+   }
+  },
+  {
+   "name": "body:memory_ids=string",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/memories/invalidate",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"memory_ids\": \"x\"}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"list_type\",\"loc\":[\"body\",\"memory_ids\"],\"msg\":\"Input should be a valid list\",\"input\":\"x\"}]}"
+   }
+  },
+  {
+   "name": "body:memory_ids=item-int",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/memories/invalidate",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"memory_ids\": [1]}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"memory_ids\",0],\"msg\":\"Input should be a valid string\",\"input\":1}]}"
+   }
+  },
+  {
+   "name": "body:memory_ids=item-null",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/memories/invalidate",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"memory_ids\": [\"a\", null]}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"memory_ids\",1],\"msg\":\"Input should be a valid string\",\"input\":null}]}"
+   }
+  },
+  {
+   "name": "body:memory_ids=dict",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/memories/invalidate",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"memory_ids\": {}}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"list_type\",\"loc\":[\"body\",\"memory_ids\"],\"msg\":\"Input should be a valid list\",\"input\":{}}]}"
+   }
+  },
+  {
+   "name": "body:reason=int",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/memories/invalidate",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"memory_ids\": [\"g4\"], \"reason\": 5}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"reason\"],\"msg\":\"Input should be a valid string\",\"input\":5}]}"
+   }
+  },
+  {
+   "name": "body:reason=bool",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/memories/invalidate",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"memory_ids\": [\"g4\"], \"reason\": true}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"reason\"],\"msg\":\"Input should be a valid string\",\"input\":true}]}"
+   }
+  },
+  {
+   "name": "body:reason=list",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/memories/invalidate",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"memory_ids\": [\"g4\"], \"reason\": [\"a\"]}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"reason\"],\"msg\":\"Input should be a valid string\",\"input\":[\"a\"]}]}"
+   }
+  },
+  {
+   "name": "body:reason=empty",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/memories/invalidate",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"memory_ids\": [\"g4\"], \"reason\": \"\"}",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Invalid memory_id: 'g4' is not a valid UUID\"}"
+   }
+  },
+  {
+   "name": "body:all-invalid",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/memories/invalidate",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"memory_ids\": null, \"reason\": 5}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"list_type\",\"loc\":[\"body\",\"memory_ids\"],\"msg\":\"Input should be a valid list\",\"input\":null},{\"type\":\"string_type\",\"loc\":[\"body\",\"reason\"],\"msg\":\"Input should be a valid string\",\"input\":5}]}"
+   }
+  },
+  {
+   "name": "path:bank_id=missing-bank",
+   "method": "POST",
+   "path": "/v1/default/banks/g4-missing/memories/invalidate",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"memory_ids\": [\"g4\"]}",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Invalid memory_id: 'g4' is not a valid UUID\"}"
+   }
+  },
+  {
+   "name": "path:bank_id=encoded-slash",
+   "method": "POST",
+   "path": "/v1/default/banks/a%2Fb/memories/invalidate",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"memory_ids\": [\"g4\"]}",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Not Found\"}"
+   }
+  },
+  {
+   "name": "routing:trailing-slash",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/memories/invalidate/",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"memory_ids\": [\"g4\"]}",
+   "routing": true,
+   "response": {
+    "status": 307,
+    "headers": {
+     "location": "http://testserver/v1/default/banks/g4bank/memories/invalidate"
+    },
+    "body": ""
+   }
+  },
+  {
+   "name": "routing:wrong-method",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/memories/invalidate",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"memory_ids\": [\"g4\"]}",
+   "routing": true,
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Invalid memory_id: 'invalidate' is not a valid UUID\"}"
+   }
+  }
+ ]
+}

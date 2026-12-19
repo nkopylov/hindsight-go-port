@@ -18,6 +18,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/errmap"
 	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
 	"github.com/nkopylov/hindsight-go-port/internal/tags"
 )
 
@@ -59,6 +60,9 @@ func (s *Server) registerDocuments() error {
 		return err
 	}
 	if err := s.Handle(http.MethodPost, doc+"/reprocess", d.reprocess); err != nil {
+		return err
+	}
+	if err := s.Handle(http.MethodPost, "/v1/default/banks/{bank_id}/documents/delete", d.deleteMany); err != nil {
 		return err
 	}
 	return s.Handle(http.MethodDelete, doc, d.delete)
@@ -142,6 +146,52 @@ func (d documentRoutes) delete(w http.ResponseWriter, r *http.Request, b *bindin
 	writeModel(w, apiresp.DeleteDocumentResponse{Success: true,
 		Message:    fmt.Sprintf("Document '%s' and %d associated memory units deleted successfully", documentID, res.MemoryUnitsDeleted),
 		DocumentID: documentID, MemoryUnitsDeleted: int(res.MemoryUnitsDeleted)})
+}
+
+func (d documentRoutes) deleteMany(w http.ResponseWriter, r *http.Request, b *binding.Bound) {
+	bankID, _ := b.Values["bank_id"].(string)
+	var req apireq.DeleteDocumentsRequest
+	if err := b.DecodeModel("body", &req); err != nil {
+		errmap.WriteEscaped(w, err)
+		return
+	}
+	sel := pg.DocumentSelector{TagsMatch: tags.AnyStrict}
+	if v, ok := set(req.DocumentIds); ok {
+		sel.DocumentIDs = append([]string{}, v...)
+	}
+	if v, ok := set(req.IdPrefix); ok {
+		sel.IDPrefix = &v
+	}
+	if v, ok := set(req.Tags); ok {
+		sel.Tags = v
+	}
+	if req.TagsMatch != nil {
+		sel.TagsMatch = tags.Match(*req.TagsMatch)
+	}
+	if v, ok := set(req.Metadata); ok {
+		sel.Metadata = v
+	}
+	if sel.IsEmpty() {
+		errmap.Write(w, errmap.New(http.StatusUnprocessableEntity, documents.EmptySelectorMsg))
+		return
+	}
+	where := "POST /v1/default/banks/" + bankID + "/documents/delete"
+	if req.DryRun != nil && *req.DryRun {
+		n, err := d.svc.PreviewDelete(r.Context(), RequestContext(r), bankID, sel)
+		if err != nil {
+			WriteError(w, err, where)
+			return
+		}
+		writeModel(w, apiresp.DeleteDocumentsResponse{DryRun: true, Counts: &apiresp.DocumentDeleteCounts{Documents: n.Documents,
+			MemoryUnits: n.MemoryUnits, Observations: n.Observations, SourcesRequeued: n.SourcesRequeued}})
+		return
+	}
+	res, err := d.svc.SubmitDelete(r.Context(), RequestContext(r), bankID, sel)
+	if err != nil {
+		WriteError(w, err, where)
+		return
+	}
+	writeModel(w, apiresp.DeleteDocumentsResponse{OperationID: &res.OperationID})
 }
 
 func docInt(v any, def int64) int64 {

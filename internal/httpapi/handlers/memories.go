@@ -52,6 +52,9 @@ func (s *Server) registerMemories() error {
 	if err := s.Handle(http.MethodPost, "/v1/default/banks/{bank_id}/memories/get", m.getMany); err != nil {
 		return err
 	}
+	if err := s.Handle(http.MethodPost, "/v1/default/banks/{bank_id}/memories/invalidate", m.invalidateMany); err != nil {
+		return err
+	}
 	return s.Handle(http.MethodPatch, memory, m.update)
 }
 
@@ -75,6 +78,29 @@ func (m memoryRoutes) getMany(w http.ResponseWriter, r *http.Request, b *binding
 	out.Set("items", found.Items)
 	out.Set("missing", missing)
 	writeRaw(w, out)
+}
+
+func (m memoryRoutes) invalidateMany(w http.ResponseWriter, r *http.Request, b *binding.Bound) {
+	bankID, _ := b.Values["bank_id"].(string)
+	var req apireq.InvalidateMemoriesRequest
+	if err := b.DecodeModel("request", &req); err != nil {
+		errmap.WriteEscaped(w, err)
+		return
+	}
+	var reason *string
+	if v, ok := set(req.Reason); ok {
+		reason = &v
+	}
+	res, err := m.cur.InvalidateMany(r.Context(), RequestContext(r), bankID, req.MemoryIds, reason)
+	if err != nil {
+		WriteError(w, err, "/v1/default/banks/"+bankID+"/memories/invalidate")
+		return
+	}
+	resp := apiresp.InvalidateMemoriesResponse{Results: make([]apiresp.MemoryInvalidateResult, len(res))}
+	for i, x := range res {
+		resp.Results[i] = apiresp.MemoryInvalidateResult{MemoryID: x.MemoryID, Status: x.Status}
+	}
+	writeModel(w, resp)
 }
 
 func (s *Server) curation() *curation.Service {

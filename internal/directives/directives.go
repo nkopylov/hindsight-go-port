@@ -284,12 +284,8 @@ func (s *Service) Create(ctx context.Context, rc *engine.RequestContext, bankID 
 		tagList = []string{}
 	}
 	var d *Directive
-	var created bool
-	err = s.e.Pool.RetryTx(ctx, func(ctx context.Context, c *tx.Conn) error {
+	err = s.banks.WriteInBank(ctx, rc, bankID, func(ctx context.Context, c *tx.Conn) error {
 		var err error
-		if created, err = s.banks.EnsureBankExists(ctx, rc, bankID, c); err != nil {
-			return err
-		}
 		d, err = scanDirective(c.QueryRow(ctx, `
                         INSERT INTO `+s.table(ctx)+`
                         (bank_id, name, content, priority, is_active, tags)
@@ -300,9 +296,6 @@ func (s *Service) Create(ctx context.Context, rc *engine.RequestContext, bankID 
 	})
 	if err != nil {
 		return nil, err
-	}
-	if created {
-		s.banks.ApplyDefaultTemplate(ctx, rc, bankID)
 	}
 	slog.InfoContext(ctx, fmt.Sprintf("[DIRECTIVES] Created directive '%s' for bank %s", in.Name, bankID))
 	return d, nil
