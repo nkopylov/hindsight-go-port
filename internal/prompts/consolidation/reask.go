@@ -224,8 +224,14 @@ func (v *validator) delete(item any, loc []any) (core.DeleteAction, bool) {
 	return d, len(v.errs) == before
 }
 
-// ReaskCorrection is the re-ask turn listing the first errors of a refused reply.
-func ReaskCorrection(e *pyerrors.ValidationError) (string, error) {
+// Why a reply was discarded, as the re-ask names it.
+const (
+	WhySchema     = "it did not match the schema"
+	WhyIncomplete = "it left out text it must write"
+)
+
+// SchemaErrorLines lists the first errors of a refused reply, one "- loc: msg" line each.
+func SchemaErrorLines(e *pyerrors.ValidationError) string {
 	errs := e.Errors[:min(len(e.Errors), maxReaskErrors)]
 	lines := make([]string, len(errs))
 	for i, le := range errs {
@@ -239,13 +245,18 @@ func ReaskCorrection(e *pyerrors.ValidationError) (string, error) {
 		}
 		lines[i] = "- " + loc + ": " + le.Msg
 	}
-	return pyfmt.Format(reaskTemplate, nil, map[string]any{"errors": strings.Join(lines, "\n")})
+	return strings.Join(lines, "\n")
+}
+
+// ReaskCorrection is the re-ask turn saying why the reply was discarded and listing errors.
+func ReaskCorrection(why, errors string) (string, error) {
+	return pyfmt.Format(reaskTemplate, nil, map[string]any{"why": why, "errors": errors})
 }
 
 // ReaskMessages is the batch request plus the refused reply and the correction listing its
 // validation errors.
 func ReaskMessages(messages []llm.Message, reply any, e *pyerrors.ValidationError) ([]llm.Message, error) {
-	correction, err := ReaskCorrection(e)
+	correction, err := ReaskCorrection(WhySchema, SchemaErrorLines(e))
 	if err != nil {
 		return nil, err
 	}

@@ -30,15 +30,17 @@ var (
 // output language is configured.
 func DefaultLanguageRule() string { return defaultLanguageRule }
 
-// SystemPrompt is the bank-agnostic system instruction; language "" means unset.
+// SystemPrompt is the bank-agnostic system instruction; language "" means unset. A language
+// that is not a valid format literal in the language section fails as str.format does
+// (*pyfmt.Error); the output-language directive is joined on after formatting.
 func SystemPrompt(language string) (string, error) {
 	template := systemHead + retain.DefaultLanguageSection(defaultLanguageRule, language) + timeRule + "\n\n" +
 		rules + "\n\n" + inputFormat + "\n\n" + outputSection
-	prompt, err := pyfmt.Format(template, nil, nil)
+	s, err := pyfmt.Format(template, nil, nil)
 	if err != nil {
 		return "", err
 	}
-	return prompt + retain.OutputLanguageDirective(language), nil
+	return s + retain.OutputLanguageDirective(language), nil
 }
 
 // MissionSection is the MISSION section of the user message; mission "" means the default.
@@ -58,19 +60,18 @@ func TimezoneSection(timezone string) string {
 		"When the text states a date or a time of day, write that local one as shown."
 }
 
-// Input is the per-batch user message. An empty capacity note is left out. The bank's text is
-// joined on unformatted, so its braces reach the model as written.
+// Input is the per-batch user message. An empty capacity note is left out. Only the fixed input
+// section is a template: the bank's text is joined on as written.
 func Input(factsText, observationsText, mission, capacityNote, timezone string) (string, error) {
-	head := MissionSection(mission) + "\n\n"
-	if capacityNote != "" {
-		head += "## CAPACITY CONSTRAINT\n\n" + capacityNote + "\n\n"
-	}
-	head += TimezoneSection(timezone) + "\n\n"
 	input, err := pyfmt.Format(splitInputSection, nil, map[string]any{"facts_text": factsText, "observations_text": observationsText})
 	if err != nil {
 		return "", err
 	}
-	return head + input, nil
+	head := MissionSection(mission) + "\n\n"
+	if capacityNote != "" {
+		head += "## CAPACITY CONSTRAINT\n\n" + capacityNote + "\n\n"
+	}
+	return head + TimezoneSection(timezone) + "\n\n" + input, nil
 }
 
 // DedupPrompt asks whether the new observation restates the existing one.

@@ -33,6 +33,7 @@ func TestClassifyBatchFailure(t *testing.T) {
 		{&pyerrors.Error{Class: "JSONDecodeError", Msg: "x"}, FailFast},
 		{&pyerrors.ValidationError{Title: "_Constrained"}, FailFast},
 		{&llm.OutputTooLongError{Msg: "x"}, FailFast},
+		{&IncompleteAnswerError{Msg: "x"}, FailFast},
 		{&llm.ResponseError{Msg: "x", Retryable: false}, FailFast},
 		{&llm.ResponseError{Msg: "x", Retryable: true}, Retry},
 		{errors.New("boom"), Retry},
@@ -51,7 +52,7 @@ func TestCallWithOneReaskAsksOnceWithTheErrors(t *testing.T) {
 	answer := &core.FactBatchResponse{Facts: []core.FactDecision{}, Deletes: []core.DeleteAction{}}
 	l := &fakeLLM{content: []any{[]any{valid}, answer}}
 	msgs := []llm.Message{{Role: "system", Content: "S"}, {Role: "user", Content: "U"}}
-	got, err := CallWithOneReask(context.Background(), l, llm.Request{Messages: msgs, Scope: "consolidation"})
+	got, err := CallWithOneReask(context.Background(), l, llm.Request{Messages: msgs, Scope: "consolidation"}, noCorrections)
 	if err != nil || got != answer {
 		t.Fatalf("got %v %v", got, err)
 	}
@@ -70,11 +71,13 @@ func TestCallWithOneReaskValidFirstReply(t *testing.T) {
 	valid := pyjson.NewOrderedMap()
 	valid.Set("facts", []any{})
 	l := &fakeLLM{content: []any{valid}}
-	got, err := CallWithOneReask(context.Background(), l, llm.Request{})
+	got, err := CallWithOneReask(context.Background(), l, llm.Request{}, noCorrections)
 	if err != nil || got == nil || len(l.reqs) != 1 {
 		t.Fatalf("got %v %v, %d calls", got, err, len(l.reqs))
 	}
 }
+
+func noCorrections(*core.FactBatchResponse) []string { return nil }
 
 type failingLLM struct {
 	err   error

@@ -108,7 +108,8 @@ Groups:
   makes no LLM call; its file is what the schema builder returns. `retain-extra/`: labels-only banks
   (`entities_allow_free_form=false`): concise x {enum, text, map}, {verbose, verbatim, custom} x {enum, text, map}
   (P2.4), and concise with causal off, string pattern and optional dimensions on x {enum, map} (P2.4).
-* `consolidation/facts-N`: the per-batch model with N pinned fact ids `F1..FN`; `consolidation/dedup`.
+* `consolidation/facts-N`: the per-batch model with N pinned fact ids `F1..FN`; `consolidation/facts-strict-N`: the
+  same under strict schema (one entry shape per verdict); `consolidation/dedup`.
 * `delta/operations`: `DeltaOperationList` (delta and retraction passes).
 * `reflect/done-*`: the closing `done` turn: `get_reflect_tools(...)` with the cited-handle enums
   (`_with_cited_handles`, handles f/o/p) through `tools_via_schema.response_schema(..., named done)`;
@@ -326,6 +327,8 @@ def schema_variants() -> list[tuple[str, dict, Callable[[], Any]]]:
     for n in CONSOLIDATION_BATCHES:
         ids = [f"F{i}" for i in range(1, n + 1)]
         out.append((f"consolidation/facts-{n}", {"fact_ids": ids}, lambda ids=ids: cons._build_fact_response_model(ids)))
+        out.append((f"consolidation/facts-strict-{n}", {"fact_ids": ids},
+                    lambda ids=ids: cons._build_fact_response_model(ids, strict_schema=True)))
     out.append(("consolidation/dedup", {}, lambda: cons._DedupDecision))
 
     out.append(("delta/operations", {"note": "delta and retraction passes"}, lambda: DeltaOperationList))
@@ -378,7 +381,8 @@ def _structured_output_model(response_schema: dict) -> Any:
 
 def _wire_schemas(model: Any) -> tuple[bytes, bytes]:
     """What the production provider (openrouter via OpenAICompatibleLLM) sends for ``model``: the strict
-    ``response_format`` schema and the soft-path system-prompt suffix, both as indent=2 text."""
+    ``response_format`` schema and the soft-path system-prompt suffix (compact on the wire since 1.3.3), both
+    as indent=2 text."""
     from hindsight_api.engine.providers import openai_compatible_llm as oc
 
     llm = oc.OpenAICompatibleLLM(provider="openrouter", api_key="dummy", base_url="http://127.0.0.1:9/v1", model="openai/gpt-6-luna")
@@ -401,7 +405,7 @@ def _wire_schemas(model: Any) -> tuple[bytes, bytes]:
     soft = sent[False]["messages"][0]["content"]
     if not soft.startswith(prefix):
         raise Fail("soft path: unexpected system prompt layout")
-    return strict_body, soft[len(prefix):].encode("utf-8")
+    return strict_body, pretty(json.loads(soft[len(prefix):]))
 
 
 def build_schemas(out: Path) -> int:

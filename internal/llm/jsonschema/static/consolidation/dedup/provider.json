@@ -10,14 +10,14 @@
       "title": "Action",
       "type": "string"
     },
-    "text": {
-      "default": "",
-      "title": "Text",
-      "type": "string"
-    },
     "reason": {
       "default": "",
       "title": "Reason",
+      "type": "string"
+    },
+    "text": {
+      "default": "",
+      "title": "Text",
       "type": "string"
     }
   },

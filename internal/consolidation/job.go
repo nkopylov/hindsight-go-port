@@ -352,8 +352,8 @@ func (j *job) run(ctx context.Context) (*pyjson.OrderedMap, error) {
 		out.Set("memories_processed", int64(0))
 		return out, nil
 	}
-	slog.InfoContext(ctx, fmt.Sprintf("[CONSOLIDATION] bank=%s total_unconsolidated=%d", bankID, j.totalCount))
-	summary := []string{fmt.Sprintf("[1] Found %d pending memories to consolidate", j.totalCount)}
+	slog.InfoContext(ctx, fmt.Sprintf("[CONSOLIDATION] bank=%s total_unconsolidated=%s", bankID, fmtPending(j.totalCount)))
+	summary := []string{fmt.Sprintf("[1] Found %s pending memories to consolidate", fmtPending(j.totalCount))}
 
 	stage.Set(ctx, "consolidation.consolidating")
 	zero := 0
@@ -481,8 +481,12 @@ func (j *job) run(ctx context.Context) (*pyjson.OrderedMap, error) {
 	case hitRoundLimit && !j.req.CallerRequested && !j.s.EnableAutoConsolidation:
 		slog.InfoContext(ctx, fmt.Sprintf("[CONSOLIDATION] bank=%s hit round limit but auto-consolidation is disabled; not re-queuing.", bankID))
 	case hitRoundLimit:
-		slog.InfoContext(ctx, fmt.Sprintf("[CONSOLIDATION] bank=%s hit round limit of %d memories, ~%d remaining. Re-queuing consolidation.",
-			bankID, j.s.MaxMemoriesPerRound, int64(j.totalCount)-statInt(stats, "memories_processed")))
+		remaining := fmt.Sprintf("~%d", int64(j.totalCount)-statInt(stats, "memories_processed"))
+		if j.totalCount >= countLimit {
+			remaining = fmt.Sprintf("at least %d", int64(j.totalCount)-statInt(stats, "memories_processed"))
+		}
+		slog.InfoContext(ctx, fmt.Sprintf("[CONSOLIDATION] bank=%s hit round limit of %d memories, %s remaining. Re-queuing consolidation.",
+			bankID, j.s.MaxMemoriesPerRound, remaining))
 		if err := j.requeue(ctx, submit.ConsolidationOptions{ObservationScopes: j.req.ObservationScopes,
 			PendingRefreshTags: refreshArg, CallerRequested: j.req.CallerRequested}); err != nil {
 			return nil, err
@@ -1010,9 +1014,9 @@ func (j *job) processLLMBatch(ctx context.Context, b numberedBatch) (batchDeltas
 		failedPart = fmt.Sprintf(" failed=%d", local["memories_failed"])
 	}
 	elapsed := clock.Since(start).Seconds()
-	slog.InfoContext(ctx, fmt.Sprintf("[CONSOLIDATION] bank=%s llm_batch #%d (%d memories, %d llm calls) | processed=%d/%d | %s | "+
+	slog.InfoContext(ctx, fmt.Sprintf("[CONSOLIDATION] bank=%s llm_batch #%d (%d memories, %d llm calls) | processed=%d/%s | %s | "+
 		"created=%d updated=%d skipped=%d%s | input_tokens=~%d | avg=%.3fs/memory",
-		bankID, b.num, len(batch), perf.LLMCalls, snap.processed, j.totalCount, perf.batchTimings(),
+		bankID, b.num, len(batch), perf.LLMCalls, snap.processed, fmtPending(j.totalCount), perf.batchTimings(),
 		local["observations_created"], local["observations_updated"], local["skipped"], failedPart,
 		perf.PromptChars/4, elapsed/float64(max(1, len(batch)))))
 
@@ -1231,4 +1235,12 @@ func (j *job) writeProgress(ctx context.Context, stageName string, processed, to
 	if err != nil {
 		slog.DebugContext(ctx, fmt.Sprintf("Failed to write operation progress for %s: %v", j.req.OperationID, err))
 	}
+}
+
+// fmtPending is a pending count for logs: at the cap it is only a floor, shown as "N+".
+func fmtPending(count int) string {
+	if count >= countLimit {
+		return fmt.Sprintf("%d+", count)
+	}
+	return fmt.Sprint(count)
 }

@@ -298,7 +298,7 @@ func checkConsolidation(t *testing.T, got map[string]any) {
 // consolidationFor keeps as many facts of consolidationUser as the facts-N schema pins ids for.
 func consolidationFor(variant string) string {
 	end := strings.Index(consolidationUser, "### Existing")
-	switch variant {
+	switch strings.Replace(variant, "facts-strict-", "facts-", 1) {
 	case "facts-0":
 		return consolidationUser[:strings.Index(consolidationUser, "[F1]")] + consolidationUser[end:]
 	case "facts-1":

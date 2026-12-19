@@ -13,7 +13,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/jsonschema"
 	cprompts "github.com/nkopylov/hindsight-go-port/internal/prompts/consolidation"
-	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
+	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors"
 )
 
@@ -43,7 +43,7 @@ func ClassifyBatchFailure(err error) FailureClass {
 	if c, ok := pyerrors.LinkStatusCode(exc); ok && (c == 401 || c == 403) {
 		return Propagate
 	}
-	for _, name := range []string{"JSONDecodeError", "ValidationError", "OutputTooLongError"} {
+	for _, name := range []string{"JSONDecodeError", "ValidationError", "OutputTooLongError", "_IncompleteAnswerError"} {
 		if pyerrors.IsInstance(err, name) {
 			return FailFast
 		}
@@ -54,39 +54,67 @@ func ClassifyBatchFailure(err error) FailureClass {
 	return Retry
 }
 
+// IncompleteAnswerError is a re-asked answer that still leaves a newer fact's change without its
+// new text.
+type IncompleteAnswerError struct{ Msg string }
+
+func (e *IncompleteAnswerError) Error() string   { return e.Msg }
+func (e *IncompleteAnswerError) PyClass() string { return "_IncompleteAnswerError" }
+
 // factsFormat is the batch response model as a response format: the provider validates the reply
 // into a *core.FactBatchResponse.
 type factsFormat struct{ *jsonschema.Schema }
 
 func (factsFormat) Validate(v any) (any, error) { return cprompts.ValidateReply(v) }
 
-// FactsFormat is the response format of a batch whose facts carry the aliases factIDs.
-func FactsFormat(factIDs []string) llm.ResponseFormat {
+// FactsFormat is the response format of a batch whose facts carry the aliases factIDs; strict
+// picks the one-shape-per-verdict schema.
+func FactsFormat(factIDs []string, strict bool) llm.ResponseFormat {
+	if strict {
+		return factsFormat{jsonschema.ConsolidationFactsStrict(factIDs)}
+	}
 	return factsFormat{jsonschema.ConsolidationFacts(factIDs)}
 }
 
-// CallWithOneReask is the batch's answer, asking once more with the validation errors when the
-// reply misses the schema; a second miss returns the validation error.
-func CallWithOneReask(ctx context.Context, l LLM, req llm.Request) (*core.FactBatchResponse, error) {
+// CallWithOneReask is the batch's answer, asking once more with the errors when the reply misses
+// the schema or incomplete lists errors for it. A second schema miss returns the validation
+// error, a second incomplete answer an *IncompleteAnswerError.
+func CallWithOneReask(ctx context.Context, l LLM, req llm.Request, incomplete func(*core.FactBatchResponse) []string) (*core.FactBatchResponse, error) {
 	first := req
 	first.SkipValidation = true
 	res, err := l.Call(ctx, first)
 	if err != nil {
 		return nil, err
 	}
-	if r, ok := res.Content.(*core.FactBatchResponse); ok {
-		return r, nil
+	answer, ok := res.Content.(*core.FactBatchResponse)
+	var why, errs string
+	if !ok {
+		model, ok := req.ResponseFormat.(llm.ReplyModel)
+		if !ok {
+			model = factsFormat{jsonschema.ConsolidationFacts(nil)}
+		}
+		v, err := llm.ValidateReply(model, res.Content)
+		var verr *pyerrors.ValidationError
+		if errors.As(err, &verr) {
+			why, errs = cprompts.WhySchema, cprompts.SchemaErrorLines(verr)
+		} else if err != nil {
+			return nil, err
+		} else {
+			answer = v.(*core.FactBatchResponse)
+		}
 	}
-	answer, err := cprompts.ValidateReply(res.Content)
-	var verr *pyerrors.ValidationError
-	if !errors.As(err, &verr) {
-		return answer, err
+	if answer != nil {
+		lines := incomplete(answer)
+		if len(lines) == 0 {
+			return answer, nil
+		}
+		why, errs = cprompts.WhyIncomplete, strings.Join(lines, "\n")
 	}
-	correction, err := cprompts.ReaskCorrection(verr)
+	correction, err := cprompts.ReaskCorrection(why, errs)
 	if err != nil {
 		return nil, err
 	}
-	slog.Warn("[CONSOLIDATION] reply did not match the schema, asking again with the errors:\n" + errorLines(verr))
+	slog.Warn("[CONSOLIDATION] reply discarded (" + why + "), asking again with the errors:\n" + errs)
 	second := req
 	if second.Messages, err = llm.ReaskMessages(req.Messages, res.Content, correction); err != nil {
 		return nil, err
@@ -98,6 +126,9 @@ func CallWithOneReask(ctx context.Context, l LLM, req llm.Request) (*core.FactBa
 	r, ok := res.Content.(*core.FactBatchResponse)
 	if !ok {
 		return nil, fmt.Errorf("consolidation: the LLM answered a %T", res.Content)
+	}
+	if still := incomplete(r); len(still) > 0 {
+		return nil, &IncompleteAnswerError{Msg: strings.Join(still, "; ")}
 	}
 	return r, nil
 }
@@ -158,25 +189,20 @@ func (b *Batcher) ConsolidateBatch(ctx context.Context, memories []BatchMemory, 
 	for _, o := range observations {
 		poolText[o.ID] = o.Text
 	}
+	tz, err := cprompts.BankTimezone(cfg.DefaultTimezone)
+	if err != nil {
+		return nil, err
+	}
 	notes := make([]core.FactNote, len(batch.Ordered))
 	for i, m := range batch.Ordered {
 		notes[i] = core.FactNote{FactID: m.ID, Note: core.FactSentence(m.Text)}
 		if t := batch.FactTime[m.ID]; t != nil {
-			notes[i].Note = minuteStamp(t) + ": " + notes[i].Note
+			notes[i].Note = t.Time().In(tz).Format("2006-01-02 15:04") + ": " + notes[i].Note
 		}
 	}
-	after := func(a, b *pyiso.DateTime) bool { return a != nil && b != nil && a.Time().After(b.Time()) }
-	statedAfter := func(fid, oid string) bool { return after(batch.ObsTime[oid], batch.FactTime[fid]) }
-	marked := func(fid, oid string) bool {
-		for _, id := range closest[fid] {
-			if id == oid {
-				return true
-			}
-		}
-		return after(batch.ObsTime[oid], batch.NewestFact)
-	}
+	earlierStateNotes := pyfmt.Strip(cfg.batchConfig().ObservationsMission) == ""
 	promptChars := utf8.RuneCountInString(batch.System) + utf8.RuneCountInString(batch.User)
-	req := llm.Request{Messages: batch.Messages(), ResponseFormat: FactsFormat(batch.FactIDs),
+	req := llm.Request{Messages: batch.Messages(), ResponseFormat: FactsFormat(batch.FactIDs, cfg.StrictSchema),
 		Temperature: cfg.Temperature, Scope: "consolidation", StrictSchema: &cfg.StrictSchema,
 		MaxCompletionTokens: cfg.MaxCompletionTokens, MaxRetries: cfg.LLMMaxRetries}
 	label := batchLabel(memories)
@@ -189,7 +215,7 @@ func (b *Batcher) ConsolidateBatch(ctx context.Context, memories []BatchMemory, 
 	var lastErr error
 	for attempt := 1; attempt <= cfg.MaxAttempts; attempt++ {
 		attempts = attempt
-		res, err := b.attempt(ctx, req, batch, poolText, notes, statedAfter, marked, remainingSlots, maxObservations)
+		res, err := b.attempt(ctx, req, batch, poolText, notes, earlierStateNotes, remainingSlots, maxObservations)
 		if err == nil {
 			res.ObsCount, res.PromptChars, res.FailedAttempts = len(observations), promptChars, failed
 			return res, nil
@@ -230,12 +256,12 @@ func (b *Batcher) ConsolidateBatch(ctx context.Context, memories []BatchMemory, 
 }
 
 func (b *Batcher) attempt(ctx context.Context, req llm.Request, batch *cprompts.Batch, poolText map[string]string,
-	notes []core.FactNote, statedAfter, marked func(string, string) bool, remainingSlots *int, maxObservations int) (*BatchLLMResult, error) {
-	answer, err := CallWithOneReask(ctx, b.LLM, req)
+	notes []core.FactNote, earlierStateNotes bool, remainingSlots *int, maxObservations int) (*BatchLLMResult, error) {
+	answer, err := CallWithOneReask(ctx, b.LLM, req, batch.BlankCorrections)
 	if err != nil {
 		return nil, err
 	}
-	actions, err := answer.WithRealIDs(batch.RealID).ToActions(poolText, notes, statedAfter, marked)
+	actions, err := answer.WithRealIDs(batch.RealID).ToActions(poolText, notes, batch.StatedAfter, earlierStateNotes)
 	if err != nil {
 		return nil, err
 	}
@@ -246,27 +272,6 @@ func (b *Batcher) attempt(ctx context.Context, req llm.Request, batch *cprompts.
 		creates = creates[:*remainingSlots]
 	}
 	return &BatchLLMResult{Creates: creates, Updates: actions.Updates, Deletes: actions.Deletes, Skips: actions.Skips}, nil
-}
-
-func errorLines(e *pyerrors.ValidationError) string {
-	errs := e.Errors[:min(len(e.Errors), 10)]
-	lines := make([]string, len(errs))
-	for i, le := range errs {
-		parts := make([]string, len(le.Loc))
-		for k, p := range le.Loc {
-			parts[k] = fmt.Sprint(p)
-		}
-		loc := strings.Join(parts, ".")
-		if loc == "" {
-			loc = "(top level)"
-		}
-		lines[i] = "- " + loc + ": " + le.Msg
-	}
-	return strings.Join(lines, "\n")
-}
-
-func minuteStamp(t *pyiso.DateTime) string {
-	return fmt.Sprintf("%04d-%02d-%02d %02d:%02d", t.Year, t.Month, t.Day, t.Hour, t.Minute)
 }
 
 func batchLabel(memories []BatchMemory) string {
