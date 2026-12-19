@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/nkopylov/hindsight-go-port/internal/version"
 )
 
 const goldenDir = "../../../testdata/mcp/kb-off"
@@ -40,6 +42,7 @@ func TestWireGolden(t *testing.T) {
 	for _, p := range profiles {
 		b := &echoBackend{}
 		o := optionsFor("", b, nil)
+		o.Version = version.API
 		p.set(&o)
 		srv := httptest.NewServer(New(o))
 		r := &replayer{t: t, base: srv.URL, client: srv.Client()}

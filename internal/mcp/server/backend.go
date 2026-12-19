@@ -71,3 +71,11 @@ func (b *EngineBackend) EnabledTools(ctx context.Context, _ *engine.RequestConte
 	}
 	return names, nil
 }
+
+func (b *EngineBackend) ServerInstructions(ctx context.Context, _ *engine.RequestContext, bankID string) (any, error) {
+	res, err := b.Engine.Resolver.Resolve(ctx, bankID, true)
+	if err != nil {
+		return nil, err
+	}
+	return res.Get("mcp_server_instructions"), nil
+}
