@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "recordings" / "retain-gate.tsv"
 CORPORA = ("retain", "synthetic", "locomo", "retain-faults", "retain-modes")
-EXCLUDED = {"S20-reflect"}
+EXCLUDED = {"S20-reflect", "S40-session-thoughts"}
 NEEDS_CONSOLIDATION = {"S17-tags-scopes", "S30-hermes-prod-path"}
 SOURCES = {"exact": "qwen4-35b-a3b", "exact-fake": "hsfakellm"}
 HEADER = ("scenario", "corpus", "source", "record_profile", "replay_profile", "fixtures", "record_run", "chat", "emb")
