@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/llm/jsonschema"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors"
 )
@@ -90,5 +91,48 @@ func TestJSONReplyRepair(t *testing.T) {
 	l, _ = scriptedLLM(srv)
 	if _, err := l.Call(context.Background(), decisionParams(0)); llm.PyClassOf(err) != "JSONDecodeError" || *n != 1 {
 		t.Errorf("cut reply: %v after %d requests", err, *n)
+	}
+}
+
+// test_provider_span_parity.py: an unparsable reply that is retried leaves a trace record with
+// its error and usage before the success record.
+func TestRetriedJSONLeavesARecord(t *testing.T) {
+	srv, n := textServer(t, [2]string{"not json at all", "end_turn"}, [2]string{`{"action": "keep", "reason": "same"}`, "end_turn"})
+	l, rec := scriptedLLM(srv)
+	if _, err := l.Call(context.Background(), decisionParams(2)); err != nil || *n != 2 {
+		t.Fatalf("%v after %d requests", err, *n)
+	}
+	if len(rec.records) != 2 || llm.PyClassOf(rec.records[0].Err) != "JSONDecodeError" || rec.records[0].Usage.InputTokens != 5 ||
+		rec.records[1].Err != nil {
+		t.Errorf("records %+v", rec.records)
+	}
+}
+
+// The attempt an endpoint refused output_config on is traced before the schema-in-prompt call.
+func TestRefusedOutputConfigLeavesARecord(t *testing.T) {
+	calls := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		calls++
+		w.Header().Set("Content-Type", "application/json")
+		if calls == 1 {
+			w.WriteHeader(400)
+			_, _ = w.Write([]byte(`{"type": "error", "error": {"type": "invalid_request_error", "message": "output_config: Extra inputs are not permitted"}}`))
+			return
+		}
+		_, _ = w.Write([]byte(`{"content": [{"type": "text", "text": "{\"action\": \"keep\", \"reason\": \"same\"}"}], "stop_reason": "end_turn"}`))
+	}))
+	t.Cleanup(srv.Close)
+	l, rec := scriptedLLM(srv)
+	schema, err := jsonschema.Retain(jsonschema.RetainConfig{Mode: "concise", CausalLinks: true, EntitiesAllowFreeForm: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := llm.CallParams{Messages: []llm.Message{{Role: "user", Content: "x"}}, ResponseFormat: schema, StrictSchema: true,
+		SkipValidation: true, MaxRetries: 2, MaxBackoff: 60, Scope: "memory"}
+	if _, err := l.Call(context.Background(), p); err != nil || calls != 2 {
+		t.Fatalf("%v after %d requests", err, calls)
+	}
+	if len(rec.records) != 2 || llm.PyClassOf(rec.records[0].Err) != "BadRequestError" || rec.records[1].Err != nil {
+		t.Errorf("records %+v", rec.records)
 	}
 }

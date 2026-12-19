@@ -200,6 +200,7 @@ func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 				if last {
 					return llm.Result{}, sf.err
 				}
+				l.recordRetried(ctx, p, sf.err, attemptStart, &stash)
 				if err := l.sleep(ctx, llm.JitteredBackoff(attempt, p.InitialBackoff, p.MaxBackoff, l.random)); err != nil {
 					return llm.Result{}, err
 				}
@@ -239,6 +240,7 @@ func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 				if last {
 					return llm.Result{}, err
 				}
+				l.recordRetried(ctx, p, err, attemptStart, &stash)
 				if err := l.sleep(ctx, exponential(attempt, p.InitialBackoff, p.MaxBackoff)); err != nil {
 					return llm.Result{}, err
 				}
