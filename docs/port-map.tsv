@@ -2775,3 +2775,16 @@ internal/httpapi/handlers.Server.sessionTurns	api/http.py:8296	L6
 internal/httpapi/handlers.Server.updateSession	api/http.py:8329	L6
 internal/httpapi/handlers.Server.deleteSession	api/http.py:8356	L6
 internal/worker.Executor.sessionSync	engine/memory_engine.py:5559	L6
+internal/llmtrace.Service.Get	engine/memory_engine.py:15899	L5
+internal/llmtrace.Service.operationAndChildren	engine/memory_engine.py:15715	L5
+internal/llmtrace.payload	engine/memory_engine.py:15639	L5
+internal/llmtrace.errorClass	engine/llm_trace.py:928	L5
+internal/httpapi/handlers.traceAuditRoutes.getLLMRequest	api/http.py:11405	L5
+internal/httpapi/handlers.llmRequestEntry	api/http.py:11405	L5
+internal/llm.WithBackgroundOperation	engine/llm_trace.py:383	L5
+internal/llm.BackgroundOperationFrom	engine/llm_trace.py:379	L5
+internal/llm.WithRetriedAttempt	engine/llm_trace.py:237	L5
+internal/llm.RecordRetriedAttempt	engine/llm_trace.py:208	L5
+internal/llm/providers.ForOperation	engine/memory_engine.py:1003	L5
+internal/llm/providers.RefreshOverride	config.py:6808	L5
+internal/rerank/cohere.Client.body	engine/cross_encoder.py:855	L5

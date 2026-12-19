@@ -342,6 +342,27 @@ Rollback (D-3): the first Go release with this chain migrates familyclaw's schem
 rollback is the pre-deploy dump plus v0.2.1. v0.2.1 refuses `987888d4c7fa`, and Python 1.3.0 is no longer a
 target (DV6-10).
 
+### L5 LLM layer
+
+Branch `sync/l5-llm`. Ported: 8d2fd7d0b (default model `gpt-6-luna`), the version bump 931ace5ed/a37f1f3bc/b4d423257
+(`version.API` 1.3.3, request, embedding, rerank, observation-tree and MCP initialize goldens), f8ce494de and
+2536b1ac7 (`GET …/llm-requests/{request_id}`, previews in the list, time and failures in the stats), 966363819
+(the `otel_trace_id` filter; no call stores the id, DV-L5A), 1b19d8e1a (a queued task's calls carry
+`operation_id`; the filter matches its child operations), 385cf0266 (`LLM_TRACE_DETAIL=metadata`), 556ba98f8 for
+embeddings and rerankers (one row per retried attempt), dc5905d35 (OpenRouter rerank extra body, DV-L5B), and
+the provider commits e5f2b5e16, 9fda87c69, d4d825b55, cef0e155e, ed466f937, bef849030, f31d0d5b5,
+a7a8c628d and the provider side of 556ba98f8.
+
+D-5: `HINDSIGHT_API_{RETAIN,REFLECT,CONSOLIDATION,MENTAL_MODEL_REFRESH}_LLM_*` no longer refuse startup.
+`providers.ForOperation` builds each operation's settings as `MemoryEngine` does; they are static env, not bank
+settings. `TestOracleOperationLLMs` compares them with the engine for fixed and random envs, and
+`TestOperationModelsReachUpstream` shows each operation's model in the upstream request.
+
+Gates: `make gate-config` 9 failing tests before, 2 after (`TestOracleStartupErrors` on
+`RETAIN_MAX_COMPLETION_TOKENS`, L1; `TestOracleZone`, a tzdata directory in the venv). httpdiff `trace-audit`
+185 requests, 0 differing (55 + 10 llm-requests rows differed before); the llm-requests rows of `auth` are
+equal. specdiff over those runs: 0 violations (30 before).
+
 ## v1.3.0..47831d5, 2026-12-15 (rehearsal, P6.20)
 
 A triage rehearsal on a real range. Nothing was ported. `47831d5` is upstream `main`, not a release: no tag
