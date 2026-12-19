@@ -2,7 +2,7 @@
   "$defs": {
     "AddSectionOp": {
       "additionalProperties": false,
-      "description": "Add a new section with its blocks, after after_section_id (an existing section's id) or at the end when null.",
+      "description": "Add a new section with its blocks, after after_section_id or at the end when null.\n\nafter_section_id is a section's id, or the heading of a section added earlier in this\nreply. Sections sent with the same after_section_id keep the order they were sent in.",
       "properties": {
         "op": {
           "const": "add_section",

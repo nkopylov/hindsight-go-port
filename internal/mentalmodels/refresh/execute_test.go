@@ -13,6 +13,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	rt "github.com/nkopylov/hindsight-go-port/internal/mentalmodels/refreshtypes"
 	"github.com/nkopylov/hindsight-go-port/internal/prompts/delta"
+	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/reflect"
@@ -53,6 +54,7 @@ type fakeStore struct {
 	cutoffNil  bool
 	current    *time.Time
 	newest     *time.Time
+	floor      *time.Time
 	siblings   int64
 	calls      []string
 	newestSeen []NewestQuery
@@ -86,6 +88,11 @@ func (s *fakeStore) CurrentMemorySeenAt(context.Context, string, string) (*time.
 	return s.current, nil
 }
 
+func (s *fakeStore) OpenWritesFloor(context.Context) *time.Time {
+	s.calls = append(s.calls, "floor")
+	return s.floor
+}
+
 func (s *fakeStore) NewestMemoryUpdatedAt(_ context.Context, _ string, q NewestQuery) (*time.Time, error) {
 	s.calls = append(s.calls, "newest")
 	s.newestSeen = append(s.newestSeen, q)
@@ -101,10 +108,15 @@ type fakeReflect struct {
 	result *reflect.ReflectResult
 	err    error
 	reqs   []reflect.Request
+	// during runs inside the call, as an edit made while the LLM answers.
+	during func()
 }
 
 func (f *fakeReflect) Reflect(_ context.Context, req reflect.Request) (*reflect.ReflectResult, error) {
 	f.reqs = append(f.reqs, req)
+	if f.during != nil {
+		f.during()
+	}
 	return f.result, f.err
 }
 
@@ -148,6 +160,7 @@ type scenario struct {
 	reflect   *fakeReflect
 	llm       *fakeLLM
 	enableObs bool
+	bankTZ    string
 	opLLMErr  error
 	ctx       context.Context
 }
@@ -244,7 +257,7 @@ func (s *scenario) run(t *testing.T) (*Run, error) {
 		Store:   s.store,
 		Reflect: s.reflect,
 		BankConfig: func(context.Context, string) (BankConfig, error) {
-			return BankConfig{EnableObservations: s.enableObs}, nil
+			return BankConfig{EnableObservations: s.enableObs, Timezone: s.bankTZ}, nil
 		},
 		OpLLM: func(context.Context) (doc.Caller, error) {
 			if s.opLLMErr != nil {
@@ -909,6 +922,108 @@ func TestOutcomeTable(t *testing.T) {
 			check: func(t *testing.T, _ *scenario, r *Run) {
 				if r.Retraction == nil || len(r.Retraction.FactIDs) != 2 || r.Retraction.Applied {
 					t.Fatal(r.Retraction)
+				}
+			}}},
+		{"full/source-gone-empties-page", func() *scenario {
+			s := retractBase()
+			s.mm.Trigger = trigger("mode", "full", "refresh_after_consolidation", true)
+			s.store.live = map[string]bool{}
+			s.store.newest = nil
+			s.reflect.result = reflected("")
+			return s
+		}, want{outcome: rt.OutcomeContentWritten, effective: rt.ModeFull,
+			check: func(t *testing.T, s *scenario, r *Run) {
+				noReflect(t, s)
+				hasWarning(t, r, "None of the 2 fact(s) this document cited exist any more")
+				if pyfmt.Strip(r.FinalContent) != "" || len(basedOnIDs(r)) != 0 || r.Retraction != nil || len(s.llm.reqs) != 0 {
+					t.Fatalf("%q %v %v", r.FinalContent, basedOnIDs(r), r.Retraction)
+				}
+			}}},
+		{"full/kept-page-keeps-what-it-cites", func() *scenario {
+			s := retractBase()
+			s.mm.Trigger = trigger("mode", "full", "fact_types", []any{"observation"}, "exclude_mental_models", true)
+			s.store.live = map[string]bool{}
+			s.store.newest = nil
+			s.enableObs = true
+			s.store.pending = 1
+			return s
+		}, want{outcome: rt.OutcomeContentPreservedNoNewFacts, effective: rt.ModeFull,
+			check: func(t *testing.T, s *scenario, r *Run) {
+				noReflect(t, s)
+				if r.FinalContent != citedDoc || !slices.Equal(basedOnIDs(r), []string{u1, u2}) || r.Retraction != nil {
+					t.Fatalf("%q %v %v", r.FinalContent, basedOnIDs(r), r.Retraction)
+				}
+			}}},
+		{"full/kept-page-without-grounding-cites-nothing", func() *scenario {
+			s := fullBase()
+			s.store.newest = nil
+			s.mm.Trigger = trigger("exclude_mental_models", true)
+			return s
+		}, want{outcome: rt.OutcomeContentPreservedNoNewFacts, effective: rt.ModeFull,
+			check: func(t *testing.T, _ *scenario, r *Run) {
+				if b := basedOnOf(r.ReflectResponse); b == nil || b.Len() != 0 {
+					t.Fatal(b)
+				}
+			}}},
+		{"full/partly-retracted-needs-no-unsay", func() *scenario {
+			s := retractBase()
+			s.mm.Trigger = trigger("mode", "full")
+			s.enableObs = true
+			s.store.pending = 1
+			return s
+		}, want{outcome: rt.OutcomeContentWritten, effective: rt.ModeFull,
+			check: func(t *testing.T, s *scenario, r *Run) {
+				if r.Retraction != nil || len(s.llm.reqs) != 0 || calledStore(s, "pending") || !calledStore(s, "live") {
+					t.Fatal(r.Retraction, s.store.calls)
+				}
+				if got := basedOnIDs(r); !slices.Equal(got, []string{u3}) {
+					t.Fatal(got)
+				}
+			}}},
+		{"watermark/held-below-an-open-write", func() *scenario {
+			s := fullBase()
+			s.store.current = nil
+			floor := newest.Add(-5 * time.Second)
+			s.store.floor = &floor
+			return s
+		}, want{outcome: rt.OutcomeContentWritten, effective: rt.ModeFull,
+			check: func(t *testing.T, s *scenario, r *Run) {
+				want := newest.Add(-5*time.Second - time.Microsecond)
+				if r.ProcessedWatermark == nil || !r.ProcessedWatermark.Equal(want) {
+					t.Fatal(r.ProcessedWatermark)
+				}
+				if i, j := slices.Index(s.store.calls, "floor"), slices.Index(s.store.calls, "newest"); i < 0 || i > j {
+					t.Fatal(s.store.calls)
+				}
+			}}},
+		{"watermark/never-moves-backwards", func() *scenario {
+			s := fullBase()
+			floor := seenAt.Add(-time.Hour)
+			s.store.floor = &floor
+			return s
+		}, want{outcome: rt.OutcomeContentWritten, effective: rt.ModeFull,
+			check: func(t *testing.T, _ *scenario, r *Run) {
+				if r.ProcessedWatermark == nil || !r.ProcessedWatermark.Equal(seenAt) {
+					t.Fatal(r.ProcessedWatermark)
+				}
+			}}},
+		{"delta/fact-dates-reach-the-edit-in-the-bank-zone", func() *scenario {
+			s := deltaBase()
+			s.bankTZ = "Asia/Shanghai"
+			said := "2013-07-01T00:00:00+00:00"
+			s.reflect.result.BasedOn.World[0].MentionedAt = &said
+			return s
+		}, want{outcome: rt.OutcomeContentWritten, effective: rt.ModeDelta,
+			check: func(t *testing.T, s *scenario, r *Run) {
+				user := s.llm.reqs[0].Messages[1].Content
+				if !strings.Contains(user, "- [world:"+u3+"] (mentioned 2013-07-01 08:00) fact "+u3) {
+					t.Fatal(user)
+				}
+				b := basedOnOf(r.ReflectResponse)
+				f := listOf(b, "world")[0].(*pyjson.OrderedMap)
+				if !slices.Equal(f.Keys(), []string{"id", "text", "type", "context", "occurred_start", "occurred_end", "mentioned_at"}) ||
+					get(f, "mentioned_at") != "2013-07-01T00:00:00+00:00" || get(f, "occurred_start") != nil {
+					t.Fatal(f.Keys())
 				}
 			}}},
 	}

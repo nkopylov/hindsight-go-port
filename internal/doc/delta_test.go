@@ -72,6 +72,18 @@ func TestApplyOperations(t *testing.T) {
 			t.Fatal("mutated")
 		}
 	})
+	t.Run("add sections sharing an anchor keep the order sent", func(t *testing.T) {
+		members, tools := "members", "Tools"
+		out := ApplyOperations(teamDoc(), []Op{addSection("Tools", []string{"x"}, &members, nil),
+			addSection("Tools Detail", []string{"y"}, &tools, nil), addSection("Budget", []string{"z"}, &members, nil)})
+		var ids []string
+		for _, s := range out.Document.Sections {
+			ids = append(ids, s.ID)
+		}
+		if !reflect.DeepEqual(ids, []string{"team-overview", "members", "tools", "tools-detail", "budget", "cadence"}) {
+			t.Fatal(ids)
+		}
+	})
 	t.Run("append block", func(t *testing.T) {
 		out := ApplyOperations(teamDoc(), []Op{appendOp("cadence", "Retro on Fridays.")})
 		if get1(out.Applied[0], "op") != OpAppendBlock || !strings.Contains(RenderDocument(out.Document), "Retro on Fridays.") {
@@ -433,9 +445,13 @@ func TestParseDeltaOperationList(t *testing.T) {
 	t.Run("blocks coercion does not touch non-block text fields", func(t *testing.T) {
 		refused(t, `{"operations": [{"op": "append_block", "section_id": "s", "text": {"id": "b1", "text": "nope"}}]}`)
 	})
-	t.Run("empty", func(t *testing.T) {
-		if l := mustParse(t, ""); len(l.Operations) != 0 {
-			t.Fatal(l)
+	t.Run("blank reply is refused", func(t *testing.T) {
+		for _, raw := range []any{nil, "", "   \n", pyjson.NewOrderedMap(), "{}"} {
+			_, err := ParseDeltaOperationList(raw)
+			var pe *pyval.Exception
+			if !errors.As(err, &pe) || pe.Class != "ValueError" {
+				t.Fatalf("%#v: got %v, want a ValueError", raw, err)
+			}
 		}
 	})
 	t.Run("empty operations is a no-op", func(t *testing.T) {
@@ -605,6 +621,19 @@ func TestRequestDeltaOperations(t *testing.T) {
 		s := &scriptedLLM{replies: []any{"I cannot do that.", goodReply}}
 		if l, err := request(s, nil); err != nil || len(l.Operations) != 1 || len(s.calls) != 2 {
 			t.Fatal(l, err)
+		}
+	})
+	t.Run("asks again after a blank reply", func(t *testing.T) {
+		for _, blank := range []any{nil, "   ", pyjson.NewOrderedMap()} {
+			s := &scriptedLLM{replies: []any{blank, goodReply}}
+			if l, err := request(s, nil); err != nil || len(l.Operations) != 1 || len(s.calls) != 2 {
+				t.Fatal(blank, l, err)
+			}
+			s = &scriptedLLM{replies: []any{blank, blank}}
+			var pe *pyval.Exception
+			if _, err := request(s, nil); !errors.As(err, &pe) || pe.Class != "ValueError" || len(s.calls) != 2 {
+				t.Fatal(blank, err)
+			}
 		}
 	})
 	t.Run("asks again when an op spills beside the array", func(t *testing.T) {

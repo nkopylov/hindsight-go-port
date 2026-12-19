@@ -22,6 +22,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	pgstore "github.com/nkopylov/hindsight-go-port/internal/store/pg"
 	"github.com/nkopylov/hindsight-go-port/internal/tags"
+	"github.com/nkopylov/hindsight-go-port/internal/tasks"
 )
 
 // Detail levels of a mental model read.
@@ -532,7 +533,22 @@ type Update struct {
 	RefreshCompleted         bool
 	FullRefreshCompleted     bool
 	StructuredContent        *pyjson.OrderedMap
-	Conn                     *tx.Conn
+	// RefreshBaseline is set by a refresh only: the stripped content it started from. The update
+	// writes only while the stored content is still that text, else it is a *tasks.DeferOperation.
+	RefreshBaseline *string
+	Conn            *tx.Conn
+}
+
+func (s *Service) refuseIfMoved(id string, baseline, content *string) error {
+	cur := ""
+	if content != nil {
+		cur = *content
+	}
+	if baseline == nil || pyfmt.Strip(cur) == *baseline {
+		return nil
+	}
+	return &tasks.DeferOperation{At: s.e.Clock.Now().UTC(),
+		Reason: fmt.Sprintf("mental model %s changed while its refresh ran; rerunning on the new content", id)}
 }
 
 func storedTrigger(raw *string) *pyjson.OrderedMap {
@@ -583,7 +599,7 @@ func (s *Service) Update(ctx context.Context, rc *engine.RequestContext, bankID,
 	documentChanged := u.Name != nil || content != nil
 	var curName, curContent *string
 	var vec []float64
-	if documentChanged {
+	if documentChanged || u.RefreshBaseline != nil {
 		found := true
 		err := s.useConn(ctx, u.Conn, func(c *tx.Conn) error {
 			err := c.QueryRow(ctx, "SELECT name, content FROM "+table+" WHERE bank_id = $1 AND id = $2", bankID, id).Scan(&curName, &curContent)
@@ -599,6 +615,11 @@ func (s *Service) Update(ctx context.Context, rc *engine.RequestContext, bankID,
 		if !found {
 			return nil, nil
 		}
+		if err := s.refuseIfMoved(id, u.RefreshBaseline, curContent); err != nil {
+			return nil, err
+		}
+	}
+	if documentChanged {
 		if vec, err = s.EmbeddingVector(ctx, bankID, orStr(u.Name, curName), orStr(content, curContent)); err != nil {
 			return nil, err
 		}
@@ -618,6 +639,9 @@ func (s *Service) Update(ctx context.Context, rc *engine.RequestContext, bankID,
 					return nil
 				}
 				if err != nil {
+					return err
+				}
+				if err := s.refuseIfMoved(id, u.RefreshBaseline, lContent); err != nil {
 					return err
 				}
 				if trigger != nil {

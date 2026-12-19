@@ -2880,3 +2880,12 @@ internal/store/pg.Store.InvalidateMemories	engine/memories/pg/writes.py:484	L5
 internal/store/pg.Store.InvalidateMemory	engine/memories/pg/writes.py:478	L5
 internal/store/pg.Store.snapshotCausalLinks	engine/memories/pg/links.py:951	L5
 internal/banks.Service.WriteInBank	engine/memory_engine.py:16512	L5
+internal/mentalmodels/refresh.capBelowOpenWrites	engine/memory_engine.py:2246	L4
+internal/mentalmodels/refresh.PGStore.OpenWritesFloor	engine/memories/pg/reads.py:707	L4
+internal/mentalmodels.Service.refuseIfMoved	engine/memory_engine.py:21376	L4
+internal/tasks.refreshFinalFailure	engine/memory_engine.py:21719	L4
+internal/tasks.transientRemote	engine/remote_retry.py:139	L4
+internal/worker.Executor.pauseAutomaticRefresh	engine/memory_engine.py:21733	L4
+internal/worker.effects.PauseAutomaticRefresh	engine/memory_engine.py:21733	L4
+internal/prompts/delta.FactDates	engine/reflect/prompts.py:1646	L4
+internal/prompts/delta.shortDate	engine/reflect/prompts.py:1625	L4

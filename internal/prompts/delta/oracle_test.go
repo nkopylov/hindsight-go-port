@@ -5,9 +5,11 @@ package delta
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"math/rand/v2"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/harness/oracle"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/oracle/oracletest"
@@ -109,10 +111,36 @@ func genFacts(r *rand.Rand) ([]any, []Fact) {
 		if r.IntN(4) == 0 {
 			m.Set("context", text(r, 0, 3))
 		}
+		for _, d := range []struct {
+			key string
+			dst *any
+		}{{"occurred_start", &f.OccurredStart}, {"occurred_end", &f.OccurredEnd}, {"mentioned_at", &f.MentionedAt}} {
+			if r.IntN(3) == 0 {
+				continue
+			}
+			v := genDate(r)
+			m.Set(d.key, v)
+			*d.dst = v
+		}
 		raw, out = append(raw, m), append(out, f)
 	}
 	return raw, out
 }
+
+var dateValues = []any{nil, "", "yesterday", int64(0), int64(5), false, true, "2024-03-01", "2024-03-01T00:00:00",
+	"2024-03-01T23:59:59", "2024-03-01T23:59:59+00:00", "2024-03-01T00:00:00Z", "2014-03-05T10:00:00+00:00",
+	"2024-12-31T22:30:00-05:00", "2024-06-30T16:00:00.123456+00:00", "2024-02-29T00:00:00+05:30", "2024-02-30T00:00:00",
+	"2024-03-01T12:00:00+0200", "2024-03-01 07:15", "20240301T0715", "2024-W09-5T10:00"}
+
+func genDate(r *rand.Rand) any {
+	if r.IntN(3) == 0 {
+		return fmt.Sprintf("20%02d-%02d-%02dT%02d:%02d:00+%02d:%02d", r.IntN(30), 1+r.IntN(12), 1+r.IntN(28),
+			r.IntN(24), pick(r, []int{0, 0, 30, 59, 17}), r.IntN(14), pick(r, []int{0, 30, 45}))
+	}
+	return pick(r, dateValues)
+}
+
+var zones = []string{"", "UTC", "Asia/Shanghai", "America/New_York", "Asia/Kolkata", "Pacific/Chatham", "Europe/Berlin"}
 
 type tcase struct {
 	fn   string
@@ -159,9 +187,13 @@ func genDelta(r *rand.Rand, enc *tokenizer.Encoding) tcase {
 		DocumentTokens:      ptr(optInt(r)),
 		DocumentBudget:      ptr(optInt(r)),
 	}
+	zone := pick(r, zones)
+	if zone != "" {
+		p.TZ = must(time.LoadLocation(zone))
+	}
 	args := om("current_document_json", p.CurrentDocumentJSON, "supporting_facts", rawFacts, "source_query", p.SourceQuery,
 		"max_output_tokens", ival(p.MaxOutputTokens), "max_input_tokens", maxIn, "document_tokens", ival(p.DocumentTokens),
-		"document_budget", ival(p.DocumentBudget))
+		"document_budget", ival(p.DocumentBudget), "tz", zone)
 	return tcase{"deltap.structured_delta_prompt", args, func() any { return count(StructuredDeltaPrompt(enc, p)) }}
 }
 

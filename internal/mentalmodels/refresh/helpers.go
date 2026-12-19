@@ -31,16 +31,27 @@ func get(m *pyjson.OrderedMap, k string) any {
 }
 
 // Watermark is what one newest-memory reading over a model's scope answers: newest, unclamped,
-// says whether there is anything to read; the watermark is newest raised to the model's current
-// one so it never moves backwards. Both are nil when the scope holds nothing.
-func Watermark(newest, current *time.Time) (newestInScope, watermark *time.Time) {
+// says whether there is anything to read; the watermark is newest kept strictly below
+// openWritesFloor, then raised to the model's current one so it never moves backwards. Both are nil
+// when the scope holds nothing.
+func Watermark(newest, current, openWritesFloor *time.Time) (newestInScope, watermark *time.Time) {
 	if newest == nil {
 		return nil, nil
 	}
-	if current != nil && current.After(*newest) {
+	w := capBelowOpenWrites(*newest, openWritesFloor)
+	if current != nil && current.After(w) {
 		return newest, current
 	}
-	return newest, newest
+	return newest, &w
+}
+
+// capBelowOpenWrites is newestSeen, or one microsecond (Postgres' resolution) below floor when an
+// open write started at or before it.
+func capBelowOpenWrites(newestSeen time.Time, floor *time.Time) time.Time {
+	if floor == nil || floor.After(newestSeen) {
+		return newestSeen
+	}
+	return floor.Add(-time.Microsecond)
 }
 
 type factKey struct{ factType, id string }

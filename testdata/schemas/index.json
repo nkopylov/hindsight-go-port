@@ -8262,8 +8262,8 @@
     "id": "delta/operations",
     "model": "DeltaOperationList",
     "note": "delta and retraction passes",
-    "strict.json": "e181d9dcabe9428d223533447b6013e51dfeb07f1a62229370637503b5c2e227",
-    "provider.json": "0b66ca70a3e82411f26d1782c987ff3e5d1b4a65a4b25e59812098ef14a5391a"
+    "strict.json": "536f3b3b64d97aaff46617f629f2697ea102d0dcda1b71cdee7a79947ccf467f",
+    "provider.json": "925a0a4a2c90695003253a81323a0a0621a2d1ecef0262c16839e68c6a66bf0b"
   },
   {
     "id": "reflect/done-default-handles_none",

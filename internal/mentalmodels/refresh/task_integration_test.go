@@ -17,6 +17,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/dbtest"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/db/schema"
+	"github.com/nkopylov/hindsight-go-port/internal/doc"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/mentalmodels"
@@ -239,14 +240,13 @@ func TestHandleTaskRecordsFailures(t *testing.T) {
 		name, outcome, reason, msgPrefix string
 		reflectErr                       error
 		text                             string
-		paused                           bool
 	}{
 		{name: "no-answer", reflectErr: &reflect.NoAnswerError{Msg: "nothing"}, outcome: "refresh_failed_error", reason: "no_answer",
-			msgPrefix: "Refresh failed for mental_model_id=m: ReflectNoAnswerError: nothing Previous content preserved", paused: true},
+			msgPrefix: "Refresh failed for mental_model_id=m: ReflectNoAnswerError: nothing Previous content preserved"},
 		{name: "empty", text: "   ", outcome: "refresh_failed_empty_candidate", reason: "empty_candidate",
-			msgPrefix: "Refresh failed for mental_model_id=m: the refresh produced empty content", paused: true},
+			msgPrefix: "Refresh failed for mental_model_id=m: the refresh produced empty content"},
 		{name: "unexpected", reflectErr: &pyerrors.Error{Class: "ProviderContentPolicyError", Msg: "refused"}, outcome: "refresh_failed_error",
-			reason: "unexpected_error", msgPrefix: "refused", paused: true},
+			reason: "unexpected_error", msgPrefix: "refused"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			f := newTaskFixture(t)
@@ -266,10 +266,268 @@ func TestHandleTaskRecordsFailures(t *testing.T) {
 			if !strings.Contains(hist, `"kind": "refresh_failed"`) || !strings.Contains(hist, `"failure_reason": "`+tc.reason+`"`) {
 				t.Fatalf("history %s", hist)
 			}
-			paused := f.scalar(t, "SELECT (last_refresh_failed_at IS NOT NULL)::text FROM mental_models WHERE bank_id = $1 AND id = 'm'", f.bank)
-			if paused != fmt.Sprint(tc.paused) {
-				t.Fatalf("paused %s, want %v", paused, tc.paused)
+			// An attempt does not pause: the worker does, once no retry is left (8fcc7d992).
+			if paused := f.scalar(t, "SELECT (last_refresh_failed_at IS NOT NULL)::text FROM mental_models WHERE bank_id = $1 AND id = 'm'", f.bank); paused != "false" {
+				t.Fatalf("paused %s", paused)
 			}
 		})
+	}
+}
+
+const original = "# Team\n\nAlice leads platform.\n"
+
+func (f *taskFixture) page(t *testing.T, id, content string, trigger *pyjson.OrderedMap) {
+	t.Helper()
+	if _, err := f.svc.Models.Create(f.ctx, &engine.RequestContext{}, f.bank, mentalmodels.Create{ID: &id, Name: "Team",
+		SourceQuery: "team?", Content: content, Trigger: trigger}); err != nil {
+		t.Fatal(err)
+	}
+	f.exec(t, "INSERT INTO memory_units (id, bank_id, text, fact_type, updated_at) VALUES ($1, $2, 'Bob joined', 'world', now() - interval '1 minute')",
+		ids.NewUUID().String(), f.bank)
+}
+
+func (f *taskFixture) row(t *testing.T, id string) *mentalmodels.Row {
+	t.Helper()
+	got, err := f.svc.Models.Get(f.ctx, &engine.RequestContext{}, f.bank, id, mentalmodels.DetailFull)
+	if err != nil || got == nil {
+		t.Fatal(got, err)
+	}
+	return got.Row
+}
+
+// c2aac0584: a clear or edit made while the refresh's LLM call runs survives it; the refresh
+// writes nothing and defers, for a real answer and for an empty one alike.
+func TestChangeDuringRefreshSurvives(t *testing.T) {
+	for _, change := range []string{"clear", "edit"} {
+		for _, answer := range []string{"# Team\n\nAlice leads platform. Bob joined.", ""} {
+			t.Run(fmt.Sprintf("%s/%q", change, answer), func(t *testing.T) {
+				f := newTaskFixture(t)
+				f.page(t, "team", original, trigger("mode", "full"))
+				edited := "# Team\n\nWritten by hand.\n"
+				rc := &engine.RequestContext{}
+				f.rf.during = func() {
+					var err error
+					if change == "clear" {
+						_, err = f.svc.Models.Clear(f.ctx, rc, f.bank, "team")
+					} else {
+						_, err = f.svc.Models.Update(f.ctx, rc, f.bank, "team", mentalmodels.Update{Content: &edited})
+					}
+					if err != nil {
+						t.Error(err)
+					}
+				}
+				f.rf.result = &reflect.ReflectResult{Text: answer}
+				before := f.row(t, "team")
+				_, err := f.svc.Refresh(f.ctx, rc, f.bank, "team", "")
+				var d *tasks.DeferOperation
+				if !errors.As(err, &d) {
+					t.Fatalf("err %v, want a deferral", err)
+				}
+				after := f.row(t, "team")
+				content := ""
+				if after.Content != nil {
+					content = *after.Content
+				}
+				switch change {
+				case "clear":
+					if content != "" || after.StructuredContent != nil {
+						t.Fatalf("content %q structured %v", content, after.StructuredContent)
+					}
+				default:
+					if content != edited {
+						t.Fatalf("content %q", content)
+					}
+				}
+				if fmt.Sprint(after.LastMemorySeenAt) != fmt.Sprint(before.LastMemorySeenAt) || after.LastRefreshFailedAt != nil {
+					t.Fatalf("watermark %v -> %v, failed at %v", before.LastMemorySeenAt, after.LastMemorySeenAt, after.LastRefreshFailedAt)
+				}
+				if after.ReflectResponse != nil && strings.Contains(*after.ReflectResponse, "refresh_skipped") {
+					t.Fatalf("reflect_response %s", *after.ReflectResponse)
+				}
+				if n := f.scalar(t, "SELECT COUNT(*)::text FROM mental_model_history WHERE bank_id = $1 AND content->>'kind' = 'refresh_failed'", f.bank); n != "0" {
+					t.Fatalf("%s failure rows", n)
+				}
+			})
+		}
+	}
+}
+
+func TestUnchangedPageStillRefreshes(t *testing.T) {
+	f := newTaskFixture(t)
+	f.page(t, "team", original, trigger("mode", "full"))
+	f.rf.result = &reflect.ReflectResult{Text: "# Team\n\nBob joined."}
+	row, err := f.svc.Refresh(f.ctx, &engine.RequestContext{}, f.bank, "team", "")
+	if err != nil || row == nil || row.Content == nil || !strings.Contains(*row.Content, "Bob joined.") {
+		t.Fatal(row, err)
+	}
+}
+
+// 2701666b0: a page with a response_schema whose whole source was deleted is emptied, and its
+// structured output goes with it, instead of failing on every retry.
+func TestEmptiedPageWithAResponseSchemaRefreshes(t *testing.T) {
+	f := newTaskFixture(t)
+	gone := ids.NewUUID().String()
+	schema := pyjson.NewOrderedMap()
+	schema.Set("type", "object")
+	f.page(t, "conv", "## Conventions\n\nAutocommit is disabled. ["+gone+"]\n", trigger("mode", "delta", "refresh_after_consolidation", true,
+		"response_schema", schema))
+	f.exec(t, "DELETE FROM memory_units WHERE bank_id = $1", f.bank)
+	f.exec(t, `UPDATE mental_models SET last_refreshed_source_query = source_query, last_memory_seen_at = now(),
+		reflect_response = jsonb_build_object('based_on', jsonb_build_object('world', jsonb_build_array(
+			jsonb_build_object('id', $3::text, 'text', 'Autocommit is disabled.', 'type', 'world', 'context', null))),
+			'structured_output', jsonb_build_object('rules', jsonb_build_array('Autocommit is disabled.')))
+		WHERE bank_id = $1 AND id = $2`, f.bank, "conv", gone)
+	called := false
+	f.svc.StructuredOutput = func(context.Context, string, *pyjson.OrderedMap, string, *int) (reflect.StructuredOutput, error) {
+		called = true
+		return reflect.StructuredOutput{}, nil
+	}
+	row, err := f.svc.Refresh(f.ctx, &engine.RequestContext{}, f.bank, "conv", "")
+	if err != nil || row == nil {
+		t.Fatal(row, err)
+	}
+	if called || row.Content == nil || strings.TrimSpace(*row.Content) != "" {
+		t.Fatalf("called %v content %v", called, row.Content)
+	}
+	rr := *f.row(t, "conv").ReflectResponse
+	if strings.Contains(rr, "structured_output") || strings.Contains(rr, "refresh_skipped") {
+		t.Fatalf("reflect_response %s", rr)
+	}
+}
+
+// 9da82330b: a blank delta reply is asked for once more; blank again, the refresh fails with the
+// document and the watermark untouched.
+func TestBlankDeltaReplyPreservesDocumentAndWatermark(t *testing.T) {
+	for _, blank := range []any{nil, "", "   "} {
+		t.Run(fmt.Sprintf("%q", blank), func(t *testing.T) {
+			f := newTaskFixture(t)
+			f.page(t, "team", "# Team\n\nExisting.\n", trigger("mode", "delta"))
+			op := &fakeLLM{replies: map[string][]any{deltaScope: {noOps}}}
+			f.svc.Deps.OpLLM = func(context.Context) (doc.Caller, error) { return op, nil }
+			f.rf.result = &reflect.ReflectResult{Text: "# Team\n\nNarrow candidate.\n"}
+			seeded, err := f.svc.Refresh(f.ctx, &engine.RequestContext{}, f.bank, "team", "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			f.exec(t, "INSERT INTO memory_units (id, bank_id, text, fact_type, updated_at) VALUES ($1, $2, 'some new fact', 'observation', now())",
+				ids.NewUUID().String(), f.bank)
+			f.rf.result = reflected("# Team\n\nNarrow candidate.\n", u3)
+			op.replies[deltaScope] = []any{blank}
+			op.reqs = nil
+			_, err = f.svc.Refresh(f.ctx, &engine.RequestContext{}, f.bank, "team", "")
+			var refusal *tasks.MentalModelRefreshError
+			if !errors.As(err, &refusal) {
+				t.Fatalf("err %v", err)
+			}
+			if len(op.reqs) != 2 {
+				t.Fatalf("%d delta calls, want 2", len(op.reqs))
+			}
+			after := f.row(t, "team")
+			if *after.Content != *seeded.Content || fmt.Sprint(after.LastMemorySeenAt) != fmt.Sprint(seeded.LastMemorySeenAt) {
+				t.Fatalf("content %q watermark %v -> %v", *after.Content, seeded.LastMemorySeenAt, after.LastMemorySeenAt)
+			}
+			rr := *after.ReflectResponse
+			if !strings.Contains(rr, `"refresh_skipped": "delta_ops_failed"`) || !strings.Contains(rr, `"delta_applied": false`) {
+				t.Fatalf("reflect_response %s", rr)
+			}
+		})
+	}
+}
+
+// 063e396f1: on the real server the floor is at most the oldest open writer's start.
+func TestOpenWritesFloorSeesAnOpenWrite(t *testing.T) {
+	f := newTaskFixture(t)
+	writer, err := f.e.Pool.Acquire(f.ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer writer.Release()
+	tx, err := writer.Raw().Begin(f.ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = tx.Rollback(f.ctx) }()
+	var started time.Time
+	if _, err := tx.Exec(f.ctx, "SELECT txid_current()"); err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.QueryRow(f.ctx, "SELECT now()").Scan(&started); err != nil {
+		t.Fatal(err)
+	}
+	floor := f.svc.Deps.Store.OpenWritesFloor(f.ctx)
+	if floor == nil || floor.After(started) {
+		t.Fatalf("floor %v, writer started %v", floor, started)
+	}
+}
+
+// 063e396f1: writer A starts first and commits after the refresh read; writer B started later
+// and committed first. The watermark stays below A, so the next delta reads it.
+func TestDeltaRefreshKeepsAWriteThatCommitsOutOfOrder(t *testing.T) {
+	f := newTaskFixture(t)
+	f.page(t, "prefs", "# Preferences\n\nThe user prefers concise answers.\n", trigger("mode", "delta"))
+	f.exec(t, "DELETE FROM memory_units WHERE bank_id = $1", f.bank)
+	f.exec(t, "UPDATE mental_models SET last_refreshed_at = NOW() - INTERVAL '1 day', last_refreshed_source_query = source_query WHERE bank_id = $1 AND id = 'prefs'", f.bank)
+	writerA, err := f.e.Pool.Acquire(f.ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer writerA.Release()
+	txA, err := writerA.Raw().Begin(f.ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	committed := false
+	defer func() {
+		if !committed {
+			_ = txA.Rollback(f.ctx)
+		}
+	}()
+	factA := ids.NewUUID().String()
+	if _, err := txA.Exec(f.ctx, "INSERT INTO memory_units (id, bank_id, text, fact_type, tags, created_at, updated_at) "+
+		"VALUES ($1, $2, 'The user now prefers detailed answers.', 'world', ARRAY[]::varchar[], NOW(), NOW())", factA, f.bank); err != nil {
+		t.Fatal(err)
+	}
+	var bAt time.Time
+	c, err := f.e.Pool.Acquire(f.ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = c.QueryRow(f.ctx, "INSERT INTO memory_units (id, bank_id, text, fact_type, tags, created_at, updated_at) "+
+		"VALUES ($1, $2, 'The user is on the platform team.', 'world', ARRAY[]::varchar[], NOW(), NOW()) RETURNING updated_at",
+		ids.NewUUID().String(), f.bank).Scan(&bAt)
+	c.Release()
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.rf.result = &reflect.ReflectResult{Text: "No relevant preference changes."}
+	f.rf.during = func() {
+		if err := txA.Commit(f.ctx); err != nil {
+			t.Error(err)
+		}
+		committed = true
+	}
+	f.svc.Deps.OpLLM = func(context.Context) (doc.Caller, error) { return &fakeLLM{}, nil }
+	if _, err := f.svc.Refresh(f.ctx, &engine.RequestContext{}, f.bank, "prefs", ""); err != nil {
+		t.Fatal(err)
+	}
+	if !committed || len(f.rf.reqs) != 1 {
+		t.Fatal(committed, len(f.rf.reqs))
+	}
+	var aAt time.Time
+	c2, err := f.e.Pool.Acquire(f.ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c2.Release()
+	if err := c2.QueryRow(f.ctx, "SELECT updated_at FROM memory_units WHERE id = $1", factA).Scan(&aAt); err != nil {
+		t.Fatal(err)
+	}
+	seen := f.row(t, "prefs").LastMemorySeenAt
+	if !aAt.Before(bAt) || seen == nil || !seen.Before(aAt) {
+		t.Fatalf("A %v, B %v, watermark %v", aAt, bAt, seen)
+	}
+	stale, err := f.svc.Models.ComputeIsStale(f.ctx, c2.Conn, f.bank, f.row(t, "prefs"))
+	if err != nil || !stale {
+		t.Fatal(stale, err)
 	}
 }
