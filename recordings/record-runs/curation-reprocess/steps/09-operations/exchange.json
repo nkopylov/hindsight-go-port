@@ -9,9 +9,9 @@
     "offset": 0,
     "operations": [
       {
-        "id": "69ea6dd3-66e2-468c-8e92-9ede26240f94",
+        "id": "2a7fef51-0086-4382-9c82-24294c13d5a9",
         "task_type": "batch_retain",
-        "operation_id": "69ea6dd3-66e2-468c-8e92-9ede26240f94",
+        "operation_id": "2a7fef51-0086-4382-9c82-24294c13d5a9",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "maps/voss",
@@ -20,6 +20,8 @@
         "details": null,
         "created_at": "2026-03-01T09:02:00+00:00",
         "updated_at": "2026-03-01T09:02:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:02:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -27,9 +29,9 @@
         "progress": null
       },
       {
-        "id": "2a395784-cdde-4375-a67c-03850422a383",
+        "id": "5a6231c7-43eb-48be-b699-6db7a024e2c0",
         "task_type": "retain",
-        "operation_id": "2a395784-cdde-4375-a67c-03850422a383",
+        "operation_id": "5a6231c7-43eb-48be-b699-6db7a024e2c0",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "maps/voss",
@@ -38,6 +40,8 @@
         "details": null,
         "created_at": "2026-03-01T09:02:00+00:00",
         "updated_at": "2026-03-01T09:02:00+00:00",
+        "started_at": "2026-03-01T09:02:00+00:00",
+        "completed_at": "2026-03-01T09:02:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -53,9 +57,9 @@
         }
       },
       {
-        "id": "568b4f7b-07f0-4fdb-bdaf-884be8c7f68f",
+        "id": "bf4b5e7d-da5c-48bb-b00a-f4d3b3a0af2a",
         "task_type": "graph_maintenance",
-        "operation_id": "568b4f7b-07f0-4fdb-bdaf-884be8c7f68f",
+        "operation_id": "bf4b5e7d-da5c-48bb-b00a-f4d3b3a0af2a",
         "operation_type": "graph_maintenance",
         "items_count": 0,
         "document_id": null,
@@ -64,6 +68,8 @@
         "details": null,
         "created_at": "2026-03-01T09:02:00+00:00",
         "updated_at": "2026-03-01T09:02:00+00:00",
+        "started_at": "2026-03-01T09:02:00+00:00",
+        "completed_at": "2026-03-01T09:02:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -71,9 +77,9 @@
         "progress": null
       },
       {
-        "id": "3c0e00e6-649c-4f9b-99a9-2ec95c8a267d",
+        "id": "773c9614-635f-488c-a57a-4f6861f7d826",
         "task_type": "retain",
-        "operation_id": "3c0e00e6-649c-4f9b-99a9-2ec95c8a267d",
+        "operation_id": "773c9614-635f-488c-a57a-4f6861f7d826",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "maps/voss",
@@ -82,6 +88,8 @@
         "details": null,
         "created_at": "2026-03-01T09:01:00+00:00",
         "updated_at": "2026-03-01T09:01:00+00:00",
+        "started_at": "2026-03-01T09:01:00+00:00",
+        "completed_at": "2026-03-01T09:01:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -97,9 +105,9 @@
         }
       },
       {
-        "id": "57ba9124-1647-4065-9b3c-0a1ef75f78a8",
+        "id": "1bde8c19-6e97-4f8b-8816-ccb8f1f60dd8",
         "task_type": "batch_retain",
-        "operation_id": "57ba9124-1647-4065-9b3c-0a1ef75f78a8",
+        "operation_id": "1bde8c19-6e97-4f8b-8816-ccb8f1f60dd8",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "maps/voss",
@@ -108,6 +116,8 @@
         "details": null,
         "created_at": "2026-03-01T09:01:00+00:00",
         "updated_at": "2026-03-01T09:01:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:01:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -115,9 +125,9 @@
         "progress": null
       },
       {
-        "id": "a7a22a4a-bc22-4ea0-a607-2cef29682283",
+        "id": "1d1b2364-6488-48d6-9167-9c8dbb05f243",
         "task_type": "graph_maintenance",
-        "operation_id": "a7a22a4a-bc22-4ea0-a607-2cef29682283",
+        "operation_id": "1d1b2364-6488-48d6-9167-9c8dbb05f243",
         "operation_type": "graph_maintenance",
         "items_count": 0,
         "document_id": null,
@@ -126,6 +136,8 @@
         "details": null,
         "created_at": "2026-03-01T09:01:00+00:00",
         "updated_at": "2026-03-01T09:01:00+00:00",
+        "started_at": "2026-03-01T09:01:00+00:00",
+        "completed_at": "2026-03-01T09:01:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -133,9 +145,9 @@
         "progress": null
       },
       {
-        "id": "3b2787c1-dffa-4637-b078-28d5d219fd4b",
+        "id": "b6878d6c-d0ab-429c-aef1-2e7b7249e486",
         "task_type": "retain",
-        "operation_id": "3b2787c1-dffa-4637-b078-28d5d219fd4b",
+        "operation_id": "b6878d6c-d0ab-429c-aef1-2e7b7249e486",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "maps/voss",
@@ -144,6 +156,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": "2026-03-01T09:00:00+00:00",
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -159,9 +173,9 @@
         }
       },
       {
-        "id": "c7583fb3-a131-4212-9204-3e5752b41a28",
+        "id": "22e41b79-7d61-4315-9663-c40509faba46",
         "task_type": "batch_retain",
-        "operation_id": "c7583fb3-a131-4212-9204-3e5752b41a28",
+        "operation_id": "22e41b79-7d61-4315-9663-c40509faba46",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "maps/voss",
@@ -170,6 +184,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -184,6 +200,7 @@
     "offset": 0,
     "operations": [
       {
+        "completed_at": "T0+120.000000",
         "created_at": "T0+120.000000",
         "details": null,
         "document_id": "maps/voss",
@@ -197,11 +214,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+120.000000"
       },
       {
+        "completed_at": "T0+120.000000",
         "created_at": "T0+120.000000",
         "details": null,
         "document_id": "maps/voss",
@@ -223,11 +242,13 @@
           "total": 1
         },
         "retry_count": 0,
+        "started_at": "T0+120.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+120.000000"
       },
       {
+        "completed_at": "T0+120.000000",
         "created_at": "T0+120.000000",
         "details": null,
         "document_id": null,
@@ -241,11 +262,13 @@
         "operation_type": "graph_maintenance",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+120.000000",
         "status": "completed",
         "task_type": "graph_maintenance",
         "updated_at": "T0+120.000000"
       },
       {
+        "completed_at": "T0+60.000000",
         "created_at": "T0+60.000000",
         "details": null,
         "document_id": "maps/voss",
@@ -267,11 +290,13 @@
           "total": 1
         },
         "retry_count": 0,
+        "started_at": "T0+60.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+60.000000"
       },
       {
+        "completed_at": "T0+60.000000",
         "created_at": "T0+60.000000",
         "details": null,
         "document_id": "maps/voss",
@@ -285,11 +310,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+60.000000"
       },
       {
+        "completed_at": "T0+60.000000",
         "created_at": "T0+60.000000",
         "details": null,
         "document_id": null,
@@ -303,11 +330,13 @@
         "operation_type": "graph_maintenance",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+60.000000",
         "status": "completed",
         "task_type": "graph_maintenance",
         "updated_at": "T0+60.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "maps/voss",
@@ -329,11 +358,13 @@
           "total": 1
         },
         "retry_count": 0,
+        "started_at": "T0+0.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+0.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "maps/voss",
@@ -347,6 +378,7 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+0.000000"

@@ -13,8 +13,8 @@
   "body": {
     "results": [
       {
-        "id": "de56f4e6-b00e-4abb-8bc9-f62817823dbf",
-        "text": "The allotment lease costs 48 euros.",
+        "id": "2bcd35bb-8815-4bb4-acdb-bec730bc9a07",
+        "text": "Saskia Thistlewood's allotment lease is paid at the town hall counter.",
         "type": "observation",
         "entities": [
           "Saskia Thistlewood",
@@ -24,125 +24,43 @@
         "context": null,
         "occurred_start": null,
         "occurred_end": null,
-        "mentioned_at": "2026-03-01T08:55:00+00:00",
+        "mentioned_at": "2026-03-01T08:55:00.010000+00:00",
         "document_id": null,
         "metadata": {},
         "chunk_id": null,
         "tags": [],
         "source_fact_ids": null,
+        "proof_count": 1,
         "scores": {
-          "final": 1.099998097412481,
+          "final": 1.0999980974759005,
           "reranker": null,
-          "semantic": 0.7762202317761956,
+          "semantic": 0.31573702786785585,
           "keyword": null
         },
         "attachments": null
       },
       {
-        "id": "cd5f3986-a13f-4cbe-9254-eb60dda02a45",
-        "text": "The allotment lease is paid at the town hall counter.",
+        "id": "d7a55e79-4d4d-4dc0-a164-ee1076496cbd",
+        "text": "Saskia Thistlewood asked for a reminder to renew her allotment lease before the end of March 2026.",
         "type": "observation",
         "entities": [
           "Saskia Thistlewood",
-          "allotment lease",
-          "town hall"
+          "allotment lease"
         ],
         "context": null,
-        "occurred_start": null,
-        "occurred_end": null,
+        "occurred_start": "2026-02-28T23:00:00+00:00",
+        "occurred_end": "2026-03-30T23:00:00+00:00",
         "mentioned_at": "2026-03-01T08:55:00+00:00",
         "document_id": null,
-        "metadata": {},
+        "metadata": null,
         "chunk_id": null,
         "tags": [],
         "source_fact_ids": null,
+        "proof_count": 1,
         "scores": {
-          "final": 0.8524985254946728,
+          "final": 0.10997716894977168,
           "reranker": null,
-          "semantic": 0.6097382025741557,
-          "keyword": null
-        },
-        "attachments": null
-      },
-      {
-        "id": "a73fe4e7-0a3a-4913-b445-40df1c30a0bc",
-        "text": "The allotment lease renewal deadline is before March 31, 2026.",
-        "type": "observation",
-        "entities": [
-          "Saskia Thistlewood",
-          "allotment lease",
-          "town hall"
-        ],
-        "context": null,
-        "occurred_start": null,
-        "occurred_end": null,
-        "mentioned_at": "2026-03-01T08:55:00+00:00",
-        "document_id": null,
-        "metadata": {},
-        "chunk_id": null,
-        "tags": [],
-        "source_fact_ids": null,
-        "scores": {
-          "final": 0.6049989535768646,
-          "reranker": null,
-          "semantic": 0.5784412420102255,
-          "keyword": null
-        },
-        "attachments": null
-      },
-      {
-        "id": "e703cae1-8d70-4cd5-a6a8-277da04abb0b",
-        "text": "Saskia Thistlewood asked for a reminder to renew the allotment lease before March 31, 2026; the lease costs 48 euros and is paid at the town hall counter. | When: Renewal deadline: before March 31, 2026 | Where: Town hall counter | Involving: Saskia Thistlewood",
-        "type": "world",
-        "entities": [
-          "Saskia Thistlewood",
-          "allotment lease",
-          "town hall"
-        ],
-        "context": "",
-        "occurred_start": null,
-        "occurred_end": null,
-        "mentioned_at": "2026-03-01T08:55:00+00:00",
-        "document_id": "session-s15a",
-        "metadata": {
-          "platform": "telegram",
-          "session_id": "s15a"
-        },
-        "chunk_id": "s15a-append_session-s15a_0",
-        "tags": [
-          "session:s15a"
-        ],
-        "source_fact_ids": null,
-        "scores": {
-          "final": 0.35749938165905626,
-          "reranker": null,
-          "semantic": 0.4827243373947865,
-          "keyword": null
-        },
-        "attachments": null
-      },
-      {
-        "id": "5d06b668-c26e-4ecc-9405-d43e9ba83a4e",
-        "text": "Saskia Thistlewood asked for a reminder to renew the allotment lease.",
-        "type": "observation",
-        "entities": [
-          "Saskia Thistlewood",
-          "allotment lease",
-          "town hall"
-        ],
-        "context": null,
-        "occurred_start": null,
-        "occurred_end": null,
-        "mentioned_at": "2026-03-01T08:55:00+00:00",
-        "document_id": null,
-        "metadata": {},
-        "chunk_id": null,
-        "tags": [],
-        "source_fact_ids": null,
-        "scores": {
-          "final": 0.10999980974124808,
-          "reranker": null,
-          "semantic": 0.4679113700876185,
+          "semantic": null,
           "keyword": null
         },
         "attachments": null
@@ -151,17 +69,17 @@
     "trace": null,
     "entities": {
       "Saskia Thistlewood": {
-        "entity_id": "f6fb590e-b4b0-4444-a751-f7b878c66c78",
+        "entity_id": "a0d2898b-5762-471f-9d3c-0af03bdb7693",
         "canonical_name": "Saskia Thistlewood",
         "observations": []
       },
       "allotment lease": {
-        "entity_id": "6528277c-96b3-48f3-b238-290b29b9b5ad",
+        "entity_id": "0650ab74-bc78-4dfd-b399-d44e0ac96f53",
         "canonical_name": "allotment lease",
         "observations": []
       },
       "town hall": {
-        "entity_id": "c0a93f4a-bb22-4670-aa71-9f380152fc31",
+        "entity_id": "802b2f97-42c9-406a-8c7e-46d36d80d738",
         "canonical_name": "town hall",
         "observations": []
       }
@@ -208,20 +126,21 @@
           "allotment lease",
           "town hall"
         ],
-        "id": "OBS1",
-        "mentioned_at": "T0-300.000000",
+        "id": "OBS3",
+        "mentioned_at": "T0-299.990000",
         "metadata": {},
         "occurred_end": null,
         "occurred_start": null,
+        "proof_count": 1,
         "scores": {
-          "final": 1.099998097412481,
+          "final": 1.0999980974759005,
           "keyword": null,
           "reranker": null,
-          "semantic": 0.7762202317761956
+          "semantic": 0.31573702786785585
         },
         "source_fact_ids": null,
         "tags": [],
-        "text": "The allotment lease costs 48 euros.",
+        "text": "Saskia Thistlewood's allotment lease is paid at the town hall counter.",
         "type": "observation"
       },
       {
@@ -231,106 +150,23 @@
         "document_id": null,
         "entities": [
           "Saskia Thistlewood",
-          "allotment lease",
-          "town hall"
+          "allotment lease"
         ],
         "id": "OBS2",
         "mentioned_at": "T0-300.000000",
-        "metadata": {},
-        "occurred_end": null,
-        "occurred_start": null,
+        "metadata": null,
+        "occurred_end": "T0+2556000.000000",
+        "occurred_start": "T0-36000.000000",
+        "proof_count": 1,
         "scores": {
-          "final": 0.8524985254946728,
+          "final": 0.10997716894977168,
           "keyword": null,
           "reranker": null,
-          "semantic": 0.6097382025741557
+          "semantic": null
         },
         "source_fact_ids": null,
         "tags": [],
-        "text": "The allotment lease is paid at the town hall counter.",
-        "type": "observation"
-      },
-      {
-        "attachments": null,
-        "chunk_id": null,
-        "context": null,
-        "document_id": null,
-        "entities": [
-          "Saskia Thistlewood",
-          "allotment lease",
-          "town hall"
-        ],
-        "id": "OBS3",
-        "mentioned_at": "T0-300.000000",
-        "metadata": {},
-        "occurred_end": null,
-        "occurred_start": null,
-        "scores": {
-          "final": 0.6049989535768646,
-          "keyword": null,
-          "reranker": null,
-          "semantic": 0.5784412420102255
-        },
-        "source_fact_ids": null,
-        "tags": [],
-        "text": "The allotment lease renewal deadline is before March 31, 2026.",
-        "type": "observation"
-      },
-      {
-        "attachments": null,
-        "chunk_id": "s15a-append_session-s15a_0",
-        "context": "",
-        "document_id": "session-s15a",
-        "entities": [
-          "Saskia Thistlewood",
-          "allotment lease",
-          "town hall"
-        ],
-        "id": "MU1",
-        "mentioned_at": "T0-300.000000",
-        "metadata": {
-          "platform": "telegram",
-          "session_id": "s15a"
-        },
-        "occurred_end": null,
-        "occurred_start": null,
-        "scores": {
-          "final": 0.35749938165905626,
-          "keyword": null,
-          "reranker": null,
-          "semantic": 0.4827243373947865
-        },
-        "source_fact_ids": null,
-        "tags": [
-          "session:s15a"
-        ],
-        "text": "Saskia Thistlewood asked for a reminder to renew the allotment lease before March 31, 2026; the lease costs 48 euros and is paid at the town hall counter. | When: Renewal deadline: before March 31, 2026 | Where: Town hall counter | Involving: Saskia Thistlewood",
-        "type": "world"
-      },
-      {
-        "attachments": null,
-        "chunk_id": null,
-        "context": null,
-        "document_id": null,
-        "entities": [
-          "Saskia Thistlewood",
-          "allotment lease",
-          "town hall"
-        ],
-        "id": "OBS4",
-        "mentioned_at": "T0-300.000000",
-        "metadata": {},
-        "occurred_end": null,
-        "occurred_start": null,
-        "scores": {
-          "final": 0.10999980974124808,
-          "keyword": null,
-          "reranker": null,
-          "semantic": 0.4679113700876185
-        },
-        "source_fact_ids": null,
-        "tags": [],
-        "text": "Saskia Thistlewood asked for a reminder to renew the allotment lease.",
+        "text": "Saskia Thistlewood asked for a reminder to renew her allotment lease before the end of March 2026.",
         "type": "observation"
       }
     ],

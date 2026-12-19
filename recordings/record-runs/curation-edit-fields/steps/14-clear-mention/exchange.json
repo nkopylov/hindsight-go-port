@@ -1,12 +1,12 @@
 {
   "method": "PATCH",
-  "path": "/v1/default/banks/cu-fields/memories/2277bd25-96cd-46b6-a25a-82b0557f0c4a",
+  "path": "/v1/default/banks/cu-fields/memories/336ff774-b49d-4677-a88d-30a3decd004f",
   "request": {
     "mentioned_at": null
   },
   "status": 200,
   "body": {
-    "id": "2277bd25-96cd-46b6-a25a-82b0557f0c4a",
+    "id": "336ff774-b49d-4677-a88d-30a3decd004f",
     "text": "Marta Lindqvist repairs violins in Uppsala. | Where: Uppsala | Involving: Marta Lindqvist, Uppsala",
     "context": "",
     "date": "",

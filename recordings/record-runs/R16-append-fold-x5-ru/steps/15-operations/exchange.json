@@ -9,9 +9,9 @@
     "offset": 0,
     "operations": [
       {
-        "id": "21f35caf-3fc1-4e0b-97ab-9685d8a879e7",
+        "id": "b04a6d9d-35cc-43e4-a66f-2628a2e325c7",
         "task_type": "batch_retain",
-        "operation_id": "21f35caf-3fc1-4e0b-97ab-9685d8a879e7",
+        "operation_id": "b04a6d9d-35cc-43e4-a66f-2628a2e325c7",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "dacha-session",
@@ -20,6 +20,8 @@
         "details": null,
         "created_at": "2026-03-01T09:04:00+00:00",
         "updated_at": "2026-03-01T09:04:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:04:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -27,9 +29,9 @@
         "progress": null
       },
       {
-        "id": "2995f22d-5e7e-4263-b42f-a9aa8679fa3f",
+        "id": "4281673e-be9e-43f0-b45d-84361467b063",
         "task_type": "retain",
-        "operation_id": "2995f22d-5e7e-4263-b42f-a9aa8679fa3f",
+        "operation_id": "4281673e-be9e-43f0-b45d-84361467b063",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "dacha-session",
@@ -38,6 +40,8 @@
         "details": null,
         "created_at": "2026-03-01T09:04:00+00:00",
         "updated_at": "2026-03-01T09:04:00+00:00",
+        "started_at": "2026-03-01T09:04:00+00:00",
+        "completed_at": "2026-03-01T09:04:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -45,9 +49,9 @@
         "progress": null
       },
       {
-        "id": "5630b895-d825-46c3-824c-e3b080ba1842",
+        "id": "74ad027c-2eb9-4657-b98a-598c01959c13",
         "task_type": "batch_retain",
-        "operation_id": "5630b895-d825-46c3-824c-e3b080ba1842",
+        "operation_id": "74ad027c-2eb9-4657-b98a-598c01959c13",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "dacha-session",
@@ -56,6 +60,8 @@
         "details": null,
         "created_at": "2026-03-01T09:03:00+00:00",
         "updated_at": "2026-03-01T09:04:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:04:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -63,9 +69,9 @@
         "progress": null
       },
       {
-        "id": "d571e99c-7e3d-4570-91af-d174e777a1c2",
+        "id": "432073f2-02a5-480b-b9ff-79c41d7ef706",
         "task_type": "retain",
-        "operation_id": "d571e99c-7e3d-4570-91af-d174e777a1c2",
+        "operation_id": "432073f2-02a5-480b-b9ff-79c41d7ef706",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "dacha-session",
@@ -74,6 +80,8 @@
         "details": null,
         "created_at": "2026-03-01T09:03:00+00:00",
         "updated_at": "2026-03-01T09:04:00+00:00",
+        "started_at": "2026-03-01T09:04:00+00:00",
+        "completed_at": "2026-03-01T09:04:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -81,9 +89,9 @@
         "progress": null
       },
       {
-        "id": "071afd2d-0c15-4b86-8745-6db5fa9fbdf2",
+        "id": "6034b8f4-bca8-4475-ab54-96bc53def05e",
         "task_type": "batch_retain",
-        "operation_id": "071afd2d-0c15-4b86-8745-6db5fa9fbdf2",
+        "operation_id": "6034b8f4-bca8-4475-ab54-96bc53def05e",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "dacha-session",
@@ -92,6 +100,8 @@
         "details": null,
         "created_at": "2026-03-01T09:02:00+00:00",
         "updated_at": "2026-03-01T09:04:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:04:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -99,9 +109,9 @@
         "progress": null
       },
       {
-        "id": "75328e0b-fe1e-4278-858b-91be797f0fe2",
+        "id": "38a9a0a0-0f2e-4368-9ffb-bf8199a5acc8",
         "task_type": "retain",
-        "operation_id": "75328e0b-fe1e-4278-858b-91be797f0fe2",
+        "operation_id": "38a9a0a0-0f2e-4368-9ffb-bf8199a5acc8",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "dacha-session",
@@ -110,6 +120,8 @@
         "details": null,
         "created_at": "2026-03-01T09:02:00+00:00",
         "updated_at": "2026-03-01T09:04:00+00:00",
+        "started_at": "2026-03-01T09:04:00+00:00",
+        "completed_at": "2026-03-01T09:04:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -117,9 +129,9 @@
         "progress": null
       },
       {
-        "id": "4ea8bde8-6280-490d-87d0-b92adcd7d67a",
+        "id": "0d8ccc6b-393c-4e9a-85d0-9c6e8aeb6a4b",
         "task_type": "retain",
-        "operation_id": "4ea8bde8-6280-490d-87d0-b92adcd7d67a",
+        "operation_id": "0d8ccc6b-393c-4e9a-85d0-9c6e8aeb6a4b",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "dacha-session",
@@ -128,6 +140,8 @@
         "details": null,
         "created_at": "2026-03-01T09:01:00+00:00",
         "updated_at": "2026-03-01T09:04:00+00:00",
+        "started_at": "2026-03-01T09:04:00+00:00",
+        "completed_at": "2026-03-01T09:04:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -135,9 +149,9 @@
         "progress": null
       },
       {
-        "id": "34075c96-f8a2-42d9-97a0-b5e15ea38c6c",
+        "id": "9c73bcca-ec22-429b-9cda-4368d783aaf6",
         "task_type": "batch_retain",
-        "operation_id": "34075c96-f8a2-42d9-97a0-b5e15ea38c6c",
+        "operation_id": "9c73bcca-ec22-429b-9cda-4368d783aaf6",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "dacha-session",
@@ -146,6 +160,8 @@
         "details": null,
         "created_at": "2026-03-01T09:01:00+00:00",
         "updated_at": "2026-03-01T09:04:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:04:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -153,9 +169,9 @@
         "progress": null
       },
       {
-        "id": "3ea70da3-a5d9-4ae4-8000-01d0e3a8103a",
+        "id": "ffefe28f-bf9b-4b9a-a5e7-6fdb7c45443c",
         "task_type": "batch_retain",
-        "operation_id": "3ea70da3-a5d9-4ae4-8000-01d0e3a8103a",
+        "operation_id": "ffefe28f-bf9b-4b9a-a5e7-6fdb7c45443c",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "dacha-session",
@@ -164,6 +180,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:04:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:04:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -171,9 +189,9 @@
         "progress": null
       },
       {
-        "id": "42f350c9-2c15-4891-a6ff-2a472d631fbd",
+        "id": "376839d8-a64e-4df4-bacd-0aa776b0591e",
         "task_type": "retain",
-        "operation_id": "42f350c9-2c15-4891-a6ff-2a472d631fbd",
+        "operation_id": "376839d8-a64e-4df4-bacd-0aa776b0591e",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "dacha-session",
@@ -182,6 +200,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:04:00+00:00",
+        "started_at": "2026-03-01T09:04:00+00:00",
+        "completed_at": "2026-03-01T09:04:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -204,6 +224,7 @@
     "offset": 0,
     "operations": [
       {
+        "completed_at": "T0+240.000000",
         "created_at": "T0+240.000000",
         "details": null,
         "document_id": "dacha-session",
@@ -217,11 +238,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+240.000000"
       },
       {
+        "completed_at": "T0+240.000000",
         "created_at": "T0+240.000000",
         "details": null,
         "document_id": "dacha-session",
@@ -235,11 +258,13 @@
         "operation_type": "retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+240.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+240.000000"
       },
       {
+        "completed_at": "T0+240.000000",
         "created_at": "T0+180.000000",
         "details": null,
         "document_id": "dacha-session",
@@ -253,11 +278,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+240.000000"
       },
       {
+        "completed_at": "T0+240.000000",
         "created_at": "T0+180.000000",
         "details": null,
         "document_id": "dacha-session",
@@ -271,11 +298,13 @@
         "operation_type": "retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+240.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+240.000000"
       },
       {
+        "completed_at": "T0+240.000000",
         "created_at": "T0+120.000000",
         "details": null,
         "document_id": "dacha-session",
@@ -289,11 +318,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+240.000000"
       },
       {
+        "completed_at": "T0+240.000000",
         "created_at": "T0+120.000000",
         "details": null,
         "document_id": "dacha-session",
@@ -307,11 +338,13 @@
         "operation_type": "retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+240.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+240.000000"
       },
       {
+        "completed_at": "T0+240.000000",
         "created_at": "T0+60.000000",
         "details": null,
         "document_id": "dacha-session",
@@ -325,11 +358,13 @@
         "operation_type": "retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+240.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+240.000000"
       },
       {
+        "completed_at": "T0+240.000000",
         "created_at": "T0+60.000000",
         "details": null,
         "document_id": "dacha-session",
@@ -343,11 +378,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+240.000000"
       },
       {
+        "completed_at": "T0+240.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "dacha-session",
@@ -361,11 +398,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+240.000000"
       },
       {
+        "completed_at": "T0+240.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "dacha-session",
@@ -387,6 +426,7 @@
           "total": 1
         },
         "retry_count": 0,
+        "started_at": "T0+240.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+240.000000"

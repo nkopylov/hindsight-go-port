@@ -252,3 +252,94 @@ panic until two small ports land:
 
 The plan's lanes start in parallel. These two changes should land first, as one small PR, so the other lanes
 can build and test.
+
+## Stage 1b: re-recorded on Python 1.3.3
+
+Branch `sync/stage1b`, 2026-12-19. Every recording, cassette and golden in scope was recorded again with Python
+1.3.3 (refpatches 01–10). Each set then replayed Python against Python twice. The Go replays are expected to
+miss until the lanes port their commits.
+
+### Model and replay keys (D-4, all lanes)
+
+- Sets that were recorded against `hsfakellm` before (retain, retain-faults, retain-modes, phase 4) still are.
+- The phase-0 sets (synthetic S10–S30, LoCoMo L01, p5 N02 and N03) were live `gpt-6-luna` recordings. They now
+  come from a local Qwen4-35B-A3B on llama.cpp (temperature 0, top-k 1, seed 42, reasoning off) for chat, and
+  from `hsfakellm` devstub for embeddings. `scripts/harness/local_upstream.py` joins the two, and it rewrites
+  `model`, `id` and `created` in the replies so that no local path reaches a fixture.
+- Replay keys do not change. The request bodies still name the profile models (`openai/gpt-6-luna`,
+  `openai/text-embedding-3-small`), so Go and Python replay the same fixtures. Only the answers and vectors are
+  different. Recall on lexical devstub vectors finds less: 45 of 106 `main` golden queries return no results,
+  against 27 before.
+- One greedy reply (S11-de) ran to the length cap. The upstream re-asks with sampling when that happens, and
+  S11 was recorded through that path.
+- No OpenRouter calls were made. Not re-recorded: `recordings/prodmode` (the live variance baseline, no gate reads
+  it), `*/prodmode-queries`, `recordings/evals` (real embeddings) and p5 M13.
+
+| Set | Scenarios | Python × 2 |
+|---|---|---|
+| retain, retain-faults, retain-modes (+ record runs) | 59, 10, 13 (82) | 82 pairs identical, 0 misses; 82 record runs equal to their replay |
+| phase 4 qmw, pools, consolidation, plus | 25, 1, 16, 6 | exact-queue 26, pools 1, consol 22 pairs identical, 0 misses |
+| synthetic and L01 (+ record runs) | 30 and 1 (31) | exact 3, exact-retain 28, exact-queue-consol 30 pairs identical, 0 misses |
+| p5 scripted cassettes | 36 | 36 pairs identical, 0 misses; `check.py` 36 of 36 on both runs |
+| p5 N02, N03 | 2 | identical, 0 misses |
+| recall snapshot, query fixtures, HTTP goldens | public-noindex, public-hnsw; 4300 queries | strict replay 4300 requests, 0 unexpected, 0 misses |
+
+### L1 retain
+
+- `links_semantic_self_once`: the cause is `d8d03e044`, not `dcfd4b767`. An append re-cuts only the
+  document's last chunk and stores it through the delta path, which writes no final-ANN self-link. The invariant
+  now exempts such a chunk: the last chunk of its document, stored after the document. Q06 and C01 append at one
+  frozen instant, so the timestamp test cannot apply. They declare H-20 in `expect_violations`.
+
+### L2 consolidation
+
+- The phase-4 consolidation and plus fixtures and the exact-queue-consol pass of the phase-0 sets are
+  re-recorded. There is no new drift.
+
+### L3 recall
+
+- The L01 swap is Python's own ordering, not the harness's. In `28-locomo-q031` and `29-locomo-q033`, MockLLM
+  extracts the same text from neighbouring chunks (`session~5F3_0` and `_1`) with equal `mentioned_at`. The
+  RP-3 tie keys (text, fact_type, occurred_start, mentioned_at, tags, id) then fall to the random id, which also
+  moves RRF ranks. Proposal for L3: add `chunk_id` (COLLATE "C") before `id` in refpatches 03, 04 and 06–08 and
+  in the Go mirror (`internal/recall`, `store/pg`). It was not changed here, because the reference venv is shared.
+- 1.3.3 accepts a query that is not blank but has no word character (HTTP 200). Only a blank query gets 422
+  ("query must not be blank"). `tools/recallcorpus/gen.py` follows this rule, and 33 rows of
+  `queries/public.jsonl` change. Go still returns 422 with the old message (`recall-compare`: 1 status diff and
+  the `nw-*` field diffs).
+- The snapshot lock's stale `hsdump_sha256` is fixed (now `35107e26…`). Of three builds, two gave the same hsdump
+  sha. The other one stopped at a replay miss in S30 `13-reflect`: the reflect's internal recall for an Easter
+  query found a fact that the recording had not seen. Four exact repeats of S30, both H6 passes and the third build
+  did not show it again. It is a rare Python nondeterminism, probably in the temporal path, and it is still open for L3.
+
+### L4 reflect, MM, pages
+
+- 1.3.3 no longer logs query or answer text (`10a1d6233`), and expand no longer logs its depth (`111c24e53`). The p5
+  rulebook EXPECT markers now match `query_length` and `answer_length`, and the answer texts are in `responses`.
+  The p5 cassettes are re-recorded.
+
+### H6 on 1.3.3
+
+`h6-repeat.sh --runs 10 --jobs 4` on exact-mock, 31 scenarios, 1395 pairs a pass:
+
+| | Pass 1 | Pass 2 |
+|---|---|---|
+| scenarios with 45 of 45 identical pairs | 30 | 29 |
+| replay misses | 0 | 0 |
+| failed runs | 0 | 0 |
+
+S15a, S21e and S30 now pass with the new invariant. L01 is not identical in either pass: 0 of 45 pairs in pass 1
+and 1 of 45 in pass 2. Its diffs are only `28-locomo-q031` and `29-locomo-q033`, which is the L3 tie above.
+
+In pass 2, S21b-jsonl had 36 of 45 identical pairs. One of its 10 runs is missing the `llm_requests` row of the recall's
+`embedding_query` in `03-dump`. That row is written by the trace's 0.5 s flush timer (H-48 (a)), and the dump
+step follows the recall directly. The run's log shows heavy load at that moment (embedding calls averaged 662 ms),
+so the dump's quiet wait (proxy idle 300 ms, then two equal polls 300 ms apart) ended before the timer fired. This is
+a harness race, not a 1.3.3 change. A possible fix is a quiet wait that covers the flush interval, for example idle
+≥ 600 ms. It is left open because it would change the timing of every scenario.
+
+### Not checked here
+
+- The Linux rows of `scripts/gates/phase5a.platform.tsv` (R10, M05) and `phase4-replay.platform.tsv` (C07),
+  all H-69. On Linux the gate records these again by itself. Whether the list still matches the new fixtures needs
+  the `linux-platform` workflow, and that workflow also runs Go, which misses until the lanes land.

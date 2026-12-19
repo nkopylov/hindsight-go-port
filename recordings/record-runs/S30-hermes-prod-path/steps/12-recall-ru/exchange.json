@@ -28,8 +28,8 @@
   "body": {
     "results": [
       {
-        "id": "89b80365-93ba-408b-8e67-bcbd72c131af",
-        "text": "Сестра пользователя Алёна прилетает в субботу, 7 марта 2026 года, рейсом из Тбилиси. | When: 7 марта 2026 года | Where: Из Тбилиси | Involving: Алёна (сестра пользователя)",
+        "id": "13c91dc0-6d99-45e0-8e4e-254ec03ebeab",
+        "text": "User's sister Алёна прилетает в субботу (7 марта 2026) рейсом из Тбилиси. | When: Суббота, 7 марта 2026 | Involving: User, Алёна (сестра пользователя)",
         "type": "world",
         "entities": null,
         "context": "conversation between Hermes Agent and the User",
@@ -49,30 +49,32 @@
           "session:20260301_111500_d4e5f6"
         ],
         "source_fact_ids": null,
+        "proof_count": null,
         "scores": {
           "final": 1.1,
           "reranker": null,
-          "semantic": 0.6166629374292224,
+          "semantic": 0.38638490438461304,
           "keyword": null
         },
         "attachments": null
       },
       {
-        "id": "a8e5b768-875f-4d8d-bab3-4b364c6e5d75",
-        "text": "Der Nutzer möchte ab Gleis 27 fahren.",
+        "id": "818e1cd6-8f2b-424f-ad50-21e4862bc9fd",
+        "text": "The user plans a trip to Tegernsee for Easter 2026 (around April 2026).",
         "type": "observation",
         "entities": null,
         "context": null,
-        "occurred_start": null,
-        "occurred_end": null,
+        "occurred_start": "2026-03-31T23:00:00+00:00",
+        "occurred_end": "2026-04-11T23:00:00+00:00",
         "mentioned_at": "2026-03-01T09:10:00+00:00",
         "document_id": null,
         "metadata": null,
         "chunk_id": null,
         "tags": [],
         "source_fact_ids": null,
+        "proof_count": 1,
         "scores": {
-          "final": 0.9349805936073059,
+          "final": 0.9020000000000001,
           "reranker": null,
           "semantic": null,
           "keyword": null
@@ -80,8 +82,8 @@
         "attachments": null
       },
       {
-        "id": "3cffe2c5-dffb-4907-ab35-df01abb73171",
-        "text": "Сестра пользователя Алёна прилетает из Тбилиси в субботу, 7 марта 2026 года.",
+        "id": "d6f86096-27e1-4635-a6cb-2b89a53ed477",
+        "text": "Алёна прилетает 7 марта 2026 (суббота) рейсом из Тбилиси.",
         "type": "observation",
         "entities": null,
         "context": null,
@@ -93,30 +95,32 @@
         "chunk_id": null,
         "tags": [],
         "source_fact_ids": null,
+        "proof_count": 1,
         "scores": {
-          "final": 0.77,
+          "final": 0.7040000000000001,
           "reranker": null,
-          "semantic": 0.616623475108944,
+          "semantic": 0.36860490943804125,
           "keyword": null
         },
         "attachments": null
       },
       {
-        "id": "e82ff683-b795-42eb-95db-2e6fa210b753",
-        "text": "Der Nutzer möchte ab München Hbf fahren.",
+        "id": "ef7c26db-1713-4928-a1ad-30cfa1c21cd3",
+        "text": "The user plans to travel to Tegernsee by regional train at 8:12 from München Hbf, Gleis 27.",
         "type": "observation",
         "entities": null,
         "context": null,
         "occurred_start": null,
         "occurred_end": null,
-        "mentioned_at": "2026-03-01T09:10:00+00:00",
+        "mentioned_at": "2026-03-01T09:10:00.010000+00:00",
         "document_id": null,
         "metadata": null,
         "chunk_id": null,
         "tags": [],
         "source_fact_ids": null,
+        "proof_count": 1,
         "scores": {
-          "final": 0.6049874429223745,
+          "final": 0.5059894977460679,
           "reranker": null,
           "semantic": null,
           "keyword": null
@@ -124,57 +128,13 @@
         "attachments": null
       },
       {
-        "id": "3546aaba-b897-4e07-b25e-d666c2e27674",
-        "text": "Der Nutzer möchte um 8:12 Uhr mit dem Regionalzug fahren.",
-        "type": "observation",
-        "entities": null,
-        "context": null,
-        "occurred_start": null,
-        "occurred_end": null,
-        "mentioned_at": "2026-03-01T09:10:00+00:00",
-        "document_id": null,
-        "metadata": null,
-        "chunk_id": null,
-        "tags": [],
-        "source_fact_ids": null,
-        "scores": {
-          "final": 0.4399908675799087,
-          "reranker": null,
-          "semantic": null,
-          "keyword": null
-        },
-        "attachments": null
-      },
-      {
-        "id": "697537e4-1999-431d-a4e3-a90a82aca2c0",
-        "text": "Der Nutzer plant für Ostern 2026 einen Ausflug an den Tegernsee.",
-        "type": "observation",
-        "entities": null,
-        "context": null,
-        "occurred_start": null,
-        "occurred_end": null,
-        "mentioned_at": "2026-03-01T09:10:00+00:00",
-        "document_id": null,
-        "metadata": null,
-        "chunk_id": null,
-        "tags": [],
-        "source_fact_ids": null,
-        "scores": {
-          "final": 0.2749942922374429,
-          "reranker": null,
-          "semantic": null,
-          "keyword": null
-        },
-        "attachments": null
-      },
-      {
-        "id": "4a02c42a-eda3-4a25-8a3b-426b4e580af1",
-        "text": "Der Nutzer plant für Ostern 2026 einen Ausflug an den Tegernsee und möchte mit dem Regionalzug um 8:12 Uhr ab München Hbf, Gleis 27, fahren. | When: Ostern 2026; Abfahrt um 8:12 Uhr | Where: Tegernsee; Abfahrt ab München Hbf, Gleis 27 | Involving: user",
+        "id": "bf2174e5-8d9e-42a5-8ba0-7a7aee8ca00c",
+        "text": "User plant einen Ausflug an den Tegernsee für Ostern 2026. | When: Ostern 2026 (ca. April) | Where: Tegernsee | Involving: user | Geplanter Ausflug",
         "type": "world",
         "entities": null,
         "context": "conversation between Hermes Agent and the User",
-        "occurred_start": null,
-        "occurred_end": null,
+        "occurred_start": "2026-03-31T23:00:00+00:00",
+        "occurred_end": "2026-04-11T23:00:00+00:00",
         "mentioned_at": "2026-03-01T09:10:00+00:00",
         "document_id": "20260301_095500_a1b2c3",
         "metadata": null,
@@ -183,8 +143,34 @@
           "session:20260301_095500_a1b2c3"
         ],
         "source_fact_ids": null,
+        "proof_count": null,
         "scores": {
-          "final": 0.10999771689497714,
+          "final": 0.30800000000000005,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "13d0a81c-1f66-4e9d-86b7-c4f07d55a944",
+        "text": "User plant für den Tegernsee-Ausflug die Fahrt mit dem Regionalzug um 8:12 ab München Hbf, Gleis 27. | Where: München Hbf, Gleis 27 | Involving: user | Details zur Anreisestrecke des Tegernsee-Ausflugs",
+        "type": "world",
+        "entities": null,
+        "context": "conversation between Hermes Agent and the User",
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-03-01T09:10:00.010000+00:00",
+        "document_id": "20260301_095500_a1b2c3",
+        "metadata": null,
+        "chunk_id": "hermes-s30_20260301~5F095500~5Fa1b2c3_0",
+        "tags": [
+          "session:20260301_095500_a1b2c3"
+        ],
+        "source_fact_ids": null,
+        "proof_count": null,
+        "scores": {
+          "final": 0.1099977169013191,
           "reranker": null,
           "semantic": null,
           "keyword": null
@@ -231,7 +217,7 @@
         "context": "conversation between Hermes Agent and the User",
         "document_id": "20260301_111500_d4e5f6-20260301_111500_000000",
         "entities": null,
-        "id": "MU2",
+        "id": "MU3",
         "mentioned_at": "T0+4500.000000",
         "metadata": {
           "message_count": "2",
@@ -242,17 +228,18 @@
         },
         "occurred_end": "T0+482400.000000",
         "occurred_start": "T0+482400.000000",
+        "proof_count": null,
         "scores": {
           "final": 1.1,
           "keyword": null,
           "reranker": null,
-          "semantic": 0.6166629374292224
+          "semantic": 0.38638490438461304
         },
         "source_fact_ids": null,
         "tags": [
           "session:20260301_111500_d4e5f6"
         ],
-        "text": "Сестра пользователя Алёна прилетает в субботу, 7 марта 2026 года, рейсом из Тбилиси. | When: 7 марта 2026 года | Where: Из Тбилиси | Involving: Алёна (сестра пользователя)",
+        "text": "User's sister Алёна прилетает в субботу (7 марта 2026) рейсом из Тбилиси. | When: Суббота, 7 марта 2026 | Involving: User, Алёна (сестра пользователя)",
         "type": "world"
       },
       {
@@ -261,20 +248,21 @@
         "context": null,
         "document_id": null,
         "entities": null,
-        "id": "OBS5",
+        "id": "OBS3",
         "mentioned_at": "T0+600.000000",
         "metadata": null,
-        "occurred_end": null,
-        "occurred_start": null,
+        "occurred_end": "T0+3592800.000000",
+        "occurred_start": "T0+2642400.000000",
+        "proof_count": 1,
         "scores": {
-          "final": 0.9349805936073059,
+          "final": 0.9020000000000001,
           "keyword": null,
           "reranker": null,
           "semantic": null
         },
         "source_fact_ids": null,
         "tags": [],
-        "text": "Der Nutzer möchte ab Gleis 27 fahren.",
+        "text": "The user plans a trip to Tegernsee for Easter 2026 (around April 2026).",
         "type": "observation"
       },
       {
@@ -288,15 +276,16 @@
         "metadata": {},
         "occurred_end": "T0+482400.000000",
         "occurred_start": "T0+482400.000000",
+        "proof_count": 1,
         "scores": {
-          "final": 0.77,
+          "final": 0.7040000000000001,
           "keyword": null,
           "reranker": null,
-          "semantic": 0.616623475108944
+          "semantic": 0.36860490943804125
         },
         "source_fact_ids": null,
         "tags": [],
-        "text": "Сестра пользователя Алёна прилетает из Тбилиси в субботу, 7 марта 2026 года.",
+        "text": "Алёна прилетает 7 марта 2026 (суббота) рейсом из Тбилиси.",
         "type": "observation"
       },
       {
@@ -306,63 +295,20 @@
         "document_id": null,
         "entities": null,
         "id": "OBS4",
-        "mentioned_at": "T0+600.000000",
+        "mentioned_at": "T0+600.010000",
         "metadata": null,
         "occurred_end": null,
         "occurred_start": null,
+        "proof_count": 1,
         "scores": {
-          "final": 0.6049874429223745,
+          "final": 0.5059894977460679,
           "keyword": null,
           "reranker": null,
           "semantic": null
         },
         "source_fact_ids": null,
         "tags": [],
-        "text": "Der Nutzer möchte ab München Hbf fahren.",
-        "type": "observation"
-      },
-      {
-        "attachments": null,
-        "chunk_id": null,
-        "context": null,
-        "document_id": null,
-        "entities": null,
-        "id": "OBS3",
-        "mentioned_at": "T0+600.000000",
-        "metadata": null,
-        "occurred_end": null,
-        "occurred_start": null,
-        "scores": {
-          "final": 0.4399908675799087,
-          "keyword": null,
-          "reranker": null,
-          "semantic": null
-        },
-        "source_fact_ids": null,
-        "tags": [],
-        "text": "Der Nutzer möchte um 8:12 Uhr mit dem Regionalzug fahren.",
-        "type": "observation"
-      },
-      {
-        "attachments": null,
-        "chunk_id": null,
-        "context": null,
-        "document_id": null,
-        "entities": null,
-        "id": "OBS2",
-        "mentioned_at": "T0+600.000000",
-        "metadata": null,
-        "occurred_end": null,
-        "occurred_start": null,
-        "scores": {
-          "final": 0.2749942922374429,
-          "keyword": null,
-          "reranker": null,
-          "semantic": null
-        },
-        "source_fact_ids": null,
-        "tags": [],
-        "text": "Der Nutzer plant für Ostern 2026 einen Ausflug an den Tegernsee.",
+        "text": "The user plans to travel to Tegernsee by regional train at 8:12 from München Hbf, Gleis 27.",
         "type": "observation"
       },
       {
@@ -374,10 +320,11 @@
         "id": "MU1",
         "mentioned_at": "T0+600.000000",
         "metadata": null,
-        "occurred_end": null,
-        "occurred_start": null,
+        "occurred_end": "T0+3592800.000000",
+        "occurred_start": "T0+2642400.000000",
+        "proof_count": null,
         "scores": {
-          "final": 0.10999771689497714,
+          "final": 0.30800000000000005,
           "keyword": null,
           "reranker": null,
           "semantic": null
@@ -386,7 +333,32 @@
         "tags": [
           "session:20260301_095500_a1b2c3"
         ],
-        "text": "Der Nutzer plant für Ostern 2026 einen Ausflug an den Tegernsee und möchte mit dem Regionalzug um 8:12 Uhr ab München Hbf, Gleis 27, fahren. | When: Ostern 2026; Abfahrt um 8:12 Uhr | Where: Tegernsee; Abfahrt ab München Hbf, Gleis 27 | Involving: user",
+        "text": "User plant einen Ausflug an den Tegernsee für Ostern 2026. | When: Ostern 2026 (ca. April) | Where: Tegernsee | Involving: user | Geplanter Ausflug",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "hermes-s30_20260301~5F095500~5Fa1b2c3_0",
+        "context": "conversation between Hermes Agent and the User",
+        "document_id": "20260301_095500_a1b2c3",
+        "entities": null,
+        "id": "MU2",
+        "mentioned_at": "T0+600.010000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "proof_count": null,
+        "scores": {
+          "final": 0.1099977169013191,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [
+          "session:20260301_095500_a1b2c3"
+        ],
+        "text": "User plant für den Tegernsee-Ausflug die Fahrt mit dem Regionalzug um 8:12 ab München Hbf, Gleis 27. | Where: München Hbf, Gleis 27 | Involving: user | Details zur Anreisestrecke des Tegernsee-Ausflugs",
         "type": "world"
       }
     ],

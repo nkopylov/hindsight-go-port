@@ -14,81 +14,27 @@
   "body": {
     "results": [
       {
-        "id": "33c34ebe-a2c1-435f-adbb-c97347b03723",
-        "text": "Занятия по испанскому языку проходят по вторникам и четвергам в библиотеке на улице Малышева. | When: По вторникам и четвергам | Where: Библиотека на улице Малышева, Екатеринбург | Involving: Анастасия Кравчук",
+        "id": "852e17fe-b5ba-47a2-9a05-ff41a0bd2f74",
+        "text": "Анастасия Кравчук из Екатеринбурга начала учить испанский язык на прошлой неделе (неделя с 23 февраля по 1 марта 2026). Занятия проходят по вторникам и четвергам в библиотеке на улице Малышева. | When: Прошлая неделя (23 февраля – 1 марта 2026) | Where: Библиотека на улице Малышева, Екатеринбург | Involving: Анастасия Кравчук",
         "type": "world",
         "entities": [
           "Анастасия Кравчук",
           "Екатеринбург",
-          "библиотека",
-          "испанский язык",
-          "улица Малышева"
-        ],
-        "context": "",
-        "occurred_start": null,
-        "occurred_end": null,
-        "mentioned_at": "2026-03-01T08:35:00.010000+00:00",
-        "document_id": "ru-spanish",
-        "metadata": {},
-        "chunk_id": "s10-ru_ru-spanish_0",
-        "tags": [],
-        "source_fact_ids": null,
-        "scores": {
-          "final": 0.989991438413242,
-          "reranker": null,
-          "semantic": null,
-          "keyword": null
-        },
-        "attachments": null
-      },
-      {
-        "id": "702f58aa-791b-4c19-a1da-41579a54b119",
-        "text": "Пётр Ильич Соколов отвёз дочь Ёлку на соревнования по фигурному катанию в Тверь; Ёлка заняла второе место и получила серебряную медаль. | When: 27 февраля 2026 года | Where: Тверь | Involving: Пётр Ильич Соколов и его дочь Ёлка",
-        "type": "world",
-        "entities": [
-          "Ёлка",
-          "Пётр Ильич Соколов",
-          "Тверь",
-          "серебряная медаль",
-          "фигурное катание"
-        ],
-        "context": "семейный чат",
-        "occurred_start": "2026-02-26T23:00:00+00:00",
-        "occurred_end": "2026-02-26T23:00:00+00:00",
-        "mentioned_at": "2026-03-01T08:30:00+00:00",
-        "document_id": "ru-skating",
-        "metadata": {},
-        "chunk_id": "s10-ru_ru-skating_0",
-        "tags": [],
-        "source_fact_ids": null,
-        "scores": {
-          "final": 0.6921657534246575,
-          "reranker": null,
-          "semantic": null,
-          "keyword": null
-        },
-        "attachments": null
-      },
-      {
-        "id": "19524e62-1051-40cd-a03b-63ff967af380",
-        "text": "Анастасия Кравчук начала учить испанский язык на неделе с 22 по 28 февраля 2026 года. | When: С 22 по 28 февраля 2026 года | Where: Екатеринбург | Involving: Анастасия Кравчук",
-        "type": "world",
-        "entities": [
-          "Анастасия Кравчук",
-          "Екатеринбург",
+          "библиотека на улице Малышева",
           "испанский язык"
         ],
         "context": "",
-        "occurred_start": "2026-02-21T23:00:00+00:00",
-        "occurred_end": "2026-02-27T23:00:00+00:00",
+        "occurred_start": "2026-02-22T23:00:00+00:00",
+        "occurred_end": "2026-02-28T23:00:00+00:00",
         "mentioned_at": "2026-03-01T08:35:00+00:00",
         "document_id": "ru-spanish",
         "metadata": {},
         "chunk_id": "s10-ru_ru-spanish_0",
         "tags": [],
         "source_fact_ids": null,
+        "proof_count": null,
         "scores": {
-          "final": 0.39453698630136996,
+          "final": 1.2061324200913242,
           "reranker": null,
           "semantic": null,
           "keyword": null
@@ -96,25 +42,27 @@
         "attachments": null
       },
       {
-        "id": "42abd722-1dd6-44cf-a5c0-1c32eface086",
-        "text": "Анастасия Кравчук начала учить испанский язык на неделе с 22 по 28 февраля 2026 года.",
+        "id": "071ac2a5-c424-49ca-b927-aa8b28b33fab",
+        "text": "Анастасия Кравчук начала учить испанский язык на неделе с 23 февраля по 1 марта 2026.",
         "type": "observation",
         "entities": [
           "Анастасия Кравчук",
           "Екатеринбург",
+          "библиотека на улице Малышева",
           "испанский язык"
         ],
         "context": null,
-        "occurred_start": "2026-02-21T23:00:00+00:00",
-        "occurred_end": "2026-02-27T23:00:00+00:00",
+        "occurred_start": "2026-02-22T23:00:00+00:00",
+        "occurred_end": "2026-02-28T23:00:00+00:00",
         "mentioned_at": "2026-03-01T08:35:00+00:00",
         "document_id": null,
         "metadata": {},
         "chunk_id": null,
         "tags": [],
         "source_fact_ids": null,
+        "proof_count": 1,
         "scores": {
-          "final": 0.09863424657534245,
+          "final": 0.1206132420091324,
           "reranker": null,
           "semantic": null,
           "keyword": null
@@ -125,53 +73,23 @@
     "trace": null,
     "entities": {
       "Анастасия Кравчук": {
-        "entity_id": "96ec6c32-a716-4e0a-8bb2-8ea6a0f9a49a",
+        "entity_id": "1314fb34-af99-4eea-9a18-e05006c6ccd9",
         "canonical_name": "Анастасия Кравчук",
         "observations": []
       },
       "Екатеринбург": {
-        "entity_id": "b8a85dd8-9baf-443a-a2a7-1b4dc4137e8c",
+        "entity_id": "52a32d4f-2f84-4204-8617-0996d9dba69e",
         "canonical_name": "Екатеринбург",
         "observations": []
       },
-      "библиотека": {
-        "entity_id": "8650ae54-8f7c-4ab2-adbb-e4e86429b454",
-        "canonical_name": "библиотека",
+      "библиотека на улице Малышева": {
+        "entity_id": "83fc7d19-d2fc-40c2-a3b2-f387db788265",
+        "canonical_name": "библиотека на улице Малышева",
         "observations": []
       },
       "испанский язык": {
-        "entity_id": "c39d727f-7617-417b-b3ae-226d415f5321",
+        "entity_id": "79055186-7151-45e1-ab63-06d7a4f8b9b6",
         "canonical_name": "испанский язык",
-        "observations": []
-      },
-      "улица Малышева": {
-        "entity_id": "03856672-80fc-48dc-83f8-10ec0237fea9",
-        "canonical_name": "улица Малышева",
-        "observations": []
-      },
-      "Ёлка": {
-        "entity_id": "a2e98fc9-428b-4f5d-80fa-fe1b83d9e630",
-        "canonical_name": "Ёлка",
-        "observations": []
-      },
-      "Пётр Ильич Соколов": {
-        "entity_id": "c61a0937-cca2-4877-9d89-c5e066b68d90",
-        "canonical_name": "Пётр Ильич Соколов",
-        "observations": []
-      },
-      "Тверь": {
-        "entity_id": "f65d8dfe-006f-4c14-a090-1416504fd501",
-        "canonical_name": "Тверь",
-        "observations": []
-      },
-      "серебряная медаль": {
-        "entity_id": "df074ca2-faf3-4a8c-aa62-a4bac771f318",
-        "canonical_name": "серебряная медаль",
-        "observations": []
-      },
-      "фигурное катание": {
-        "entity_id": "bcfa31f1-7925-4fa8-8ef4-5aa6fc5ddbca",
-        "canonical_name": "фигурное катание",
         "observations": []
       }
     },
@@ -191,11 +109,6 @@
   "normalized_body": {
     "chunks": null,
     "entities": {
-      "Ёлка": {
-        "canonical_name": "Ёлка",
-        "entity_id": "E1",
-        "observations": []
-      },
       "Анастасия Кравчук": {
         "canonical_name": "Анастасия Кравчук",
         "entity_id": "E2",
@@ -206,39 +119,14 @@
         "entity_id": "E4",
         "observations": []
       },
-      "Пётр Ильич Соколов": {
-        "canonical_name": "Пётр Ильич Соколов",
-        "entity_id": "E7",
-        "observations": []
-      },
-      "Тверь": {
-        "canonical_name": "Тверь",
-        "entity_id": "E9",
-        "observations": []
-      },
-      "библиотека": {
-        "canonical_name": "библиотека",
-        "entity_id": "E12",
+      "библиотека на улице Малышева": {
+        "canonical_name": "библиотека на улице Малышева",
+        "entity_id": "E11",
         "observations": []
       },
       "испанский язык": {
         "canonical_name": "испанский язык",
-        "entity_id": "E14",
-        "observations": []
-      },
-      "серебряная медаль": {
-        "canonical_name": "серебряная медаль",
-        "entity_id": "E17",
-        "observations": []
-      },
-      "улица Малышева": {
-        "canonical_name": "улица Малышева",
-        "entity_id": "E20",
-        "observations": []
-      },
-      "фигурное катание": {
-        "canonical_name": "фигурное катание",
-        "entity_id": "E21",
+        "entity_id": "E13",
         "observations": []
       }
     },
@@ -251,78 +139,24 @@
         "entities": [
           "Анастасия Кравчук",
           "Екатеринбург",
-          "библиотека",
-          "испанский язык",
-          "улица Малышева"
-        ],
-        "id": "MU5",
-        "mentioned_at": "T0-1499.990000",
-        "metadata": {},
-        "occurred_end": null,
-        "occurred_start": null,
-        "scores": {
-          "final": 0.989991438413242,
-          "keyword": null,
-          "reranker": null,
-          "semantic": null
-        },
-        "source_fact_ids": null,
-        "tags": [],
-        "text": "Занятия по испанскому языку проходят по вторникам и четвергам в библиотеке на улице Малышева. | When: По вторникам и четвергам | Where: Библиотека на улице Малышева, Екатеринбург | Involving: Анастасия Кравчук",
-        "type": "world"
-      },
-      {
-        "attachments": null,
-        "chunk_id": "s10-ru_ru-skating_0",
-        "context": "семейный чат",
-        "document_id": "ru-skating",
-        "entities": [
-          "Ёлка",
-          "Пётр Ильич Соколов",
-          "Тверь",
-          "серебряная медаль",
-          "фигурное катание"
-        ],
-        "id": "MU4",
-        "mentioned_at": "T0-1800.000000",
-        "metadata": {},
-        "occurred_end": "T0-208800.000000",
-        "occurred_start": "T0-208800.000000",
-        "scores": {
-          "final": 0.6921657534246575,
-          "keyword": null,
-          "reranker": null,
-          "semantic": null
-        },
-        "source_fact_ids": null,
-        "tags": [],
-        "text": "Пётр Ильич Соколов отвёз дочь Ёлку на соревнования по фигурному катанию в Тверь; Ёлка заняла второе место и получила серебряную медаль. | When: 27 февраля 2026 года | Where: Тверь | Involving: Пётр Ильич Соколов и его дочь Ёлка",
-        "type": "world"
-      },
-      {
-        "attachments": null,
-        "chunk_id": "s10-ru_ru-spanish_0",
-        "context": "",
-        "document_id": "ru-spanish",
-        "entities": [
-          "Анастасия Кравчук",
-          "Екатеринбург",
+          "библиотека на улице Малышева",
           "испанский язык"
         ],
-        "id": "MU6",
+        "id": "MU7",
         "mentioned_at": "T0-1500.000000",
         "metadata": {},
-        "occurred_end": "T0-122400.000000",
-        "occurred_start": "T0-640800.000000",
+        "occurred_end": "T0-36000.000000",
+        "occurred_start": "T0-554400.000000",
+        "proof_count": null,
         "scores": {
-          "final": 0.39453698630136996,
+          "final": 1.2061324200913242,
           "keyword": null,
           "reranker": null,
           "semantic": null
         },
         "source_fact_ids": null,
         "tags": [],
-        "text": "Анастасия Кравчук начала учить испанский язык на неделе с 22 по 28 февраля 2026 года. | When: С 22 по 28 февраля 2026 года | Where: Екатеринбург | Involving: Анастасия Кравчук",
+        "text": "Анастасия Кравчук из Екатеринбурга начала учить испанский язык на прошлой неделе (неделя с 23 февраля по 1 марта 2026). Занятия проходят по вторникам и четвергам в библиотеке на улице Малышева. | When: Прошлая неделя (23 февраля – 1 марта 2026) | Where: Библиотека на улице Малышева, Екатеринбург | Involving: Анастасия Кравчук",
         "type": "world"
       },
       {
@@ -333,22 +167,24 @@
         "entities": [
           "Анастасия Кравчук",
           "Екатеринбург",
+          "библиотека на улице Малышева",
           "испанский язык"
         ],
         "id": "OBS7",
         "mentioned_at": "T0-1500.000000",
         "metadata": {},
-        "occurred_end": "T0-122400.000000",
-        "occurred_start": "T0-640800.000000",
+        "occurred_end": "T0-36000.000000",
+        "occurred_start": "T0-554400.000000",
+        "proof_count": 1,
         "scores": {
-          "final": 0.09863424657534245,
+          "final": 0.1206132420091324,
           "keyword": null,
           "reranker": null,
           "semantic": null
         },
         "source_fact_ids": null,
         "tags": [],
-        "text": "Анастасия Кравчук начала учить испанский язык на неделе с 22 по 28 февраля 2026 года.",
+        "text": "Анастасия Кравчук начала учить испанский язык на неделе с 23 февраля по 1 марта 2026.",
         "type": "observation"
       }
     ],

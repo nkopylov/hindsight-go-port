@@ -53,9 +53,9 @@
           "total_tokens": 5
         },
         "upstream": {
-          "prompt_tokens": 10712,
+          "prompt_tokens": 11897,
           "completion_tokens": 2132,
-          "total_tokens": 12844
+          "total_tokens": 14029
         }
       },
       "embeddings": {

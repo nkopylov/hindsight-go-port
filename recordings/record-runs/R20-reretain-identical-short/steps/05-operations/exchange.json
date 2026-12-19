@@ -9,9 +9,9 @@
     "offset": 0,
     "operations": [
       {
-        "id": "a26a1baa-c27f-449d-9fc9-a161c91920ea",
+        "id": "5363621d-908e-4d4f-8d05-11ac5c45ef32",
         "task_type": "retain",
-        "operation_id": "a26a1baa-c27f-449d-9fc9-a161c91920ea",
+        "operation_id": "5363621d-908e-4d4f-8d05-11ac5c45ef32",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "hall-kitchen",
@@ -20,6 +20,8 @@
         "details": null,
         "created_at": "2026-03-01T10:00:00+00:00",
         "updated_at": "2026-03-01T10:00:00+00:00",
+        "started_at": "2026-03-01T10:00:00+00:00",
+        "completed_at": "2026-03-01T10:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -27,9 +29,9 @@
         "progress": null
       },
       {
-        "id": "e7dc6a34-6fbb-4f83-a370-71e64106b39c",
+        "id": "8af51ec1-10f1-48c9-9e39-387169df3d71",
         "task_type": "batch_retain",
-        "operation_id": "e7dc6a34-6fbb-4f83-a370-71e64106b39c",
+        "operation_id": "8af51ec1-10f1-48c9-9e39-387169df3d71",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "hall-kitchen",
@@ -38,6 +40,8 @@
         "details": null,
         "created_at": "2026-03-01T10:00:00+00:00",
         "updated_at": "2026-03-01T10:00:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T10:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -45,9 +49,9 @@
         "progress": null
       },
       {
-        "id": "2927f510-5461-459d-8263-2d91159a449e",
+        "id": "0550036b-bd5a-41a6-9ac8-77967e69e859",
         "task_type": "batch_retain",
-        "operation_id": "2927f510-5461-459d-8263-2d91159a449e",
+        "operation_id": "0550036b-bd5a-41a6-9ac8-77967e69e859",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "hall-kitchen",
@@ -56,6 +60,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -63,9 +69,9 @@
         "progress": null
       },
       {
-        "id": "7499aa9e-bf51-4104-b841-2c2e941fe7ff",
+        "id": "60ed62d3-3416-420d-88ad-9ac1bc60159e",
         "task_type": "retain",
-        "operation_id": "7499aa9e-bf51-4104-b841-2c2e941fe7ff",
+        "operation_id": "60ed62d3-3416-420d-88ad-9ac1bc60159e",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "hall-kitchen",
@@ -74,6 +80,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": "2026-03-01T09:00:00+00:00",
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -96,6 +104,7 @@
     "offset": 0,
     "operations": [
       {
+        "completed_at": "T0+3600.000000",
         "created_at": "T0+3600.000000",
         "details": null,
         "document_id": "hall-kitchen",
@@ -109,11 +118,13 @@
         "operation_type": "retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+3600.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+3600.000000"
       },
       {
+        "completed_at": "T0+3600.000000",
         "created_at": "T0+3600.000000",
         "details": null,
         "document_id": "hall-kitchen",
@@ -127,11 +138,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+3600.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "hall-kitchen",
@@ -145,11 +158,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+0.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "hall-kitchen",
@@ -171,6 +186,7 @@
           "total": 1
         },
         "retry_count": 0,
+        "started_at": "T0+0.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+0.000000"

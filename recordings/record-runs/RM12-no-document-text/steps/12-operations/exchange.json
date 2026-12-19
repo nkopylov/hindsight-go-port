@@ -9,9 +9,9 @@
     "offset": 0,
     "operations": [
       {
-        "id": "52b6e4da-b746-4730-bbae-55eb2c00feda",
+        "id": "d0026699-25c6-432e-9370-40a55b4c5fcf",
         "task_type": "retain",
-        "operation_id": "52b6e4da-b746-4730-bbae-55eb2c00feda",
+        "operation_id": "d0026699-25c6-432e-9370-40a55b4c5fcf",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "visit",
@@ -20,6 +20,8 @@
         "details": null,
         "created_at": "2026-03-01T10:01:00+00:00",
         "updated_at": "2026-03-01T10:01:00+00:00",
+        "started_at": "2026-03-01T10:01:00+00:00",
+        "completed_at": "2026-03-01T10:01:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -27,9 +29,9 @@
         "progress": null
       },
       {
-        "id": "a91a35df-1e09-4af8-8dd7-f6ecc3501500",
+        "id": "522b861a-20fd-4dd6-a35f-8f57a4aaadab",
         "task_type": "batch_retain",
-        "operation_id": "a91a35df-1e09-4af8-8dd7-f6ecc3501500",
+        "operation_id": "522b861a-20fd-4dd6-a35f-8f57a4aaadab",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "visit",
@@ -38,6 +40,8 @@
         "details": null,
         "created_at": "2026-03-01T10:01:00+00:00",
         "updated_at": "2026-03-01T10:01:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T10:01:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -45,9 +49,9 @@
         "progress": null
       },
       {
-        "id": "c76b821a-18e3-4142-a7d2-f108b7db729f",
+        "id": "34296ab2-48b0-4673-b8b5-c766c4b59fd1",
         "task_type": "graph_maintenance",
-        "operation_id": "c76b821a-18e3-4142-a7d2-f108b7db729f",
+        "operation_id": "34296ab2-48b0-4673-b8b5-c766c4b59fd1",
         "operation_type": "graph_maintenance",
         "items_count": 0,
         "document_id": null,
@@ -56,6 +60,8 @@
         "details": null,
         "created_at": "2026-03-01T10:01:00+00:00",
         "updated_at": "2026-03-01T10:01:00+00:00",
+        "started_at": "2026-03-01T10:01:00+00:00",
+        "completed_at": "2026-03-01T10:01:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -63,9 +69,9 @@
         "progress": null
       },
       {
-        "id": "4306d2e1-7d3c-4d40-91a4-a5e08daff42c",
+        "id": "dcd9f849-5345-4312-a993-1632d3d94016",
         "task_type": "batch_retain",
-        "operation_id": "4306d2e1-7d3c-4d40-91a4-a5e08daff42c",
+        "operation_id": "dcd9f849-5345-4312-a993-1632d3d94016",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "visit",
@@ -74,6 +80,8 @@
         "details": null,
         "created_at": "2026-03-01T10:00:00+00:00",
         "updated_at": "2026-03-01T10:00:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T10:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -81,9 +89,9 @@
         "progress": null
       },
       {
-        "id": "84f8dd30-0cee-48e3-a7a5-897c7d24605b",
+        "id": "49bed047-4f4d-4658-9783-788d450eae3e",
         "task_type": "retain",
-        "operation_id": "84f8dd30-0cee-48e3-a7a5-897c7d24605b",
+        "operation_id": "49bed047-4f4d-4658-9783-788d450eae3e",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "visit",
@@ -92,6 +100,8 @@
         "details": null,
         "created_at": "2026-03-01T10:00:00+00:00",
         "updated_at": "2026-03-01T10:00:00+00:00",
+        "started_at": "2026-03-01T10:00:00+00:00",
+        "completed_at": "2026-03-01T10:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -99,9 +109,9 @@
         "progress": null
       },
       {
-        "id": "7284a155-c7c9-4df8-a673-72c76e6c3521",
+        "id": "89b33cd3-f636-443a-84fd-e1936561ea7a",
         "task_type": "retain",
-        "operation_id": "7284a155-c7c9-4df8-a673-72c76e6c3521",
+        "operation_id": "89b33cd3-f636-443a-84fd-e1936561ea7a",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "visit",
@@ -110,6 +120,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": "2026-03-01T09:00:00+00:00",
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -125,9 +137,9 @@
         }
       },
       {
-        "id": "39d2b26a-c041-4012-85c7-fb8c56f6b8b4",
+        "id": "23876a76-b1e3-4302-9fde-2dea31f88a5b",
         "task_type": "batch_retain",
-        "operation_id": "39d2b26a-c041-4012-85c7-fb8c56f6b8b4",
+        "operation_id": "23876a76-b1e3-4302-9fde-2dea31f88a5b",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "visit",
@@ -136,6 +148,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -150,6 +164,7 @@
     "offset": 0,
     "operations": [
       {
+        "completed_at": "T0+3660.000000",
         "created_at": "T0+3660.000000",
         "details": null,
         "document_id": "visit",
@@ -163,11 +178,13 @@
         "operation_type": "retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+3660.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+3660.000000"
       },
       {
+        "completed_at": "T0+3660.000000",
         "created_at": "T0+3660.000000",
         "details": null,
         "document_id": "visit",
@@ -181,11 +198,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+3660.000000"
       },
       {
+        "completed_at": "T0+3660.000000",
         "created_at": "T0+3660.000000",
         "details": null,
         "document_id": null,
@@ -199,11 +218,13 @@
         "operation_type": "graph_maintenance",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+3660.000000",
         "status": "completed",
         "task_type": "graph_maintenance",
         "updated_at": "T0+3660.000000"
       },
       {
+        "completed_at": "T0+3600.000000",
         "created_at": "T0+3600.000000",
         "details": null,
         "document_id": "visit",
@@ -217,11 +238,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+3600.000000"
       },
       {
+        "completed_at": "T0+3600.000000",
         "created_at": "T0+3600.000000",
         "details": null,
         "document_id": "visit",
@@ -235,11 +258,13 @@
         "operation_type": "retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+3600.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+3600.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "visit",
@@ -261,11 +286,13 @@
           "total": 2
         },
         "retry_count": 0,
+        "started_at": "T0+0.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+0.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "visit",
@@ -279,6 +306,7 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+0.000000"

@@ -1,0 +1,56 @@
+{
+  "key": "5ac79620caebcce9b1e58e954c21170fcd09ee4f52c3214518e27e896043007a",
+  "key_obj": {
+    "body": {
+      "max_completion_tokens": 16000,
+      "messages": [
+        {
+          "content": "You are a precise data extraction assistant. Extract information from text and return it as valid JSON matching the provided schema. Always extract actual content - never return empty strings for required fields if information is available.\n\nRespond with one JSON object holding your answer, shaped as this JSON Schema describes. The schema is a description, not the answer: never repeat it.\n{\"$defs\":{\"StructuredResponse_breadsItem\":{\"properties\":{\"day\":{\"default\":null,\"title\":\"Day\",\"type\":\"string\"},\"name\":{\"title\":\"Name\",\"type\":\"string\"}},\"required\":[\"name\"],\"title\":\"StructuredResponse_breadsItem\",\"type\":\"object\"}},\"properties\":{\"baker\":{\"title\":\"Baker\",\"type\":\"string\"},\"breads\":{\"items\":{\"$ref\":\"#/$defs/StructuredResponse_breadsItem\"},\"title\":\"Breads\",\"type\":\"array\"}},\"required\":[\"baker\",\"breads\"],\"title\":\"StructuredResponse\",\"type\":\"object\"}",
+          "role": "system"
+        },
+        {
+          "content": "Your task is to extract specific information from the answer below and format it as JSON.\n\nANSWER TO EXTRACT FROM:\n\"\"\"\nTiril bakes rye bread on Tuesdays.\n\n\"\"\"\n\nREQUIRED OUTPUT FORMAT - Extract the following fields from the answer above:\n- baker (string) (REQUIRED): \n- breads (array) (REQUIRED): \n\nJSON Schema:\n```json\n{\"type\":\"object\",\"required\":[\"baker\",\"breads\"],\"properties\":{\"baker\":{\"type\":\"string\"},\"breads\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"required\":[\"name\"],\"properties\":{\"day\":{\"type\":\"string\"},\"name\":{\"type\":\"string\"}}}}}}\n```\n\nINSTRUCTIONS:\n1. Read the answer carefully and identify the information that matches each field\n2. Extract the ACTUAL content from the answer - do NOT leave fields empty if information is present\n3. For string fields: use the exact text or a clear summary from the answer\n4. For array fields: return a JSON array (e.g., [\"item1\", \"item2\"]), NOT a string\n5. For required fields: you MUST provide a value extracted from the answer\n6. Return ONLY the JSON object, no explanation\n\nOUTPUT:",
+          "role": "user"
+        }
+      ],
+      "model": "openai/gpt-6-luna",
+      "provider": {
+        "require_parameters": true
+      },
+      "response_format": {
+        "type": "json_object"
+      }
+    },
+    "endpoint": "chat"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "chatcmpl-stub",
+        "object": "chat.completion",
+        "created": 1797637983,
+        "model": "openai/gpt-6-luna",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "{\"baker\": \"Tiril\", \"breads\": [{\"name\": \"rye\", \"day\": \"Tuesday\"}]}"
+            },
+            "finish_reason": "stop",
+            "logprobs": null
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 199,
+          "completion_tokens": 7,
+          "total_tokens": 206
+        }
+      }
+    }
+  ]
+}

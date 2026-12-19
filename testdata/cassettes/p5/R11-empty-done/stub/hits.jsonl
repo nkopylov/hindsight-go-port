@@ -7,9 +7,9 @@
 {"seq": 7, "step": "reflect", "tools": ["search_observations"], "rule": 7, "label": "7: reflect"}
 {"seq": 8, "step": "reflect", "tools": ["recall"], "rule": 7, "label": "7: reflect"}
 {"seq": 9, "step": "reflect", "tools": ["search_observations", "recall", "expand", "answer_ready"], "rule": 6, "label": "6: reflect"}
-{"seq": 10, "step": "reflect", "tools": ["done"], "rule": 5, "label": "5: reflect"}
-{"seq": 11, "step": "reflect", "tools": ["done"], "rule": 3, "label": "3: reflect+'Your done() call carried no answer'"}
-{"seq": 12, "step": "reflect", "tools": ["done"], "rule": 3, "label": "3: reflect+'Your done() call carried no answer'"}
-{"seq": 13, "step": "reflect", "tools": ["done"], "rule": 3, "label": "3: reflect+'Your done() call carried no answer'"}
-{"seq": 14, "step": "reflect", "tools": ["done"], "rule": 3, "label": "3: reflect+'Your done() call carried no answer'"}
-{"seq": 15, "step": "reflect", "tools": [], "rule": 4, "label": "4: reflect_answer"}
+{"seq": 10, "step": "reflect_closing", "tools": ["done"], "rule": 5, "label": "5: reflect"}
+{"seq": 11, "step": "reflect_closing", "tools": ["done"], "rule": 3, "label": "3: reflect+'Your done() call carried no answer'"}
+{"seq": 12, "step": "reflect_closing", "tools": ["done"], "rule": 3, "label": "3: reflect+'Your done() call carried no answer'"}
+{"seq": 13, "step": "reflect_closing", "tools": ["done"], "rule": 3, "label": "3: reflect+'Your done() call carried no answer'"}
+{"seq": 14, "step": "reflect_closing", "tools": ["done"], "rule": 3, "label": "3: reflect+'Your done() call carried no answer'"}
+{"seq": 15, "step": "reflect_answer", "tools": [], "rule": 4, "label": "4: reflect_answer"}

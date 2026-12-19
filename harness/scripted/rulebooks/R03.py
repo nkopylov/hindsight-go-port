@@ -14,7 +14,7 @@ EXPECT = {
     "absent": ["These pages are fresh."],
     "trace": [
         ["reflect", "read_mental_models({'reason': 'scripted', 'mental_model_ids': ['p1']})"],
-        ["reflect", "expand((memory_ids=[1 ids], depth=document))"],
+        ["reflect", "expand((memory_ids=[1 ids]))"],
     ],
 }
 

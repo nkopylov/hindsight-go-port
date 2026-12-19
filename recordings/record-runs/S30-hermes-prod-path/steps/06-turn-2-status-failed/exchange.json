@@ -11,6 +11,7 @@
     "mental_model_id": null,
     "created_at": "2026-03-01T09:10:00+00:00",
     "updated_at": "2026-03-01T09:10:00+00:00",
+    "started_at": "2026-03-01T09:10:00+00:00",
     "completed_at": null,
     "error_message": "Exception: Failed to generate batch embeddings: Error code: 500 - hsreplay injected_error: embeddings status 500",
     "retry_count": 0,
@@ -26,7 +27,7 @@
     "details": null,
     "child_operations": [
       {
-        "operation_id": "8e05a746-5b8f-4640-bc77-0efc154f5913",
+        "operation_id": "e95a93d9-dc54-428c-b96c-84218ce51bba",
         "status": "failed",
         "sub_batch_index": 1,
         "items_count": 1,
@@ -63,6 +64,7 @@
       "total_tokens": 106
     },
     "retry_count": 0,
+    "started_at": "T0+600.000000",
     "status": "failed",
     "task_payload": null,
     "task_type": "batch_retain",
