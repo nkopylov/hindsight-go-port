@@ -346,3 +346,30 @@ func TestInvalidateTakesTheBankRowFirst(t *testing.T) {
 		}
 	}
 }
+
+// Upstream test_bank_templates.py::test_default_template_applied_whatever_write_creates_the_bank
+// (f0c89ac28). The page and mental-model cases need an embedder, which this rig lacks; they go
+// through the same WriteInBank.
+func TestDefaultTemplateWhateverWriteCreatesTheBank(t *testing.T) {
+	r := newWebhookRig(t, webhookDB(t), `HINDSIGHT_API_DEFAULT_BANK_TEMPLATE={"version": "1", "bank": {"reflect_mission": "default-env-mission"}}`)
+	for _, c := range []struct {
+		name, path string
+		body       map[string]any
+	}{
+		{"folder", "knowledge-base/folders", map[string]any{"name": "Initiatives"}},
+		{"directive", "directives", map[string]any{"name": "Be brief", "content": "Answer briefly."}},
+		{"webhook", "webhooks", map[string]any{"url": "https://example.com/hook", "event_types": []string{"consolidation.completed"}}},
+		{"async-retain", "memories", map[string]any{"items": []map[string]any{{"content": "Alice works at Google"}}, "async": true}},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			bank := newBankID("tpl")
+			if st, body := r.do("POST", "/v1/default/banks/"+bank+"/"+c.path, c.body); st != 200 && st != 201 {
+				t.Fatalf("%d %v", st, body)
+			}
+			_, cfg := r.do("GET", "/v1/default/banks/"+bank+"/config", nil)
+			if o, _ := cfg["overrides"].(map[string]any); o["reflect_mission"] != "default-env-mission" {
+				t.Errorf("overrides %v", cfg["overrides"])
+			}
+		})
+	}
+}
