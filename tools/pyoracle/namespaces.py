@@ -37,4 +37,5 @@ NAMES = [
     "ns_banktemplate",
     "ns_anthropic",
     "ns_gemini",
+    "ns_text2date",
 ]

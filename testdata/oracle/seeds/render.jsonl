@@ -96,7 +96,7 @@
 {"fn": "render.call", "args": {"builder": "reflect.build_done_request_prompt", "args": ["\u0000\u0007\u007f\u009f controls", null, null]}, "expect": "ok"}
 {"fn": "render.call", "args": {"builder": "prompt_utils.output_language_directive", "args": ["\u0000\u0007\u007f\u009f controls"]}, "expect": "ok"}
 {"fn": "render.call", "args": {"builder": "reflect.build_system_prompt_for_tools", "args": [{"name": "\u0000\u0007\u007f\u009f controls", "mission": "\u0000\u0007\u007f\u009f controls", "disposition": {"skepticism": 3, "literalism": 3, "empathy": 3}}, null, null, true, true, "mid"], "now": {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4, "tz": "utc"}}, "expect": "ok"}
-{"fn": "render.call", "args": {"builder": "consolidation.build_consolidation_system_prompt", "args": ["{x} {{y}} {{{z}}} }{"]}, "expect": "KeyError"}
+{"fn": "render.call", "args": {"builder": "consolidation.build_consolidation_system_prompt", "args": ["{x} {{y}} {{{z}}} }{"]}, "expect": "ok"}
 {"fn": "render.call", "args": {"builder": "consolidation.build_mission_section", "args": ["{x} {{y}} {{{z}}} }{"]}, "expect": "ok"}
 {"fn": "render.call", "args": {"builder": "reflect.build_final_system_prompt", "args": ["{x} {{y}} {{{z}}} }{", null, null]}, "expect": "ok"}
 {"fn": "render.call", "args": {"builder": "reflect.build_agent_user_prompt", "args": ["{x} {{y}} {{{z}}} }{", null, "{x} {{y}} {{{z}}} }{"]}, "expect": "ok"}

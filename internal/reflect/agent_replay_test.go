@@ -208,7 +208,7 @@ func replayParams(t *testing.T, ctx context.Context, environ []string, bank stri
 	embedDocs := func(ctx context.Context, texts []string) ([][]float64, error) {
 		return emb.Embed(ctx, texts, embeddings.Document)
 	}
-	tl := &tools.Tools{Names: e.Names, Store: store, MentalModels: mentalmodels.New(e, b, embedDocs), Recaller: svc, Encoding: enc}
+	tl := &tools.Tools{Names: e.Names, Store: store, MentalModels: mentalmodels.New(e, b, embedDocs), Recaller: svc, Encoding: enc, Static: st}
 
 	rc := &engine.RequestContext{Internal: true}
 	prof, err := b.GetProfile(ctx, rc, bank)

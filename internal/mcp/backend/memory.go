@@ -104,7 +104,7 @@ func memoryFact(f *recallpipe.Fact, scores any) *pyjson.OrderedMap {
 	return om("id", r.ID, "text", r.Text, "fact_type", r.FactType, "entities", optList(f.Entities), "context", opt(r.Context),
 		"occurred_start", iso(r.OccurredStart), "occurred_end", iso(r.OccurredEnd), "mentioned_at", iso(r.MentionedAt),
 		"document_id", opt(r.DocumentID), "metadata", metadata(r.Metadata), "chunk_id", opt(r.ChunkID), "tags", optList(r.Tags),
-		"source_fact_ids", optList(f.SourceFactIDs), "scores", scores)
+		"source_fact_ids", optList(f.SourceFactIDs), "proof_count", opt(r.ObservationProofCount()), "scores", scores)
 }
 
 func (b *Engine) Recall(ctx context.Context, rc *engine.RequestContext, p *tools.RecallParams) (any, error) {
@@ -176,7 +176,7 @@ func reflectFacts(l []reflect.Fact) []any {
 		out[i] = om("id", f.ID, "text", f.Text, "fact_type", f.FactType, "entities", nil, "context", opt(f.Context),
 			"occurred_start", opt(f.OccurredStart), "occurred_end", opt(f.OccurredEnd), "mentioned_at", opt(f.MentionedAt),
 			"document_id", opt(f.DocumentID), "metadata", object(f.Metadata), "chunk_id", opt(f.ChunkID), "tags", optList(f.Tags),
-			"source_fact_ids", nil, "scores", nil)
+			"source_fact_ids", nil, "proof_count", nil, "scores", nil)
 	}
 	return out
 }

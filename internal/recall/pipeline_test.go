@@ -174,10 +174,16 @@ func (f *fakeMemories) RecallUnified(_ context.Context, _ recall.Conns, _ *confi
 
 type fakeBanks struct {
 	exists     bool
+	missing    bool
 	deleteRuns int
 }
 
-func (b *fakeBanks) RequireBankExists(context.Context, string) error { return nil }
+func (b *fakeBanks) RequireBankExists(_ context.Context, bankID string) error {
+	if b.missing {
+		return engine.BankNotFound(bankID)
+	}
+	return nil
+}
 
 func (b *fakeBanks) RaiseIfBankDeleted(_ context.Context, bankID string) error {
 	b.deleteRuns++
@@ -388,5 +394,31 @@ func TestPipelineEmptyResultRechecksBank(t *testing.T) {
 	_, err := h.run(t, "alpha")
 	if err == nil || err.Error() != engine.BankNotFound("b").Error() || h.banks.deleteRuns != 1 {
 		t.Fatalf("empty result: err=%v checks=%d", err, h.banks.deleteRuns)
+	}
+}
+
+// Port of tests/test_recall_wordless_query.py (e82ed1eec): a query with no words finds nothing,
+// after the bank check.
+func TestPipelineWordlessQueryFindsNothing(t *testing.T) {
+	for _, q := range []string{"?", "...", "\U0001F44D", "?!  \u2014"} {
+		h := newHarness(t)
+		h.mem.rows = rows("a")
+		res, err := h.run(t, q)
+		if err != nil {
+			t.Fatalf("%q: %v", q, err)
+		}
+		if !res.NoTypes || len(res.Facts) != 0 || len(h.mem.calls) != 0 || h.embeds != 0 {
+			t.Errorf("%q: result %+v, %d searches, %d embeds", q, res, len(h.mem.calls), h.embeds)
+		}
+	}
+	h := newHarness(t)
+	h.banks.missing = true
+	if _, err := h.run(t, "?"); err == nil {
+		t.Error("wordless query on a missing bank: no error")
+	}
+	h = newHarness(t)
+	h.mem.rows = rows("a")
+	if res, err := h.run(t, "Alice?"); err != nil || len(res.Facts) != 1 {
+		t.Errorf("query with a word: %v, %v", res, err)
 	}
 }

@@ -377,7 +377,7 @@ func TestFairGroupSliceUpstream(t *testing.T) {
 	for _, name := range []string{"alice", "bob", "carol"} {
 		oldest = append(oldest, mem([]string{"user:" + name}, nil))
 	}
-	taken := slice(oldest, 8, 2)
+	taken := slice(oldest, 5, 2)
 	untagged := 0
 	for _, m := range taken {
 		if len(m.tags) == 0 {
@@ -388,15 +388,40 @@ func TestFairGroupSliceUpstream(t *testing.T) {
 		t.Errorf("one group took the round: %d groups, %d untagged", len(keys(taken)), untagged)
 	}
 
-	oldest = nil
-	for range 20 {
-		oldest = append(oldest, mem([]string{}, nil))
+	group := func(name string, k int) []stored {
+		var out []stored
+		for range k {
+			out = append(out, mem([]string{"user:" + name}, nil))
+		}
+		return out
 	}
-	for range 20 {
-		oldest = append(oldest, mem([]string{"user:alice"}, nil))
+	ids := func(ms []stored) []int {
+		var out []int
+		for _, m := range ms {
+			out = append(out, m.id)
+		}
+		return out
 	}
-	if taken := slice(oldest, 8, 2); len(taken) != 4 || len(keys(taken)) != 2 {
-		t.Errorf("two groups: took %d in %d groups", len(taken), len(keys(taken)))
+	only := func(taken, of []stored) []stored {
+		var out []stored
+		for _, m := range taken {
+			if slices.ContainsFunc(of, func(o stored) bool { return o.id == m.id }) {
+				out = append(out, m)
+			}
+		}
+		return out
+	}
+	alice, bob := group("alice", 20), group("bob", 20)
+	taken = slice(slices.Concat(alice, bob), 8, 2)
+	if len(taken) != 8 || !slices.Equal(ids(only(taken, alice)), ids(alice[:4])) || !slices.Equal(ids(only(taken, bob)), ids(bob[:4])) {
+		t.Errorf("a short round is topped up: %v", ids(taken))
+	}
+
+	alice, bob = group("alice", 20), group("bob", 20)
+	carol := group("carol", 1)
+	taken = slice(slices.Concat(alice, bob, carol), 8, 2)
+	if len(only(taken, alice)) != 4 || len(only(taken, bob)) != 3 || len(only(taken, carol)) != 1 {
+		t.Errorf("the top-up takes turns: %v", ids(taken))
 	}
 
 	oldest = nil
@@ -407,8 +432,8 @@ func TestFairGroupSliceUpstream(t *testing.T) {
 		t.Errorf("limit: took %d", len(taken))
 	}
 
-	oldest = []stored{mem([]string{"user:alice"}, "shared"), mem([]string{"user:bob"}, "shared")}
-	if taken := slice(oldest, 8, 1); len(taken) != 1 {
-		t.Errorf("shared memories are one group: took %d", len(taken))
+	first, second, own := mem([]string{"user:alice"}, "shared"), mem([]string{"user:bob"}, "shared"), mem([]string{"user:alice"}, nil)
+	if taken := slice([]stored{first, second, own}, 2, 1); !slices.Equal(ids(taken), []int{first.id, own.id}) {
+		t.Errorf("shared memories are one group: took %v", ids(taken))
 	}
 }

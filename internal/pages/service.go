@@ -9,7 +9,6 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
-	"github.com/jackc/pgx/v5/pgtype"
 
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
@@ -339,32 +338,30 @@ func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, pa
 	return r, nil
 }
 
-// Hit is one search result.
-type Hit struct {
-	ID            string
-	Name          string
-	MentalModelID *string
-	SourceQuery   *string
-	Snippet       string
-	Score         float64
-	UpdatedAt     *time.Time
-}
-
 // Search ranks the bank's pages for query: vector similarity on the backing models, fused by
-// reciprocal rank with a BM25 arm when the bank has text search on.
-func (s *Service) Search(ctx context.Context, rc *engine.RequestContext, bankID, query string, limit int64, f TagFilter) ([]Hit, error) {
-	return s.hybridSearch(ctx, rc, bankID, query, limit, f, true)
+// reciprocal rank with a BM25 arm when the bank has text search on, each arm under its min_scores
+// floor.
+func (s *Service) Search(ctx context.Context, rc *engine.RequestContext, bankID, query string, limit int64, f TagFilter, ms *MinScores) ([]Hit, error) {
+	return s.hybridSearch(ctx, rc, bankID, query, limit, f, ms, true)
 }
 
 // SearchMentalModels is Search over every mental model of the bank, standalone ones included;
 // a hit's ID is the mental model's.
-func (s *Service) SearchMentalModels(ctx context.Context, rc *engine.RequestContext, bankID, query string, limit int64, f TagFilter) ([]Hit, error) {
-	return s.hybridSearch(ctx, rc, bankID, query, limit, f, false)
+func (s *Service) SearchMentalModels(ctx context.Context, rc *engine.RequestContext, bankID, query string, limit int64, f TagFilter, ms *MinScores) ([]Hit, error) {
+	return s.hybridSearch(ctx, rc, bankID, query, limit, f, ms, false)
+}
+
+// Ranker is the service's ranking, for reflect's page search.
+func (s *Service) Ranker() Ranker {
+	return Ranker{Names: s.e.Names, Store: s.store, Static: &s.e.Config.Static}
 }
 
 // hybridSearch ranks pages through the page tree (pagesOnly) or mental models straight off
 // mental_models.
-func (s *Service) hybridSearch(ctx context.Context, rc *engine.RequestContext, bankID, query string, limit int64, f TagFilter, pagesOnly bool) ([]Hit, error) {
+func (s *Service) hybridSearch(ctx context.Context, rc *engine.RequestContext, bankID, query string, limit int64, f TagFilter, ms *MinScores, pagesOnly bool) ([]Hit, error) {
+	if err := CheckMinScores(ms); err != nil {
+		return nil, err
+	}
 	ctx, err := s.e.Authenticate(ctx, rc)
 	if err != nil {
 		return nil, err
@@ -375,16 +372,9 @@ func (s *Service) hybridSearch(ctx context.Context, rc *engine.RequestContext, b
 	if query = pyfmt.Strip(query); query == "" {
 		return []Hit{}, nil
 	}
-	limit = max(1, min(limit, 50))
-	fetch := min(max(limit*4, 40), 200)
 	vec, err := s.embedQuery(ctx, query)
 	if err != nil {
 		return nil, err
-	}
-	var emb *string
-	if len(vec) > 0 {
-		lit := pyfmt.ReprFloatList(vec)
-		emb = &lit
 	}
 	cfg, err := s.e.Resolver.BankConfig(ctx, bankID, true)
 	if err != nil {
@@ -394,127 +384,13 @@ func (s *Service) hybridSearch(ctx context.Context, rc *engine.RequestContext, b
 	if v, ok := cfg.Get("enable_text_search"); ok {
 		textSearch = pyTruthy(v)
 	}
-	tokens := pgstore.BM25Tokens(query, textSearch)
-	withBM25 := len(tokens) > 0
-	if !withBM25 && emb == nil {
-		return []Hit{}, nil
-	}
 	c, err := s.acquire(ctx)
 	if err != nil {
 		return nil, err
 	}
 	defer c.Release()
-	offset := 3
-	if emb != nil && withBM25 {
-		offset = 4
-	}
-	tc, err := f.Clause(offset)
-	if err != nil {
-		return nil, err
-	}
-	src, key, cols := s.join(ctx), "kp.id", "kp.id, kp.name, kp.mental_model_id"
-	scope := func(n int) string { return fmt.Sprintf("kp.bank_id = $%d AND kp.kind = 'page'", n) }
-	hydrate := fmt.Sprintf("JOIN %s kp ON kp.id = f.page_id AND kp.bank_id = $2 "+
-		"LEFT JOIN %s mm ON mm.id = kp.mental_model_id AND mm.bank_id = kp.bank_id",
-		s.table(ctx, "knowledge_pages"), s.table(ctx, "mental_models"))
-	if !pagesOnly {
-		src, key, cols = s.table(ctx, "mental_models")+" mm", "mm.id", "mm.id, mm.name, mm.id AS mental_model_id"
-		scope = func(n int) string { return fmt.Sprintf("mm.bank_id = $%d", n) }
-		hydrate = fmt.Sprintf("JOIN %s mm ON mm.id = f.page_id AND mm.bank_id = $2", s.table(ctx, "mental_models"))
-	}
-	var sql string
-	var args []any
-	switch {
-	case emb != nil && !withBM25:
-		sql = fmt.Sprintf(`
-                    SELECT %s,
-                           mm.content, mm.source_query, mm.last_refreshed_at AS updated_at,
-                           %s / (%s + ROW_NUMBER() OVER (ORDER BY mm.embedding <=> $1::vector)) AS score
-                    FROM %s
-                    WHERE %s AND mm.embedding IS NOT NULL
-                          %s
-                    ORDER BY mm.embedding <=> $1::vector
-                    LIMIT %d
-                `, cols, rrfNorm, rrfK, src, scope(2), tc.SQL, limit)
-		args = append([]any{*emb, bankID}, tc.Params...)
-	case emb != nil:
-		text := s.store.BM25Text(ctx, c.Conn, &s.e.Config.Static, tokens, "mental_models", "english")
-		orderBy, match := bm25Arm("$3")
-		sql = fmt.Sprintf(`
-                        WITH vec AS (
-                            SELECT %[11]s AS page_id,
-                                   ROW_NUMBER() OVER (ORDER BY mm.embedding <=> $1::vector) AS rnk
-                            FROM %[1]s
-                            WHERE %[12]s AND mm.embedding IS NOT NULL
-                                  %[2]s
-                            ORDER BY mm.embedding <=> $1::vector
-                            LIMIT %[3]d
-                        ),
-                        bm AS (
-                            SELECT %[11]s AS page_id,
-                                   ROW_NUMBER() OVER (ORDER BY %[4]s) AS rnk
-                            FROM %[1]s
-                            WHERE %[12]s
-                                  %[5]s
-                                  %[2]s
-                            ORDER BY %[4]s
-                            LIMIT %[3]d
-                        ),
-                        fused AS (
-                            SELECT COALESCE(vec.page_id, bm.page_id) AS page_id,
-                                   (%[6]s / 2) * (COALESCE(1.0 / (%[7]s + vec.rnk), 0)
-                                                                + COALESCE(1.0 / (%[7]s + bm.rnk), 0)) AS score
-                            FROM vec FULL OUTER JOIN bm ON vec.page_id = bm.page_id
-                        )
-                        SELECT %[13]s,
-                               mm.content, mm.source_query, mm.last_refreshed_at AS updated_at, f.score
-                        FROM fused f
-                        %[8]s
-                        ORDER BY f.score DESC
-                        LIMIT %[10]d
-                    `, src, tc.SQL, fetch, orderBy, match, rrfNorm, rrfK, hydrate, "", limit, key, scope(2), cols)
-		args = append([]any{*emb, bankID, text}, tc.Params...)
-	default:
-		text := s.store.BM25Text(ctx, c.Conn, &s.e.Config.Static, tokens, "mental_models", "english")
-		orderBy, match := bm25Arm("$2")
-		sql = fmt.Sprintf(`
-                        SELECT %s,
-                               mm.content, mm.source_query, mm.last_refreshed_at AS updated_at,
-                               %s / (%s + ROW_NUMBER() OVER (ORDER BY %s)) AS score
-                        FROM %s
-                        WHERE %s
-                              %s
-                              %s
-                        ORDER BY %s
-                        LIMIT %d
-                    `, cols, rrfNorm, rrfK, orderBy, src, scope(1), match, tc.SQL, orderBy, limit)
-		args = append([]any{bankID, text}, tc.Params...)
-	}
-	q, err := c.Query(ctx, sql, args...)
-	if err != nil {
-		return nil, err
-	}
-	defer q.Close()
-	out := []Hit{}
-	for q.Next() {
-		var h Hit
-		var content *string
-		var score pgtype.Numeric
-		if err := q.Scan(&h.ID, &h.Name, &h.MentalModelID, &content, &h.SourceQuery, &h.UpdatedAt, &score); err != nil {
-			return nil, err
-		}
-		h.Snippet = Snippet(content)
-		if h.Score, err = ScoreFloat(score); err != nil {
-			return nil, err
-		}
-		out = append(out, h)
-	}
-	return out, q.Err()
-}
-
-func bm25Arm(param string) (orderBy, match string) {
-	score := "ts_rank_cd(mm.search_vector, to_tsquery('english', " + param + "))"
-	return score + " DESC", "AND mm.search_vector @@ to_tsquery('english', " + param + ")"
+	return s.Ranker().Rank(ctx, c.Conn, bankID, query, vec, RankOptions{Limit: max(1, min(limit, 50)), Filter: f,
+		PagesOnly: pagesOnly, TextSearch: textSearch, MinScores: ms})
 }
 
 func pyTruthy(v any) bool {
@@ -570,6 +446,7 @@ func (s *Service) Update(ctx context.Context, rc *engine.RequestContext, bankID,
 	defer c.Release()
 	kp := s.table(ctx, "knowledge_pages")
 	var out *Row
+	targetName := in.Name
 	err = c.Transaction(ctx, func(ctx context.Context) error {
 		if in.Move {
 			if err := s.lockBank(ctx, c.Conn, bankID); err != nil {
@@ -577,13 +454,17 @@ func (s *Service) Update(ctx context.Context, rc *engine.RequestContext, bankID,
 			}
 		}
 		var kind string
-		var mmID *string
-		err := c.QueryRow(ctx, "SELECT kind, mental_model_id FROM "+kp+" WHERE bank_id = $1 AND id = $2", bankID, nodeID).Scan(&kind, &mmID)
+		var name, mmID *string
+		err := c.QueryRow(ctx, "SELECT kind, name, mental_model_id FROM "+kp+" "+
+			"WHERE bank_id = $1 AND id = $2", bankID, nodeID).Scan(&kind, &name, &mmID)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil
 		}
 		if err != nil {
 			return err
+		}
+		if targetName == nil {
+			targetName = name
 		}
 		if pageOptions && (kind != "page" || mmID == nil) {
 			return nil
@@ -644,6 +525,13 @@ func (s *Service) Update(ctx context.Context, rc *engine.RequestContext, bankID,
 		out = r
 		return nil
 	})
+	if isPageNameConflict(err) {
+		taken := "None"
+		if targetName != nil {
+			taken = *targetName
+		}
+		return nil, &engine.ErrValidation{Status: 409, Reason: fmt.Sprintf("A page named '%s' already exists in this folder", taken)}
+	}
 	if err != nil {
 		return nil, err
 	}

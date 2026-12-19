@@ -1,12 +1,14 @@
 package tools
 
 import (
+	"cmp"
 	"context"
-	"fmt"
+	"slices"
 	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/mentalmodels"
+	"github.com/nkopylov/hindsight-go-port/internal/pages"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/tags"
@@ -22,6 +24,8 @@ type MentalModelsOptions struct {
 	ExcludeIDs         []string
 	// LastMemoryWriteAt is the bank's newest memory write when the caller already holds it live.
 	LastMemoryWriteAt *time.Time
+	// NoTextSearch is the bank's keyword switch turned off: a vector-only ranking.
+	NoTextSearch bool
 }
 
 // DefaultMentalModelsOptions are the tool's defaults.
@@ -38,68 +42,57 @@ type searchedModel struct {
 	relevance                       float64
 }
 
-// SearchMentalModels is search_mental_models: the bank's models nearest the query embedding, whole
-// pages in rank order while FullPagesMaxTokens lasts (the best one always), the rest as snippets,
-// each with its staleness.
+// SearchMentalModels is search_mental_models: the bank's models ranked as page search ranks them
+// (BM25 over the whole text fused with the vector), whole pages in rank order while
+// FullPagesMaxTokens lasts (the best one always), the rest as snippets, each with its staleness.
 func (t *Tools) SearchMentalModels(ctx context.Context, c *tx.Conn, bankID, query string, queryEmbedding []float64,
 	o MentalModelsOptions) (*pyjson.OrderedMap, error) {
 	match := o.TagsMatch
 	if match == "" {
 		match = tags.Any
 	}
-	filters := ""
-	params := []any{bankID, pyfmt.ReprFloatList(queryEmbedding), o.MaxResults}
-	next := 4
-	if len(o.Tags) > 0 || match == tags.Exact {
-		cl, err := tags.WhereClause(o.Tags, next, "", match)
-		if err != nil {
-			return nil, err
-		}
-		next = cl.Next
-		filters += " " + cl.SQL
-		params = append(params, cl.Params...)
-	}
-	if len(o.TagGroups) > 0 {
-		cl, err := tags.GroupsWhereClause(o.TagGroups, next, "")
-		if err != nil {
-			return nil, err
-		}
-		next = cl.Next
-		filters += " " + cl.SQL
-		params = append(params, cl.Params...)
-	}
-	if len(o.ExcludeIDs) > 0 {
-		filters += fmt.Sprintf(" AND id != ALL($%d::text[])", next)
-		params = append(params, o.ExcludeIDs)
-	}
-
-	rows, err := c.Query(ctx, `
-            SELECT
-                id, name, content,
-                tags, created_at, last_refreshed_at, last_memory_seen_at, trigger,
-                1 - (embedding <=> $2::vector) as relevance
-            FROM `+t.Names.Table(ctx, "mental_models")+`
-            WHERE bank_id = $1 AND embedding IS NOT NULL `+filters+`
-            ORDER BY embedding <=> $2::vector
-            LIMIT $3
-            `, params...)
+	ranker := pages.Ranker{Names: t.Names, Store: t.Store, Static: t.Static}
+	ranked, err := ranker.Rank(ctx, c, bankID, query, queryEmbedding, pages.RankOptions{
+		Limit:  int64(max(1, min(o.MaxResults, 50))),
+		Filter: pages.TagFilter{Tags: o.Tags, Match: match, Groups: o.TagGroups}, TextSearch: !o.NoTextSearch,
+		ExcludeIDs: o.ExcludeIDs})
 	if err != nil {
 		return nil, err
 	}
+	relevance := make(map[string]float64, len(ranked))
+	idList := make([]string, 0, len(ranked))
+	for _, h := range ranked {
+		relevance[h.ID] = h.Scores.Final
+		idList = append(idList, h.ID)
+	}
 	var found []searchedModel
-	for rows.Next() {
-		var m searchedModel
-		if err := rows.Scan(&m.id, &m.name, &m.content, &m.tags, &m.createdAt, &m.lastRefreshedAt, &m.lastMemorySeen,
-			&m.trigger, &m.relevance); err != nil {
-			rows.Close()
+	if len(idList) > 0 {
+		rows, err := c.Query(ctx, `
+            SELECT
+                id, name, content,
+                tags, created_at, last_refreshed_at, last_memory_seen_at, trigger
+            FROM `+t.Names.Table(ctx, "mental_models")+`
+            WHERE bank_id = $1 AND id = ANY($2::text[])
+            `, bankID, idList)
+		if err != nil {
 			return nil, err
 		}
-		found = append(found, m)
+		for rows.Next() {
+			var m searchedModel
+			if err := rows.Scan(&m.id, &m.name, &m.content, &m.tags, &m.createdAt, &m.lastRefreshedAt, &m.lastMemorySeen,
+				&m.trigger); err != nil {
+				rows.Close()
+				return nil, err
+			}
+			m.relevance = relevance[m.id]
+			found = append(found, m)
+		}
+		rows.Close()
+		if err := rows.Err(); err != nil {
+			return nil, err
+		}
 	}
-	rows.Close()
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
+	slices.SortStableFunc(found, func(a, b searchedModel) int { return cmp.Compare(b.relevance, a.relevance) })
 
 	scopes := make([]mentalmodels.KeyedScope, 0, len(found))
 	for _, m := range found {

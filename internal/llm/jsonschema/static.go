@@ -11,6 +11,8 @@ import (
 //go:generate cp ../../../testdata/schemas/consolidation/dedup/strict.json ../../../testdata/schemas/consolidation/dedup/provider.json static/consolidation/dedup/
 //go:generate mkdir -p static/consolidation/facts-0
 //go:generate cp ../../../testdata/schemas/consolidation/facts-0/strict.json ../../../testdata/schemas/consolidation/facts-0/provider.json static/consolidation/facts-0/
+//go:generate mkdir -p static/consolidation/facts-strict-0
+//go:generate cp ../../../testdata/schemas/consolidation/facts-strict-0/strict.json ../../../testdata/schemas/consolidation/facts-strict-0/provider.json static/consolidation/facts-strict-0/
 //go:generate mkdir -p static/delta/operations
 //go:generate cp ../../../testdata/schemas/delta/operations/strict.json ../../../testdata/schemas/delta/operations/provider.json static/delta/operations/
 
@@ -46,7 +48,16 @@ func DeltaOperations() *Schema { return golden("DeltaOperationList", "delta/oper
 // ConsolidationFacts is the per-batch consolidation model with the batch's fact ids pinned as
 // the enum of fact_id, in the given order.
 func ConsolidationFacts(factIDs []string) *Schema {
-	s := golden("_Constrained", "consolidation/facts-0")
+	return consolidationFacts("consolidation/facts-0", factIDs)
+}
+
+// ConsolidationFactsStrict is ConsolidationFacts under strict schema: one entry shape per verdict.
+func ConsolidationFactsStrict(factIDs []string) *Schema {
+	return consolidationFacts("consolidation/facts-strict-0", factIDs)
+}
+
+func consolidationFacts(variant string, factIDs []string) *Schema {
+	s := golden("_Constrained", variant)
 	for _, m := range []*pyjson.OrderedMap{s.strict, s.provider} {
 		defs, _ := m.Get("$defs")
 		fact, _ := defs.(*pyjson.OrderedMap).Get("_Fact")

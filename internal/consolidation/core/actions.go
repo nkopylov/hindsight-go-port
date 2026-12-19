@@ -5,6 +5,7 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
+	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 )
 
@@ -148,11 +149,13 @@ func pyBool(b bool) string {
 
 // ToActions turns the answer (with real ids) into creates, updates, deletes and skips; it fills
 // missing fact ids by position and edits the answer's entries as it goes. poolText is the recalled
-// observations' text by id; statedAfter(fact, obs) says the observation was stated after the fact,
-// marked(fact, obs) that the prompt told the model so. A fact whose change needs its note but is
-// missing from earlierStates raises KeyError.
+// observations' text by id; statedAfter(fact, obs) says the observation was stated after the fact.
+// Such a change adds the fact as the observation's earlier state when earlierStateNotes (the scope
+// has no mission), and keeps the observation's text otherwise. A newer fact's change with no text
+// is left unwritten. A fact whose change needs its note but is missing from earlierStates raises
+// KeyError.
 func (r *FactBatchResponse) ToActions(poolText map[string]string, earlierStates []FactNote,
-	statedAfter, marked func(factID, obsID string) bool) (*BatchActions, error) {
+	statedAfter func(factID, obsID string) bool, earlierStateNotes bool) (*BatchActions, error) {
 	factIDs := make([]string, len(earlierStates))
 	noteOf := map[string]string{}
 	for i, n := range earlierStates {
@@ -220,7 +223,10 @@ func (r *FactBatchResponse) ToActions(poolText map[string]string, earlierStates 
 			later := statedAfter(f.FactID, oid)
 			var text string
 			switch {
-			case change.Effect == "repeats" || later && !marked(f.FactID, oid):
+			case change.Effect == "repeats":
+				text = base
+			case later && !earlierStateNotes:
+				history = true
 				text = base
 			case later:
 				history = true
@@ -236,7 +242,7 @@ func (r *FactBatchResponse) ToActions(poolText map[string]string, earlierStates 
 				}
 				text = WithEarlierStates(head, notes[oid])
 			case pyfmt.Strip(change.Text) == "":
-				text = base
+				continue
 			default:
 				text = change.Text
 			}
@@ -273,4 +279,51 @@ func (r *FactBatchResponse) ToActions(poolText map[string]string, earlierStates 
 		}
 	}
 	return out, nil
+}
+
+// ModelDumpJSON is the answer as compact model JSON, the text a re-ask quotes.
+func (r *FactBatchResponse) ModelDumpJSON() string {
+	facts := make([]any, len(r.Facts))
+	for i, f := range r.Facts {
+		existing := make([]any, len(f.Existing))
+		for k, c := range f.Existing {
+			m := pyjson.NewOrderedMap()
+			m.Set("observation_id", c.ObservationID)
+			m.Set("observation_about", c.ObservationAbout)
+			m.Set("effect", c.Effect)
+			m.Set("observation_text", c.ObservationText)
+			m.Set("text", c.Text)
+			existing[k] = m
+		}
+		m := pyjson.NewOrderedMap()
+		m.Set("fact_id", f.FactID)
+		m.Set("about", f.About)
+		m.Set("kind", f.Kind)
+		m.Set("existing", existing)
+		m.Set("adds", f.Adds)
+		m.Set("new", slices.Clone(f.New))
+		if f.SameAsFact != nil {
+			m.Set("same_as_fact", *f.SameAsFact)
+		} else {
+			m.Set("same_as_fact", nil)
+		}
+		facts[i] = m
+	}
+	deletes := make([]any, len(r.Deletes))
+	for i, d := range r.Deletes {
+		m := pyjson.NewOrderedMap()
+		m.Set("observation_id", d.ObservationID)
+		if d.MergedInto != nil {
+			m.Set("merged_into", *d.MergedInto)
+		} else {
+			m.Set("merged_into", nil)
+		}
+		m.Set("reason", d.Reason)
+		deletes[i] = m
+	}
+	out := pyjson.NewOrderedMap()
+	out.Set("facts", facts)
+	out.Set("deletes", deletes)
+	s, _ := pyjson.Dumps(out, pyjson.Options{Separators: &[2]string{",", ":"}})
+	return s
 }

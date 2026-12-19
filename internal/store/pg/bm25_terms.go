@@ -43,9 +43,9 @@ func BM25Tokens(query string, textSearch bool) []string {
 }
 
 // NeedsTermSelection reports whether tokens are cut down by document frequency before they reach
-// the tsquery: more tokens than maxTerms with selection on.
-func NeedsTermSelection(tokens []string, maxTerms int, selective bool) bool {
-	return maxTerms > 0 && len(tokens) > maxTerms && selective
+// the tsquery: selection on, and more tokens than maxTerms or a ceiling below 1.
+func NeedsTermSelection(tokens []string, maxTerms int, maxDocFreq float64, selective bool) bool {
+	return (0 < maxTerms && maxTerms < len(tokens) || maxDocFreq < 1.0) && selective
 }
 
 // TermDFSQL reads, per token, whether it yields a lexeme in language and the highest document
@@ -72,12 +72,18 @@ func termDFRows(recs []Record) []TermDF {
 	return out
 }
 
-// SelectSelectiveTokens keeps the maxTerms lexeme-bearing tokens with the lowest document
-// frequency (ties by position), in query order. It falls back to the first maxTerms tokens when
-// rows is empty or has no lexeme-bearing token.
-func SelectSelectiveTokens(tokens []string, rows []TermDF, maxTerms int) []string {
-	if maxTerms <= 0 || len(tokens) <= maxTerms {
+// SelectSelectiveTokens keeps the lexeme-bearing tokens with document frequency at most maxDocFreq
+// (the rarest one when none is), at most maxTerms of them (all when maxTerms <= 0) by lowest
+// frequency then position, in query order. Without rows or lexeme-bearing tokens it falls back to
+// the first maxTerms tokens when over the cap, else to all of them.
+func SelectSelectiveTokens(tokens []string, rows []TermDF, maxTerms int, maxDocFreq float64) []string {
+	overCap := 0 < maxTerms && maxTerms < len(tokens)
+	if !overCap && maxDocFreq >= 1.0 {
 		return tokens
+	}
+	fallback := tokens
+	if overCap {
+		fallback = tokens[:maxTerms]
 	}
 	var scored []TermDF
 	for _, r := range rows {
@@ -86,14 +92,25 @@ func SelectSelectiveTokens(tokens []string, rows []TermDF, maxTerms int) []strin
 		}
 	}
 	if len(scored) == 0 {
-		return tokens[:maxTerms]
+		return fallback
 	}
 	slices.SortStableFunc(scored, func(a, b TermDF) int {
 		return cmp.Or(cmp.Compare(a.DF, b.DF), cmp.Compare(a.Ord, b.Ord))
 	})
-	scored = scored[:min(maxTerms, len(scored))]
-	ords := make([]int, len(scored))
-	for i, r := range scored {
+	var kept []TermDF
+	for _, r := range scored {
+		if r.DF <= maxDocFreq {
+			kept = append(kept, r)
+		}
+	}
+	if len(kept) == 0 {
+		kept = scored[:1]
+	}
+	if maxTerms > 0 {
+		kept = kept[:min(maxTerms, len(kept))]
+	}
+	ords := make([]int, len(kept))
+	for i, r := range kept {
 		ords[i] = r.Ord
 	}
 	slices.Sort(ords)

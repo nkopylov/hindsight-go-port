@@ -3,6 +3,7 @@ package pg
 import (
 	"context"
 	"fmt"
+	"github.com/nkopylov/hindsight-go-port/internal/db/like"
 	"strings"
 
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
@@ -28,8 +29,8 @@ func (s *Store) ListTagsSQL(ctx context.Context, bankID, pattern string, limit, 
 	params := []any{bankID}
 	patternClause := ""
 	if pattern != "" {
-		params = append(params, strings.ReplaceAll(pattern, "*", "%"))
-		patternClause = fmt.Sprintf("AND %s ILIKE $2", tagCol)
+		params = append(params, strings.ReplaceAll(like.Escape(pattern), "*", "%"))
+		patternClause = fmt.Sprintf("AND %s ILIKE $2 ESCAPE '!'", tagCol)
 	}
 	g, err := tags.GroupsWhereClause(groups, len(params)+1, bankPrefix)
 	if err != nil {

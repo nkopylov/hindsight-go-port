@@ -367,12 +367,15 @@ func labelsSection(cfg *EntityLabels, freeForm bool) string {
 		lines = append(lines, "")
 	}
 	if hasClassification {
+		alsoIn, exampleEnd := "in the fact text", "."
+		if freeForm {
+			alsoIn, exampleEnd = "in the fact text or in 'entities'", `, while entities can still list "PostgreSQL".`
+		}
 		lines = append(lines, "Fill a label whenever the content gives a value for it, even when the same words are also "+
-			"in the fact text or in 'entities'. Leave it null/empty only when the content gives none.")
+			alsoIn+". Leave it null/empty only when the content gives none.")
 		if hasText {
 			lines = append(lines, `Example: for a group that collects names, the text "we run PostgreSQL, which everyone calls `+
-				`Postgres or PG" gives ["PostgreSQL", "Postgres", "PG"] for that group, while entities can still `+
-				`list "PostgreSQL".`)
+				`Postgres or PG" gives ["PostgreSQL", "Postgres", "PG"] for that group`+exampleEnd)
 		}
 		lines = append(lines, "")
 	}

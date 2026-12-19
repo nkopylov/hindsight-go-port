@@ -3,6 +3,7 @@ package pg
 import (
 	"context"
 	"fmt"
+	"github.com/nkopylov/hindsight-go-port/internal/db/like"
 	"math/big"
 	"strings"
 	"time"
@@ -207,8 +208,8 @@ func (s *Store) ListMemoryUnits(ctx context.Context, c *tx.Conn, q MemoryListQue
 			s.Table(ctx, "unit_entities"), len(params)))
 	}
 	if q.SearchQuery != "" {
-		params = append(params, "%"+q.SearchQuery+"%")
-		conditions = append(conditions, fmt.Sprintf("(text ILIKE $%d OR context ILIKE $%d)", len(params), len(params)))
+		params = append(params, "%"+like.Escape(q.SearchQuery)+"%")
+		conditions = append(conditions, fmt.Sprintf("(text ILIKE $%d ESCAPE '!' OR context ILIKE $%d ESCAPE '!')", len(params), len(params)))
 	}
 	if q.ConsolidationState != "" {
 		switch pyfmt.Lower(q.ConsolidationState) {

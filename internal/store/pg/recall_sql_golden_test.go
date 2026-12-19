@@ -271,7 +271,7 @@ func checkGridA(t *testing.T, s *Store, c goldenCase) {
 	bm25Text := ""
 	if len(tokens) > 0 {
 		selected := tokens
-		if st.TextSearchExtension == "native" && NeedsTermSelection(tokens, st.Bm25MaxQueryTerms, st.Bm25SelectiveTerms) {
+		if st.TextSearchExtension == "native" && NeedsTermSelection(tokens, st.Bm25MaxQueryTerms, st.TextSearchExtensionNativeMaxTermDocFreq, st.Bm25SelectiveTerms) {
 			want := take()
 			compareStatement(t, next-1, want, "bm25_term_df",
 				s.TermDFSQL(ctx, tokens, "memory_units", st.TextSearchExtensionNativeLanguage))
@@ -281,7 +281,7 @@ func checkGridA(t *testing.T, s *Store, c goldenCase) {
 					rows = append(rows, TermDF{Ord: r.Ord, HasLexeme: r.HasLexeme, DF: *goldenFloat(t, r.DF)})
 				}
 			}
-			selected = SelectSelectiveTokens(tokens, rows, st.Bm25MaxQueryTerms)
+			selected = SelectSelectiveTokens(tokens, rows, st.Bm25MaxQueryTerms, st.TextSearchExtensionNativeMaxTermDocFreq)
 		}
 		bm25Text = BM25QueryText(selected, st.Bm25MaxQueryTerms)
 	}

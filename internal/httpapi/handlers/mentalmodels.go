@@ -137,6 +137,16 @@ func mmResponse(m *mentalmodels.Model) (*pyjson.OrderedMap, error) {
 	return out, nil
 }
 
+const detailBasic = "basic"
+
+// basicAsMetadata is the detail level a read runs at: 'basic' is 'metadata' without is_stale.
+func basicAsMetadata(detail string) string {
+	if detail == detailBasic {
+		return mentalmodels.DetailMetadata
+	}
+	return detail
+}
+
 func detailArg(v any, def string) string {
 	if s, ok := v.(string); ok {
 		return s
@@ -149,8 +159,9 @@ func (m mmRoutes) list(w http.ResponseWriter, r *http.Request, b *binding.Bound)
 	where := "/v1/default/banks/" + bankID + "/mental-models"
 	limit := intArg(b.Values["limit"], 100).Int64()
 	offset := intArg(b.Values["offset"], 0)
+	detail := detailArg(b.Values["detail"], mentalmodels.DetailMetadata)
 	o := mentalmodels.ListOptions{Tags: stringList(b.Values["tags_filter"]), TagsMatch: detailArg(b.Values["tags_match"], "any"),
-		Detail: detailArg(b.Values["detail"], mentalmodels.DetailMetadata), Limit: &limit, Offset: offset, WithStaleness: true}
+		Detail: basicAsMetadata(detail), Limit: &limit, Offset: offset, WithStaleness: detail != detailBasic}
 	ep, _ := b.Values["exclude_pages"].(bool)
 	ekp, _ := b.Values["exclude_knowledge_pages"].(bool)
 	o.ExcludePages = ep || ekp
@@ -180,7 +191,7 @@ func (m mmRoutes) get(w http.ResponseWriter, r *http.Request, b *binding.Bound) 
 	bankID, _ := b.Values["bank_id"].(string)
 	id, _ := b.Values["mental_model_id"].(string)
 	where := "/v1/default/banks/" + bankID + "/mental-models/" + id
-	got, err := m.mm.Get(r.Context(), RequestContext(r), bankID, id, detailArg(b.Values["detail"], mentalmodels.DetailFull))
+	got, err := m.mm.Get(r.Context(), RequestContext(r), bankID, id, basicAsMetadata(detailArg(b.Values["detail"], mentalmodels.DetailFull)))
 	if err == nil && got == nil {
 		err = mmNotFound(id)
 	}

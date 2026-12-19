@@ -260,8 +260,10 @@ func WorkerSlotTypes() []string {
 }
 
 func (p *parser) customQueryAnalyzer() string {
-	v := pyLower(pyStrip(p.envOr(envQueryAnalyzer, "text2date")))
+	raw := p.envOr(envQueryAnalyzer, "text2date")
+	v := pyLower(pyStrip(raw))
 	if v != "text2date" && v != "dateparser" {
+		slog.Warn("Invalid query analyzer '" + raw + "', must be one of ('text2date', 'dateparser'). Defaulting to 'text2date'.")
 		return "text2date"
 	}
 	return v
