@@ -26,6 +26,8 @@ type Engine interface {
 	RetainBatch(ctx context.Context, rc *engine.RequestContext, bankID string, contents []args.ContentDict, strategy *string) ([][]string, error)
 	// Recall returns RecallResult.model_dump().
 	Recall(ctx context.Context, rc *engine.RequestContext, p *RecallParams) (any, error)
+	// BankTimezone is the bank's resolved default_timezone; "" means UTC.
+	BankTimezone(ctx context.Context, rc *engine.RequestContext, bankID string) (string, error)
 	Reflect(ctx context.Context, rc *engine.RequestContext, p *ReflectParams) (*ReflectResult, error)
 
 	ListBanks(ctx context.Context, rc *engine.RequestContext, query *string, limit, offset int) (any, error)
@@ -47,6 +49,8 @@ type Engine interface {
 	// GetDocument returns nil for a missing document.
 	GetDocument(ctx context.Context, rc *engine.RequestContext, documentID, bankID string) (*pyjson.OrderedMap, error)
 	DeleteDocument(ctx context.Context, rc *engine.RequestContext, documentID, bankID string) (*pyjson.OrderedMap, error)
+	// UpdateDocument returns false for a missing document.
+	UpdateDocument(ctx context.Context, rc *engine.RequestContext, documentID, bankID string, u *DocumentUpdate) (bool, error)
 
 	ListOperations(ctx context.Context, rc *engine.RequestContext, bankID string, q *OperationsQuery) (any, error)
 	GetOperationStatus(ctx context.Context, rc *engine.RequestContext, bankID, operationID string) (any, error)
@@ -68,7 +72,8 @@ type Engine interface {
 
 	// ListPageNodes returns the flat folder/page nodes with staleness, in tree order.
 	ListPageNodes(ctx context.Context, rc *engine.RequestContext, bankID string) ([]*pyjson.OrderedMap, error)
-	SearchPages(ctx context.Context, rc *engine.RequestContext, bankID, query string, limit int) ([]any, error)
+	SearchPages(ctx context.Context, rc *engine.RequestContext, bankID, query string, limit int, minScores *MinScores) ([]any, error)
+	SearchMentalModels(ctx context.Context, rc *engine.RequestContext, bankID, query string, limit int, minScores *MinScores) ([]any, error)
 	// GetPage returns the page node merged with its model's content; nil for a missing page.
 	GetPage(ctx context.Context, rc *engine.RequestContext, bankID, pageID string) (*pyjson.OrderedMap, error)
 	CreatePageFolder(ctx context.Context, rc *engine.RequestContext, bankID, name string, parentID *string) (*pyjson.OrderedMap, error)
@@ -143,6 +148,13 @@ type PageNodeUpdate struct {
 	Tags        []string
 	MaxTokens   *int
 	Trigger     *pyjson.OrderedMap
+}
+
+// DocumentUpdate are update_document's keyword arguments; nil is a field the caller left out.
+// ObservationScopes is a mode name or a [][]string.
+type DocumentUpdate struct {
+	Tags, AddTags, RemoveTags []string
+	ObservationScopes         any
 }
 
 // Budget is the engine's search budget.

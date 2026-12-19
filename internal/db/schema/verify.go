@@ -41,9 +41,9 @@ const (
 var (
 	vectorTypmodRe = regexp.MustCompile(`\bvector\(\d+\)`)
 	// Lines a schema at head may lack: the FK only the first migrated schema gets (DV-03), the
-	// mental_models vector index under either of its names, and the two text-search indexes;
+	// mental_models vector index under either of its names, and the three text-search indexes;
 	// the reconcile steps rebuild the missing indexes.
-	optionalRe = regexp.MustCompile(`^(constraint\tinvalidated_memory_units\tinvalidated_mu_document_fkey|index\tidx_mental_models_embedding(_hnsw)?|index\tidx_(memory_units|mental_models)_text_search)\t`)
+	optionalRe = regexp.MustCompile(`^(constraint\tinvalidated_memory_units\tinvalidated_mu_document_fkey|index\tidx_mental_models_embedding(_hnsw)?|index\tidx_(memory_units|mental_models|session_turns)_text_search)\t`)
 )
 
 // A schema restored from pg_dump differs from the migrated one in two harmless ways: varchar

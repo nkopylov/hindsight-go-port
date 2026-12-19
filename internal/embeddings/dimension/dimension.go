@@ -19,6 +19,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/version"
 )
 
 // Setting is the session setting every server connection carries, naming the embedding model it
@@ -28,7 +29,7 @@ const Setting = "hindsight.embedding_model"
 const (
 	openRouterBaseURL    = "https://openrouter.ai/api/v1"
 	defaultOpenAIBaseURL = "https://api.openai.com/v1"
-	userAgent            = "hindsight/openai-compatible/1.3.0"
+	userAgent            = "hindsight/openai-compatible/" + version.API
 	requestTimeout       = 60 * time.Second
 )
 

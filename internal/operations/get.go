@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"time"
 
 	"github.com/google/uuid"
 
@@ -27,6 +28,7 @@ type Status struct {
 	Type                 *string
 	MentalModelID        *string
 	CreatedAt, UpdatedAt *string
+	StartedAt            *string
 	CompletedAt          *string
 	ErrorMessage         *string
 	RetryCount           *int64
@@ -61,7 +63,8 @@ func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, op
 		payloadColumn = ", task_payload"
 	}
 	rows, err := c.Query(ctx, `
-                SELECT operation_id, operation_type, created_at, updated_at, completed_at, status, error_message, result_metadata, retry_count, next_retry_at`+payloadColumn+`
+                SELECT operation_id, operation_type, created_at, updated_at, claimed_at, completed_at, status,
+                       error_message, result_metadata, retry_count, next_retry_at`+payloadColumn+`
                 FROM `+table+`
                 WHERE operation_id = $1 AND bank_id = $2
                 `, opUUID.String(), bankID)
@@ -111,7 +114,7 @@ func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, op
 			return nil, err
 		}
 		children, err := c.Query(ctx, `
-                        SELECT operation_id, status, error_message, result_metadata
+                        SELECT operation_id, status, error_message, result_metadata, claimed_at
                         FROM `+table+`
                         WHERE bank_id = $1
                         AND result_metadata::jsonb @> $2::jsonb
@@ -124,6 +127,7 @@ func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, op
 		if err != nil {
 			return nil, err
 		}
+		var startedAt time.Time
 		allDone, anyFailed := true, false
 		st.Children = make([]Child, 0, len(crecs))
 		for _, cr := range crecs {
@@ -143,6 +147,9 @@ func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, op
 				return nil, err
 			}
 			st.Children = append(st.Children, ch)
+			if t, ok := cr.Get("claimed_at").(time.Time); ok && (startedAt.IsZero() || t.Before(startedAt)) {
+				startedAt = t
+			}
 			if ch.Status != "completed" && ch.Status != "failed" {
 				allDone = false
 			}
@@ -165,12 +172,18 @@ func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, op
 			}
 			st.Status = correct
 		}
+		if !startedAt.IsZero() {
+			st.StartedAt = isoPtr(startedAt)
+		}
 	}
 	if st.MentalModelID, err = optStr("mental_model_id", get(md, "mental_model_id")); err != nil {
 		return nil, err
 	}
 	st.CreatedAt = isoPtr(r.Get("created_at"))
 	st.UpdatedAt = isoPtr(r.Get("updated_at"))
+	if !isParent {
+		st.StartedAt = isoPtr(r.Get("claimed_at"))
+	}
 	st.CompletedAt = isoPtr(r.Get("completed_at"))
 	st.ErrorMessage = strPtr(r.Get("error_message"))
 	var retries int64

@@ -69,6 +69,7 @@ func (c *Client) Do(ctx context.Context, method, path string, body []byte, heade
 	delay := c.RetryDelay
 	var last error
 	for attempt := 0; attempt <= c.MaxRetries; attempt++ {
+		started := clock.MonoNow()
 		data, h, err := c.once(ctx, method, url, body, header)
 		if err == nil {
 			return data, nil
@@ -84,6 +85,7 @@ func (c *Client) Do(ctx context.Context, method, path string, body []byte, heade
 			last = err
 			wait := RetryDelay(h, delay, c.Timeout.Seconds(), c.uniform, c.now)
 			slog.Warn(fmt.Sprintf("TEI transient error (attempt %d/%d): %s. Retrying in %.2fs...", attempt+1, c.MaxRetries+1, err, wait))
+			llm.RecordRetriedAttempt(ctx, err, clock.Since(started))
 			if err := c.sleep(ctx, wait); err != nil {
 				return nil, err
 			}
@@ -96,6 +98,7 @@ func (c *Client) Do(ctx context.Context, method, path string, body []byte, heade
 		last = err
 		if attempt < c.MaxRetries {
 			slog.Warn(fmt.Sprintf("TEI request failed (attempt %d/%d): %s. Retrying in %ss...", attempt+1, c.MaxRetries+1, err, pyfmt.FloatRepr(delay)))
+			llm.RecordRetriedAttempt(ctx, err, clock.Since(started))
 			if err := c.sleep(ctx, delay); err != nil {
 				return nil, err
 			}

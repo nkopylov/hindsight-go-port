@@ -114,8 +114,8 @@ func TestCatalogOrderAndSets(t *testing.T) {
 	for _, tl := range Tools(Single, Options{}) {
 		single = append(single, tl.Name)
 	}
-	if !slices.Equal(multi, Names) || len(Names) != 39 {
-		t.Fatalf("multi order %v, want Names (39)", multi)
+	if !slices.Equal(multi, Names) || len(Names) != 44 {
+		t.Fatalf("multi order %v, want Names (44)", multi)
 	}
 	var wantSingle []string
 	for _, n := range Names {
@@ -123,7 +123,7 @@ func TestCatalogOrderAndSets(t *testing.T) {
 			wantSingle = append(wantSingle, n)
 		}
 	}
-	if !slices.Equal(single, wantSingle) || len(single) != 36 {
+	if !slices.Equal(single, wantSingle) || len(single) != 41 {
 		t.Fatalf("single order %v, want %v", single, wantSingle)
 	}
 	for _, s := range []map[string]bool{MultiOnly, ReadOnly, Destructive, Unaudited} {
@@ -174,8 +174,8 @@ func TestCatalogCoverage(t *testing.T) {
 			}
 		}
 	}
-	if n != 39 || len(argTypes) != 39 {
-		t.Fatalf("covered %d tools, %d argument structs; want 39", n, len(argTypes))
+	if n != 44 || len(argTypes) != 44 {
+		t.Fatalf("covered %d tools, %d argument structs; want 44", n, len(argTypes))
 	}
 }
 
@@ -260,6 +260,9 @@ func checkObject(typ reflect.Type, schema *pyjson.OrderedMap, single bool) error
 
 func checkType(typ reflect.Type, prop *pyjson.OrderedMap) error {
 	inner, nullable := prop, false
+	if typ.Kind() == reflect.Interface {
+		return checkScopes(prop)
+	}
 	if alts, ok := get(prop, "anyOf").([]any); ok {
 		if len(alts) != 2 || get(alts[1], "type") != "null" {
 			return fmt.Errorf("unexpected anyOf %v", alts)
@@ -319,6 +322,22 @@ func checkType(typ reflect.Type, prop *pyjson.OrderedMap) error {
 		}
 	default:
 		return fmt.Errorf("unexpected schema type %v", get(inner, "type"))
+	}
+	return nil
+}
+
+// checkScopes accepts only the observation_scopes union: a mode name, a list of tag lists, or null.
+func checkScopes(prop *pyjson.OrderedMap) error {
+	alts, _ := get(prop, "anyOf").([]any)
+	if len(alts) != 3 || get(alts[0], "type") != "string" || get(alts[1], "type") != "array" || get(alts[2], "type") != "null" {
+		return fmt.Errorf("not the observation_scopes union: %v", prop.Keys())
+	}
+	if enum, _ := get(alts[0], "enum").([]any); !reflect.DeepEqual(enum, []any{"per_tag", "combined", "all_combinations", "shared"}) {
+		return fmt.Errorf("scope modes %v", enum)
+	}
+	items, _ := get(alts[1], "items").(*pyjson.OrderedMap)
+	if items == nil || get(items, "type") != "array" || get(get(items, "items"), "type") != "string" {
+		return fmt.Errorf("scope lists are not lists of strings")
 	}
 	return nil
 }

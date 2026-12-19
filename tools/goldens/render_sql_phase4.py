@@ -546,6 +546,16 @@ async def _(c, b):
     await _maint(b)._purge_expired("llm_requests", "started_at", 1)
 
 
+@case("retention_session_moments", f"{MAINT}._purge_expired", [("schemas_with_expired_rows", _rows({"s": "public"})), ("WITH expired", 0)])
+async def _(c, b):
+    await _maint(b)._purge_expired("session_moments", "at", 7)
+
+
+@case("retention_session_turns", f"{MAINT}._purge_expired", [("schemas_with_expired_rows", _rows({"s": "public"})), ("WITH expired", 0)])
+async def _(c, b):
+    await _maint(b)._purge_expired("session_turns", "created_at", 7)
+
+
 @case("operation_cleanup", f"{MAINT}._run_operation_cleanup", [("schemas_with_expired_operations", _rows({"s": "public"}))])
 async def _(c, b):
     import types

@@ -27,7 +27,8 @@ const (
 
 	defaultBaseURL  = "https://generativelanguage.googleapis.com/"
 	baseURLEnv      = "GOOGLE_GEMINI_BASE_URL"
-	apiVersion      = "v1"
+	apiVersion      = "v1beta"
+	apiVersionEnv   = "GOOGLE_GENAI_API_VERSION"
 	defaultTimeout  = 90.0
 	verifyMaxTokens = 100
 	timeoutRetries  = 2
@@ -38,7 +39,9 @@ type Options struct {
 	APIKey string
 	// BaseURL is the API's root, without the version.
 	BaseURL string
-	Model   string
+	// APIVersion is the path's version; "" is v1beta, "beta" too (the SDK's alias).
+	APIVersion string
+	Model      string
 	// Timeout is the per-attempt deadline in seconds; 0 is 90.
 	Timeout float64
 	// SafetySettings is the server-wide list of {category, threshold} objects; a list bound to the
@@ -50,10 +53,11 @@ type Options struct {
 }
 
 // OptionsFromConfig reads the process-wide LLM settings. Like the SDK, the provider takes its base
-// URL only from GOOGLE_GEMINI_BASE_URL; HINDSIGHT_API_LLM_BASE_URL is ignored.
+// URL only from GOOGLE_GEMINI_BASE_URL (HINDSIGHT_API_LLM_BASE_URL is ignored) and its API version
+// from GOOGLE_GENAI_API_VERSION.
 func OptionsFromConfig(c *config.Config) (Options, error) {
 	s := &c.Static
-	o := Options{BaseURL: os.Getenv(baseURLEnv), Model: s.LLMModel, Timeout: s.LLMTimeout, ServiceTier: s.LLMGeminiServiceTier}
+	o := Options{BaseURL: os.Getenv(baseURLEnv), APIVersion: os.Getenv(apiVersionEnv), Model: s.LLMModel, Timeout: s.LLMTimeout, ServiceTier: s.LLMGeminiServiceTier}
 	if s.LLMAPIKey == nil || *s.LLMAPIKey == "" {
 		return o, fmt.Errorf("HINDSIGHT_API_LLM_API_KEY environment variable is required for provider '%s'", Provider)
 	}
@@ -109,7 +113,11 @@ func New(o Options) (*LLM, error) {
 	if !strings.HasPrefix(path, "models/") && !strings.HasPrefix(path, "tunedModels/") {
 		path = "models/" + path
 	}
-	base.Path = strings.TrimSuffix(base.Path, "/") + "/" + apiVersion + "/" + path + ":generateContent"
+	version := o.APIVersion
+	if version == "" || version == "beta" {
+		version = apiVersion
+	}
+	base.Path = strings.TrimSuffix(base.Path, "/") + "/" + version + "/" + path + ":generateContent"
 	extra, err := extraSettings(o.ExtraBody)
 	if err != nil {
 		return nil, err

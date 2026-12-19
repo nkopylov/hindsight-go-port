@@ -89,3 +89,51 @@ func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, me
 	defer c.Release()
 	return s.store.GetMemoryUnit(ctx, c.Conn, bankID, id.String())
 }
+
+// Lookup is GetMany's answer: each found unit keyed by its id, and the ids not returned.
+type Lookup struct {
+	Items   *pyjson.OrderedMap
+	Missing []string
+}
+
+// GetMany reads several memory units of the bank by id, each rendered as Get renders one. A
+// malformed id fails the call; duplicates are read once.
+func (s *Service) GetMany(ctx context.Context, rc *engine.RequestContext, bankID string, memoryIDs []string) (*Lookup, error) {
+	var unitIDs []string
+	seen := map[string]bool{}
+	for _, raw := range memoryIDs {
+		id, ok := operations.ParseUUID(raw)
+		if !ok {
+			return nil, &engine.ErrValue{Msg: fmt.Sprintf("Invalid memory_id: '%s' is not a valid UUID", raw)}
+		}
+		if !seen[id.String()] {
+			seen[id.String()] = true
+			unitIDs = append(unitIDs, id.String())
+		}
+	}
+	ctx, err := s.e.Authenticate(ctx, rc)
+	if err != nil {
+		return nil, err
+	}
+	if err := s.banks.RequireBankExists(ctx, bankID); err != nil {
+		return nil, err
+	}
+	c, err := s.acquire(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer c.Release()
+	out := &Lookup{Items: pyjson.NewOrderedMap(), Missing: []string{}}
+	for _, id := range unitIDs {
+		u, err := s.store.GetMemoryUnit(ctx, c.Conn, bankID, id)
+		if err != nil {
+			return nil, err
+		}
+		if u == nil {
+			out.Missing = append(out.Missing, id)
+		} else {
+			out.Items.Set(id, u)
+		}
+	}
+	return out, nil
+}

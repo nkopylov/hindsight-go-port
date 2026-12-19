@@ -201,7 +201,7 @@ func TestVerifyRebuildsIndexes(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := f.canonical(u)
-	f.exec(u, "DROP INDEX public.idx_mental_models_embedding_hnsw; DROP INDEX public.idx_memory_units_text_search")
+	f.exec(u, "DROP INDEX public.idx_mental_models_embedding_hnsw; DROP INDEX public.idx_memory_units_text_search; DROP INDEX public.idx_session_turns_text_search")
 	if a, err := goStart(u, 1536); err != nil || fmt.Sprint(a) != "[verify]" {
 		t.Fatalf("%v %v", a, err)
 	}

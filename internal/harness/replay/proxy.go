@@ -395,13 +395,14 @@ func (p *Proxy) Stats() Stats {
 }
 
 // Handler serves /v1/chat/completions, Anthropic's /v1/messages and Gemini's
-// /v1/models/{model}:generateContent (each the "chat" endpoint of the log and the store),
+// /v1/models/{model}:generateContent and its /v1beta form (each the "chat" endpoint of the log and the store),
 // /v1/embeddings and /_ctl/*.
 func (p *Proxy) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /v1/chat/completions", p.handleChat)
 	mux.HandleFunc("POST /v1/messages", p.handleChat)
 	mux.HandleFunc("POST /v1/models/{call}", p.handleChat)
+	mux.HandleFunc("POST /v1beta/models/{call}", p.handleChat)
 	mux.HandleFunc("POST /v1/embeddings", p.handleEmbeddings)
 	mux.HandleFunc("POST /_ctl/session", func(w http.ResponseWriter, r *http.Request) {
 		var req struct {

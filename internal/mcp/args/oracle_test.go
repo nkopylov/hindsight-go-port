@@ -446,7 +446,7 @@ func genContent(r *rand.Rand) tcase {
 	args := om("content", content, "context", ctx, "timestamp", val(ts), "tags", tagsArg, "metadata", metaArg,
 		"document_id", val(docID), "strategy", val(strategy), "update_mode", val(mode))
 	return tcase{fn: "mcpargs.build_content_dict", args: args, run: func() any {
-		d, msg := BuildContentDict(content, ctx, ts, tagList, meta, docID, strategy, mode)
+		d, msg := BuildContentDict(content, ctx, ts, tagList, meta, docID, strategy, mode, nil)
 		var e any
 		if msg != "" {
 			e = msg

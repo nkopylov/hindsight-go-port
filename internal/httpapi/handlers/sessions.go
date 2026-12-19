@@ -1,15 +1,19 @@
 package handlers
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"net/http"
 	"strings"
 	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/documents"
+	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apiresp"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/binding"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/errmap"
+	"github.com/nkopylov/hindsight-go-port/internal/memories"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/sessions"
 )
@@ -26,7 +30,20 @@ func (s *Server) Sessions() *sessions.Service {
 	if s.banks == nil {
 		return nil
 	}
-	return sessions.New(s.d.Engine, s.banks, s.RetainEntry())
+	svc := sessions.New(s.d.Engine, s.banks, s.RetainEntry())
+	if rs, err := s.reflectService(); err == nil {
+		svc.Reflect = rs.Reflect
+	}
+	svc.Units = memories.New(s.d.Engine, s.banks).Get
+	docs := documents.New(s.d.Engine, s.banks)
+	svc.Chunks = func(ctx context.Context, rc *engine.RequestContext, chunkID string) (string, bool, error) {
+		ch, err := docs.GetChunk(ctx, rc, chunkID)
+		if err != nil || ch == nil {
+			return "", false, err
+		}
+		return ch.ChunkText, true, nil
+	}
+	return svc
 }
 
 func (s *Server) registerSessions() error {

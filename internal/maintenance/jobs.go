@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
+	"strings"
 	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/db/fq"
@@ -70,7 +72,27 @@ func retentionDiscoverySQL(n fq.Names) string {
 	return "SELECT * FROM " + n.Routine("schemas_with_expired_rows") + "($1, $2, $3)"
 }
 
+// sessionTables are keyed by (bank_id, session_id, seq) instead of an id.
+var sessionTables = []string{"session_moments", "session_turns"}
+
 func retentionChunkSQL(table, tsCol string) string {
+	schema, name := "", table
+	if i := strings.LastIndex(table, "."); i >= 0 {
+		schema, name = table[:i+1], table[i+1:]
+	}
+	if slices.Contains(sessionTables, name) {
+		// A turn not saved into its session's document yet is kept, unless the session never saves.
+		unsaved := ""
+		if name == "session_turns" {
+			unsaved = " AND EXISTS (SELECT 1 FROM " + schema + "sessions s" +
+				" WHERE s.bank_id = x.bank_id AND s.session_id = x.session_id" +
+				" AND (x.seq <= s.saved_seq OR s.settings->>'document' = 'false'))"
+		}
+		return "WITH expired AS (SELECT x.bank_id, x.session_id, x.seq FROM " + table + " x WHERE x." + tsCol + " < $1" + unsaved +
+			" ORDER BY x." + tsCol + " LIMIT $2 FOR UPDATE SKIP LOCKED), removed AS (DELETE FROM " + table +
+			" t USING expired e WHERE t.bank_id = e.bank_id AND t.session_id = e.session_id AND t.seq = e.seq RETURNING 1)" +
+			" SELECT count(*) FROM removed"
+	}
 	return `
                     WITH expired AS (
                         SELECT id FROM ` + table + `
@@ -94,6 +116,14 @@ func (l *Loop) runRetention(ctx context.Context) error {
 	}
 	if s.LLMTraceEnabled && s.LLMTraceRetentionDays > 0 {
 		if _, err := l.purgeExpired(ctx, "llm_requests", "started_at", s.LLMTraceRetentionDays); err != nil {
+			return err
+		}
+	}
+	if s.EnableSessions && s.SessionRetentionDays > 0 {
+		if _, err := l.purgeExpired(ctx, "session_moments", "at", s.SessionRetentionDays); err != nil {
+			return err
+		}
+		if _, err := l.purgeExpired(ctx, "session_turns", "created_at", s.SessionRetentionDays); err != nil {
 			return err
 		}
 	}

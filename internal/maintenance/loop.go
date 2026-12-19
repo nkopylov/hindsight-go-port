@@ -251,10 +251,11 @@ func (l *Loop) anyJobEnabled() bool {
 	sweepOn := s.RetentionSweepIntervalSeconds > 0
 	auditOn := sweepOn && s.AuditLogRetentionDays > 0
 	llmOn := sweepOn && s.LLMTraceEnabled && s.LLMTraceRetentionDays > 0
+	sessionsOn := sweepOn && s.EnableSessions && s.SessionRetentionDays > 0
 	mmRefreshOn := s.MentalModelRefreshTickSeconds > 0
 	opCleanupOn := s.OperationCleanupIntervalSeconds > 0 && s.OperationRetentionDays > 0
 	attachmentSweepOn := s.AttachmentSweepIntervalSeconds > 0
-	return reconcileOn || auditOn || llmOn || mmRefreshOn || opCleanupOn || attachmentSweepOn
+	return reconcileOn || auditOn || llmOn || sessionsOn || mmRefreshOn || opCleanupOn || attachmentSweepOn
 }
 
 func (l *Loop) run(ctx context.Context) {

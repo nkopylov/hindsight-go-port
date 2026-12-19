@@ -48,6 +48,8 @@ type Backend interface {
 	ResolveAlias(ctx context.Context, rc *engine.RequestContext, bankID string) (string, error)
 	// EnabledTools is the bank's resolved mcp_enabled_tools, nil for every tool.
 	EnabledTools(ctx context.Context, rc *engine.RequestContext, bankID string) ([]string, error)
+	// ServerInstructions is the bank's resolved mcp_server_instructions as stored, nil when unset.
+	ServerInstructions(ctx context.Context, rc *engine.RequestContext, bankID string) (any, error)
 }
 
 // Call is a tools/call the gate let through.
@@ -178,11 +180,11 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	var schema *string
 	if h.o.AuthToken != nil && *h.o.AuthToken != "" {
 		if token == nil || *token == "" {
-			writeError(w, "Authorization header required", nil)
+			writeError(w, "Authorization header required", [][2]string{{"WWW-Authenticate", "Bearer"}})
 			return
 		}
 		if *token != *h.o.AuthToken {
-			writeError(w, "Invalid authentication token", nil)
+			writeError(w, "Invalid authentication token", [][2]string{{"WWW-Authenticate", `Bearer error="invalid_token"`}})
 			return
 		}
 		rc.MCPAuthenticated = true

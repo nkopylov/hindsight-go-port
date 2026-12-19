@@ -342,6 +342,155 @@ Rollback (D-3): the first Go release with this chain migrates familyclaw's schem
 rollback is the pre-deploy dump plus v0.2.1. v0.2.1 refuses `987888d4c7fa`, and Python 1.3.0 is no longer a
 target (DV6-10).
 
+### L5 LLM layer
+
+Branch `sync/l5-llm`. Ported: 8d2fd7d0b (default model `gpt-6-luna`), the version bump 931ace5ed/a37f1f3bc/b4d423257
+(`version.API` 1.3.3, request, embedding, rerank, observation-tree and MCP initialize goldens), f8ce494de and
+2536b1ac7 (`GET …/llm-requests/{request_id}`, previews in the list, time and failures in the stats), 966363819
+(the `otel_trace_id` filter; no call stores the id, DV-L5A), 1b19d8e1a (a queued task's calls carry
+`operation_id`; the filter matches its child operations), 385cf0266 (`LLM_TRACE_DETAIL=metadata`), 556ba98f8 for
+embeddings and rerankers (one row per retried attempt), dc5905d35 (OpenRouter rerank extra body, DV-L5B), and
+the provider commits e5f2b5e16, 9fda87c69, d4d825b55, cef0e155e, ed466f937, bef849030, f31d0d5b5,
+a7a8c628d and the provider side of 556ba98f8. f8d9915d1 (Ollama native images) is not ported (DV-L5C).
+Gemini calls `/v1beta`; `harness/fakellm` and the replay proxy accept that path.
+
+D-5: `HINDSIGHT_API_{RETAIN,REFLECT,CONSOLIDATION,MENTAL_MODEL_REFRESH}_LLM_*` no longer refuse startup.
+`providers.ForOperation` builds each operation's settings as `MemoryEngine` does; they are static env, not bank
+settings. `TestOracleOperationLLMs` compares them with the engine for fixed and random envs, and
+`TestOperationModelsReachUpstream` shows each operation's model in the upstream request.
+
+Gates: `make gate-config` 9 failing tests before, 2 after (`TestOracleStartupErrors` on
+`RETAIN_MAX_COMPLETION_TOKENS`, L1; `TestOracleZone`, a tzdata directory in the venv). httpdiff `trace-audit`
+185 requests, 0 differing (55 + 10 llm-requests rows differed before); the llm-requests rows of `auth` are
+equal. specdiff over those runs: 0 violations (30 before).
+
+### L5 worker and admin
+
+Seven commits of lane L5: pg0, worker, admin, log lines and the webhook payload. No LLM calls.
+
+| Commit | Go change | Tests |
+|---|---|---|
+| `61c01ecbe` pg0, instance already running | none: `pg0.Instance.Start` has used a running instance since P1.11 | `TestStartUsesInstanceAlreadyRunning`; new `TestStartAlreadyRunningWithFailingStatusCheckRetries` (a failing status check falls through to the retry) |
+| `aac54f7f1` pg0, stop on failed startup | `startEngine` resolves pg0 under the process context, not the model-init timeout, so a start that outlives the timeout finishes and is then stopped; a timeout now fails the startup even when every init step returned. Every other failure path already stopped the instance it started, and one that was already running is left alone. Upstream's `stop_sync` for atexit has no Go counterpart: Go stops pg0 in a deferred call | `TestStartEngineTimeoutStopsThePg0ItStarted` (fake pg0 CLI; failed before: the start was killed halfway and never stopped) |
+| `28bce11df` worker retry budget | `Poller.Shutdown` hands rows back with `queue.ReleaseOwnProcessingTasks` (no `retry_count` change, nothing failed). Only `Poller.exitSelf`, the self-exit after a terminal write that never lands (upstream `_exit_process`), keeps the charging reclaim. Startup recovery is unchanged | `TestShutdownReleasesCancelledTask` and `TestShutdownCancelWaitIsBounded` want `retry_count` 0; new `TestShutdownSignalledStopHandsBackRowAtRetryBudget`, `TestShutdownSelfExitCountsAgainstRetryBudget`; `TestShutdownFailsRowOverRetryBudget` runs on a self-exit |
+| `8c3486b26` admin streaming | backup streams COPY into the zip member, restore streams the member into COPY; `WriteStrippedCopy` (upstream `_iter_stripped_copy`) rewrites a dropped-column stream through a pipe in ~1 MiB writes. Error texts follow 1.3.3 (`Backup stream ends mid-tuple`), so `StructError` is gone. The oracle function `admin.strip_binary_copy_fields` is replaced by `admin.iter_stripped_copy` (chunk boundaries compared too) | `TestOracleIterStrippedCopy` 10,000 cases, 0 mismatches; upstream chunk-size and truncation tests; `TestDBBackupRestoreMemoryDoesNotGrowWithTableSize` (24 × 1 MiB rows; before: 76, 56 and 193 MB allocated for backup, restore and stripping restore, limit 6 MB); `scripts/p6/backup-xcompat.sh` 14/14 |
+| `39b1d3ad1` retain error log | none: Go's 500 log line never had the input summary (DV-48) | — |
+| `10a1d6233` recall/reflect log lines | lengths instead of text in `trace.StartLine`, `trace.QueryLine`, the reflect start, wall-clock timeout and summary lines and the tool summaries; DEBUG previews (`trace.QueryPreviewLine`, reflect start, reflect summary). Only log lines change in `internal/recall` and `internal/reflect` | `trace_test.go` (length lines, preview); `TestSummarizeInputCarriesQueryLength` |
+| `f459ff68d` webhook operation id | `Executor.batchRetain` maps each item to its queued operation (the fold members' ids, else the task's) and that to the parent the caller was given (`submittedOperationIDs`, from `result_metadata.parent_operation_id`); `entry.RetainOutboxFactoryItems` gives a folded execution one event id per item | `TestRetainCompletedWebhookUpstream`: `test_async_retain_webhook_reports_the_returned_operation_id/{1,2}` and `test_folded_retains_each_report_their_own_operation_id` (all three failed before); the old Go-only check that the event carried the child id now checks one id per batch, as upstream |
+
+Decisions:
+
+- `backup-xcompat` restores the 1.3.0 synthetic dump `testdata/seed/p1.dump`, so it now migrates it to the
+  schema head with Go's chain (at the dump's own embedding dimension) before `xcompat-extra.sql`, which now also
+  fills `sessions`, `session_turns` and `session_moments`. Without this the check stopped on the missing
+  `public.sessions`.
+- `tools/pyoracle/seeds.py` stops at `ns_webhooks`, which has no `seeds()` (before this lane). The admin seeds
+  were written from `ns_admin.seeds()` with the same rendering; the other seed files are unchanged.
+- The `done` tool line of upstream's reflect summary has no Go counterpart: the Go agent never logged it.
+- `harness/familyclaw/journal_queries.py` reads the query from the old `[RECALL …] Query: '…'` line. Against a
+  Go release with this change it finds no queries; it is not changed here.
+
+### L5: routes and schemas
+
+The route table, request models, response models and served spec come from the 1.3.3 openapi
+(`tools/routesgen`, oapi-codegen, `tools/bindgen`, `tools/genresp`, `hscheck c3served`). A new route is
+`stub-501` in `tools/routesgen/scope.tsv` until its handler lands. The seven session routes have the `L6`
+phase. `genresp` maps a `oneOf` to `Any`; only `SessionTurnsResponse` uses it.
+
+Ported:
+
+- Operations report `started_at` (the earliest child `claimed_at` for a parent) and `completed_at`, over HTTP and MCP (`651d57f60`).
+- Documents: `next_cursor` and `cursor` (urlsafe base64 JSON with `served`, `total`, `total_is_estimate`, `after`) and `tag_groups` (`f913d3434`, `a8778f4a7`).
+- `POST memories/get`: up to 100 ids, `items` keyed by id and `missing` (`d567b4207`, `4125649a1`).
+- The memory scan is paged by keyset `(created_at, id)` and no longer by offset (`368d402da`).
+- `GET stats/summary` (`9686205b1`). The `created_at` timeseries also bounds `updated_at` (`11684f727`).
+- `GET mental-models/search` shares one body with page search (`c7a5d560e`).
+- A client disconnect cancels page search (both prefixes), mental-model search and the observation tree. The two searches answer 499 (`919ed3ef3`).
+- Page create, update and delete routes write the audit log (`014ab790f`).
+- `POST documents/delete`: bulk document delete by `document_ids`, `id_prefix`, `tags` with `tags_match`, and `metadata`. `dry_run` answers the counts. Otherwise the route queues one `delete_documents` operation, which the Go worker runs 100 documents per transaction, with the progress counts in `result_metadata` and one graph maintenance at the end. An empty selector answers 422. `delete_documents` is a slot type, a destructive audit action and an audited route (`75e6af0c0`).
+- `POST memories/invalidate`: up to 1000 ids in one transaction, each id `invalidated`, `already_invalidated`, `not_found` or `not_curatable`, audited as `invalidate_memories`. The single and the bulk invalidate take the bank row first (`6038a52c4`, `75e6af0c0`).
+- A memory is locked before its links are deleted: on document delete, replace-on-retain, the fact-type clear and invalidate (`81382cc6c`). The bulk delete path drops the links first, as upstream 1.3.3 does. DV-B1 lists the extension hooks the bulk routes do not run.
+- The default bank template is applied whatever write creates the bank. A page folder as a bank's first write did not get it. Directive, mental model, page, folder, webhook and async-retain writes now share `banks.Service.WriteInBank`, which retries the whole transaction and applies the template after the commit, so webhooks and async retain also get the deadlock retry. A source scan keeps `EnsureBankExists` on a caller's transaction inside `WriteInBank` (`f0c89ac28`).
+
+Not ported as tests: `test_bulk_document_delete_store_defaults.py` and `test_bulk_invalidate_store_default.py`
+test the defaults an external memories store inherits, and the port has no store extension. The deadlock
+test runs only the paths with a Go route (`delete_one` and `delete_many` have none). httpdiff
+`testdata/http/bulk.jsonl`: 31 cases, 0 differing.
+
+Not ported as tests: upstream `test_memories_timeseries_counts_every_row_in_the_window` needs retain and
+consolidation with an LLM. The stats corpus covers the summary instead (19 cases, all equal to Python).
+
+### L6: retention and the session turn index (PR 4 of 4)
+
+- Maintenance: with sessions on and `SESSION_RETENTION_DAYS` > 0 (default 7), the retention sweep removes
+  `session_moments` older than the window by `at` and `session_turns` by `created_at`. Both are keyed by
+  `(bank_id, session_id, seq)`. A turn not yet saved into its session's document stays, unless the session
+  has `document` off. The session row and its counts stay. The chunk SQL matches the 1.3.3 render
+  (`testdata/sql/phase4/retention_session_{moments,turns}.sql`, two new cases in `render_sql_phase4.py`).
+  `test_retention_removes_old_moments_and_saved_turns_never_an_unsaved_one` and
+  `test_retention_removes_old_turns_of_a_session_that_does_not_save` are ported as
+  `TestSessionRetention`, and the gate (sessions on, days > 0) as `TestSessionRetentionRunsOnlyWithSessionsOn`.
+- Startup: a missing `idx_session_turns_text_search` is rebuilt the way `create_session_turns_native_index`
+  builds it (GIN on `(bank_id, search_vector)`, `fastupdate = off`), as 1.3.3's text-search reconcile
+  does. Verify no longer refuses that schema. Like 1.3.3, the reconcile skips a table that does not exist.
+  `expected.fingerprint` was regenerated (`schemasnap -head`): the index moves to the optional section.
+  `TestVerifyRebuildsIndexes` drops it too. This closes the Stage 1 note above.
+- Session config: all 11 `HINDSIGHT_API_*SESSION*` keys of 1.3.3 are parsed with the same defaults and used.
+  With this PR, `SESSION_RETENTION_DAYS` is used too.
+
+### L6: the memory check (PR 3 of 4)
+
+`internal/sessions.Service.check` ports `_check`: one reflect per settled moment (budget low, 600 tokens,
+mental models excluded, 120 s), then the filters (`says_no_problem`, `retells_instructions`, `is_repeat`,
+`_from_this_session`), `_source_of` for the quote, the bank-wide thought number under the bank row lock, and
+the moment record with its trace. `runChecks` sets `checking_since` and runs the check after the take.
+The handlers give the service the reflect service, `memories.Get` and `documents.GetChunk`.
+
+- DV-S2 changes: the check runs; what is left is reflect's `abstain` and text-only evidence (L4, `111c24e53`).
+- MCP: `internal/mcp/tools.SessionTools` holds the bodies of `list_sessions`, `search_sessions` and
+  `get_session` (`_list_sessions`, `_search_sessions`, `_get_session`, `_clip_turn`, `_aware`). The catalog
+  entries and the tools/list goldens are L5's (MCP registry); the three `register` lines follow them.
+- Retain hooks: the `retain` outbox and "retain session" of 1.3.3 belong to store-owned memories
+  (`MemoriesExtension`, D9), not to live sessions. `test_retain_outbox_session.py` is not ported.
+- Ported tests: the check, source and numbering tests of `test_sessions.py` (`check_integration_test.go`: 21 tests
+  for 22 Python ones) and `test_mcp_session_tools_list_search_and_read_within_hatchery_limits`. Not ported:
+  `test_oracle_sessions.py` (Oracle, D9), `test_session_turn_store_routing.py` (extension turn stores, D9;
+  `turn_snippet` is `ts_headline` in Go), `test_session_watch_question_behaviour.py` (a live model and an LLM
+  judge on the 1.3.3 reflect with `abstain`, L4).
+- Replay: `corpus/synthetic/S40-session-thoughts.yaml` (a rule, a request, an edit against it). Recorded
+  against Python 1.3.3 with the local `qwen4-35b-a3b` through stage 1b's `local_upstream.py` (D-4, no
+  spend): 12 chat and 7 embedding recordings. `hsrun repeat --server python --mode replay --runs 2`: identical,
+  0 misses. Go misses on the retain chat (L1) and, after that, on reflect (L4).
+- `harness/dump/tables.yaml`: `ms` is volatile (moment and trace-step durations) and `trace.steps` is
+  unordered (`_trace_steps` sorts by start time in ms, which ties).
+
+### L5: MCP
+
+The catalogue follows 1.3.3: 44 tools on `/mcp/` and 41 on `/mcp/{bank}/`. The three session tools are
+listed here; their bodies are L6's. The tools-list goldens and the edge-case corpus
+(`tools/mcpcapture/edge_cases.py`) are recorded on 1.3.3. The 12 initialize goldens stay at 1.3.0 until
+the version bump.
+
+Ported:
+
+- `search_mental_models`, over the same search as `GET mental-models/search` (`9d94be480`).
+- `update_document`, destructive, over `documents.Service.Update` (`4e8166c42`).
+- `observation_scopes` on `retain` and `sync_retain`, on the item only when given (`4e8166c42`).
+- MCP recall shows the fact dates in the bank's `default_timezone`; HTTP recall stays UTC (`4e8166c42`).
+- MCP recall sends each context once, in `contexts`, and a fact names it by `context_ref` (`fd1d0a5c6`).
+- `/mcp/{bank}/` `initialize` carries the bank's `mcp_server_instructions` again (`f964e8428`, H-ST1).
+- A legacy static-token 401 carries `WWW-Authenticate` (`10dbdc474`).
+- `min_scores` on `search_pages` and `search_mental_models` is validated but not applied (`e06ec7614`,
+  DV-M1; the engine side is L4's).
+
+mcpdiff (both profiles): 25 of the 1.3.0 corpus's calls differ per mode, down from 43. The recall
+`contexts` differences are gone. What is left belongs to other lanes: `proof_count` (L3), reflect
+`abstained` and prompt token counts (L4), `search_pages` `scores` (L4), the empty-query recall and two
+temporal recalls (engine), and `llm_requests` token counts in the dump. Of the 15 new calls for the new
+tools and arguments, 11 are equal; the four searches with hits differ only on `scores` (L4).
+
+Agent-days: 1. New deviation rows: DV-M1.
+
 ## v1.3.0..47831d5, 2026-12-15 (rehearsal, P6.20)
 
 A triage rehearsal on a real range. Nothing was ported. `47831d5` is upstream `main`, not a release: no tag

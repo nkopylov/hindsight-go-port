@@ -65,7 +65,7 @@ func (b *Engine) ListDocuments(ctx context.Context, rc *engine.RequestContext, b
 			"retain_params", object(d.RetainParams), "document_metadata", object(d.DocumentMetadata),
 			"tags", list(d.Tags), "matched_fields", list(d.MatchedFields))
 	}
-	return om("items", items, "total", l.Total, "limit", limit, "offset", offset, "total_is_estimate", l.TotalIsEstimate), nil
+	return om("items", items, "total", l.Total, "limit", limit, "offset", offset, "total_is_estimate", l.TotalIsEstimate, "next_cursor", opt(l.NextCursor)), nil
 }
 
 func (b *Engine) GetDocument(ctx context.Context, rc *engine.RequestContext, documentID, bankID string) (*pyjson.OrderedMap, error) {
@@ -91,6 +91,12 @@ func (b *Engine) DeleteDocument(ctx context.Context, rc *engine.RequestContext, 
 		deleted = 1
 	}
 	return om("document_deleted", deleted, "memory_units_deleted", res.MemoryUnitsDeleted), nil
+}
+
+func (b *Engine) UpdateDocument(ctx context.Context, rc *engine.RequestContext, documentID, bankID string, u *tools.DocumentUpdate) (bool, error) {
+	ok, err := b.Documents.Update(ctx, rc, bankID, documentID, documents.Update{Tags: u.Tags, AddTags: u.AddTags,
+		RemoveTags: u.RemoveTags, ObservationScopes: u.ObservationScopes})
+	return ok, opErr(err)
 }
 
 // progress is the stored snapshot, its keys in jsonb order.
@@ -129,7 +135,7 @@ func (b *Engine) ListOperations(ctx context.Context, rc *engine.RequestContext, 
 		items[i] = om("id", x.ID, "task_type", x.Type, "operation_id", x.ID, "operation_type", x.Type,
 			"items_count", x.ItemsCount, "document_id", opt(x.DocumentID), "filename", opt(x.Filename),
 			"mental_model_id", opt(x.MentalModelID), "details", details(x.Details), "created_at", x.CreatedAt,
-			"updated_at", opt(x.UpdatedAt), "status", x.Status, "error_message", opt(x.ErrorMessage),
+			"updated_at", opt(x.UpdatedAt), "started_at", opt(x.StartedAt), "completed_at", opt(x.CompletedAt), "status", x.Status, "error_message", opt(x.ErrorMessage),
 			"retry_count", x.RetryCount, "next_retry_at", opt(x.NextRetryAt), "progress", progress(x.Progress))
 	}
 	return om("total", total, "operations", items), nil
@@ -150,7 +156,7 @@ func (b *Engine) GetOperationStatus(ctx context.Context, rc *engine.RequestConte
 	}
 	out := om("operation_id", operationID, "status", st.Status, "operation_type", *st.Type, "id", operationID,
 		"task_type", *st.Type, "mental_model_id", opt(st.MentalModelID), "created_at", opt(st.CreatedAt),
-		"updated_at", opt(st.UpdatedAt), "completed_at", opt(st.CompletedAt), "error_message", opt(st.ErrorMessage),
+		"updated_at", opt(st.UpdatedAt), "started_at", opt(st.StartedAt), "completed_at", opt(st.CompletedAt), "error_message", opt(st.ErrorMessage),
 		"retry_count", retries, "next_retry_at", opt(st.NextRetryAt), "progress", progress(st.Progress),
 		"details", details(st.Details), "result_metadata", object(st.ResultMetadata))
 	if st.IsParent {

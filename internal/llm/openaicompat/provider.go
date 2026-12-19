@@ -73,6 +73,8 @@ type Options struct {
 	DefaultHeaders    [][2]string
 	CacheAffinity     *string
 	OllamaNumCtx      *int
+	// OpencodeDomains are the hosts besides opencode.ai that get the x-opencode-session header.
+	OpencodeDomains []string
 
 	JSONMode          *bool
 	RetainJSONMode    *bool
@@ -97,6 +99,7 @@ func OptionsFromConfig(c *config.StaticConfig) (Options, error) {
 		EnforceSchema:     c.LLMOpenaiCompatibleEnforceSchema,
 		LlamacppNoGrammar: c.LlamacppNoGrammar,
 		SendBankAsUser:    c.LLMSendBankAsUser,
+		OpencodeDomains:   c.LLMOpencodeDomains,
 	}
 	if c.LLMAPIKey != nil {
 		o.APIKey = *c.LLMAPIKey
@@ -210,10 +213,26 @@ func New(o Options) (*LLM, error) {
 	}
 	l.affinity = resolveCacheAffinity(mode, o.Provider, l.baseURL)
 	l.headers = slices.Clone(o.DefaultHeaders)
+	if o.Provider == "openrouter" {
+		l.headers = withOpenRouterAttribution(l.headers)
+	}
 	if !slices.ContainsFunc(l.headers, func(h [2]string) bool { return strings.EqualFold(h[0], "user-agent") }) {
 		l.headers = append(l.headers, [2]string{"User-Agent", "hindsight/openai-compatible/" + version.API})
 	}
 	return l, nil
+}
+
+// withOpenRouterAttribution adds Hindsight's OpenRouter app headers unless the operator set any
+// of the three attribution headers: all or nothing.
+func withOpenRouterAttribution(headers [][2]string) [][2]string {
+	if slices.ContainsFunc(headers, func(h [2]string) bool {
+		n := strings.ToLower(h[0])
+		return n == "http-referer" || n == "x-title" || n == "x-openrouter-title"
+	}) {
+		return headers
+	}
+	return append(headers, [2]string{"HTTP-Referer", "https://github.com/vectorize-io/hindsight"},
+		[2]string{"X-OpenRouter-Title", "Hindsight"})
 }
 
 // FromConfig is the default provider of the process-wide LLM settings.

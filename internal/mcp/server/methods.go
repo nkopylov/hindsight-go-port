@@ -11,6 +11,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/nkopylov/hindsight-go-port/internal/db/fq"
+	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apiresp"
 	"github.com/nkopylov/hindsight-go-port/internal/mcp/catalog"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 )
@@ -85,8 +86,32 @@ func (h *Handler) initialize(ctx context.Context, method string, req mcp.Request
 	info.Set("name", serverName)
 	info.Set("version", h.o.Version)
 	infoJSON, _ := pyjson.Dumps(info, pyjson.Options{Separators: &[2]string{",", ":"}})
-	raw := `{"protocolVersion":` + version + `,"capabilities":` + capabilities + `,"serverInfo":` + infoJSON + `}`
-	return initializeResult{ir, []byte(raw)}, nil
+	raw := `{"protocolVersion":` + version + `,"capabilities":` + capabilities + `,"serverInfo":` + infoJSON
+	if text := h.bankInstructions(ctx, req); text != "" {
+		b, err := apiresp.Any{V: text}.AppendJSON(nil)
+		if err != nil {
+			return nil, err
+		}
+		raw += `,"instructions":` + string(b)
+	}
+	return initializeResult{ir, []byte(raw + `}`)}, nil
+}
+
+// bankInstructions is the single-bank endpoint's bank mcp_server_instructions, stripped; "" for
+// none. A failed lookup only logs: instructions are guidance, not access.
+func (h *Handler) bankInstructions(ctx context.Context, req mcp.Request) string {
+	st := h.stateOf(req)
+	if st == nil || st.endpoint != Single || st.bank == "" {
+		return ""
+	}
+	ctx, st = h.requestState(ctx, Single, req)
+	v, err := h.o.Backend.ServerInstructions(ctx, st.rc, st.bank)
+	if err != nil {
+		slog.WarnContext(ctx, "Could not load MCP server instructions for bank "+pyRepr(st.bank), "error", err)
+		return ""
+	}
+	s, _ := v.(string)
+	return pyStrip(s)
 }
 
 // requestState is the request's transport state and ctx carrying its tenant schema.

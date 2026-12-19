@@ -2,6 +2,9 @@
 package providers
 
 import (
+	"bytes"
+	"slices"
+
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
@@ -72,4 +75,96 @@ func New(c *config.Config, timeout *float64, clk clock.Clock, rec llm.Recorder) 
 	}
 	l.Clock = clk
 	return l, o.Provider, o.Model, nil
+}
+
+// Operations whose LLM settings ForOperation resolves.
+const (
+	Retain             = "retain"
+	Reflect            = "reflect"
+	Consolidation      = "consolidation"
+	MentalModelRefresh = "mental_model_refresh"
+)
+
+type opSettings struct {
+	provider, apiKey, model, baseURL, effort, affinity *string
+	extraBody                                          config.JSON
+}
+
+func settings(s *config.StaticConfig, op string) opSettings {
+	switch op {
+	case Retain:
+		return opSettings{s.RetainLLMProvider, s.RetainLLMAPIKey, s.RetainLLMModel, s.RetainLLMBaseURL,
+			s.RetainLLMReasoningEffort, s.RetainLLMCacheAffinity, s.RetainLLMExtraBody}
+	case Reflect:
+		return opSettings{s.ReflectLLMProvider, s.ReflectLLMAPIKey, s.ReflectLLMModel, s.ReflectLLMBaseURL,
+			s.ReflectLLMReasoningEffort, s.ReflectLLMCacheAffinity, s.ReflectLLMExtraBody}
+	case Consolidation:
+		return opSettings{s.ConsolidationLLMProvider, s.ConsolidationLLMAPIKey, s.ConsolidationLLMModel,
+			s.ConsolidationLLMBaseURL, s.ConsolidationLLMReasoningEffort, s.ConsolidationLLMCacheAffinity,
+			s.ConsolidationLLMExtraBody}
+	case MentalModelRefresh:
+		return opSettings{s.MentalModelRefreshLLMProvider, s.MentalModelRefreshLLMAPIKey, s.MentalModelRefreshLLMModel,
+			s.MentalModelRefreshLLMBaseURL, s.MentalModelRefreshLLMReasoningEffort, s.MentalModelRefreshLLMCacheAffinity,
+			s.MentalModelRefreshLLMExtraBody}
+	}
+	panic("providers: unknown operation " + op)
+}
+
+// ForOperation is c with the global LLM settings replaced by op's: each of provider, key, model, base URL,
+// reasoning effort, cache affinity and extra body is op's own when set and non-empty, else the global one.
+// The mental model refresh falls back to the reflect settings, and drops reflect's base URL when it names a
+// provider of its own. The settings are static: a bank cannot change them.
+func ForOperation(c *config.Config, op string) *config.Config {
+	base := c
+	if op == MentalModelRefresh {
+		base = ForOperation(c, Reflect)
+	}
+	oc := *base
+	b, st := &base.Static, &oc.Static
+	o := settings(&c.Static, op)
+	st.LLMProvider = deref(or(o.provider, &b.LLMProvider))
+	st.LLMModel = deref(or(o.model, &b.LLMModel))
+	st.LLMAPIKey = or(o.apiKey, b.LLMAPIKey)
+	st.LLMBaseURL = or(o.baseURL, b.LLMBaseURL)
+	if op == MentalModelRefresh && o.baseURL == nil && or(o.provider, nil) != nil {
+		st.LLMBaseURL = nil
+	}
+	st.LLMReasoningEffort = or(o.effort, b.LLMReasoningEffort)
+	st.LLMCacheAffinity = or(o.affinity, b.LLMCacheAffinity)
+	if jsonTruthy(o.extraBody) {
+		st.LLMExtraBody = o.extraBody
+	}
+	return &oc
+}
+
+func or(v, fallback *string) *string {
+	if v != nil && *v != "" {
+		return v
+	}
+	return fallback
+}
+
+func deref(p *string) string {
+	if p == nil {
+		return ""
+	}
+	return *p
+}
+
+func jsonTruthy(raw config.JSON) bool {
+	switch string(bytes.TrimSpace(raw)) {
+	case "", "null", "{}", "[]", "false", "0", `""`:
+		return false
+	}
+	return true
+}
+
+// RefreshOverride reports whether any HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_* variable is set: only then does the
+// refresh get an LLM of its own instead of reflect's.
+func RefreshOverride(s *config.StaticConfig) bool {
+	return s.MentalModelRefreshLLMProvider != nil || s.MentalModelRefreshLLMAPIKey != nil || s.MentalModelRefreshLLMModel != nil ||
+		s.MentalModelRefreshLLMBaseURL != nil || s.MentalModelRefreshLLMMaxConcurrent != nil || s.MentalModelRefreshLLMMaxRetries != nil ||
+		s.MentalModelRefreshLLMInitialBackoff != nil || s.MentalModelRefreshLLMMaxBackoff != nil || s.MentalModelRefreshLLMTimeout != nil ||
+		s.MentalModelRefreshLLMReasoningEffort != nil || s.MentalModelRefreshLLMCacheAffinity != nil ||
+		!slices.Contains([]string{"", "null", "{}", "[]"}, string(bytes.TrimSpace(s.MentalModelRefreshLLMExtraBody)))
 }

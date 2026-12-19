@@ -1,0 +1,58 @@
+# A live session with thoughts on (L6, 1.3.3 sessions): a recorded rule, then an agent's request and an edit
+# against it. Each settled moment is one reflect; the thoughts come back on a later append.
+name: S40-session-thoughts
+corpus: synthetic
+tags: [sync]
+steps:
+  - name: retain-rule
+    http:
+      method: POST
+      path: /v1/default/banks/s40-thoughts/memories
+      body:
+        items:
+          - content: "Decision by Ilse Varga on 2 November: in pay/rounding.py half cents always round down (ROUND_HALF_DOWN). Never use ROUND_HALF_UP there; the payroll export depends on it."
+            timestamp: "2026-11-02T09:00:00+01:00"
+            document_id: rounding-decision
+        async: false
+  - name: session-request
+    http:
+      method: POST
+      path: /v1/default/banks/s40-thoughts/sessions/s1
+      body:
+        messages:
+          - {id: "1", role: user, content: "Fix the half cent rounding in pay/rounding.py, the totals are off by a cent."}
+        session: {thoughts: true, document: false}
+    quiesce: false
+  - wait_until_parked:
+  - advance_clock_past_retry:
+  - name: session-poll-1
+    http:
+      method: POST
+      path: /v1/default/banks/s40-thoughts/sessions/s1
+      body: {}
+  - name: session-edit
+    http:
+      method: POST
+      path: /v1/default/banks/s40-thoughts/sessions/s1
+      body:
+        messages:
+          - id: e1
+            role: assistant
+            tool_calls:
+              - {id: c1, type: function, function: {name: Edit, arguments: "{\"file_path\": \"pay/rounding.py\", \"new_string\": \"ROUND_HALF_UP\"}"}}
+          - {id: r1, role: tool, tool_call_id: c1, content: "ok"}
+          - {id: s1, role: assistant, content: "I changed pay/rounding.py to ROUND_HALF_UP and will now run the whole test suite."}
+    quiesce: false
+  - wait_until_parked:
+  - advance_clock_past_retry:
+  - name: session-poll-2
+    http:
+      method: POST
+      path: /v1/default/banks/s40-thoughts/sessions/s1
+      body: {}
+  - name: session-detail
+    http:
+      method: GET
+      path: /v1/default/banks/s40-thoughts/sessions/s1
+  - dump:
+  - invariants:

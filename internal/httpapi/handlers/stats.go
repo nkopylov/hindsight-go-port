@@ -4,11 +4,14 @@ import (
 	"fmt"
 	"math/big"
 	"net/http"
+	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apiresp"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/binding"
+	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/stats"
+	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
 )
 
 func init() { registrars = append(registrars, (*Server).registerStats) }
@@ -24,6 +27,7 @@ func (s *Server) registerStats() error {
 	}{
 		{"/v1/default/banks/{bank_id}/stats", func(w http.ResponseWriter, r *http.Request, b *binding.Bound) { s.bankStats(st, w, r, b) }},
 		{"/v1/default/banks/{bank_id}/stats/memories-timeseries", func(w http.ResponseWriter, r *http.Request, b *binding.Bound) { s.memoriesTimeseries(st, w, r, b) }},
+		{"/v1/default/banks/{bank_id}/stats/summary", func(w http.ResponseWriter, r *http.Request, b *binding.Bound) { s.statsSummary(st, w, r, b) }},
 		{"/v1/default/banks/{bank_id}/tags", func(w http.ResponseWriter, r *http.Request, b *binding.Bound) { s.listTags(st, w, r, b) }},
 	} {
 		if err := s.Handle(http.MethodGet, r.path, r.h); err != nil {
@@ -251,6 +255,69 @@ func (s *Server) listTags(st *stats.Service, w http.ResponseWriter, r *http.Requ
 	resp := apiresp.ListTagsResponse{Items: make([]apiresp.TagItem, len(page.Items)), Total: int(page.Total), Limit: int(limit), Offset: int(offset.Int64())}
 	for i, x := range page.Items {
 		resp.Items[i] = apiresp.TagItem{Tag: x.Tag, Count: int(x.Count)}
+	}
+	writeModel(w, resp)
+}
+
+// summaryBound is a validated datetime query value, made aware (UTC when naive), with its isoformat.
+func summaryBound(v any) (time.Time, string) {
+	d, _ := v.(binding.DateTime)
+	if p, ok := v.(*binding.DateTime); ok {
+		d = *p
+	}
+	if d.Py != nil && d.Aware {
+		return d.Py.Time(), d.Py.Isoformat()
+	}
+	t := d.T
+	if !d.Aware {
+		t = time.Date(t.Year(), t.Month(), t.Day(), t.Hour(), t.Minute(), t.Second(), t.Nanosecond(), time.UTC)
+	}
+	return t, pyfmt.Isoformat(t)
+}
+
+func summaryMemory(m *pg.SummaryMemory) *apiresp.SummaryMemory {
+	if m == nil {
+		return nil
+	}
+	out := &apiresp.SummaryMemory{Text: m.Text, Time: apiresp.PydanticTime{Time: m.Time}}
+	if m.ProofCount != nil {
+		n := int(*m.ProofCount)
+		out.ProofCount = &n
+	}
+	return out
+}
+
+func summaryCounts(ok bool, l []pg.NameCount) *[]apiresp.SummaryCount {
+	if !ok {
+		return nil
+	}
+	out := make([]apiresp.SummaryCount, len(l))
+	for i, x := range l {
+		out[i] = apiresp.SummaryCount{Name: x.Name, Count: int(x.Count)}
+	}
+	return &out
+}
+
+func (s *Server) statsSummary(st *stats.Service, w http.ResponseWriter, r *http.Request, b *binding.Bound) {
+	bankID, _ := b.Values["bank_id"].(string)
+	start, startISO := summaryBound(b.Values["start_date"])
+	end, endISO := summaryBound(b.Values["end_date"])
+	sum, err := st.StatsSummary(r.Context(), RequestContext(r), bankID, start, end, startISO, endISO)
+	if err != nil {
+		WriteError(w, err, "/v1/default/banks/"+bankID+"/stats/summary")
+		return
+	}
+	agg := sum.Aggregates
+	resp := apiresp.StatsSummaryResponse{BankID: sum.BankID, StartDate: sum.StartDate, EndDate: sum.EndDate,
+		Hours:     make([]apiresp.MemoryTimeseriesBucket, len(sum.Hours)),
+		Harnesses: summaryCounts(agg.HasHarnesses, agg.Harnesses), Entities: summaryCounts(agg.HasEnt, agg.Entities),
+		StrongestObservation: summaryMemory(agg.StrongestObservation), FirstMemory: summaryMemory(agg.FirstMemory)}
+	for i, x := range sum.Hours {
+		resp.Hours[i] = apiresp.MemoryTimeseriesBucket{Time: x.Time, World: int(x.World), Experience: int(x.Experience), Observation: int(x.Observation)}
+	}
+	if agg.Documents != nil {
+		n := int(*agg.Documents)
+		resp.Documents = &n
 	}
 	writeModel(w, resp)
 }

@@ -1,6 +1,6 @@
 -- P6.3 synthetic backup source: rows for the tables testdata/seed/p1.dump leaves empty, plus more
 -- identity rows, so every table of BACKUP_TABLES and both identity sequences carry data.
--- All values are invented; run on a restore of testdata/seed/p1.dump.
+-- All values are invented; run on a restore of testdata/seed/p1.dump migrated to the schema head.
 BEGIN;
 INSERT INTO public.bank_aliases (alias, bank_id, created_at, is_primary) VALUES
   ('p1-docs-alias', 'p1-docs', '2026-02-21 10:00:00+00', true),
@@ -47,4 +47,12 @@ INSERT INTO public.observation_history (observation_id, bank_id, content, change
 INSERT INTO public.mental_model_history (mental_model_id, bank_id, content, changed_at) VALUES
   ('mm-kitchen', 'p1-docs', '{"content": "v1"}', '2026-02-21 10:11:00+00'),
   ('mm-manual', 'p1-docs', '{"content": "v1", "x": [true, false]}', '2026-02-21 10:11:01+00');
+INSERT INTO public.sessions (bank_id, session_id, document_id, settings, metadata, message_count, last_seq, last_turn_end, created_at, updated_at) VALUES
+  ('p1-docs', 'sess-1', 'session:sess-1', '{"mode": "watch"}', '{"ü": [1, null]}', 2, 2, 'assistant', '2026-02-21 10:12:00+00', '2026-02-21 10:12:05+00');
+INSERT INTO public.session_turns (bank_id, session_id, seq, role, created_at, text, data, search_vector, message_id) VALUES
+  ('p1-docs', 'sess-1', 1, 'user', '2026-02-21 10:12:01+00', 'Where is the tram stop?', '{"id": "m1"}', to_tsvector('english', 'Where is the tram stop?'), 'm1'),
+  ('p1-docs', 'sess-1', 2, 'assistant', '2026-02-21 10:12:02+00', NULL, '{}', NULL, 'seq:2');
+INSERT INTO public.session_moments (bank_id, session_id, seq, at, thought_seq, thought_number, record, thought) VALUES
+  ('p1-docs', 'sess-1', 1, '2026-02-21 10:12:03+00', 1, 1, '{"kind": "turn"}', '{"text": "noted"}'),
+  ('p1-docs', 'sess-1', 2, '2026-02-21 10:12:04+00', NULL, NULL, '{"kind": "save"}', NULL);
 COMMIT;

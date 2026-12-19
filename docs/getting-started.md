@@ -29,7 +29,7 @@ The server reads the original's `HINDSIGHT_API_*` variables from the process env
 | `HINDSIGHT_API_LLM_PROVIDER` | chat model API | `openai` (default), `openrouter`, `anthropic`, `gemini`, `ollama`, `lmstudio`, `groq`, `deepseek` and other OpenAI-compatible ones |
 | `HINDSIGHT_API_LLM_BASE_URL` | chat API base URL | for example `https://api.openai.com/v1`, `https://openrouter.ai/api/v1`, `https://api.anthropic.com` (no `/v1`), `http://localhost:11434/v1` |
 | `HINDSIGHT_API_LLM_API_KEY` | chat API key | not needed for `ollama` and `lmstudio` |
-| `HINDSIGHT_API_LLM_MODEL` | chat model | default per provider, `gpt-5-nano` for `openai` |
+| `HINDSIGHT_API_LLM_MODEL` | chat model | default per provider, `gpt-6-luna` for `openai` |
 | `HINDSIGHT_API_EMBEDDINGS_PROVIDER` | embeddings API | `openai` (any OpenAI-compatible endpoint), `openrouter` or `tei` |
 | `HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL`, `_MODEL`, `_API_KEY` | for `openai` | default `https://api.openai.com/v1`, `text-embedding-3-small`; the key defaults to `HINDSIGHT_API_LLM_API_KEY` |
 | `HINDSIGHT_API_EMBEDDINGS_OPENROUTER_MODEL`, `_API_KEY` | for `openrouter` | the key defaults to `HINDSIGHT_API_LLM_API_KEY` |

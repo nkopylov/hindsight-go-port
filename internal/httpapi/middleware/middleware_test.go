@@ -163,6 +163,9 @@ func TestDisconnect(t *testing.T) {
 		{"POST", "/v1/default/knowledge-banks/k/search", true}, {"POST", "/hs/v1/default/knowledge-banks/k/search", false},
 		{"POST", "/v1/default/banks/b/memories", true}, {"DELETE", "/v1/default/banks/b/memories", false},
 		{"GET", "/v1/default/banks/b/stats", false},
+		{"GET", "/v1/default/banks/b/observations/tree", true}, {"GET", "/v1/default/banks/b/pages/search", true},
+		{"GET", "/v1/default/banks/b/knowledge-base/search", true}, {"GET", "/v1/default/banks/b/mental-models/search", true},
+		{"POST", "/v1/default/banks/b/mental-models/search", false},
 	} {
 		parent, cancel := context.WithCancel(context.Background())
 		var gotAbandon, gotCancelled bool

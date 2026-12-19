@@ -5,7 +5,9 @@ package worker
 import (
 	"context"
 	"fmt"
+	"maps"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -25,6 +27,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/llm/mock"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/entry"
+	"github.com/nkopylov/hindsight-go-port/internal/retain/fold"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/pipeline"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/runtime"
 )
@@ -194,6 +197,23 @@ func (w *retainWebhookEnv) units(documentID string) string {
 	return w.strings("SELECT count(*)::text FROM "+retainWebhookSchema+".memory_units WHERE bank_id = $1 AND document_id = $2", w.bankID, documentID)[0]
 }
 
+// runQueued runs every pending retain of the bank, as the worker would, and returns how many ran.
+func (w *retainWebhookEnv) runQueued() int {
+	w.t.Helper()
+	x := &Executor{Engine: w.e, Banks: banks.New(w.e), Retain: w.entry}
+	queued := w.strings("SELECT task_payload::text FROM "+retainWebhookSchema+`.async_operations
+		WHERE bank_id = $1 AND operation_type = 'retain' AND status = 'pending' ORDER BY created_at`, w.bankID)
+	for _, q := range queued {
+		p := w.loads(q)
+		op, _ := p.Get("operation_id")
+		if err := x.Execute(context.Background(), &Task{OperationID: op.(string), OperationType: "retain", BankID: w.bankID,
+			Schema: retainWebhookSchema, Payload: p}); err != nil {
+			w.t.Fatal(err)
+		}
+	}
+	return len(queued)
+}
+
 func docItem(content, documentID string) pipeline.Item {
 	m := pyjson.NewOrderedMap()
 	m.Set("content", content)
@@ -236,21 +256,12 @@ func TestRetainCompletedWebhookUpstream(t *testing.T) {
 	t.Run("test_async_batch_retain_queues_one_webhook_per_document", func(t *testing.T) {
 		ctx := context.Background()
 		w := openRetainWebhookEnv(t, "wh-retain-batch")
-		_, err := w.entry.SubmitAsyncRetain(ctx, entry.AsyncRequest{BankID: w.bankID, RC: &engine.RequestContext{Internal: true},
-			Items: []pipeline.Item{docItem("Alice works at Google", "doc-1"), docItem("Bob loves Python", "doc-2")}})
-		if err != nil {
+		if _, err := w.entry.SubmitAsyncRetain(ctx, entry.AsyncRequest{BankID: w.bankID, RC: &engine.RequestContext{Internal: true},
+			Items: []pipeline.Item{docItem("Alice works at Google", "doc-1"), docItem("Bob loves Python", "doc-2")}}); err != nil {
 			t.Fatal(err)
 		}
-		x := &Executor{Engine: w.e, Banks: banks.New(w.e), Retain: w.entry}
-		queued := w.strings("SELECT task_payload::text FROM "+retainWebhookSchema+`.async_operations
-			WHERE bank_id = $1 AND operation_type = 'retain' AND status = 'pending'`, w.bankID)
-		if len(queued) != 1 {
-			t.Fatalf("%d queued retains, want 1", len(queued))
-		}
-		p := w.loads(queued[0])
-		op, _ := p.Get("operation_id")
-		if err := x.Execute(ctx, &Task{OperationID: op.(string), OperationType: "retain", BankID: w.bankID, Schema: retainWebhookSchema, Payload: p}); err != nil {
-			t.Fatal(err)
+		if n := w.runQueued(); n != 1 {
+			t.Fatalf("%d queued retains, want 1", n)
 		}
 		docs, ops := map[string]int{}, map[string]bool{}
 		for _, ev := range w.wantDeliveries(2) {
@@ -261,8 +272,92 @@ func TestRetainCompletedWebhookUpstream(t *testing.T) {
 		if docs["doc-1"] != 1 || docs["doc-2"] != 1 {
 			t.Errorf("deliveries per document %v", docs)
 		}
-		if len(ops) != 1 || !ops[op.(string)] {
-			t.Errorf("event operation ids %v, want only %v", ops, op)
+		if len(ops) != 1 || ops[""] {
+			t.Errorf("event operation ids %v, want one", ops)
+		}
+	})
+
+	// The event names the operation the caller was given, not the child that ran it, whether
+	// the batch was split or not (upstream f459ff68d, #7447).
+	for _, children := range []int{1, 2} {
+		t.Run(fmt.Sprintf("test_async_retain_webhook_reports_the_returned_operation_id/%d", children), func(t *testing.T) {
+			ctx := context.Background()
+			var env []string
+			if children > 1 {
+				env = append(env, "HINDSIGHT_API_RETAIN_BATCH_TOKENS=1")
+			}
+			w := openRetainWebhookEnv(t, "wh-op-id", env...)
+			submitted, err := w.entry.SubmitAsyncRetain(ctx, entry.AsyncRequest{BankID: w.bankID, RC: &engine.RequestContext{Internal: true},
+				Items: []pipeline.Item{docItem("Alice works at Google", "doc-1"), docItem("Bob works at Microsoft", "doc-2")}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if n := w.runQueued(); n != children {
+				t.Fatalf("%d child operations, want %d", n, children)
+			}
+			got := map[string]string{}
+			for _, ev := range w.wantDeliveries(2) {
+				id, _ := ev.Get("operation_id")
+				got[eventData(ev, "document_id")] = fmt.Sprint(id)
+			}
+			if want := map[string]string{"doc-1": submitted.OperationID, "doc-2": submitted.OperationID}; !maps.Equal(got, want) {
+				t.Fatalf("event operation ids %v, want %v", got, want)
+			}
+		})
+	}
+
+	// Three queued appends that ran as one execution still send three callers' ids.
+	t.Run("test_folded_retains_each_report_their_own_operation_id", func(t *testing.T) {
+		ctx := context.Background()
+		w := openRetainWebhookEnv(t, "wh-fold-op-id")
+		var submitted []string
+		for _, turn := range []string{"Alice works at Google.", "Bob works at Microsoft.", "Carol works at Amazon."} {
+			it := docItem(turn, "chat")
+			it.Set("update_mode", "append")
+			r, err := w.entry.SubmitAsyncRetain(ctx, entry.AsyncRequest{BankID: w.bankID, RC: &engine.RequestContext{Internal: true}, Items: []pipeline.Item{it}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			submitted = append(submitted, r.OperationID)
+		}
+		queued := w.strings("SELECT task_payload::text FROM "+retainWebhookSchema+`.async_operations
+			WHERE bank_id = $1 AND operation_type = 'retain' AND status = 'pending' ORDER BY created_at`, w.bankID)
+		if len(queued) != 3 {
+			t.Fatalf("%d queued retains, want 3", len(queued))
+		}
+		primary := w.loads(queued[0])
+		var contents, refs []any
+		var folded []string
+		for i, q := range queued {
+			p := w.loads(q)
+			c, _ := p.Get("contents")
+			contents = append(contents, c.([]any)...)
+			op, _ := p.Get("operation_id")
+			refs = append(refs, fold.MemberRef{OperationID: op.(string), ItemsCount: 1}.ToPayload())
+			if i > 0 {
+				folded = append(folded, op.(string))
+			}
+		}
+		primary.Set("contents", contents)
+		primary.Set("_fold_members", refs)
+		op, _ := primary.Get("operation_id")
+		x := &Executor{Engine: w.e, Banks: banks.New(w.e), Retain: w.entry}
+		if err := x.Execute(ctx, &Task{OperationID: op.(string), OperationType: "retain", BankID: w.bankID, Schema: retainWebhookSchema,
+			Payload: primary, Folded: folded}); err != nil {
+			t.Fatal(err)
+		}
+		var got []string
+		for _, ev := range w.wantDeliveries(3) {
+			if d := eventData(ev, "document_id"); d != "chat" {
+				t.Errorf("document %s", d)
+			}
+			id, _ := ev.Get("operation_id")
+			got = append(got, fmt.Sprint(id))
+		}
+		slices.Sort(got)
+		slices.Sort(submitted)
+		if !slices.Equal(got, submitted) {
+			t.Fatalf("event operation ids %v, want %v", got, submitted)
 		}
 	})
 

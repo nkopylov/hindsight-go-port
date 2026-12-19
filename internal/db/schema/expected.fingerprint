@@ -690,7 +690,6 @@ index	idx_session_moments_at	CREATE INDEX idx_session_moments_at ON session_mome
 index	idx_session_moments_thought_number	CREATE INDEX idx_session_moments_thought_number ON session_moments USING btree (bank_id, thought_number) WHERE (thought_number IS NOT NULL)
 index	idx_session_turns_created	CREATE INDEX idx_session_turns_created ON session_turns USING btree (created_at)
 index	idx_session_turns_message	CREATE UNIQUE INDEX idx_session_turns_message ON session_turns USING btree (bank_id, session_id, message_id)
-index	idx_session_turns_text_search	CREATE INDEX idx_session_turns_text_search ON session_turns USING gin (bank_id, search_vector) WITH (fastupdate=off)
 index	idx_sessions_bank_updated	CREATE INDEX idx_sessions_bank_updated ON sessions USING btree (bank_id, updated_at DESC)
 index	idx_unit_entities_entity_unit	CREATE INDEX idx_unit_entities_entity_unit ON unit_entities USING btree (entity_id, unit_id)
 index	idx_unit_entities_unit	CREATE INDEX idx_unit_entities_unit ON unit_entities USING btree (unit_id)
@@ -726,6 +725,7 @@ index	idx_memory_units_text_search	CREATE INDEX idx_memory_units_text_search ON 
 index	idx_mental_models_embedding	CREATE INDEX idx_mental_models_embedding ON mental_models USING hnsw (embedding vector_cosine_ops)
 index	idx_mental_models_embedding_hnsw	CREATE INDEX idx_mental_models_embedding_hnsw ON mental_models USING hnsw (embedding vector_cosine_ops)
 index	idx_mental_models_text_search	CREATE INDEX idx_mental_models_text_search ON mental_models USING gin (search_vector)
+index	idx_session_turns_text_search	CREATE INDEX idx_session_turns_text_search ON session_turns USING gin (bank_id, search_vector) WITH (fastupdate=off)
 # routines
 routine	banks_needing_consolidation()	05e81a93cb56124ec001a2e800d67ba5
 routine	banks_with_attachments_in_window(p_after timestamp with time zone, p_before timestamp with time zone)	cef47515f8f64ab359ea3a7e506d2af1

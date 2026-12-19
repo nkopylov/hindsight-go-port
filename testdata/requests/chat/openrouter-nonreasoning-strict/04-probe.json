@@ -5,7 +5,9 @@
   "accept": "application/json",
   "authorization": "Bearer <key>",
   "content-type": "application/json",
-  "user-agent": "hindsight/openai-compatible/1.3.0"
+  "http-referer": "https://github.com/vectorize-io/hindsight",
+  "user-agent": "hindsight/openai-compatible/1.3.3",
+  "x-openrouter-title": "Hindsight"
  },
  "body": {
   "model": "openai/gpt-4o-mini",

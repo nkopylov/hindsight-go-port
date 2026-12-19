@@ -5,6 +5,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"io"
 )
 
 var copyBinarySignature = []byte("PGCOPY\n\xff\r\n\x00")
@@ -24,114 +25,98 @@ type ValueError struct{ Msg string }
 
 func (e *ValueError) Error() string { return e.Msg }
 
-// StructError is a read outside the stream.
-type StructError struct{ Msg string }
+var errMidTuple = &ValueError{Msg: "Backup stream ends mid-tuple"}
 
-func (e *StructError) Error() string { return e.Msg }
-
-func unpackFrom(data []byte, size, offset int) ([]byte, error) {
-	if offset < 0 {
-		if offset+size > 0 {
-			return nil, &StructError{Msg: fmt.Sprintf("not enough data to unpack %d bytes at offset %d", size, offset)}
-		}
-		if offset+len(data) < 0 {
-			return nil, &StructError{Msg: fmt.Sprintf("offset %d out of range for %d-byte buffer", offset, len(data))}
-		}
-		offset += len(data)
+// copyExact copies n bytes of src to dst; a negative n or a short src is a stream that ends mid-tuple.
+func copyExact(dst io.Writer, src io.Reader, n int64) error {
+	if n < 0 {
+		return errMidTuple
 	}
-	if offset+size > len(data) {
-		return nil, &StructError{Msg: fmt.Sprintf("unpack_from requires a buffer of at least %d bytes for unpacking %d bytes at offset %d (actual buffer size is %d)",
-			offset+size, size, offset, len(data))}
+	if _, err := io.CopyN(dst, src, n); err != nil {
+		if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) {
+			return errMidTuple
+		}
+		return err
 	}
-	return data[offset : offset+size], nil
+	return nil
 }
 
-// pySlice is data[start:stop] where a negative index counts from the end and indices clamp to the buffer.
-func pySlice(data []byte, start, stop int) []byte {
-	n := len(data)
-	norm := func(i int) int {
-		if i < 0 {
-			i += n
-			if i < 0 {
-				i = 0
-			}
-		}
-		return min(i, n)
+// WriteStrippedCopy writes the binary COPY stream of src to dst with plan.DroppedFieldIndices
+// removed from every tuple, in writes of about chunkSize bytes, so memory stays bounded by the
+// largest field rather than the table.
+func WriteStrippedCopy(dst io.Writer, src io.Reader, plan RestorePlan, chunkSize int) error {
+	var out bytes.Buffer
+	if err := copyExact(&out, src, copyBinaryHeaderLen); err != nil {
+		return err
 	}
-	start, stop = norm(start), norm(stop)
-	if start >= stop {
-		return nil
+	if !bytes.HasPrefix(out.Bytes(), copyBinarySignature) {
+		return &ValueError{Msg: "Backup stream is not in PostgreSQL binary COPY format"}
 	}
-	return data[start:stop]
-}
-
-// StripBinaryCopyFields drops plan.DroppedFieldIndices from every tuple of a binary COPY stream.
-func StripBinaryCopyFields(data []byte, plan RestorePlan) ([]byte, error) {
-	if len(plan.DroppedFieldIndices) == 0 {
-		return data, nil
+	extLen := int32(binary.BigEndian.Uint32(out.Bytes()[len(copyBinarySignature)+4:]))
+	if err := copyExact(&out, src, int64(extLen)); err != nil {
+		return err
 	}
-	if !bytes.HasPrefix(data, copyBinarySignature) {
-		return nil, &ValueError{Msg: "Backup stream is not in PostgreSQL binary COPY format"}
-	}
-	b, err := unpackFrom(data, 4, len(copyBinarySignature)+4)
-	if err != nil {
-		return nil, err
-	}
-	pos := copyBinaryHeaderLen + int(int32(binary.BigEndian.Uint32(b)))
-	out := bytes.Clone(pySlice(data, 0, pos))
-
 	dropped := map[int]bool{}
 	for _, i := range plan.DroppedFieldIndices {
 		dropped[i] = true
 	}
 	kept := plan.SourceFieldCount - len(dropped)
+	var word [4]byte
 	for {
-		b, err := unpackFrom(data, 2, pos)
-		if err != nil {
-			return nil, err
+		if _, err := io.ReadFull(src, word[:2]); err != nil {
+			return midTuple(err)
 		}
-		fieldCount := int(int16(binary.BigEndian.Uint16(b)))
-		pos += 2
+		fieldCount := int(int16(binary.BigEndian.Uint16(word[:2])))
 		if fieldCount == -1 {
-			out = binary.BigEndian.AppendUint16(out, 0xffff)
+			out.Write(word[:2])
 			break
 		}
 		if fieldCount != plan.SourceFieldCount {
-			return nil, &ValueError{Msg: fmt.Sprintf("Backup stream tuple has %d fields, manifest declares %d", fieldCount, plan.SourceFieldCount)}
+			return &ValueError{Msg: fmt.Sprintf("Backup stream tuple has %d fields, manifest declares %d", fieldCount, plan.SourceFieldCount)}
 		}
-		out = binary.BigEndian.AppendUint16(out, uint16(int16(kept)))
+		out.Write(binary.BigEndian.AppendUint16(nil, uint16(int16(kept))))
 		for index := range fieldCount {
-			b, err := unpackFrom(data, 4, pos)
-			if err != nil {
-				return nil, err
+			if _, err := io.ReadFull(src, word[:]); err != nil {
+				return midTuple(err)
 			}
-			length := int(int32(binary.BigEndian.Uint32(b)))
-			pos += 4
-			var payload []byte
-			if length != -1 {
-				payload = pySlice(data, pos, pos+length)
-			}
-			pos += max(length, 0)
+			length := int32(binary.BigEndian.Uint32(word[:]))
+			var payload io.Writer = &out
 			if dropped[index] {
-				continue
+				payload = io.Discard
+			} else {
+				out.Write(word[:])
 			}
-			out = binary.BigEndian.AppendUint32(out, uint32(int32(length)))
-			out = append(out, payload...)
+			if length != -1 {
+				if err := copyExact(payload, src, int64(length)); err != nil {
+					return err
+				}
+			}
+		}
+		if out.Len() >= chunkSize {
+			if _, err := dst.Write(out.Bytes()); err != nil {
+				return err
+			}
+			out.Reset()
 		}
 	}
-	return out, nil
+	_, err := dst.Write(out.Bytes())
+	return err
+}
+
+func midTuple(err error) error {
+	if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) {
+		return errMidTuple
+	}
+	return err
 }
 
 // ErrorClass is the error class name the admin CLI reports for an error from this package, or "".
 func ErrorClass(err error) string {
 	var ve *ValueError
-	var se *StructError
 	var ke *KeyError
 	switch {
 	case errors.As(err, &ve):
 		return "ValueError"
-	case errors.As(err, &se):
-		return "error"
 	case errors.As(err, &ke):
 		return "KeyError"
 	}
