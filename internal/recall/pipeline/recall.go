@@ -155,7 +155,7 @@ type Deps struct {
 	Memories   recall.Memories
 	Graph      recall.GraphRetriever
 	EmbedQuery func(ctx context.Context, query string) ([]float64, error)
-	Analyzer   *temporal.Analyzer
+	Analyzer   temporal.QueryAnalyzer
 	Reranker   *rerank.CrossEncoder
 	Encoding   *tokenizer.Encoding
 	Enrich     Enrichment

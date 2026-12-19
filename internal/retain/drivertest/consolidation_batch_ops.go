@@ -84,11 +84,7 @@ func consolidationOf(e *Env) (*consolidationDeps, error) {
 	if err != nil {
 		return nil, err
 	}
-	langs := []string{"en", "ru", "de"}
-	if st.QueryAnalyzerLanguages != nil {
-		langs = *st.QueryAnalyzerLanguages
-	}
-	an, err := temporal.NewAnalyzer(langs, dateparse.Searcher{})
+	an, err := temporal.NewQueryAnalyzer(st.QueryAnalyzer, st.QueryAnalyzerLanguages, dateparse.Searcher{})
 	if err != nil {
 		return nil, err
 	}

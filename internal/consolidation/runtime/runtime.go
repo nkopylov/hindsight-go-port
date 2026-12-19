@@ -28,8 +28,6 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 )
 
-var defaultAnalyzerLanguages = []string{"en", "ru", "de"}
-
 // LLM is the consolidation LLM: the consolidation call defaults and timeout, the permits and rec.
 func LLM(e *engine.Engine, clk clock.Clock, rec *llmtrace.Recorder) (*llm.Provider, error) {
 	s := &e.Config.Static
@@ -64,11 +62,7 @@ func New(e *engine.Engine, emb *embeddings.Client, rec *llmtrace.Recorder, bs *b
 	if rec != nil {
 		ce.SetRecorder(rec)
 	}
-	langs := defaultAnalyzerLanguages
-	if st.QueryAnalyzerLanguages != nil {
-		langs = *st.QueryAnalyzerLanguages
-	}
-	an, err := temporal.NewAnalyzer(langs, dateparse.Searcher{})
+	an, err := temporal.NewQueryAnalyzer(st.QueryAnalyzer, st.QueryAnalyzerLanguages, dateparse.Searcher{})
 	if err != nil {
 		return nil, err
 	}
