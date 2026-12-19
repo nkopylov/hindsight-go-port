@@ -1,12 +1,12 @@
 {
   "method": "PATCH",
-  "path": "/v1/default/banks/cu-obs/memories/e9b846f4-37bd-4a6d-bdd1-1f2b5754a8e3",
+  "path": "/v1/default/banks/cu-obs/memories/48275446-82ff-4ef2-9859-087d2a5bcd6f",
   "request": {
     "state": "valid"
   },
   "status": 200,
   "body": {
-    "id": "e9b846f4-37bd-4a6d-bdd1-1f2b5754a8e3",
+    "id": "48275446-82ff-4ef2-9859-087d2a5bcd6f",
     "text": "Rasmus Holt fires clay vases in a wood kiln.",
     "context": "",
     "date": "2026-02-10T08:00:00+00:00",

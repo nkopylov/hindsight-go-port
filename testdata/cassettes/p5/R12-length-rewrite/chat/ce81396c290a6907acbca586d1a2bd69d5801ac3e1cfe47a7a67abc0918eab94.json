@@ -1,0 +1,49 @@
+{
+  "key": "ce81396c290a6907acbca586d1a2bd69d5801ac3e1cfe47a7a67abc0918eab94",
+  "key_obj": {
+    "body": {
+      "messages": [
+        {
+          "content": "Rewrite the user's text so it fits within the requested token budget. Keep what answers the question and the text's structure; drop detail the question does not need. Respond with the rewritten text only, no preamble.",
+          "role": "system"
+        },
+        {
+          "content": "Target budget: 60 tokens.\n\nQuestion:\nWhat does Ilse grow in her garden?\n\nText to rewrite:\nIlse Brandvold grows pumpkins every autumn in the community garden behind the old tram depot, and she gave the largest one to the depot school last October. Ilse Brandvold grows pumpkins every autumn in the community garden behind the old tram depot, and she gave the largest one to the depot school last October. Ilse Brandvold grows pumpkins every autumn in the community garden behind the old tram depot, and she gave the largest one to the depot school last October. Ilse Brandvold grows pumpkins every autumn in the community garden behind the old tram depot, and she gave the largest one to the depot school last October. Ilse Brandvold grows pumpkins every autumn in the community garden behind the old tram depot, and she gave the largest one to the depot school last October. Ilse Brandvold grows pumpkins every autumn in the community garden behind the old tram depot, and she gave the largest one to the depot school last October. Ilse Brandvold grows pumpkins every autumn in the community garden behind the old tram depot, and she gave the largest one to the depot school last October. Ilse Brandvold grows pumpkins every autumn in the community garden behind the old tram depot, and she gave the largest one to the depot school last October.",
+          "role": "user"
+        }
+      ],
+      "model": "openai/gpt-6-luna"
+    },
+    "endpoint": "chat"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "chatcmpl-stub",
+        "object": "chat.completion",
+        "created": 1797638785,
+        "model": "openai/gpt-6-luna",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "Ilse grows pumpkins behind the depot and gave one to the school."
+            },
+            "finish_reason": "stop",
+            "logprobs": null
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 267,
+          "completion_tokens": 12,
+          "total_tokens": 279
+        }
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "method": "PATCH",
-  "path": "/v1/default/banks/cu-errors/memories/7cb66fd1-a273-4946-be00-d5d1394cc2ad",
+  "path": "/v1/default/banks/cu-errors/memories/f4d85056-fe62-45eb-988e-ed147465db45",
   "request": {
     "fact_type": "observation"
   },

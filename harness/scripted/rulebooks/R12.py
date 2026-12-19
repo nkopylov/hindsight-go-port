@@ -6,9 +6,10 @@ LONG = " ".join(
 )
 
 EXPECT = {
+    "responses": ["Ilse grows pumpkins behind the depot and gave one to the school."],
     "steps": ["reflect_trim"],
     "trace": [
-        ["reflect_trim", "answer='Ilse grows pumpkins behind the depot and gave one to the school.'"],
+        ["reflect_trim", "answer_length=64"],
     ],
 }
 

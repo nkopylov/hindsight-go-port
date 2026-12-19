@@ -3,7 +3,7 @@
   "path": "/v1/version",
   "status": 200,
   "body": {
-    "api_version": "1.3.0",
+    "api_version": "1.3.3",
     "features": {
       "observations": true,
       "mcp": true,
@@ -14,13 +14,14 @@
       "document_export_api": true,
       "document_import_api": true,
       "knowledge_banks": true,
+      "sessions": true,
       "audit_log": false,
       "llm_trace": true,
       "store_document_text": true
     }
   },
   "normalized_body": {
-    "api_version": "1.3.0",
+    "api_version": "1.3.3",
     "features": {
       "audit_log": false,
       "bank_config_api": true,
@@ -32,6 +33,7 @@
       "llm_trace": true,
       "mcp": true,
       "observations": true,
+      "sessions": true,
       "store_document_text": true,
       "worker": true
     }

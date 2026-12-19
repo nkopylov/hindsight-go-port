@@ -1,5 +1,5 @@
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU1","link_type":"semantic","to_unit_id":"MU1","weight":1}
-{"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU1","link_type":"semantic","to_unit_id":"MU5","weight":0.7179543759981092}
+{"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU1","link_type":"semantic","to_unit_id":"MU11","weight":0.7122684333404435}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU1","link_type":"temporal","to_unit_id":"MU10","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU1","link_type":"temporal","to_unit_id":"MU11","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU1","link_type":"temporal","to_unit_id":"MU12","weight":0.3}
@@ -17,9 +17,6 @@
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU1","link_type":"temporal","to_unit_id":"MU8","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU1","link_type":"temporal","to_unit_id":"MU9","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU10","link_type":"semantic","to_unit_id":"MU10","weight":1}
-{"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU10","link_type":"semantic","to_unit_id":"MU12","weight":0.7183365391475597}
-{"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU10","link_type":"semantic","to_unit_id":"MU13","weight":0.7006859439319375}
-{"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU10","link_type":"semantic","to_unit_id":"MU15","weight":0.7212705344983803}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU10","link_type":"temporal","to_unit_id":"MU1","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU10","link_type":"temporal","to_unit_id":"MU11","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU10","link_type":"temporal","to_unit_id":"MU12","weight":0.3}
@@ -36,8 +33,8 @@
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU10","link_type":"temporal","to_unit_id":"MU7","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU10","link_type":"temporal","to_unit_id":"MU8","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU10","link_type":"temporal","to_unit_id":"MU9","weight":0.3}
+{"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU11","link_type":"semantic","to_unit_id":"MU1","weight":0.7122684333404435}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU11","link_type":"semantic","to_unit_id":"MU11","weight":1}
-{"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU11","link_type":"semantic","to_unit_id":"MU15","weight":0.7365591314924643}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU11","link_type":"temporal","to_unit_id":"MU1","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU11","link_type":"temporal","to_unit_id":"MU10","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU11","link_type":"temporal","to_unit_id":"MU12","weight":0.3}
@@ -54,10 +51,7 @@
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU11","link_type":"temporal","to_unit_id":"MU7","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU11","link_type":"temporal","to_unit_id":"MU8","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU11","link_type":"temporal","to_unit_id":"MU9","weight":0.3}
-{"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU12","link_type":"semantic","to_unit_id":"MU10","weight":0.7183365391475597}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU12","link_type":"semantic","to_unit_id":"MU12","weight":1}
-{"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU12","link_type":"semantic","to_unit_id":"MU14","weight":0.7024794201707283}
-{"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU12","link_type":"semantic","to_unit_id":"MU17","weight":0.7065863050634779}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU12","link_type":"temporal","to_unit_id":"MU1","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU12","link_type":"temporal","to_unit_id":"MU10","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU12","link_type":"temporal","to_unit_id":"MU11","weight":0.3}
@@ -74,7 +68,6 @@
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU12","link_type":"temporal","to_unit_id":"MU7","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU12","link_type":"temporal","to_unit_id":"MU8","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU12","link_type":"temporal","to_unit_id":"MU9","weight":0.3}
-{"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU13","link_type":"semantic","to_unit_id":"MU10","weight":0.7006859439319375}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU13","link_type":"semantic","to_unit_id":"MU13","weight":1}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU13","link_type":"temporal","to_unit_id":"MU1","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU13","link_type":"temporal","to_unit_id":"MU10","weight":0.3}
@@ -92,9 +85,7 @@
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU13","link_type":"temporal","to_unit_id":"MU7","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU13","link_type":"temporal","to_unit_id":"MU8","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU13","link_type":"temporal","to_unit_id":"MU9","weight":0.3}
-{"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU14","link_type":"semantic","to_unit_id":"MU12","weight":0.7024794201707283}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU14","link_type":"semantic","to_unit_id":"MU14","weight":1}
-{"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU14","link_type":"semantic","to_unit_id":"MU16","weight":0.7021632162947009}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU14","link_type":"temporal","to_unit_id":"MU1","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU14","link_type":"temporal","to_unit_id":"MU10","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU14","link_type":"temporal","to_unit_id":"MU11","weight":0.3}
@@ -111,11 +102,7 @@
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU14","link_type":"temporal","to_unit_id":"MU7","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU14","link_type":"temporal","to_unit_id":"MU8","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU14","link_type":"temporal","to_unit_id":"MU9","weight":0.3}
-{"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU15","link_type":"semantic","to_unit_id":"MU10","weight":0.7212705344983803}
-{"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU15","link_type":"semantic","to_unit_id":"MU11","weight":0.7365591314924643}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU15","link_type":"semantic","to_unit_id":"MU15","weight":1}
-{"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU15","link_type":"semantic","to_unit_id":"MU17","weight":0.7218667955451028}
-{"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU15","link_type":"semantic","to_unit_id":"MU7","weight":0.7219728087859258}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU15","link_type":"temporal","to_unit_id":"MU1","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU15","link_type":"temporal","to_unit_id":"MU10","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU15","link_type":"temporal","to_unit_id":"MU11","weight":0.3}
@@ -132,9 +119,7 @@
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU15","link_type":"temporal","to_unit_id":"MU7","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU15","link_type":"temporal","to_unit_id":"MU8","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU15","link_type":"temporal","to_unit_id":"MU9","weight":0.3}
-{"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU16","link_type":"semantic","to_unit_id":"MU14","weight":0.7021632162947009}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU16","link_type":"semantic","to_unit_id":"MU16","weight":1}
-{"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU16","link_type":"semantic","to_unit_id":"MU8","weight":0.7096869986622159}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU16","link_type":"temporal","to_unit_id":"MU1","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU16","link_type":"temporal","to_unit_id":"MU10","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU16","link_type":"temporal","to_unit_id":"MU11","weight":0.3}
@@ -151,11 +136,7 @@
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU16","link_type":"temporal","to_unit_id":"MU7","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU16","link_type":"temporal","to_unit_id":"MU8","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU16","link_type":"temporal","to_unit_id":"MU9","weight":0.3}
-{"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU17","link_type":"semantic","to_unit_id":"MU12","weight":0.7065863050634779}
-{"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU17","link_type":"semantic","to_unit_id":"MU15","weight":0.7218667955451028}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU17","link_type":"semantic","to_unit_id":"MU17","weight":1}
-{"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU17","link_type":"semantic","to_unit_id":"MU7","weight":0.7687490527751473}
-{"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU17","link_type":"semantic","to_unit_id":"MU8","weight":0.7032752086532464}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU17","link_type":"temporal","to_unit_id":"MU1","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU17","link_type":"temporal","to_unit_id":"MU10","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU17","link_type":"temporal","to_unit_id":"MU11","weight":0.3}
@@ -223,7 +204,6 @@
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU4","link_type":"temporal","to_unit_id":"MU7","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU4","link_type":"temporal","to_unit_id":"MU8","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU4","link_type":"temporal","to_unit_id":"MU9","weight":0.3}
-{"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU5","link_type":"semantic","to_unit_id":"MU1","weight":0.7179543759981092}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU5","link_type":"semantic","to_unit_id":"MU5","weight":1}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU5","link_type":"temporal","to_unit_id":"MU1","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU5","link_type":"temporal","to_unit_id":"MU10","weight":0.3}
@@ -258,10 +238,7 @@
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU6","link_type":"temporal","to_unit_id":"MU7","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU6","link_type":"temporal","to_unit_id":"MU8","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU6","link_type":"temporal","to_unit_id":"MU9","weight":0.3}
-{"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU7","link_type":"semantic","to_unit_id":"MU15","weight":0.7219728087859258}
-{"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU7","link_type":"semantic","to_unit_id":"MU17","weight":0.7687490527751473}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU7","link_type":"semantic","to_unit_id":"MU7","weight":1}
-{"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU7","link_type":"semantic","to_unit_id":"MU9","weight":0.7207369041106605}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU7","link_type":"temporal","to_unit_id":"MU1","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU7","link_type":"temporal","to_unit_id":"MU10","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU7","link_type":"temporal","to_unit_id":"MU11","weight":0.3}
@@ -278,8 +255,6 @@
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU7","link_type":"temporal","to_unit_id":"MU6","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU7","link_type":"temporal","to_unit_id":"MU8","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU7","link_type":"temporal","to_unit_id":"MU9","weight":0.3}
-{"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU8","link_type":"semantic","to_unit_id":"MU16","weight":0.7096869986622159}
-{"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU8","link_type":"semantic","to_unit_id":"MU17","weight":0.7032752086532464}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU8","link_type":"semantic","to_unit_id":"MU8","weight":1}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU8","link_type":"temporal","to_unit_id":"MU1","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU8","link_type":"temporal","to_unit_id":"MU10","weight":0.3}
@@ -297,7 +272,6 @@
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU8","link_type":"temporal","to_unit_id":"MU6","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU8","link_type":"temporal","to_unit_id":"MU7","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU8","link_type":"temporal","to_unit_id":"MU9","weight":0.3}
-{"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU9","link_type":"semantic","to_unit_id":"MU7","weight":0.7207369041106605}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU9","link_type":"semantic","to_unit_id":"MU9","weight":1}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU9","link_type":"temporal","to_unit_id":"MU1","weight":0.3}
 {"bank_id":"s13-long","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU9","link_type":"temporal","to_unit_id":"MU10","weight":0.3}

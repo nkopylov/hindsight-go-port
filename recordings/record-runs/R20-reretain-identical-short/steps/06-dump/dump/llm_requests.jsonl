@@ -1,2 +1,2 @@
-{"bank_id":"r20-same","cached_tokens":null,"input_tokens":22,"model":"openai/text-embedding-3-small","operation":"retain","output_tokens":null,"provider":"openai","scope":"embedding_document","status":"success","thoughts_tokens":null}
-{"bank_id":"r20-same","cached_tokens":null,"input_tokens":2927,"model":"openai/gpt-6-luna","operation":"retain","output_tokens":88,"provider":"openrouter","scope":"retain_extract_facts","status":"success","thoughts_tokens":null}
+{"bank_id":"r20-same","cached_tokens":null,"input_tokens":22,"llm_info":1,"model":"openai/text-embedding-3-small","operation":"retain","output_tokens":null,"provider":"openai","scope":"embedding_document","status":"success","thoughts_tokens":null}
+{"bank_id":"r20-same","cached_tokens":null,"input_tokens":3322,"llm_info":null,"model":"openai/gpt-6-luna","operation":"retain","output_tokens":88,"provider":"openrouter","scope":"retain_extract_facts","status":"success","thoughts_tokens":null}

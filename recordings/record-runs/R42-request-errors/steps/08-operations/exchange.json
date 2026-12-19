@@ -9,9 +9,9 @@
     "offset": 0,
     "operations": [
       {
-        "id": "ba9664a5-cb8b-44e4-ba43-2635973c6e51",
+        "id": "2b0eaf59-7510-48ff-bdc1-914e18e7a184",
         "task_type": "retain",
-        "operation_id": "ba9664a5-cb8b-44e4-ba43-2635973c6e51",
+        "operation_id": "2b0eaf59-7510-48ff-bdc1-914e18e7a184",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "parcel",
@@ -20,6 +20,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": "2026-03-01T09:00:00+00:00",
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -35,9 +37,9 @@
         }
       },
       {
-        "id": "ba99a5e4-a9df-439f-8372-1ddd6400d8f2",
+        "id": "81d3e3ec-f910-4848-8a08-90cd65ed8be9",
         "task_type": "batch_retain",
-        "operation_id": "ba99a5e4-a9df-439f-8372-1ddd6400d8f2",
+        "operation_id": "81d3e3ec-f910-4848-8a08-90cd65ed8be9",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "parcel",
@@ -46,6 +48,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -60,6 +64,7 @@
     "offset": 0,
     "operations": [
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "parcel",
@@ -81,11 +86,13 @@
           "total": 1
         },
         "retry_count": 0,
+        "started_at": "T0+0.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+0.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "parcel",
@@ -99,6 +106,7 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+0.000000"

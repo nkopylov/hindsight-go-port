@@ -10,7 +10,7 @@ sanitize_text and query truncation):
 Base queries: every LoCoMo qa question (bank locomo-1), the hand-written synthetic set
 (corpus/queries/synthetic.yaml), templated ru/de/en questions about the entities, topics and dates of
 every bank of testdata/recall/scenarios/public-build.yaml, long cron-style prompts (> 500 tokens),
-edge Unicode and control characters, queries without word characters (422) and queries to banks that
+edge Unicode and control characters, queries without word characters (422 only when blank since 1.3.3) and queries to banks that
 do not exist (404). Rows: each base query as `exact` (types + query_timestamp), `hermes` (the
 hindsight-client 1.3.0 body Hermes sends, corpus/sdk-bodies/recall.json), `sdk-default` (the same
 without `types` and `include`), plus a seeded sample of request variants.
@@ -365,13 +365,13 @@ def build():
             ["unicode"])
     for i, q in enumerate(NON_WORD):
         add(f"nw-{i:03d}", s12["bank"], s12["scenario"], "xx", q, ["world", "experience", "observation"], TS_SYNTH,
-            ["nonword"], 422)
+            ["nonword"], 422 if not q.strip() else 200)
     for i, bank in enumerate(MISSING_BANKS):
         add(f"nb-{i:03d}", bank, None, "en", f"What happened last week in {bank}?", ["observation", "world"], TS_SYNTH,
             ["missing_bank"], 404)
 
     rows = profile_rows(base)
-    ok = [q for q in base if q["status"] == 200 and "long" not in q["cats"]]
+    ok = [q for q in base if q["status"] == 200 and "long" not in q["cats"] and "nonword" not in q["cats"]]
     vocab = sorted({t for b in banks for t in b["tags"]})
     rows += variant_rows(rng, ok, {b: v["tags"] for b, v in by_bank.items()}, vocab, N_VARIANTS)
     return base, rows
@@ -385,11 +385,11 @@ def profile_rows(base):
 
     rows = []
     for q in base:
-        if q["status"] == 200 and not tokenize_query(q["query"]):
+        if q["status"] == 200 and not tokenize_query(q["query"]) and "nonword" not in q["cats"]:
             raise SystemExit(f"gen.py: {q['id']}: no word characters but expected 200")
         if q["status"] == 422 and tokenize_query(q["query"]):
             raise SystemExit(f"gen.py: {q['id']}: has word characters but expected 422")
-        emb = embedded_text(q["query"]) if q["status"] == 200 else None
+        emb = embedded_text(q["query"]) if q["status"] == 200 and tokenize_query(q["query"]) else None
         common = {"base": q["id"], "bank": q["bank"], "scenario": q["scenario"], "lang": q["lang"], "cats": q["cats"],
                   "expect_status": q["status"], "embed_text": emb, "query_tokens": query_tokens(q["query"])}
         exact = {"query": q["query"], "types": q["types"], "query_timestamp": q["ts"]}

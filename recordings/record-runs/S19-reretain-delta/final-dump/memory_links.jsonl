@@ -142,9 +142,7 @@
 {"bank_id":"s19-delta","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU9","link_type":"temporal","to_unit_id":"MU6","weight":0.3}
 {"bank_id":"s19-delta","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU9","link_type":"temporal","to_unit_id":"MU7","weight":0.3}
 {"bank_id":"s19-delta","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU9","link_type":"temporal","to_unit_id":"MU8","weight":0.3}
-{"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU12","link_type":"semantic","to_unit_id":"MU14","weight":0.7039622892113084}
-{"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU12","link_type":"semantic","to_unit_id":"MU15","weight":0.7090898912832098}
-{"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU13","link_type":"semantic","to_unit_id":"MU14","weight":0.7307208776473999}
+{"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU13","link_type":"semantic","to_unit_id":"MU15","weight":0.7403043508529663}
 {"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU13","link_type":"temporal","to_unit_id":"MU1","weight":0.3}
 {"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU13","link_type":"temporal","to_unit_id":"MU10","weight":0.3}
 {"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU13","link_type":"temporal","to_unit_id":"MU11","weight":0.3}
@@ -160,9 +158,6 @@
 {"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU13","link_type":"temporal","to_unit_id":"MU7","weight":0.3}
 {"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU13","link_type":"temporal","to_unit_id":"MU8","weight":0.3}
 {"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU13","link_type":"temporal","to_unit_id":"MU9","weight":0.3}
-{"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU14","link_type":"semantic","to_unit_id":"MU12","weight":0.7039622892113084}
-{"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU14","link_type":"semantic","to_unit_id":"MU13","weight":0.7307208776473999}
-{"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU14","link_type":"semantic","to_unit_id":"MU16","weight":0.7895897626876831}
 {"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU14","link_type":"temporal","to_unit_id":"MU1","weight":0.3}
 {"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU14","link_type":"temporal","to_unit_id":"MU10","weight":0.3}
 {"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU14","link_type":"temporal","to_unit_id":"MU11","weight":0.3}
@@ -178,7 +173,8 @@
 {"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU14","link_type":"temporal","to_unit_id":"MU7","weight":0.3}
 {"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU14","link_type":"temporal","to_unit_id":"MU8","weight":0.3}
 {"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU14","link_type":"temporal","to_unit_id":"MU9","weight":0.3}
-{"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU15","link_type":"semantic","to_unit_id":"MU12","weight":0.7090898912832098}
+{"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU15","link_type":"semantic","to_unit_id":"MU13","weight":0.7403043508529663}
+{"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU15","link_type":"semantic","to_unit_id":"MU16","weight":0.752912700176239}
 {"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU15","link_type":"temporal","to_unit_id":"MU1","weight":0.3}
 {"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU15","link_type":"temporal","to_unit_id":"MU10","weight":0.3}
 {"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU15","link_type":"temporal","to_unit_id":"MU11","weight":0.3}
@@ -194,7 +190,7 @@
 {"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU15","link_type":"temporal","to_unit_id":"MU7","weight":0.3}
 {"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU15","link_type":"temporal","to_unit_id":"MU8","weight":0.3}
 {"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU15","link_type":"temporal","to_unit_id":"MU9","weight":0.3}
-{"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU16","link_type":"semantic","to_unit_id":"MU14","weight":0.7895897626876831}
+{"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU16","link_type":"semantic","to_unit_id":"MU15","weight":0.752912700176239}
 {"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU16","link_type":"temporal","to_unit_id":"MU1","weight":0.3}
 {"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU16","link_type":"temporal","to_unit_id":"MU10","weight":0.3}
 {"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU16","link_type":"temporal","to_unit_id":"MU11","weight":0.3}
@@ -210,4 +206,4 @@
 {"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU16","link_type":"temporal","to_unit_id":"MU7","weight":0.3}
 {"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU16","link_type":"temporal","to_unit_id":"MU8","weight":0.3}
 {"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU16","link_type":"temporal","to_unit_id":"MU9","weight":0.3}
-{"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU8","link_type":"temporal","to_unit_id":"MU15","weight":0.3}
+{"bank_id":"s19-delta","created_at":"T0+7200.000000","entity_id":null,"from_unit_id":"MU7","link_type":"temporal","to_unit_id":"MU14","weight":0.3}

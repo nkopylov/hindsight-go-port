@@ -1,12 +1,12 @@
 {
   "method": "PATCH",
-  "path": "/v1/default/banks/cu-errors-other/memories/7cb66fd1-a273-4946-be00-d5d1394cc2ad",
+  "path": "/v1/default/banks/cu-errors-other/memories/f4d85056-fe62-45eb-988e-ed147465db45",
   "request": {
     "state": "invalidated"
   },
   "status": 404,
   "body": {
-    "detail": "Memory unit '7cb66fd1-a273-4946-be00-d5d1394cc2ad' not found"
+    "detail": "Memory unit 'f4d85056-fe62-45eb-988e-ed147465db45' not found"
   },
   "normalized_request": {
     "state": "invalidated"

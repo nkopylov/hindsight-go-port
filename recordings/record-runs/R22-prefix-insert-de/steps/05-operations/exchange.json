@@ -9,9 +9,9 @@
     "offset": 0,
     "operations": [
       {
-        "id": "ddc93c3a-f610-4ca6-9b6d-ebd176cdf94f",
+        "id": "2e86be51-92ec-4feb-8c47-63c4ebe15385",
         "task_type": "retain",
-        "operation_id": "ddc93c3a-f610-4ca6-9b6d-ebd176cdf94f",
+        "operation_id": "2e86be51-92ec-4feb-8c47-63c4ebe15385",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "wolfsried-buch",
@@ -20,6 +20,8 @@
         "details": null,
         "created_at": "2026-03-01T10:00:00+00:00",
         "updated_at": "2026-03-01T10:00:00+00:00",
+        "started_at": "2026-03-01T10:00:00+00:00",
+        "completed_at": "2026-03-01T10:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -27,9 +29,9 @@
         "progress": null
       },
       {
-        "id": "5aab85ca-c069-4d1d-8a0f-428d80cb16bc",
+        "id": "8c1706fa-47d0-4d98-b56f-64f5839bc178",
         "task_type": "batch_retain",
-        "operation_id": "5aab85ca-c069-4d1d-8a0f-428d80cb16bc",
+        "operation_id": "8c1706fa-47d0-4d98-b56f-64f5839bc178",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "wolfsried-buch",
@@ -38,6 +40,8 @@
         "details": null,
         "created_at": "2026-03-01T10:00:00+00:00",
         "updated_at": "2026-03-01T10:00:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T10:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -45,9 +49,9 @@
         "progress": null
       },
       {
-        "id": "49fa1ebe-5e58-407b-8ad5-30aeae93de8b",
+        "id": "fa36203d-0171-4747-82f3-967620e5c63b",
         "task_type": "graph_maintenance",
-        "operation_id": "49fa1ebe-5e58-407b-8ad5-30aeae93de8b",
+        "operation_id": "fa36203d-0171-4747-82f3-967620e5c63b",
         "operation_type": "graph_maintenance",
         "items_count": 0,
         "document_id": null,
@@ -56,6 +60,8 @@
         "details": null,
         "created_at": "2026-03-01T10:00:00+00:00",
         "updated_at": "2026-03-01T10:00:00+00:00",
+        "started_at": "2026-03-01T10:00:00+00:00",
+        "completed_at": "2026-03-01T10:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -63,9 +69,9 @@
         "progress": null
       },
       {
-        "id": "a8fe0f08-b917-4c8b-8347-da8322ab2c45",
+        "id": "37e9b917-8ca0-481d-9994-a65a8fa390c0",
         "task_type": "retain",
-        "operation_id": "a8fe0f08-b917-4c8b-8347-da8322ab2c45",
+        "operation_id": "37e9b917-8ca0-481d-9994-a65a8fa390c0",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "wolfsried-buch",
@@ -74,6 +80,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": "2026-03-01T09:00:00+00:00",
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -89,9 +97,9 @@
         }
       },
       {
-        "id": "d0f993bf-ae34-4011-90c5-f835dab00aa8",
+        "id": "4e972366-60e3-4dd7-8174-b5ec4aefdaa4",
         "task_type": "batch_retain",
-        "operation_id": "d0f993bf-ae34-4011-90c5-f835dab00aa8",
+        "operation_id": "4e972366-60e3-4dd7-8174-b5ec4aefdaa4",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "wolfsried-buch",
@@ -100,6 +108,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -114,6 +124,7 @@
     "offset": 0,
     "operations": [
       {
+        "completed_at": "T0+3600.000000",
         "created_at": "T0+3600.000000",
         "details": null,
         "document_id": "wolfsried-buch",
@@ -127,11 +138,13 @@
         "operation_type": "retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+3600.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+3600.000000"
       },
       {
+        "completed_at": "T0+3600.000000",
         "created_at": "T0+3600.000000",
         "details": null,
         "document_id": "wolfsried-buch",
@@ -145,11 +158,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+3600.000000"
       },
       {
+        "completed_at": "T0+3600.000000",
         "created_at": "T0+3600.000000",
         "details": null,
         "document_id": null,
@@ -163,11 +178,13 @@
         "operation_type": "graph_maintenance",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+3600.000000",
         "status": "completed",
         "task_type": "graph_maintenance",
         "updated_at": "T0+3600.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "wolfsried-buch",
@@ -189,11 +206,13 @@
           "total": 3
         },
         "retry_count": 0,
+        "started_at": "T0+0.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+0.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "wolfsried-buch",
@@ -207,6 +226,7 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+0.000000"

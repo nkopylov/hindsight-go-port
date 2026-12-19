@@ -14,39 +14,12 @@
   "body": {
     "results": [
       {
-        "id": "a1913217-0138-41c9-85b6-62516bd1f767",
-        "text": "The Carrow cottage got a new boiler from plumber Wenna Ivers in early January 2026.",
+        "id": "0d841c7b-e51b-4419-b1e8-c23a15eac963",
+        "text": "Hollis Merriweather replaced four broken tiles on the Carrow cottage on the morning of March 1, 2026.",
         "type": "observation",
         "entities": [
           "Carrow cottage",
-          "Wenna Ivers",
-          "boiler"
-        ],
-        "context": null,
-        "occurred_start": null,
-        "occurred_end": null,
-        "mentioned_at": "2026-01-08T13:00:00+00:00",
-        "document_id": null,
-        "metadata": {},
-        "chunk_id": null,
-        "tags": [],
-        "source_fact_ids": null,
-        "scores": {
-          "final": 1.0715981735159816,
-          "reranker": null,
-          "semantic": 0.6119560412591174,
-          "keyword": null
-        },
-        "attachments": null
-      },
-      {
-        "id": "94bb983a-4adf-409c-87ef-1cd204974d79",
-        "text": "Hollis Merriweather replaced four broken tiles on the Carrow cottage on March 1, 2026.",
-        "type": "observation",
-        "entities": [
-          "Carrow cottage",
-          "Hollis Merriweather",
-          "roof tiles"
+          "Hollis Merriweather"
         ],
         "context": null,
         "occurred_start": "2026-02-28T23:00:00+00:00",
@@ -57,22 +30,22 @@
         "chunk_id": null,
         "tags": [],
         "source_fact_ids": null,
+        "proof_count": 1,
         "scores": {
-          "final": 0.7698401826484018,
+          "final": 1.2097488584474887,
           "reranker": null,
-          "semantic": 0.5831088341853693,
+          "semantic": 0.4296248385198368,
           "keyword": null
         },
         "attachments": null
       },
       {
-        "id": "cf8c10b3-3eca-4e4f-8447-02d1ea60611e",
-        "text": "Roofer Hollis Merriweather replaced four broken tiles on the Carrow cottage. | When: March 1, 2026 | Where: Carrow cottage | Involving: Hollis Merriweather (roofer)",
+        "id": "6980e52d-43ec-4b38-9e8e-2fde238edfc0",
+        "text": "Roofer Hollis Merriweather replaced four broken tiles on the Carrow cottage on the morning of March 1, 2026 | When: Morning of March 1, 2026 | Where: Carrow cottage | Involving: Hollis Merriweather (roofer)",
         "type": "world",
         "entities": [
           "Carrow cottage",
-          "Hollis Merriweather",
-          "roof tiles"
+          "Hollis Merriweather"
         ],
         "context": "",
         "occurred_start": "2026-02-28T23:00:00+00:00",
@@ -83,36 +56,63 @@
         "chunk_id": "s18-clock_clock-roof_0",
         "tags": [],
         "source_fact_ids": null,
+        "proof_count": null,
         "scores": {
-          "final": 0.4399086757990868,
+          "final": 0.8468242009132421,
           "reranker": null,
-          "semantic": 0.5826792483073799,
+          "semantic": 0.34868825521136104,
           "keyword": null
         },
         "attachments": null
       },
       {
-        "id": "83c95175-fa47-4c81-9e88-62173e01e838",
-        "text": "The Carrow cottage got a new boiler from plumber Wenna Ivers in early January 2026. | When: In early January 2026 | Where: The Carrow cottage | Involving: Wenna Ivers (plumber)",
+        "id": "b19b17b7-a987-4a89-a322-553a03fa1c9a",
+        "text": "Carrow cottage got a new boiler installed by plumber Wenna Ivers in early January 2026 | When: Early January 2026 | Where: Carrow cottage | Involving: Wenna Ivers (plumber)",
         "type": "world",
         "entities": [
           "Carrow cottage",
-          "Wenna Ivers",
-          "boiler"
+          "Wenna Ivers"
         ],
         "context": "",
-        "occurred_start": null,
-        "occurred_end": null,
+        "occurred_start": "2025-12-31T23:00:00+00:00",
+        "occurred_end": "2026-01-07T23:00:00+00:00",
         "mentioned_at": "2026-01-08T13:00:00+00:00",
         "document_id": "clock-boiler",
-        "metadata": {},
+        "metadata": null,
         "chunk_id": "s18-clock_clock-boiler_0",
         "tags": [],
         "source_fact_ids": null,
+        "proof_count": null,
         "scores": {
-          "final": 0.10715981735159814,
+          "final": 0.4269771689497717,
           "reranker": null,
-          "semantic": 0.5570462443074176,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "2ee135d1-51fa-474d-b6c8-a59531ceed92",
+        "text": "The boiler at Carrow cottage was installed by plumber Wenna Ivers.",
+        "type": "observation",
+        "entities": [
+          "Carrow cottage",
+          "Wenna Ivers"
+        ],
+        "context": null,
+        "occurred_start": "2025-12-31T23:00:00+00:00",
+        "occurred_end": "2026-01-07T23:00:00+00:00",
+        "mentioned_at": "2026-01-08T13:00:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "proof_count": 1,
+        "scores": {
+          "final": 0.1067442922374429,
+          "reranker": null,
+          "semantic": 0.39405521118969977,
           "keyword": null
         },
         "attachments": null
@@ -121,28 +121,18 @@
     "trace": null,
     "entities": {
       "Carrow cottage": {
-        "entity_id": "6ec2c0a0-982a-45a5-828a-c63fb2fb3aa7",
+        "entity_id": "161ff639-402f-4dd1-8344-0430213e1431",
         "canonical_name": "Carrow cottage",
         "observations": []
       },
-      "Wenna Ivers": {
-        "entity_id": "7311a557-5fec-4a94-8217-01a1fc2a2069",
-        "canonical_name": "Wenna Ivers",
-        "observations": []
-      },
-      "boiler": {
-        "entity_id": "625b1abd-0926-4b37-a62a-7df04a2cabef",
-        "canonical_name": "boiler",
-        "observations": []
-      },
       "Hollis Merriweather": {
-        "entity_id": "79e86b12-24b3-4e04-9e49-c73a99cddda8",
+        "entity_id": "eed29dca-c266-466d-8200-461e97342f9c",
         "canonical_name": "Hollis Merriweather",
         "observations": []
       },
-      "roof tiles": {
-        "entity_id": "a1f65959-47fe-43f7-9221-012acb89022c",
-        "canonical_name": "roof tiles",
+      "Wenna Ivers": {
+        "entity_id": "2a6c343b-9dfd-4389-b023-8afe197cd25a",
+        "canonical_name": "Wenna Ivers",
         "observations": []
       }
     },
@@ -176,16 +166,6 @@
         "canonical_name": "Wenna Ivers",
         "entity_id": "E3",
         "observations": []
-      },
-      "boiler": {
-        "canonical_name": "boiler",
-        "entity_id": "E4",
-        "observations": []
-      },
-      "roof tiles": {
-        "canonical_name": "roof tiles",
-        "entity_id": "E5",
-        "observations": []
       }
     },
     "results": [
@@ -196,49 +176,23 @@
         "document_id": null,
         "entities": [
           "Carrow cottage",
-          "Wenna Ivers",
-          "boiler"
+          "Hollis Merriweather"
         ],
-        "id": "OBS2",
-        "mentioned_at": "T0-4478400.000000",
-        "metadata": {},
-        "occurred_end": null,
-        "occurred_start": null,
-        "scores": {
-          "final": 1.0715981735159816,
-          "keyword": null,
-          "reranker": null,
-          "semantic": 0.6119560412591174
-        },
-        "source_fact_ids": null,
-        "tags": [],
-        "text": "The Carrow cottage got a new boiler from plumber Wenna Ivers in early January 2026.",
-        "type": "observation"
-      },
-      {
-        "attachments": null,
-        "chunk_id": null,
-        "context": null,
-        "document_id": null,
-        "entities": [
-          "Carrow cottage",
-          "Hollis Merriweather",
-          "roof tiles"
-        ],
-        "id": "OBS3",
+        "id": "OBS1",
         "mentioned_at": "T0-7200.000000",
         "metadata": {},
         "occurred_end": "T0-36000.000000",
         "occurred_start": "T0-36000.000000",
+        "proof_count": 1,
         "scores": {
-          "final": 0.7698401826484018,
+          "final": 1.2097488584474887,
           "keyword": null,
           "reranker": null,
-          "semantic": 0.5831088341853693
+          "semantic": 0.4296248385198368
         },
         "source_fact_ids": null,
         "tags": [],
-        "text": "Hollis Merriweather replaced four broken tiles on the Carrow cottage on March 1, 2026.",
+        "text": "Hollis Merriweather replaced four broken tiles on the Carrow cottage on the morning of March 1, 2026.",
         "type": "observation"
       },
       {
@@ -248,23 +202,23 @@
         "document_id": "clock-roof",
         "entities": [
           "Carrow cottage",
-          "Hollis Merriweather",
-          "roof tiles"
+          "Hollis Merriweather"
         ],
         "id": "MU2",
         "mentioned_at": "T0-7200.000000",
         "metadata": {},
         "occurred_end": "T0-36000.000000",
         "occurred_start": "T0-36000.000000",
+        "proof_count": null,
         "scores": {
-          "final": 0.4399086757990868,
+          "final": 0.8468242009132421,
           "keyword": null,
           "reranker": null,
-          "semantic": 0.5826792483073799
+          "semantic": 0.34868825521136104
         },
         "source_fact_ids": null,
         "tags": [],
-        "text": "Roofer Hollis Merriweather replaced four broken tiles on the Carrow cottage. | When: March 1, 2026 | Where: Carrow cottage | Involving: Hollis Merriweather (roofer)",
+        "text": "Roofer Hollis Merriweather replaced four broken tiles on the Carrow cottage on the morning of March 1, 2026 | When: Morning of March 1, 2026 | Where: Carrow cottage | Involving: Hollis Merriweather (roofer)",
         "type": "world"
       },
       {
@@ -274,24 +228,50 @@
         "document_id": "clock-boiler",
         "entities": [
           "Carrow cottage",
-          "Wenna Ivers",
-          "boiler"
+          "Wenna Ivers"
         ],
         "id": "MU1",
         "mentioned_at": "T0-4478400.000000",
-        "metadata": {},
-        "occurred_end": null,
-        "occurred_start": null,
+        "metadata": null,
+        "occurred_end": "T0-4528800.000000",
+        "occurred_start": "T0-5133600.000000",
+        "proof_count": null,
         "scores": {
-          "final": 0.10715981735159814,
+          "final": 0.4269771689497717,
           "keyword": null,
           "reranker": null,
-          "semantic": 0.5570462443074176
+          "semantic": null
         },
         "source_fact_ids": null,
         "tags": [],
-        "text": "The Carrow cottage got a new boiler from plumber Wenna Ivers in early January 2026. | When: In early January 2026 | Where: The Carrow cottage | Involving: Wenna Ivers (plumber)",
+        "text": "Carrow cottage got a new boiler installed by plumber Wenna Ivers in early January 2026 | When: Early January 2026 | Where: Carrow cottage | Involving: Wenna Ivers (plumber)",
         "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Carrow cottage",
+          "Wenna Ivers"
+        ],
+        "id": "OBS4",
+        "mentioned_at": "T0-4478400.000000",
+        "metadata": {},
+        "occurred_end": "T0-4528800.000000",
+        "occurred_start": "T0-5133600.000000",
+        "proof_count": 1,
+        "scores": {
+          "final": 0.1067442922374429,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.39405521118969977
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The boiler at Carrow cottage was installed by plumber Wenna Ivers.",
+        "type": "observation"
       }
     ],
     "source_facts": null,
