@@ -5,6 +5,8 @@ import (
 	"log/slog"
 	"time"
 
+	"github.com/google/uuid"
+
 	"github.com/nkopylov/hindsight-go-port/internal/audit"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
@@ -65,6 +67,13 @@ type Prep struct {
 	UpdateMode     string
 	IsAppend       bool
 	AppendBaseHash *string
+	// AppendSplit is the stored body and the appended text of an append merged into one item.
+	AppendSplit *AppendSplit
+	// AppendOperationIDs are the queued appends whose text this call adds; their marks are written
+	// with the body.
+	AppendOperationIDs []string
+	// AppendResumes is an append whose text the stored body already holds: it adds none.
+	AppendResumes  bool
 	ForceReextract bool
 	DeltaFullBody  *string
 	Stale          bool
@@ -302,6 +311,16 @@ func (p *Pipeline) Prepare(ctx context.Context, req Request) (*Prep, error) {
 
 	prep.IsAppend = prep.UpdateMode == "append" && req.IsFirstBatch
 	if prep.IsAppend {
+		itemOps := make([]string, len(items))
+		for i, it := range items {
+			if has(it, "append_operation_id") {
+				itemOps[i], _ = get(it, "append_operation_id").(string)
+				items[i] = without(it, "append_operation_id")
+			}
+			if itemOps[i] != "" {
+				prep.AppendOperationIDs = append(prep.AppendOperationIDs, itemOps[i])
+			}
+		}
 		base, err := p.Store.ReadDocumentBase(ctx, req.BankID, effective)
 		if err != nil {
 			return nil, err
@@ -314,10 +333,24 @@ func (p *Pipeline) Prepare(ctx context.Context, req Request) (*Prep, error) {
 		}
 		first := items[0]
 		hasExisting := existing != nil && *existing != ""
-		if hasExisting {
-			items = append([]Item{without(withContent(items[0], *existing), "attachment_filenames")}, items...)
+		nItems := len(items)
+		if hasExisting && len(prep.AppendOperationIDs) > 0 {
+			applied, err := p.Store.AppliedAppendOperations(ctx, prep.AppendOperationIDs, effective)
+			if err != nil {
+				return nil, err
+			}
+			var kept []Item
+			for i, it := range items {
+				if !applied[canonicalUUID(itemOps[i])] {
+					kept = append(kept, it)
+				}
+			}
+			items = kept
+			prep.AppendResumes = len(items) == 0
 		}
-		merged := false
+		if hasExisting {
+			items = append([]Item{without(withContent(first, *existing), "attachment_filenames")}, items...)
+		}
 		if len(items) > 1 {
 			parts := make([]string, len(items))
 			for i, it := range items {
@@ -341,12 +374,16 @@ func (p *Pipeline) Prepare(ctx context.Context, req Request) (*Prep, error) {
 					m.Set("attachment_filenames", names)
 				}
 				items = []Item{m}
-				merged = true
-			}
-			if hasExisting || merged {
-				if contents, err = BuildContents(items, req.DocumentTags, tz, p.Clock.Now); err != nil {
-					return nil, err
+				if hasExisting && req.FullDocumentBody == nil {
+					prep.AppendSplit = &AppendSplit{StoredBody: *existing, Tail: split.JoinDocumentParts(parts[1:])}
 				}
+			}
+		} else if prep.AppendResumes && hasExisting && req.FullDocumentBody == nil {
+			prep.AppendSplit = &AppendSplit{StoredBody: *existing}
+		}
+		if hasExisting || len(items) != nItems {
+			if contents, err = BuildContents(items, req.DocumentTags, tz, p.Clock.Now); err != nil {
+				return nil, err
 			}
 		}
 		if hasExisting && req.FullDocumentBody != nil {
@@ -373,4 +410,11 @@ func (p *Pipeline) Prepare(ctx context.Context, req Request) (*Prep, error) {
 		prep.DeltaFullBody = req.FullDocumentBody
 	}
 	return prep, nil
+}
+
+func canonicalUUID(s string) string {
+	if u, err := uuid.Parse(s); err == nil {
+		return u.String()
+	}
+	return s
 }

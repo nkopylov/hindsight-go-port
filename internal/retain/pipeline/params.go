@@ -41,7 +41,8 @@ func (c Content) Extract() extract.Content {
 		DocumentChunkIndex: c.DocumentChunkIndex, DocumentChunkCount: c.DocumentChunkCount}
 }
 
-var notReplayed = map[string]bool{"content": true, "document_id": true, "update_mode": true, "tags": true, "force_reextract": true}
+var notReplayed = map[string]bool{"content": true, "document_id": true, "update_mode": true, "tags": true, "force_reextract": true,
+	"append_operation_id": true}
 
 func get(item Item, key string) any {
 	v, _ := item.Get(key)

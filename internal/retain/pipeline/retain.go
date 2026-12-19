@@ -63,6 +63,7 @@ type stream struct {
 	mergedTags      []string
 	filenames       [][2]string
 	appendBaseHash  *string
+	appendOps       []string
 	outbox          OutboxFunc
 	changes         *history.ObservationChanges
 	docTrackingDone bool
@@ -250,7 +251,7 @@ func (p *Pipeline) streamRetain(ctx context.Context, req Request, prep *Prep, ch
 	}
 
 	s := &stream{bankID: req.BankID, docID: prep.DocumentID, isFirstBatch: req.IsFirstBatch, set: set,
-		appendBaseHash: prep.AppendBaseHash, outbox: req.Outbox, changes: changes,
+		appendBaseHash: prep.AppendBaseHash, appendOps: prep.AppendOperationIDs, outbox: req.Outbox, changes: changes,
 		filenames: attachmentFilenames(contents)}
 	if req.FullDocumentBody != nil {
 		s.combined = *req.FullDocumentBody
@@ -291,7 +292,7 @@ func (p *Pipeline) streamRetain(ctx context.Context, req Request, prep *Prep, ch
 	s.retainParams, s.mergedTags = BuildRetainParams(prep.Items, req.DocumentTags)
 
 	committed := false
-	if req.OperationID != "" && req.ChunkIndexOffset == 0 {
+	if req.OperationID != "" && req.ChunkIndexOffset == 0 && (!prep.IsAppend || prep.AppendResumes) {
 		var err error
 		if committed, err = p.Store.FactsAlreadyCommitted(ctx, req.OperationID, s.docID); err != nil {
 			slog.WarnContext(ctx, "Failed to check operation recovery state", "error", err)

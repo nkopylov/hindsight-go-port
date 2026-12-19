@@ -49,6 +49,20 @@ func itemOperationIDs(t *Task, opID string, n int) ([]string, bool, error) {
 	return slices.Repeat([]string{opID}, n), false, nil
 }
 
+// foldMemberIDs is the operation id of each member of a fold, primary first; nil without one.
+func foldMemberIDs(t *Task) []string {
+	v, _ := t.Payload.Get("_fold_members")
+	refs, _ := v.([]any)
+	var out []string
+	for _, r := range refs {
+		if m, ok := r.(*pyjson.OrderedMap); ok {
+			id, _ := m.Get("operation_id")
+			out = append(out, fmt.Sprint(id))
+		}
+	}
+	return out
+}
+
 // submittedOperationIDs is the id each operation's caller was given, in the same order: an async
 // retain answers with its parent while its children do the work, so a child maps to the
 // parent_operation_id of its result_metadata; an operation without one keeps its own.
@@ -71,21 +85,21 @@ func (x *Executor) submittedOperationIDs(ctx context.Context, operationIDs []str
 		return nil, err
 	}
 	defer c.Release()
-	rows, err := c.Query(ctx, "SELECT operation_id::text, result_metadata->>'parent_operation_id' FROM "+
-		x.Engine.Names.Table(ctx, "async_operations")+" WHERE operation_id = ANY($1::uuid[])", unique)
+	rows, err := c.Query(ctx, "SELECT operation_id, result_metadata FROM "+
+		x.Engine.Names.Table(ctx, "async_operations")+" WHERE operation_id = ANY($1)", unique)
 	if err != nil {
 		return nil, err
 	}
 	parents := map[string]string{}
 	for rows.Next() {
-		var id string
-		var parent *string
-		if err := rows.Scan(&id, &parent); err != nil {
+		var id uuid.UUID
+		var meta []byte
+		if err := rows.Scan(&id, &meta); err != nil {
 			rows.Close()
 			return nil, err
 		}
-		if parent != nil {
-			parents[id] = *parent
+		if p := metadataString(meta, "parent_operation_id"); p != "" {
+			parents[id.String()] = p
 		}
 	}
 	rows.Close()
@@ -100,4 +114,22 @@ func (x *Executor) submittedOperationIDs(ctx context.Context, operationIDs []str
 		}
 	}
 	return out, nil
+}
+
+// metadataString is a string field of a result_metadata document; "" when absent or not a string.
+func metadataString(meta []byte, key string) string {
+	if len(meta) == 0 {
+		return ""
+	}
+	v, err := pyjson.LoadsString(string(meta))
+	if err != nil {
+		return ""
+	}
+	m, _ := v.(*pyjson.OrderedMap)
+	if m == nil {
+		return ""
+	}
+	s, _ := m.Get(key)
+	str, _ := s.(string)
+	return str
 }

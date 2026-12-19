@@ -3,8 +3,10 @@ package store
 import (
 	"context"
 	"errors"
+	"slices"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
@@ -125,4 +127,59 @@ func (s *Store) FactsAlreadyCommitted(ctx context.Context, operationID, document
 	}
 	flag, _ := m.Get("facts_committed")
 	return pyval.Truthy(flag) && len(committed) == 0 && len(docs) <= 1, nil
+}
+
+// AppliedAppendOperations are those of the queued appends whose text the document's stored body
+// already holds: documentID is in their appended_document_ids or facts_committed_document_ids.
+func (s *Store) AppliedAppendOperations(ctx context.Context, operationIDs []string, documentID string) (map[string]bool, error) {
+	var ids []string
+	for _, id := range operationIDs {
+		u, err := operationUUID(id)
+		if err != nil {
+			return nil, err
+		}
+		if !slices.Contains(ids, u.String()) {
+			ids = append(ids, u.String())
+		}
+	}
+	applied := map[string]bool{}
+	if len(ids) == 0 {
+		return applied, nil
+	}
+	c, err := s.Acquire(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer c.Release()
+	rows, err := c.Query(ctx, "SELECT operation_id, result_metadata FROM "+s.OperationsTable(ctx)+" WHERE operation_id = ANY($1)", ids)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id uuid.UUID
+		var raw *string
+		if err := rows.Scan(&id, &raw); err != nil {
+			return nil, err
+		}
+		if raw == nil {
+			continue
+		}
+		meta, err := pyjson.LoadsString(*raw)
+		if err != nil {
+			return nil, err
+		}
+		m, _ := meta.(*pyjson.OrderedMap)
+		if m == nil {
+			continue
+		}
+		for _, key := range []string{"appended_document_ids", "facts_committed_document_ids"} {
+			v, _ := m.Get(key)
+			l, _ := v.([]any)
+			if slices.Contains(l, any(documentID)) {
+				applied[id.String()] = true
+			}
+		}
+	}
+	return applied, rows.Err()
 }

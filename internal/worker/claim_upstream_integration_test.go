@@ -200,6 +200,20 @@ func TestPollerClaimUpstream(t *testing.T) {
 		}
 	})
 
+	run("fold_stops_at_a_peer_waiting_out_a_retry", func(t *testing.T) {
+		first := retain(t, "fold-retry-bank", "doc-a", "one", 3)
+		second := retain(t, "fold-retry-bank", "doc-a", "two", 2)
+		retain(t, "fold-retry-bank", "doc-a", "three", 1)
+		exec(t, `UPDATE `+table+` SET next_retry_at = now() + interval '1 hour', retry_count = 1 WHERE operation_id = $1`, second)
+		var got [][2]any
+		for _, task := range claimAll(t, "w-fold-retry") {
+			got = append(got, [2]any{task.OperationID, len(task.Folded)})
+		}
+		if len(got) != 1 || got[0] != [2]any{first, 0} {
+			t.Fatalf("claimed %v, want only %s with no peers", got, first)
+		}
+	})
+
 	cycle := func(t *testing.T, p *Poller) (acquires int64, begins int, claimed int) {
 		t.Helper()
 		a0, b0 := db.Stat().AcquireCount(), tracer.count()

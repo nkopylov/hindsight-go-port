@@ -214,7 +214,7 @@ var targets = []target{
 		local: func(t testing.TB, _ *oracle.Pool, a *pyjson.OrderedMap) any {
 			out := []any{}
 			for b := range IterRawSubBatches(getItems(a), getInt(a, "tokens_per_batch", 0), chunkingOf(a), getBase(a), counter()) {
-				out = append(out, om("contents", itemsJSON(b.Contents), "origins", intsJSON(b.Origins), "full_document_body", strPtrJSON(b.FullDocumentBody), "chunk_count", b.ChunkCount))
+				out = append(out, om("contents", itemsJSON(b.Contents), "origins", intsJSON(b.Origins), "item_body", strPtrJSON(b.ItemBody), "chunk_count", b.ChunkCount, "append_base", strPtrJSON(b.AppendBase)))
 			}
 			return out
 		},

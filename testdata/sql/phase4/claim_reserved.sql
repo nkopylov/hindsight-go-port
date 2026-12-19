@@ -34,7 +34,6 @@
                   doc_peer.status = 'processing'
                   OR (doc_peer.status = 'pending'
                       AND doc_peer.task_payload IS NOT NULL
-                      AND (doc_peer.next_retry_at IS NULL OR doc_peer.next_retry_at <= NOW())
                       AND (doc_peer.created_at < o.created_at
                            OR (doc_peer.created_at = o.created_at
                                AND doc_peer.operation_id < o.operation_id)))

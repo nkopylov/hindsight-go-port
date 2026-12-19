@@ -9,7 +9,8 @@ import (
 )
 
 // KeySerializationSQL keeps one serialization_key to a single in-flight run, claimed oldest first;
-// alias is the candidate row's alias in table.
+// an older pending peer holds the line even while it waits out a retry. alias is the candidate row's
+// alias in table.
 func KeySerializationSQL(table, alias string) string {
 	return `
         (` + alias + `.serialization_key IS NULL OR NOT EXISTS (
@@ -21,7 +22,6 @@ func KeySerializationSQL(table, alias string) string {
                   doc_peer.status = 'processing'
                   OR (doc_peer.status = 'pending'
                       AND doc_peer.task_payload IS NOT NULL
-                      AND (doc_peer.next_retry_at IS NULL OR doc_peer.next_retry_at <= NOW())
                       AND (doc_peer.created_at < ` + alias + `.created_at
                            OR (doc_peer.created_at = ` + alias + `.created_at
                                AND doc_peer.operation_id < ` + alias + `.operation_id)))

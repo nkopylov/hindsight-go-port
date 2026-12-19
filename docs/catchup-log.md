@@ -386,6 +386,25 @@ target (DV6-10).
   as `retain/scan_split`. The scan chunker itself (outline, split call, pieces, extractor and sub-batch hooks, the
   `Split` response schema) is not ported yet.
 
+### L1: queued appends, frozen append chunks, structured entry split, tail-only redaction (PR 4)
+
+Branch `sync/l1-append`. Ported:
+
+| Commit | Go change | Tests |
+|---|---|---|
+| `d61be0d44` | an older pending retain on the same document holds the line while it waits out a retry (`KeySerializationSQL`, the claim SQL); the fold reads peers with a `ready` column and stops at the first one still waiting; a cancelled member of a fold defers the fold (`DeferOperation`) instead of completing its live peers; every fold member's cancel is checked | `a_retain_waiting_out_a_retry_holds_the_line`, `fold_stops_at_a_peer_waiting_out_a_retry`, `TestFoldMemberCancelUpstream`; `internal/queue/testdata/serialization.json`; phase-4 claim SQL goldens |
+| `babef1f73` | each append item carries its `append_operation_id`; an append already applied (`appended_document_ids` or `facts_committed_document_ids` in the operation's `result_metadata`) is dropped before the merge; the mark is written with the document (`store.PersistAppendApplied`) on the full, recovery and delta paths; `submittedOperationIDs` reads `result_metadata` like `_submitted_operation_ids` | `TestAppendRetryAppliesOnceUpstream`, `TestOversizedAppendRetryUpstream` (the Postgres cases of `test_append_retry_applies_once.py`) |
+| `d8d03e044` | an append keeps the stored chunks and re-cuts only the last one with the new tail (`frozenAppendChunks`, `ChunkEndsBody`); a re-cut chunk of an undated append keeps the date of the facts it held (`firstRetainedDate`) | `TestAppendFreezesStoredChunksUpstream` (the engine cases of `test_append_freezes_stored_chunks.py`), `TestChunkEndsBodyShapesUpstream`; oracle `retain.chunk_ends_body` |
+| `31c52125f` | an oversized conversation turn, JSONL line or lone object is split into entries that keep its other fields (`splitStructuredEntry`); plain text split when the envelope would take over a quarter of a piece | `entrysplit_test.go` (`test_chunking_split_entry.py`); chunking oracle (`iter_chunks`, `chunk_text`) |
+| `a047b408e` | an oversized append redacts only its tail and joins it to the stored body after screening (`RawSubBatch.ItemBody`/`AppendBase`) | `TestAppendUnderRedactionUpstream`, `TestScreeningAnAppendRedactsOnlyTheTail`; oracle `iter_raw_sub_batches`, `iter_sub_batches` |
+
+Not ported: `f61278adf` and the store-owned cases of `test_append_retry_applies_once.py` and
+`test_memories_extension.py` (store-owned documents refuse startup, DV-09); the HTTP and queued transports of
+`test_append_freezes_stored_chunks.py` (the engine cases cover the same path); `test_92c`/`test_92d` (live-model
+system tests). Replays R02, R04, R06, R07 and R08 are green (only P2-DV-31 accepted).
+The phase-4 SQL renderer (`tools/goldens/render_sql_phase4.py`) stops at 1.3.3 on
+`_record_mental_model_refresh_failure(pause_automatic=…)` (L4); the claim goldens were rendered one by one.
+
 ### L5 LLM layer
 
 Branch `sync/l5-llm`. Ported: 8d2fd7d0b (default model `gpt-6-luna`), the version bump 931ace5ed/a37f1f3bc/b4d423257
