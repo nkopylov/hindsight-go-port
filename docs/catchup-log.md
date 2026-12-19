@@ -541,6 +541,38 @@ Agent-days: 1. New deviation rows: DV-M1.
 `abstained` and prompt token counts (L4); `TestOracleZone` green. `testdata/recall/http/main.json` still has the
 1.3.0 422 message for a wordless query; stage 1b re-records it.
 
+### L3 text2date
+
+`8a4563fde` and `a5c7feca3` (D-1): recall's default date finder is text2date 0.1.3, ported to Go as
+`internal/text2date` (pure Go, no cgo). It loads the shipped hs-date-1 weights (`go:embed`, 9.7 MB, F16 read as
+float32), folds the LayerNorms and the attention scale into the matrices as `Parser._fold` does, and runs the
+byte encoder and greedy decoder op for op (conv1d, LayerNorm without affine, fused qkv attention, cached decoder,
+lowest token probability, 256 bytes, 24 steps). `resolve.py` is ported whole, with `holidays.json` and the
+southern-hemisphere zones of `_is_southern` (`tools/text2date/data.py --check`). `temporal.NewQueryAnalyzer`
+is `create_query_analyzer`: `HINDSIGHT_API_QUERY_ANALYZER=dateparser` keeps the dateparser analyzer, anything else
+gives `temporal.Text2DateAnalyzer` (first range, both ends, whole naive days, read on the reference's wall-clock
+day), with upstream's warning when `QUERY_ANALYZER_LANGUAGES` is set. `pipeline.Deps.Analyzer` is now the
+`temporal.QueryAnalyzer` interface; the recall and reflect handlers, consolidation's runtime and the retain
+driver test build it from the config. Config logs upstream's `Invalid query analyzer` warning.
+`TEXT2DATE_MIN_CONFIDENCE` is honoured (default 0.5); `TEXT2DATE_WEIGHTS` is not (DV-L3T3). The child process
+and its 10 s kill are not ported: Go runs the model in the calling goroutine (DV-L3T1).
+
+Tests:
+
+- Ported upstream `test_text2date_query_analyzer.py` (all but the two child-process tests) as
+  `internal/temporal/text2date_test.go` and `internal/config/query_analyzer_test.go`.
+- Corpus `testdata/text2date/` (`tools/text2date/corpus.py --check`): 8,662 rows: the 6,857 queries of
+  `testdata/temporal/corpus.jsonl`, the 105 README examples, and 1,700 rows in the 16 languages text2date names
+  (`tools/text2date/phrases.py`). Go equals Python 0.1.3 on all 8,964 pieces (chunks, codes, ranges): 100%.
+  The largest difference of the lowest token probability is 4.95e-6. `accepted.jsonl` is empty (DV-L3T2).
+- Oracle `tools/pyoracle/ns_text2date.py`, `HS_ORACLE=1 go test ./internal/text2date -run TestOracle`:
+  chunks, encode, decode and resolve 100,000 generated cases each, 0 mismatches; code, parse and analyze
+  10,000 each, 0 differences.
+- `BenchmarkParse` (Apple M5 Pro, one goroutine): 5.0 ms for "what did I decide last week", 4.2 ms with no date,
+  45 ms for a 260-byte text. Python 0.1.3 on the same machine (Accelerate): 1.1, 0.9 and 3.5 ms. The Go
+  matrix kernel is scalar float32 (7.7 GMAC/s); a SIMD kernel would close most of the gap. The loaded parser
+  holds 19.7 MiB of heap, once per process.
+
 ## v1.3.0..47831d5, 2026-12-15 (rehearsal, P6.20)
 
 A triage rehearsal on a real range. Nothing was ported. `47831d5` is upstream `main`, not a release: no tag

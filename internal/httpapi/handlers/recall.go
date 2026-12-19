@@ -32,9 +32,6 @@ func init() { registrars = append(registrars, (*Server).registerRecall) }
 
 const recallPath = "/v1/default/banks/{bank_id}/memories/recall"
 
-// defaultAnalyzerLanguages are the analyzer's languages when none are configured.
-var defaultAnalyzerLanguages = []string{"en", "ru", "de"}
-
 type recaller struct {
 	s         *Server
 	svc       *pipeline.Service
@@ -56,11 +53,7 @@ func (s *Server) registerRecall() error {
 	if err != nil {
 		return err
 	}
-	langs := defaultAnalyzerLanguages
-	if st.QueryAnalyzerLanguages != nil {
-		langs = *st.QueryAnalyzerLanguages
-	}
-	an, err := temporal.NewAnalyzer(langs, dateparse.Searcher{})
+	an, err := temporal.NewQueryAnalyzer(st.QueryAnalyzer, st.QueryAnalyzerLanguages, dateparse.Searcher{})
 	if err != nil {
 		return err
 	}

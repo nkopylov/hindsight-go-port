@@ -9,6 +9,12 @@ LLM prompts, schema and API contract are taken from it unchanged.
 Copyright (c) 2025 Vectorize AI, Inc. Licensed under the MIT License
 (full text in `LICENSE` and in `reference/LICENSE`).
 
+## text2date
+
+`internal/text2date` is a Go port of text2date 0.1.3 (https://github.com/hindsightai/text2date) and ships its
+model weights (hs-date-1) and holiday table unchanged. Copyright (c) 2026 Vectorize AI, Inc. Licensed under the
+MIT License (full text in `third_party/text2date/LICENSE`).
+
 ## LoCoMo
 
 `corpus/locomo/` and `corpus/queries/locomo.yaml` contain a slice of the LoCoMo dataset
