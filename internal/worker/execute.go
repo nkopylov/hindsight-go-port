@@ -445,9 +445,24 @@ func (x *Executor) batchRetain(ctx context.Context, t *Task, opID string) error 
 			return nil
 		}
 	}
-	_, err := x.Retain.RetainBatchAsync(ctx, entry.Request{BankID: bankID, Items: items, RC: &engine.RequestContext{Internal: true},
+	itemOpIDs, folded, err := itemOperationIDs(t, opID, len(items))
+	if err != nil {
+		return err
+	}
+	submitted, err := x.submittedOperationIDs(ctx, itemOpIDs)
+	if err != nil {
+		return err
+	}
+	eventOpID, eventItemOpIDs := opID, []string(nil)
+	if len(submitted) > 0 {
+		eventOpID = submitted[0]
+	}
+	if folded {
+		eventItemOpIDs = submitted
+	}
+	_, err = x.Retain.RetainBatchAsync(ctx, entry.Request{BankID: bankID, Items: items, RC: &engine.RequestContext{Internal: true},
 		DocumentTags: tags, OperationID: opID, Strategy: payloadString(t, "strategy"),
-		OutboxFactory: x.Retain.RetainOutboxFactory(bankID, opID)})
+		OutboxFactory: x.Retain.RetainOutboxFactoryItems(bankID, eventOpID, eventItemOpIDs)})
 	if err != nil {
 		return err
 	}

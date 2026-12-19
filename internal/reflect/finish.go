@@ -575,15 +575,12 @@ func (a *agent) logCompletion(answer string, iterations int, forced bool) {
 		}
 		return strings.Join(l, ", ")
 	}
-	preview := answer
-	if pyfmt.Len(answer) > 100 {
-		preview = pyfmt.Slice(answer, 0, 100) + "..."
-	}
 	mode := "done"
 	if forced {
 		mode = "forced"
 	}
-	a.logf(slog.LevelInfo, "%s | query='%s...' | iterations=%d | llm=[%s] (%dms) | tools=[%s] (%dms) | other=%dms | "+
-		"tokens=in:%d,out:%d | answer='%s' | total=%dms", mode, pyfmt.Slice(a.p.Query, 0, 50), iterations, join(calls),
-		llmMS, join(tools), toolsMS, elapsed-llmMS-toolsMS, a.usage.InputTokens, a.usage.OutputTokens, preview, elapsed)
+	a.logf(slog.LevelInfo, "%s | query_length=%d | iterations=%d | llm=[%s] (%dms) | tools=[%s] (%dms) | other=%dms | "+
+		"tokens=in:%d,out:%d | answer_length=%d | total=%dms", mode, pyfmt.Len(a.p.Query), iterations, join(calls),
+		llmMS, join(tools), toolsMS, elapsed-llmMS-toolsMS, a.usage.InputTokens, a.usage.OutputTokens, pyfmt.Len(answer), elapsed)
+	a.logf(slog.LevelDebug, "query preview: %s | answer preview: %s", pyval.Repr(pyfmt.Slice(a.p.Query, 0, 50)), pyval.Repr(pyfmt.Slice(answer, 0, 100)))
 }

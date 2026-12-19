@@ -342,6 +342,32 @@ Rollback (D-3): the first Go release with this chain migrates familyclaw's schem
 rollback is the pre-deploy dump plus v0.2.1. v0.2.1 refuses `987888d4c7fa`, and Python 1.3.0 is no longer a
 target (DV6-10).
 
+### L5 worker and admin
+
+Seven commits of lane L5: pg0, worker, admin, log lines and the webhook payload. No LLM calls.
+
+| Commit | Go change | Tests |
+|---|---|---|
+| `61c01ecbe` pg0, instance already running | none: `pg0.Instance.Start` has used a running instance since P1.11 | `TestStartUsesInstanceAlreadyRunning`; new `TestStartAlreadyRunningWithFailingStatusCheckRetries` (a failing status check falls through to the retry) |
+| `aac54f7f1` pg0, stop on failed startup | `startEngine` resolves pg0 under the process context, not the model-init timeout, so a start that outlives the timeout finishes and is then stopped; a timeout now fails the startup even when every init step returned. Every other failure path already stopped the instance it started, and one that was already running is left alone. Upstream's `stop_sync` for atexit has no Go counterpart: Go stops pg0 in a deferred call | `TestStartEngineTimeoutStopsThePg0ItStarted` (fake pg0 CLI; failed before: the start was killed halfway and never stopped) |
+| `28bce11df` worker retry budget | `Poller.Shutdown` hands rows back with `queue.ReleaseOwnProcessingTasks` (no `retry_count` change, nothing failed). Only `Poller.exitSelf`, the self-exit after a terminal write that never lands (upstream `_exit_process`), keeps the charging reclaim. Startup recovery is unchanged | `TestShutdownReleasesCancelledTask` and `TestShutdownCancelWaitIsBounded` want `retry_count` 0; new `TestShutdownSignalledStopHandsBackRowAtRetryBudget`, `TestShutdownSelfExitCountsAgainstRetryBudget`; `TestShutdownFailsRowOverRetryBudget` runs on a self-exit |
+| `8c3486b26` admin streaming | backup streams COPY into the zip member, restore streams the member into COPY; `WriteStrippedCopy` (upstream `_iter_stripped_copy`) rewrites a dropped-column stream through a pipe in ~1 MiB writes. Error texts follow 1.3.3 (`Backup stream ends mid-tuple`), so `StructError` is gone. The oracle function `admin.strip_binary_copy_fields` is replaced by `admin.iter_stripped_copy` (chunk boundaries compared too) | `TestOracleIterStrippedCopy` 10,000 cases, 0 mismatches; upstream chunk-size and truncation tests; `TestDBBackupRestoreMemoryDoesNotGrowWithTableSize` (24 × 1 MiB rows; before: 76, 56 and 193 MB allocated for backup, restore and stripping restore, limit 6 MB); `scripts/p6/backup-xcompat.sh` 14/14 |
+| `39b1d3ad1` retain error log | none: Go's 500 log line never had the input summary (DV-48) | — |
+| `10a1d6233` recall/reflect log lines | lengths instead of text in `trace.StartLine`, `trace.QueryLine`, the reflect start, wall-clock timeout and summary lines and the tool summaries; DEBUG previews (`trace.QueryPreviewLine`, reflect start, reflect summary). Only log lines change in `internal/recall` and `internal/reflect` | `trace_test.go` (length lines, preview); `TestSummarizeInputCarriesQueryLength` |
+| `f459ff68d` webhook operation id | `Executor.batchRetain` maps each item to its queued operation (the fold members' ids, else the task's) and that to the parent the caller was given (`submittedOperationIDs`, from `result_metadata.parent_operation_id`); `entry.RetainOutboxFactoryItems` gives a folded execution one event id per item | `TestRetainCompletedWebhookUpstream`: `test_async_retain_webhook_reports_the_returned_operation_id/{1,2}` and `test_folded_retains_each_report_their_own_operation_id` (all three failed before); the old Go-only check that the event carried the child id now checks one id per batch, as upstream |
+
+Decisions:
+
+- `backup-xcompat` restores the 1.3.0 synthetic dump `testdata/seed/p1.dump`, so it now migrates it to the
+  schema head with Go's chain (at the dump's own embedding dimension) before `xcompat-extra.sql`, which now also
+  fills `sessions`, `session_turns` and `session_moments`. Without this the check stopped on the missing
+  `public.sessions`.
+- `tools/pyoracle/seeds.py` stops at `ns_webhooks`, which has no `seeds()` (before this lane). The admin seeds
+  were written from `ns_admin.seeds()` with the same rendering; the other seed files are unchanged.
+- The `done` tool line of upstream's reflect summary has no Go counterpart: the Go agent never logged it.
+- `harness/familyclaw/journal_queries.py` reads the query from the old `[RECALL …] Query: '…'` line. Against a
+  Go release with this change it finds no queries; it is not changed here.
+
 ### L5: routes and schemas
 
 The route table, request models, response models and served spec come from the 1.3.3 openapi
