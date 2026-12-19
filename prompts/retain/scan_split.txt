@@ -1,0 +1,4 @@
+Below is the outline of an AI agent's work session: one line per turn (id, role, size, opening). Split it into consecutive pieces of work. A piece of work is one task the agent took on, from the request through every attempt to its verdict or feedback and the agent's reflection on it: a piece never ends before the turn that judges its outcome. Return the turn id where each piece starts. Do not merge separate tasks; do not split one task.
+
+OUTLINE ({n} turns):
+{outline}

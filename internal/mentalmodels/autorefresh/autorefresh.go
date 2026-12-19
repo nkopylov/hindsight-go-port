@@ -20,7 +20,7 @@ import (
 )
 
 // scopeReachesUntagged is the predicate "an untagged write can make this model stale".
-const scopeReachesUntagged = "((tags IS NULL OR tags = '{}') OR trigger ? 'tag_groups')"
+const scopeReachesUntagged = "((tags IS NULL OR tags = '{}') OR jsonb_typeof(trigger->'tag_groups') = 'array')"
 
 // SubmitFunc queues one refresh; submit.RefreshMentalModel by default.
 type SubmitFunc func(ctx context.Context, e *engine.Engine, rc *engine.RequestContext, bankID, mentalModelID string, o submit.RefreshOptions) (*submit.Result, error)

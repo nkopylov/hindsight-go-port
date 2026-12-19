@@ -31,16 +31,16 @@ const dedupTitle = "_DedupDecision"
 // DedupDecision is the focused merge-or-keep verdict on one near-twin pair.
 type DedupDecision struct {
 	Action string
-	Text   string
 	Reason string
+	Text   string
 }
 
 // ModelDumpJSON is the verdict as compact model JSON.
 func (d DedupDecision) ModelDumpJSON() string {
 	m := pyjson.NewOrderedMap()
 	m.Set("action", d.Action)
-	m.Set("text", d.Text)
 	m.Set("reason", d.Reason)
+	m.Set("text", d.Text)
 	s, _ := pyjson.Dumps(m, pyjson.Options{Separators: &[2]string{",", ":"}})
 	return s
 }
@@ -91,7 +91,7 @@ func ValidateDedupDecision(v any) (DedupDecision, error) {
 	for _, f := range []struct {
 		key string
 		dst *string
-	}{{"text", &d.Text}, {"reason", &d.Reason}} {
+	}{{"reason", &d.Reason}, {"text", &d.Text}} {
 		x, ok := m.Get(f.key)
 		if !ok {
 			continue
@@ -208,13 +208,9 @@ func (d *Dedup) Adjudicate(ctx context.Context, anchorText, anchorVec string, ta
 		}
 		anchorVec = pyfmt.ReprFloatList(vecs[0])
 	}
-	match := tags.Any
-	if len(tagList) > 0 {
-		match = tags.AllStrict
-	}
 	results, err := d.Probe(ctx, recall.UnifiedQuery{BankID: d.BankID, FactTypes: []string{"observation"},
 		QueryEmbedding: anchorVec, QueryText: anchorText, Limit: DedupTopK, TemporalSemanticThreshold: 0.1,
-		Filter: recall.Filter{Tags: tagList, TagsMatch: match}, EnableTextSearch: true})
+		Filter: recall.Filter{Tags: tagList, TagsMatch: tags.Exact}})
 	if err != nil {
 		return DedupOutcome{}, err
 	}

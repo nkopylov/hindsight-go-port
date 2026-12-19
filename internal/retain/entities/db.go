@@ -3,6 +3,7 @@ package entities
 import (
 	"context"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 	"sync/atomic"
@@ -205,29 +206,35 @@ func (r *Resolver) probe(ctx context.Context, c *tx.Conn, bankID string, mention
 		}
 	}
 	slices.Sort(texts)
-	var labelTexts, fuzzyTexts []string
-	for _, t := range texts {
-		if opts.isLabel(t) {
-			labelTexts = append(labelTexts, t)
-		} else {
-			fuzzyTexts = append(fuzzyTexts, t)
-		}
-	}
-	var rows []pg.EntityCandidate
+	// Every text is looked up by exact name first; a regular text's hit is final (an identical
+	// name scores 1.0) and label texts never go further.
+	var exact, probed []pg.EntityCandidate
+	exactTexts := map[string]bool{}
 	err := r.use(ctx, c, func(c *tx.Conn) error {
-		for _, batch := range chunked(labelTexts, r.BatchSize) {
-			got, err := r.PG.ProbeLabelEntities(ctx, c, bankID, batch)
+		for _, batch := range chunked(texts, r.BatchSize) {
+			got, err := r.PG.ProbeExactEntities(ctx, c, bankID, batch)
 			if err != nil {
 				return err
 			}
-			rows = append(rows, got...)
+			for _, row := range got {
+				if opts.isLabel(row.QueryText) || row.EntityKind != KindLabel {
+					exact = append(exact, row)
+					exactTexts[row.QueryText] = true
+				}
+			}
+		}
+		var fuzzyTexts []string
+		for _, t := range texts {
+			if !opts.isLabel(t) && !exactTexts[t] {
+				fuzzyTexts = append(fuzzyTexts, t)
+			}
 		}
 		for _, batch := range chunked(fuzzyTexts, r.BatchSize) {
 			got, err := r.PG.ProbeTrigramEntities(ctx, c, bankID, batch, r.MaxCandidates)
 			if err != nil {
 				return err
 			}
-			rows = append(rows, got...)
+			probed = append(probed, got...)
 		}
 		return nil
 	})
@@ -235,9 +242,7 @@ func (r *Resolver) probe(ctx context.Context, c *tx.Conn, bankID string, mention
 		return nil, CooccurrenceIndex{}, err
 	}
 	candidates := map[string][]Candidate{}
-	idToName := map[string]string{}
-	var ids []string
-	for _, row := range rows {
+	for _, row := range slices.Concat(exact, probed) {
 		cand := Candidate{ID: row.ID, CanonicalName: row.CanonicalName}
 		if row.LastSeen != nil {
 			z := utcZoned(*row.LastSeen)
@@ -247,13 +252,35 @@ func (r *Resolver) probe(ctx context.Context, c *tx.Conn, bankID string, mention
 			cand.MentionCount = *row.MentionCount
 		}
 		candidates[row.QueryText] = append(candidates[row.QueryText], cand)
+	}
+	if len(probed) == 0 {
+		return candidates, CooccurrenceIndex{}, nil
+	}
+	// Co-occurrence is read for the probed candidates, plus an exact hit an undecided mention
+	// names as nearby (its degree damps its vote).
+	nearbyOfUndecided := map[string]bool{}
+	for _, m := range mentions {
+		if !exactTexts[m.Text] {
+			for _, n := range m.Nearby {
+				nearbyOfUndecided[pyfmt.Lower(n.Text)] = true
+			}
+		}
+	}
+	idToName := map[string]string{}
+	var ids []string
+	fetch := func(row pg.EntityCandidate) {
 		if _, ok := idToName[row.ID]; !ok {
 			ids = append(ids, row.ID)
 		}
 		idToName[row.ID] = pyfmt.Lower(row.CanonicalName)
 	}
-	if len(ids) == 0 {
-		return candidates, CooccurrenceIndex{}, nil
+	for _, row := range probed {
+		fetch(row)
+	}
+	for _, row := range exact {
+		if nearbyOfUndecided[pyfmt.Lower(row.CanonicalName)] {
+			fetch(row)
+		}
 	}
 	slices.Sort(ids)
 	var pairs [][2]string
@@ -453,16 +480,32 @@ func (r *Resolver) FlushPendingStats(ctx context.Context, c *tx.Conn, stats *Sta
 			return strings.Compare(a.EntityID2, b.EntityID2)
 		})
 	}
+	lockSet := map[string]bool{}
+	for _, m := range mentionRows {
+		lockSet[m.EntityID] = true
+	}
+	for _, p := range pairRows {
+		lockSet[p.EntityID1], lockSet[p.EntityID2] = true, true
+	}
+	toLock := slices.Sorted(maps.Keys(lockSet))
 	return r.use(ctx, c, func(c *tx.Conn) error {
-		if len(mentionRows) > 0 {
-			if err := r.PG.FlushEntityMentionStats(ctx, c, mentionRows); err != nil {
-				return err
+		return c.Transaction(ctx, func(ctx context.Context) error {
+			// Every entity this flush touches, locked in one ascending pass before the writes.
+			for start := 0; start < len(toLock); start += 1000 {
+				if err := r.PG.LockEntitiesForUpdate(ctx, c, toLock[start:min(start+1000, len(toLock))]); err != nil {
+					return err
+				}
 			}
-		}
-		if len(pairRows) > 0 {
-			return r.PG.FlushEntityCooccurrences(ctx, c, pairRows)
-		}
-		return nil
+			if len(mentionRows) > 0 {
+				if err := r.PG.FlushEntityMentionStats(ctx, c, mentionRows); err != nil {
+					return err
+				}
+			}
+			if len(pairRows) > 0 {
+				return r.PG.FlushEntityCooccurrences(ctx, c, pairRows)
+			}
+			return nil
+		})
 	})
 }
 

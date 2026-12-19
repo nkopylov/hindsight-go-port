@@ -55,6 +55,11 @@
 {"id": "page-nots-2", "method": "POST", "path": "/v1/default/banks/pg-nots/pages", "json": {"name": "Kitchen", "source_query": "What do we cook?"}}
 {"id": "tree-a-pages", "method": "GET", "path": "/v1/default/banks/pg-a/pages/tree"}
 {"id": "tree-a-knowledge-base", "method": "GET", "path": "/v1/default/banks/pg-a/knowledge-base/tree"}
+{"id": "tree-a-basic", "method": "GET", "path": "/v1/default/banks/pg-a/pages/tree?detail=basic"}
+{"id": "tree-a-metadata", "method": "GET", "path": "/v1/default/banks/pg-a/pages/tree?detail=metadata"}
+{"id": "tree-a-basic-alias", "method": "GET", "path": "/v1/default/banks/pg-a/knowledge-base/tree?detail=basic"}
+{"id": "tree-a-detail-bogus", "method": "GET", "path": "/v1/default/banks/pg-a/pages/tree?detail=content"}
+{"id": "mm-get-a-basic", "method": "GET", "path": "/v1/default/banks/pg-a/mental-models/${m1}?detail=basic"}
 {"id": "tree-pdt", "method": "GET", "path": "/v1/default/banks/pg-pdt/pages/tree"}
 {"id": "mm-pdt", "method": "GET", "path": "/v1/default/banks/pg-pdt/mental-models/${m9}"}
 {"id": "mm-pdt-override", "method": "GET", "path": "/v1/default/banks/pg-pdt/mental-models/${m10}"}
@@ -136,12 +141,51 @@
 {"id": "mm-search-nots", "method": "GET", "path": "/v1/default/banks/pg-nots/mental-models/search?q=garden&limit=1"}
 {"id": "search-a-school", "method": "GET", "path": "/v1/default/banks/pg-a/pages/search?q=school&limit=1"}
 {"id": "mm-search-a-school", "method": "GET", "path": "/v1/default/banks/pg-a/mental-models/search?q=school&limit=1"}
+{"id": "search-ms-semantic", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=garden&min_scores=%7B%22semantic%22%3A%200.5%7D"}
+{"id": "search-ms-semantic-high", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=garden&min_scores=%7B%22semantic%22%3A%200.99%7D"}
+{"id": "mm-search-ms-semantic", "method": "GET", "path": "/v1/default/banks/pg-s/mental-models/search?q=garden&min_scores=%7B%22semantic%22%3A%200.5%7D"}
+{"id": "mm-search-ms-semantic-high", "method": "GET", "path": "/v1/default/banks/pg-s/mental-models/search?q=garden&min_scores=%7B%22semantic%22%3A%200.99%7D"}
+{"id": "search-ms-bm-keyword", "method": "GET", "path": "/v1/default/banks/pg-bm/pages/search?q=kids%20garden&limit=3&min_scores=%7B%22keyword%22%3A%200.05%7D"}
+{"id": "search-ms-bm-keyword-huge", "method": "GET", "path": "/v1/default/banks/pg-bm/pages/search?q=kids%20garden&limit=3&min_scores=%7B%22keyword%22%3A%201e9%7D"}
+{"id": "search-ms-bm-both", "method": "GET", "path": "/v1/default/banks/pg-bm/pages/search?q=kids%20garden&limit=3&min_scores=%7B%22semantic%22%3A%200.3%2C%20%22keyword%22%3A%200.01%7D"}
+{"id": "mm-search-ms-bm-keyword", "method": "GET", "path": "/v1/default/banks/pg-bm/mental-models/search?q=kids%20garden&limit=3&min_scores=%7B%22keyword%22%3A%200.05%7D"}
+{"id": "mm-search-ms-bm-keyword-huge", "method": "GET", "path": "/v1/default/banks/pg-bm/mental-models/search?q=kids%20garden&limit=3&min_scores=%7B%22keyword%22%3A%201e9%7D"}
+{"id": "mm-search-ms-bm-both", "method": "GET", "path": "/v1/default/banks/pg-bm/mental-models/search?q=kids%20garden&limit=3&min_scores=%7B%22semantic%22%3A%200.3%2C%20%22keyword%22%3A%200.01%7D"}
+{"id": "search-alias-ms-bm-keyword", "method": "GET", "path": "/v1/default/banks/pg-bm/knowledge-base/search?q=kids%20garden&limit=3&min_scores=%7B%22keyword%22%3A%200.05%7D"}
+{"id": "search-alias-ms-bm-keyword-huge", "method": "GET", "path": "/v1/default/banks/pg-bm/knowledge-base/search?q=kids%20garden&limit=3&min_scores=%7B%22keyword%22%3A%201e9%7D"}
+{"id": "search-alias-ms-bm-both", "method": "GET", "path": "/v1/default/banks/pg-bm/knowledge-base/search?q=kids%20garden&limit=3&min_scores=%7B%22semantic%22%3A%200.3%2C%20%22keyword%22%3A%200.01%7D"}
+{"id": "search-ms-nots-vector-only", "method": "GET", "path": "/v1/default/banks/pg-nots/pages/search?q=garden&min_scores=%7B%22semantic%22%3A%200.2%2C%20%22keyword%22%3A%209%7D"}
+{"id": "mm-search-ms-nots-vector-only", "method": "GET", "path": "/v1/default/banks/pg-nots/mental-models/search?q=garden&min_scores=%7B%22semantic%22%3A%200.99%7D"}
+{"id": "search-ms-reranker", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=garden&min_scores=%7B%22reranker%22%3A%200.1%7D"}
+{"id": "mm-search-ms-final", "method": "GET", "path": "/v1/default/banks/pg-s/mental-models/search?q=garden&min_scores=%7B%22final%22%3A%200.1%7D"}
+{"id": "search-alias-ms-semantic-final", "method": "GET", "path": "/v1/default/banks/pg-s/knowledge-base/search?q=garden&min_scores=%7B%22semantic%22%3A%200.1%2C%20%22final%22%3A%200.1%7D"}
+{"id": "search-ms-reranker-blank-q", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=%20&min_scores=%7B%22reranker%22%3A%200.1%7D"}
+{"id": "search-ms-reranker-missing-bank", "method": "GET", "path": "/v1/default/banks/pg-missing/pages/search?q=garden&min_scores=%7B%22reranker%22%3A%200.1%7D"}
+{"id": "search-ms-blank", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=garden&min_scores=%20"}
+{"id": "search-ms-empty-object", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=garden&min_scores=%7B%7D"}
+{"id": "search-ms-null-field", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=garden&min_scores=%7B%22semantic%22%3A%20null%7D"}
+{"id": "search-ms-string-number", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=garden&min_scores=%7B%22semantic%22%3A%20%220.5%22%7D"}
+{"id": "search-ms-bool", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=garden&min_scores=%7B%22semantic%22%3A%20true%7D"}
+{"id": "search-ms-int", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=garden&min_scores=%7B%22semantic%22%3A%201%7D"}
+{"id": "search-ms-extra-key", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=garden&min_scores=%7B%22semantic%22%3A%200.1%2C%20%22x%22%3A%201%7D"}
+{"id": "search-ms-bad-json", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=garden&min_scores=%7Bnope", "ignore": ["detail"]}
+{"id": "mm-search-ms-bad-json", "method": "GET", "path": "/v1/default/banks/pg-s/mental-models/search?q=garden&min_scores=nope", "ignore": ["detail"]}
+{"id": "search-ms-not-object", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=garden&min_scores=5"}
+{"id": "mm-search-ms-list", "method": "GET", "path": "/v1/default/banks/pg-s/mental-models/search?q=garden&min_scores=%5B1%5D"}
+{"id": "search-ms-bad-fields", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=garden&min_scores=%7B%22semantic%22%3A%20%22x%22%2C%20%22keyword%22%3A%20%7B%7D%7D"}
+{"id": "search-ms-bad-list-field", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=garden&min_scores=%7B%22semantic%22%3A%20%5B1%5D%7D"}
+{"id": "search-ms-bad-no-q", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?min_scores=5"}
+{"id": "search-ms-bad-limit0", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=garden&limit=0&min_scores=5"}
+{"id": "search-ms-bad-and-groups-bad", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=garden&tag_groups=nope&min_scores=5", "ignore": ["detail"]}
 {"id": "export-a-pages", "method": "GET", "path": "/v1/default/banks/pg-a/pages/export"}
 {"id": "export-a-knowledge-base", "method": "GET", "path": "/v1/default/banks/pg-a/knowledge-base/export"}
 {"id": "patch-rename", "method": "PATCH", "path": "/v1/default/banks/pg-a/pages/nodes/${p1}", "json": {"name": "Depot garden"}}
 {"id": "patch-rename-folder", "method": "PATCH", "path": "/v1/default/banks/pg-a/knowledge-base/nodes/${f2}", "json": {"name": "Office"}}
 {"id": "patch-rename-conflict", "method": "PATCH", "path": "/v1/default/banks/pg-a/pages/nodes/${p6}", "json": {"name": "depot GARDEN"}}
 {"id": "patch-move-conflict", "method": "PATCH", "path": "/v1/default/banks/pg-a/pages/nodes/${p7}", "json": {"parent_id": null}}
+{"id": "patch-rename-onto-taken", "method": "PATCH", "path": "/v1/default/banks/pg-a/pages/nodes/${p7}", "json": {"name": "TRAVEL"}}
+{"id": "patch-move-rename-onto-taken", "method": "PATCH", "path": "/v1/default/banks/pg-a/pages/nodes/${p2}", "json": {"name": "travel", "parent_id": null}}
+{"id": "patch-move-rename-onto-taken-tree", "method": "GET", "path": "/v1/default/banks/pg-a/pages/tree?detail=basic"}
 {"id": "patch-move-root", "method": "PATCH", "path": "/v1/default/banks/pg-a/pages/nodes/${p2}", "json": {"parent_id": null}}
 {"id": "patch-move-into", "method": "PATCH", "path": "/v1/default/banks/pg-a/pages/nodes/${p2}", "json": {"parent_id": "${f1}"}}
 {"id": "patch-move-subtree", "method": "PATCH", "path": "/v1/default/banks/pg-a/pages/nodes/${f1}", "json": {"parent_id": "${f3}"}}

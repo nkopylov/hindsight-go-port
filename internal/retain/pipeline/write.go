@@ -229,9 +229,8 @@ func MapResultsToContents(nContents int, facts []store.ProcessedFact, unitIDs []
 }
 
 // insertFactsAndLinks is the write half of a batch on its transaction: the facts, then (when any
-// were stored) the re-asserted entities, the unit postings, the temporal links, the semantic links
-// when semantic is set (within the batch, then phase 1's ANN links) and the causal links; the
-// outbox, when given, last.
+// were stored) the re-asserted entities, the unit postings, and in one insert the temporal, the
+// semantic (when semantic is set) and the causal links; the outbox, when given, last.
 func (p *Pipeline) insertFactsAndLinks(ctx context.Context, c *tx.Conn, bankID string, b *batch, ph *Phase1,
 	stats *entities.Stats, outbox OutboxFunc, semantic bool, threshold float64) ([][]string, error) {
 	stage.Set(ctx, "retain.phase2.insert_facts")
@@ -258,30 +257,19 @@ func (p *Pipeline) insertFactsAndLinks(ctx context.Context, c *tx.Conn, bankID s
 		if err := p.Entities.LinkUnitsToEntitiesBatch(ctx, c, pairs, stats); err != nil {
 			return nil, err
 		}
-		if _, err := links.CreateTemporalLinks(ctx, p.Store.PG, c, bankID, unitIDs, links.DefaultTimeWindowHours); err != nil {
-			return nil, err
+		ann := make([]links.Link, len(ph.SemanticANN))
+		for i, l := range ph.SemanticANN {
+			if a, ok := actual[l.From]; ok {
+				l.From = a
+			}
+			ann[i] = l
 		}
-		if semantic {
-			ann := make([]links.Link, len(ph.SemanticANN))
-			for i, l := range ph.SemanticANN {
-				if a, ok := actual[l.From]; ok {
-					l.From = a
-				}
-				ann[i] = l
-			}
-			embs := make([][]float32, len(b.processed))
-			for i, f := range b.processed {
-				embs[i] = f.Embedding
-			}
-			if _, err := links.CreateSemanticLinks(ctx, p.Store.PG, c, bankID, unitIDs, embs, threshold, ann); err != nil {
-				return nil, err
-			}
-		}
+		embs := make([][]float32, len(b.processed))
 		rels := make([][]links.CausalRelation, len(b.processed))
 		for i, f := range b.processed {
-			rels[i] = f.CausalRelations
+			embs[i], rels[i] = f.Embedding, f.CausalRelations
 		}
-		if _, err := links.CreateCausalLinks(ctx, p.Store.PG, c, bankID, unitIDs, rels); err != nil {
+		if err := links.CreateRetainLinks(ctx, p.Store.PG, c, bankID, unitIDs, embs, semantic, threshold, ann, rels); err != nil {
 			return nil, err
 		}
 	}
@@ -308,7 +296,7 @@ func (p *Pipeline) writeBatch(ctx context.Context, s *stream, b *batch, isLast b
 		if s.docTrackingDone {
 			return nil
 		}
-		return p.Engine.Pool.Transaction(ctx, func(ctx context.Context, c *tx.Conn) error {
+		if err := p.Engine.Pool.Transaction(ctx, func(ctx context.Context, c *tx.Conn) error {
 			existing, err := p.Store.PG.LockDocumentForWrite(ctx, c, s.bankID, s.docID)
 			if err != nil {
 				return err
@@ -316,12 +304,12 @@ func (p *Pipeline) writeBatch(ctx context.Context, s *stream, b *batch, isLast b
 			if err := s.assertAppendBaseUnchanged(existing); err != nil {
 				return err
 			}
-			if err := p.trackDocument(ctx, c, s); err != nil {
-				return err
-			}
-			s.docTrackingDone = true
-			return nil
-		})
+			return p.trackDocument(ctx, c, s)
+		}); err != nil {
+			return err
+		}
+		s.docTrackingDone = true
+		return nil
 	}
 
 	stats := &entities.Stats{}
@@ -330,7 +318,7 @@ func (p *Pipeline) writeBatch(ctx context.Context, s *stream, b *batch, isLast b
 		return err
 	}
 	var ids [][]string
-	committed := false
+	committed, tracked := false, false
 	err = p.Engine.Pool.Transaction(ctx, func(ctx context.Context, c *tx.Conn) error {
 		existing, err := p.Store.PG.LockDocumentForWrite(ctx, c, s.bankID, s.docID)
 		if err != nil {
@@ -345,7 +333,7 @@ func (p *Pipeline) writeBatch(ctx context.Context, s *stream, b *batch, isLast b
 				return err
 			}
 			cleared = !s.isRecovery
-			s.docTrackingDone = true
+			tracked = true
 		} else if existing != nil && *existing != s.contentHash {
 			if s.appendBaseHash != nil {
 				return &ConcurrentAppendConflictError{Msg: "Document " + s.docID +
@@ -402,8 +390,14 @@ func (p *Pipeline) writeBatch(ctx context.Context, s *stream, b *batch, isLast b
 		committed = true
 		return nil
 	})
-	if err != nil || !committed {
+	if err != nil {
 		return err
+	}
+	if tracked {
+		s.docTrackingDone = true
+	}
+	if !committed {
+		return nil
 	}
 	if isLast && s.outbox != nil {
 		s.outboxFired = true

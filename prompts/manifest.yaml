@@ -31,6 +31,7 @@ check_modules:
   - engine/reflect/delta_ops.py
   - engine/providers/tools_via_schema.py
   - engine/prompt_utils.py
+  - engine/retain/scan.py
 
 # STEP_ANCHORS of hindsight-system-tests/hindsight_system_tests/steps.py at v1.3.0 (09 §4)
 anchors:
@@ -103,6 +104,11 @@ entries:
     python: hindsight_api.engine.retain.fact_extraction._CONCISE_EXAMPLES
     kind: fragment
     source: engine/retain/fact_extraction.py:1354-1394
+  - id: retain/scan_split
+    python: hindsight_api.engine.retain.scan.SPLIT_PROMPT
+    kind: pyformat-template
+    slots: [n, outline]
+    source: engine/retain/scan.py:148-154
   - id: retain/concise
     python: hindsight_api.engine.retain.fact_extraction.CONCISE_FACT_EXTRACTION_PROMPT
     kind: pyformat-template

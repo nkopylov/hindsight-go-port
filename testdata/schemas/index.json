@@ -8228,6 +8228,13 @@
     "provider.json": "0b25de5e2d4589e217c677102bda3960b50ab64c1cb308a83b240155fd612a75"
   },
   {
+    "id": "consolidation/facts-strict-0",
+    "model": "_Constrained",
+    "fact_ids": [],
+    "strict.json": "b3a5e6da7d7345725df1ff3bc6c4e5dbc6ee00539602d32d54dfd05a66a905b7",
+    "provider.json": "39cef705923da7115b469850a82237fbe90c9a3d8f3d70b94e4fed3c1eb34c97"
+  },
+  {
     "id": "consolidation/facts-1",
     "model": "_Constrained",
     "fact_ids": [
@@ -8235,6 +8242,15 @@
     ],
     "strict.json": "dd0042fc94c1ef95af31c25147061919913baba8cf33cde8ed0a8062fcce5b3f",
     "provider.json": "0b77c32b08d8e148e8943dcc0c8dc06f92af59e945955b61e6e187d54b32c196"
+  },
+  {
+    "id": "consolidation/facts-strict-1",
+    "model": "_Constrained",
+    "fact_ids": [
+      "F1"
+    ],
+    "strict.json": "6b84cf9196bb3340c5f7ae8acaf5b79509197f0a3f123cfb33f1c3639d3feb60",
+    "provider.json": "129575943d8a00c0bb3292a4c88cd80a345459155d2964747addb67489a55b84"
   },
   {
     "id": "consolidation/facts-8",
@@ -8253,10 +8269,26 @@
     "provider.json": "e56870f83089295ae535c677b55c7214e882405a405c0f42c632eeebcf0cf54b"
   },
   {
+    "id": "consolidation/facts-strict-8",
+    "model": "_Constrained",
+    "fact_ids": [
+      "F1",
+      "F2",
+      "F3",
+      "F4",
+      "F5",
+      "F6",
+      "F7",
+      "F8"
+    ],
+    "strict.json": "7d5c5732c83359b44886be879613399c89b6609a402ec4c6a9bf5e802c38b91a",
+    "provider.json": "6054d14f36b4da2e27e04a8270d9fc0420fa76535262f12e8d0ab1a27d2b2077"
+  },
+  {
     "id": "consolidation/dedup",
     "model": "_DedupDecision",
-    "strict.json": "bd7a37dabf6986cba861fa85518e9ac5743c5a96137b833cfbabdeea227fca9f",
-    "provider.json": "21c9f717870358ad0ac399d4e5e5526437d809c7653e9f969da4728897f74b39"
+    "strict.json": "35d1d64b2088751cb5f92c1a7a0bc9daff865441447080cac2b057807b21744b",
+    "provider.json": "33c5e877d1e737800180c7a29ea56f53b2905f39f69effb112c5ae371045e504"
   },
   {
     "id": "delta/operations",

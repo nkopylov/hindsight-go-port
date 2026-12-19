@@ -79,4 +79,3 @@ engine/memory_engine.py:15651	MemoryEngine._llm_request_preview_columns.preview	
 engine/memory_engine.py:15662	MemoryEngine._llm_payload	pending (1.3.3 catch-up): new in v1.3.3, not ported yet; lane L5, f8ce494de (docs/reports/catchup/drift-1.3.3.md)
 engine/memories/pg/graph.py:384	source_in_observation_scope_sql	pending (1.3.3 catch-up): new in v1.3.3, not ported yet; lane L2, 8120aa7d8 (docs/reports/catchup/drift-1.3.3.md)
 engine/memories/pg/graph.py:410	source_in_observation_scope_sql.every_tag_of	pending (1.3.3 catch-up): new in v1.3.3, not ported yet; lane L2, 8120aa7d8 (docs/reports/catchup/drift-1.3.3.md)
-engine/memories/pg/writes.py:146	lock_memories_for_delete	pending (1.3.3 catch-up): new in v1.3.3, not ported yet; lane L1, dcfd4b767 (docs/reports/catchup/drift-1.3.3.md)

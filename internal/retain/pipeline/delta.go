@@ -296,7 +296,12 @@ func (p *Pipeline) tryDelta(ctx context.Context, req Request, prep *Prep, change
 			b.extracted = append(b.extracted, f)
 			b.processed = append(b.processed, processedFact(f, ext.Embeddings[j]))
 		}
-		ids, ok, err := p.deltaWrite(ctx, d, b, chunkMap, group, isFinal)
+		var ids [][]string
+		var ok bool
+		err = pool.RetryIf(ctx, pool.DefaultMaxRetries, pool.IsDeadlock, func(ctx context.Context) (err error) {
+			ids, ok, err = p.deltaWrite(ctx, d, b, chunkMap, group, isFinal)
+			return err
+		})
 		if err != nil {
 			return nil, err
 		}

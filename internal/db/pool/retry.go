@@ -67,7 +67,8 @@ func IsRetryable(err error) bool {
 		pgconn.SafeToRetry(err)
 }
 
-func isDeadlock(err error) bool {
+// IsDeadlock reports that the database aborted the transaction as a deadlock victim.
+func IsDeadlock(err error) bool {
 	var pgErr *pgconn.PgError
 	return errors.As(err, &pgErr) && pgErr.Code == "40P01"
 }
@@ -75,13 +76,18 @@ func isDeadlock(err error) bool {
 // Retry runs fn and, while it fails with a retryable error, runs it again up to maxRetries
 // more times; the last error is returned.
 func Retry(ctx context.Context, maxRetries int, fn func(ctx context.Context) error) error {
+	return RetryIf(ctx, maxRetries, IsRetryable, fn)
+}
+
+// RetryIf is Retry with retryIf choosing which errors run fn again.
+func RetryIf(ctx context.Context, maxRetries int, retryIf func(error) bool, fn func(ctx context.Context) error) error {
 	var last error
 	for attempt := 0; attempt <= maxRetries; attempt++ {
 		err := fn(ctx)
 		if err == nil {
 			return nil
 		}
-		if !IsRetryable(err) || ctx.Err() != nil {
+		if !retryIf(err) || ctx.Err() != nil {
 			return err
 		}
 		last = err
@@ -90,7 +96,7 @@ func Retry(ctx context.Context, maxRetries int, fn func(ctx context.Context) err
 			break
 		}
 		delay := backoffDelay(attempt, defaultBaseDelay, defaultMaxDelay)
-		if isDeadlock(err) {
+		if IsDeadlock(err) {
 			slog.Warn(fmt.Sprintf("Deadlock detected during parallel document processing — this is expected and will resolve automatically (attempt %d/%d, retrying in %.1fs)", attempt+1, maxRetries+1, delay.Seconds()))
 		} else {
 			slog.Warn(fmt.Sprintf("Database operation failed (attempt %d/%d): %v. Retrying in %.1fs...", attempt+1, maxRetries+1, err, delay.Seconds()))

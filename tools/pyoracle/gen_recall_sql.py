@@ -138,7 +138,7 @@ _KINDS_BC = [
     ("observation_entity_expanded AS (", "graph_expand_observation"),
     ("entity_expanded AS (", "graph_expand"),
     ("semantic_expanded AS (", "graph_expand_fallback"),
-    ("tags, proof_count,\n               1 - (embedding <=> $1::vector) AS similarity", "graph_seeds"),
+    ("tags, proof_count,\n                   1 - (embedding <=> $1::vector) AS similarity", "graph_seeds"),
     ("SELECT chunk_id, chunk_text, chunk_index, document_id", "recall_chunks"),
     ("SELECT obs.id AS obs_id, mu.chunk_id", "observation_chunk_ids"),
     ("SELECT id, source_memory_ids FROM", "observation_sources"),

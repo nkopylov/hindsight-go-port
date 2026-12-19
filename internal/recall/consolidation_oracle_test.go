@@ -90,11 +90,11 @@ func checkConsolidationCall(t *testing.T, got []struct{ Name, Value string }) {
 		r.PreferObservations == nil || *r.PreferObservations {
 		t.Errorf("ConsolidationRequest: %+v", r)
 	}
-	if r.TagsMatch != tags.Any {
-		t.Errorf("no tags: tags_match %v, want any", r.TagsMatch)
+	if r.TagsMatch != tags.Exact {
+		t.Errorf("no tags: tags_match %v, want exact", r.TagsMatch)
 	}
-	if r := pipeline.ConsolidationRequest(nil, "b", "q", []string{"x"}, pipeline.ConsolidationSettings{}, nil); r.TagsMatch != tags.AllStrict {
-		t.Errorf("tags: tags_match %v, want all_strict", r.TagsMatch)
+	if r := pipeline.ConsolidationRequest(nil, "b", "q", []string{"x"}, pipeline.ConsolidationSettings{}, nil); r.TagsMatch != tags.Exact {
+		t.Errorf("tags: tags_match %v, want exact", r.TagsMatch)
 	}
 }
 

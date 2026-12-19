@@ -5,6 +5,7 @@ import (
 	"context"
 	"log/slog"
 	"reflect"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -13,12 +14,14 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/llm/jsonschema"
 	cprompts "github.com/nkopylov/hindsight-go-port/internal/prompts/consolidation"
 	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/recall"
 	"github.com/nkopylov/hindsight-go-port/internal/recall/pipeline"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
+	"github.com/nkopylov/hindsight-go-port/internal/tags"
 )
 
 const (
@@ -340,7 +343,7 @@ func TestDedupPromptContractRequestsJSONNotKeyValue(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{`{"action": "merge", "text": "...", "reason": "..."}`, `{"action": "keep", "text": "", "reason": "..."}`,
+	for _, want := range []string{`{"action": "merge", "reason": "...", "text": "..."}`, `{"action": "keep", "reason": "...", "text": ""}`,
 		`"text" to an empty string`, "Do NOT use key=value"} {
 		if !strings.Contains(p, want) {
 			t.Errorf("prompt lacks %q", want)
@@ -349,6 +352,35 @@ func TestDedupPromptContractRequestsJSONNotKeyValue(t *testing.T) {
 	for _, bad := range []string{`respond action="merge"`, "{new}", "{existing}"} {
 		if strings.Contains(p, bad) {
 			t.Errorf("prompt has %q", bad)
+		}
+	}
+}
+
+// Ollama's native path sorts schema properties alphabetically; the prompt must show that order.
+func TestDedupKeyOrderSurvivesOllamaAlphabeticalSort(t *testing.T) {
+	props, _ := jsonschema.ConsolidationDedup().Provider().Get("properties")
+	keys := props.(*pyjson.OrderedMap).Keys()
+	if !slices.IsSorted(keys) {
+		t.Fatalf("schema keys %v", keys)
+	}
+	p, err := cprompts.DedupPrompt("n", "e")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, shape := range []string{`{"action": "merge"`, `{"action": "keep"`} {
+		var line string
+		for _, l := range strings.Split(p, "\n") {
+			if strings.HasPrefix(l, shape) {
+				line = l
+				break
+			}
+		}
+		var pos []int
+		for _, k := range keys {
+			pos = append(pos, strings.Index(line, `"`+k+`"`))
+		}
+		if !slices.IsSorted(pos) || slices.Contains(pos, -1) {
+			t.Errorf("line %q key positions %v", line, pos)
 		}
 	}
 }
@@ -524,7 +556,7 @@ func (fakePrepareStore) CountObservationsWithTags(context.Context, *tx.Conn, str
 	return 0, nil
 }
 
-func (fakePrepareStore) LockLiveMemoryIDs(_ context.Context, _ *tx.Conn, _ string, ids []string) (map[string]bool, error) {
+func (fakePrepareStore) LiveSourceIDs(_ context.Context, _ *tx.Conn, _ string, ids []string) (map[string]bool, error) {
 	out := map[string]bool{}
 	for _, id := range ids {
 		out[id] = true
@@ -623,5 +655,30 @@ func TestProcessBatchEmbedsRecallQueriesInOneCall(t *testing.T) {
 	want := map[string][]float64{"fact 0": {0}, "fact 1": {1}, "fact 2": {2}}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("recall vectors %v", got)
+	}
+}
+
+// TestDedupProbeSkipsKeywordArmAndMatchesTheScopeExactly ports test_dedup_probe_skips_keyword_arm
+// (08ee81773) and the dedup half of #7546 (9965684c9): both probes read the dense arm only, over
+// observations of exactly the fact's scope.
+func TestDedupProbeSkipsKeywordArmAndMatchesTheScopeExactly(t *testing.T) {
+	create := newCreateCtx(0.97)
+	p, cq := probe()
+	create.d.Probe = p
+	create.reconcile(t)
+	update := newUpdateCtx(0.97)
+	p, uq := probe()
+	update.d.Probe = p
+	update.reconcile(t)
+	for name, qs := range map[string][]recall.UnifiedQuery{"create": *cq, "update": *uq} {
+		if len(qs) != 1 || qs[0].EnableTextSearch || qs[0].TagsMatch != tags.Exact {
+			t.Errorf("%s probe: %+v", name, qs)
+		}
+	}
+	if _, err := create.d.Adjudicate(context.Background(), "untagged", "", nil, ""); err != nil {
+		t.Fatal(err)
+	}
+	if q := (*cq)[1]; q.TagsMatch != tags.Exact || len(q.Tags) != 0 {
+		t.Errorf("untagged probe: %+v", q.Filter)
 	}
 }

@@ -322,3 +322,36 @@ func TestConsolidationRefreshScopeUpstream(t *testing.T) {
 		})
 	}
 }
+
+// TestNullTagGroupsModelNotACandidateForUntaggedRun ports
+// test_null_tag_groups_model_not_a_candidate_for_untagged_run (9ea72760e): "tag_groups": null
+// means no groups, so a tagged model does not even reach the staleness check.
+func TestNullTagGroupsModelNotACandidateForUntaggedRun(t *testing.T) {
+	f := newFixture(t)
+	f.model(t, "nullgroups", []string{"alpha"}, `{"refresh_after_consolidation": true, "tag_groups": null}`)
+	f.model(t, "groups", []string{"alpha"}, `{"refresh_after_consolidation": true, "tag_groups": []}`)
+	f.memory(t, nil)
+	c, err := f.e.Pool.Acquire(f.ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Release()
+	var ids []string
+	rows, err := c.Query(f.ctx, `SELECT id FROM `+f.e.Names.Table(f.ctx, "mental_models")+` WHERE bank_id = $1 AND `+scopeReachesUntagged+` ORDER BY id`, f.bank)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			t.Fatal(err)
+		}
+		ids = append(ids, id)
+	}
+	if err := rows.Err(); err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(ids, []string{"groups"}) {
+		t.Fatalf("candidates %v, want [groups]", ids)
+	}
+}

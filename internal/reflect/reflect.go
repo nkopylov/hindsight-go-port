@@ -308,7 +308,7 @@ func (s *Service) Reflect(ctx context.Context, req Request) (*ReflectResult, err
 	filter := tools.Filter{Tags: req.Tags, TagsMatch: req.TagsMatch, TagGroups: tagGroups,
 		CreatedAfter: req.CreatedAfter, CreatedBefore: req.CreatedBefore}
 	funcs := s.toolFuncs(req, bankID, filter, requestedTagGroups, recallFactTypes, includeChunks, mmSearchMaxTokens,
-		sourceFactsMaxTokens, obsEntities, fresh)
+		sourceFactsMaxTokens, obsEntities, fresh, resolved.Get("enable_text_search") == false)
 
 	dopts := directives.ListOptions{ActiveOnly: true}
 	if !req.ApplyAllDirectives {
@@ -414,7 +414,7 @@ func matchOr(m tags.Match) tags.Match {
 
 func (s *Service) toolFuncs(req Request, bankID string, filter tools.Filter, requestedTagGroups []tags.Group,
 	recallFactTypes []string, includeChunks bool, mmSearchMaxTokens, sourceFactsMaxTokens int, obsEntities bool,
-	fresh pgstore.Freshness) ToolFuncs {
+	fresh pgstore.Freshness, noTextSearch bool) ToolFuncs {
 	withConn := func(ctx context.Context, f func(c *pool.Conn) (*pyjson.OrderedMap, error)) (*pyjson.OrderedMap, error) {
 		c, err := s.acquire(ctx)
 		if err != nil {
@@ -449,7 +449,8 @@ func (s *Service) toolFuncs(req Request, bankID string, filter tools.Filter, req
 			return withConn(ctx, func(c *pool.Conn) (*pyjson.OrderedMap, error) {
 				return s.Tools.SearchMentalModels(ctx, c.Conn, bankID, pyStr(q), vec, tools.MentalModelsOptions{
 					MaxResults: n, FullPagesMaxTokens: mmSearchMaxTokens, Tags: filter.Tags, TagsMatch: filter.TagsMatch,
-					TagGroups: filter.TagGroups, ExcludeIDs: req.ExcludeMentalModelIDs, LastMemoryWriteAt: fresh.LastMemoryWriteAt})
+					TagGroups: filter.TagGroups, ExcludeIDs: req.ExcludeMentalModelIDs, LastMemoryWriteAt: fresh.LastMemoryWriteAt,
+					NoTextSearch: noTextSearch})
 			})
 		},
 		ReadMentalModels: func(ctx context.Context, idList []any, n int) (*pyjson.OrderedMap, error) {

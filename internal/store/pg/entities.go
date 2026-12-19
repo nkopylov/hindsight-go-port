@@ -3,6 +3,7 @@ package pg
 import (
 	"context"
 	"fmt"
+	"github.com/nkopylov/hindsight-go-port/internal/db/like"
 	"math/big"
 	"strings"
 
@@ -95,11 +96,12 @@ func entityListItem(r Record) EntityListItem {
 func (s *Store) VisibleEntityMentionsSQL(ctx context.Context, tagClauseSQL, fewEntitiesSQL string) string {
 	ue := s.Table(ctx, "unit_entities")
 	visible := fmt.Sprintf(`(
-            SELECT id, fact_type, COALESCE(occurred_start, mentioned_at, event_date) AS seen_at, source_memory_ids
+            SELECT id, fact_type, tags, COALESCE(occurred_start, mentioned_at, event_date) AS seen_at, source_memory_ids
             FROM %s
             WHERE bank_id = $1 %s
         )`, s.Table(ctx, "memory_units"), tagClauseSQL)
-	sourcesJoin := fmt.Sprintf("FROM %s vu CROSS JOIN LATERAL unnest(vu.source_memory_ids) AS src_id JOIN %s src_ue ON src_ue.unit_id = src_id", visible, ue)
+	sourcesJoin := fmt.Sprintf("FROM %s vu CROSS JOIN LATERAL unnest(vu.source_memory_ids) AS src_id JOIN %s src ON src.id = src_id JOIN %s src_ue ON src_ue.unit_id = src_id",
+		visible, s.Table(ctx, "memory_units"), ue)
 
 	mentions := func(gate string, narrow bool) string {
 		only := func(col string) string {
@@ -122,10 +124,11 @@ func (s *Store) VisibleEntityMentionsSQL(ctx context.Context, tagClauseSQL, fewE
         %s
         WHERE %s
           AND vu.fact_type = 'observation'
+          AND %s
           AND NOT EXISTS (SELECT 1 FROM %s d WHERE d.unit_id = vu.id)
           %s
           %s
-        `, ue, visible, gate, only("ue.entity_id"), sourcesJoin, gate, ue, only("src_ue.entity_id"), cites)
+        `, ue, visible, gate, only("ue.entity_id"), sourcesJoin, gate, SourceInObservationScopeSQL("vu", "src"), ue, only("src_ue.entity_id"), cites)
 	}
 
 	if fewEntitiesSQL == "" {
@@ -164,8 +167,8 @@ func (s *Store) ListEntities(ctx context.Context, c *tx.Conn, bankID, search str
 	conditions := []string{"bank_id = $1"}
 	params := []any{bankID}
 	if search != "" {
-		params = append(params, "%"+search+"%")
-		conditions = append(conditions, fmt.Sprintf("canonical_name ILIKE $%d", len(params)))
+		params = append(params, "%"+like.Escape(search)+"%")
+		conditions = append(conditions, fmt.Sprintf("canonical_name ILIKE $%d ESCAPE '!'", len(params)))
 	}
 	where := strings.Join(conditions, " AND ")
 	table := s.Table(ctx, "entities")
@@ -214,8 +217,8 @@ func (s *Store) listEntitiesTagFiltered(ctx context.Context, c *tx.Conn, bankID,
 	params := append([]any{bankID}, built.Params...)
 	searchClause, matchingIDs := "", ""
 	if search != "" {
-		params = append(params, "%"+search+"%")
-		searchClause = fmt.Sprintf("AND canonical_name ILIKE $%d", len(params))
+		params = append(params, "%"+like.Escape(search)+"%")
+		searchClause = fmt.Sprintf("AND canonical_name ILIKE $%d ESCAPE '!'", len(params))
 		matchingIDs = fmt.Sprintf("SELECT id FROM %s WHERE bank_id = $1 %s", s.Table(ctx, "entities"), searchClause)
 	}
 	from := fmt.Sprintf(`

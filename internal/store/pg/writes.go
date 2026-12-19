@@ -72,53 +72,66 @@ func (s *Store) DeleteStaleObservations(ctx context.Context, c *tx.Conn, bankID 
 	if len(factIDs) == 0 && len(alsoLock) == 0 {
 		return 0, nil
 	}
-	affected, err := s.ObservationsForSources(ctx, c, bankID, factIDs)
-	if err != nil {
-		return 0, err
-	}
 	deleted := make(map[string]bool, len(factIDs))
 	swept := make([]string, len(factIDs))
 	for i, f := range factIDs {
 		deleted[f.String()] = true
 		swept[i] = f.String()
 	}
+
+	// Read again under the lock until nothing new turns up: a consolidation may commit an
+	// observation citing the facts between the read and the lock.
+	var affected []SourcedObservation
+	var obsIDs, remaining []uuid.UUID
+	locked := map[uuid.UUID]bool{}
+	for {
+		var err error
+		if affected, err = s.ObservationsForSources(ctx, c, bankID, factIDs); err != nil {
+			return 0, err
+		}
+		obsIDs = make([]uuid.UUID, len(affected))
+		seen := map[string]bool{}
+		remaining = nil
+		for i, o := range affected {
+			if obsIDs[i], err = uuid.Parse(o.ID); err != nil {
+				return 0, err
+			}
+			for _, src := range o.Sources {
+				if deleted[src] || seen[src] {
+					continue
+				}
+				id, err := uuid.Parse(src)
+				if err != nil {
+					return 0, err
+				}
+				remaining = append(remaining, id)
+				seen[src] = true
+			}
+		}
+
+		toLock := slices.DeleteFunc(sortedUUIDSet(factIDs, alsoLock, obsIDs, remaining), func(id uuid.UUID) bool { return locked[id] })
+		if len(toLock) == 0 {
+			break
+		}
+		for start := 0; start < len(toLock); start += 1000 {
+			rows, err := c.Query(ctx, "SELECT id FROM "+s.Table(ctx, "memory_units")+" WHERE bank_id = $1 AND id = ANY($2::uuid[]) "+
+				"ORDER BY id FOR NO KEY UPDATE", bankID, uuidTexts(toLock[start:min(start+1000, len(toLock))]))
+			if err != nil {
+				return 0, err
+			}
+			rows.Close()
+			if err := rows.Err(); err != nil {
+				return 0, err
+			}
+		}
+		for _, id := range toLock {
+			locked[id] = true
+		}
+	}
 	for _, o := range affected {
 		changes.NoteRemoved(o.ID, o.Sources)
 	}
 	changes.NoteSwept(swept...)
-
-	obsIDs := make([]uuid.UUID, len(affected))
-	seen := map[string]bool{}
-	var remaining []uuid.UUID
-	for i, o := range affected {
-		if obsIDs[i], err = uuid.Parse(o.ID); err != nil {
-			return 0, err
-		}
-		for _, src := range o.Sources {
-			if deleted[src] || seen[src] {
-				continue
-			}
-			id, err := uuid.Parse(src)
-			if err != nil {
-				return 0, err
-			}
-			remaining = append(remaining, id)
-			seen[src] = true
-		}
-	}
-
-	toLock := sortedUUIDSet(factIDs, alsoLock, obsIDs, remaining)
-	for start := 0; start < len(toLock); start += 1000 {
-		rows, err := c.Query(ctx, "SELECT id FROM "+s.Table(ctx, "memory_units")+" WHERE bank_id = $1 AND id = ANY($2::uuid[]) "+
-			"ORDER BY id FOR NO KEY UPDATE", bankID, uuidTexts(toLock[start:min(start+1000, len(toLock))]))
-		if err != nil {
-			return 0, err
-		}
-		rows.Close()
-		if err := rows.Err(); err != nil {
-			return 0, err
-		}
-	}
 	if len(obsIDs) == 0 {
 		return 0, nil
 	}

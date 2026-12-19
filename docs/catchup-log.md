@@ -361,6 +361,31 @@ target (DV6-10).
   engine tests and the three of `test_chunk_position_label.py` (integration, MockLLM).
 - Not ported: the `_llm` tests (live model), `test_batch_api.py` (Batch API, P2-DV-5).
 
+### L1: retain lock order, exact entity lookup, deadlock retry (PR 2)
+
+- `dcfd4b767`: retain writes its temporal, semantic and causal links in one sorted insert
+  (`links.CreateRetainLinks`); a link batch above the chunk size takes `FOR KEY SHARE` on every endpoint first;
+  the entity stats flush locks every entity it touches ascending `FOR NO KEY UPDATE`, in its own transaction;
+  document delete and chunk delete lock their memories ascending first. `CausalLinks` now raises for any fact
+  without a unit id, as `_causal_links` does; the `retain.causal_links` binding calls `_causal_links`.
+- `e046e8165`: every entity text is looked up by exact lowercased name first (`ProbeExactEntities`, which
+  replaces `ProbeLabelEntities`); a regular text's hit skips the trigram probe, and co-occurrence is read only
+  for probed candidates plus exact hits an undecided mention names as nearby.
+- `bff870f88`: a streaming or delta write that dies as a deadlock victim runs again in place, up to 3 more
+  times (`pool.RetryIf` with `pool.IsDeadlock`); a new document is marked tracked only after its commit.
+- Tests: seeds `retain.causal_links` 3; oracle `retain.causal_links`; ported `test_entity_resolver_exact_first.py`
+  (4, SQL tracer), `test_retain_write_deadlock_retry.py` (2, a trigger raises 40P01 once) and the
+  `retry_if=is_deadlock` cases of `test_db_utils.py`. `phase2-replay --only R01` is green.
+- Not ported: `test_retain_lock_order_deadlocks.py` (concurrent-writer timing tests), the Oracle paths.
+
+### L1: chunk size in tokens, scan split prompt (PR 3)
+
+- `89c47b2c5`: `RETAIN_MAX_COMPLETION_TOKENS` is compared to the chunk size converted at ~4 chars per token
+  (rounded up), and the startup message names both (`3000 chars ≈ 750 tokens`). `TestOracleStartupErrors` is green.
+- `8c67c156b` (start only): `engine/retain/scan.py` joins the prompt check modules and `SPLIT_PROMPT` is extracted
+  as `retain/scan_split`. The scan chunker itself (outline, split call, pieces, extractor and sub-batch hooks, the
+  `Split` response schema) is not ported yet.
+
 ### L5 LLM layer
 
 Branch `sync/l5-llm`. Ported: 8d2fd7d0b (default model `gpt-6-luna`), the version bump 931ace5ed/a37f1f3bc/b4d423257
@@ -519,6 +544,161 @@ Agent-days: 1. New deviation rows: DV-M1.
   synthesis). Go now passes `Params.Query` on both paths. Ported tests: the three `Question:\n…` asserts of
   `test_reflect_agent.py` (text rewrite after the synthesis, document trim); `reflect.length_rewrite`
   goldens 5/5. No deviation.
+
+### L3 recall (PR 1): proof_count, literal search text, recall SQL, wordless query, rerank context
+
+| Commit | Go | Tests |
+|---|---|---|
+| `24ceb27dc` proof_count | HTTP `RecallResult`, MCP `MemoryFact` (recalled and source facts) and the reflect tools' fact dump carry an observation's stored `proof_count`; other types send null (`recall.RetrievalResult.ObservationProofCount`) | `TestRecallResultProofCountOnObservationsOnly` (port of `test_recall_proof_count.py`) |
+| `dbc78b46d` literal `%` and `_` | `internal/db/like.Escape` with `ESCAPE '!'` on the memory list, graph view, entity list (both paths), the two tag lists and the bank and alias search; document search, bulk selection and stored-file deletion use the helper. Sessions (L6) and knowledge banks (D9) are not here | `like.TestEscape`; httpdiff `memories-read` |
+| `691880e5f` floor outside the ANN scan | semantic arm, graph seeds and temporal pool apply the similarity floor to the nearest rows. The vchord, pgroonga and pg_search parts are D9 | recall SQL goldens |
+| `c6087e251` id-first link expansion | `entity_scored`, `semantic_scored`, `causal_scored` rank ids, the `*_expanded` steps join the wide columns (refpatch 08 tie order) | recall SQL goldens, grid b |
+| `cf1536c47` materialized candidates | the observation `candidates` CTE is `MATERIALIZED` and carries ids only | recall SQL goldens, grid b |
+| `8120aa7d8` (SQL part only) | `EntityRowsForUnitsSQL`: an observation inherits entities only from sources inside its tag scope. The statement is shared by recall, graph view and curation; the graph view assembly and the rest of the commit stay with L2 | recall SQL goldens (`entity_map`) |
+| `8a4563fde` tzdata (config part) | DV-31: a key naming a `tzdata` directory (`Europe`) raises in Python 1.3.3 (HTTP 500); Go keeps the 400 | `TestOracleZone` |
+| `e82ed1eec` wordless query | the validator rejects a blank query only (`query must not be blank`); the engine answers a query with no words with the empty result after the bank check | `TestRecallQueryNotEmpty`, `TestPipelineWordlessQueryFindsNothing` (port of `test_recall_wordless_query.py`) |
+| `0bf8178a2` rerank context cap | `rerank.Pairs` caps the context with `TruncateContextForPrompt` | `TestPortedPairsCapContext` |
+
+`tools/pyoracle/gen_recall_sql.py` follows the new graph-seed text; `testdata/recall/sql` is regenerated from 1.3.3
+(grids a, b, c). Checks: `go test ./internal/store/pg` (recall SQL goldens equal); httpdiff `memories-read`: 12 of
+216 differ, all graph-view entity order (L2, `8120aa7d8`), and the `q=%` / `q=_` rows are equal; mcpdiff
+(default, single, the 31 recall and reflect calls): 25 recall calls equal, the 6 reflect differences are
+`abstained` and prompt token counts (L4); `TestOracleZone` green. `testdata/recall/http/main.json` still has the
+1.3.0 422 message for a wordless query; stage 1b re-records it.
+
+### L3 text2date
+
+`8a4563fde` and `a5c7feca3` (D-1): recall's default date finder is text2date 0.1.3, ported to Go as
+`internal/text2date` (pure Go, no cgo). It loads the shipped hs-date-1 weights (`go:embed`, 9.7 MB, F16 read as
+float32), folds the LayerNorms and the attention scale into the matrices as `Parser._fold` does, and runs the
+byte encoder and greedy decoder op for op (conv1d, LayerNorm without affine, fused qkv attention, cached decoder,
+lowest token probability, 256 bytes, 24 steps). `resolve.py` is ported whole, with `holidays.json` and the
+southern-hemisphere zones of `_is_southern` (`tools/text2date/data.py --check`). `temporal.NewQueryAnalyzer`
+is `create_query_analyzer`: `HINDSIGHT_API_QUERY_ANALYZER=dateparser` keeps the dateparser analyzer, anything else
+gives `temporal.Text2DateAnalyzer` (first range, both ends, whole naive days, read on the reference's wall-clock
+day), with upstream's warning when `QUERY_ANALYZER_LANGUAGES` is set. `pipeline.Deps.Analyzer` is now the
+`temporal.QueryAnalyzer` interface; the recall and reflect handlers, consolidation's runtime and the retain
+driver test build it from the config. Config logs upstream's `Invalid query analyzer` warning.
+`TEXT2DATE_MIN_CONFIDENCE` is honoured (default 0.5); `TEXT2DATE_WEIGHTS` is not (DV-L3T3). The child process
+and its 10 s kill are not ported: Go runs the model in the calling goroutine (DV-L3T1).
+
+Tests:
+
+- Ported upstream `test_text2date_query_analyzer.py` (all but the two child-process tests) as
+  `internal/temporal/text2date_test.go` and `internal/config/query_analyzer_test.go`.
+- Corpus `testdata/text2date/` (`tools/text2date/corpus.py --check`): 8,662 rows: the 6,857 queries of
+  `testdata/temporal/corpus.jsonl`, the 105 README examples, and 1,700 rows in the 16 languages text2date names
+  (`tools/text2date/phrases.py`). Go equals Python 0.1.3 on all 8,964 pieces (chunks, codes, ranges): 100%.
+  The largest difference of the lowest token probability is 4.95e-6. `accepted.jsonl` is empty (DV-L3T2).
+- Oracle `tools/pyoracle/ns_text2date.py`, `HS_ORACLE=1 go test ./internal/text2date -run TestOracle`:
+  chunks, encode, decode and resolve 100,000 generated cases each, 0 mismatches; code, parse and analyze
+  10,000 each, 0 differences.
+- `BenchmarkParse` (Apple M5 Pro, one goroutine): 5.0 ms for "what did I decide last week", 4.2 ms with no date,
+  45 ms for a 260-byte text. Python 0.1.3 on the same machine (Accelerate): 1.1, 0.9 and 3.5 ms. The Go
+  matrix kernel is scalar float32 (7.7 GMAC/s); a SIMD kernel would close most of the gap. The loaded parser
+  holds 19.7 MiB of heap, once per process.
+
+### L3 recall (PR 2): fusion, temporal proximity, BM25 ceiling
+
+| Commit | Go | Tests |
+|---|---|---|
+| `96745927a` fusion keeps every arm's score | RRF and interleave fill the fields the first-seen row lacks from the other arms' rows (`fusion.mergeRetrieval`, first non-nil wins, on a copy) | `TestPortedMergedCandidateCarriesEveryArmsScore`; `TestOracleFusion` now compares the merged row's similarity, bm25, activation and temporal proximity (fails without the change) |
+| `3685ffa08` distance to the window | `windowProximity`: 1 inside the window, decay from the nearest edge, 0 outside a window of no length | ported `test_temporal_window_proximity.py` (pure parts); oracle `recall.row_proximity`, 50 000 cases, 0 mismatches |
+| `e1f043f10` a span covering the day is on time | `rowProximity` replaces the midpoint best date | as above |
+| `b46dfa705`, `26c4f842e` (BM25 part) | `text_search_extension_native_max_term_doc_freq` (default 1.0, off) drops common native query terms, keeping the rarest; the range check is in config validation | ported ceiling cases of `test_bm25_term_selection.py` |
+
+`TestRecallHTTPGolden` (stage-1b `public-noindex` snapshot) on PR 1 + PR 2: 1 of 180 bodies differs (`en-0130`, a
+German date only text2date finds); with the text2date PR merged as well, 0 of 180.
+
+### L2: consolidation prompts and pure functions (PR 1)
+
+Branch `sync/l2-prompts`. Ported:
+
+| Commit | Go change | Tests |
+|---|---|---|
+| `2c4fa7689` (consolidation side) | the mission and capacity note are joined after the input section is formatted, and the output-language directive after the system prompt is: braces in bank text reach the model as written | consolidation goldens; `render.call` and `render_batch` seeds now `ok` |
+| `3056f383e` | no `(stated after this fact)` marks and no `newer_than_input_facts`; a change or end of an observation stated after the fact is its earlier state whatever the model wrote (`ToActions` lost its `marked` argument) | `TestAnOlderChangeNeverOverwritesALaterObservation` and three more `to_actions` tests; oracle `to_actions` |
+| `fd955188b` | "stated after" compares `mentioned_at` cut to the minute (`core.StatedAt` replaces `LatestTime`); facts are ordered by full-precision `mentioned_at` | `TestAnEventDateOrASubMinuteGapDoesNotMarkAnObservationLater`; oracle `stated_at` |
+| `1d7bfdc9c` | the earlier-state note is dated in the bank's time zone | `TestAnEarlierStateNoteIsDatedInTheBankZone` |
+| `d88fb250d` | under a mission an older fact's change writes no note; the observation keeps its text and cites the fact | `TestAnOlderFactAddsNoNoteUnderAMission`; oracle `to_actions` with `earlier_state_notes` |
+| `d7ed512f1` | a newer fact's change or end with no text is asked again (`Batch.BlankCorrections`, the re-ask's `{why}`); still blank, the batch fails fast (`IncompleteAnswerError`); a blank newer change is never written. The first reply goes through `llm.ValidateReply` (fields sent as JSON strings are decoded) | `TestANewerChangeWithNoTextIsAskedAgain`, `…LeftBlankTwiceFailsTheBatch`, `TestAnOlderFactLeftBlankIsNotAskedAgain`; oracle `call_with_one_reask` with `incomplete` |
+| `e88bb71c0` | `_DedupDecision` keys `action`, `reason`, `text` (schema, model JSON, error order) | `TestDedupKeyOrderSurvivesOllamaAlphabeticalSort`; `llm/mock` goldens |
+| `fb48894f1` | under strict schema the request carries one entry shape per verdict (`jsonschema.ConsolidationFactsStrict`); DV-L2A | `testdata/schemas/consolidation/facts-strict-{0,1,8}` |
+| `3b7c5fa0e` | a fair round the quota cannot fill is topped up, one skipped fact per group in turn | `TestFairGroupSliceUpstream` (1.3.3 cases); oracle `fair_group_slice` |
+| `6793f4b37` | a pending count at the 100,000 cap is logged as `N+`, and the round-limit line says `at least N` | `TestFmtPendingMarksTheCap` |
+
+Harness: `tools/schemas/dump_schemas.py` compares the soft path's schema after parsing it (1.3.3 pastes it compact,
+`d4d825b55`) and dumps the strict facts variants; only the consolidation schema files are regenerated here.
+`tools/pyoracle/seeds.py` skips a namespace without `seeds()`; only `consolidation.jsonl` and `render.jsonl` are
+regenerated. The consolidation prompt-preview goldens are recaptured (`scripts/gate/previewcapture.sh`, 61 cases a
+variant, both Python servers equal). The retain and reflect preview goldens also differ at 1.3.3 and are left to L1
+and L4.
+
+### L4: pages and page search
+
+Ported:
+
+- Reflect's `search_mental_models` ranks with the page search ranking: BM25 over the whole page text fused
+  with the page vector, the tag scope and `exclude_ids` pushed into each arm, `max_results` held to 1-50, and
+  the bank's `enable_text_search` reaching the ranking. `pages.Ranker` is the shared body of
+  `_rank_mental_models`; reflect calls it on the connection it holds (`d2e5e416e`). The tool-schema text of
+  that commit is the L4 lead's.
+- `min_scores` on page and mental-model search: `semantic` gates the vector arm and `keyword` the BM25 arm,
+  each only its own arm, on the fused, vector-only and BM25-only paths; `reranker` or `final` is a 400. Each
+  hit carries `scores` (`final`, `semantic`, `keyword`) instead of `score`. Over HTTP the floors arrive as a
+  JSON-encoded query parameter, checked before the route's own parameters as `_page_min_scores` is; the MCP
+  tools hand them on, which closes DV-M1 (`e06ec7614`).
+- Renaming or moving a page onto a taken name answers 409 `A page named '<name>' already exists in this
+  folder`, and the whole patch rolls back (`5184b14b5`).
+- `detail=basic` on the page tree and the mental-model list skips the staleness check; on a single mental
+  model it reads as `metadata` (`3e2fd7cfd`).
+
+Ported tests: of `test_pages.py`, `TestSearchMinScores` (5 tests),
+`test_move_onto_a_taken_page_name_is_a_conflict`, `test_rename_onto_a_taken_page_name_is_a_conflict` and
+`test_detail_basic_skips_the_staleness_check`, in `internal/httpapi/handlers/pages_catchup_integration_test.go`
+with a bag-of-words embeddings endpoint; of `test_reflect_tools.py`,
+`test_tool_search_mental_models_finds_an_answer_deep_in_a_long_page`,
+`test_tool_search_mental_models_honours_the_keyword_switch_and_clamps_the_limit` and the reworked
+`test_tool_search_mental_models_exact_empty_scope_selects_global_models`, in
+`internal/reflect/tools/search_integration_test.go`. The `test_mcp_tools.py` tests of these commits were
+already ported by L5 (`TestPortedSearchMinScores`, `test_update_onto_a_taken_name_is_a_tool_error`); their
+fixtures now carry `scores`. Not ported: the SQL-text tests of `test_page_search_text_search_disabled.py`
+(the httpdiff entries below run each path), `test_store_owned_bank_refuses_floors` and
+`test_rank_mental_models_hands_the_tag_scope_to_an_external_store` (extensions are refused at
+startup, DV-09), `test_reflect_ranks_pages_like_the_page_search_does` and the other system tests (they need LLM
+recordings), and the client, CLI and docs parts.
+
+Checks: `TestOracleOnSnapshot` (`internal/reflect/tools`, snapshots rebuilt on 1.3.3 with
+`scripts/p5/tools-snapshot.sh`): `search_mental_models` 0 of 600 cases differ, against 495 before this
+change; the `expand` and `search_observations` mismatches there are other L4 work. httpdiff
+`testdata/http/pages.jsonl`: 252 requests, 0 differing (41 new: floors on each path, refusals, bad input,
+`detail=basic`, conflicts); `testdata/http/mental-models.jsonl`: 101, 0 differing. mcpdiff on the page and
+search tools (`--only`, both modes): 0 differences, with four new calls. The `search_pages` `scores` row of
+the drift map is green.
+
+New deviation rows: DV-L4P1 (the bad-JSON text of `min_scores`). DV-M1 is closed.
+
+### L2: observation scope and sweep locks (PR 2)
+
+Branch `sync/l2-observations`. Ported:
+
+| Commit | Go change | Tests |
+|---|---|---|
+| `8120aa7d8` (rest of it) | the graph view takes an observation's entities from the store's scoped rows (`EntityRowsForUnitsSQL`) and no longer copies its sources' rows; the entity list's observation rows (`VisibleEntityMentionsSQL`) inherit only from sources in scope (`SourceInObservationScopeSQL`) | `TestObservationEntitiesStayInScope` (memory view, graph view, entity list); graphview oracle 20000 cases; httpdiff `memories-read` 0 of 216 differ, `entities` 0 of 136 |
+| `9965684c9` | dedup and consolidation's recall match observations of exactly the fact's scope (`tags_match="exact"`; the empty scope reads untagged observations only) | `TestObservationSearchMatchesTheScopeExactly`; oracle `TestOracleConsolidationCall` |
+| `08ee81773` | the dedup probe reads the dense arm only (no keyword arm) | `TestDedupProbeSkipsKeywordArmAndMatchesTheScopeExactly` |
+| `66a1d4d7f` | the stale-observation sweep reads the citing observations again after locking, until a read finds nothing new to lock | `TestStaleSweepCatchesObservationCommittedAfterItsRead` |
+| `ddd9317cc` | the liveness preflight before the embed reads without row locks (`Store.LiveSourceIDs`) | `TestLivenessPreflightTakesNoRowLocks` |
+| `9ea72760e` | `tag_groups` makes a tagged model a refresh candidate only when it holds a list | `TestNullTagGroupsModelNotACandidateForUntaggedRun` |
+
+Harness notes:
+- The race test does not monkeypatch the read as upstream does. The sweep's lock waits on the racing
+  transaction's `FOR SHARE`, and that transaction commits its observation once the sweep waits. This
+  is the same interleaving; it fails on the old sweep.
+- The null `tag_groups` test checks the candidate predicate directly, where upstream spies on the
+  staleness check.
+- The `test_observation_entities_scope.py` recall and tree cases share `EntityRowsForUnitsSQL`,
+  which L3 already scoped; they are covered by the store test.
 
 ### L4: mental-model refresh
 
