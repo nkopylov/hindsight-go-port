@@ -30,12 +30,14 @@ func (s *Store) EntityRowsForUnitsSQL(ctx context.Context, p int) string {
 	inherited := fmt.Sprintf("SELECT obs.id AS unit_id, e.id AS entity_id, e.canonical_name "+
 		"FROM %s obs "+
 		"CROSS JOIN LATERAL unnest(obs.source_memory_ids) AS src_id "+
+		"JOIN %s src ON src.id = src_id "+
 		"JOIN %s src_ue ON src_ue.unit_id = src_id "+
 		"JOIN %s e ON e.id = src_ue.entity_id "+
 		"WHERE obs.id = ANY($%d::uuid[]) "+
 		"AND obs.fact_type = 'observation' "+
 		"AND obs.source_memory_ids IS NOT NULL "+
-		"AND NOT EXISTS (SELECT 1 FROM %s d WHERE d.unit_id = obs.id)", mu, ue, ents, p, ue)
+		"AND (src.tags @> obs.tags OR src.tags <@ obs.tags) "+
+		"AND NOT EXISTS (SELECT 1 FROM %s d WHERE d.unit_id = obs.id)", mu, mu, ue, ents, p, ue)
 	return "(" + direct + ") UNION (" + inherited + ")"
 }
 

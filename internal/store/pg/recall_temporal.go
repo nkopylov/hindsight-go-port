@@ -74,6 +74,7 @@ func (s *Store) TemporalPoolSQL(ctx context.Context, q TemporalQuery) (Statement
 	arms := make([]string, 0, len(q.FactTypes))
 	for _, ft := range q.FactTypes {
 		arms = append(arms, `(
+        SELECT * FROM (
         SELECT `+temporalPoolCols+`, 1 - (embedding <=> $1::vector) AS similarity
         FROM `+table+`
         WHERE bank_id = $2
@@ -89,12 +90,13 @@ func (s *Store) TemporalPoolSQL(ctx context.Context, q TemporalQuery) (Statement
               OR
               (occurred_end IS NOT NULL AND occurred_end BETWEEN $3 AND $4)
           )
-          AND (1 - (embedding <=> $1::vector)) >= $5
           `+tagsClause+`
           `+groupsClause+`
           `+window+`
         ORDER BY embedding <=> $1::vector
         LIMIT `+strconv.Itoa(TemporalPoolSize)+`
+        ) temporal_`+ft+`
+        WHERE similarity >= $5
         )`)
 	}
 	start, end := q.Window()

@@ -159,7 +159,7 @@ func (s *Store) SemanticBM25SQL(ctx context.Context, q SemanticBM25Query) (State
 }
 
 func semanticArm(table, factType string, fetch int, minSimilarity float64, tagsClause, groupsClause, extra string) string {
-	return "(SELECT " + recallCols + "," +
+	return "(SELECT * FROM (SELECT " + recallCols + "," +
 		"        1 - (embedding <=> $1::vector) AS similarity," +
 		"        NULL::float AS bm25_score," +
 		"        'semantic' AS source" +
@@ -167,12 +167,13 @@ func semanticArm(table, factType string, fetch int, minSimilarity float64, tagsC
 		" WHERE bank_id = $2" +
 		"   AND fact_type = '" + factType + "'" +
 		"   AND embedding IS NOT NULL" +
-		"   AND (1 - (embedding <=> $1::vector)) >= " + pyfmt.FloatRepr(minSimilarity) +
 		"   " + tagsClause +
 		"   " + groupsClause +
 		"   " + extra +
 		" ORDER BY embedding <=> $1::vector" +
-		fmt.Sprintf(" LIMIT %d)", fetch)
+		fmt.Sprintf(" LIMIT %d) AS semantic_%s", fetch, factType) +
+		" WHERE similarity >= " + pyfmt.FloatRepr(minSimilarity) +
+		" ORDER BY similarity DESC)"
 }
 
 func bm25Arm(table, factType string, index int, language string, minScore float64, tagsClause, groupsClause, extra string) string {
