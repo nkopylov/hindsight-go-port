@@ -45,7 +45,7 @@ func TestPortedParseTimestamp(t *testing.T) {
 func TestPortedBuildContentDict(t *testing.T) {
 	ptr := func(s string) *string { return &s }
 	build := func(content string, ts *string) (ContentDict, string) {
-		return BuildContentDict(content, "test_context", ts, nil, nil, nil, nil, nil)
+		return BuildContentDict(content, "test_context", ts, nil, nil, nil, nil, nil, nil)
 	}
 	t.Run("test_basic_content", func(t *testing.T) {
 		d, msg := build("test content", nil)

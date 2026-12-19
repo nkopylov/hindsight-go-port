@@ -898,7 +898,7 @@ mcp-session-id: <sid-1>
 x-accel-buffering: no
 
 event: message
-data: {"jsonrpc":"2.0","id":46,"result":{"content":[{"text":"{\n  \"results\": [\n    {\n      \"engine\": \"search_pages\",\n      \"args\": [],\n      \"kwargs\": {\n        \"bank_id\": \"default\",\n        \"query\": \"q\",\n        \"limit\": 1\n      }\n    }\n  ],\n  \"total\": 1\n}","type":"text"}],"isError":false}}
+data: {"jsonrpc":"2.0","id":46,"result":{"content":[{"text":"{\n  \"results\": [\n    {\n      \"engine\": \"search_pages\",\n      \"args\": [],\n      \"kwargs\": {\n        \"bank_id\": \"default\",\n        \"query\": \"q\",\n        \"limit\": 1,\n        \"min_scores\": null\n      }\n    }\n  ],\n  \"total\": 1\n}","type":"text"}],"isError":false}}
 
 
 === request 46: search_pages {'query': 'q', 'limit': -5}
@@ -918,7 +918,7 @@ mcp-session-id: <sid-1>
 x-accel-buffering: no
 
 event: message
-data: {"jsonrpc":"2.0","id":47,"result":{"content":[{"text":"{\n  \"results\": [\n    {\n      \"engine\": \"search_pages\",\n      \"args\": [],\n      \"kwargs\": {\n        \"bank_id\": \"default\",\n        \"query\": \"q\",\n        \"limit\": 1\n      }\n    }\n  ],\n  \"total\": 1\n}","type":"text"}],"isError":false}}
+data: {"jsonrpc":"2.0","id":47,"result":{"content":[{"text":"{\n  \"results\": [\n    {\n      \"engine\": \"search_pages\",\n      \"args\": [],\n      \"kwargs\": {\n        \"bank_id\": \"default\",\n        \"query\": \"q\",\n        \"limit\": 1,\n        \"min_scores\": null\n      }\n    }\n  ],\n  \"total\": 1\n}","type":"text"}],"isError":false}}
 
 
 === request 47: search_pages {'query': 'q', 'limit': 7}
@@ -938,7 +938,7 @@ mcp-session-id: <sid-1>
 x-accel-buffering: no
 
 event: message
-data: {"jsonrpc":"2.0","id":48,"result":{"content":[{"text":"{\n  \"results\": [\n    {\n      \"engine\": \"search_pages\",\n      \"args\": [],\n      \"kwargs\": {\n        \"bank_id\": \"default\",\n        \"query\": \"q\",\n        \"limit\": 7\n      }\n    }\n  ],\n  \"total\": 1\n}","type":"text"}],"isError":false}}
+data: {"jsonrpc":"2.0","id":48,"result":{"content":[{"text":"{\n  \"results\": [\n    {\n      \"engine\": \"search_pages\",\n      \"args\": [],\n      \"kwargs\": {\n        \"bank_id\": \"default\",\n        \"query\": \"q\",\n        \"limit\": 7,\n        \"min_scores\": null\n      }\n    }\n  ],\n  \"total\": 1\n}","type":"text"}],"isError":false}}
 
 
 === request 48: search_pages {'query': 'q', 'limit': 50}
@@ -958,7 +958,7 @@ mcp-session-id: <sid-1>
 x-accel-buffering: no
 
 event: message
-data: {"jsonrpc":"2.0","id":49,"result":{"content":[{"text":"{\n  \"results\": [\n    {\n      \"engine\": \"search_pages\",\n      \"args\": [],\n      \"kwargs\": {\n        \"bank_id\": \"default\",\n        \"query\": \"q\",\n        \"limit\": 50\n      }\n    }\n  ],\n  \"total\": 1\n}","type":"text"}],"isError":false}}
+data: {"jsonrpc":"2.0","id":49,"result":{"content":[{"text":"{\n  \"results\": [\n    {\n      \"engine\": \"search_pages\",\n      \"args\": [],\n      \"kwargs\": {\n        \"bank_id\": \"default\",\n        \"query\": \"q\",\n        \"limit\": 50,\n        \"min_scores\": null\n      }\n    }\n  ],\n  \"total\": 1\n}","type":"text"}],"isError":false}}
 
 
 === request 49: search_pages {'query': 'q', 'limit': 51}
@@ -978,7 +978,7 @@ mcp-session-id: <sid-1>
 x-accel-buffering: no
 
 event: message
-data: {"jsonrpc":"2.0","id":50,"result":{"content":[{"text":"{\n  \"results\": [\n    {\n      \"engine\": \"search_pages\",\n      \"args\": [],\n      \"kwargs\": {\n        \"bank_id\": \"default\",\n        \"query\": \"q\",\n        \"limit\": 50\n      }\n    }\n  ],\n  \"total\": 1\n}","type":"text"}],"isError":false}}
+data: {"jsonrpc":"2.0","id":50,"result":{"content":[{"text":"{\n  \"results\": [\n    {\n      \"engine\": \"search_pages\",\n      \"args\": [],\n      \"kwargs\": {\n        \"bank_id\": \"default\",\n        \"query\": \"q\",\n        \"limit\": 50,\n        \"min_scores\": null\n      }\n    }\n  ],\n  \"total\": 1\n}","type":"text"}],"isError":false}}
 
 
 === request 50: search_pages {'query': 'q', 'limit': 999}
@@ -998,7 +998,7 @@ mcp-session-id: <sid-1>
 x-accel-buffering: no
 
 event: message
-data: {"jsonrpc":"2.0","id":51,"result":{"content":[{"text":"{\n  \"results\": [\n    {\n      \"engine\": \"search_pages\",\n      \"args\": [],\n      \"kwargs\": {\n        \"bank_id\": \"default\",\n        \"query\": \"q\",\n        \"limit\": 50\n      }\n    }\n  ],\n  \"total\": 1\n}","type":"text"}],"isError":false}}
+data: {"jsonrpc":"2.0","id":51,"result":{"content":[{"text":"{\n  \"results\": [\n    {\n      \"engine\": \"search_pages\",\n      \"args\": [],\n      \"kwargs\": {\n        \"bank_id\": \"default\",\n        \"query\": \"q\",\n        \"limit\": 50,\n        \"min_scores\": null\n      }\n    }\n  ],\n  \"total\": 1\n}","type":"text"}],"isError":false}}
 
 
 === request 51: search_pages {'query': 'q', 'limit': '12'}
@@ -1018,7 +1018,7 @@ mcp-session-id: <sid-1>
 x-accel-buffering: no
 
 event: message
-data: {"jsonrpc":"2.0","id":52,"result":{"content":[{"text":"{\n  \"results\": [\n    {\n      \"engine\": \"search_pages\",\n      \"args\": [],\n      \"kwargs\": {\n        \"bank_id\": \"default\",\n        \"query\": \"q\",\n        \"limit\": 12\n      }\n    }\n  ],\n  \"total\": 1\n}","type":"text"}],"isError":false}}
+data: {"jsonrpc":"2.0","id":52,"result":{"content":[{"text":"{\n  \"results\": [\n    {\n      \"engine\": \"search_pages\",\n      \"args\": [],\n      \"kwargs\": {\n        \"bank_id\": \"default\",\n        \"query\": \"q\",\n        \"limit\": 12,\n        \"min_scores\": null\n      }\n    }\n  ],\n  \"total\": 1\n}","type":"text"}],"isError":false}}
 
 
 === request 52: list_memories {'tags': '["a","b"]'}
@@ -1438,7 +1438,7 @@ mcp-session-id: <sid-1>
 x-accel-buffering: no
 
 event: message
-data: {"jsonrpc":"2.0","id":73,"result":{"content":[{"text":"{\"results\":[{\"id\":\"echo\",\"text\":\"{\\\"engine\\\": \\\"recall_async\\\", \\\"args\\\": [], \\\"kwargs\\\": {\\\"bank_id\\\": \\\"default\\\", \\\"query\\\": \\\"q\\\", \\\"fact_type\\\": [\\\"experience\\\", \\\"world\\\", \\\"observation\\\"], \\\"prefer_observations\\\": null, \\\"budget\\\": \\\"<Budget.HIGH>\\\", \\\"max_tokens\\\": 4096, \\\"include_chunks\\\": false, \\\"max_chunk_tokens\\\": 8192, \\\"include_entities\\\": false, \\\"max_entity_tokens\\\": 500, \\\"include_source_facts\\\": false, \\\"max_source_facts_tokens\\\": 4096}}\",\"fact_type\":\"world\",\"entities\":null,\"context\":null,\"occurred_start\":null,\"occurred_end\":null,\"mentioned_at\":null,\"document_id\":null,\"metadata\":null,\"chunk_id\":null,\"tags\":null,\"source_fact_ids\":null,\"scores\":null}],\"trace\":null,\"entities\":null,\"chunks\":null,\"source_facts\":null,\"source_facts_truncated\":null,\"documents\":null}","type":"text"}],"isError":false}}
+data: {"jsonrpc":"2.0","id":73,"result":{"content":[{"text":"{\"results\":[{\"id\":\"echo\",\"text\":\"{\\\"engine\\\": \\\"recall_async\\\", \\\"args\\\": [], \\\"kwargs\\\": {\\\"bank_id\\\": \\\"default\\\", \\\"query\\\": \\\"q\\\", \\\"fact_type\\\": [\\\"experience\\\", \\\"world\\\", \\\"observation\\\"], \\\"prefer_observations\\\": null, \\\"budget\\\": \\\"<Budget.HIGH>\\\", \\\"max_tokens\\\": 4096, \\\"include_chunks\\\": false, \\\"max_chunk_tokens\\\": 8192, \\\"include_entities\\\": false, \\\"max_entity_tokens\\\": 500, \\\"include_source_facts\\\": false, \\\"max_source_facts_tokens\\\": 4096}}\",\"fact_type\":\"world\",\"entities\":null,\"occurred_start\":null,\"occurred_end\":null,\"mentioned_at\":null,\"document_id\":null,\"metadata\":null,\"chunk_id\":null,\"tags\":null,\"source_fact_ids\":null,\"proof_count\":null,\"scores\":null,\"context_ref\":null}],\"trace\":null,\"entities\":null,\"chunks\":null,\"source_facts\":null,\"source_facts_truncated\":null,\"documents\":null,\"contexts\":{}}","type":"text"}],"isError":false}}
 
 
 === request 73: recall {'query': 'q', 'budget': 'MID', 'types': '["world"]', 'tags': ['t'], 'include_chunks': 'yes'}
@@ -1458,7 +1458,7 @@ mcp-session-id: <sid-1>
 x-accel-buffering: no
 
 event: message
-data: {"jsonrpc":"2.0","id":74,"result":{"content":[{"text":"{\"results\":[{\"id\":\"echo\",\"text\":\"{\\\"engine\\\": \\\"recall_async\\\", \\\"args\\\": [], \\\"kwargs\\\": {\\\"bank_id\\\": \\\"default\\\", \\\"query\\\": \\\"q\\\", \\\"fact_type\\\": [\\\"world\\\"], \\\"prefer_observations\\\": null, \\\"budget\\\": \\\"<Budget.MID>\\\", \\\"max_tokens\\\": 4096, \\\"include_chunks\\\": true, \\\"max_chunk_tokens\\\": 8192, \\\"include_entities\\\": false, \\\"max_entity_tokens\\\": 500, \\\"include_source_facts\\\": false, \\\"max_source_facts_tokens\\\": 4096, \\\"tags\\\": [\\\"t\\\"], \\\"tags_match\\\": \\\"any\\\"}}\",\"fact_type\":\"world\",\"entities\":null,\"context\":null,\"occurred_start\":null,\"occurred_end\":null,\"mentioned_at\":null,\"document_id\":null,\"metadata\":null,\"chunk_id\":null,\"tags\":null,\"source_fact_ids\":null,\"scores\":null}],\"trace\":null,\"entities\":null,\"chunks\":null,\"source_facts\":null,\"source_facts_truncated\":null,\"documents\":null}","type":"text"}],"isError":false}}
+data: {"jsonrpc":"2.0","id":74,"result":{"content":[{"text":"{\"results\":[{\"id\":\"echo\",\"text\":\"{\\\"engine\\\": \\\"recall_async\\\", \\\"args\\\": [], \\\"kwargs\\\": {\\\"bank_id\\\": \\\"default\\\", \\\"query\\\": \\\"q\\\", \\\"fact_type\\\": [\\\"world\\\"], \\\"prefer_observations\\\": null, \\\"budget\\\": \\\"<Budget.MID>\\\", \\\"max_tokens\\\": 4096, \\\"include_chunks\\\": true, \\\"max_chunk_tokens\\\": 8192, \\\"include_entities\\\": false, \\\"max_entity_tokens\\\": 500, \\\"include_source_facts\\\": false, \\\"max_source_facts_tokens\\\": 4096, \\\"tags\\\": [\\\"t\\\"], \\\"tags_match\\\": \\\"any\\\"}}\",\"fact_type\":\"world\",\"entities\":null,\"occurred_start\":null,\"occurred_end\":null,\"mentioned_at\":null,\"document_id\":null,\"metadata\":null,\"chunk_id\":null,\"tags\":null,\"source_fact_ids\":null,\"proof_count\":null,\"scores\":null,\"context_ref\":null}],\"trace\":null,\"entities\":null,\"chunks\":null,\"source_facts\":null,\"source_facts_truncated\":null,\"documents\":null,\"contexts\":{}}","type":"text"}],"isError":false}}
 
 
 === request 74: recall {'query': 'q', 'budget': 'bogus'}
@@ -1478,7 +1478,7 @@ mcp-session-id: <sid-1>
 x-accel-buffering: no
 
 event: message
-data: {"jsonrpc":"2.0","id":75,"result":{"content":[{"text":"{\"results\":[{\"id\":\"echo\",\"text\":\"{\\\"engine\\\": \\\"recall_async\\\", \\\"args\\\": [], \\\"kwargs\\\": {\\\"bank_id\\\": \\\"default\\\", \\\"query\\\": \\\"q\\\", \\\"fact_type\\\": [\\\"experience\\\", \\\"world\\\", \\\"observation\\\"], \\\"prefer_observations\\\": null, \\\"budget\\\": \\\"<Budget.HIGH>\\\", \\\"max_tokens\\\": 4096, \\\"include_chunks\\\": false, \\\"max_chunk_tokens\\\": 8192, \\\"include_entities\\\": false, \\\"max_entity_tokens\\\": 500, \\\"include_source_facts\\\": false, \\\"max_source_facts_tokens\\\": 4096}}\",\"fact_type\":\"world\",\"entities\":null,\"context\":null,\"occurred_start\":null,\"occurred_end\":null,\"mentioned_at\":null,\"document_id\":null,\"metadata\":null,\"chunk_id\":null,\"tags\":null,\"source_fact_ids\":null,\"scores\":null}],\"trace\":null,\"entities\":null,\"chunks\":null,\"source_facts\":null,\"source_facts_truncated\":null,\"documents\":null}","type":"text"}],"isError":false}}
+data: {"jsonrpc":"2.0","id":75,"result":{"content":[{"text":"{\"results\":[{\"id\":\"echo\",\"text\":\"{\\\"engine\\\": \\\"recall_async\\\", \\\"args\\\": [], \\\"kwargs\\\": {\\\"bank_id\\\": \\\"default\\\", \\\"query\\\": \\\"q\\\", \\\"fact_type\\\": [\\\"experience\\\", \\\"world\\\", \\\"observation\\\"], \\\"prefer_observations\\\": null, \\\"budget\\\": \\\"<Budget.HIGH>\\\", \\\"max_tokens\\\": 4096, \\\"include_chunks\\\": false, \\\"max_chunk_tokens\\\": 8192, \\\"include_entities\\\": false, \\\"max_entity_tokens\\\": 500, \\\"include_source_facts\\\": false, \\\"max_source_facts_tokens\\\": 4096}}\",\"fact_type\":\"world\",\"entities\":null,\"occurred_start\":null,\"occurred_end\":null,\"mentioned_at\":null,\"document_id\":null,\"metadata\":null,\"chunk_id\":null,\"tags\":null,\"source_fact_ids\":null,\"proof_count\":null,\"scores\":null,\"context_ref\":null}],\"trace\":null,\"entities\":null,\"chunks\":null,\"source_facts\":null,\"source_facts_truncated\":null,\"documents\":null,\"contexts\":{}}","type":"text"}],"isError":false}}
 
 
 === request 75: recall {'query': 'q', 'budget': 'bogus', 'tags': ['t'], 'tag_groups': [{'tags': ['a']}]}
@@ -1518,7 +1518,7 @@ mcp-session-id: <sid-1>
 x-accel-buffering: no
 
 event: message
-data: {"jsonrpc":"2.0","id":77,"result":{"content":[{"text":"{\"results\":[{\"id\":\"echo\",\"text\":\"{\\\"engine\\\": \\\"recall_async\\\", \\\"args\\\": [], \\\"kwargs\\\": {\\\"bank_id\\\": \\\"default\\\", \\\"query\\\": \\\"q\\\", \\\"fact_type\\\": [\\\"experience\\\", \\\"world\\\", \\\"observation\\\"], \\\"prefer_observations\\\": null, \\\"budget\\\": \\\"<Budget.HIGH>\\\", \\\"max_tokens\\\": 4096, \\\"include_chunks\\\": false, \\\"max_chunk_tokens\\\": 8192, \\\"include_entities\\\": false, \\\"max_entity_tokens\\\": 500, \\\"include_source_facts\\\": false, \\\"max_source_facts_tokens\\\": 4096, \\\"tag_groups\\\": [{\\\"<TagGroupLeaf>\\\": {\\\"tags\\\": [\\\"a\\\"], \\\"match\\\": \\\"all\\\", \\\"resolve\\\": \\\"exact\\\"}}]}}\",\"fact_type\":\"world\",\"entities\":null,\"context\":null,\"occurred_start\":null,\"occurred_end\":null,\"mentioned_at\":null,\"document_id\":null,\"metadata\":null,\"chunk_id\":null,\"tags\":null,\"source_fact_ids\":null,\"scores\":null}],\"trace\":null,\"entities\":null,\"chunks\":null,\"source_facts\":null,\"source_facts_truncated\":null,\"documents\":null}","type":"text"}],"isError":false}}
+data: {"jsonrpc":"2.0","id":77,"result":{"content":[{"text":"{\"results\":[{\"id\":\"echo\",\"text\":\"{\\\"engine\\\": \\\"recall_async\\\", \\\"args\\\": [], \\\"kwargs\\\": {\\\"bank_id\\\": \\\"default\\\", \\\"query\\\": \\\"q\\\", \\\"fact_type\\\": [\\\"experience\\\", \\\"world\\\", \\\"observation\\\"], \\\"prefer_observations\\\": null, \\\"budget\\\": \\\"<Budget.HIGH>\\\", \\\"max_tokens\\\": 4096, \\\"include_chunks\\\": false, \\\"max_chunk_tokens\\\": 8192, \\\"include_entities\\\": false, \\\"max_entity_tokens\\\": 500, \\\"include_source_facts\\\": false, \\\"max_source_facts_tokens\\\": 4096, \\\"tag_groups\\\": [{\\\"<TagGroupLeaf>\\\": {\\\"tags\\\": [\\\"a\\\"], \\\"match\\\": \\\"all\\\", \\\"resolve\\\": \\\"exact\\\"}}]}}\",\"fact_type\":\"world\",\"entities\":null,\"occurred_start\":null,\"occurred_end\":null,\"mentioned_at\":null,\"document_id\":null,\"metadata\":null,\"chunk_id\":null,\"tags\":null,\"source_fact_ids\":null,\"proof_count\":null,\"scores\":null,\"context_ref\":null}],\"trace\":null,\"entities\":null,\"chunks\":null,\"source_facts\":null,\"source_facts_truncated\":null,\"documents\":null,\"contexts\":{}}","type":"text"}],"isError":false}}
 
 
 === request 77: recall {'query': 'q', 'query_timestamp': '2024-01-15'}
@@ -1538,7 +1538,7 @@ mcp-session-id: <sid-1>
 x-accel-buffering: no
 
 event: message
-data: {"jsonrpc":"2.0","id":78,"result":{"content":[{"text":"{\"results\":[{\"id\":\"echo\",\"text\":\"{\\\"engine\\\": \\\"recall_async\\\", \\\"args\\\": [], \\\"kwargs\\\": {\\\"bank_id\\\": \\\"default\\\", \\\"query\\\": \\\"q\\\", \\\"fact_type\\\": [\\\"experience\\\", \\\"world\\\", \\\"observation\\\"], \\\"prefer_observations\\\": null, \\\"budget\\\": \\\"<Budget.HIGH>\\\", \\\"max_tokens\\\": 4096, \\\"include_chunks\\\": false, \\\"max_chunk_tokens\\\": 8192, \\\"include_entities\\\": false, \\\"max_entity_tokens\\\": 500, \\\"include_source_facts\\\": false, \\\"max_source_facts_tokens\\\": 4096, \\\"question_date\\\": \\\"<datetime 2024-01-15T00:00:00>\\\"}}\",\"fact_type\":\"world\",\"entities\":null,\"context\":null,\"occurred_start\":null,\"occurred_end\":null,\"mentioned_at\":null,\"document_id\":null,\"metadata\":null,\"chunk_id\":null,\"tags\":null,\"source_fact_ids\":null,\"scores\":null}],\"trace\":null,\"entities\":null,\"chunks\":null,\"source_facts\":null,\"source_facts_truncated\":null,\"documents\":null}","type":"text"}],"isError":false}}
+data: {"jsonrpc":"2.0","id":78,"result":{"content":[{"text":"{\"results\":[{\"id\":\"echo\",\"text\":\"{\\\"engine\\\": \\\"recall_async\\\", \\\"args\\\": [], \\\"kwargs\\\": {\\\"bank_id\\\": \\\"default\\\", \\\"query\\\": \\\"q\\\", \\\"fact_type\\\": [\\\"experience\\\", \\\"world\\\", \\\"observation\\\"], \\\"prefer_observations\\\": null, \\\"budget\\\": \\\"<Budget.HIGH>\\\", \\\"max_tokens\\\": 4096, \\\"include_chunks\\\": false, \\\"max_chunk_tokens\\\": 8192, \\\"include_entities\\\": false, \\\"max_entity_tokens\\\": 500, \\\"include_source_facts\\\": false, \\\"max_source_facts_tokens\\\": 4096, \\\"question_date\\\": \\\"<datetime 2024-01-15T00:00:00>\\\"}}\",\"fact_type\":\"world\",\"entities\":null,\"occurred_start\":null,\"occurred_end\":null,\"mentioned_at\":null,\"document_id\":null,\"metadata\":null,\"chunk_id\":null,\"tags\":null,\"source_fact_ids\":null,\"proof_count\":null,\"scores\":null,\"context_ref\":null}],\"trace\":null,\"entities\":null,\"chunks\":null,\"source_facts\":null,\"source_facts_truncated\":null,\"documents\":null,\"contexts\":{}}","type":"text"}],"isError":false}}
 
 
 === request 78: recall {'query': 'q', 'query_timestamp': 'bad'}
@@ -1578,7 +1578,7 @@ mcp-session-id: <sid-1>
 x-accel-buffering: no
 
 event: message
-data: {"jsonrpc":"2.0","id":80,"result":{"content":[{"text":"{\"results\":[{\"id\":\"echo\",\"text\":\"{\\\"engine\\\": \\\"recall_async\\\", \\\"args\\\": [], \\\"kwargs\\\": {\\\"bank_id\\\": \\\"default\\\", \\\"query\\\": \\\"q\\\", \\\"fact_type\\\": [\\\"experience\\\", \\\"world\\\", \\\"observation\\\"], \\\"prefer_observations\\\": null, \\\"budget\\\": \\\"<Budget.HIGH>\\\", \\\"max_tokens\\\": 4096, \\\"include_chunks\\\": false, \\\"max_chunk_tokens\\\": 8192, \\\"include_entities\\\": false, \\\"max_entity_tokens\\\": 500, \\\"include_source_facts\\\": false, \\\"max_source_facts_tokens\\\": 4096, \\\"prune\\\": true, \\\"dedup\\\": null}}\",\"fact_type\":\"world\",\"entities\":null,\"context\":null,\"occurred_start\":null,\"occurred_end\":null,\"mentioned_at\":null,\"document_id\":null,\"metadata\":null,\"chunk_id\":null,\"tags\":null,\"source_fact_ids\":null,\"scores\":null}],\"trace\":null,\"entities\":null,\"chunks\":null,\"source_facts\":null,\"source_facts_truncated\":null,\"documents\":null}","type":"text"}],"isError":false}}
+data: {"jsonrpc":"2.0","id":80,"result":{"content":[{"text":"{\"results\":[{\"id\":\"echo\",\"text\":\"{\\\"engine\\\": \\\"recall_async\\\", \\\"args\\\": [], \\\"kwargs\\\": {\\\"bank_id\\\": \\\"default\\\", \\\"query\\\": \\\"q\\\", \\\"fact_type\\\": [\\\"experience\\\", \\\"world\\\", \\\"observation\\\"], \\\"prefer_observations\\\": null, \\\"budget\\\": \\\"<Budget.HIGH>\\\", \\\"max_tokens\\\": 4096, \\\"include_chunks\\\": false, \\\"max_chunk_tokens\\\": 8192, \\\"include_entities\\\": false, \\\"max_entity_tokens\\\": 500, \\\"include_source_facts\\\": false, \\\"max_source_facts_tokens\\\": 4096, \\\"prune\\\": true, \\\"dedup\\\": null}}\",\"fact_type\":\"world\",\"entities\":null,\"occurred_start\":null,\"occurred_end\":null,\"mentioned_at\":null,\"document_id\":null,\"metadata\":null,\"chunk_id\":null,\"tags\":null,\"source_fact_ids\":null,\"proof_count\":null,\"scores\":null,\"context_ref\":null}],\"trace\":null,\"entities\":null,\"chunks\":null,\"source_facts\":null,\"source_facts_truncated\":null,\"documents\":null,\"contexts\":{}}","type":"text"}],"isError":false}}
 
 
 === request 80: recall {'query': 'q', 'min_scores': {'nonsense': 1}}
@@ -1598,7 +1598,7 @@ mcp-session-id: <sid-1>
 x-accel-buffering: no
 
 event: message
-data: {"jsonrpc":"2.0","id":81,"result":{"content":[{"text":"{\"results\":[{\"id\":\"echo\",\"text\":\"{\\\"engine\\\": \\\"recall_async\\\", \\\"args\\\": [], \\\"kwargs\\\": {\\\"bank_id\\\": \\\"default\\\", \\\"query\\\": \\\"q\\\", \\\"fact_type\\\": [\\\"experience\\\", \\\"world\\\", \\\"observation\\\"], \\\"prefer_observations\\\": null, \\\"budget\\\": \\\"<Budget.HIGH>\\\", \\\"max_tokens\\\": 4096, \\\"include_chunks\\\": false, \\\"max_chunk_tokens\\\": 8192, \\\"include_entities\\\": false, \\\"max_entity_tokens\\\": 500, \\\"include_source_facts\\\": false, \\\"max_source_facts_tokens\\\": 4096, \\\"min_scores\\\": {\\\"<MinScores>\\\": {\\\"semantic\\\": null, \\\"keyword\\\": null, \\\"reranker\\\": null, \\\"final\\\": null}}}}\",\"fact_type\":\"world\",\"entities\":null,\"context\":null,\"occurred_start\":null,\"occurred_end\":null,\"mentioned_at\":null,\"document_id\":null,\"metadata\":null,\"chunk_id\":null,\"tags\":null,\"source_fact_ids\":null,\"scores\":null}],\"trace\":null,\"entities\":null,\"chunks\":null,\"source_facts\":null,\"source_facts_truncated\":null,\"documents\":null}","type":"text"}],"isError":false}}
+data: {"jsonrpc":"2.0","id":81,"result":{"content":[{"text":"{\"results\":[{\"id\":\"echo\",\"text\":\"{\\\"engine\\\": \\\"recall_async\\\", \\\"args\\\": [], \\\"kwargs\\\": {\\\"bank_id\\\": \\\"default\\\", \\\"query\\\": \\\"q\\\", \\\"fact_type\\\": [\\\"experience\\\", \\\"world\\\", \\\"observation\\\"], \\\"prefer_observations\\\": null, \\\"budget\\\": \\\"<Budget.HIGH>\\\", \\\"max_tokens\\\": 4096, \\\"include_chunks\\\": false, \\\"max_chunk_tokens\\\": 8192, \\\"include_entities\\\": false, \\\"max_entity_tokens\\\": 500, \\\"include_source_facts\\\": false, \\\"max_source_facts_tokens\\\": 4096, \\\"min_scores\\\": {\\\"<MinScores>\\\": {\\\"semantic\\\": null, \\\"keyword\\\": null, \\\"reranker\\\": null, \\\"final\\\": null}}}}\",\"fact_type\":\"world\",\"entities\":null,\"occurred_start\":null,\"occurred_end\":null,\"mentioned_at\":null,\"document_id\":null,\"metadata\":null,\"chunk_id\":null,\"tags\":null,\"source_fact_ids\":null,\"proof_count\":null,\"scores\":null,\"context_ref\":null}],\"trace\":null,\"entities\":null,\"chunks\":null,\"source_facts\":null,\"source_facts_truncated\":null,\"documents\":null,\"contexts\":{}}","type":"text"}],"isError":false}}
 
 
 === request 81: recall {'query': 'boom'}
@@ -1638,7 +1638,7 @@ mcp-session-id: <sid-1>
 x-accel-buffering: no
 
 event: message
-data: {"jsonrpc":"2.0","id":83,"result":{"content":[{"text":"{\n  \"text\": \"{\\\"engine\\\": \\\"reflect_async\\\", \\\"args\\\": [], \\\"kwargs\\\": {\\\"bank_id\\\": \\\"default\\\", \\\"query\\\": \\\"q\\\", \\\"budget\\\": \\\"<Budget.LOW>\\\", \\\"context\\\": null, \\\"max_tokens\\\": 4096, \\\"apply_all_directives\\\": false}}\",\n  \"structured_output\": null,\n  \"structured_output_error\": null,\n  \"usage\": null\n}","type":"text"}],"isError":false}}
+data: {"jsonrpc":"2.0","id":83,"result":{"content":[{"text":"{\n  \"text\": \"{\\\"engine\\\": \\\"reflect_async\\\", \\\"args\\\": [], \\\"kwargs\\\": {\\\"bank_id\\\": \\\"default\\\", \\\"query\\\": \\\"q\\\", \\\"budget\\\": \\\"<Budget.LOW>\\\", \\\"context\\\": null, \\\"max_tokens\\\": 4096, \\\"apply_all_directives\\\": false}}\",\n  \"abstained\": false,\n  \"structured_output\": null,\n  \"structured_output_error\": null,\n  \"usage\": null\n}","type":"text"}],"isError":false}}
 
 
 === request 83: reflect {'query': 'q', 'budget': 'bogus', 'include_based_on': 'true', 'include_trace': 1}
@@ -1658,7 +1658,7 @@ mcp-session-id: <sid-1>
 x-accel-buffering: no
 
 event: message
-data: {"jsonrpc":"2.0","id":84,"result":{"content":[{"text":"{\n  \"text\": \"{\\\"engine\\\": \\\"reflect_async\\\", \\\"args\\\": [], \\\"kwargs\\\": {\\\"bank_id\\\": \\\"default\\\", \\\"query\\\": \\\"q\\\", \\\"budget\\\": \\\"<Budget.LOW>\\\", \\\"context\\\": null, \\\"max_tokens\\\": 4096, \\\"apply_all_directives\\\": false}}\",\n  \"based_on\": {},\n  \"structured_output\": null,\n  \"structured_output_error\": null,\n  \"usage\": null,\n  \"tool_trace\": [],\n  \"llm_trace\": [],\n  \"directives_applied\": []\n}","type":"text"}],"isError":false}}
+data: {"jsonrpc":"2.0","id":84,"result":{"content":[{"text":"{\n  \"text\": \"{\\\"engine\\\": \\\"reflect_async\\\", \\\"args\\\": [], \\\"kwargs\\\": {\\\"bank_id\\\": \\\"default\\\", \\\"query\\\": \\\"q\\\", \\\"budget\\\": \\\"<Budget.LOW>\\\", \\\"context\\\": null, \\\"max_tokens\\\": 4096, \\\"apply_all_directives\\\": false}}\",\n  \"abstained\": false,\n  \"based_on\": {},\n  \"structured_output\": null,\n  \"structured_output_error\": null,\n  \"usage\": null,\n  \"tool_trace\": [],\n  \"llm_trace\": [],\n  \"directives_applied\": []\n}","type":"text"}],"isError":false}}
 
 
 === request 84: reflect {'query': 'q', 'response_schema': '{"type":"object"}', 'tags': ['t'], 'tags_match': 'exact'}
@@ -1678,7 +1678,7 @@ mcp-session-id: <sid-1>
 x-accel-buffering: no
 
 event: message
-data: {"jsonrpc":"2.0","id":85,"result":{"content":[{"text":"{\n  \"text\": \"{\\\"engine\\\": \\\"reflect_async\\\", \\\"args\\\": [], \\\"kwargs\\\": {\\\"bank_id\\\": \\\"default\\\", \\\"query\\\": \\\"q\\\", \\\"budget\\\": \\\"<Budget.LOW>\\\", \\\"context\\\": null, \\\"max_tokens\\\": 4096, \\\"apply_all_directives\\\": false, \\\"response_schema\\\": {\\\"type\\\": \\\"object\\\"}, \\\"tags\\\": [\\\"t\\\"], \\\"tags_match\\\": \\\"exact\\\"}}\",\n  \"structured_output\": null,\n  \"structured_output_error\": null,\n  \"usage\": null\n}","type":"text"}],"isError":false}}
+data: {"jsonrpc":"2.0","id":85,"result":{"content":[{"text":"{\n  \"text\": \"{\\\"engine\\\": \\\"reflect_async\\\", \\\"args\\\": [], \\\"kwargs\\\": {\\\"bank_id\\\": \\\"default\\\", \\\"query\\\": \\\"q\\\", \\\"budget\\\": \\\"<Budget.LOW>\\\", \\\"context\\\": null, \\\"max_tokens\\\": 4096, \\\"apply_all_directives\\\": false, \\\"response_schema\\\": {\\\"type\\\": \\\"object\\\"}, \\\"tags\\\": [\\\"t\\\"], \\\"tags_match\\\": \\\"exact\\\"}}\",\n  \"abstained\": false,\n  \"structured_output\": null,\n  \"structured_output_error\": null,\n  \"usage\": null\n}","type":"text"}],"isError":false}}
 
 
 === request 85: reflect {'query': 'boom'}
@@ -1838,7 +1838,7 @@ mcp-session-id: <sid-2>
 x-accel-buffering: no
 
 event: message
-data: {"jsonrpc":"2.0","id":94,"result":{"content":[{"text":"{\"results\":[{\"id\":\"echo\",\"text\":\"{\\\"engine\\\": \\\"recall_async\\\", \\\"args\\\": [], \\\"kwargs\\\": {\\\"bank_id\\\": \\\"b1\\\", \\\"query\\\": \\\"q\\\", \\\"fact_type\\\": [\\\"experience\\\", \\\"world\\\", \\\"observation\\\"], \\\"prefer_observations\\\": null, \\\"budget\\\": \\\"<Budget.LOW>\\\", \\\"max_tokens\\\": 4096, \\\"include_chunks\\\": false, \\\"max_chunk_tokens\\\": 8192, \\\"include_entities\\\": false, \\\"max_entity_tokens\\\": 500, \\\"include_source_facts\\\": false, \\\"max_source_facts_tokens\\\": 4096}}\",\"fact_type\":\"world\",\"entities\":null,\"context\":null,\"occurred_start\":null,\"occurred_end\":null,\"mentioned_at\":null,\"document_id\":null,\"metadata\":null,\"chunk_id\":null,\"tags\":null,\"source_fact_ids\":null,\"scores\":null}],\"trace\":null,\"entities\":null,\"chunks\":null,\"source_facts\":null,\"source_facts_truncated\":null,\"documents\":null}","type":"text"}],"isError":false,"structuredContent":{"results":[{"id":"echo","text":"{\"engine\": \"recall_async\", \"args\": [], \"kwargs\": {\"bank_id\": \"b1\", \"query\": \"q\", \"fact_type\": [\"experience\", \"world\", \"observation\"], \"prefer_observations\": null, \"budget\": \"<Budget.LOW>\", \"max_tokens\": 4096, \"include_chunks\": false, \"max_chunk_tokens\": 8192, \"include_entities\": false, \"max_entity_tokens\": 500, \"include_source_facts\": false, \"max_source_facts_tokens\": 4096}}","fact_type":"world","entities":null,"context":null,"occurred_start":null,"occurred_end":null,"mentioned_at":null,"document_id":null,"metadata":null,"chunk_id":null,"tags":null,"source_fact_ids":null,"scores":null}],"trace":null,"entities":null,"chunks":null,"source_facts":null,"source_facts_truncated":null,"documents":null}}}
+data: {"jsonrpc":"2.0","id":94,"result":{"content":[{"text":"{\"results\":[{\"id\":\"echo\",\"text\":\"{\\\"engine\\\": \\\"recall_async\\\", \\\"args\\\": [], \\\"kwargs\\\": {\\\"bank_id\\\": \\\"b1\\\", \\\"query\\\": \\\"q\\\", \\\"fact_type\\\": [\\\"experience\\\", \\\"world\\\", \\\"observation\\\"], \\\"prefer_observations\\\": null, \\\"budget\\\": \\\"<Budget.LOW>\\\", \\\"max_tokens\\\": 4096, \\\"include_chunks\\\": false, \\\"max_chunk_tokens\\\": 8192, \\\"include_entities\\\": false, \\\"max_entity_tokens\\\": 500, \\\"include_source_facts\\\": false, \\\"max_source_facts_tokens\\\": 4096}}\",\"fact_type\":\"world\",\"entities\":null,\"occurred_start\":null,\"occurred_end\":null,\"mentioned_at\":null,\"document_id\":null,\"metadata\":null,\"chunk_id\":null,\"tags\":null,\"source_fact_ids\":null,\"proof_count\":null,\"scores\":null,\"context_ref\":null}],\"trace\":null,\"entities\":null,\"chunks\":null,\"source_facts\":null,\"source_facts_truncated\":null,\"documents\":null,\"contexts\":{}}","type":"text"}],"isError":false,"structuredContent":{"results":[{"id":"echo","text":"{\"engine\": \"recall_async\", \"args\": [], \"kwargs\": {\"bank_id\": \"b1\", \"query\": \"q\", \"fact_type\": [\"experience\", \"world\", \"observation\"], \"prefer_observations\": null, \"budget\": \"<Budget.LOW>\", \"max_tokens\": 4096, \"include_chunks\": false, \"max_chunk_tokens\": 8192, \"include_entities\": false, \"max_entity_tokens\": 500, \"include_source_facts\": false, \"max_source_facts_tokens\": 4096}}","fact_type":"world","entities":null,"occurred_start":null,"occurred_end":null,"mentioned_at":null,"document_id":null,"metadata":null,"chunk_id":null,"tags":null,"source_fact_ids":null,"proof_count":null,"scores":null,"context_ref":null}],"trace":null,"entities":null,"chunks":null,"source_facts":null,"source_facts_truncated":null,"documents":null,"contexts":{}}}}
 
 
 === request 93: reflect {'query': 'q'}
@@ -1858,7 +1858,7 @@ mcp-session-id: <sid-2>
 x-accel-buffering: no
 
 event: message
-data: {"jsonrpc":"2.0","id":95,"result":{"content":[{"text":"{\"text\":\"{\\\"engine\\\": \\\"reflect_async\\\", \\\"args\\\": [], \\\"kwargs\\\": {\\\"bank_id\\\": \\\"b1\\\", \\\"query\\\": \\\"q\\\", \\\"budget\\\": \\\"<Budget.LOW>\\\", \\\"context\\\": null, \\\"max_tokens\\\": 4096, \\\"apply_all_directives\\\": false}}\",\"structured_output\":null,\"structured_output_error\":null,\"usage\":null}","type":"text"}],"isError":false,"structuredContent":{"text":"{\"engine\": \"reflect_async\", \"args\": [], \"kwargs\": {\"bank_id\": \"b1\", \"query\": \"q\", \"budget\": \"<Budget.LOW>\", \"context\": null, \"max_tokens\": 4096, \"apply_all_directives\": false}}","structured_output":null,"structured_output_error":null,"usage":null}}}
+data: {"jsonrpc":"2.0","id":95,"result":{"content":[{"text":"{\"text\":\"{\\\"engine\\\": \\\"reflect_async\\\", \\\"args\\\": [], \\\"kwargs\\\": {\\\"bank_id\\\": \\\"b1\\\", \\\"query\\\": \\\"q\\\", \\\"budget\\\": \\\"<Budget.LOW>\\\", \\\"context\\\": null, \\\"max_tokens\\\": 4096, \\\"apply_all_directives\\\": false}}\",\"abstained\":false,\"structured_output\":null,\"structured_output_error\":null,\"usage\":null}","type":"text"}],"isError":false,"structuredContent":{"text":"{\"engine\": \"reflect_async\", \"args\": [], \"kwargs\": {\"bank_id\": \"b1\", \"query\": \"q\", \"budget\": \"<Budget.LOW>\", \"context\": null, \"max_tokens\": 4096, \"apply_all_directives\": false}}","abstained":false,"structured_output":null,"structured_output_error":null,"usage":null}}}
 
 
 === request 94: get_bank {}

@@ -77,19 +77,19 @@ func TestPortedToolRegistration(t *testing.T) {
 			t.Errorf("registered %v", got)
 		}
 	})
-	// The reference counts 49 with knowledge banks on; the port serves the catalogue with them off.
+	// The reference counts 54 with knowledge banks on; the port serves the catalogue with them off.
 	t.Run("test_mental_model_tools_in_default_set", func(t *testing.T) {
 		got := names(Tools(Multi, Options{}))
 		for _, n := range []string{"list_mental_models", "create_mental_model", "refresh_mental_model", "list_directives",
 			"list_memories", "list_documents", "list_operations", "list_tags", "get_bank", "get_bank_stats", "update_bank",
 			"delete_bank", "clear_memories", "sync_retain", "clear_mental_model", "update_memory", "invalidate_memory",
-			"get_page_tree", "create_page", "delete_page_node"} {
+			"get_page_tree", "create_page", "delete_page_node", "search_mental_models"} {
 			if !slices.Contains(got, n) {
 				t.Errorf("default set lacks %s", n)
 			}
 		}
-		if len(got) != 39 {
-			t.Errorf("default set has %d tools, want 39 (49 minus the 10 knowledge-bank tools)", len(got))
+		if len(got) != 44 {
+			t.Errorf("default set has %d tools, want 44 (54 minus the 10 knowledge-bank tools)", len(got))
 		}
 	})
 	t.Run("test_all_tools_have_nonempty_descriptions", func(t *testing.T) {
@@ -141,6 +141,16 @@ func TestPortedToolAnnotations(t *testing.T) {
 		}
 		check(t, Multi, "delete_page_node", map[string]any{"destructiveHint": true})
 		check(t, Multi, "create_page", map[string]any{"destructiveHint": false})
+	})
+	t.Run("search_mental_models/test_read_only_annotation", func(t *testing.T) {
+		for _, mode := range []Mode{Multi, Single} {
+			check(t, mode, "search_mental_models", map[string]any{"readOnlyHint": true})
+		}
+	})
+	t.Run("documents/test_update_document_is_marked_destructive", func(t *testing.T) {
+		for _, mode := range []Mode{Multi, Single} {
+			check(t, mode, "update_document", map[string]any{"destructiveHint": true, "readOnlyHint": false})
+		}
 	})
 }
 

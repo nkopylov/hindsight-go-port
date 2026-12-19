@@ -167,8 +167,17 @@ func (b *Engine) ListPageNodes(ctx context.Context, rc *engine.RequestContext, b
 	return out, nil
 }
 
-func (b *Engine) SearchPages(ctx context.Context, rc *engine.RequestContext, bankID, query string, limit int) ([]any, error) {
-	hits, err := b.Pages.Search(ctx, rc, bankID, query, int64(limit), pages.TagFilter{Match: tags.Any})
+// SearchPages does not apply minScores yet: pages.Service has no score floors.
+func (b *Engine) SearchPages(ctx context.Context, rc *engine.RequestContext, bankID, query string, limit int, _ *tools.MinScores) ([]any, error) {
+	return searchHits(b.Pages.Search(ctx, rc, bankID, query, int64(limit), pages.TagFilter{Match: tags.Any}))
+}
+
+// SearchMentalModels does not apply minScores yet, as SearchPages.
+func (b *Engine) SearchMentalModels(ctx context.Context, rc *engine.RequestContext, bankID, query string, limit int, _ *tools.MinScores) ([]any, error) {
+	return searchHits(b.Pages.SearchMentalModels(ctx, rc, bankID, query, int64(limit), pages.TagFilter{Match: tags.Any}))
+}
+
+func searchHits(hits []pages.Hit, err error) ([]any, error) {
 	if err != nil {
 		return nil, opErr(err)
 	}

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"strings"
 	"testing"
 
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
@@ -75,8 +76,11 @@ func TestPortedResultShape(t *testing.T) {
 		}
 		e := newFixture()
 		e.results["recall_async"] = dump
-		if r := runTool(t, e, true, "recall", `{"query":"test"}`); r.Text != recallGolden {
-			t.Errorf("text\n got %s\nwant %s", r.Text, recallGolden)
+		want := strings.ReplaceAll(recallGolden, `"context":null,`, "")
+		want = strings.ReplaceAll(want, `"scores":null}`, `"scores":null,"context_ref":null}`)
+		want = strings.TrimSuffix(want, "}") + `,"contexts":{}}`
+		if r := runTool(t, e, true, "recall", `{"query":"test"}`); r.Text != want {
+			t.Errorf("text\n got %s\nwant %s", r.Text, want)
 		}
 	})
 }

@@ -161,6 +161,10 @@ calls:
   - {id: sync-unknown-strategy, tool: sync_retain, bank: mc-mem, args: {content: "The winch is red.", strategy: nope, document_id: winch}}
   - {id: sync-unknown-key, tool: sync_retain, bank: mc-mem, args: {content: "The buoy is green.", colour: green, document_id: buoy}}
   - {id: sync-session, tool: sync_retain, bank: mc-sess, args: {content: "Tove Lind rings the bell."}, session_bank: true, mode: multi}
+  - {id: sync-scopes, tool: sync_retain, bank: mc-scopes, args: {content: "Tove Lind rings the bell at noon.", tags: [crew, bell], observation_scopes: per_tag}}
+  - {id: sync-scopes-list, tool: sync_retain, bank: mc-scopes, args: {content: "Mats Öberg oils the bell.", tags: [crew], observation_scopes: [[crew]]}}
+  - {id: sync-scopes-unknown, tool: sync_retain, bank: mc-scopes, args: {content: "x", observation_scopes: everything}}
+  - {id: async-scopes, tool: retain, bank: mc-scopes, args: {content: "The bell is bronze.", observation_scopes: shared}}
   - {id: async-one, tool: retain, bank: mc-async, args: {content: "Кедр Белкина repairs the ferry engine."}, capture: {op: operation_id}}
   - {id: async-full, tool: retain, bank: mc-async, args: {content: "Mats paints.", context: work, timestamp: "2026-02-03T10:00:00+01:00", tags: [a, b], metadata: {k: v}, document_id: d1, strategy: exact, update_mode: replace}}
   - {id: async-append, tool: retain, bank: mc-async, args: {content: "Mats paints again.", document_id: d1, update_mode: append}}
@@ -237,6 +241,12 @@ calls:
   - {id: document-get-slash, tool: get_document, args: {document_id: journal/2026/02}}
   - {id: document-get-mem, tool: get_document, args: {document_id: roster/1}, bank: mc-mem}
   - {id: document-missing, tool: get_document, args: {document_id: nope}}
+  - {id: document-update, tool: update_document, args: {document_id: roster/1, add_tags: [checked], observation_scopes: per_tag}, bank: mc-mem}
+  - {id: document-update-remove, tool: update_document, args: {document_id: roster/1, remove_tags: [night]}, bank: mc-mem}
+  - {id: document-updated, tool: get_document, args: {document_id: roster/1}, bank: mc-mem}
+  - {id: document-update-nothing, tool: update_document, args: {document_id: roster/1}, bank: mc-mem}
+  - {id: document-update-missing, tool: update_document, args: {document_id: nope, tags: [x]}, bank: mc-mem}
+  - {id: document-update-bad-scopes, tool: update_document, args: {document_id: roster/1, observation_scopes: everything}, bank: mc-mem}
   - {id: document-delete, tool: delete_document, args: {document_id: slip}, bank: mc-mem}
   - {id: document-delete-again, tool: delete_document, args: {document_id: slip}, bank: mc-mem}
   - {id: document-delete-seed, tool: delete_document, args: {document_id: rezept-kuchen}}
@@ -272,6 +282,7 @@ calls:
   - {id: mm-get-metadata, tool: get_mental_model, args: {mental_model_id: mm-trip, detail: metadata}}
   - {id: mm-get-content, tool: get_mental_model, args: {mental_model_id: mm-kitchen, detail: content}}
   - {id: mm-get-bad-detail, tool: get_mental_model, args: {mental_model_id: mm-trip, detail: everything}}
+  - {id: mm-search, tool: search_mental_models, args: {query: "Lisbon trip"}}
   - {id: mm-create, tool: create_mental_model, args: {name: "Crew", source_query: "Who is in the crew?"}, bank: mc-mm, capture: {mm: mental_model_id, mmop: operation_id}}
   - id: mm-create-full
     tool: create_mental_model
@@ -333,6 +344,10 @@ calls:
   - {id: page-search, tool: search_pages, args: {query: "engine"}, bank: mc-pages}
   - {id: page-search-limit, tool: search_pages, args: {query: "engine", limit: 0}, bank: mc-pages}
   - {id: page-search-blank, tool: search_pages, args: {query: " "}, bank: mc-pages}
+  - {id: page-search-min-scores, tool: search_pages, args: {query: "engine", min_scores: {semantic: 0.5}}, bank: mc-pages}
+  - {id: mm-search-pages, tool: search_mental_models, args: {query: "engine"}, bank: mc-pages}
+  - {id: mm-search-pages-limit, tool: search_mental_models, args: {query: "engine", limit: 0}, bank: mc-pages}
+  - {id: mm-search-pages-min-scores, tool: search_mental_models, args: {query: "engine", min_scores: {semantic: 0.5}}, bank: mc-pages}
   - {id: node-rename, tool: update_page_node, args: {node_id: "${page}", name: "Engine room"}, bank: mc-pages}
   - {id: node-move-root, tool: update_page_node, args: {node_id: "${page}", parent_id: root}, bank: mc-pages}
   - {id: node-query, tool: update_page_node, args: {node_id: "${page}", source_query: "Who oils the engine?", tags: [oil], max_tokens: 600, refresh_after_consolidation: true}, bank: mc-pages}

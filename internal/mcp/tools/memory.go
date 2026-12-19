@@ -36,7 +36,7 @@ func retainTool(ctx context.Context, x *call, a *catalog.RetainArgs) (*server.Re
 	if !ok {
 		return x.dict(statusError("No bank_id configured"))
 	}
-	item, msg := args.BuildContentDict(a.Content, a.Context, a.Timestamp, a.Tags, a.Metadata, a.DocumentID, a.Strategy, a.UpdateMode)
+	item, msg := args.BuildContentDict(a.Content, a.Context, a.Timestamp, a.Tags, a.Metadata, a.DocumentID, a.Strategy, a.UpdateMode, a.ObservationScopes)
 	if msg != "" {
 		return x.dict(statusError(msg))
 	}
@@ -60,7 +60,7 @@ func syncRetainTool(ctx context.Context, x *call, a *catalog.SyncRetainArgs) (*s
 	if !ok {
 		return x.dict(statusError("No bank_id configured"))
 	}
-	item, msg := args.BuildContentDict(a.Content, a.Context, a.Timestamp, a.Tags, a.Metadata, a.DocumentID, a.Strategy, nil)
+	item, msg := args.BuildContentDict(a.Content, a.Context, a.Timestamp, a.Tags, a.Metadata, a.DocumentID, a.Strategy, nil, a.ObservationScopes)
 	if msg != "" {
 		return x.dict(statusError(msg))
 	}
@@ -109,6 +109,17 @@ func recallTool(ctx context.Context, x *call, a *catalog.RecallArgs) (*server.Re
 		var p *RecallParams
 		if p, err = recallParams(bank, a); err == nil {
 			dump, err = x.Engine.Recall(ctx, x.rc(), p)
+		}
+		var zone string
+		if err == nil {
+			zone, err = x.Engine.BankTimezone(ctx, x.rc(), bank)
+		}
+		var tz *time.Location
+		if err == nil {
+			tz, err = bankZone(zone)
+		}
+		if err == nil {
+			dump = MCPRecall(dump, tz)
 		}
 	}
 	if err != nil {
@@ -171,12 +182,10 @@ func recallParams(bank string, a *catalog.RecallArgs) (*RecallParams, error) {
 		p.QuestionDate = &d
 	}
 	if a.MinScores != nil {
-		m, err := bodyModel("min_scores", "MinScores", a.MinScores)
-		if err != nil {
+		var err error
+		if p.MinScores, err = minScores(a.MinScores); err != nil {
 			return nil, err
 		}
-		p.MinScores = &MinScores{Semantic: floatField(m, "semantic"), Keyword: floatField(m, "keyword"),
-			Reranker: floatField(m, "reranker"), Final: floatField(m, "final")}
 	}
 	if a.TemporalWindow != nil {
 		m, err := bodyModel("temporal_window", "TemporalWindow", a.TemporalWindow)
@@ -193,6 +202,19 @@ func recallParams(bank string, a *catalog.RecallArgs) (*RecallParams, error) {
 		p.Rerank, p.Prune, p.Dedup = true, boolField(m, "prune"), boolField(m, "dedup")
 	}
 	return p, nil
+}
+
+// minScores is MinScores.model_validate of a min_scores argument; nil for none.
+func minScores(in *pyjson.OrderedMap) (*MinScores, error) {
+	if in == nil {
+		return nil, nil
+	}
+	m, err := bodyModel("min_scores", "MinScores", in)
+	if err != nil {
+		return nil, err
+	}
+	return &MinScores{Semantic: floatField(m, "semantic"), Keyword: floatField(m, "keyword"),
+		Reranker: floatField(m, "reranker"), Final: floatField(m, "final")}, nil
 }
 
 // bodyModel is Model.model_validate of a recall request field's model.

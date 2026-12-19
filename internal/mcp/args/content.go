@@ -34,17 +34,19 @@ type ContentDict struct {
 	DocumentID *string
 	Strategy   *string
 	UpdateMode *string
+	// ObservationScopes is a mode name or a [][]string; nil leaves the bank default.
+	ObservationScopes any
 }
 
 // BuildContentDict builds the retain item; the second result is the tool-level error text, "" when
 // the item is good. Tags arrive as a list (a string never passes argument validation).
 func BuildContentDict(content, context string, timestamp *string, tagList []string, metadata *pyjson.OrderedMap,
-	documentID, strategy, updateMode *string) (ContentDict, string) {
+	documentID, strategy, updateMode *string, observationScopes any) (ContentDict, string) {
 	if pyfmt.Strip(content) == "" {
 		return ContentDict{}, "content cannot be empty"
 	}
 	d := ContentDict{Content: content, Context: context, Tags: tagList, Metadata: metadata,
-		DocumentID: documentID, Strategy: strategy, UpdateMode: updateMode}
+		DocumentID: documentID, Strategy: strategy, UpdateMode: updateMode, ObservationScopes: observationScopes}
 	if timestamp != nil && *timestamp != "" {
 		ts, err := ParseTimestamp(*timestamp)
 		if err != nil {
