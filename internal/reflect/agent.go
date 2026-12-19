@@ -815,7 +815,7 @@ func saysNothing(args *pyjson.OrderedMap) bool {
 	answer, _ := args.Get("answer")
 	s, ok := answer.(string)
 	document, _ := args.Get("document")
-	return !(ok && pyfmt.Strip(s) != "") && !pyval.Truthy(document)
+	return (!ok || pyfmt.Strip(s) == "") && !pyval.Truthy(document)
 }
 
 // abstained is the empty answer an Abstain caller asked for, in place of searching on or failing.

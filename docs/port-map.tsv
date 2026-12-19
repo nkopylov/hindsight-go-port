@@ -2944,3 +2944,11 @@ internal/httpapi/handlers.modelFloat	api/http.py:4068	L4
 internal/httpapi/handlers.jsonErrorsRepr	api/http.py:4085	L4
 internal/httpapi/handlers.basicAsMetadata	api/http.py:6929	L4
 internal/mcp/backend.pageFloors	mcp_tools.py:2859	L4
+internal/prompts/reflect.withoutRecall	engine/reflect/tools_schema.py:391	L4
+internal/prompts/reflect.ToolsLanguageRule	engine/reflect/prompts.py:155	L4
+internal/reflect.abstainDirective	engine/reflect/agent.py:179	L4
+internal/reflect.saysNothing	engine/reflect/agent.py:2571	L4
+internal/reflect.agent.abstained	engine/reflect/agent.py:1045	L4
+internal/reflect.agent.logInterrupted	engine/reflect/agent.py:861	L4
+internal/reflect.stepTimings	engine/memory_engine.py:17812	L4
+internal/reflect/present.Presenter.presentExpansion	engine/reflect/presentation.py:234	L4
