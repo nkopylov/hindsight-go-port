@@ -25,6 +25,9 @@ const CurrentVersion = "1"
 // RetainExtractionModes are the accepted retain_extraction_mode values.
 var RetainExtractionModes = []string{"concise", "verbose", "custom", "verbatim", "chunks"}
 
+// RetainChunkingModes are the accepted retain_chunking values.
+var RetainChunkingModes = []string{"fixed", "scan"}
+
 //go:generate sh -c "cd ../.. && PYTHONHASHSEED=0 .venv-ref/bin/python -P -s internal/banktemplate/gen_schema.py > internal/banktemplate/schema.json"
 //go:embed schema.json
 var schemaJSON []byte
@@ -224,6 +227,9 @@ func Validate(m *Manifest) []string {
 		mode, hasMode := get(m.Bank, "retain_extraction_mode").(string)
 		if hasMode && !contains(RetainExtractionModes, mode) {
 			errs = append(errs, fmt.Sprintf("bank.retain_extraction_mode: must be one of %s, got '%s'", tupleRepr(RetainExtractionModes), mode))
+		}
+		if c, ok := get(m.Bank, "retain_chunking").(string); ok && !contains(RetainChunkingModes, c) {
+			errs = append(errs, fmt.Sprintf("bank.retain_chunking: must be one of %s, got '%s'", tupleRepr(RetainChunkingModes), c))
 		}
 		if ci, _ := get(m.Bank, "retain_custom_instructions").(string); ci != "" && (!hasMode || mode != "custom") {
 			errs = append(errs, "bank.retain_custom_instructions: requires retain_extraction_mode='custom'")

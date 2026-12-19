@@ -258,3 +258,33 @@ func WorkerSlotTypes() []string {
 	}
 	return out
 }
+
+func (p *parser) customQueryAnalyzer() string {
+	v := pyLower(pyStrip(p.envOr(envQueryAnalyzer, "text2date")))
+	if v != "text2date" && v != "dateparser" {
+		return "text2date"
+	}
+	return v
+}
+
+func (p *parser) customDecisionModelMaxQuestions() *int {
+	if v := p.env(envDecisionModelMaxQuestions); v != nil && *v != "" {
+		return ptr(p.pyInt(*v))
+	}
+	return nil
+}
+
+func (p *parser) customRetainChunking() string {
+	v := pyStrip(pyLower(p.envOr(envRetainChunking, "fixed")))
+	if v != "fixed" && v != "scan" {
+		p.fail(fmt.Sprintf("Invalid retain chunking '%s', must be one of ('fixed', 'scan')", v))
+	}
+	return v
+}
+
+func (p *parser) customReflectMaxContextTokens() int {
+	if v := p.env(envReflectMaxContextTokens); v != nil && *v != "" {
+		return p.pyInt(*v)
+	}
+	return 100000
+}
