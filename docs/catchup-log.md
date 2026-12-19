@@ -822,6 +822,91 @@ Outside L4, each a minimal change: `internal/httpapi/handlers/mmrefresh.go` pass
 `internal/tasks/classify.go`, `internal/worker/{execute,walltimeout}.go` and `tools/pyoracle/ns_worker.py`
 carry the pause. Agent-days: 1. New deviation rows: DV-L4M1, DV-L4M2.
 
+### L2: merges, re-ask stamps, retracted pages, observation tree (PR 2b)
+
+Branch `sync/l2-consolidation-2b`. Ported:
+
+| Commit | Go change | Tests |
+|---|---|---|
+| `e88c9942f` | a create folded into its twin is reported `merged`, not `created`; an update whose rewrite folds into a twin is `multiple` (updated 1, merged 1); scope passes add up `merged` too, so `observations_merged` is no longer always 0. The prompt part ("Marta" / "Marta Ruiz") came with the stage-0 prompts | `TestProcessBatchReportsMergedWhenCreateFoldsIntoTwin`, `TestUpdateFoldedIntoTwinIsAnUpdateAndAMerge` |
+| `f3eecc0f5` | the job passes the facts it may ask again (`Pass.ProcessReaskable`); the write transaction leaves unstamped those the response did not address. On the multi-scope path a fact an earlier scope acted on is not held back, and the last scope's skip reason wins | `TestUnaddressedReaskableFactIsNotStamped`; `TestReaskStampUpstream` (the four tests of `test_consolidation_reask_stamp.py`, all fail without the change) |
+| `85f5e34be` | after a run, every `refresh_after_consolidation` page the tag prefilter skipped is asked whether its grounding cites a memory that is gone, and refreshed if so (`submit.HasRetractedGrounding`, shared with the delete sweep) | `TestConsolidationHookRefreshesATaggedPageWhoseGroundingIsGone` (fails without the change) |
+| `9c40e7861` (tree, submit) | the tree build is sparse: per-node feature slices, seed overlap only against seeds sharing a row, sparse assignment, parent entity counts once per folder, related topics through an entity index with ties to the lower leaf; the dense centroids, `argsortNP` and `pairwiseSum` are gone. Entities are read 5,000 observations a query, the entity map dedupes with a set. The bank-wide consolidation dedupe ignores a pending row without `task_payload` | `TestALargeBankWithManySmallSubjectsBuildsInSeconds` (20,000 observations: 40.5 s and 1.4 GB RSS before, 0.18 s and 0.23 GB after); `TestObservationTreeIsTheSameWhenEntitiesAreReadInPages`; `TestConsolidationSubmitAtomicDedup/APendingRowWithoutATaskDoesNotSwallowTheNextSubmit` |
+| `393f9e37b` | one build per bank at a time (`Service.lock`, a waiter whose request ends leaves the queue); the build stops with the request context (`BuildContext`), checked per node split and per related-topic leaf | `TestTreeBuildsOneAtATimePerBank`, `TestAStoppedBuildReturnsInsteadOfFinishing` |
+
+Checks: tree oracle against 1.3.3, 5,000 random banks and the new `TestOracleLargeBank` (3,000, 8,000 and
+20,000 observations): 0 mismatches. The old dense Go build also matched on these banks, so the change is
+speed and memory, not output. The tree's 499 on disconnect was already in the L5 middleware.
+
+Not ported: the job-level merge-stats tests (`test_dedup_create_fold_is_reported_as_a_merge` and the job part
+of the update one) need a dedup probe and verdict scripted through the job; the job's `merged` counter was
+already there and the batch result is covered by the unit tests. The LLM evals of `e88c9942f` and the system
+story of `85f5e34be` need recordings. Vision flags and the OpenAI timeout of `9c40e7861` are L5's.
+
+### L2: a provider outage retries the operation later (PR 3)
+
+| Commit | Go |
+|---|---|
+| `f1af22707` | `RequeueFailedConsolidation` reads the failed ids, then clears them 1,000 ids per `UPDATE` (`pg.RequeueBatchSize`) and returns the rows it cleared |
+| `de093996c` | a single-fact batch that still fails on a transient error or a 402 returns `BatchLLMResult.Outage`; `Pass.recordOutage` counts it (`RecordConsolidationOutage`, at most once per 1,800 s) and returns the error while the count is below `consolidation_max_outage_retries`, so the worker retries the operation; past the bound the fact fails as before. `mark_consolidated` (not failed), requeue, restore and edit clear the two outage columns |
+| `da27ef6c5` | first version: a single fact failing on an outage is not marked failed (the batcher raised it); `de093996c` replaced the raise with the result field above |
+
+- Worker side: no change. `tasks.Classify` already retries any consolidation error that is not 401/403 or a
+  refused credential with the 5 s to 1,800 s backoff, and a 402 is not in that set.
+- Tests: `TestProviderOutageDefersUpstream` (5xx, timeout, 429 without reset, 402, a 400 still fails the fact,
+  an outage mid-run keeps the committed half, recover across batches),
+  `TestAFactThatAlwaysFailsOnAnOutageGivesUpAfterTheBound`,
+  `TestOutageCountsAtMostOncePerIntervalAndResetsWhenTheFactConsolidates`,
+  `TestConsolidateBatchReportsAnOutageOnOneFact`. The defer and bound tests fail without the check.
+  The bound test moves `consolidation_outage_at` back an hour between runs; upstream patches the interval to 0.
+- `render_sql_phase4.py`: `_record_mental_model_refresh_failure` lost `pause_automatic` in 1.3.3, so the
+  case no longer passes it. Re-rendered here: `mark_consolidated`, `mark_consolidated_requeue`.
+- Not ported: `test_consolidation_outage_count_oracle.py` (Oracle backend) and
+  `test_21b_consolidation_outage.py` (embed system story).
+- Also fixed: `upstream_consolidation_p422b_integration_test.go` did not build after L4 dropped `depth` from
+  `tools.Expand`.
+
+### L2: phase-4 goldens and gates (PR 4)
+
+- `render_sql_phase4.py --check` renders every 1.3.3 golden again (the `pause_automatic` fix is in PR 3). Four
+  files changed after L1's #50: `release_own_tasks` (a signalled stop spends no retry, `#7060`; Go already had
+  `queue.ReleaseOwnProcessingTasks`), `record_mental_model_refresh_failure` (the pause moved to the worker; Go
+  already did that with L4, so `TestGoldenSQLRefreshFailure` now reads two statements), and
+  `retention_audit_log` / `retention_llm_requests`, whose CTE bodies 1.3.3 writes on one line. Go's purge SQL
+  (`maintenance.retentionChunkSQL`) now uses the same text; only whitespace changed.
+- Gates, on this branch (PR 2b, PR 3 and `origin/sync/1.3.3` at `5281d7de`, with the thread-safe
+  libfaketime of #54, `HS_NO_CACHE=1`):
+
+| Gate | Result |
+|---|---|
+| `phase4.sh --prod --quick --only G4.1` | pass: golden SQL files identical, 9 GoldenSQL tests |
+| `phase4-replay.sh --sets consolidation,plus-consolidation` | 22 of 22 green, 0 misses |
+| `phase4-replay.sh --sets queue,maintenance,webhooks` | 27 of 27 green, 0 misses |
+| `phase4-replay.sh --sets synthetic,locomo` | 30 of 31 green, 0 misses. `S21j-reprocess` differs by one SQL line: in `03-reprocess` Python reads `result_metadata` 5 times, Go 4. The extra read is `_operation_committed_document` of `7ff344e46` (reprocess resume, triaged port, L1), not ported yet |
+
+- `go test -tags driver ./internal/consolidation/`: every pair identical, 0 misses (snapshots c01 to c06, re-ask,
+  process c01 to c08, process writes; 1,175 s).
+
+### L2: exit
+
+Drift-map rows of L2 (`docs/reports/catchup/drift-1.3.3.md`), measured again on this branch:
+
+| Row | Before | After |
+|---|---|---|
+| `consolidation` TestDedupPromptContractRequestsJSONNotKeyValue, TestCallWithOneReaskAsksOnceWithTheErrors | fail | pass (PR 1) |
+| `llm/mock` TestGolden (`_DedupDecision` key order) | fail | pass (PR 1) |
+| `prompts/consolidation` TestValidateReplyErrors, TestReaskListsTenErrors | fail | pass (PR 1) |
+| `prompts/reflect` TestGolden, consolidation rows | 40 goldens | pass |
+| `prompts/preview` TestConsolidationGolden | fail | pass |
+| `harness/oracle` TestSeeds `consolidation.latest_time`, `build_observations_for_llm` | 2 | pass |
+| `graphview` TestOracleAssemble | 9147 of 20000 | 0 (PR 2) |
+| httpdiff graph `entities` / `entityName` | 12 requests | 0 (PR 2: `memories-read` 0 of 216, `entities` 0 of 136) |
+| phase4-replay | 15 of 18 reached scenarios miss (prompts) | 0 misses in 80 scenarios; 79 green, `S21j-reprocess` waits on L1 (`7ff344e46`) |
+
+Lane PRs: #38 (PR 1), #45 (PR 2), #49 (PR 2b), #52 (PR 3), this PR (PR 4). Deviations: DV-L2A (PR 2); none
+added after it. Not ported, listed in the PR sections: job-level merge-stats tests, the LLM evals and the
+system story of `e88c9942f` / `85f5e34be`, the Oracle-backend outage count test, and `test_21b_consolidation_outage.py`.
+
 ### Leftovers: the LLM and config parts of `b96249ee0` and `410035a1f`
 
 | Commit | Go | Tests |

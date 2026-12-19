@@ -274,7 +274,8 @@ func (s *Store) RestoreMemory(ctx context.Context, c *tx.Conn, bankID, unitID st
 			return nil, err
 		}
 	}
-	if _, err := c.Exec(ctx, "UPDATE "+mu+" SET consolidated_at = NULL, consolidation_failed_at = NULL, updated_at = now() "+
+	if _, err := c.Exec(ctx, "UPDATE "+mu+" SET consolidated_at = NULL, consolidation_failed_at = NULL, "+
+		"consolidation_outage_failures = NULL, consolidation_outage_at = NULL, updated_at = now() "+
 		"WHERE id = $1 AND bank_id = $2", unitID, bankID); err != nil {
 		return nil, err
 	}
@@ -417,6 +418,7 @@ func (s *Store) ApplyEdit(ctx context.Context, c *tx.Conn, bankID string, unitID
         UPDATE `+s.Table(ctx, "memory_units")+`
         SET text = $3, context = $4, fact_type = $5, occurred_start = $6, occurred_end = $7,
             event_date = $8, mentioned_at = $9, consolidated_at = NULL, consolidation_failed_at = NULL,
+            consolidation_outage_failures = NULL, consolidation_outage_at = NULL,
             edited_at = now(), updated_at = now()`+sv+`, embedding = $10::vector
         WHERE id = $1 AND bank_id = $2
         `, unitID.String(), bankID, e.Text, e.Context, e.FactType, e.OccurredStart, e.OccurredEnd, e.EventDate, e.MentionedAt, e.Embedding); err != nil {

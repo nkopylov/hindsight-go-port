@@ -190,7 +190,7 @@ func TestApplyResultsPerFact(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []FactResult{{Action: "multiple"}, {Action: "skipped", Reason: "llm_skipped"}, {Action: "skipped", Reason: "no_durable_knowledge"}}
+	want := []FactResult{{Action: "multiple", Created: 1, Updated: 1}, {Action: "skipped", Reason: "llm_skipped"}, {Action: "skipped", Reason: "no_durable_knowledge"}}
 	if !reflect.DeepEqual(out.Results, want) {
 		t.Fatalf("results %+v", out.Results)
 	}
@@ -339,4 +339,76 @@ type failingInsert struct {
 
 func (f failingInsert) InsertObservation(context.Context, *tx.Conn, pg.TextSearch, string, pg.NewObservation) (string, error) {
 	return "", f.err
+}
+
+// Upstream test_process_batch_reports_merged_when_create_folds_into_twin (e88c9942f).
+func TestProcessBatchReportsMergedWhenCreateFoldsIntoTwin(t *testing.T) {
+	r := emptyResult()
+	r.Creates = []*core.CreateAction{{Text: "Twin.", SourceFactIDs: []string{m1}}}
+	pass, w, _ := writePass(0.97, nil, r)
+	prep, err := pass.Prepare(context.Background(), []Memory{{ID: m1, Text: "f1"}}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	prep.Creates[0].Dedup = &DedupOutcome{BestID: o1, BestText: "Twin.", MergedText: "Twin.", ShouldMerge: true}
+	out, err := pass.Apply(context.Background(), []Memory{{ID: m1, Text: "f1"}}, prep, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(out.Results, []FactResult{{Action: "merged"}}) || len(w.inserted) != 0 {
+		t.Fatalf("results %+v, inserted %d", out.Results, len(w.inserted))
+	}
+}
+
+// The update half of upstream test_dedup_update_fold_is_reported_as_a_merge: an update whose
+// rewritten observation folds into a twin is an update and a merge.
+func TestUpdateFoldedIntoTwinIsAnUpdateAndAMerge(t *testing.T) {
+	r := emptyResult()
+	r.Updates = []*core.UpdateAction{{ObservationID: o1, Text: "Twin.", SourceFactIDs: []string{m1}}}
+	pass, w, _ := writePass(1.0, []*recall.RetrievalResult{obs("Old.", 0.5, o1)}, r)
+	w.tags[o1] = []string{}
+	prep, err := pass.Prepare(context.Background(), []Memory{{ID: m1, Text: "f1"}}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	prep.Updates[0].Dedup = &DedupOutcome{BestID: o2, BestText: "Twin.", MergedText: "Twin.", ShouldMerge: true}
+	out, err := pass.Apply(context.Background(), []Memory{{ID: m1, Text: "f1"}}, prep, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []FactResult{{Action: "multiple", Updated: 1, Merged: 1}}
+	if !reflect.DeepEqual(out.Results, want) {
+		t.Fatalf("results %+v", out.Results)
+	}
+	m := out.Results[0].Map()
+	if merged, _ := m.Get("merged"); merged != int64(1) {
+		t.Fatalf("map %v", m)
+	}
+	if total, _ := m.Get("total_actions"); total != int64(2) {
+		t.Fatalf("map %v", m)
+	}
+}
+
+// f3eecc0f5: a fact the caller may ask again and the response left unaddressed is not stamped;
+// the addressed one and a fact not re-askable are.
+func TestUnaddressedReaskableFactIsNotStamped(t *testing.T) {
+	m3 := uuid.MustParse("00000000-0000-4000-8000-000000000003").String()
+	r := emptyResult()
+	r.Creates = []*core.CreateAction{{Text: "New.", SourceFactIDs: []string{m1}}}
+	pass, w, _ := writePass(1.0, nil, r)
+	mems := []Memory{{ID: m1, Text: "f1"}, {ID: m2, Text: "f2"}, {ID: m3, Text: "f3"}}
+	out, err := pass.ProcessReaskable(context.Background(), mems, nil, []string{m1, m2, m3}, map[string]bool{m1: true, m2: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := make([]string, len(w.stamped))
+	for i, id := range w.stamped {
+		got[i] = id.String()
+	}
+	if !reflect.DeepEqual(got, []string{m1, m3}) {
+		t.Fatalf("stamped %v", got)
+	}
+	if out.Results[1] != (FactResult{Action: "skipped", Reason: "no_durable_knowledge"}) {
+		t.Fatalf("results %+v", out.Results)
+	}
 }

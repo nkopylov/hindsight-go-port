@@ -478,7 +478,7 @@ async def _(c, b):
 async def _(c, b):
     await _engine(b)._record_mental_model_refresh_failure(
         BANK, "mm-1", outcome="refresh_failed_error", failure_reason="unexpected_error",
-        error_message="_WallTimeoutExceeded: refresh ran past 600s", pause_automatic=True,
+        error_message="_WallTimeoutExceeded: refresh ran past 600s",
     )
 
 

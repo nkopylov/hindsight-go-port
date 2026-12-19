@@ -184,6 +184,7 @@ func dedupeByBank(ctx context.Context, c *tx.Conn, table string, req Request, fu
 	rows, err := c.Query(ctx, `
                         SELECT operation_id, task_payload, status FROM `+table+`
                         WHERE bank_id = $1 AND operation_type = $2 AND `+statusFilter+`
+                          AND task_payload IS NOT NULL
                         `, req.BankID, req.OperationType)
 	if err != nil {
 		return nil, err

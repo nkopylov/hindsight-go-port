@@ -717,26 +717,24 @@ type factOutcome struct {
 func outcomeOf(r FactResult) factOutcome {
 	o := factOutcome{action: r.Action, reason: r.Reason}
 	if r.Action == "multiple" {
-		o.created, o.updated, o.total, o.counted = 1, 1, 2, true
+		o.created, o.updated, o.merged, o.counted = r.Created, r.Updated, r.Merged, true
+		o.total = o.created + o.updated + o.merged
 	}
 	return o
 }
 
-func (o factOutcome) createdCount() int64 {
+// count is how many times the fact was kind ("created", "updated" or "merged").
+func (o factOutcome) count(kind string) int64 {
 	if o.counted {
-		return o.created
+		switch kind {
+		case "created":
+			return o.created
+		case "updated":
+			return o.updated
+		}
+		return o.merged
 	}
-	if o.action == "created" {
-		return 1
-	}
-	return 0
-}
-
-func (o factOutcome) updatedCount() int64 {
-	if o.counted {
-		return o.updated
-	}
-	if o.action == "updated" {
+	if o.action == kind {
 		return 1
 	}
 	return 0
@@ -789,7 +787,7 @@ func (j *job) passFor(perf *Perf) (*Pass, *history.ObservationChanges) {
 
 // runSubBatch runs a scope-homogeneous sub-batch: one pass per resolved scope (the stamps on the
 // last), or the combined pass over the first fact's tags.
-func (j *job) runSubBatch(ctx context.Context, perf *Perf, sub []jobMemory) ([]factOutcome, int, bool, error) {
+func (j *job) runSubBatch(ctx context.Context, perf *Perf, sub []jobMemory, reaskable map[string]bool) ([]factOutcome, int, bool, error) {
 	pass, changes := j.passFor(perf)
 	defer func() {
 		j.mu.Lock()
@@ -802,7 +800,7 @@ func (j *job) runSubBatch(ctx context.Context, perf *Perf, sub []jobMemory) ([]f
 		return nil, 0, false, err
 	}
 	if len(scopes) == 0 {
-		out, err := pass.Process(ctx, mems, nil, ids)
+		out, err := pass.ProcessReaskable(ctx, mems, nil, ids, reaskable)
 		if err != nil {
 			return nil, 0, false, err
 		}
@@ -822,7 +820,17 @@ func (j *job) runSubBatch(ctx context.Context, perf *Perf, sub []jobMemory) ([]f
 		if scope == nil {
 			scope = []string{}
 		}
-		out, err := pass.Process(ctx, mems, scope, stamp)
+		// A fact an earlier scope already acted on is never asked again.
+		left := map[string]bool{}
+		for id := range reaskable {
+			left[id] = true
+		}
+		for k, r := range results {
+			if r.action != "skipped" {
+				delete(left, sub[k].ID)
+			}
+		}
+		out, err := pass.ProcessReaskable(ctx, mems, scope, stamp, left)
 		if err != nil {
 			return nil, 0, false, err
 		}
@@ -840,12 +848,14 @@ func (j *job) runSubBatch(ctx context.Context, perf *Perf, sub []jobMemory) ([]f
 		for k, r := range out.Results {
 			existing, next := results[k], outcomeOf(r)
 			switch {
-			case existing.action == "skipped" && next.action != "skipped":
+			case existing.action == "skipped":
+				// The last scope's skip reason wins: the stamping pass decides the re-ask.
 				results[k] = next
-			case existing.action != "skipped" && next.action != "skipped":
-				c := existing.createdCount() + next.createdCount()
-				u := existing.updatedCount() + next.updatedCount()
-				results[k] = factOutcome{action: "multiple", created: c, updated: u, total: c + u, counted: true}
+			case next.action != "skipped":
+				c := existing.count("created") + next.count("created")
+				u := existing.count("updated") + next.count("updated")
+				g := existing.count("merged") + next.count("merged")
+				results[k] = factOutcome{action: "multiple", created: c, updated: u, merged: g, total: c + u + g, counted: true}
 			}
 		}
 	}
@@ -912,7 +922,15 @@ func (j *job) processLLMBatch(ctx context.Context, b numberedBatch) (batchDeltas
 			}
 		}
 
-		results, deleted, failed, err := j.runSubBatch(ctx, perf, sub)
+		reaskable := map[string]bool{}
+		if len(sub) > 1 {
+			for _, m := range sub {
+				if reasked[m.ID] < maxReasks {
+					reaskable[m.ID] = true
+				}
+			}
+		}
+		results, deleted, failed, err := j.runSubBatch(ctx, perf, sub, reaskable)
 		if err != nil {
 			return batchDeltas{}, err
 		}

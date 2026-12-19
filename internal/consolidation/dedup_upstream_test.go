@@ -9,6 +9,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/consolidation/core"
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
@@ -681,4 +682,8 @@ func TestDedupProbeSkipsKeywordArmAndMatchesTheScopeExactly(t *testing.T) {
 	if q := (*cq)[1]; q.TagsMatch != tags.Exact || len(q.Tags) != 0 {
 		t.Errorf("untagged probe: %+v", q.Filter)
 	}
+}
+
+func (fakePrepareStore) RecordConsolidationOutage(context.Context, *tx.Conn, string, string, time.Time, time.Duration) (int, error) {
+	return 1, nil
 }

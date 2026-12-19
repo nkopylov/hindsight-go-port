@@ -28,6 +28,8 @@ type Config struct {
 	MaxCompletionTokens *int
 	LLMMaxRetries       *int
 	MaxAttempts         int
+	// MaxOutageRetries is how many runs a provider outage may stop on one fact before it fails.
+	MaxOutageRetries int
 
 	DedupThreshold  float64
 	DatabaseBackend string
@@ -51,6 +53,7 @@ func ConfigFromResolved(r *configresolver.Resolved) (*Config, error) {
 		MaxCompletionTokens: s.ConsolidationMaxCompletionTokens,
 		LLMMaxRetries:       s.ConsolidationLLMMaxRetries,
 		MaxAttempts:         s.ConsolidationMaxAttempts,
+		MaxOutageRetries:    s.ConsolidationMaxOutageRetries,
 		DedupThreshold:      s.ConsolidationDedupThreshold,
 		DatabaseBackend:     s.DatabaseBackend,
 		HistoryEnabled:      s.EnableObservationHistory,

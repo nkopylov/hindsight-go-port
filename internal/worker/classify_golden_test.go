@@ -62,8 +62,7 @@ func TestGoldenSQLClassify(t *testing.T) {
 
 func TestGoldenSQLRefreshFailure(t *testing.T) {
 	want := classifyGoldenAll(t, "record_mental_model_refresh_failure")
-	got := []string{refreshFailedStampSQL("public.mental_models"), mmHistoryInsertSQL("public.mental_model_history"),
-		mmHistoryTrimFailuresSQL("public.mental_model_history")}
+	got := []string{mmHistoryInsertSQL("public.mental_model_history"), mmHistoryTrimFailuresSQL("public.mental_model_history")}
 	if len(want) != len(got) {
 		t.Fatalf("%d golden statements, want %d", len(want), len(got))
 	}
