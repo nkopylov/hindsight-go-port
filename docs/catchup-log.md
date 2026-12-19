@@ -803,6 +803,27 @@ Outside L4, each a minimal change: `internal/httpapi/handlers/mmrefresh.go` pass
 `internal/tasks/classify.go`, `internal/worker/{execute,walltimeout}.go` and `tools/pyoracle/ns_worker.py`
 carry the pause. Agent-days: 1. New deviation rows: DV-L4M1, DV-L4M2.
 
+### Leftovers: oracle seeds, the H6 L01 tie, the frozen clock
+
+- `tools/pyoracle/seeds.py --check` failed on the tree. Since P4.15 `ns_webhooks` had no `seeds()`: the tool
+  stopped there, so its two `webhooks.deliver` seeds were written by hand and later namespaces never reached the
+  files. `ns_webhooks.seeds()` returns those two cases (`webhooks.jsonl` unchanged). Regenerated, none of it 1.3.3
+  lane work: `anthropic`, `gemini`, `mcpargs` (new files; P2.13, P2.14, P5.24), `difflib`, `mm`, `pages` (p5gen,
+  P5.18-P5.20), `embeddings` (TEI, #16), `jsonschema` (P5.13), `recall` (P5.30). `TestSeeds`: 2228 seeds, each
+  with its expected class. `tools/pyoracle/selftest.py` now gets past the stale check and lists 27 registered
+  functions with no successful seed (text2date 7, reflectp 6, mcpencode 4, others); not fixed here.
+- H6 L01 `29-locomo-q033` is a known tie (H-72), not a reference patch: `harness/dump/tables.yaml`
+  `accepted_steps` moves that step's response diffs to the pair report's `accepted` list. H6 L01 (exact-mock,
+  6 runs, 15 pairs), three times: identical, 0 misses; the step was accepted in 9, 12 and 11 of 15 pairs (the third on the MT libfaketime).
+- The G3-D/G3-E Python self-diffs came from the plain libfaketime (H-73). On the Mac `FindFaketime` fell back to
+  Homebrew's library unless `build-faketime.sh` had been run, and only `phase0-gate.sh` ran it. The plain build's
+  `read_config_file` races between threads, so a thread now and then reads real time (8 threads x 20,000
+  `datetime.now(UTC)`: 12 to 15 real reads, 0 with the MT build). `FindFaketime` now refuses the plain library;
+  `setup-ref.sh` builds the MT one. `scripts/p3/gate.sh public --only G3-D-E1,G3-D-E2,G3-D-E3,G3-D-E4,G3-E`
+  (`HS_NO_CACHE=1`), twice: all 9 gates pass, `python_self_diff` 0 in each self run (before: 1, 4, 1, 1 and G3-E
+  red). The S30 `13-reflect` replay miss of stage 1b fits the same cause (the reflect prompt carries the time);
+  it was not re-run here.
+
 ## v1.3.0..47831d5, 2026-12-15 (rehearsal, P6.20)
 
 A triage rehearsal on a real range. Nothing was ported. `47831d5` is upstream `main`, not a release: no tag
