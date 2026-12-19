@@ -3,6 +3,7 @@ package banks
 import (
 	"context"
 	"fmt"
+	"github.com/nkopylov/hindsight-go-port/internal/db/like"
 	"log/slog"
 	"strings"
 )
@@ -29,7 +30,7 @@ func (s *Service) bankStoragePrefix(ctx context.Context, bankID string) string {
 }
 
 func likePattern(prefix string) string {
-	return strings.NewReplacer("!", "!!", "%", "!%", "_", "!_").Replace(prefix)
+	return like.Escape(prefix)
 }
 
 // DeleteFilesQuietly removes stored files whose rows are already gone: every key under the

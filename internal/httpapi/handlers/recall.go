@@ -260,6 +260,10 @@ func recallResult(f pipeline.Fact) apiresp.RecallResult {
 	ft := r.FactType
 	out.Type = &ft
 	out.OccurredStart, out.OccurredEnd, out.MentionedAt = isoOpt(r.OccurredStart), isoOpt(r.OccurredEnd), isoOpt(r.MentionedAt)
+	if n := r.ObservationProofCount(); n != nil {
+		pc := int(*n)
+		out.ProofCount = &pc
+	}
 	if r.Metadata != nil {
 		md := &apiresp.Map[string]{}
 		for k, v := range r.Metadata.All() {

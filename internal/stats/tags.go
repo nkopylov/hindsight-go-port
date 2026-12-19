@@ -3,6 +3,7 @@ package stats
 import (
 	"context"
 	"fmt"
+	"github.com/nkopylov/hindsight-go-port/internal/db/like"
 	"math/big"
 	"strings"
 
@@ -57,8 +58,8 @@ func (s *Service) listMentalModelTags(ctx context.Context, c *tx.Conn, bankID, p
 	patternClause := ""
 	params := []any{bankID}
 	if pattern != "" {
-		params = append(params, strings.ReplaceAll(pattern, "*", "%"))
-		patternClause = "AND tag ILIKE $2"
+		params = append(params, strings.ReplaceAll(like.Escape(pattern), "*", "%"))
+		patternClause = "AND tag ILIKE $2 ESCAPE '!'"
 	}
 	page := &pg.TagPage{Items: []pg.TagCount{}, Limit: limit, Offset: offset}
 	if err := c.QueryRow(ctx, fmt.Sprintf(`

@@ -520,6 +520,27 @@ Agent-days: 1. New deviation rows: DV-M1.
   `test_reflect_agent.py` (text rewrite after the synthesis, document trim); `reflect.length_rewrite`
   goldens 5/5. No deviation.
 
+### L3 recall (PR 1): proof_count, literal search text, recall SQL, wordless query, rerank context
+
+| Commit | Go | Tests |
+|---|---|---|
+| `24ceb27dc` proof_count | HTTP `RecallResult`, MCP `MemoryFact` (recalled and source facts) and the reflect tools' fact dump carry an observation's stored `proof_count`; other types send null (`recall.RetrievalResult.ObservationProofCount`) | `TestRecallResultProofCountOnObservationsOnly` (port of `test_recall_proof_count.py`) |
+| `dbc78b46d` literal `%` and `_` | `internal/db/like.Escape` with `ESCAPE '!'` on the memory list, graph view, entity list (both paths), the two tag lists and the bank and alias search; document search, bulk selection and stored-file deletion use the helper. Sessions (L6) and knowledge banks (D9) are not here | `like.TestEscape`; httpdiff `memories-read` |
+| `691880e5f` floor outside the ANN scan | semantic arm, graph seeds and temporal pool apply the similarity floor to the nearest rows. The vchord, pgroonga and pg_search parts are D9 | recall SQL goldens |
+| `c6087e251` id-first link expansion | `entity_scored`, `semantic_scored`, `causal_scored` rank ids, the `*_expanded` steps join the wide columns (refpatch 08 tie order) | recall SQL goldens, grid b |
+| `cf1536c47` materialized candidates | the observation `candidates` CTE is `MATERIALIZED` and carries ids only | recall SQL goldens, grid b |
+| `8120aa7d8` (SQL part only) | `EntityRowsForUnitsSQL`: an observation inherits entities only from sources inside its tag scope. The statement is shared by recall, graph view and curation; the graph view assembly and the rest of the commit stay with L2 | recall SQL goldens (`entity_map`) |
+| `8a4563fde` tzdata (config part) | DV-31: a key naming a `tzdata` directory (`Europe`) raises in Python 1.3.3 (HTTP 500); Go keeps the 400 | `TestOracleZone` |
+| `e82ed1eec` wordless query | the validator rejects a blank query only (`query must not be blank`); the engine answers a query with no words with the empty result after the bank check | `TestRecallQueryNotEmpty`, `TestPipelineWordlessQueryFindsNothing` (port of `test_recall_wordless_query.py`) |
+| `0bf8178a2` rerank context cap | `rerank.Pairs` caps the context with `TruncateContextForPrompt` | `TestPortedPairsCapContext` |
+
+`tools/pyoracle/gen_recall_sql.py` follows the new graph-seed text; `testdata/recall/sql` is regenerated from 1.3.3
+(grids a, b, c). Checks: `go test ./internal/store/pg` (recall SQL goldens equal); httpdiff `memories-read`: 12 of
+216 differ, all graph-view entity order (L2, `8120aa7d8`), and the `q=%` / `q=_` rows are equal; mcpdiff
+(default, single, the 31 recall and reflect calls): 25 recall calls equal, the 6 reflect differences are
+`abstained` and prompt token counts (L4); `TestOracleZone` green. `testdata/recall/http/main.json` still has the
+1.3.0 422 message for a wordless query; stage 1b re-records it.
+
 ## v1.3.0..47831d5, 2026-12-15 (rehearsal, P6.20)
 
 A triage rehearsal on a real range. Nothing was ported. `47831d5` is upstream `main`, not a release: no tag

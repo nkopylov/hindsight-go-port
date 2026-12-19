@@ -2,6 +2,7 @@ package banks
 
 import (
 	"context"
+	"github.com/nkopylov/hindsight-go-port/internal/db/like"
 	"slices"
 	"strings"
 	"time"
@@ -76,11 +77,11 @@ func (s *Service) rankedBanks(ctx context.Context, search string) ([]ListItem, e
 	where := "WHERE b.kind = 'memory'"
 	var params []any
 	if search != "" {
-		where = "WHERE b.kind = 'memory' AND (UPPER(b.bank_id) LIKE UPPER($1) OR UPPER(COALESCE(b.name, '')) LIKE UPPER($2) " +
+		where = "WHERE b.kind = 'memory' AND (UPPER(b.bank_id) LIKE UPPER($1) ESCAPE '!' OR UPPER(COALESCE(b.name, '')) LIKE UPPER($2) ESCAPE '!' " +
 			"OR EXISTS (SELECT 1 FROM " + s.e.Names.Table(ctx, "bank_aliases") + " a " +
-			"WHERE a.bank_id = b.bank_id AND UPPER(a.alias) LIKE UPPER($3)))"
-		like := "%" + search + "%"
-		params = []any{like, like, like}
+			"WHERE a.bank_id = b.bank_id AND UPPER(a.alias) LIKE UPPER($3) ESCAPE '!'))"
+		pat := "%" + like.Escape(search) + "%"
+		params = []any{pat, pat, pat}
 	}
 	c, err := s.acquire(ctx)
 	if err != nil {
@@ -94,7 +95,7 @@ func (s *Service) rankedBanks(ctx context.Context, search string) ([]ListItem, e
 	matched := map[string][]string{}
 	if search != "" {
 		ar, err := c.Query(ctx, "SELECT bank_id, alias FROM "+s.e.Names.Table(ctx, "bank_aliases")+" "+
-			"WHERE UPPER(alias) LIKE UPPER($1) ORDER BY alias", "%"+search+"%")
+			"WHERE UPPER(alias) LIKE UPPER($1) ESCAPE '!' ORDER BY alias", "%"+like.Escape(search)+"%")
 		if err != nil {
 			return nil, err
 		}

@@ -2880,3 +2880,5 @@ internal/store/pg.Store.InvalidateMemories	engine/memories/pg/writes.py:484	L5
 internal/store/pg.Store.InvalidateMemory	engine/memories/pg/writes.py:478	L5
 internal/store/pg.Store.snapshotCausalLinks	engine/memories/pg/links.py:951	L5
 internal/banks.Service.WriteInBank	engine/memory_engine.py:16512	L5
+internal/db/like.Escape	engine/db_utils.py:18	L3
+internal/recall.RetrievalResult.ObservationProofCount	engine/memory_engine.py:11949	L3

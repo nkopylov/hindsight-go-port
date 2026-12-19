@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/nkopylov/hindsight-go-port/internal/reflect/present"
 	"log/slog"
 	"sync"
 
@@ -117,7 +118,7 @@ func (c *CrossEncoder) members() []*Member {
 	return out
 }
 
-// Pairs is the (query, document) pair of each candidate: the context and then the occurred_start
+// Pairs is the (query, document) pair of each candidate: the capped context and then the occurred_start
 // date prefix the text. Stored times are UTC, as the database driver returns them.
 func Pairs(query string, candidates []*recall.MergedCandidate) [][2]string {
 	pairs := make([][2]string, len(candidates))
@@ -125,7 +126,7 @@ func Pairs(query string, candidates []*recall.MergedCandidate) [][2]string {
 		r := c.Retrieval
 		doc := r.Text
 		if r.Context != nil && *r.Context != "" {
-			doc = *r.Context + ": " + doc
+			doc = present.TruncateContextForPrompt(*r.Context) + ": " + doc
 		}
 		if r.OccurredStart != nil {
 			t := r.OccurredStart.UTC()

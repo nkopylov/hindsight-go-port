@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/nkopylov/hindsight-go-port/internal/pyre"
 	"log/slog"
 	"math"
 	"slices"
@@ -133,7 +134,7 @@ type Result struct {
 	SourceFactsTruncated bool
 	// Trace is the search trace, nil unless it was asked for.
 	Trace *pyjson.OrderedMap
-	// NoTypes is a recall that ran nothing: no fact type was left to search.
+	// NoTypes is a recall that ran nothing: no fact type was left to search, or the query has no words.
 	NoTypes bool
 }
 
@@ -341,6 +342,9 @@ func (s *Service) Recall(ctx context.Context, req Request) (*Result, error) {
 	}
 	if err := s.d.Banks.RequireBankExists(ctx, req.BankID); err != nil {
 		return nil, err
+	}
+	if len(pyre.TokenizeQuery(req.Query)) == 0 {
+		return &Result{NoTypes: true}, nil
 	}
 	if s.d.ResolveTagGroups != nil {
 		if req.TagGroups, err = s.d.ResolveTagGroups(ctx, req.BankID, req.TagGroups); err != nil {
