@@ -232,13 +232,7 @@ func (s *Service) Update(ctx context.Context, rc *engine.RequestContext, bankID,
 			if retag == nil {
 				return append([]string{}, existing...)
 			}
-			merged := append([]string{}, retag...)
-			for _, t := range entitylabels.CarriedLabelTags(existing, labelKeys, currentTags) {
-				if !slices.Contains(merged, t) {
-					merged = append(merged, t)
-				}
-			}
-			return merged
+			return entitylabels.RelabelledUnitTags(existing, retag, currentTags, labelKeys)
 		}
 		rescoped := func(scopes any) (any, string, bool, error) {
 			newScopes := u.ObservationScopes

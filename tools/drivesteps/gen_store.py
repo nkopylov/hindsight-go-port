@@ -202,6 +202,8 @@ def chunks_file():
             step("08-base", pg("read_document_base", document_id="doc-c"), tx=True, capture={"hash": "content_hash"}),
             step("09-recovery", pg("recovery_chunk_hashes", document_id="doc-c", content_hash=var("hash"))),
             step("10-recovery-other", pg("recovery_chunk_hashes", document_id="doc-c", content_hash="other")),
+            step("10b-recovery-some", pg("recovery_chunk_hashes", document_id="doc-c", content_hash=var("hash"),
+                                         chunk_indices=[3, 2])),
             sql("11-foreign-chunk", "INSERT INTO documents (id, bank_id, original_text, content_hash) "
                                     "VALUES ('doc-x', 'other', 'x', 'hx'), ('doc-x', 'store', 'x', 'hx'); "
                                     "INSERT INTO chunks (chunk_id, document_id, bank_id, chunk_index, chunk_text) "

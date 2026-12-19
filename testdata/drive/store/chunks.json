@@ -159,6 +159,21 @@
    }
   },
   {
+   "name": "10b-recovery-some",
+   "op": "memories.pg.retain.recovery_chunk_hashes",
+   "args": {
+    "bank_id": "store",
+    "document_id": "doc-c",
+    "content_hash": {
+     "$var": "hash"
+    },
+    "chunk_indices": [
+     3,
+     2
+    ]
+   }
+  },
+  {
    "name": "11-foreign-chunk",
    "op": "sql",
    "args": {

@@ -405,6 +405,19 @@ system tests). Replays R02, R04, R06, R07 and R08 are green (only P2-DV-31 accep
 The phase-4 SQL renderer (`tools/goldens/render_sql_phase4.py`) stops at 1.3.3 on
 `_record_mental_model_refresh_failure(pause_automatic=…)` (L4); the claim goldens were rendered one by one.
 
+### L1: reprocess resume, re-retain tags, dry-run narrator (PR 5)
+
+| Commit | Go change | Tests |
+|---|---|---|
+| `7ff344e46` | a re-extraction run again by the operation that already committed the document (`FactsAlreadyCommitted`) reads the recovery hashes of its own chunk positions only (`RecoveryChunkHashes(…, chunkIndices)`) and skips the chunks it committed before the restart | `TestReprocessResumeSubBatchesUpstream` (both cases of `test_reprocess_resume_subbatches.py`; red before the change: 216 → 408 units); drive step `10b-recovery-some` in `testdata/drive/store/chunks.json` |
+| `14d512b0f` | a unit that is not extracted again gets the document's tag change only: dropped tags leave unless the label config claims them, added tags join, the rest stays (`entitylabels.RelabelledUnitTags`, replaces `CarriedLabelTags`); used by the delta relabel and the tags PATCH | `TestRelabelledUnitTagsRule` (`test_relabelled_unit_tags_rule`); oracle `obscopes.relabelled_unit_tags` (100k cases, 0 differing) |
+| `c494ba4d2` | the dry run ignores `agent_name` | `TestDryRunIgnoresDeprecatedAgentName` (red before the change) |
+
+`DocumentBase` now carries `applied_append_operation_ids` (always empty on Postgres), so the
+`read_document_base` drive step matches 1.3.3; `hsrun drive --a python --b go` of `store/chunks.json` and
+`store/document.json` is identical.
+Not ported: the hook cases of `test_memory_review_hooks.py` and `test_95d` (no operation validator, DV-09).
+
 ### L5 LLM layer
 
 Branch `sync/l5-llm`. Ported: 8d2fd7d0b (default model `gpt-6-luna`), the version bump 931ace5ed/a37f1f3bc/b4d423257
