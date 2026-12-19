@@ -520,6 +520,55 @@ Agent-days: 1. New deviation rows: DV-M1.
   `test_reflect_agent.py` (text rewrite after the synthesis, document trim); `reflect.length_rewrite`
   goldens 5/5. No deviation.
 
+### L4: mental-model refresh
+
+Refresh semantics and the delta refresh of 1.3.3. Upstream tests were ported first, then the code.
+
+- `705c34aa0`: the delta synthesis context has no time rule. The prompt came with #21, and the
+  `memory_engine` change is a comment only. Ported: `test_refresh_context_gives_time_advice_to_full_refresh_only`
+  (`refresh.TestRefreshContextGivesTimeAdviceToFullRefreshOnly`).
+- `bfee3a376`: the grounding lookup runs in both modes. A full refresh with nothing left in scope empties a page
+  whose whole source is gone. A kept page keeps its `based_on`, and a partly retracted one needs no unsay.
+  Ported as `execute_test.go` rows (`full/source-gone-empties-page`, `full/kept-page-*`, `full/partly-retracted-*`).
+- `2701666b0`: an emptied page with a `response_schema` skips structured-output extraction and succeeds.
+  Ported: `TestEmptiedPageWithAResponseSchemaRefreshes`.
+- `c2aac0584`: the refresh write is a compare-and-set on the content it started from
+  (`mentalmodels.Update.RefreshBaseline`, `refuseIfMoved`). A clear or edit made while the LLM runs defers the
+  task (`tasks.DeferOperation`), and `HandleTask` records no failure for it. Ported: `TestChangeDuringRefreshSurvives`
+  (clear and edit, with a real and an empty answer) and `TestUnchangedPageStillRefreshes`.
+- `063e396f1`: the watermark stays below the oldest still-open write (`PGStore.OpenWritesFloor` over
+  `pg_stat_activity`, `capBelowOpenWrites`). The `mm.scope_watermark` oracle takes the floor. Ported:
+  `TestOpenWritesFloorSeesAnOpenWrite`, `TestDeltaRefreshKeepsAWriteThatCommitsOutOfOrder` and the
+  `watermark/*` rows.
+- `9da82330b`: a blank delta reply, or one without `operations`, is refused and asked again. A second blank
+  reply fails the refresh with the document and watermark untouched. Ported: the `internal/doc` blank-reply
+  cases and `TestBlankDeltaReplyPreservesDocumentAndWatermark`.
+- `8fcc7d992`: an attempt no longer pauses automatic refresh. `tasks.Classify` pauses through the new
+  `Effects.PauseAutomaticRefresh` once no retry is left, unless the failure is temporary (`transientRemote`).
+  The wall timeout pauses on its own. The `worker.dispatch` oracle records the pause, and the 27
+  `refresh_mental_model` cells of `testdata/errors/dispatch_matrix.json` are regenerated. Ported:
+  `TestRefreshPausesOnlyOnceRetriesRunOut`; `TestHandleTaskRecordsFailures` no longer expects a pause.
+- `3f0792309`: fact dates go into `based_on` and onto the delta fact lines, in the bank's `default_timezone`
+  (`delta.FactDates`, `DeltaPrompt.TZ`). Sections added at the same anchor keep the order they were sent in. The
+  `DeltaOperationList` schema description is updated in `testdata/schemas/delta/operations`. Goldens:
+  `TestGoldenSystemPrompts` (prompt size 13830), with the `deltap` oracle drawing dates and zones.
+- `3ecff919d`: nothing changes for one model, because `RequestDeltaOperations` already refuses what `_refusal`
+  refuses. The chain failover (`accept_reply`, `multi_llm`) is D9 (DV-L4M2).
+
+Skipped:
+
+- The delta-gate part of `3f0792309` and `test_mental_model_delta_gate.py`: there is no gate (P5-DV-13, DV-L4M2).
+- The `_evidence_line` refactor in `reflect/agent.py`, which belongs to the L4 lead.
+- The 9 `knowledge_ingest` cells of the dispatch matrix that differ at 1.3.3 (D9). They keep the old golden.
+- `internal/prompts/preview`: there is no delta part. `TestReflectGolden` (reflect system prompt) belongs to the
+  L4 lead and `TestConsolidationGolden` to L2.
+- `tools/schemas/dump_schemas.py --check --only schemas` fails at 1.3.3 on the 1.3.0-era `_wire_schemas` check
+  (retain, "the provider's request differs"). The delta schema was dumped without that check. This is open for stage 0 or L1.
+
+Outside L4, each a minimal change: `internal/httpapi/handlers/mmrefresh.go` passes the bank zone;
+`internal/tasks/classify.go`, `internal/worker/{execute,walltimeout}.go` and `tools/pyoracle/ns_worker.py`
+carry the pause. Agent-days: 1. New deviation rows: DV-L4M1, DV-L4M2.
+
 ## v1.3.0..47831d5, 2026-12-15 (rehearsal, P6.20)
 
 A triage rehearsal on a real range. Nothing was ported. `47831d5` is upstream `main`, not a release: no tag
