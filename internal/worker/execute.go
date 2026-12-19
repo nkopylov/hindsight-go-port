@@ -52,6 +52,7 @@ var ported = []portedTask{
 	{operationType: "consolidation", taskType: "consolidation", run: (*Executor).runConsolidation, completes: true},
 	{operationType: "refresh_mental_model", taskType: "refresh_mental_model", run: (*Executor).runRefresh, completes: true},
 	{operationType: "webhook_delivery", taskType: "webhook_delivery", run: (*Executor).webhookDelivery},
+	{operationType: "session_sync", taskType: "session_sync", run: (*Executor).sessionSync},
 }
 
 // PortedOnly is the claim of a worker that shares the queue with one running every task type:
@@ -97,6 +98,8 @@ type Executor struct {
 	Webhooks *webhooks.Client
 	// Audit writes one "system" audit_log row per dispatched task; nil writes none.
 	Audit *audit.Logger
+	// SessionSync runs session_sync tasks for (bank, session); nil fails them as not ported.
+	SessionSync func(ctx context.Context, bankID, sessionID string) error
 }
 
 func (x *Executor) acquire(ctx context.Context) (*pool.Conn, error) {
@@ -543,6 +546,13 @@ func (x *Executor) runRefresh(ctx context.Context, t *Task, opID string) error {
 		return &NotPortedError{Type: "refresh_mental_model"}
 	}
 	return x.RefreshMentalModel(ctx, t, opID)
+}
+
+func (x *Executor) sessionSync(ctx context.Context, t *Task, _ string) error {
+	if x.SessionSync == nil {
+		return &NotPortedError{Type: "session_sync"}
+	}
+	return x.SessionSync(ctx, payloadString(t, "bank_id"), payloadString(t, "session_id"))
 }
 
 func (x *Executor) webhookDelivery(ctx context.Context, t *Task, _ string) error {

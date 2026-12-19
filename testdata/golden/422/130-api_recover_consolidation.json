@@ -1,0 +1,84 @@
+{
+ "route": 130,
+ "name": "api_recover_consolidation",
+ "methods": [
+  "POST"
+ ],
+ "path": "/v1/default/banks/{bank_id}/consolidation/recover",
+ "cases": [
+  {
+   "name": "valid",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/consolidation/recover",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "unknown-query",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/consolidation/recover",
+   "query": "zz_unknown=1\u0026zz_unknown=2\u0026zz_other",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json",
+     "x-ignored-params": "zz_unknown, zz_other"
+    }
+   }
+  },
+  {
+   "name": "path:bank_id=missing-bank",
+   "method": "POST",
+   "path": "/v1/default/banks/g4-missing/consolidation/recover",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "path:bank_id=encoded-slash",
+   "method": "POST",
+   "path": "/v1/default/banks/a%2Fb/consolidation/recover",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Not Found\"}"
+   }
+  },
+  {
+   "name": "routing:trailing-slash",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/consolidation/recover/",
+   "routing": true,
+   "response": {
+    "status": 307,
+    "headers": {
+     "location": "http://testserver/v1/default/banks/g4bank/consolidation/recover"
+    },
+    "body": ""
+   }
+  },
+  {
+   "name": "routing:wrong-method",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/consolidation/recover",
+   "routing": true,
+   "response": {
+    "status": 405,
+    "headers": {
+     "allow": "POST",
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Method Not Allowed\"}"
+   }
+  }
+ ]
+}

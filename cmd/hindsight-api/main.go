@@ -325,6 +325,9 @@ func newPoller(eng *engine.Engine, srv *handlers.Server, workerID string, allow 
 		GraphMaint: &graphmaint.Job{Engine: eng, Store: storepg.New(eng.Names)},
 		Webhooks:   webhooks.NewClient(webhooks.ParseAllowlist(eng.Config.Static.WebhookAllowedHosts), nil),
 		Audit:      srv.Audit()}
+	if svc := srv.Sessions(); svc != nil {
+		x.SessionSync = svc.RunSync
+	}
 	allow = wireConsolidation(x, allow, srv.ConsolidationRunner)
 	allow = wireRefresh(x, allow, srv.MentalModelRefresh)
 	exec := x.Execute

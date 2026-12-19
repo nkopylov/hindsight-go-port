@@ -30,8 +30,8 @@ func load(t *testing.T) (*Spec, []Route) {
 
 func TestRepoRoutesComplete(t *testing.T) {
 	s, r := load(t)
-	if len(s.keys) != 132 {
-		t.Errorf("%d spec operations, want 132", len(s.keys))
+	if len(s.keys) != 145 {
+		t.Errorf("%d spec operations, want 145", len(s.keys))
 	}
 	if v := Completeness(s, r); len(v) > 0 {
 		t.Fatalf("violations:\n%s", strings.Join(v, "\n"))
@@ -60,7 +60,7 @@ func TestCompletenessCatchesGaps(t *testing.T) {
 	}
 }
 
-const versionBody = `{"api_version":"1.3.0","features":{"audit_log":false,"bank_config_api":true,"bank_llm_health":false,"document_export_api":false,"document_import_api":false,"file_upload_api":false,"knowledge_banks":false,"llm_trace":false,"mcp":false,"observations":true,"store_document_text":true,"worker":false}}`
+const versionBody = `{"api_version":"1.3.0","features":{"audit_log":false,"bank_config_api":true,"bank_llm_health":false,"document_export_api":false,"document_import_api":false,"file_upload_api":false,"knowledge_banks":false,"llm_trace":false,"mcp":false,"observations":true,"sessions":false,"store_document_text":true,"worker":false}}`
 
 func obs(path string, status int, body string, query ...string) *httpdiff.Observation {
 	o := &httpdiff.Observation{ID: "x", Side: "B", Kind: "go", Method: "GET", Path: path, Status: status, Query: query,

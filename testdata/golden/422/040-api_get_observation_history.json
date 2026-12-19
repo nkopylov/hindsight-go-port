@@ -1,0 +1,99 @@
+{
+ "route": 40,
+ "name": "api_get_observation_history",
+ "methods": [
+  "GET"
+ ],
+ "path": "/v1/default/banks/{bank_id}/memories/{memory_id}/history",
+ "cases": [
+  {
+   "name": "valid",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/memories/00000000-0000-4000-8000-000000000001/history",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Memory unit '00000000-0000-4000-8000-000000000001' not found\"}"
+   }
+  },
+  {
+   "name": "unknown-query",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/memories/00000000-0000-4000-8000-000000000001/history",
+   "query": "zz_unknown=1\u0026zz_unknown=2\u0026zz_other",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json",
+     "x-ignored-params": "zz_unknown, zz_other"
+    },
+    "body": "{\"detail\":\"Memory unit '00000000-0000-4000-8000-000000000001' not found\"}"
+   }
+  },
+  {
+   "name": "path:bank_id=missing-bank",
+   "method": "GET",
+   "path": "/v1/default/banks/g4-missing/memories/00000000-0000-4000-8000-000000000001/history",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Memory unit '00000000-0000-4000-8000-000000000001' not found\"}"
+   }
+  },
+  {
+   "name": "path:bank_id=encoded-slash",
+   "method": "GET",
+   "path": "/v1/default/banks/a%2Fb/memories/00000000-0000-4000-8000-000000000001/history",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Not Found\"}"
+   }
+  },
+  {
+   "name": "path:memory_id=not-uuid",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/memories/not-a-uuid/history",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Invalid memory_id: 'not-a-uuid' is not a valid UUID\"}"
+   }
+  },
+  {
+   "name": "routing:trailing-slash",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/memories/00000000-0000-4000-8000-000000000001/history/",
+   "routing": true,
+   "response": {
+    "status": 307,
+    "headers": {
+     "location": "http://testserver/v1/default/banks/g4bank/memories/00000000-0000-4000-8000-000000000001/history"
+    },
+    "body": ""
+   }
+  },
+  {
+   "name": "routing:wrong-method",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/memories/00000000-0000-4000-8000-000000000001/history",
+   "routing": true,
+   "response": {
+    "status": 405,
+    "headers": {
+     "allow": "GET",
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Method Not Allowed\"}"
+   }
+  }
+ ]
+}

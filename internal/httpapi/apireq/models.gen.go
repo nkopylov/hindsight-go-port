@@ -14,6 +14,21 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
+// Defines values for AssistantTurnRole.
+const (
+	AssistantTurnRoleAssistant AssistantTurnRole = "assistant"
+)
+
+// Valid indicates whether the value is a known member of the AssistantTurnRole enum.
+func (e AssistantTurnRole) Valid() bool {
+	switch e {
+	case AssistantTurnRoleAssistant:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for BankTemplateConfigDefaultObservationScopes0.
 const (
 	BankTemplateConfigDefaultObservationScopes0AllCombinations BankTemplateConfigDefaultObservationScopes0 = "all_combinations"
@@ -95,6 +110,33 @@ func (e Budget) Valid() bool {
 	case BudgetLow:
 		return true
 	case BudgetMid:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DeleteDocumentsRequestTagsMatch.
+const (
+	DeleteDocumentsRequestTagsMatchAll       DeleteDocumentsRequestTagsMatch = "all"
+	DeleteDocumentsRequestTagsMatchAllStrict DeleteDocumentsRequestTagsMatch = "all_strict"
+	DeleteDocumentsRequestTagsMatchAny       DeleteDocumentsRequestTagsMatch = "any"
+	DeleteDocumentsRequestTagsMatchAnyStrict DeleteDocumentsRequestTagsMatch = "any_strict"
+	DeleteDocumentsRequestTagsMatchExact     DeleteDocumentsRequestTagsMatch = "exact"
+)
+
+// Valid indicates whether the value is a known member of the DeleteDocumentsRequestTagsMatch enum.
+func (e DeleteDocumentsRequestTagsMatch) Valid() bool {
+	switch e {
+	case DeleteDocumentsRequestTagsMatchAll:
+		return true
+	case DeleteDocumentsRequestTagsMatchAllStrict:
+		return true
+	case DeleteDocumentsRequestTagsMatchAny:
+		return true
+	case DeleteDocumentsRequestTagsMatchAnyStrict:
+		return true
+	case DeleteDocumentsRequestTagsMatchExact:
 		return true
 	default:
 		return false
@@ -833,6 +875,30 @@ func (e MapFieldOutputType) Valid() bool {
 	}
 }
 
+// Defines values for MemoryInvalidateResultStatus.
+const (
+	MemoryInvalidateResultStatusAlreadyInvalidated MemoryInvalidateResultStatus = "already_invalidated"
+	MemoryInvalidateResultStatusInvalidated        MemoryInvalidateResultStatus = "invalidated"
+	MemoryInvalidateResultStatusNotCuratable       MemoryInvalidateResultStatus = "not_curatable"
+	MemoryInvalidateResultStatusNotFound           MemoryInvalidateResultStatus = "not_found"
+)
+
+// Valid indicates whether the value is a known member of the MemoryInvalidateResultStatus enum.
+func (e MemoryInvalidateResultStatus) Valid() bool {
+	switch e {
+	case MemoryInvalidateResultStatusAlreadyInvalidated:
+		return true
+	case MemoryInvalidateResultStatusInvalidated:
+		return true
+	case MemoryInvalidateResultStatusNotCuratable:
+		return true
+	case MemoryInvalidateResultStatusNotFound:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for MemoryItemObservationScopes0.
 const (
 	MemoryItemObservationScopes0AllCombinations MemoryItemObservationScopes0 = "all_combinations"
@@ -869,6 +935,24 @@ func (e MemoryItemUpdateMode) Valid() bool {
 	case MemoryItemUpdateModeAppend:
 		return true
 	case MemoryItemUpdateModeReplace:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MemoryUnitState.
+const (
+	MemoryUnitStateInvalidated MemoryUnitState = "invalidated"
+	MemoryUnitStateValid       MemoryUnitState = "valid"
+)
+
+// Valid indicates whether the value is a known member of the MemoryUnitState enum.
+func (e MemoryUnitState) Valid() bool {
+	switch e {
+	case MemoryUnitStateInvalidated:
+		return true
+	case MemoryUnitStateValid:
 		return true
 	default:
 		return false
@@ -1202,6 +1286,33 @@ func (e MentalModelTriggerOutputTagsMatch) Valid() bool {
 	}
 }
 
+// Defines values for MomentRecordRepeatReason.
+const (
+	OwnSession   MomentRecordRepeatReason = "own_session"
+	Recent       MomentRecordRepeatReason = "recent"
+	SameMemories MomentRecordRepeatReason = "same_memories"
+	SameWords    MomentRecordRepeatReason = "same_words"
+	SetAside     MomentRecordRepeatReason = "set_aside"
+)
+
+// Valid indicates whether the value is a known member of the MomentRecordRepeatReason enum.
+func (e MomentRecordRepeatReason) Valid() bool {
+	switch e {
+	case OwnSession:
+		return true
+	case Recent:
+		return true
+	case SameMemories:
+		return true
+	case SameWords:
+		return true
+	case SetAside:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ObservationTreeFileKind.
 const (
 	Index ObservationTreeFileKind = "index"
@@ -1312,16 +1423,16 @@ func (e PromptBlockModelSource) Valid() bool {
 
 // Defines values for PromptMessageModelRole.
 const (
-	System PromptMessageModelRole = "system"
-	User   PromptMessageModelRole = "user"
+	PromptMessageModelRoleSystem PromptMessageModelRole = "system"
+	PromptMessageModelRoleUser   PromptMessageModelRole = "user"
 )
 
 // Valid indicates whether the value is a known member of the PromptMessageModelRole enum.
 func (e PromptMessageModelRole) Valid() bool {
 	switch e {
-	case System:
+	case PromptMessageModelRoleSystem:
 		return true
-	case User:
+	case PromptMessageModelRoleUser:
 		return true
 	default:
 		return false
@@ -1556,6 +1667,99 @@ func (e RunSettingModelKind) Valid() bool {
 	}
 }
 
+// Defines values for SessionMessageRole.
+const (
+	SessionMessageRoleAssistant SessionMessageRole = "assistant"
+	SessionMessageRoleSystem    SessionMessageRole = "system"
+	SessionMessageRoleTool      SessionMessageRole = "tool"
+	SessionMessageRoleUser      SessionMessageRole = "user"
+)
+
+// Valid indicates whether the value is a known member of the SessionMessageRole enum.
+func (e SessionMessageRole) Valid() bool {
+	switch e {
+	case SessionMessageRoleAssistant:
+		return true
+	case SessionMessageRoleSystem:
+		return true
+	case SessionMessageRoleTool:
+		return true
+	case SessionMessageRoleUser:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SessionOptionsObservationScopes0.
+const (
+	SessionOptionsObservationScopes0AllCombinations SessionOptionsObservationScopes0 = "all_combinations"
+	SessionOptionsObservationScopes0Combined        SessionOptionsObservationScopes0 = "combined"
+	SessionOptionsObservationScopes0PerTag          SessionOptionsObservationScopes0 = "per_tag"
+	SessionOptionsObservationScopes0Shared          SessionOptionsObservationScopes0 = "shared"
+)
+
+// Valid indicates whether the value is a known member of the SessionOptionsObservationScopes0 enum.
+func (e SessionOptionsObservationScopes0) Valid() bool {
+	switch e {
+	case SessionOptionsObservationScopes0AllCombinations:
+		return true
+	case SessionOptionsObservationScopes0Combined:
+		return true
+	case SessionOptionsObservationScopes0PerTag:
+		return true
+	case SessionOptionsObservationScopes0Shared:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SessionSearchHitRole.
+const (
+	SessionSearchHitRoleAssistant SessionSearchHitRole = "assistant"
+	SessionSearchHitRoleTool      SessionSearchHitRole = "tool"
+	SessionSearchHitRoleUser      SessionSearchHitRole = "user"
+)
+
+// Valid indicates whether the value is a known member of the SessionSearchHitRole enum.
+func (e SessionSearchHitRole) Valid() bool {
+	switch e {
+	case SessionSearchHitRoleAssistant:
+		return true
+	case SessionSearchHitRoleTool:
+		return true
+	case SessionSearchHitRoleUser:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SessionSettingsObservationScopes0.
+const (
+	SessionSettingsObservationScopes0AllCombinations SessionSettingsObservationScopes0 = "all_combinations"
+	SessionSettingsObservationScopes0Combined        SessionSettingsObservationScopes0 = "combined"
+	SessionSettingsObservationScopes0PerTag          SessionSettingsObservationScopes0 = "per_tag"
+	SessionSettingsObservationScopes0Shared          SessionSettingsObservationScopes0 = "shared"
+)
+
+// Valid indicates whether the value is a known member of the SessionSettingsObservationScopes0 enum.
+func (e SessionSettingsObservationScopes0) Valid() bool {
+	switch e {
+	case SessionSettingsObservationScopes0AllCombinations:
+		return true
+	case SessionSettingsObservationScopes0Combined:
+		return true
+	case SessionSettingsObservationScopes0PerTag:
+		return true
+	case SessionSettingsObservationScopes0Shared:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for TagGroupLeafMatch.
 const (
 	TagGroupLeafMatchAll       TagGroupLeafMatch = "all"
@@ -1616,6 +1820,60 @@ func (e TextContentBlockType) Valid() bool {
 	}
 }
 
+// Defines values for ThoughtFeedbackVerdict.
+const (
+	AllClear ThoughtFeedbackVerdict = "all_clear"
+	Known    ThoughtFeedbackVerdict = "known"
+	Outdated ThoughtFeedbackVerdict = "outdated"
+	Used     ThoughtFeedbackVerdict = "used"
+)
+
+// Valid indicates whether the value is a known member of the ThoughtFeedbackVerdict enum.
+func (e ThoughtFeedbackVerdict) Valid() bool {
+	switch e {
+	case AllClear:
+		return true
+	case Known:
+		return true
+	case Outdated:
+		return true
+	case Used:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ToolCallType.
+const (
+	Function ToolCallType = "function"
+)
+
+// Valid indicates whether the value is a known member of the ToolCallType enum.
+func (e ToolCallType) Valid() bool {
+	switch e {
+	case Function:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ToolTurnRole.
+const (
+	ToolTurnRoleTool ToolTurnRole = "tool"
+)
+
+// Valid indicates whether the value is a known member of the ToolTurnRole enum.
+func (e ToolTurnRole) Valid() bool {
+	switch e {
+	case ToolTurnRoleTool:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for UpdateDocumentRequestObservationScopes0.
 const (
 	UpdateDocumentRequestObservationScopes0AllCombinations UpdateDocumentRequestObservationScopes0 = "all_combinations"
@@ -1634,6 +1892,21 @@ func (e UpdateDocumentRequestObservationScopes0) Valid() bool {
 	case UpdateDocumentRequestObservationScopes0PerTag:
 		return true
 	case UpdateDocumentRequestObservationScopes0Shared:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UserTurnRole.
+const (
+	UserTurnRoleUser UserTurnRole = "user"
+)
+
+// Valid indicates whether the value is a known member of the UserTurnRole enum.
+func (e UserTurnRole) Valid() bool {
+	switch e {
+	case UserTurnRoleUser:
 		return true
 	default:
 		return false
@@ -1841,6 +2114,24 @@ func (e SearchKnowledgeBaseParamsTagsMatch) Valid() bool {
 	}
 }
 
+// Defines values for GetKnowledgeBaseTreeParamsDetail.
+const (
+	GetKnowledgeBaseTreeParamsDetailBasic    GetKnowledgeBaseTreeParamsDetail = "basic"
+	GetKnowledgeBaseTreeParamsDetailMetadata GetKnowledgeBaseTreeParamsDetail = "metadata"
+)
+
+// Valid indicates whether the value is a known member of the GetKnowledgeBaseTreeParamsDetail enum.
+func (e GetKnowledgeBaseTreeParamsDetail) Valid() bool {
+	switch e {
+	case GetKnowledgeBaseTreeParamsDetailBasic:
+		return true
+	case GetKnowledgeBaseTreeParamsDetailMetadata:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetKnowledgeBaseTreeParamsTagsMatch.
 const (
 	GetKnowledgeBaseTreeParamsTagsMatchAll       GetKnowledgeBaseTreeParamsTagsMatch = "all"
@@ -2011,6 +2302,7 @@ func (e ListMentalModelsParamsTagsMatch) Valid() bool {
 
 // Defines values for ListMentalModelsParamsDetail.
 const (
+	ListMentalModelsParamsDetailBasic    ListMentalModelsParamsDetail = "basic"
 	ListMentalModelsParamsDetailContent  ListMentalModelsParamsDetail = "content"
 	ListMentalModelsParamsDetailFull     ListMentalModelsParamsDetail = "full"
 	ListMentalModelsParamsDetailMetadata ListMentalModelsParamsDetail = "metadata"
@@ -2019,6 +2311,8 @@ const (
 // Valid indicates whether the value is a known member of the ListMentalModelsParamsDetail enum.
 func (e ListMentalModelsParamsDetail) Valid() bool {
 	switch e {
+	case ListMentalModelsParamsDetailBasic:
+		return true
 	case ListMentalModelsParamsDetailContent:
 		return true
 	case ListMentalModelsParamsDetailFull:
@@ -2030,8 +2324,36 @@ func (e ListMentalModelsParamsDetail) Valid() bool {
 	}
 }
 
+// Defines values for SearchMentalModelsParamsTagsMatch.
+const (
+	SearchMentalModelsParamsTagsMatchAll       SearchMentalModelsParamsTagsMatch = "all"
+	SearchMentalModelsParamsTagsMatchAllStrict SearchMentalModelsParamsTagsMatch = "all_strict"
+	SearchMentalModelsParamsTagsMatchAny       SearchMentalModelsParamsTagsMatch = "any"
+	SearchMentalModelsParamsTagsMatchAnyStrict SearchMentalModelsParamsTagsMatch = "any_strict"
+	SearchMentalModelsParamsTagsMatchExact     SearchMentalModelsParamsTagsMatch = "exact"
+)
+
+// Valid indicates whether the value is a known member of the SearchMentalModelsParamsTagsMatch enum.
+func (e SearchMentalModelsParamsTagsMatch) Valid() bool {
+	switch e {
+	case SearchMentalModelsParamsTagsMatchAll:
+		return true
+	case SearchMentalModelsParamsTagsMatchAllStrict:
+		return true
+	case SearchMentalModelsParamsTagsMatchAny:
+		return true
+	case SearchMentalModelsParamsTagsMatchAnyStrict:
+		return true
+	case SearchMentalModelsParamsTagsMatchExact:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetMentalModelParamsDetail.
 const (
+	GetMentalModelParamsDetailBasic    GetMentalModelParamsDetail = "basic"
 	GetMentalModelParamsDetailContent  GetMentalModelParamsDetail = "content"
 	GetMentalModelParamsDetailFull     GetMentalModelParamsDetail = "full"
 	GetMentalModelParamsDetailMetadata GetMentalModelParamsDetail = "metadata"
@@ -2040,6 +2362,8 @@ const (
 // Valid indicates whether the value is a known member of the GetMentalModelParamsDetail enum.
 func (e GetMentalModelParamsDetail) Valid() bool {
 	switch e {
+	case GetMentalModelParamsDetailBasic:
+		return true
 	case GetMentalModelParamsDetailContent:
 		return true
 	case GetMentalModelParamsDetailFull:
@@ -2105,6 +2429,24 @@ func (e SearchPagesParamsTagsMatch) Valid() bool {
 	}
 }
 
+// Defines values for GetPageTreeParamsDetail.
+const (
+	GetPageTreeParamsDetailBasic    GetPageTreeParamsDetail = "basic"
+	GetPageTreeParamsDetailMetadata GetPageTreeParamsDetail = "metadata"
+)
+
+// Valid indicates whether the value is a known member of the GetPageTreeParamsDetail enum.
+func (e GetPageTreeParamsDetail) Valid() bool {
+	switch e {
+	case GetPageTreeParamsDetailBasic:
+		return true
+	case GetPageTreeParamsDetailMetadata:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetPageTreeParamsTagsMatch.
 const (
 	GetPageTreeParamsTagsMatchAll       GetPageTreeParamsTagsMatch = "all"
@@ -2126,6 +2468,24 @@ func (e GetPageTreeParamsTagsMatch) Valid() bool {
 	case GetPageTreeParamsTagsMatchAnyStrict:
 		return true
 	case GetPageTreeParamsTagsMatchExact:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SearchSessionsParamsRole.
+const (
+	SearchSessionsParamsRoleAssistant SearchSessionsParamsRole = "assistant"
+	SearchSessionsParamsRoleUser      SearchSessionsParamsRole = "user"
+)
+
+// Valid indicates whether the value is a known member of the SearchSessionsParamsRole enum.
+func (e SearchSessionsParamsRole) Valid() bool {
+	switch e {
+	case SearchSessionsParamsRoleAssistant:
+		return true
+	case SearchSessionsParamsRoleUser:
 		return true
 	default:
 		return false
@@ -2211,6 +2571,29 @@ type AddBackgroundRequest struct {
 	// UpdateDisposition Deprecated - disposition is no longer auto-inferred from mission
 	UpdateDisposition *bool `json:"update_disposition,omitempty"`
 }
+
+// AssistantTurn defines model for AssistantTurn.
+type AssistantTurn struct {
+	// At When the server received it.
+	At time.Time `json:"at"`
+
+	// Content What was said, or the tool's output.
+	Content *string `json:"content,omitempty"`
+
+	// Id The client's id for the message.
+	Id string `json:"id"`
+
+	// ModelCall The model call that wrote it, when the client said.
+	ModelCall nullable.Nullable[ModelCall] `json:"model_call,omitempty"`
+	Role      AssistantTurnRole            `json:"role"`
+
+	// Seq Its position in the session, from 1.
+	Seq       int         `json:"seq"`
+	ToolCalls *[]ToolCall `json:"tool_calls,omitempty"`
+}
+
+// AssistantTurnRole defines model for AssistantTurn.Role.
+type AssistantTurnRole string
 
 // AsyncOperationSubmitResponse Response model for submitting an async operation.
 //
@@ -2612,6 +2995,9 @@ type BankTemplateConfig struct {
 	// RetainChunkSize Target max characters for each content chunk
 	RetainChunkSize nullable.Nullable[int] `json:"retain_chunk_size,omitempty"`
 
+	// RetainChunking How retain cuts a document before extraction (experimental): fixed or scan
+	RetainChunking nullable.Nullable[string] `json:"retain_chunking,omitempty"`
+
 	// RetainCustomInstructions Custom extraction prompt (when mode='custom')
 	RetainCustomInstructions nullable.Nullable[string] `json:"retain_custom_instructions,omitempty"`
 
@@ -2632,6 +3018,18 @@ type BankTemplateConfig struct {
 
 	// RetainStructuredChunkSize Max characters for a single JSONL line or conversation turn to keep whole; defaults to retain_chunk_size when unset
 	RetainStructuredChunkSize nullable.Nullable[int] `json:"retain_structured_chunk_size,omitempty"`
+
+	// SessionDocument New sessions are saved into their document (unless their append says)
+	SessionDocument nullable.Nullable[bool] `json:"session_document,omitempty"`
+
+	// SessionDropSavedTurns New sessions delete their turns once saved into the document
+	SessionDropSavedTurns nullable.Nullable[bool] `json:"session_drop_saved_turns,omitempty"`
+
+	// SessionIndexToolOutput New sessions make tool outputs searchable
+	SessionIndexToolOutput nullable.Nullable[bool] `json:"session_index_tool_output,omitempty"`
+
+	// SessionThoughts New sessions get thoughts back
+	SessionThoughts nullable.Nullable[bool] `json:"session_thoughts,omitempty"`
 
 	// StoreDocumentText Persist raw source text (documents.original_text / chunks.chunk_text). Set false to keep only derived facts.
 	StoreDocumentText nullable.Nullable[bool] `json:"store_document_text,omitempty"`
@@ -2964,6 +3362,12 @@ type Content_1_Item struct {
 	union json.RawMessage
 }
 
+// ContentPart A part of a message's content, as in the OpenAI format. Only text parts are read.
+type ContentPart struct {
+	Text nullable.Nullable[string] `json:"text,omitempty"`
+	Type string                    `json:"type"`
+}
+
 // CreateBankAliasRequest Request model for adding an alias to a bank.
 //
 // Example: {"alias":"user-123"}
@@ -3156,6 +3560,43 @@ type DeleteDocumentResponse struct {
 	Success            bool   `json:"success"`
 }
 
+// DeleteDocumentsRequest Selects the documents a bulk delete removes. Every filter given must match (AND); at least
+// one is required.
+//
+// Example: {"dry_run":true,"id_prefix":"git:","metadata":{"source":"git-diff"}}
+type DeleteDocumentsRequest struct {
+	// DocumentIds Delete only these document ids.
+	DocumentIds nullable.Nullable[[]string] `json:"document_ids,omitempty"`
+
+	// DryRun Only count what would be deleted; change nothing.
+	DryRun *bool `json:"dry_run,omitempty"`
+
+	// IdPrefix Delete documents whose id starts with this (case-sensitive).
+	IdPrefix nullable.Nullable[string] `json:"id_prefix,omitempty"`
+
+	// Metadata Delete documents whose retain metadata has every one of these key/value pairs.
+	Metadata nullable.Nullable[map[string]string] `json:"metadata,omitempty"`
+
+	// Tags Delete documents matching these tags.
+	Tags nullable.Nullable[[]string] `json:"tags,omitempty"`
+
+	// TagsMatch How to match tags: 'any', 'all', 'any_strict', 'all_strict', 'exact'.
+	TagsMatch *DeleteDocumentsRequestTagsMatch `json:"tags_match,omitempty"`
+}
+
+// DeleteDocumentsRequestTagsMatch How to match tags: 'any', 'all', 'any_strict', 'all_strict', 'exact'.
+type DeleteDocumentsRequestTagsMatch string
+
+// DeleteDocumentsResponse A bulk delete's dry-run counts, or the operation that runs it.
+type DeleteDocumentsResponse struct {
+	// Counts What the delete would remove (dry run only).
+	Counts nullable.Nullable[DocumentDeleteCounts] `json:"counts,omitempty"`
+	DryRun bool                                    `json:"dry_run"`
+
+	// OperationId The queued delete (not on a dry run). Its result_metadata carries the same counts as it runs.
+	OperationId nullable.Nullable[string] `json:"operation_id,omitempty"`
+}
+
 // DeleteOperationResponse Response model for delete operation endpoint.
 //
 // Example: {"message":"Operation 550e8400-e29b-41d4-a716-446655440000 deleted","operation_id":"550e8400-e29b-41d4-a716-446655440000","success":true}
@@ -3213,6 +3654,23 @@ type DispositionTraits struct {
 
 	// Skepticism How skeptical vs trusting (1=trusting, 5=skeptical)
 	Skepticism int `json:"skepticism"`
+}
+
+// DocumentDeleteCounts What a bulk document delete removes, counted across the whole selection: an observation
+// built on several selected documents counts once, and a surviving source shared by several
+// removed observations is requeued once.
+type DocumentDeleteCounts struct {
+	// Documents Documents deleted.
+	Documents *int `json:"documents,omitempty"`
+
+	// MemoryUnits Memory units extracted from those documents.
+	MemoryUnits *int `json:"memory_units,omitempty"`
+
+	// Observations Distinct observations removed because one of their sources is deleted.
+	Observations *int `json:"observations,omitempty"`
+
+	// SourcesRequeued Distinct surviving facts (from other documents) reset for re-consolidation because an observation they fed was removed.
+	SourcesRequeued *int `json:"sources_requeued,omitempty"`
 }
 
 // DocumentEvent One change to a document, and its effect on the facts and observations built from it.
@@ -3366,7 +3824,7 @@ type DocumentResponse_ObservationScopes struct {
 // call — used to preview what a candidate retain mission (or any extraction setting) would extract,
 // without changing the bank. Unset (null) fields fall back to the bank's resolved config.
 type DryRunExtractRequest struct {
-	// AgentName Deprecated: describe the speaker in `context` instead. Narrator override (memory owner) primed in the prompt; still honored for backwards compatibility.
+	// AgentName Deprecated and ignored: real retain never primes a narrator, so neither does the dry run. Describe the speaker in `context` instead. Still accepted so old callers don't fail.
 	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	AgentName nullable.Nullable[string] `json:"agent_name,omitempty"`
 
@@ -3629,11 +4087,24 @@ type FeaturesInfo struct {
 	// Observations Whether observations (auto-consolidation) are enabled
 	Observations bool `json:"observations"`
 
+	// Sessions Whether live sessions are enabled
+	Sessions *bool `json:"sessions,omitempty"`
+
 	// StoreDocumentText Whether raw source text is persisted. When false, document/chunk source text is not stored.
 	StoreDocumentText bool `json:"store_document_text"`
 
 	// Worker Whether the background worker is enabled
 	Worker bool `json:"worker"`
+}
+
+// FileChange One file the work changed, by name and size of change: never its code.
+type FileChange struct {
+	// Added Lines added.
+	Added *int   `json:"added,omitempty"`
+	Path  string `json:"path"`
+
+	// Removed Lines removed.
+	Removed *int `json:"removed,omitempty"`
 }
 
 // FileContentBlock A non-image attachment — a PDF, a spreadsheet — in its input position.
@@ -3662,6 +4133,21 @@ type FileContentBlockType string
 type FileRetainResponse struct {
 	// OperationIds Operation IDs for tracking file conversion operations. Use GET /v1/default/banks/{bank_id}/operations to list operations.
 	OperationIds []string `json:"operation_ids"`
+}
+
+// GetMemoryUnitsRequest Request body for fetching several memory units by ID.
+type GetMemoryUnitsRequest struct {
+	// Ids Memory unit IDs to fetch, at most 100. Duplicates are fetched once.
+	Ids []string `json:"ids"`
+}
+
+// GetMemoryUnitsResponse Memory units fetched by ID, keyed by ID, plus the IDs that were not returned.
+type GetMemoryUnitsResponse struct {
+	// Items Each found memory unit keyed by its ID, with the same fields GET /memories/{memory_id} returns.
+	Items map[string]MemoryUnitResponse `json:"items"`
+
+	// Missing IDs not returned: they do not exist in this bank or are outside the caller's access, the cases where GET /memories/{memory_id} answers 404.
+	Missing []string `json:"missing"`
 }
 
 // GraphDataResponse Response model for graph data endpoint.
@@ -3704,6 +4190,22 @@ type IncludeOptions struct {
 
 	// SourceFacts Include source facts for observation-type results. Set to {} to enable, null to disable (default: disabled).
 	SourceFacts nullable.Nullable[SourceFactsIncludeOptions] `json:"source_facts,omitempty"`
+}
+
+// InvalidateMemoriesRequest Request body for invalidating several memories at once.
+//
+// Example: {"memory_ids":["0b6e1d2a-6f0c-4a51-9d7e-3c2f4f1a9b10","5c9a7e44-2b1d-4c3e-8f6a-1d2e3f4a5b6c"],"reason":"duplicate"}
+type InvalidateMemoriesRequest struct {
+	// MemoryIds World/experience memory IDs to invalidate, at most 1000. Duplicates count once.
+	MemoryIds []string `json:"memory_ids"`
+
+	// Reason Optional free-text reason recorded on every memory.
+	Reason nullable.Nullable[string] `json:"reason,omitempty"`
+}
+
+// InvalidateMemoriesResponse One result per distinct requested ID, in request order.
+type InvalidateMemoriesResponse struct {
+	Results []MemoryInvalidateResult `json:"results"`
 }
 
 // KnowledgeBankConfigResponse defines model for KnowledgeBankConfigResponse.
@@ -3897,6 +4399,9 @@ type KnowledgePassageResponse struct {
 	// StartMs Window start, for audio and video.
 	StartMs nullable.Nullable[int]    `json:"start_ms,omitempty"`
 	Text    nullable.Nullable[string] `json:"text,omitempty"`
+
+	// ViewOf The thing this picture or clip is one view of, as the ingest extension named it: pictures and clips of one document with the same view_of show one thing, and search returns it once. Never set on text.
+	ViewOf nullable.Nullable[string] `json:"view_of,omitempty"`
 }
 
 // KnowledgePassageResponseMediaType defines model for KnowledgePassageResponse.MediaType.
@@ -3977,6 +4482,9 @@ type KnowledgeSearchResult struct {
 	StartMs nullable.Nullable[int]    `json:"start_ms,omitempty"`
 	Tags    []string                  `json:"tags"`
 	Text    nullable.Nullable[string] `json:"text,omitempty"`
+
+	// ViewOf The thing this picture or clip is one view of, as the ingest extension named it: pictures and clips of one document with the same view_of show one thing, and search returns it once. Never set on text.
+	ViewOf nullable.Nullable[string] `json:"view_of,omitempty"`
 }
 
 // KnowledgeSearchResultMediaType defines model for KnowledgeSearchResult.MediaType.
@@ -4032,10 +4540,10 @@ type KnowledgeSearchTraceHit struct {
 	Keyword   float32                          `json:"keyword"`
 	MediaType KnowledgeSearchTraceHitMediaType `json:"media_type"`
 
-	// MergedIntoRank The rank of the hit whose text holds it
+	// MergedIntoRank The rank of the hit whose text holds it, or that shows what this view shows
 	MergedIntoRank nullable.Nullable[int] `json:"merged_into_rank,omitempty"`
 
-	// Outcome returned: a result of its own; merged: inside a better hit's text (merged_into_rank); over_budget: nothing of it fit in max_tokens; below_depth: ranked past what the budget level keeps
+	// Outcome returned: a result of its own; merged: inside a better hit's text, or another view of what a better hit shows, left out (merged_into_rank); over_budget: nothing of it fit in max_tokens; below_depth: ranked past what the budget level keeps
 	Outcome KnowledgeSearchTraceHitOutcome `json:"outcome"`
 	Page    nullable.Nullable[int]         `json:"page,omitempty"`
 
@@ -4068,7 +4576,7 @@ type KnowledgeSearchTraceHit struct {
 // KnowledgeSearchTraceHitMediaType defines model for KnowledgeSearchTraceHit.MediaType.
 type KnowledgeSearchTraceHitMediaType string
 
-// KnowledgeSearchTraceHitOutcome returned: a result of its own; merged: inside a better hit's text (merged_into_rank); over_budget: nothing of it fit in max_tokens; below_depth: ranked past what the budget level keeps
+// KnowledgeSearchTraceHitOutcome returned: a result of its own; merged: inside a better hit's text, or another view of what a better hit shows, left out (merged_into_rank); over_budget: nothing of it fit in max_tokens; below_depth: ranked past what the budget level keeps
 type KnowledgeSearchTraceHitOutcome string
 
 // KnowledgeTagItem defines model for KnowledgeTagItem.
@@ -4132,7 +4640,7 @@ type KnowledgeTraceArmHit struct {
 
 // KnowledgeTraceBudgetStep One step of filling max_tokens, in order.
 type KnowledgeTraceBudgetStep struct {
-	// Action window: a text hit with its free neighbours; alone: no room for its neighbours; media: an image, page or clip; merged: already inside a better hit's result; widened: leftover budget added a passage to a result (5 at most); skipped: nothing of it fit
+	// Action window: a text hit with its free neighbours; alone: no room for its neighbours; media: an image, page or clip; merged: already inside a better hit's result, or another view of what it shows (left out); widened: leftover budget added a passage to a result (5 at most); skipped: nothing of it fit
 	Action     KnowledgeTraceBudgetStepAction `json:"action"`
 	DocumentId string                         `json:"document_id"`
 
@@ -4155,7 +4663,7 @@ type KnowledgeTraceBudgetStep struct {
 	Total int `json:"total"`
 }
 
-// KnowledgeTraceBudgetStepAction window: a text hit with its free neighbours; alone: no room for its neighbours; media: an image, page or clip; merged: already inside a better hit's result; widened: leftover budget added a passage to a result (5 at most); skipped: nothing of it fit
+// KnowledgeTraceBudgetStepAction window: a text hit with its free neighbours; alone: no room for its neighbours; media: an image, page or clip; merged: already inside a better hit's result, or another view of what it shows (left out); widened: leftover budget added a passage to a result (5 at most); skipped: nothing of it fit
 type KnowledgeTraceBudgetStepAction string
 
 // LLMCallTrace A single LLM call made during reflect.
@@ -4172,18 +4680,22 @@ type LLMCallTrace struct {
 
 // LLMRequestEntry A single LLM request trace row, as returned by the read API.
 type LLMRequestEntry struct {
-	BankId         nullable.Nullable[string] `json:"bank_id"`
-	CachedTokens   nullable.Nullable[int]    `json:"cached_tokens"`
-	DurationMs     nullable.Nullable[int]    `json:"duration_ms"`
-	EndedAt        nullable.Nullable[string] `json:"ended_at"`
-	Error          nullable.Nullable[string] `json:"error"`
-	Id             string                    `json:"id"`
-	Input          any                       `json:"input,omitempty"`
-	InputTokens    nullable.Nullable[int]    `json:"input_tokens"`
-	LlmInfo        map[string]any            `json:"llm_info"`
-	Metadata       map[string]any            `json:"metadata"`
-	Model          nullable.Nullable[string] `json:"model"`
-	Operation      nullable.Nullable[string] `json:"operation"`
+	BankId       nullable.Nullable[string] `json:"bank_id"`
+	CachedTokens nullable.Nullable[int]    `json:"cached_tokens"`
+	DurationMs   nullable.Nullable[int]    `json:"duration_ms"`
+	EndedAt      nullable.Nullable[string] `json:"ended_at"`
+	Error        nullable.Nullable[string] `json:"error"`
+	Id           string                    `json:"id"`
+
+	// Input What was sent to the model (messages, texts or documents). In the list endpoint this is only a preview: a value longer than 2000 bytes of JSON comes back as `{"_truncated": true, "_original_bytes": N, "preview": "<first 2000 bytes>"}`. GET /v1/default/banks/{bank_id}/llm-requests/{request_id} returns the full value.
+	Input       any                       `json:"input,omitempty"`
+	InputTokens nullable.Nullable[int]    `json:"input_tokens"`
+	LlmInfo     map[string]any            `json:"llm_info"`
+	Metadata    map[string]any            `json:"metadata"`
+	Model       nullable.Nullable[string] `json:"model"`
+	Operation   nullable.Nullable[string] `json:"operation"`
+
+	// Output What the model returned. In the list endpoint this is only a preview, cut the same way as `input`. GET /v1/default/banks/{bank_id}/llm-requests/{request_id} returns the full value.
 	Output         any                       `json:"output,omitempty"`
 	OutputTokens   nullable.Nullable[int]    `json:"output_tokens"`
 	ParentSpanId   nullable.Nullable[string] `json:"parent_span_id"`
@@ -4207,17 +4719,20 @@ type LLMRequestListResponse struct {
 	Total         int                    `json:"total"`
 }
 
-// LLMRequestSeriesSums Calls and tokens (total + reasoning) of one model or operation within a time bucket.
+// LLMRequestSeriesSums Calls, tokens (total + reasoning), failed calls and time in calls of one model or operation within a time bucket.
 type LLMRequestSeriesSums struct {
-	Calls  int `json:"calls"`
-	Tokens int `json:"tokens"`
+	Calls      int                    `json:"calls"`
+	DurationMs nullable.Nullable[int] `json:"duration_ms,omitempty"`
+	Errors     nullable.Nullable[int] `json:"errors,omitempty"`
+	Tokens     int                    `json:"tokens"`
 }
 
 // LLMRequestStatsBucket A single time bucket in LLM request stats.
 type LLMRequestStatsBucket struct {
-	Series   nullable.Nullable[map[string]LLMRequestSeriesSums] `json:"series,omitempty"`
-	Statuses map[string]int                                     `json:"statuses"`
-	Time     string                                             `json:"time"`
+	DurationMs nullable.Nullable[int]                             `json:"duration_ms,omitempty"`
+	Series     nullable.Nullable[map[string]LLMRequestSeriesSums] `json:"series,omitempty"`
+	Statuses   map[string]int                                     `json:"statuses"`
+	Time       string                                             `json:"time"`
 
 	// Tokens Token totals for a time bucket.
 	Tokens LLMRequestTokenSums `json:"tokens"`
@@ -4289,10 +4804,13 @@ type ListChunksResponse struct {
 //
 // Example: {"items":[{"bank_id":"user123","content_hash":"abc123","created_at":"2024-01-15T10:30:00Z","id":"session_1","memory_unit_count":15,"tags":["user_a","session_123"],"text_length":5420,"updated_at":"2024-01-15T10:30:00Z"}],"limit":100,"offset":0,"total":50}
 type ListDocumentsResponse struct {
-	Items  []DocumentListItem `json:"items"`
-	Limit  int                `json:"limit"`
-	Offset int                `json:"offset"`
-	Total  int                `json:"total"`
+	Items []DocumentListItem `json:"items"`
+	Limit int                `json:"limit"`
+
+	// NextCursor Pass as `cursor` to get the next page; absent on the last page. On pages fetched with a cursor, `total` is the count from the first page.
+	NextCursor nullable.Nullable[string] `json:"next_cursor,omitempty"`
+	Offset     int                       `json:"offset"`
+	Total      int                       `json:"total"`
 
 	// TotalIsEstimate True when a `q` search stopped at its match cap, so `total` is a lower bound rather than an exact count. Always false without `q`.
 	TotalIsEstimate *bool `json:"total_is_estimate,omitempty"`
@@ -4510,6 +5028,17 @@ type MemoryGraphTableRow struct {
 	Text *string `json:"text,omitempty"`
 }
 
+// MemoryInvalidateResult One id's outcome in a bulk invalidate.
+type MemoryInvalidateResult struct {
+	MemoryId string `json:"memory_id"`
+
+	// Status 'invalidated': moved to the archive by this call. 'already_invalidated': it was archived before (its recorded reason is left as it was). 'not_found': no such memory in this bank. 'not_curatable': an observation, which is derived and cannot be invalidated.
+	Status MemoryInvalidateResultStatus `json:"status"`
+}
+
+// MemoryInvalidateResultStatus 'invalidated': moved to the archive by this call. 'already_invalidated': it was archived before (its recorded reason is left as it was). 'not_found': no such memory in this bank. 'not_curatable': an observation, which is derived and cannot be invalidated.
+type MemoryInvalidateResultStatus string
+
 // MemoryItem Single memory item for retain.
 //
 // Example: {"content":"Alice mentioned she's working on a new ML model","context":"team meeting","document_id":"meeting_notes_2024_01_15","entities":[{"text":"Alice"},{"text":"ML model","type":"CONCEPT"}],"metadata":{"channel":"engineering","source":"slack"},"tags":["user_a","user_b"],"timestamp":"2024-01-15T10:30:00Z"}
@@ -4661,6 +5190,123 @@ type MemoryUnitListItem struct {
 	// UpdatedAt Write watermark for this row (ISO 8601)
 	UpdatedAt nullable.Nullable[string] `json:"updated_at,omitempty"`
 }
+
+// MemoryUnitResponse One memory unit, as GET and PATCH /memories/{memory_id} return it.
+//
+// The routes answer with the store's dict as-is: they are served with
+// “response_model_exclude_unset“, so a key the store did not emit (“history“,
+// “source_memory_ids“, “source_memories“, “attachments“) stays absent rather than
+// turning into a null, and “extra="allow"“ keeps any key not declared here.
+type MemoryUnitResponse struct {
+	// Attachments Attachments the memory came from. Omitted when there are none.
+	Attachments nullable.Nullable[[]ChunkAttachment] `json:"attachments,omitempty"`
+
+	// ChunkId Source chunk ID
+	ChunkId nullable.Nullable[string] `json:"chunk_id,omitempty"`
+
+	// ConsolidatedAt When consolidation last succeeded (ISO 8601)
+	ConsolidatedAt nullable.Nullable[string] `json:"consolidated_at,omitempty"`
+
+	// ConsolidationFailedAt When consolidation last failed permanently (ISO 8601)
+	ConsolidationFailedAt nullable.Nullable[string] `json:"consolidation_failed_at,omitempty"`
+
+	// Context Context the memory was captured in
+	Context *string `json:"context,omitempty"`
+
+	// Date Event date (ISO 8601), empty when unknown
+	Date *string `json:"date,omitempty"`
+
+	// DocumentId Source document ID
+	DocumentId nullable.Nullable[string] `json:"document_id,omitempty"`
+
+	// EditedAt When the fact was last edited by hand (ISO 8601)
+	EditedAt nullable.Nullable[string] `json:"edited_at,omitempty"`
+
+	// Entities Canonical names of the entities the memory mentions
+	Entities *[]string `json:"entities,omitempty"`
+
+	// History Deprecated, always empty, observations only. Use GET /memories/{memory_id}/history.
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	History nullable.Nullable[[]any] `json:"history,omitempty"`
+
+	// Id Memory unit ID
+	Id string `json:"id"`
+
+	// InvalidatedAt When the fact was invalidated (ISO 8601)
+	InvalidatedAt nullable.Nullable[string] `json:"invalidated_at,omitempty"`
+
+	// InvalidationReason Why the fact was invalidated, if it was
+	InvalidationReason nullable.Nullable[string] `json:"invalidation_reason,omitempty"`
+
+	// MentionedAt When the memory was mentioned (ISO 8601)
+	MentionedAt nullable.Nullable[string] `json:"mentioned_at,omitempty"`
+
+	// Metadata Arbitrary metadata stored with the memory
+	Metadata *map[string]any `json:"metadata,omitempty"`
+
+	// ObservationScopes Observation scopes the memory was retained with
+	ObservationScopes nullable.Nullable[MemoryUnitResponse_ObservationScopes] `json:"observation_scopes,omitempty"`
+
+	// OccurredEnd End of the event interval (ISO 8601)
+	OccurredEnd nullable.Nullable[string] `json:"occurred_end,omitempty"`
+
+	// OccurredStart Start of the event interval (ISO 8601)
+	OccurredStart nullable.Nullable[string] `json:"occurred_start,omitempty"`
+
+	// SourceMemories An observation's source facts, resolved. Absent for a source fact.
+	SourceMemories nullable.Nullable[[]MemoryUnitSourceMemory] `json:"source_memories,omitempty"`
+
+	// SourceMemoryIds An observation's source facts. Absent for a source fact.
+	SourceMemoryIds nullable.Nullable[[]string] `json:"source_memory_ids,omitempty"`
+
+	// State Curation state: 'valid' or 'invalidated'
+	State *MemoryUnitState `json:"state,omitempty"`
+
+	// Tags Tags on this memory unit
+	Tags *[]string `json:"tags,omitempty"`
+
+	// Text The fact text
+	Text *string `json:"text,omitempty"`
+
+	// Type Fact type: world, experience or observation
+	Type nullable.Nullable[string] `json:"type,omitempty"`
+}
+
+// MemoryUnitResponseObservationScopes0 defines model for MemoryUnitResponse.ObservationScopes.0.
+type MemoryUnitResponseObservationScopes0 = string
+
+// MemoryUnitResponseObservationScopes1 defines model for MemoryUnitResponse.ObservationScopes.1.
+type MemoryUnitResponseObservationScopes1 = [][]string
+
+// MemoryUnitResponse_ObservationScopes Observation scopes the memory was retained with
+type MemoryUnitResponse_ObservationScopes struct {
+	union json.RawMessage
+}
+
+// MemoryUnitSourceMemory A source fact an observation was consolidated from, as the detail view shows it.
+type MemoryUnitSourceMemory struct {
+	// Context Context the source fact was captured in
+	Context nullable.Nullable[string] `json:"context,omitempty"`
+
+	// Id Source memory unit ID
+	Id string `json:"id"`
+
+	// MentionedAt When the source fact was mentioned (ISO 8601)
+	MentionedAt nullable.Nullable[string] `json:"mentioned_at,omitempty"`
+
+	// OccurredStart Start of the event interval (ISO 8601)
+	OccurredStart nullable.Nullable[string] `json:"occurred_start,omitempty"`
+
+	// Text The source fact text
+	Text *string `json:"text,omitempty"`
+
+	// Type Fact type of the source fact
+	Type nullable.Nullable[string] `json:"type,omitempty"`
+}
+
+// MemoryUnitState Curation state of a memory unit. A named enum, not a Literal, so generated clients
+// don't name it after the field (see “ObservationTreeFileKind“).
+type MemoryUnitState string
 
 // MentalModelDeltaOperations Structured operations a delta refresh emitted against the existing document.
 type MentalModelDeltaOperations struct {
@@ -4942,6 +5588,28 @@ type MentalModelRetraction struct {
 	FactTexts *[]string `json:"fact_texts,omitempty"`
 }
 
+// MentalModelSearchResponse Ranked mental model search results (BM25 + vector, RRF-fused).
+type MentalModelSearchResponse struct {
+	Results []MentalModelSearchResult `json:"results"`
+	Total   int                       `json:"total"`
+}
+
+// MentalModelSearchResult One hybrid-search hit: a mental model and its fused relevance score.
+type MentalModelSearchResult struct {
+	Id   string `json:"id"`
+	Name string `json:"name"`
+
+	// Scores Per-hit scores, named like recall's. `final` is the rank-fusion score in 0..1 the results are ordered by, where 1.0 means every search arm placed this mental model first; it reflects where it ranked for this query, not how well its text matched, so it is only comparable within one result set. `semantic` (vector similarity, 0-1) and `keyword` (raw BM25 score, scale depends on the text-search backend) are what `min_scores.semantic` / `min_scores.keyword` compare against, null when that arm did not find it. No `reranker`: page search runs none.
+	Scores PageSearchScores `json:"scores"`
+
+	// Snippet The mental model's opening text. One whose body is still empty says so in words — 'No content yet.' — rather than coming back blank.
+	Snippet string `json:"snippet"`
+
+	// SourceQuery The question the mental model answers.
+	SourceQuery nullable.Nullable[string] `json:"source_query,omitempty"`
+	UpdatedAt   nullable.Nullable[string] `json:"updated_at,omitempty"`
+}
+
 // MentalModelTraceToolCall One reflect tool call made during a refresh.
 //
 // “output“ is carried only by the dry run, which persists nothing. The trace
@@ -5174,6 +5842,73 @@ type MinScores struct {
 	Semantic nullable.Nullable[float32] `json:"semantic,omitempty"`
 }
 
+// ModelCall The model call that wrote an assistant message, as the client's transcript records it. One call
+// can be several messages (its text, then each tool call): they share its “id“ and its usage, which
+// is counted once.
+type ModelCall struct {
+	// CacheReadTokens Prompt tokens read from the cache.
+	CacheReadTokens *int `json:"cache_read_tokens,omitempty"`
+
+	// CacheWriteTokens Prompt tokens written to the cache.
+	CacheWriteTokens *int `json:"cache_write_tokens,omitempty"`
+
+	// Id The call's id, shared by its messages.
+	Id nullable.Nullable[string] `json:"id,omitempty"`
+
+	// InputTokens Prompt tokens not read from the cache.
+	InputTokens  *int                      `json:"input_tokens,omitempty"`
+	Model        nullable.Nullable[string] `json:"model,omitempty"`
+	OutputTokens *int                      `json:"output_tokens,omitempty"`
+}
+
+// MomentRecord One moment the watcher saw, as the session keeps its latest ones (“recent_moments“): checked or
+// not, and how it ended. Enough to see why a moment got a thought or not, never what memory said.
+type MomentRecord struct {
+	// At When it ended: the check's answer, or when the moment was set aside.
+	At time.Time `json:"at"`
+
+	// FromSeq The `seq` of the moment's first turn: a batch of work spans `from_seq`..`turn_seq`.
+	FromSeq nullable.Nullable[int] `json:"from_seq,omitempty"`
+
+	// Moment The moment in short: the request or command, or the file an edit touched.
+	Moment string `json:"moment"`
+
+	// Ms How long the check took.
+	Ms nullable.Nullable[int] `json:"ms,omitempty"`
+
+	// Outcome thought, silent, repeat (already sent, or built from this session's own turns), error, `skipped: <why>` (taken but not checked), or `not checked: <why>` (set aside before a check: replaced by a newer moment, or the turn ended first).
+	Outcome string `json:"outcome"`
+
+	// RepeatOf The number of the thought a `repeat` repeated.
+	RepeatOf nullable.Nullable[int] `json:"repeat_of,omitempty"`
+
+	// RepeatReason Why a `repeat` was not sent: the same words, only memories an earlier thought used, a memory built only from this session's own turns, or the same claim, reworded, as a thought the agent set aside or called outdated, or as one sent in the last 10 minutes.
+	RepeatReason nullable.Nullable[MomentRecordRepeatReason] `json:"repeat_reason,omitempty"`
+
+	// SeenAt When the watcher saw the moment.
+	SeenAt nullable.Nullable[time.Time] `json:"seen_at,omitempty"`
+
+	// StartedAt When the check began (after the settle wait).
+	StartedAt nullable.Nullable[time.Time] `json:"started_at,omitempty"`
+
+	// Steps How many steps the moment holds: 1 for a request.
+	Steps nullable.Nullable[int] `json:"steps,omitempty"`
+
+	// Thought What a `repeat` would have said: it is not in `thoughts`.
+	Thought       nullable.Nullable[string] `json:"thought,omitempty"`
+	ThoughtNumber nullable.Nullable[int]    `json:"thought_number,omitempty"`
+
+	// Trace For a check that sent no thought (silent, a repeat, an error): what it asked, searched and answered. A sent thought keeps its trace with the thought.
+	Trace   nullable.Nullable[ThoughtTrace] `json:"trace,omitempty"`
+	Trigger string                          `json:"trigger"`
+
+	// TurnSeq The `seq` of the turn that made the moment.
+	TurnSeq nullable.Nullable[int] `json:"turn_seq,omitempty"`
+}
+
+// MomentRecordRepeatReason defines model for MomentRecord.RepeatReason.
+type MomentRecordRepeatReason string
+
 // ObservationIdSample How many observations an event touched, and (up to “MAX_IDS“) which.
 type ObservationIdSample struct {
 	Count *int      `json:"count,omitempty"`
@@ -5293,7 +6028,9 @@ type OperationProgress struct {
 //
 // Example: {"created_at":"2024-01-15T10:30:00Z","id":"550e8400-e29b-41d4-a716-446655440000","items_count":5,"retry_count":0,"status":"pending","task_type":"retain"}
 type OperationResponse struct {
-	CreatedAt string `json:"created_at"`
+	// CompletedAt When the operation ended: set when it completes, fails or is cancelled. Null while it runs.
+	CompletedAt nullable.Nullable[string] `json:"completed_at,omitempty"`
+	CreatedAt   string                    `json:"created_at"`
 
 	// Details Typed, per-operation-type outcome detail, discriminated by its own `operation_type`. Populated for `refresh_mental_model` operations that have finished; null for operation types that report no typed detail, for operations still in flight, and for operations recorded before this field existed. Unlike `result_metadata` this is a supported field — new operation types add their own shape here rather than flattening fields onto the operation.
 	Details      nullable.Nullable[RefreshMentalModelOperationDetails] `json:"details,omitempty"`
@@ -5322,8 +6059,11 @@ type OperationResponse struct {
 
 	// RetryCount Number of times this operation has been retried after failure.
 	RetryCount nullable.Nullable[int] `json:"retry_count,omitempty"`
-	Status     string                 `json:"status"`
-	TaskType   string                 `json:"task_type"`
+
+	// StartedAt When a worker picked the operation up for its current or last attempt. A retry or a deferral clears it, so it describes the last attempt, not the first. Null while the operation waits in the queue. Null for a parent batch operation in this list: a worker runs its sub-batches, never the parent itself; the single-operation read derives it from them.
+	StartedAt nullable.Nullable[string] `json:"started_at,omitempty"`
+	Status    string                    `json:"status"`
+	TaskType  string                    `json:"task_type"`
 
 	// UpdatedAt When this operation's row last changed (claim, progress heartbeat, or completion).
 	UpdatedAt nullable.Nullable[string] `json:"updated_at,omitempty"`
@@ -5331,7 +6071,7 @@ type OperationResponse struct {
 
 // OperationStatusResponse Response model for getting a single operation status.
 //
-// Example: {"completed_at":"2024-01-15T10:31:30Z","created_at":"2024-01-15T10:30:00Z","operation_id":"550e8400-e29b-41d4-a716-446655440000","operation_type":"refresh_mental_model","status":"completed","updated_at":"2024-01-15T10:31:30Z"}
+// Example: {"completed_at":"2024-01-15T10:31:30Z","created_at":"2024-01-15T10:30:00Z","operation_id":"550e8400-e29b-41d4-a716-446655440000","operation_type":"refresh_mental_model","started_at":"2024-01-15T10:30:05Z","status":"completed","updated_at":"2024-01-15T10:31:30Z"}
 type OperationStatusResponse struct {
 	// ChildOperations Child operations for batch operations (if applicable)
 	ChildOperations nullable.Nullable[[]ChildOperationStatus] `json:"child_operations,omitempty"`
@@ -5360,8 +6100,11 @@ type OperationStatusResponse struct {
 	ResultMetadata nullable.Nullable[map[string]any] `json:"result_metadata,omitempty"`
 
 	// RetryCount Number of times this operation has been retried after failure.
-	RetryCount nullable.Nullable[int]        `json:"retry_count,omitempty"`
-	Status     OperationStatusResponseStatus `json:"status"`
+	RetryCount nullable.Nullable[int] `json:"retry_count,omitempty"`
+
+	// StartedAt When a worker picked the operation up for its current or last attempt. A retry or a deferral clears it, so it describes the last attempt, not the first. Null while the operation waits in the queue. For a parent batch operation, which a worker never runs itself, it is the earliest start among its sub-batches.
+	StartedAt nullable.Nullable[string]     `json:"started_at,omitempty"`
+	Status    OperationStatusResponseStatus `json:"status"`
 
 	// TaskPayload Raw task payload (params the operation was submitted with). Only populated when include_payload=true.
 	TaskPayload nullable.Nullable[map[string]any] `json:"task_payload,omitempty"`
@@ -5467,8 +6210,8 @@ type PageSearchResult struct {
 	MentalModelId nullable.Nullable[string] `json:"mental_model_id,omitempty"`
 	Name          string                    `json:"name"`
 
-	// Score Rank-fusion score in 0..1, where 1.0 means every search arm placed this page first. It reflects where the page ranked for this query, not how well its text matched, so it is only comparable within one result set.
-	Score float32 `json:"score"`
+	// Scores Per-hit scores, named like recall's. `final` is the rank-fusion score in 0..1 the results are ordered by, where 1.0 means every search arm placed this page first; it reflects where it ranked for this query, not how well its text matched, so it is only comparable within one result set. `semantic` (vector similarity, 0-1) and `keyword` (raw BM25 score, scale depends on the text-search backend) are what `min_scores.semantic` / `min_scores.keyword` compare against, null when that arm did not find it. No `reranker`: page search runs none.
+	Scores PageSearchScores `json:"scores"`
 
 	// Snippet The page's opening text. A page whose body is still empty says so in words — 'No content yet.' — rather than coming back blank, so a caller can tell an unwritten page from a page whose snippet simply did not render. The marker is produced on the way out; the stored body stays empty and out of the search index.
 	Snippet string `json:"snippet"`
@@ -5476,6 +6219,23 @@ type PageSearchResult struct {
 	// SourceQuery The question the page answers.
 	SourceQuery nullable.Nullable[string] `json:"source_query,omitempty"`
 	UpdatedAt   nullable.Nullable[string] `json:"updated_at,omitempty"`
+}
+
+// PageSearchScores Per-hit scores of page and mental-model search: recall's “RecallScores“ without
+// “reranker“, since page search never runs one. Same field names and meanings, so a
+// caller reads a page hit the way it reads a memory.
+//
+// “final“ is the value hits are ranked by; “semantic“ and “keyword“ are the raw
+// per-arm scores the “min_scores“ floors compare against.
+type PageSearchScores struct {
+	// Final Final ranking score: rank fusion of the semantic and keyword arms, 0-1, where 1.0 means every arm placed this hit first. A rank, not a match quality, so only comparable within one result set.
+	Final float32 `json:"final"`
+
+	// Keyword Keyword/full-text (BM25) score (>= 0, unbounded). None if this result was not surfaced by keyword search.
+	Keyword nullable.Nullable[float32] `json:"keyword,omitempty"`
+
+	// Semantic Vector cosine similarity (0-1). None if this result was not surfaced semantically.
+	Semantic nullable.Nullable[float32] `json:"semantic,omitempty"`
 }
 
 // PageTreeResponse The pages as a nested folder/page tree.
@@ -5675,6 +6435,7 @@ type RecallResult struct {
 	Metadata      nullable.Nullable[map[string]string] `json:"metadata,omitempty"`
 	OccurredEnd   nullable.Nullable[string]            `json:"occurred_end,omitempty"`
 	OccurredStart nullable.Nullable[string]            `json:"occurred_start,omitempty"`
+	ProofCount    nullable.Nullable[int]               `json:"proof_count,omitempty"`
 	Scores        nullable.Nullable[RecallScores]      `json:"scores,omitempty"`
 	SourceFactIds nullable.Nullable[[]string]          `json:"source_fact_ids,omitempty"`
 	Tags          nullable.Nullable[[]string]          `json:"tags,omitempty"`
@@ -5792,6 +6553,9 @@ type ReflectMentalModel struct {
 //
 // Example: {"budget":"low","include":{"facts":{}},"max_tokens":4096,"query":"What do you think about artificial intelligence?","response_schema":{"properties":{"key_points":{"items":{"type":"string"},"type":"array"},"summary":{"type":"string"}},"required":["summary","key_points"],"type":"object"},"tags":["user_a"],"tags_match":"any"}
 type ReflectRequest struct {
+	// Abstain Allow an empty answer. When memory holds nothing that answers the query, the response has an empty `text` and `abstained: true`, instead of reflect searching on or failing. With a decision model, it is asked the query itself about the `context` and the best memories found: when it sees nothing the answer depends on, reflect returns with no LLM call; otherwise the answer reads only the memories it picked. Word the query as the question to decide ("does my change go against a recorded decision?"); `context` is what it is about. For callers that act on any text they get back, such as a live session that should speak only when memory has something to say.
+	Abstain *bool `json:"abstain,omitempty"`
+
 	// ApplyAllDirectives Apply every active directive regardless of tags. By default directives are scoped like memories: untagged directives always apply, and tagged directives apply only when the request's tags match them. Set true to apply all active directives, ignoring tag scope.
 	ApplyAllDirectives *bool `json:"apply_all_directives,omitempty"`
 
@@ -5855,6 +6619,9 @@ type ReflectRequestTagsMatch string
 //
 // Example: {"based_on":{"memories":[{"id":"123","text":"AI is used in healthcare","type":"world"},{"id":"456","text":"I discussed AI applications last week","type":"experience"}]},"structured_output":{"key_points":["Used in healthcare","Discussed recently"],"summary":"AI is transformative"},"text":"## AI Overview\n\nBased on my understanding, AI is a **transformative technology**:\n\n- Used extensively in healthcare\n- Discussed in recent conversations\n- Continues to evolve rapidly","trace":{"llm_calls":[{"duration_ms":1200,"scope":"agent_1"}],"observations":[{"id":"obs-1","name":"AI Technology","subtype":"structural","type":"concept"}],"tool_calls":[{"duration_ms":150,"input":{"query":"AI"},"tool":"recall"}]},"usage":{"input_tokens":1500,"output_tokens":500,"total_tokens":2000}}
 type ReflectResponse struct {
+	// Abstained True when the request set `abstain` and memory held nothing that answers it: `text` is empty.
+	Abstained *bool `json:"abstained,omitempty"`
+
 	// BasedOn Evidence used to generate the response. Only present when include.facts is set.
 	BasedOn nullable.Nullable[ReflectBasedOn] `json:"based_on,omitempty"`
 
@@ -6025,6 +6792,337 @@ type RunSettingModel struct {
 // RunSettingModelKind Shape of the value, so a client can offer the right control.
 type RunSettingModelKind string
 
+// SessionAppendRequest defines model for SessionAppendRequest.
+type SessionAppendRequest struct {
+	// AckedThought The `seq` of the last thought this client delivered. The response carries the thoughts after it. Omit it to get every thought the session has not had acknowledged.
+	AckedThought nullable.Nullable[int]            `json:"acked_thought,omitempty"`
+	Messages     *[]SessionMessage                 `json:"messages,omitempty"`
+	Session      nullable.Nullable[SessionOptions] `json:"session,omitempty"`
+
+	// State What the work looks like after these messages, said by no one. Never saved into memory.
+	State nullable.Nullable[SessionState] `json:"state,omitempty"`
+
+	// TurnEnd The assistant finished its turn after these messages: the turn is saved into memory (with `document` on). Sent again with nothing new in between, it is the same turn end.
+	TurnEnd *bool `json:"turn_end,omitempty"`
+}
+
+// SessionAppendResponse defines model for SessionAppendResponse.
+type SessionAppendResponse struct {
+	// Checking A check is queued or running: another thought may still come.
+	Checking bool `json:"checking"`
+
+	// Thoughts Thoughts after `acked_thought`, oldest first.
+	Thoughts []SessionThought `json:"thoughts"`
+}
+
+// SessionDetail One session: its summary, what the agent is working on, and every thought with the agent's verdict.
+type SessionDetail struct {
+	// AckedThought The `seq` of the last thought the client delivered.
+	AckedThought int `json:"acked_thought"`
+
+	// CheckedCount Moments the watcher checked against memory.
+	CheckedCount int       `json:"checked_count"`
+	Checking     bool      `json:"checking"`
+	CreatedAt    time.Time `json:"created_at"`
+	DocumentId   string    `json:"document_id"`
+
+	// Files The files the work changed so far.
+	Files *[]FileChange `json:"files,omitempty"`
+
+	// LastEventAt When the client last sent something.
+	LastEventAt nullable.Nullable[time.Time] `json:"last_event_at,omitempty"`
+
+	// MessageCount Messages the client sent.
+	MessageCount int             `json:"message_count"`
+	Metadata     *map[string]any `json:"metadata,omitempty"`
+
+	// Outcomes How the moments ended, by outcome: `thought` (sent), `silent` (memory had nothing), `repeat` (held back), `error`, `skipped: <why>` and `not checked: <why>`.
+	Outcomes *map[string]int `json:"outcomes,omitempty"`
+
+	// RecentMoments The latest moments, oldest first.
+	RecentMoments []MomentRecord `json:"recent_moments"`
+
+	// Request The user's latest request, as the watcher reads it.
+	Request *string `json:"request,omitempty"`
+
+	// SaveEveryTurns The save comes once this many turns have ended (with `document`).
+	SaveEveryTurns int `json:"save_every_turns"`
+
+	// SavedTurnCount Turns saved into its document so far: the last saved turn's `seq` (turns, not document lines).
+	SavedTurnCount int    `json:"saved_turn_count"`
+	SessionId      string `json:"session_id"`
+
+	// Settings Its flags: `document` (saved into its document), `thoughts` (Hindsight follows it and may send thoughts back), `drop_saved_turns`, `index_tool_output`, and how its saves are retained.
+	Settings SessionSettings `json:"settings"`
+
+	// ThoughtCount Thoughts Hindsight sent the agent.
+	ThoughtCount int `json:"thought_count"`
+
+	// Thoughts Oldest first.
+	Thoughts []ThoughtLog `json:"thoughts"`
+
+	// TurnCount Turns the session has stored, by `seq`: the last turn's `seq`.
+	TurnCount int `json:"turn_count"`
+
+	// TurnOpen The agent is mid-turn: messages came after the last turn end. A client that stopped mid-turn (crashed) leaves it open; read it with `last_event_at`.
+	TurnOpen *bool `json:"turn_open,omitempty"`
+
+	// TurnsSinceSave Turns ended since the last save.
+	TurnsSinceSave int `json:"turns_since_save"`
+
+	// UnsavedTurnCount Turns after the last saved one, waiting for the next save.
+	UnsavedTurnCount int `json:"unsaved_turn_count"`
+
+	// Verdicts The agent's answer about each thought, counted once per thought, by verdict: `used` (`**Thanks to Hindsight thought #N**`), `known`, `all_clear` and `outdated` (`Hindsight thought #N — ...; already had it / all clear / outdated: ...`).
+	Verdicts *map[string]int `json:"verdicts,omitempty"`
+}
+
+// SessionListResponse defines model for SessionListResponse.
+type SessionListResponse struct {
+	Items  []SessionSummary `json:"items"`
+	Limit  int              `json:"limit"`
+	Offset int              `json:"offset"`
+	Total  int              `json:"total"`
+
+	// Totals What every session the list matches (not only this page) adds up to.
+	Totals SessionTotals `json:"totals"`
+}
+
+// SessionMessage One message of the conversation, in the OpenAI chat format most agents already keep, plus the
+// client's own `id`. Unknown keys (a name, reasoning, ...) are ignored, so a client can send the
+// messages it already has as they are.
+type SessionMessage struct {
+	// Content What was said: a string, or a list of parts whose text parts are read.
+	Content nullable.Nullable[SessionMessage_Content] `json:"content,omitempty"`
+
+	// Id The client's id for this message, unique in the session. Sending it again is a no-op: an append that is retried after a lost response stores nothing twice.
+	Id string `json:"id"`
+
+	// IsError On a `tool` message: the tool failed.
+	IsError *bool `json:"is_error,omitempty"`
+
+	// ModelCall On an `assistant` message: the model call that wrote it, with its token usage.
+	ModelCall nullable.Nullable[ModelCall] `json:"model_call,omitempty"`
+	Role      SessionMessageRole           `json:"role"`
+
+	// Timestamp When it was said, by the client's clock. Without it the turn is stamped when the server received it: a client that sends a tool call and its output in one append would show the tool as taking no time. A time after the server's own is taken as the server's.
+	Timestamp nullable.Nullable[time.Time] `json:"timestamp,omitempty"`
+
+	// ToolCallId On a `tool` message: the call it answers.
+	ToolCallId nullable.Nullable[string] `json:"tool_call_id,omitempty"`
+
+	// ToolCalls The tools an assistant message calls.
+	ToolCalls nullable.Nullable[[]ToolCall] `json:"tool_calls,omitempty"`
+}
+
+// SessionMessageContent0 defines model for SessionMessage.Content.0.
+type SessionMessageContent0 = string
+
+// SessionMessageContent1 defines model for SessionMessage.Content.1.
+type SessionMessageContent1 = []ContentPart
+
+// SessionMessage_Content What was said: a string, or a list of parts whose text parts are read.
+type SessionMessage_Content struct {
+	union json.RawMessage
+}
+
+// SessionMessageRole defines model for SessionMessage.Role.
+type SessionMessageRole string
+
+// SessionOptions How the session is set up. Applied when an append creates the session; later appends that
+// carry options update the fields they set.
+type SessionOptions struct {
+	// Context How extraction should read the saved conversation (who is speaking). A generic user/assistant description by default.
+	Context nullable.Nullable[string] `json:"context,omitempty"`
+
+	// Document Save the conversation into its document, where memories are extracted from it: every few turns (the server's `HINDSIGHT_API_SESSION_SAVE_EVERY_TURNS`, 10 by default) and when the session goes idle. The bank's `session_document` when unset (on by default).
+	Document nullable.Nullable[bool] `json:"document,omitempty"`
+
+	// DocumentId The document the conversation is saved into. Defaults to `session:<session_id>`. Fixed once the session exists.
+	DocumentId nullable.Nullable[string] `json:"document_id,omitempty"`
+
+	// DropSavedTurns Delete the session's turns once they are saved into the document, for a client that only wants the memories. The bank's `session_drop_saved_turns` when unset (off by default).
+	DropSavedTurns nullable.Nullable[bool] `json:"drop_saved_turns,omitempty"`
+
+	// IndexToolOutput Make tool outputs searchable. Off, they are still stored and read back, only not searched. The bank's `session_index_tool_output` when unset (on by default).
+	IndexToolOutput nullable.Nullable[bool] `json:"index_tool_output,omitempty"`
+
+	// Metadata Free-form labels, merged across appends and copied onto the saved document. `harness` names the client (e.g. `claude-code`): the UI shows its logo.
+	Metadata nullable.Nullable[map[string]string] `json:"metadata,omitempty"`
+
+	// ObservationScopes How observations built from the saved conversation are scoped, as on retain. The bank's default when unset.
+	ObservationScopes nullable.Nullable[SessionOptions_ObservationScopes] `json:"observation_scopes,omitempty"`
+
+	// Strategy The retain strategy saves use.
+	Strategy nullable.Nullable[string] `json:"strategy,omitempty"`
+
+	// Tags Tags the saved document gets.
+	Tags nullable.Nullable[[]string] `json:"tags,omitempty"`
+
+	// Thoughts Hindsight follows the session live and may send thoughts back when memory records a decision the work goes against. Works without `document`: it reads the bank's memories, not this session's. The bank's `session_thoughts` when unset (off by default).
+	Thoughts nullable.Nullable[bool] `json:"thoughts,omitempty"`
+}
+
+// SessionOptionsObservationScopes0 defines model for SessionOptions.ObservationScopes.0.
+type SessionOptionsObservationScopes0 string
+
+// SessionOptionsObservationScopes1 defines model for SessionOptions.ObservationScopes.1.
+type SessionOptionsObservationScopes1 = [][]string
+
+// SessionOptions_ObservationScopes How observations built from the saved conversation are scoped, as on retain. The bank's default when unset.
+type SessionOptions_ObservationScopes struct {
+	union json.RawMessage
+}
+
+// SessionSearchHit defines model for SessionSearchHit.
+type SessionSearchHit struct {
+	At   time.Time            `json:"at"`
+	Role SessionSearchHitRole `json:"role"`
+
+	// Score Higher is better; comparable within one search only.
+	Score float32 `json:"score"`
+
+	// Seq The turn's `seq`: read the turns around it.
+	Seq       int    `json:"seq"`
+	SessionId string `json:"session_id"`
+
+	// Snippet The words around the match.
+	Snippet string `json:"snippet"`
+}
+
+// SessionSearchHitRole defines model for SessionSearchHit.Role.
+type SessionSearchHitRole string
+
+// SessionSearchResponse defines model for SessionSearchResponse.
+type SessionSearchResponse struct {
+	// Hits Best first.
+	Hits []SessionSearchHit `json:"hits"`
+
+	// More More turns matched than `limit`.
+	More bool `json:"more"`
+}
+
+// SessionSettings What a session keeps of its options (the `settings` column): the bank's defaults when it was
+// created, later appends' options and PATCHes merged over it.
+type SessionSettings struct {
+	Context           nullable.Nullable[string]                            `json:"context,omitempty"`
+	Document          *bool                                                `json:"document,omitempty"`
+	DropSavedTurns    *bool                                                `json:"drop_saved_turns,omitempty"`
+	IndexToolOutput   *bool                                                `json:"index_tool_output,omitempty"`
+	ObservationScopes nullable.Nullable[SessionSettings_ObservationScopes] `json:"observation_scopes,omitempty"`
+	Strategy          nullable.Nullable[string]                            `json:"strategy,omitempty"`
+	Tags              nullable.Nullable[[]string]                          `json:"tags,omitempty"`
+	Thoughts          *bool                                                `json:"thoughts,omitempty"`
+}
+
+// SessionSettingsObservationScopes0 defines model for SessionSettings.ObservationScopes.0.
+type SessionSettingsObservationScopes0 string
+
+// SessionSettingsObservationScopes1 defines model for SessionSettings.ObservationScopes.1.
+type SessionSettingsObservationScopes1 = [][]string
+
+// SessionSettings_ObservationScopes defines model for SessionSettings.ObservationScopes.
+type SessionSettings_ObservationScopes struct {
+	union json.RawMessage
+}
+
+// SessionState defines model for SessionState.
+type SessionState struct {
+	// Files For a coding agent: the files it changed so far, with lines added and removed (as `git diff --numstat` prints them). Names and counts only, no code: a check reads which files the work touches.
+	Files nullable.Nullable[[]FileChange] `json:"files,omitempty"`
+
+	// ThoughtQuery What the client wants memory to look for, added to the watcher's own question at every check from now on (e.g. a harness's rules, or what the agent is about to do). The latest one sent is kept; an empty string clears it.
+	ThoughtQuery nullable.Nullable[string] `json:"thought_query,omitempty"`
+}
+
+// SessionSummary defines model for SessionSummary.
+type SessionSummary struct {
+	// AckedThought The `seq` of the last thought the client delivered.
+	AckedThought int `json:"acked_thought"`
+
+	// CheckedCount Moments the watcher checked against memory.
+	CheckedCount int       `json:"checked_count"`
+	Checking     bool      `json:"checking"`
+	CreatedAt    time.Time `json:"created_at"`
+	DocumentId   string    `json:"document_id"`
+
+	// LastEventAt When the client last sent something.
+	LastEventAt nullable.Nullable[time.Time] `json:"last_event_at,omitempty"`
+
+	// MessageCount Messages the client sent.
+	MessageCount int             `json:"message_count"`
+	Metadata     *map[string]any `json:"metadata,omitempty"`
+
+	// SavedTurnCount Turns saved into its document so far: the last saved turn's `seq` (turns, not document lines).
+	SavedTurnCount int    `json:"saved_turn_count"`
+	SessionId      string `json:"session_id"`
+
+	// Settings Its flags: `document` (saved into its document), `thoughts` (Hindsight follows it and may send thoughts back), `drop_saved_turns`, `index_tool_output`, and how its saves are retained.
+	Settings SessionSettings `json:"settings"`
+
+	// ThoughtCount Thoughts Hindsight sent the agent.
+	ThoughtCount int `json:"thought_count"`
+
+	// TurnCount Turns the session has stored, by `seq`: the last turn's `seq`.
+	TurnCount int `json:"turn_count"`
+
+	// UnsavedTurnCount Turns after the last saved one, waiting for the next save.
+	UnsavedTurnCount int `json:"unsaved_turn_count"`
+
+	// Verdicts The agent's answer about each thought, counted once per thought, by verdict: `used` (`**Thanks to Hindsight thought #N**`), `known`, `all_clear` and `outdated` (`Hindsight thought #N — ...; already had it / all clear / outdated: ...`).
+	Verdicts *map[string]int `json:"verdicts,omitempty"`
+}
+
+// SessionThought A thought for the agent.
+type SessionThought struct {
+	// Number Its number in the bank: what the agent is shown and names in its reply, and what finds the session again.
+	Number int `json:"number"`
+
+	// Seq Its position among the session's thoughts: acknowledge it by sending it back as `acked_thought`.
+	Seq    int                                     `json:"seq"`
+	Source nullable.Nullable[SessionThoughtSource] `json:"source,omitempty"`
+	Text   string                                  `json:"text"`
+}
+
+// SessionThoughtSource Where a thought comes from, so the agent can check it before acting on it.
+type SessionThoughtSource struct {
+	DocumentId  string                       `json:"document_id"`
+	MentionedAt nullable.Nullable[time.Time] `json:"mentioned_at,omitempty"`
+
+	// Quote The source's own sentence closest to the thought, verbatim.
+	Quote *string `json:"quote,omitempty"`
+}
+
+// SessionTotals What every session the list matches (not only this page) adds up to.
+type SessionTotals struct {
+	// ThoughtCount Thoughts sent to the agent.
+	ThoughtCount int `json:"thought_count"`
+
+	// Verdicts How the agent answered them: `used`, `known` (already had it), `all_clear`, `outdated`.
+	Verdicts *map[string]int `json:"verdicts,omitempty"`
+}
+
+// SessionTurnsResponse A page of the session's turns, in `seq` order.
+type SessionTurnsResponse struct {
+	Items []SessionTurnsResponse_Items_Item `json:"items"`
+
+	// More More turns follow in the range: read on from the last `seq` + 1.
+	More bool `json:"more"`
+}
+
+// SessionTurnsResponse_Items_Item defines model for SessionTurnsResponse.items.Item.
+type SessionTurnsResponse_Items_Item struct {
+	union json.RawMessage
+}
+
+// SessionUpdateRequest The session's flags to change; the ones left out stay as they are.
+type SessionUpdateRequest struct {
+	Document        nullable.Nullable[bool] `json:"document,omitempty"`
+	DropSavedTurns  nullable.Nullable[bool] `json:"drop_saved_turns,omitempty"`
+	IndexToolOutput nullable.Nullable[bool] `json:"index_tool_output,omitempty"`
+	Thoughts        nullable.Nullable[bool] `json:"thoughts,omitempty"`
+}
+
 // SetBankAliasPrimaryRequest Request model for showing (or no longer showing) an alias in place of the bank id.
 type SetBankAliasPrimaryRequest struct {
 	// Primary True to present the bank under this alias; False to go back to its own id.
@@ -6038,6 +7136,31 @@ type SourceFactsIncludeOptions struct {
 
 	// MaxTokensPerObservation Maximum tokens of source facts per observation (-1 = unlimited)
 	MaxTokensPerObservation *int `json:"max_tokens_per_observation,omitempty"`
+}
+
+// StatsSummaryResponse A bank's window summed up in the database: what a year-in-numbers view needs.
+type StatsSummaryResponse struct {
+	BankId string `json:"bank_id"`
+
+	// Documents Documents created in the window; null when the store can't say.
+	Documents nullable.Nullable[int] `json:"documents,omitempty"`
+	EndDate   string                 `json:"end_date"`
+
+	// Entities The entities most memories in the window mention, most first; null when the store can't say.
+	Entities nullable.Nullable[[]SummaryCount] `json:"entities,omitempty"`
+
+	// FirstMemory The window's earliest memory; null when there is none or the store can't say.
+	FirstMemory nullable.Nullable[SummaryMemory] `json:"first_memory,omitempty"`
+
+	// Harnesses Those documents per coding agent (`harness:<id>` tag), most first; null when the store can't say.
+	Harnesses nullable.Nullable[[]SummaryCount] `json:"harnesses,omitempty"`
+
+	// Hours Memories per UTC hour by fact type, on mentioned_at (else created_at). Only hours that have memories, so a client can regroup them into its own time zone's days and hours.
+	Hours     *[]MemoryTimeseriesBucket `json:"hours,omitempty"`
+	StartDate string                    `json:"start_date"`
+
+	// StrongestObservation The window's observation backed by the most facts; null when there is none or the store can't say.
+	StrongestObservation nullable.Nullable[SummaryMemory] `json:"strongest_observation,omitempty"`
 }
 
 // StrategyPreview Preview of one strategy, aligned by position with the request.
@@ -6077,6 +7200,22 @@ type StrategyScopePreview struct {
 
 	// Tags The scope's tags (sorted)
 	Tags []string `json:"tags"`
+}
+
+// SummaryCount A name and how often it appears in the window.
+type SummaryCount struct {
+	Count int    `json:"count"`
+	Name  string `json:"name"`
+}
+
+// SummaryMemory One memory quoted by a stats summary.
+type SummaryMemory struct {
+	// ProofCount Facts backing it (observations only).
+	ProofCount nullable.Nullable[int] `json:"proof_count,omitempty"`
+	Text       string                 `json:"text"`
+
+	// Time When it happened: mentioned_at, else created_at.
+	Time time.Time `json:"time"`
 }
 
 // TagGroupAndInput Compound AND group: all child filters must match.
@@ -6193,6 +7332,71 @@ type TextContentBlock struct {
 // TextContentBlockType defines model for TextContentBlock.Type.
 type TextContentBlockType string
 
+// ThoughtFeedback What the agent said a thought did for its work, read from the line it writes about it.
+type ThoughtFeedback struct {
+	// Reason The agent's own words: what it did, or why not
+	Reason *string `json:"reason,omitempty"`
+
+	// Verdict used: it changed the work; known: right and on the work, but the agent already had it; all_clear: it does not apply, or only repeats what the agent did or said; outdated: its source does not say it, or it no longer holds
+	Verdict ThoughtFeedbackVerdict `json:"verdict"`
+}
+
+// ThoughtFeedbackVerdict used: it changed the work; known: right and on the work, but the agent already had it; all_clear: it does not apply, or only repeats what the agent did or said; outdated: its source does not say it, or it no longer holds
+type ThoughtFeedbackVerdict string
+
+// ThoughtLog A thought as the session keeps it (the “thought“ column of its moment's row).
+type ThoughtLog struct {
+	CreatedAt time.Time `json:"created_at"`
+
+	// DeliveredAt When it first went back to the client.
+	DeliveredAt nullable.Nullable[time.Time]       `json:"delivered_at,omitempty"`
+	Feedback    nullable.Nullable[ThoughtFeedback] `json:"feedback,omitempty"`
+
+	// FromSeq The `seq` of the moment's first turn: a batch of work spans `from_seq`..`turn_seq`.
+	FromSeq   nullable.Nullable[int] `json:"from_seq,omitempty"`
+	MemoryIds []string               `json:"memory_ids"`
+
+	// Moment The moment the check judged, in short (never code).
+	Moment *string `json:"moment,omitempty"`
+
+	// Number Its number in the bank.
+	Number int `json:"number"`
+
+	// Seq Its position among the session's thoughts, from 1.
+	Seq    int                                     `json:"seq"`
+	Source nullable.Nullable[SessionThoughtSource] `json:"source,omitempty"`
+	Text   string                                  `json:"text"`
+	Trace  nullable.Nullable[ThoughtTrace]         `json:"trace,omitempty"`
+
+	// Trigger What it answered: request (a user's request) or work (a batch of the agent's work).
+	Trigger string `json:"trigger"`
+
+	// TurnSeq The `seq` of the turn that made the moment it judged.
+	TurnSeq nullable.Nullable[int] `json:"turn_seq,omitempty"`
+}
+
+// ThoughtTrace How the server made a thought, step by step. Kept for thoughts only: they are few.
+type ThoughtTrace struct {
+	// Answer What reflect wrote, before the thought went out.
+	Answer string `json:"answer"`
+
+	// Context What reflect was told about the work, as sent (cut at 4000 characters).
+	Context string `json:"context"`
+
+	// Memories The memories the thought was written from.
+	Memories []TraceMemory `json:"memories"`
+
+	// Question The question reflect was asked.
+	Question string `json:"question"`
+
+	// QuoteScore How well the source sentence matches the thought.
+	QuoteScore nullable.Nullable[float32] `json:"quote_score,omitempty"`
+	ReflectMs  int                        `json:"reflect_ms"`
+
+	// Steps Reflect's searches and model calls, in order.
+	Steps []TraceStep `json:"steps"`
+}
+
 // TokenUsage Token usage metrics for LLM calls.
 //
 // Tracks input/output tokens for a single request to enable
@@ -6216,10 +7420,79 @@ type TokenUsage struct {
 	TotalTokens *int `json:"total_tokens,omitempty"`
 }
 
+// ToolCall defines model for ToolCall.
+type ToolCall struct {
+	Function ToolCallFunction `json:"function"`
+
+	// Id Matched by the `tool` message that answers it.
+	Id   string        `json:"id"`
+	Type *ToolCallType `json:"type,omitempty"`
+}
+
+// ToolCallType defines model for ToolCall.Type.
+type ToolCallType string
+
+// ToolCallFunction defines model for ToolCallFunction.
+type ToolCallFunction struct {
+	// Arguments The tool's arguments: a JSON object, or the JSON string OpenAI sends.
+	Arguments ToolCallFunction_Arguments `json:"arguments"`
+	Name      string                     `json:"name"`
+}
+
+// ToolCallFunctionArguments0 defines model for ToolCallFunction.Arguments.0.
+type ToolCallFunctionArguments0 = string
+
+// ToolCallFunctionArguments1 defines model for ToolCallFunction.Arguments.1.
+type ToolCallFunctionArguments1 map[string]any
+
+// ToolCallFunction_Arguments The tool's arguments: a JSON object, or the JSON string OpenAI sends.
+type ToolCallFunction_Arguments struct {
+	union json.RawMessage
+}
+
 // ToolCallsIncludeOptions Options for including tool calls in reflect results.
 type ToolCallsIncludeOptions struct {
 	// Output Include tool outputs in the trace. Set to false to only include inputs (smaller payload).
 	Output *bool `json:"output,omitempty"`
+}
+
+// ToolTurn defines model for ToolTurn.
+type ToolTurn struct {
+	// At When the server received it.
+	At time.Time `json:"at"`
+
+	// Content What was said, or the tool's output.
+	Content *string `json:"content,omitempty"`
+
+	// Id The client's id for the message.
+	Id      string       `json:"id"`
+	IsError *bool        `json:"is_error,omitempty"`
+	Role    ToolTurnRole `json:"role"`
+
+	// Seq Its position in the session, from 1.
+	Seq int `json:"seq"`
+
+	// ToolCallId The call it answers.
+	ToolCallId *string `json:"tool_call_id,omitempty"`
+}
+
+// ToolTurnRole defines model for ToolTurn.Role.
+type ToolTurnRole string
+
+// TraceMemory defines model for TraceMemory.
+type TraceMemory struct {
+	Id   string `json:"id"`
+	Text string `json:"text"`
+}
+
+// TraceStep One step reflect took for the check: a search it ran, or a model call and what it decided.
+type TraceStep struct {
+	// Detail For a search: its query and how many memories it found.
+	Detail *string `json:"detail,omitempty"`
+
+	// Kind search, or the model call's scope (e.g. round_query, final).
+	Kind string `json:"kind"`
+	Ms   int    `json:"ms"`
 }
 
 // UpdateDirectiveRequest Request model for updating a directive.
@@ -6373,6 +7646,25 @@ type UpdateWebhookRequest struct {
 	// Url HTTP(S) endpoint URL
 	Url nullable.Nullable[string] `json:"url,omitempty"`
 }
+
+// UserTurn defines model for UserTurn.
+type UserTurn struct {
+	// At When the server received it.
+	At time.Time `json:"at"`
+
+	// Content What was said, or the tool's output.
+	Content *string `json:"content,omitempty"`
+
+	// Id The client's id for the message.
+	Id   string       `json:"id"`
+	Role UserTurnRole `json:"role"`
+
+	// Seq Its position in the session, from 1.
+	Seq int `json:"seq"`
+}
+
+// UserTurnRole defines model for UserTurn.Role.
+type UserTurnRole string
 
 // ValidationError defines model for ValidationError.
 type ValidationError struct {
@@ -6695,7 +7987,10 @@ type ListDocumentsParams struct {
 	// TagsMatch How to match tags: 'any', 'all', 'any_strict', 'all_strict', 'exact'
 	TagsMatch *ListDocumentsParamsTagsMatch `form:"tags_match,omitempty" json:"tags_match,omitempty"`
 
-	// TimeField Time axis to filter and order by: `created_at` (when the document first arrived) or `updated_at` (its last write, the default ordering). Filtering and ordering both follow `time_field`, and rows with no value on that column are excluded — so `total` counts only rows carrying that timestamp, and can be 0 on a bank that is not empty.
+	// TagGroups Compound tag filter as a JSON-encoded list of tag groups — the same shape `tag_groups` takes in a recall body (leaves {tags, match, resolve} and {and: [...]}, {or: [...]}, {not: ...}; groups are AND-ed). Mutually exclusive with `tags`.
+	TagGroups *string `form:"tag_groups,omitempty" json:"tag_groups,omitempty"`
+
+	// TimeField Time axis to filter and order by: `created_at` (when the document first arrived) or `updated_at` (its last write, the default ordering). Every write, a tag change included, moves a document up the `updated_at` order, so page by `created_at` (or `cursor`) for an order that holds still. Filtering and ordering both follow `time_field`, and rows with no value on that column are excluded — so `total` counts only rows carrying that timestamp, and can be 0 on a bank that is not empty.
 	TimeField *ListDocumentsParamsTimeField `form:"time_field,omitempty" json:"time_field,omitempty"`
 
 	// StartDate Filter from this ISO datetime (inclusive)
@@ -6705,8 +8000,11 @@ type ListDocumentsParams struct {
 	EndDate *string `form:"end_date,omitempty" json:"end_date,omitempty"`
 
 	// Limit Maximum number of documents to return. Values above 1000 are trimmed to 1000.
-	Limit         *int    `form:"limit,omitempty" json:"limit,omitempty"`
-	Offset        *int    `form:"offset,omitempty" json:"offset,omitempty"`
+	Limit  *int `form:"limit,omitempty" json:"limit,omitempty"`
+	Offset *int `form:"offset,omitempty" json:"offset,omitempty"`
+
+	// Cursor The previous page's `next_cursor`: resumes right after it, with the same filters, instead of counting `offset` rows from the start. Use it to walk every page of a large bank. Not combined with `offset`.
+	Cursor        *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 	Authorization *string `json:"authorization,omitempty"`
 }
 
@@ -6715,6 +8013,11 @@ type ListDocumentsParamsTagsMatch string
 
 // ListDocumentsParamsTimeField defines parameters for ListDocuments.
 type ListDocumentsParamsTimeField string
+
+// DeleteDocumentsParams defines parameters for DeleteDocuments.
+type DeleteDocumentsParams struct {
+	Authorization *string `json:"authorization,omitempty"`
+}
 
 // DeleteDocumentParams defines parameters for DeleteDocument.
 type DeleteDocumentParams struct {
@@ -6907,7 +8210,10 @@ type SearchKnowledgeBaseParams struct {
 	TagsMatch *SearchKnowledgeBaseParamsTagsMatch `form:"tags_match,omitempty" json:"tags_match,omitempty"`
 
 	// TagGroups JSON-encoded compound tag filter, same shape as recall's `tag_groups`, e.g. `[{"or":[{"tags":["user:kate"],"match":"all_strict"},{"tags":["team"]}]}]`. Top-level groups are AND-ed, and AND-ed with `tags`.
-	TagGroups     *string `form:"tag_groups,omitempty" json:"tag_groups,omitempty"`
+	TagGroups *string `form:"tag_groups,omitempty" json:"tag_groups,omitempty"`
+
+	// MinScores JSON-encoded score floors, same shape as recall's `min_scores`, e.g. `{"semantic":0.5}`. Only `semantic` (minimum vector similarity, 0-1) and `keyword` (minimum BM25 score) apply here, and each prunes only its own search arm: a page the other arm found still comes back. Page search runs no reranker, so `reranker` or `final` is a 400. Omit for no score filtering.
+	MinScores     *string `form:"min_scores,omitempty" json:"min_scores,omitempty"`
 	Authorization *string `json:"authorization,omitempty"`
 }
 
@@ -6916,6 +8222,9 @@ type SearchKnowledgeBaseParamsTagsMatch string
 
 // GetKnowledgeBaseTreeParams defines parameters for GetKnowledgeBaseTree.
 type GetKnowledgeBaseTreeParams struct {
+	// Detail Detail level: 'basic' (no staleness — skips a scan of each page's memories), 'metadata' (adds is_stale — the default).
+	Detail *GetKnowledgeBaseTreeParamsDetail `form:"detail,omitempty" json:"detail,omitempty"`
+
 	// Tags Only return pages carrying these tags (matched per `tags_match`, like recall).
 	Tags *[]string `form:"tags,omitempty" json:"tags,omitempty"`
 
@@ -6926,6 +8235,9 @@ type GetKnowledgeBaseTreeParams struct {
 	TagGroups     *string `form:"tag_groups,omitempty" json:"tag_groups,omitempty"`
 	Authorization *string `json:"authorization,omitempty"`
 }
+
+// GetKnowledgeBaseTreeParamsDetail defines parameters for GetKnowledgeBaseTree.
+type GetKnowledgeBaseTreeParamsDetail string
 
 // GetKnowledgeBaseTreeParamsTagsMatch defines parameters for GetKnowledgeBaseTree.
 type GetKnowledgeBaseTreeParamsTagsMatch string
@@ -6955,6 +8267,12 @@ type ListLlmRequestsParams struct {
 
 	// MemoryId Filter to the operation run(s) that produced or consumed a given memory_unit
 	MemoryId *string `form:"memory_id,omitempty" json:"memory_id,omitempty"`
+
+	// OperationId Filter to calls made by a background operation (and, for a batch, its sub-batches). Calls traced before operation stamping existed carry no operation id.
+	OperationId *string `form:"operation_id,omitempty" json:"operation_id,omitempty"`
+
+	// OtelTraceId Filter to calls made inside a distributed (OpenTelemetry) trace, by its 32-character hex trace id, e.g. the trace id of a W3C traceparent the request carried. Recorded on calls made while a valid trace context was active, sampled or not.
+	OtelTraceId *string `form:"otel_trace_id,omitempty" json:"otel_trace_id,omitempty"`
 
 	// Group Paginate by operation run (trace) instead of by call; returns whole runs
 	Group *bool `form:"group,omitempty" json:"group,omitempty"`
@@ -6998,6 +8316,11 @@ type LlmRequestStatsParamsCallType string
 // LlmRequestStatsParamsSplitBy defines parameters for LlmRequestStats.
 type LlmRequestStatsParamsSplitBy string
 
+// GetLlmRequestParams defines parameters for GetLlmRequest.
+type GetLlmRequestParams struct {
+	Authorization *string `json:"authorization,omitempty"`
+}
+
 // ClearBankMemoriesParams defines parameters for ClearBankMemories.
 type ClearBankMemoriesParams struct {
 	// Type Optional fact type filter (world, experience, observation)
@@ -7012,6 +8335,16 @@ type RetainMemoriesParams struct {
 
 // DryRunExtractMemoriesParams defines parameters for DryRunExtractMemories.
 type DryRunExtractMemoriesParams struct {
+	Authorization *string `json:"authorization,omitempty"`
+}
+
+// GetMemoriesParams defines parameters for GetMemories.
+type GetMemoriesParams struct {
+	Authorization *string `json:"authorization,omitempty"`
+}
+
+// InvalidateMemoriesParams defines parameters for InvalidateMemories.
+type InvalidateMemoriesParams struct {
 	Authorization *string `json:"authorization,omitempty"`
 }
 
@@ -7082,7 +8415,7 @@ type ListMentalModelsParams struct {
 	// TagsMatch How to match tags
 	TagsMatch *ListMentalModelsParamsTagsMatch `form:"tags_match,omitempty" json:"tags_match,omitempty"`
 
-	// Detail Detail level: 'metadata' (names/tags/staleness — the default), 'content' (adds content/config), 'full' (includes reflect_response). Content is opt-in: it is returned only when explicitly requested.
+	// Detail Detail level: 'basic' (names/tags, no staleness — skips a scan of each model's memories), 'metadata' (names/tags/staleness — the default), 'content' (adds content/config), 'full' (includes reflect_response). Content is opt-in: it is returned only when explicitly requested.
 	Detail *ListMentalModelsParamsDetail `form:"detail,omitempty" json:"detail,omitempty"`
 
 	// Limit Maximum number of mental models to return. Values above 1000 are trimmed to 1000.
@@ -7109,6 +8442,31 @@ type CreateMentalModelParams struct {
 	Authorization *string `json:"authorization,omitempty"`
 }
 
+// SearchMentalModelsParams defines parameters for SearchMentalModels.
+type SearchMentalModelsParams struct {
+	// Q Search query
+	Q string `form:"q" json:"q"`
+
+	// Limit Maximum results to return. Values above 50 are trimmed to 50.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Tags Only return pages carrying these tags (matched per `tags_match`, like recall).
+	Tags *[]string `form:"tags,omitempty" json:"tags,omitempty"`
+
+	// TagsMatch How `tags` match a page's tags: any, all, any_strict, all_strict, exact. 'any'/'all' also return untagged pages; the _strict modes and 'exact' do not.
+	TagsMatch *SearchMentalModelsParamsTagsMatch `form:"tags_match,omitempty" json:"tags_match,omitempty"`
+
+	// TagGroups JSON-encoded compound tag filter, same shape as recall's `tag_groups`, e.g. `[{"or":[{"tags":["user:kate"],"match":"all_strict"},{"tags":["team"]}]}]`. Top-level groups are AND-ed, and AND-ed with `tags`.
+	TagGroups *string `form:"tag_groups,omitempty" json:"tag_groups,omitempty"`
+
+	// MinScores JSON-encoded score floors, same shape as recall's `min_scores`, e.g. `{"semantic":0.5}`. Only `semantic` (minimum vector similarity, 0-1) and `keyword` (minimum BM25 score) apply here, and each prunes only its own search arm: a page the other arm found still comes back. Page search runs no reranker, so `reranker` or `final` is a 400. Omit for no score filtering.
+	MinScores     *string `form:"min_scores,omitempty" json:"min_scores,omitempty"`
+	Authorization *string `json:"authorization,omitempty"`
+}
+
+// SearchMentalModelsParamsTagsMatch defines parameters for SearchMentalModels.
+type SearchMentalModelsParamsTagsMatch string
+
 // DeleteMentalModelParams defines parameters for DeleteMentalModel.
 type DeleteMentalModelParams struct {
 	Authorization *string `json:"authorization,omitempty"`
@@ -7116,7 +8474,7 @@ type DeleteMentalModelParams struct {
 
 // GetMentalModelParams defines parameters for GetMentalModel.
 type GetMentalModelParams struct {
-	// Detail Detail level: 'metadata' (names/tags only), 'content' (adds content/config), 'full' (includes reflect_response)
+	// Detail Detail level: 'basic'/'metadata' (names/tags only), 'content' (adds content/config), 'full' (includes reflect_response and is_stale)
 	Detail        *GetMentalModelParamsDetail `form:"detail,omitempty" json:"detail,omitempty"`
 	Authorization *string                     `json:"authorization,omitempty"`
 }
@@ -7264,7 +8622,10 @@ type SearchPagesParams struct {
 	TagsMatch *SearchPagesParamsTagsMatch `form:"tags_match,omitempty" json:"tags_match,omitempty"`
 
 	// TagGroups JSON-encoded compound tag filter, same shape as recall's `tag_groups`, e.g. `[{"or":[{"tags":["user:kate"],"match":"all_strict"},{"tags":["team"]}]}]`. Top-level groups are AND-ed, and AND-ed with `tags`.
-	TagGroups     *string `form:"tag_groups,omitempty" json:"tag_groups,omitempty"`
+	TagGroups *string `form:"tag_groups,omitempty" json:"tag_groups,omitempty"`
+
+	// MinScores JSON-encoded score floors, same shape as recall's `min_scores`, e.g. `{"semantic":0.5}`. Only `semantic` (minimum vector similarity, 0-1) and `keyword` (minimum BM25 score) apply here, and each prunes only its own search arm: a page the other arm found still comes back. Page search runs no reranker, so `reranker` or `final` is a 400. Omit for no score filtering.
+	MinScores     *string `form:"min_scores,omitempty" json:"min_scores,omitempty"`
 	Authorization *string `json:"authorization,omitempty"`
 }
 
@@ -7273,6 +8634,9 @@ type SearchPagesParamsTagsMatch string
 
 // GetPageTreeParams defines parameters for GetPageTree.
 type GetPageTreeParams struct {
+	// Detail Detail level: 'basic' (no staleness — skips a scan of each page's memories), 'metadata' (adds is_stale — the default).
+	Detail *GetPageTreeParamsDetail `form:"detail,omitempty" json:"detail,omitempty"`
+
 	// Tags Only return pages carrying these tags (matched per `tags_match`, like recall).
 	Tags *[]string `form:"tags,omitempty" json:"tags,omitempty"`
 
@@ -7283,6 +8647,9 @@ type GetPageTreeParams struct {
 	TagGroups     *string `form:"tag_groups,omitempty" json:"tag_groups,omitempty"`
 	Authorization *string `json:"authorization,omitempty"`
 }
+
+// GetPageTreeParamsDetail defines parameters for GetPageTree.
+type GetPageTreeParamsDetail string
 
 // GetPageTreeParamsTagsMatch defines parameters for GetPageTree.
 type GetPageTreeParamsTagsMatch string
@@ -7312,6 +8679,81 @@ type ReflectParams struct {
 	Authorization *string `json:"authorization,omitempty"`
 }
 
+// ListSessionsParams defines parameters for ListSessions.
+type ListSessionsParams struct {
+	// Q Case-insensitive match on the session id; a note number ("#123" or "123") also finds the session that got that note
+	Q *string `form:"q,omitempty" json:"q,omitempty"`
+
+	// Limit Max sessions to return. Values above 500 are trimmed to 500.
+	Limit  *int `form:"limit,omitempty" json:"limit,omitempty"`
+	Offset *int `form:"offset,omitempty" json:"offset,omitempty"`
+
+	// StartDate Keep the sessions last updated (new messages, a check, a settings change) from this ISO datetime (inclusive)
+	StartDate *string `form:"start_date,omitempty" json:"start_date,omitempty"`
+
+	// EndDate Keep the sessions last updated before this ISO datetime
+	EndDate       *string `form:"end_date,omitempty" json:"end_date,omitempty"`
+	Authorization *string `json:"authorization,omitempty"`
+}
+
+// SearchSessionsParams defines parameters for SearchSessions.
+type SearchSessionsParams struct {
+	// Q The words to find.
+	Q string `form:"q" json:"q"`
+
+	// SessionIds Only these sessions.
+	SessionIds *[]string `form:"session_ids,omitempty" json:"session_ids,omitempty"`
+
+	// StartDate Only turns from this time on (inclusive).
+	StartDate *time.Time `form:"start_date,omitempty" json:"start_date,omitempty"`
+
+	// EndDate Only turns before this time.
+	EndDate *time.Time `form:"end_date,omitempty" json:"end_date,omitempty"`
+
+	// Role Only what the user said, or only what the assistant said.
+	Role *SearchSessionsParamsRole `form:"role,omitempty" json:"role,omitempty"`
+
+	// Limit Max hits to return. Values above 100 are trimmed to 100.
+	Limit         *int    `form:"limit,omitempty" json:"limit,omitempty"`
+	Authorization *string `json:"authorization,omitempty"`
+}
+
+// SearchSessionsParamsRole defines parameters for SearchSessions.
+type SearchSessionsParamsRole string
+
+// DeleteSessionParams defines parameters for DeleteSession.
+type DeleteSessionParams struct {
+	Authorization *string `json:"authorization,omitempty"`
+}
+
+// GetSessionParams defines parameters for GetSession.
+type GetSessionParams struct {
+	Authorization *string `json:"authorization,omitempty"`
+}
+
+// UpdateSessionParams defines parameters for UpdateSession.
+type UpdateSessionParams struct {
+	Authorization *string `json:"authorization,omitempty"`
+}
+
+// AppendSessionParams defines parameters for AppendSession.
+type AppendSessionParams struct {
+	Authorization *string `json:"authorization,omitempty"`
+}
+
+// ListSessionTurnsParams defines parameters for ListSessionTurns.
+type ListSessionTurnsParams struct {
+	// FromSeq The first turn to return.
+	FromSeq *int `form:"from_seq,omitempty" json:"from_seq,omitempty"`
+
+	// ToSeq The last turn to return.
+	ToSeq *int `form:"to_seq,omitempty" json:"to_seq,omitempty"`
+
+	// Limit Max turns to return. Values above 1000 are trimmed to 1000.
+	Limit         *int    `form:"limit,omitempty" json:"limit,omitempty"`
+	Authorization *string `json:"authorization,omitempty"`
+}
+
 // GetAgentStatsParams defines parameters for GetAgentStats.
 type GetAgentStatsParams struct {
 	// Refresh Force a fresh recompute, bypassing the cached value (and refreshing the cache).
@@ -7326,6 +8768,16 @@ type GetMemoriesTimeseriesParams struct {
 	// TimeField Timestamp column to bucket on. `created_at` (default) = ingest time; `mentioned_at` / `occurred_start` = event time, useful for migrated corpora where ingest time is a single point and doesn't reflect the underlying knowledge timeline. Unknown values fall back to `created_at`.
 	TimeField     *string `form:"time_field,omitempty" json:"time_field,omitempty"`
 	Authorization *string `json:"authorization,omitempty"`
+}
+
+// GetStatsSummaryParams defines parameters for GetStatsSummary.
+type GetStatsSummaryParams struct {
+	// StartDate ISO-8601, inclusive.
+	StartDate time.Time `form:"start_date" json:"start_date"`
+
+	// EndDate ISO-8601, exclusive.
+	EndDate       time.Time `form:"end_date" json:"end_date"`
+	Authorization *string   `json:"authorization,omitempty"`
 }
 
 // ListTagsParams defines parameters for ListTags.
@@ -7622,6 +9074,9 @@ type UpdateDirectiveJSONRequestBody = UpdateDirectiveRequest
 // Deprecated: this type has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 type ImportDocumentsMultipartRequestBody = BodyImportDocuments
 
+// DeleteDocumentsJSONRequestBody defines body for DeleteDocuments for application/json ContentType.
+type DeleteDocumentsJSONRequestBody = DeleteDocumentsRequest
+
 // UpdateDocumentJSONRequestBody defines body for UpdateDocument for application/json ContentType.
 type UpdateDocumentJSONRequestBody = UpdateDocumentRequest
 
@@ -7651,6 +9106,12 @@ type RetainMemoriesJSONRequestBody = RetainRequest
 
 // DryRunExtractMemoriesJSONRequestBody defines body for DryRunExtractMemories for application/json ContentType.
 type DryRunExtractMemoriesJSONRequestBody = DryRunExtractRequest
+
+// GetMemoriesJSONRequestBody defines body for GetMemories for application/json ContentType.
+type GetMemoriesJSONRequestBody = GetMemoryUnitsRequest
+
+// InvalidateMemoriesJSONRequestBody defines body for InvalidateMemories for application/json ContentType.
+type InvalidateMemoriesJSONRequestBody = InvalidateMemoriesRequest
 
 // RecallMemoriesJSONRequestBody defines body for RecallMemories for application/json ContentType.
 type RecallMemoriesJSONRequestBody = RecallRequest
@@ -7686,6 +9147,12 @@ type PreviewPromptJSONRequestBody = PromptPreviewRequest
 
 // ReflectJSONRequestBody defines body for Reflect for application/json ContentType.
 type ReflectJSONRequestBody = ReflectRequest
+
+// UpdateSessionJSONRequestBody defines body for UpdateSession for application/json ContentType.
+type UpdateSessionJSONRequestBody = SessionUpdateRequest
+
+// AppendSessionJSONRequestBody defines body for AppendSession for application/json ContentType.
+type AppendSessionJSONRequestBody = SessionAppendRequest
 
 // ImportBankTransferMultipartRequestBody defines body for ImportBankTransfer for multipart/form-data ContentType.
 type ImportBankTransferMultipartRequestBody = BodyImportBankTransfer
@@ -8289,6 +9756,68 @@ func (t *MemoryItem_Timestamp) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsMemoryUnitResponseObservationScopes0 returns the union data inside the MemoryUnitResponse_ObservationScopes as a MemoryUnitResponseObservationScopes0
+func (t MemoryUnitResponse_ObservationScopes) AsMemoryUnitResponseObservationScopes0() (MemoryUnitResponseObservationScopes0, error) {
+	var body MemoryUnitResponseObservationScopes0
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromMemoryUnitResponseObservationScopes0 overwrites any union data inside the MemoryUnitResponse_ObservationScopes as the provided MemoryUnitResponseObservationScopes0
+func (t *MemoryUnitResponse_ObservationScopes) FromMemoryUnitResponseObservationScopes0(v MemoryUnitResponseObservationScopes0) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeMemoryUnitResponseObservationScopes0 performs a merge with any union data inside the MemoryUnitResponse_ObservationScopes, using the provided MemoryUnitResponseObservationScopes0
+func (t *MemoryUnitResponse_ObservationScopes) MergeMemoryUnitResponseObservationScopes0(v MemoryUnitResponseObservationScopes0) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsMemoryUnitResponseObservationScopes1 returns the union data inside the MemoryUnitResponse_ObservationScopes as a MemoryUnitResponseObservationScopes1
+func (t MemoryUnitResponse_ObservationScopes) AsMemoryUnitResponseObservationScopes1() (MemoryUnitResponseObservationScopes1, error) {
+	var body MemoryUnitResponseObservationScopes1
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromMemoryUnitResponseObservationScopes1 overwrites any union data inside the MemoryUnitResponse_ObservationScopes as the provided MemoryUnitResponseObservationScopes1
+func (t *MemoryUnitResponse_ObservationScopes) FromMemoryUnitResponseObservationScopes1(v MemoryUnitResponseObservationScopes1) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeMemoryUnitResponseObservationScopes1 performs a merge with any union data inside the MemoryUnitResponse_ObservationScopes, using the provided MemoryUnitResponseObservationScopes1
+func (t *MemoryUnitResponse_ObservationScopes) MergeMemoryUnitResponseObservationScopes1(v MemoryUnitResponseObservationScopes1) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t MemoryUnitResponse_ObservationScopes) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *MemoryUnitResponse_ObservationScopes) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsTagGroupLeaf returns the union data inside the MentalModelRefreshScope_TagGroups_Item as a TagGroupLeaf
 func (t MentalModelRefreshScope_TagGroups_Item) AsTagGroupLeaf() (TagGroupLeaf, error) {
 	var body TagGroupLeaf
@@ -8855,6 +10384,329 @@ func (t ReflectRequest_TagGroups_Item) MarshalJSON() ([]byte, error) {
 }
 
 func (t *ReflectRequest_TagGroups_Item) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsSessionMessageContent0 returns the union data inside the SessionMessage_Content as a SessionMessageContent0
+func (t SessionMessage_Content) AsSessionMessageContent0() (SessionMessageContent0, error) {
+	var body SessionMessageContent0
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSessionMessageContent0 overwrites any union data inside the SessionMessage_Content as the provided SessionMessageContent0
+func (t *SessionMessage_Content) FromSessionMessageContent0(v SessionMessageContent0) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSessionMessageContent0 performs a merge with any union data inside the SessionMessage_Content, using the provided SessionMessageContent0
+func (t *SessionMessage_Content) MergeSessionMessageContent0(v SessionMessageContent0) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSessionMessageContent1 returns the union data inside the SessionMessage_Content as a SessionMessageContent1
+func (t SessionMessage_Content) AsSessionMessageContent1() (SessionMessageContent1, error) {
+	var body SessionMessageContent1
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSessionMessageContent1 overwrites any union data inside the SessionMessage_Content as the provided SessionMessageContent1
+func (t *SessionMessage_Content) FromSessionMessageContent1(v SessionMessageContent1) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSessionMessageContent1 performs a merge with any union data inside the SessionMessage_Content, using the provided SessionMessageContent1
+func (t *SessionMessage_Content) MergeSessionMessageContent1(v SessionMessageContent1) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t SessionMessage_Content) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *SessionMessage_Content) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsSessionOptionsObservationScopes0 returns the union data inside the SessionOptions_ObservationScopes as a SessionOptionsObservationScopes0
+func (t SessionOptions_ObservationScopes) AsSessionOptionsObservationScopes0() (SessionOptionsObservationScopes0, error) {
+	var body SessionOptionsObservationScopes0
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSessionOptionsObservationScopes0 overwrites any union data inside the SessionOptions_ObservationScopes as the provided SessionOptionsObservationScopes0
+func (t *SessionOptions_ObservationScopes) FromSessionOptionsObservationScopes0(v SessionOptionsObservationScopes0) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSessionOptionsObservationScopes0 performs a merge with any union data inside the SessionOptions_ObservationScopes, using the provided SessionOptionsObservationScopes0
+func (t *SessionOptions_ObservationScopes) MergeSessionOptionsObservationScopes0(v SessionOptionsObservationScopes0) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSessionOptionsObservationScopes1 returns the union data inside the SessionOptions_ObservationScopes as a SessionOptionsObservationScopes1
+func (t SessionOptions_ObservationScopes) AsSessionOptionsObservationScopes1() (SessionOptionsObservationScopes1, error) {
+	var body SessionOptionsObservationScopes1
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSessionOptionsObservationScopes1 overwrites any union data inside the SessionOptions_ObservationScopes as the provided SessionOptionsObservationScopes1
+func (t *SessionOptions_ObservationScopes) FromSessionOptionsObservationScopes1(v SessionOptionsObservationScopes1) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSessionOptionsObservationScopes1 performs a merge with any union data inside the SessionOptions_ObservationScopes, using the provided SessionOptionsObservationScopes1
+func (t *SessionOptions_ObservationScopes) MergeSessionOptionsObservationScopes1(v SessionOptionsObservationScopes1) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t SessionOptions_ObservationScopes) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *SessionOptions_ObservationScopes) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsSessionSettingsObservationScopes0 returns the union data inside the SessionSettings_ObservationScopes as a SessionSettingsObservationScopes0
+func (t SessionSettings_ObservationScopes) AsSessionSettingsObservationScopes0() (SessionSettingsObservationScopes0, error) {
+	var body SessionSettingsObservationScopes0
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSessionSettingsObservationScopes0 overwrites any union data inside the SessionSettings_ObservationScopes as the provided SessionSettingsObservationScopes0
+func (t *SessionSettings_ObservationScopes) FromSessionSettingsObservationScopes0(v SessionSettingsObservationScopes0) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSessionSettingsObservationScopes0 performs a merge with any union data inside the SessionSettings_ObservationScopes, using the provided SessionSettingsObservationScopes0
+func (t *SessionSettings_ObservationScopes) MergeSessionSettingsObservationScopes0(v SessionSettingsObservationScopes0) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSessionSettingsObservationScopes1 returns the union data inside the SessionSettings_ObservationScopes as a SessionSettingsObservationScopes1
+func (t SessionSettings_ObservationScopes) AsSessionSettingsObservationScopes1() (SessionSettingsObservationScopes1, error) {
+	var body SessionSettingsObservationScopes1
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSessionSettingsObservationScopes1 overwrites any union data inside the SessionSettings_ObservationScopes as the provided SessionSettingsObservationScopes1
+func (t *SessionSettings_ObservationScopes) FromSessionSettingsObservationScopes1(v SessionSettingsObservationScopes1) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSessionSettingsObservationScopes1 performs a merge with any union data inside the SessionSettings_ObservationScopes, using the provided SessionSettingsObservationScopes1
+func (t *SessionSettings_ObservationScopes) MergeSessionSettingsObservationScopes1(v SessionSettingsObservationScopes1) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t SessionSettings_ObservationScopes) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *SessionSettings_ObservationScopes) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUserTurn returns the union data inside the SessionTurnsResponse_Items_Item as a UserTurn
+func (t SessionTurnsResponse_Items_Item) AsUserTurn() (UserTurn, error) {
+	var body UserTurn
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUserTurn overwrites any union data inside the SessionTurnsResponse_Items_Item as the provided UserTurn
+func (t *SessionTurnsResponse_Items_Item) FromUserTurn(v UserTurn) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"role":"user"}`))
+	t.union = b
+	return err
+}
+
+// MergeUserTurn performs a merge with any union data inside the SessionTurnsResponse_Items_Item, using the provided UserTurn
+func (t *SessionTurnsResponse_Items_Item) MergeUserTurn(v UserTurn) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"role":"user"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsAssistantTurn returns the union data inside the SessionTurnsResponse_Items_Item as a AssistantTurn
+func (t SessionTurnsResponse_Items_Item) AsAssistantTurn() (AssistantTurn, error) {
+	var body AssistantTurn
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAssistantTurn overwrites any union data inside the SessionTurnsResponse_Items_Item as the provided AssistantTurn
+func (t *SessionTurnsResponse_Items_Item) FromAssistantTurn(v AssistantTurn) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"role":"assistant"}`))
+	t.union = b
+	return err
+}
+
+// MergeAssistantTurn performs a merge with any union data inside the SessionTurnsResponse_Items_Item, using the provided AssistantTurn
+func (t *SessionTurnsResponse_Items_Item) MergeAssistantTurn(v AssistantTurn) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"role":"assistant"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsToolTurn returns the union data inside the SessionTurnsResponse_Items_Item as a ToolTurn
+func (t SessionTurnsResponse_Items_Item) AsToolTurn() (ToolTurn, error) {
+	var body ToolTurn
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromToolTurn overwrites any union data inside the SessionTurnsResponse_Items_Item as the provided ToolTurn
+func (t *SessionTurnsResponse_Items_Item) FromToolTurn(v ToolTurn) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"role":"tool"}`))
+	t.union = b
+	return err
+}
+
+// MergeToolTurn performs a merge with any union data inside the SessionTurnsResponse_Items_Item, using the provided ToolTurn
+func (t *SessionTurnsResponse_Items_Item) MergeToolTurn(v ToolTurn) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"role":"tool"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t SessionTurnsResponse_Items_Item) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"role"`
+	}
+	err := runtime.JSONUnmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t SessionTurnsResponse_Items_Item) ValueByDiscriminator() (any, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "assistant":
+		return t.AsAssistantTurn()
+	case "tool":
+		return t.AsToolTurn()
+	case "user":
+		return t.AsUserTurn()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t SessionTurnsResponse_Items_Item) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *SessionTurnsResponse_Items_Item) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
@@ -9539,6 +11391,68 @@ func (t TagGroupOrOutput_Or_Item) MarshalJSON() ([]byte, error) {
 }
 
 func (t *TagGroupOrOutput_Or_Item) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsToolCallFunctionArguments0 returns the union data inside the ToolCallFunction_Arguments as a ToolCallFunctionArguments0
+func (t ToolCallFunction_Arguments) AsToolCallFunctionArguments0() (ToolCallFunctionArguments0, error) {
+	var body ToolCallFunctionArguments0
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromToolCallFunctionArguments0 overwrites any union data inside the ToolCallFunction_Arguments as the provided ToolCallFunctionArguments0
+func (t *ToolCallFunction_Arguments) FromToolCallFunctionArguments0(v ToolCallFunctionArguments0) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeToolCallFunctionArguments0 performs a merge with any union data inside the ToolCallFunction_Arguments, using the provided ToolCallFunctionArguments0
+func (t *ToolCallFunction_Arguments) MergeToolCallFunctionArguments0(v ToolCallFunctionArguments0) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsToolCallFunctionArguments1 returns the union data inside the ToolCallFunction_Arguments as a ToolCallFunctionArguments1
+func (t ToolCallFunction_Arguments) AsToolCallFunctionArguments1() (ToolCallFunctionArguments1, error) {
+	var body ToolCallFunctionArguments1
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromToolCallFunctionArguments1 overwrites any union data inside the ToolCallFunction_Arguments as the provided ToolCallFunctionArguments1
+func (t *ToolCallFunction_Arguments) FromToolCallFunctionArguments1(v ToolCallFunctionArguments1) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeToolCallFunctionArguments1 performs a merge with any union data inside the ToolCallFunction_Arguments, using the provided ToolCallFunctionArguments1
+func (t *ToolCallFunction_Arguments) MergeToolCallFunctionArguments1(v ToolCallFunctionArguments1) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ToolCallFunction_Arguments) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ToolCallFunction_Arguments) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
