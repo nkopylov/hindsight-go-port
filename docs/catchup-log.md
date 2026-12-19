@@ -342,6 +342,25 @@ Rollback (D-3): the first Go release with this chain migrates familyclaw's schem
 rollback is the pre-deploy dump plus v0.2.1. v0.2.1 refuses `987888d4c7fa`, and Python 1.3.0 is no longer a
 target (DV6-10).
 
+### L1: retain prompts and chunk context (PR 1)
+
+- `2c4fa7689`: `escape_for_prompt` is gone. Retain custom instructions, the consolidation mission and capacity
+  note and the reflect final-system role reach the model as written; the consolidation INPUT section is the only
+  part formatted, and its system prompt adds the language directive after formatting. `pyfmt.EscapeForPrompt`,
+  its oracle binding, fuzz target and 26 seeds are removed. This also fixes 21 consolidation and reflect
+  goldens (L2, L4 rows of the drift map) that failed on braces.
+- `919d6ff35`: a labels-only bank drops the free-form entity rules and the examples' `entities=[...]`
+  (`retain/verbatim_entities_rule` is extracted for that); the shape-repair turn counts the unreadable facts and
+  lists only the keys outside the schema; `ParseFacts` counts them (`Unreadable`).
+- `40d0a89f7`, `cda8717ea`: `RETAIN_CHUNK_CONTEXT_TOKENS` (default 0) shows each chunk's neighbours as CONTEXT
+  ONLY, trimmed to that many tokens on each side, on the streaming and delta paths; each chunk is labelled with
+  its place in its document, "N of a longer document" for a slice of an oversized one.
+- Tests: retain goldens 117 of 117; oracles `extract.parse_facts` (new loop), `extract.assemble`,
+  `extract.chunk_neighbours`, `retain.build_contents` and `retain.build_delta_contents` (new fields), the
+  prompt fuzz with unknown totals. Ported: the deterministic half of `test_chunk_neighbour_context.py`, its two
+  engine tests and the three of `test_chunk_position_label.py` (integration, MockLLM).
+- Not ported: the `_llm` tests (live model), `test_batch_api.py` (Batch API, P2-DV-5).
+
 ### L5 LLM layer
 
 Branch `sync/l5-llm`. Ported: 8d2fd7d0b (default model `gpt-6-luna`), the version bump 931ace5ed/a37f1f3bc/b4d423257
