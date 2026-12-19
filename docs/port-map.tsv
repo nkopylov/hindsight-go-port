@@ -935,6 +935,11 @@ internal/prompts/retain.ChunkPlace	engine/retain/fact_extraction.py:2153	1.3.3 L
 internal/retain/extract.Extractor.neighbourContext	engine/retain/fact_extraction.py:2110	1.3.3 L1
 internal/retain/extract.Extractor.chunkNeighbours	engine/retain/fact_extraction.py:2123	1.3.3 L1
 internal/prompts/retain.withoutFreeFormEntityRules	engine/retain/fact_extraction.py:1807	1.3.3 L1
+internal/retain/links.TemporalLinksForNewUnits	engine/memories/pg/links.py:448	1.3.3 L1
+internal/retain/links.CreateRetainLinks	engine/memories/pg/links.py:917	1.3.3 L1
+internal/store/pg.Store.LockEntitiesForUpdate	engine/memories/pg/entity_resolver.py:602	1.3.3 L1
+internal/db/pool.IsDeadlock	engine/db_utils.py:70	1.3.3 L1
+internal/db/pool.RetryIf	engine/db_utils.py:84	1.3.3 L1
 internal/prompts/retain.FormatEventDate	engine/retain/fact_extraction.py:2106	P2.18
 internal/prompts/retain.ShapeRepairMessage	engine/retain/fact_extraction.py:2278	P2.18
 internal/prompts/retain.EnvelopeCorrection	engine/retain/fact_extraction.py:2307	P2.18
@@ -1335,7 +1340,7 @@ internal/retain/entities.Resolver.LinkUnitsToEntitiesBatch	engine/memories/pg/en
 internal/retain/entities.Resolver.LinkUnitsToEntitiesBatch	engine/memories/pg/entity_resolver.py:395 (_canonical_cooccurrence_pairs)	P2.23
 internal/retain/entities.Resolver.ResolveEntitiesOnly	engine/memories/pg/links.py:367	P2.23
 internal/store/pg.Store.HasPgTrgm	engine/memories/pg/entity_resolver.py:746	P2.23
-internal/store/pg.Store.ProbeLabelEntities	engine/memories/pg/entity_resolver.py:872	P2.23
+internal/store/pg.Store.ProbeExactEntities	engine/memories/pg/entity_resolver.py:870	1.3.3 L1
 internal/store/pg.Store.ProbeTrigramEntities	engine/memories/pg/entity_resolver.py:912 (+ RP-5 tie-break, P2-DV-15)	P2.23
 internal/store/pg.Store.EntityCooccurrencePairs	engine/memories/pg/entity_resolver.py:997	P2.23
 internal/store/pg.Store.BulkInsertEntities	engine/db/ops_postgresql.py:443	P2.23

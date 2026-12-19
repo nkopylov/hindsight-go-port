@@ -62,12 +62,24 @@ func InsertLinks(ctx context.Context, s *pg.Store, c *tx.Conn, links []Link, ban
 // same-fact-type units in event_date, both from the database and within the batch, capped per
 // unit, and inserts them; it returns the number of links written (duplicates included).
 func CreateTemporalLinks(ctx context.Context, s *pg.Store, c *tx.Conn, bankID string, unitIDs []string, windowHours int) (int, error) {
+	links, err := TemporalLinksForNewUnits(ctx, s, c, bankID, unitIDs, windowHours)
+	if err != nil {
+		return 0, err
+	}
+	if err := InsertLinks(ctx, s, c, links, bankID, InsertChunkSize); err != nil {
+		return 0, err
+	}
+	return len(links), nil
+}
+
+// TemporalLinksForNewUnits are the temporal links CreateTemporalLinks writes.
+func TemporalLinksForNewUnits(ctx context.Context, s *pg.Store, c *tx.Conn, bankID string, unitIDs []string, windowHours int) ([]Link, error) {
 	if len(unitIDs) == 0 {
-		return 0, nil
+		return nil, nil
 	}
 	recs, err := s.FetchUnitDates(ctx, c, unitIDs)
 	if err != nil {
-		return 0, err
+		return nil, err
 	}
 	pos := map[string]int{}
 	var units []Unit
@@ -98,13 +110,13 @@ func CreateTemporalLinks(ctx context.Context, s *pg.Store, c *tx.Conn, bankID st
 	if len(ids) > 0 {
 		rows, err := s.FetchTemporalNeighbors(ctx, c, bankID, ids, dates, types, MaxTemporalLinksPerUnit, temporalLateralBatch)
 		if err != nil {
-			return 0, err
+			return nil, err
 		}
 		window := float64(windowHours)
 		for _, r := range rows {
 			h, err := decimalFloat(r.Get("time_diff_hours"))
 			if err != nil {
-				return 0, err
+				return nil, err
 			}
 			links = append(links, Link{From: r.Get("from_id").(string), To: r.Get("id").(uuid.UUID).String(),
 				Type: TypeTemporal, Weight: max(0.3, 1.0-h/window)})
@@ -113,11 +125,7 @@ func CreateTemporalLinks(ctx context.Context, s *pg.Store, c *tx.Conn, bankID st
 	if len(units) > 1 {
 		links = append(links, WithinBatchTemporal(units, windowHours, MaxTemporalLinksPerUnit)...)
 	}
-	links = CapPerUnit(links, MaxTemporalLinksPerUnit)
-	if err := InsertLinks(ctx, s, c, links, bankID, InsertChunkSize); err != nil {
-		return 0, err
-	}
-	return len(links), nil
+	return CapPerUnit(links, MaxTemporalLinksPerUnit), nil
 }
 
 func decimalFloat(v any) (float64, error) {
@@ -233,4 +241,23 @@ func CreateCausalLinks(ctx context.Context, s *pg.Store, c *tx.Conn, bankID stri
 		return 0, err
 	}
 	return len(links), nil
+}
+
+// CreateRetainLinks writes a retain's temporal, semantic (unless semantic is false: deferred to
+// the final ANN pass) and causal links in one insert, so their endpoints lock in one ascending pass.
+func CreateRetainLinks(ctx context.Context, s *pg.Store, c *tx.Conn, bankID string, unitIDs []string, embeddings [][]float32,
+	semantic bool, threshold float64, precomputed []Link, relationsPerFact [][]CausalRelation) error {
+	all, err := TemporalLinksForNewUnits(ctx, s, c, bankID, unitIDs, DefaultTimeWindowHours)
+	if err != nil {
+		return err
+	}
+	if semantic && len(unitIDs) > 0 && len(embeddings) > 0 {
+		all = append(all, SemanticWithinBatch(unitIDs, embeddings, DefaultSemanticTopK, threshold)...)
+		all = append(all, precomputed...)
+	}
+	causal, err := CausalLinks(unitIDs, relationsPerFact, CanonicalCausalTypes)
+	if err != nil {
+		return err
+	}
+	return InsertLinks(ctx, s, c, append(all, causal...), bankID, InsertChunkSize)
 }

@@ -100,3 +100,26 @@ func TestSessionSettings(t *testing.T) {
 		t.Errorf("got %v\nwant %v", got, want)
 	}
 }
+
+// TestRetryIfDeadlock ports test_db_utils' retry_if=is_deadlock cases (bff870f88).
+func TestRetryIfDeadlock(t *testing.T) {
+	defer func(s func(context.Context, time.Duration) error) { sleep = s }(sleep)
+	sleep = func(context.Context, time.Duration) error { return nil }
+	calls := 0
+	if err := RetryIf(context.Background(), 3, IsDeadlock, func(context.Context) error {
+		calls++
+		if calls == 1 {
+			return &pgconn.PgError{Code: "40P01"}
+		}
+		return nil
+	}); err != nil || calls != 2 {
+		t.Errorf("deadlock: %v after %d calls", err, calls)
+	}
+	calls = 0
+	if err := RetryIf(context.Background(), 3, IsDeadlock, func(context.Context) error {
+		calls++
+		return context.DeadlineExceeded
+	}); !errors.Is(err, context.DeadlineExceeded) || calls != 1 {
+		t.Errorf("timeout: %v after %d calls", err, calls)
+	}
+}
