@@ -5,7 +5,6 @@ import (
 	"slices"
 
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
-	"github.com/nkopylov/hindsight-go-port/internal/llm/jsonschema"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/openaicompat"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 )
@@ -140,7 +139,7 @@ func (l *LLM) buildRequest(ctx context.Context, p llm.CallParams) request {
 			native = true
 			schema = nativeSchema(sf.Strict())
 		} else {
-			schemaText = "You must respond with valid JSON matching this schema:\n" + jsonschema.Pretty(sf.Provider())
+			schemaText = "You must respond with valid JSON matching this schema:\n" + openaicompat.CompactJSON(sf.Provider())
 		}
 	}
 

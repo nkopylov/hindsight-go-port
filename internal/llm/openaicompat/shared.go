@@ -14,6 +14,9 @@ import (
 // StripCodeFences is the JSON text of a reply that may wrap it in a markdown fence or prose.
 func StripCodeFences(content string) string { return stripCodeFences(content) }
 
+// CompactJSON is json.dumps(v, separators=(",", ":"), ensure_ascii=False).
+func CompactJSON(v any) string { return compact(v) }
+
 // SpanText is a result as the trace records it.
 func SpanText(v any) string { return spanText(v) }
 

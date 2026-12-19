@@ -175,7 +175,7 @@ func (l *LLM) buildRequest(ctx context.Context, p llm.CallParams) request {
 			jsonMode := l.supportsJSONMode(p.Scope)
 			enforce := schema != nil && jsonMode && l.opts.EnforceSchema
 			if schema != nil && len(messages) > 0 {
-				msg := "\n\n" + schemaInstruction + "\n" + pretty(schema)
+				msg := "\n\n" + schemaInstruction + "\n" + compact(schema)
 				first := messages[0].(*pyjson.OrderedMap)
 				content, _ := first.Get("content")
 				if role, _ := first.Get("role"); role == "system" {
@@ -256,8 +256,8 @@ func jsonSchemaFormat(schema *pyjson.OrderedMap, strict bool) *pyjson.OrderedMap
 	return rf
 }
 
-func pretty(v any) string {
-	s, err := pyjson.Dumps(v, pyjson.Options{Indent: pyjson.Spaces(2)})
+func compact(v any) string {
+	s, err := pyjson.Dumps(v, pyjson.Options{Separators: &[2]string{",", ":"}})
 	if err != nil {
 		panic(err)
 	}
