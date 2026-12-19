@@ -803,6 +803,29 @@ Outside L4, each a minimal change: `internal/httpapi/handlers/mmrefresh.go` pass
 `internal/tasks/classify.go`, `internal/worker/{execute,walltimeout}.go` and `tools/pyoracle/ns_worker.py`
 carry the pause. Agent-days: 1. New deviation rows: DV-L4M1, DV-L4M2.
 
+### L2: a provider outage retries the operation later (PR 3)
+
+| Commit | Go |
+|---|---|
+| `f1af22707` | `RequeueFailedConsolidation` reads the failed ids, then clears them 1,000 ids per `UPDATE` (`pg.RequeueBatchSize`) and returns the rows it cleared |
+| `de093996c` | a single-fact batch that still fails on a transient error or a 402 returns `BatchLLMResult.Outage`; `Pass.recordOutage` counts it (`RecordConsolidationOutage`, at most once per 1,800 s) and returns the error while the count is below `consolidation_max_outage_retries`, so the worker retries the operation; past the bound the fact fails as before. `mark_consolidated` (not failed), requeue, restore and edit clear the two outage columns |
+| `da27ef6c5` | first version: a single fact failing on an outage is not marked failed (the batcher raised it); `de093996c` replaced the raise with the result field above |
+
+- Worker side: no change. `tasks.Classify` already retries any consolidation error that is not 401/403 or a
+  refused credential with the 5 s to 1,800 s backoff, and a 402 is not in that set.
+- Tests: `TestProviderOutageDefersUpstream` (5xx, timeout, 429 without reset, 402, a 400 still fails the fact,
+  an outage mid-run keeps the committed half, recover across batches),
+  `TestAFactThatAlwaysFailsOnAnOutageGivesUpAfterTheBound`,
+  `TestOutageCountsAtMostOncePerIntervalAndResetsWhenTheFactConsolidates`,
+  `TestConsolidateBatchReportsAnOutageOnOneFact`. The defer and bound tests fail without the check.
+  The bound test moves `consolidation_outage_at` back an hour between runs; upstream patches the interval to 0.
+- `render_sql_phase4.py`: `_record_mental_model_refresh_failure` lost `pause_automatic` in 1.3.3, so the
+  case no longer passes it. Re-rendered here: `mark_consolidated`, `mark_consolidated_requeue`.
+- Not ported: `test_consolidation_outage_count_oracle.py` (Oracle backend) and
+  `test_21b_consolidation_outage.py` (embed system story).
+- Also fixed: `upstream_consolidation_p422b_integration_test.go` did not build after L4 dropped `depth` from
+  `tools.Expand`.
+
 ## v1.3.0..47831d5, 2026-12-15 (rehearsal, P6.20)
 
 A triage rehearsal on a real range. Nothing was ported. `47831d5` is upstream `main`, not a release: no tag

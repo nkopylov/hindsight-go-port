@@ -143,6 +143,9 @@ type BatchLLMResult struct {
 	PromptChars    int
 	Failed         bool
 	FailedAttempts int
+	// Outage is set when a single fact failed on a provider outage (5xx, timeout, 429 without a
+	// reset hint, 402): the caller retries the operation later instead of marking it failed.
+	Outage error
 }
 
 // BatchMemory is one fact of a batch as the consolidation reads it.
@@ -243,6 +246,13 @@ func (b *Batcher) ConsolidateBatch(ctx context.Context, memories []BatchMemory, 
 			if err := sleep(ctx, time.Duration(secs*float64(time.Second))); err != nil {
 				return nil, err
 			}
+		}
+	}
+	if len(memories) == 1 && lastErr != nil {
+		if c, ok := llm.StatusCodeOf(lastErr); llm.IsTransientRemoteError(lastErr) || (ok && c == 402) {
+			return &BatchLLMResult{Creates: []*core.CreateAction{}, Updates: []*core.UpdateAction{}, Deletes: []core.DeleteAction{},
+				Skips: []core.SkipAction{}, ObsCount: len(observations), PromptChars: promptChars, Failed: true, FailedAttempts: failed,
+				Outage: lastErr}, nil
 		}
 	}
 	last := "None"

@@ -2974,3 +2974,11 @@ internal/reflect.agent.abstained	engine/reflect/agent.py:1045	L4
 internal/reflect.agent.logInterrupted	engine/reflect/agent.py:861	L4
 internal/reflect.stepTimings	engine/memory_engine.py:17812	L4
 internal/reflect/present.Presenter.presentExpansion	engine/reflect/presentation.py:234	L4
+internal/store/pg.Store.RecordConsolidationOutage	engine/memories/pg/reads.py:534	L2
+internal/store/pg.RequeueBatchSize	engine/memories/pg/engine_curation.py:29	L2
+internal/consolidation.Pass.recordOutage	engine/consolidation/consolidator.py:3011	L2
+internal/consolidation.outageCountInterval	engine/consolidation/consolidator.py:4050	L2
+internal/consolidation.TestConsolidateBatchReportsAnOutageOnOneFact	tests/test_consolidation_retry_budget.py:308	L2
+internal/consolidation_test.TestProviderOutageDefersUpstream	tests/test_consolidation_failure_recovery.py:567	L2
+internal/consolidation_test.TestAFactThatAlwaysFailsOnAnOutageGivesUpAfterTheBound	tests/test_consolidation_failure_recovery.py:637	L2
+internal/consolidation_test.TestOutageCountsAtMostOncePerIntervalAndResetsWhenTheFactConsolidates	tests/test_consolidation_failure_recovery.py:687	L2

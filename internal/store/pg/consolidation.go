@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
@@ -228,9 +229,14 @@ func (s *Store) markConsolidatedSQL(ctx context.Context, bankID string, ids []st
 	if when == nil {
 		guard = " AND fact_type IN ('experience', 'world')"
 	}
+	// A fact that consolidates (or is requeued) starts its outage count over.
+	reset := ""
+	if !failed {
+		reset = ", consolidation_outage_failures = NULL, consolidation_outage_at = NULL"
+	}
 	return Statement{SQL: `
         UPDATE ` + s.Table(ctx, "memory_units") + `
-        SET ` + column + ` = $1
+        SET ` + column + ` = $1` + reset + `
         WHERE bank_id = $2 AND id = ANY($3::uuid[])` + guard + `
         `, Args: []any{when, bankID, ids}}
 }
@@ -764,27 +770,73 @@ func (s *Store) ClearObservationsAndRequeue(ctx context.Context, c *tx.Conn, ban
 	return n, err
 }
 
-// RequeueFailedConsolidation clears consolidation_failed_at and consolidated_at on the bank's
-// failed facts and returns how many there were; two statements, no transaction of its own.
+// RequeueBatchSize is how many failed facts one RequeueFailedConsolidation update clears.
+var RequeueBatchSize = 1000
+
+// RequeueFailedConsolidation clears the failure, consolidated and outage markers on the bank's
+// failed facts and returns how many it cleared: one read finds the ids, then updates of
+// RequeueBatchSize ids clear them, each committing on its own (no transaction of its own).
 func (s *Store) RequeueFailedConsolidation(ctx context.Context, c *tx.Conn, bankID string) (int64, error) {
 	mu := s.Table(ctx, "memory_units")
-	var n int64
-	if err := c.QueryRow(ctx, `
-        SELECT COUNT(*) FROM `+mu+`
+	rows, err := c.Query(ctx, `
+        SELECT id FROM `+mu+`
         WHERE bank_id = $1
           AND consolidation_failed_at IS NOT NULL
           AND fact_type IN ('experience', 'world')
-        `, bankID).Scan(&n); err != nil {
+        ORDER BY id
+        `, bankID)
+	if err != nil {
 		return 0, err
 	}
-	_, err := c.Exec(ctx, `
-        UPDATE `+mu+`
-        SET consolidation_failed_at = NULL, consolidated_at = NULL
-        WHERE bank_id = $1
-          AND consolidation_failed_at IS NOT NULL
-          AND fact_type IN ('experience', 'world')
-        `, bankID)
-	return n, err
+	ids, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	if err != nil {
+		return 0, err
+	}
+	var n int64
+	for start := 0; start < len(ids); start += RequeueBatchSize {
+		tag, err := c.Exec(ctx, `
+            UPDATE `+mu+`
+            SET consolidation_failed_at = NULL, consolidated_at = NULL,
+                consolidation_outage_failures = NULL, consolidation_outage_at = NULL
+            WHERE bank_id = $1
+              AND id = ANY($2::uuid[])
+              AND consolidation_failed_at IS NOT NULL
+            `, bankID, ids[start:min(start+RequeueBatchSize, len(ids))])
+		if err != nil {
+			return n, err
+		}
+		n += tag.RowsAffected()
+	}
+	return n, nil
+}
+
+// RecordConsolidationOutage counts a consolidation run a provider outage stopped on the fact,
+// at most once per minInterval, and returns the count; updated_at stays.
+func (s *Store) RecordConsolidationOutage(ctx context.Context, c *tx.Conn, bankID, unitID string, now time.Time, minInterval time.Duration) (int, error) {
+	id, err := uuid.Parse(unitID)
+	if err != nil {
+		return 0, &ValueError{Msg: "badly formed hexadecimal UUID string"}
+	}
+	var count *int64
+	err = c.QueryRow(ctx, `
+        UPDATE `+s.Table(ctx, "memory_units")+`
+        SET consolidation_outage_failures = CASE
+                WHEN consolidation_outage_at IS NULL OR consolidation_outage_at <= $3
+                THEN COALESCE(consolidation_outage_failures, 0) + 1
+                ELSE COALESCE(consolidation_outage_failures, 0) END,
+            consolidation_outage_at = CASE
+                WHEN consolidation_outage_at IS NULL OR consolidation_outage_at <= $3
+                THEN CAST($4 AS TIMESTAMP WITH TIME ZONE) ELSE consolidation_outage_at END
+        WHERE bank_id = $1 AND id = $2
+        RETURNING consolidation_outage_failures
+        `, bankID, id.String(), now.Add(-minInterval), now).Scan(&count)
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		return 0, err
+	}
+	if count == nil {
+		return 0, nil
+	}
+	return int(*count), nil
 }
 
 // RequeueSourceMemory clears one fact's consolidated_at; updated_at stays.

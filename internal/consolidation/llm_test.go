@@ -126,3 +126,38 @@ func TestConsolidateBatchPropagates(t *testing.T) {
 		t.Fatalf("err %v calls %d", err, l.calls)
 	}
 }
+
+func TestConsolidateBatchReportsAnOutageOnOneFact(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		err    error
+		outage bool
+	}{
+		{"transport", &llm.TransportError{Class: "ConnectionResetError", Msg: "connection reset"}, true},
+		{"5xx", statusErr{503}, true},
+		{"429-without-reset", statusErr{429}, true},
+		{"402-out-of-credit", statusErr{402}, true},
+		{"400", statusErr{400}, false},
+		{"plain", errors.New("boom"), false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			res, l, _, err := ladder(t, tc.err)
+			if err != nil || !res.Failed || l.calls != 3 {
+				t.Fatalf("res %+v err %v calls %d", res, err, l.calls)
+			}
+			if (res.Outage != nil) != tc.outage || (tc.outage && res.Outage != tc.err) {
+				t.Fatalf("outage %v, want %v", res.Outage, tc.outage)
+			}
+		})
+	}
+}
+
+func TestConsolidateBatchBisectsABiggerBatchOnAnOutage(t *testing.T) {
+	cfg := dedupConfig(1.0)
+	cfg.MaxAttempts = 1
+	b := &Batcher{LLM: &failingLLM{err: statusErr{503}}, Config: cfg, Sleep: func(context.Context, time.Duration) error { return nil }}
+	res, err := b.ConsolidateBatch(context.Background(), []BatchMemory{{ID: "m1", Text: "a"}, {ID: "m2", Text: "b"}}, nil, nil, nil, -1, nil)
+	if err != nil || !res.Failed || res.Outage != nil {
+		t.Fatalf("res %+v err %v", res, err)
+	}
+}
