@@ -54,7 +54,7 @@ func timeAny(t *time.Time) any {
 // PrepareStore is the store surface of the prepare phase.
 type PrepareStore interface {
 	CountObservationsWithTags(ctx context.Context, c *tx.Conn, bankID string, tags []string) (int64, error)
-	LockLiveMemoryIDs(ctx context.Context, c *tx.Conn, bankID string, unitIDs []string) (map[string]bool, error)
+	LiveSourceIDs(ctx context.Context, c *tx.Conn, bankID string, unitIDs []string) (map[string]bool, error)
 }
 
 // Pass is what one batch's prepare phase runs on.
@@ -343,7 +343,7 @@ func (p *Pass) Prepare(ctx context.Context, memories []Memory, obsTagsOverride [
 	live := map[string]bool{}
 	if len(ids) > 0 {
 		if err := p.withConn(ctx, func(c *tx.Conn) error {
-			live, err = p.Store.LockLiveMemoryIDs(ctx, c, p.BankID, ids)
+			live, err = p.Store.LiveSourceIDs(ctx, c, p.BankID, ids)
 			return err
 		}); err != nil {
 			return nil, err

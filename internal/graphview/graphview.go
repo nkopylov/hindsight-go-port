@@ -94,29 +94,11 @@ func Assemble(units []Unit, links []Link, entityRows []EntityRow, total, limit i
 		}
 	}
 
+	// An observation's rows are its inherited ones already: the store keeps the in-scope sources.
 	entityMap := map[string][]string{}
 	for _, r := range entityRows {
 		entityMap[r.UnitID] = append(entityMap[r.UnitID], r.CanonicalName)
 	}
-	for _, u := range units {
-		if _, ok := entityMap[u.ID]; len(u.SourceMemoryIDs) == 0 || ok {
-			continue
-		}
-		var inherited []string
-		seen := map[string]bool{}
-		for _, src := range u.SourceMemoryIDs {
-			for _, name := range entityMap[src] {
-				if !seen[name] {
-					seen[name] = true
-					inherited = append(inherited, name)
-				}
-			}
-		}
-		if len(inherited) > 0 {
-			entityMap[u.ID] = inherited
-		}
-	}
-
 	stored := func(yield func(Link) bool) {
 		for _, l := range links {
 			if visible[l.From] && visible[l.To] && !yield(l) {

@@ -18,10 +18,6 @@ type ConsolidationSettings struct {
 // the source facts of each observation, on one connection, with the query already embedded.
 func ConsolidationRequest(rc *engine.RequestContext, bankID, query string, factTags []string, s ConsolidationSettings,
 	queryEmbedding []float64) Request {
-	match := tags.Any
-	if len(factTags) > 0 {
-		match = tags.AllStrict
-	}
 	return Request{
 		RC:                                 rc,
 		BankID:                             bankID,
@@ -31,7 +27,7 @@ func ConsolidationRequest(rc *engine.RequestContext, bankID, query string, factT
 		FactTypes:                          []string{"observation"},
 		PreferObservations:                 new(bool),
 		Tags:                               factTags,
-		TagsMatch:                          match,
+		TagsMatch:                          tags.Exact,
 		Reranking:                          Interleave,
 		MaxEntityTokens:                    500,
 		MaxChunkTokens:                     8192,
