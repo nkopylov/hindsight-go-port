@@ -558,7 +558,7 @@ func (g *gen) cases(n int) []map[string]any {
 		if len(ids) > 1 && g.r.IntN(4) == 0 {
 			ids = append(ids, ids[0])
 		}
-		c := map[string]any{"tool": "expand", "memory_ids": ids, "depth": g.pick([]string{"chunk", "document", "document", "other"})}
+		c := map[string]any{"tool": "expand", "memory_ids": ids}
 		g.filter(c, false)
 		out = append(out, c)
 	}
@@ -646,7 +646,7 @@ func (h *harness) run(t *testing.T, ctx context.Context, bank string, c map[stri
 			MaxTokens: c["max_tokens"].(int), ConnectionBudget: c["connection_budget"].(int),
 			MaxChunkTokens: c["max_chunk_tokens"].(int), FactTypes: strs(c["fact_types"]), IncludeChunks: c["include_chunks"].(bool)})
 	case "expand":
-		return h.tools.Expand(ctx, conn.Conn, bank, strs(c["memory_ids"]), c["depth"].(string), filter.Tags, filter.TagsMatch, filter.TagGroups)
+		return h.tools.Expand(ctx, conn.Conn, bank, strs(c["memory_ids"]), filter.Tags, filter.TagsMatch, filter.TagGroups)
 	}
 	t.Fatalf("unknown tool %v", c["tool"])
 	return nil, nil

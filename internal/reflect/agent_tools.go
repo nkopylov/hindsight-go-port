@@ -180,7 +180,7 @@ func (a *agent) executeTool(ctx context.Context, name string, args *pyjson.Order
 		if len(ids) == 0 {
 			return errorOutput("expand requires memory_ids"), nil
 		}
-		return f.Expand(ctx, ids, getArg(args, "depth", "chunk"))
+		return f.Expand(ctx, ids)
 	}
 	return errorOutput(reflectp.UnknownTool(name)), nil
 }
@@ -347,7 +347,7 @@ func summarizeInput(name string, args *pyjson.OrderedMap, lim ToolLimits, ceilin
 			intArgSummary(args, "max_tokens", lim.RecallMaxTokens, minT, &ceiling),
 			intArgSummary(args, "max_chunk_tokens", lim.RecallChunkMaxTokens, minT, &ceiling))
 	case "expand":
-		return fmt.Sprintf("(memory_ids=[%d ids], depth=%s)", len(expandMemoryIDs(args)), pyStr(getArg(args, "depth", "chunk")))
+		return fmt.Sprintf("(memory_ids=[%d ids])", len(expandMemoryIDs(args)))
 	}
 	return pyDictStr(args)
 }

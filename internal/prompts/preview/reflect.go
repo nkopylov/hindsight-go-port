@@ -29,6 +29,7 @@ type reflectInput struct {
 	Language             *string
 	DecisionOrchestrated bool
 	TZ                   *time.Location
+	StoreDocumentText    bool
 }
 
 // Reflect renders the reflect agent's opening request for the bank: its profile and the active
@@ -49,6 +50,7 @@ func loadReflectInput(ctx context.Context, req Request, b *banks.Service, d *dir
 		ReflectMission:       optString(cfg.Get("reflect_mission")),
 		Language:             cfg.Static.LLMOutputLanguage,
 		DecisionOrchestrated: decisionOrchestrated(cfg.Get("reflect_use_decision_model"), cfg.Static),
+		StoreDocumentText:    pyval.Truthy(cfg.Get("store_document_text")),
 	}
 	tzName, _ := cfg.Get("default_timezone").(string)
 	tz, err := consolidation.BankTimezone(tzName)
@@ -82,8 +84,8 @@ func loadReflectInput(ctx context.Context, req Request, b *banks.Service, d *dir
 	return in, nil
 }
 
-// decisionOrchestrated is whether a System One decision model the bank keeps on would take the
-// answer, so the prompt has no answer_ready step.
+// decisionOrchestrated is whether a decision model the bank keeps on, on a provider reflect runs on,
+// would take the answer, so the prompt has no answer_ready step.
 func decisionOrchestrated(useDecisionModel any, st *config.StaticConfig) bool {
 	if !pyval.Truthy(useDecisionModel) {
 		return false
@@ -93,7 +95,7 @@ func decisionOrchestrated(useDecisionModel any, st *config.StaticConfig) bool {
 		provider = *own
 	}
 	switch pyfmt.Lower(provider) {
-	case "hindsight", "typesafe":
+	case "hindsight", "typesafe", "cloudflare", "gemini", "openai":
 		return true
 	}
 	return false
@@ -117,13 +119,13 @@ func renderReflect(in reflectInput, clk clock.Clock) (*Preview, error) {
 	lang := deref(in.Language)
 	system, err := reflectp.SystemPromptForTools(reflectp.ToolsPrompt{
 		Profile: in.Profile, Directives: in.Directives, HasMentalModels: true, IncludeObservations: true,
-		OutputLanguage: lang, AnswerReady: !in.DecisionOrchestrated, TZ: in.TZ,
-	}, clk)
+		OutputLanguage: lang, AnswerReady: !in.DecisionOrchestrated, IncludeRecall: true, IncludeExpand: in.StoreDocumentText,
+	})
 	if err != nil {
 		return nil, err
 	}
 	mission := pyfmt.Strip(in.Profile.Mission)
-	user := reflectp.AgentUserPrompt(placeholderReflectQuery, lang, mission)
+	user := reflectp.AgentUserPrompt(placeholderReflectQuery, lang, mission, clk.Now(), in.TZ)
 	disposition, err := reflectp.BankDispositionLine(in.Profile)
 	if err != nil {
 		return nil, err
@@ -137,7 +139,7 @@ func renderReflect(in reflectInput, clk clock.Clock) (*Preview, error) {
 		named("disposition", disposition, disposition != ""),
 		named("directives", directivesText, len(in.Directives) > 0),
 		Setting("reflect_mission", mission, in.ReflectMission, "text", nil),
-	}, languageBlocks(in.Language, reflectp.ToolsLanguageRule())...)
+	}, languageBlocks(in.Language, reflectp.ToolsLanguageRule(len(in.Directives) > 0))...)
 	userPieces := append([]Block{Setting("reflect_mission", mission, in.ReflectMission, "text", nil)},
 		languageBlocks(in.Language, "")...)
 	return &Preview{Messages: []Message{

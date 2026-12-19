@@ -35,22 +35,16 @@ type expandChunk struct {
 	documentID *string
 }
 
-type expandDocument struct {
-	id           string
-	originalText *string
-	retainParams *string
-}
-
 func errorResult(msg string) *pyjson.OrderedMap {
 	out := pyjson.NewOrderedMap()
 	out.Set("error", msg)
 	return out
 }
 
-// Expand is expand: each memory with its chunk, and with depth "document" its document. A memory
-// outside the reader's filter reads as not found; the source of a visible memory is returned only
-// when its document passes the filter too.
-func (t *Tools) Expand(ctx context.Context, c *tx.Conn, bankID string, memoryIDs []string, depth string,
+// Expand is expand: each memory with the chunk it was extracted from. A memory outside the reader's
+// filter reads as not found; the source of a visible memory is returned only when its document
+// passes the filter too.
+func (t *Tools) Expand(ctx context.Context, c *tx.Conn, bankID string, memoryIDs []string,
 	tagList []string, match tags.Match, groups []tags.Group) (*pyjson.OrderedMap, error) {
 	if len(memoryIDs) == 0 {
 		return errorResult("memory_ids is required and must not be empty"), nil
@@ -125,34 +119,8 @@ func (t *Tools) Expand(ctx context.Context, c *tx.Conn, bankID string, memoryIDs
 		}
 	}
 	chunkMap := map[string]expandChunk{}
-	docSet := map[string]bool{}
 	if len(chunkIDs) > 0 {
 		if chunkMap, err = t.expandChunks(ctx, c, chunkIDs); err != nil {
-			return nil, err
-		}
-		if depth == "document" {
-			for _, ch := range chunkMap {
-				if ch.documentID != nil && *ch.documentID != "" {
-					docSet[*ch.documentID] = true
-				}
-			}
-		}
-	}
-	if depth == "document" {
-		for _, m := range memories {
-			if (m.chunkID == nil || *m.chunkID == "") && m.documentID != nil && *m.documentID != "" {
-				docSet[*m.documentID] = true
-			}
-		}
-	}
-	docMap := map[string]expandDocument{}
-	if len(docSet) > 0 {
-		allDocIDs := make([]string, 0, len(docSet))
-		for id := range docSet {
-			allDocIDs = append(allDocIDs, id)
-		}
-		slices.Sort(allDocIDs)
-		if docMap, err = t.expandDocuments(ctx, c, bankID, allDocIDs); err != nil {
 			return nil, err
 		}
 	}
@@ -202,15 +170,6 @@ func (t *Tools) Expand(ctx context.Context, c *tx.Conn, bankID string, memoryIDs
 			cm.Set("document_id", strOpt(ch.documentID))
 			cm.Set("mentioned_at", mentionedAt)
 			item.Set("chunk", present.PruneNulls(cm))
-			if depth == "document" && ch.documentID != nil {
-				if doc, ok := docMap[*ch.documentID]; ok {
-					item.Set("document", documentItem(doc))
-				}
-			}
-		} else if m.documentID != nil && *m.documentID != "" && depth == "document" {
-			if doc, ok := docMap[*m.documentID]; ok {
-				item.Set("document", documentItem(doc))
-			}
 		}
 		results = append(results, item)
 	}
@@ -225,35 +184,6 @@ func strDeref(s *string) string {
 		return ""
 	}
 	return *s
-}
-
-func documentItem(d expandDocument) *pyjson.OrderedMap {
-	out := pyjson.NewOrderedMap()
-	out.Set("id", d.id)
-	out.Set("full_text", strOpt(d.originalText))
-	out.Set("metadata", documentMetadata(d.retainParams))
-	out.Set("retain_params", strOpt(d.retainParams))
-	return out
-}
-
-// documentMetadata is the metadata object a document's retain_params carry, or None.
-func documentMetadata(retainParams *string) any {
-	if retainParams == nil {
-		return nil
-	}
-	v, err := pyjson.LoadsString(*retainParams)
-	if err != nil {
-		return nil
-	}
-	params, ok := v.(*pyjson.OrderedMap)
-	if !ok {
-		return nil
-	}
-	md, _ := params.Get("metadata")
-	if m, ok := md.(*pyjson.OrderedMap); ok {
-		return m
-	}
-	return nil
 }
 
 func idsPassing(rows []expandMemory, tagList []string, match tags.Match, groups []tags.Group) (map[uuid.UUID]bool, error) {
@@ -350,27 +280,6 @@ func (t *Tools) expandChunks(ctx context.Context, c *tx.Conn, chunkIDs []string)
 			return nil, err
 		}
 		out[ch.chunkID] = ch
-	}
-	return out, rows.Err()
-}
-
-func (t *Tools) expandDocuments(ctx context.Context, c *tx.Conn, bankID string, ids []string) (map[string]expandDocument, error) {
-	rows, err := c.Query(ctx, `
-            SELECT id, original_text, retain_params
-            FROM `+t.Names.StoreTable(ctx, "documents")+`
-            WHERE id = ANY($1) AND bank_id = $2
-            `, ids, bankID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := map[string]expandDocument{}
-	for rows.Next() {
-		var d expandDocument
-		if err := rows.Scan(&d.id, &d.originalText, &d.retainParams); err != nil {
-			return nil, err
-		}
-		out[d.id] = d
 	}
 	return out, rows.Err()
 }

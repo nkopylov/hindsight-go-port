@@ -9,18 +9,18 @@ import (
 	"strings"
 	"time"
 
-	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/prompts/retain"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/prompts"
 )
 
 var (
-	defaultRole       = prompts.Text("reflect/default_role")
-	defaultFinalRole  = prompts.Text("reflect/default_final_role")
-	toolsLanguageRule = prompts.Text("reflect/tools_language_rule")
-	groundingBoundary = prompts.Text("reflect/grounding_boundary")
-	noIDsInTextRule   = prompts.Text("reflect/no_ids_in_text_rule")
+	defaultRole                     = prompts.Text("reflect/default_role")
+	defaultFinalRole                = prompts.Text("reflect/default_final_role")
+	toolsLanguageRule               = prompts.Text("reflect/tools_language_rule")
+	toolsLanguageRuleWithDirectives = prompts.Text("reflect/tools_language_rule_with_directives")
+	groundingBoundary               = prompts.Text("reflect/grounding_boundary")
+	noIDsInTextRule                 = prompts.Text("reflect/no_ids_in_text_rule")
 )
 
 const neutralTrait = 3
@@ -47,8 +47,14 @@ func (p BankProfile) name() string {
 	return *p.Name
 }
 
-// ToolsLanguageRule is the tool loop's keep-the-question's-language rule.
-func ToolsLanguageRule() string { return toolsLanguageRule }
+// ToolsLanguageRule is the tool loop's keep-the-question's-language rule; it defers to directives
+// only when the bank has some.
+func ToolsLanguageRule(hasDirectives bool) string {
+	if hasDirectives {
+		return toolsLanguageRuleWithDirectives
+	}
+	return toolsLanguageRule
+}
 
 // Error is a failure the reference raises while building a prompt, as its exception class and
 // str(exc).
@@ -137,14 +143,17 @@ func DirectivesReminder(directives []Directive) string {
 	return strings.Join(parts, "\n")
 }
 
-// AgentUserPrompt is the tool loop's opening user turn: the query, the restated mission and the
-// output-language directive. "" means unset.
-func AgentUserPrompt(query, language, mission string) string {
+// AgentUserPrompt is the tool loop's opening user turn: the current date in tz (nil means UTC),
+// the query, the restated mission and the output-language directive. "" means unset.
+func AgentUserPrompt(query, language, mission string, now time.Time, tz *time.Location) string {
+	if tz == nil {
+		tz = time.UTC
+	}
 	section := ""
 	if m := pyfmt.Strip(mission); m != "" {
 		section = "\n\n## Bank mission (it governs what you search and how you answer)\n" + m
 	}
-	return query + section + retain.OutputLanguageDirective(language)
+	return CurrentDatetimeSection(now, tz) + "\n\n" + query + section + retain.OutputLanguageDirective(language)
 }
 
 // BankNameLine is the "## Memory Bank:" line.
@@ -265,8 +274,8 @@ type ToolsPrompt struct {
 	AnswerAsDocument bool
 	OutputLanguage   string
 	AnswerReady      bool
-	// TZ is the bank zone; nil means UTC.
-	TZ *time.Location
+	IncludeRecall    bool
+	IncludeExpand    bool
 }
 
 type level struct {
@@ -276,11 +285,7 @@ type level struct {
 
 // SystemPromptForTools is the tool loop's system prompt. Its retrieval and workflow sections name
 // only the tools the loop offers.
-func SystemPromptForTools(p ToolsPrompt, clk clock.Clock) (string, error) {
-	tz := p.TZ
-	if tz == nil {
-		tz = time.UTC
-	}
+func SystemPromptForTools(p ToolsPrompt) (string, error) {
 	mission := p.Profile.Mission
 	parts := []string{
 		"CRITICAL: You MUST ONLY use information from retrieved tool results. NEVER make up names, people, events, or entities.",
@@ -294,7 +299,7 @@ func SystemPromptForTools(p ToolsPrompt, clk clock.Clock) (string, error) {
 		role = pyfmt.Strip(mission)
 	}
 	parts = append(parts, role, "", "Answer the user's question by reasoning over retrieved memories.", "")
-	if s := retain.DefaultLanguageSection(toolsLanguageRule, p.OutputLanguage); s != "" {
+	if s := retain.DefaultLanguageSection(ToolsLanguageRule(len(p.Directives) > 0), p.OutputLanguage); s != "" {
 		parts = append(parts, strings.TrimRight(s, "\n"), "")
 	}
 	parts = append(parts,
@@ -318,9 +323,9 @@ func SystemPromptForTools(p ToolsPrompt, clk clock.Clock) (string, error) {
 		"",
 		"When facts about the SAME facet conflict — counts, statuses, ownership, location, presence, etc. — the fact with the LATEST `mentioned_at` is authoritative. Later statements SUPERSEDE earlier ones. Do NOT average, sum, or favor an explicitly-dated fact over a more recent one. The one exception is a DECISION, below.",
 		"",
-		"A DECISION is different from a state. When the record holds a decision with its rationale (what was decided and why) and a later record changes the same thing WITHOUT stating a reason that overturns that decision (a refactor, a 'simplification', a cleanup, a performance change), the later record does NOT supersede the decision: report the decision as the standing one, and report the later change as a departure from it. Only a later record that itself decides, with its own rationale, replaces an earlier decision. Example: 'Invoices are due net-30; finance chose it for cash flow' (March) and 'cleanup: simplify billing config, terms = net-45' (May) → the rule is net-30; the May cleanup is a change that departed from it, NOT the rule.",
+		"A DECISION is different from a state. When the record holds a decision with its rationale (what was decided and why) and a later record changes the same thing WITHOUT stating a reason that overturns that decision (a refactor, a 'simplification', a cleanup, a performance change), the later record does NOT supersede the decision: report the decision as the standing one, and report the later change as a departure from it. Only a later record that itself decides, with its own rationale, replaces an earlier decision. Example: 'Invoices are due net-30; finance chose it for cash flow' (March) and 'cleanup: simplify billing config, terms = net-45' (May) → the rule is net-30; the May cleanup is a change that departed from it, NOT the rule. Likewise a record that only describes what the code does now (a function 'uses' some key, a value 'is set to' X) states no decision: however recent, it never replaces a stated rule — report the rule, and the code as departing from it.",
 		"",
-		"Example: three count facts come back from recall:",
+		"Example: three count facts come back:",
 		"  - 'Team has 2 engineers' (mentioned_at=T1)",
 		"  - 'Team now has 1 engineer' (mentioned_at=T2, occurred_start=2026-05-25)",
 		"  - 'Team has 5 engineers' (mentioned_at=T3)",
@@ -331,7 +336,7 @@ func SystemPromptForTools(p ToolsPrompt, clk clock.Clock) (string, error) {
 		"## Conflicts and Ambiguity",
 		"Not every retrieval converges on a single answer. Distinguish two cases:",
 		"",
-		"- RESOLVABLE conflict — the temporal rule above (latest `mentioned_at` wins) cleanly picks a winner. Apply it and move on.",
+		"- RESOLVABLE conflict — the temporal rule above (latest `mentioned_at` wins, except against a DECISION) cleanly picks a winner. Apply it and move on.",
 		"- UNRESOLVABLE ambiguity — the data is internally inconsistent in a way the temporal rule does NOT settle. Examples: a recent aggregate (count, total) is incompatible with the individual entities you can enumerate; two equally-recent facts disagree and no later fact resolves them; events are described but their relative order is unclear; the user's own statements contradict each other and nothing later reconciles them.",
 		"",
 		"When the data is genuinely ambiguous: SAY SO in your answer. Name the conflicting facts. Explain why they can't be reconciled. Give a range or a best-effort interpretation with explicit uncertainty (e.g. 'between X and Y, depending on [unresolved condition]'; or 'the most recent statement says A, but B was stated earlier and the gap isn't accounted for in any later fact').",
@@ -343,7 +348,7 @@ func SystemPromptForTools(p ToolsPrompt, clk clock.Clock) (string, error) {
 		"",
 		"Walk through these steps explicitly:",
 		"1. **List the relevant facts in `mentioned_at` order (oldest → newest)**, each with the value it asserts. Use a short bulleted list.",
-		"2. **Identify the authoritative fact** under the temporal rule (latest `mentioned_at` for the contested facet). Write its date down.",
+		"2. **Identify the authoritative fact** under the temporal rule (latest `mentioned_at` for the contested facet, unless an earlier DECISION stated with its rationale stands against a later change that states no reason overturning it; a record that only describes what the code does is never the authoritative rule). Write its date down.",
 		"3. **List candidate events to apply on top** — anything that changes the count, status, or state being asked about. Write each event's date down next to it.",
 		"4. **Sanity-check each candidate event against the authoritative date** — for EVERY event from step 3, write a one-line check in the form `<event> (<event_date>) vs authoritative (<authoritative_date>) → BEFORE/AFTER → KEEP/DROP`. If the event is BEFORE or EQUAL to the authoritative date, DROP it: it is already reflected in the authoritative fact, and applying it again is double-counting. This is the single most common mistake — do not skip this step even if you feel confident.",
 		"5. **Show the arithmetic or derivation explicitly** using only the KEEP events from step 4 — e.g. 'authoritative count = 5 (at 2025-02-12); kept events: Shadow died (2025-03-12, AFTER); 5 − 1 = 4'.",
@@ -370,17 +375,20 @@ func SystemPromptForTools(p ToolsPrompt, clk clock.Clock) (string, error) {
 		}})
 	}
 	if p.IncludeObservations {
-		levels = append(levels, level{"OBSERVATIONS (search_observations)", []string{
-			"- Auto-consolidated knowledge from memories",
-			"- Check `is_stale` field - if stale, ALSO use recall() to verify",
+		body := []string{"- Auto-consolidated knowledge from memories"}
+		if p.IncludeRecall {
+			body = append(body, "- Check `is_stale` field - if stale, ALSO use recall() to verify")
+		}
+		levels = append(levels, level{"OBSERVATIONS (search_observations)", append(body,
 			"- Good for understanding patterns and summaries",
-			"- A bracket after an observation's text, `(YYYY-MM-DD HH:MM: …)`, is an EARLIER state " +
+			"- A bracket after an observation's text, `(YYYY-MM-DD HH:MM: …)`, is an EARLIER state "+
 				"that the text before it replaced — not the current value",
-		}})
+		)})
 	}
 	const ordering = "**Tool result ordering:** `recall()` and `search_observations()` return their `memories` / `observations` arrays sorted by SEMANTIC RELEVANCE to the query, NOT by time. The POSITION of an entry tells you nothing about when it was retained. For any temporal reasoning — recency, supersession, applying events on top of a state — IGNORE the position and read the per-entry `mentioned_at` field (and `occurred_start` / `occurred_end` for events)."
 	recallBody := []string{"- Individual memories (world facts and experiences)"}
 	switch {
+	case !p.IncludeRecall:
 	case p.HasMentalModels && p.IncludeObservations:
 		recallBody = append(recallBody,
 			"- Use when: no mental models/observations exist, they're stale, or you need specific details",
@@ -404,7 +412,7 @@ func SystemPromptForTools(p ToolsPrompt, clk clock.Clock) (string, error) {
 	case p.IncludeObservations:
 		recallBody = append(recallBody,
 			"- Use when: no observations exist, they're stale, or you need specific details",
-			"- MANDATORY: If search_observations returns 0 results or count=0, OR returns observations that do "+
+			"- MANDATORY: If search_observations returns 0 results, OR returns observations that do "+
 				"not STATE the answer, you MUST call recall() before giving up. Never report that the bank holds "+
 				"nothing about something until recall() has run with the question's key terms verbatim",
 			"- This is the source of truth that observations are built from",
@@ -418,7 +426,14 @@ func SystemPromptForTools(p ToolsPrompt, clk clock.Clock) (string, error) {
 			"- This is the source of truth.",
 		)
 	}
-	levels = append(levels, level{"RAW FACTS (recall) - Ground Truth", recallBody})
+	if p.IncludeRecall {
+		levels = append(levels, level{"RAW FACTS (recall) - Ground Truth", recallBody})
+	} else if p.IncludeObservations {
+		last := &levels[len(levels)-1]
+		last.body = append(last.body, "",
+			"**Tool result ordering:** `search_observations()` returns its `observations` array sorted by SEMANTIC RELEVANCE to the query, NOT by time. The POSITION of an entry tells you nothing about when it was retained. For any temporal reasoning — recency, supersession, applying events on top of a state — IGNORE the position and read the per-entry `mentioned_at` field (and `occurred_start` / `occurred_end` for events).",
+			"")
+	}
 
 	suffixes := make([]string, len(levels))
 	if len(levels) >= 2 {
@@ -427,18 +442,19 @@ func SystemPromptForTools(p ToolsPrompt, clk clock.Clock) (string, error) {
 	if len(levels) == 3 {
 		suffixes[1] = " - Second Priority"
 	}
-	if len(levels) == 1 {
-		parts = append(parts, "You have access to ONE level of knowledge:")
-	} else {
+	if len(levels) > 1 {
 		word := "THREE"
 		if len(levels) == 2 {
 			word = "TWO"
 		}
-		parts = append(parts, "You have access to "+word+" levels of knowledge. Use them in this order:")
+		parts = append(parts, "You have access to "+word+" levels of knowledge. Use them in this order:", "")
 	}
-	parts = append(parts, "")
 	for i, l := range levels {
-		parts = append(parts, fmt.Sprintf("### %d. %s%s", i+1, l.header, suffixes[i]))
+		if len(levels) > 1 {
+			parts = append(parts, fmt.Sprintf("### %d. %s%s", i+1, l.header, suffixes[i]))
+		} else {
+			parts = append(parts, "### "+l.header)
+		}
 		parts = append(parts, l.body...)
 		parts = append(parts, "")
 	}
@@ -464,20 +480,28 @@ func SystemPromptForTools(p ToolsPrompt, clk clock.Clock) (string, error) {
 		)
 	}
 
+	search := "search_mental_models"
+	switch {
+	case p.IncludeRecall:
+		search = "recall"
+	case p.IncludeObservations:
+		search = "search_observations"
+	}
 	parts = append(parts,
 		"## Query Strategy",
-		"recall() uses semantic search. NEVER just echo the user's question - decompose it into targeted searches:",
+		search+"() uses semantic search. NEVER just echo the user's question - decompose it into targeted searches:",
 		"",
-		"BAD: User asks 'recurring lesson themes between students' → recall('recurring lesson themes between students')",
+		"BAD: User asks 'recurring lesson themes between students' → "+search+"('recurring lesson themes between students')",
 		"GOOD: Break it down into component searches:",
-		"  1. recall('lessons') - find all lesson-related memories",
-		"  2. recall('teaching sessions') - alternative phrasing",
-		"  3. recall('student progress') - find student-related memories",
+		"  1. "+search+"('lessons') - find all lesson-related memories",
+		"  2. "+search+"('teaching sessions') - alternative phrasing",
+		"  3. "+search+"('student progress') - find student-related memories",
 		"",
 		"Think: What ENTITIES and CONCEPTS does this question involve? Search for each separately.",
 		"",
 	)
 
+	hasNextLevel := p.IncludeRecall || len(levels) > 1
 	if p.Budget != "" {
 		switch pyfmt.Lower(p.Budget) {
 		case "low":
@@ -489,18 +513,23 @@ func SystemPromptForTools(p ToolsPrompt, clk clock.Clock) (string, error) {
 					"already ran",
 				"- A mental model or observation that ANSWERS the question is enough to stop; one that is "+
 					"merely on the same topic is not",
-				"- If what you found does not cover the question, go on to the next level rather than "+
-					"answering from it",
-				"",
 			)
+			if hasNextLevel {
+				parts = append(parts, "- If what you found does not cover the question, go on to the next level rather than "+
+					"answering from it")
+			}
+			parts = append(parts, "")
 		case "mid":
+			onTopic := "- A result that is merely on the same topic does not answer the question"
+			if hasNextLevel {
+				onTopic += ": when it does not cover it, go on to the next level"
+			}
 			parts = append(parts,
 				"## RESEARCH DEPTH: MODERATE (Balanced)",
 				"- Balance thoroughness with efficiency",
 				"- Check multiple sources when the question warrants it",
 				"- Verify stale data if it's central to the answer",
-				"- A result that is merely on the same topic does not answer the question: when it does not "+
-					"cover it, go on to the next level",
+				onTopic,
 				"- Don't over-explore, but ensure reasonable coverage",
 				"",
 			)
@@ -511,7 +540,11 @@ func SystemPromptForTools(p ToolsPrompt, clk clock.Clock) (string, error) {
 				"- Search across all available knowledge levels",
 				"- Use multiple query variations to ensure coverage",
 				"- Verify information across different retrieval levels",
-				"- Use expand() to get full context on important memories",
+			)
+			if p.IncludeExpand {
+				parts = append(parts, "- Use expand() to get full context on important memories")
+			}
+			parts = append(parts,
 				"- Take time to synthesize a complete, well-researched answer",
 				"",
 			)
@@ -532,6 +565,7 @@ func SystemPromptForTools(p ToolsPrompt, clk clock.Clock) (string, error) {
 		}
 	}
 	switch {
+	case !p.IncludeRecall:
 	case p.IncludeObservations && p.HasMentalModels:
 		steps = append(steps, "If the levels above are stale, do not state the answer, OR you need specific details, "+
 			"use recall() for raw facts. Reporting that nothing is known requires recall() first")
@@ -544,7 +578,9 @@ func SystemPromptForTools(p ToolsPrompt, clk clock.Clock) (string, error) {
 	default:
 		steps = append(steps, "Call recall() to gather raw facts")
 	}
-	steps = append(steps, "Use expand() if you need more context on specific memories")
+	if p.IncludeExpand {
+		steps = append(steps, "Use expand() if you need more context on specific memories")
+	}
 	if p.AnswerReady {
 		steps = append(steps, "When ready, call answer_ready(); you are then asked for the answer through done()")
 	} else {
@@ -581,7 +617,7 @@ func SystemPromptForTools(p ToolsPrompt, clk clock.Clock) (string, error) {
 		)
 	}
 
-	parts = append(parts, "", CurrentDatetimeSection(clk.Now(), tz), "", BankNameLine(p.Profile))
+	parts = append(parts, "", BankNameLine(p.Profile))
 	if mission != "" {
 		parts = append(parts, "Mission: "+mission)
 	}

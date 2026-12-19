@@ -153,7 +153,7 @@ async def _call(eng, bank_id, c, rc):
         )
     if tool == "expand":
         async with backend.acquire() as conn:
-            return await tools.tool_expand(conn, bank_id, c["memory_ids"], c["depth"], **filt)
+            return await tools.tool_expand(conn, bank_id, c["memory_ids"], **filt)
     raise OracleArgError(f"unknown tool {tool!r}")
 
 

@@ -49,24 +49,27 @@ def _frozen(now):
 
 @fn("reflectp.system_for_tools")
 def _system_for_tools(a):
-    with _frozen(_arg(a, "now", str)):
-        return _prompts().build_system_prompt_for_tools(
-            _arg(a, "bank_profile", dict),
-            context=a.get("context"),
-            directives=a.get("directives"),
-            has_mental_models=_arg(a, "has_mental_models", bool),
-            include_observations=_arg(a, "include_observations", bool),
-            budget=a.get("budget"),
-            answer_as_document=_arg(a, "answer_as_document", bool),
-            llm_output_language=a.get("llm_output_language"),
-            answer_ready=_arg(a, "answer_ready", bool),
-            tz=_tz(a.get("tz")),
-        )
+    return _prompts().build_system_prompt_for_tools(
+        _arg(a, "bank_profile", dict),
+        context=a.get("context"),
+        directives=a.get("directives"),
+        has_mental_models=_arg(a, "has_mental_models", bool),
+        include_observations=_arg(a, "include_observations", bool),
+        budget=a.get("budget"),
+        answer_as_document=_arg(a, "answer_as_document", bool),
+        llm_output_language=a.get("llm_output_language"),
+        answer_ready=_arg(a, "answer_ready", bool),
+        include_recall=_arg(a, "include_recall", bool),
+        include_expand=_arg(a, "include_expand", bool),
+    )
 
 
 @fn("reflectp.agent_user")
 def _agent_user(a):
-    return _prompts().build_agent_user_prompt(_arg(a, "query", str), a.get("llm_output_language"), a.get("mission"))
+    with _frozen(_arg(a, "now", str)):
+        return _prompts().build_agent_user_prompt(
+            _arg(a, "query", str), a.get("llm_output_language"), a.get("mission"), _tz(a.get("tz"))
+        )
 
 
 @fn("reflectp.final_system")
@@ -87,6 +90,7 @@ def _final_prompt(a):
         max_context_tokens=_arg(a, "max_context_tokens", int),
         max_tokens=a.get("max_tokens"),
         llm_output_language=a.get("llm_output_language"),
+        as_document=_arg(a, "as_document", bool),
     )
 
 
@@ -111,6 +115,7 @@ def _reduce_prompt(a):
         additional_context=a.get("additional_context"),
         max_tokens=a.get("max_tokens"),
         llm_output_language=a.get("llm_output_language"),
+        as_document=_arg(a, "as_document", bool),
     )
 
 
@@ -166,11 +171,11 @@ def seeds():
         ("reflectp.system_for_tools", {"bank_profile": profile, "context": "c {y}", "directives": [{"name": "N", "content": "C"}],
                                        "has_mental_models": True, "include_observations": False, "budget": "MID",
                                        "answer_as_document": True, "llm_output_language": None, "answer_ready": True,
-                                       "tz": "+05:30", "now": "2026-11-08T06:35:27+00:00"}, "ok"),
+                                       "include_recall": False, "include_expand": False}, "ok"),
         ("reflectp.disposition_line", {"bank_profile": {"disposition": {"skepticism": 9}}}, "ValidationError"),
         ("reflectp.final_system", {"mission": "{{{c}}}", "directives": None, "tz": "Etc/UTC", "now": "2026-11-08T06:35:27+00:00"}, "ok"),
         ("reflectp.final_prompt", {"query": "q", "context_history": [{"tool": "recall", "output": {"memories": [{"id": "f1"}]}}],
-                                   "bank_profile": {}, "max_context_tokens": 10}, "ok"),
+                                   "bank_profile": {}, "max_context_tokens": 10, "as_document": False}, "ok"),
         ("reflectp.structured_output", {"answer": "a", "response_schema": {"properties": {"x": "bad"}}}, "ok"),
         ("reflectp.get_reflect_tools", {"directive_rules": ["r {x}"], "include_mental_models": False, "include_observations": True,
                                         "include_recall": True, "include_expand": False, "answer_as_document": True,

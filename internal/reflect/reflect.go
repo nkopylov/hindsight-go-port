@@ -472,9 +472,9 @@ func (s *Service) toolFuncs(req Request, bankID string, filter tools.Filter, req
 			return s.Tools.Recall(ctx, req.RC, bankID, pyStr(q), tools.RecallOptions{Filter: recallFilter, MaxTokens: n,
 				ConnectionBudget: 1, MaxChunkTokens: chunks, FactTypes: recallTypes, IncludeChunks: includeChunks})
 		},
-		Expand: func(ctx context.Context, idList []any, depth any) (*pyjson.OrderedMap, error) {
+		Expand: func(ctx context.Context, idList []any) (*pyjson.OrderedMap, error) {
 			return withConn(ctx, func(c *pool.Conn) (*pyjson.OrderedMap, error) {
-				return s.Tools.Expand(ctx, c.Conn, bankID, strIDs(idList), pyStr(depth), filter.Tags, filter.TagsMatch, filter.TagGroups)
+				return s.Tools.Expand(ctx, c.Conn, bankID, strIDs(idList), filter.Tags, filter.TagsMatch, filter.TagGroups)
 			})
 		},
 	}

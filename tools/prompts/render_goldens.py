@@ -369,6 +369,7 @@ def b_reflect_system_for_tools(a: dict) -> str:
 
 
 def b_reflect_agent_user(a: dict) -> str:
+    _pin_clock(a)
     return rprompts.build_agent_user_prompt(a["query"], a["llm_output_language"], a["mission"])
 
 

@@ -99,9 +99,9 @@ def _tvs_with_cached_turn_request(a):
 # ---- reflect.*: presentation ---------------------------------------------------------------
 
 
-def _presenter(tz):
+def _presenter(tz, text_only=False):
     p = _hs("engine.reflect.presentation")
-    return p.ToolResultPresenter(_tz(tz) if tz is not None else p.UTC)
+    return p.ToolResultPresenter(_tz(tz) if tz is not None else p.UTC, text_only=bool(text_only))
 
 
 @fn("reflect.compact_timestamp")
@@ -155,7 +155,7 @@ def _present_steps(a):
     """reflect.present step by step: each op's result as json.dumps(default=str, ensure_ascii=False) (the prompt
     bytes), or its exception as [class, str], and the presenter state after the op. The input is dumped again after
     each op, so a mutation shows."""
-    pr = _presenter(a.get("tz"))
+    pr = _presenter(a.get("tz"), a.get("text_only", False))
     out = []
     for op in _list(a, "ops"):
         before = json.dumps(op, ensure_ascii=False)

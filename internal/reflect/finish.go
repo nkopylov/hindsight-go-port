@@ -119,7 +119,13 @@ func (a *agent) finish(ctx context.Context, iterations int) (*Result, error) {
 			if rejections > 0 {
 				return nil, &doc.SectionsInvalidError{Errors: []string{"(closing done): the model would not re-emit the document"}}
 			}
+			if reply != nil {
+				a.logf(slog.LevelWarn, "closing done reply named no done call; answering through the standalone synthesis prompt")
+			}
 			return a.forcedFinalSynthesis(ctx, iterations)
+		}
+		if a.p.Abstain && saysNothing(closing.Arguments) {
+			return a.abstained(iterations), nil
 		}
 		res, err := a.processClosing(ctx, *closing, reply.FinishReason, iterations)
 		var inv *doc.SectionsInvalidError
@@ -480,7 +486,7 @@ func (a *agent) forcedFinalSynthesis(ctx context.Context, iterations int) (*Resu
 			history = chunks[0]
 		}
 		prompt := reflectp.FinalPrompt(p.Encoding, p.Query, history, p.Profile, p.Context, p.MaxContextTokens,
-			p.MaxTokens, p.OutputLanguage)
+			p.MaxTokens, p.OutputLanguage, p.AnswerAsDocument)
 		if answer, err = a.tracked(ctx, prompt, "final", system, nil); err != nil {
 			return nil, err
 		}
@@ -517,10 +523,13 @@ func (a *agent) forcedFinalSynthesis(ctx context.Context, iterations int) (*Resu
 			a.llmTrace = append(a.llmTrace, m.call)
 			sections[i] = m.text
 		}
-		prompt := reflectp.ReducePrompt(p.Query, sections, p.Profile, p.Context, p.MaxTokens, p.OutputLanguage)
+		prompt := reflectp.ReducePrompt(p.Query, sections, p.Profile, p.Context, p.MaxTokens, p.OutputLanguage, p.AnswerAsDocument)
 		if answer, err = a.tracked(ctx, prompt, "final", system, nil); err != nil {
 			return nil, err
 		}
+	}
+	if pyfmt.Strip(answer) == "" && p.Abstain {
+		return a.abstained(iterations), nil
 	}
 	if pyfmt.Strip(answer) == "" {
 		return nil, &NoAnswerError{Msg: fmt.Sprintf("Reflect's final synthesis returned no text after %d iteration(s) "+

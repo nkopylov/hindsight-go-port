@@ -63,7 +63,7 @@ type ToolFuncs struct {
 	ReadMentalModels   func(ctx context.Context, ids []any, maxTokens int) (*pyjson.OrderedMap, error)
 	SearchObservations func(ctx context.Context, query any, maxTokens int) (*pyjson.OrderedMap, error)
 	Recall             func(ctx context.Context, query any, maxTokens, maxChunkTokens int) (*pyjson.OrderedMap, error)
-	Expand             func(ctx context.Context, ids []any, depth any) (*pyjson.OrderedMap, error)
+	Expand             func(ctx context.Context, ids []any) (*pyjson.OrderedMap, error)
 }
 
 // Directive is one active directive reflect applies.
@@ -112,6 +112,8 @@ type Result struct {
 	UsedMentalModelIDs    []string
 	UsedObservationIDs    []string
 	DirectivesApplied     []DirectiveInfo
+	// Abstained is an Abstain run whose retrieval did not answer the request: Text is empty.
+	Abstained bool
 }
 
 // Params is one reflect run. IncludeObservations, IncludeRecall and StoreDocumentText are
@@ -134,7 +136,14 @@ type Params struct {
 	MaxContextTokens    int
 	OutputLanguage      string
 	StoreDocumentText   bool
-	AnswerAsDocument    bool
+	// ObservationsShowSourceFacts is an observation search that attaches its source facts.
+	ObservationsShowSourceFacts bool
+	AnswerAsDocument            bool
+	// Abstain makes an empty answer a valid outcome: a done reporting nothing found, or no answer,
+	// returns Abstained instead of failing.
+	Abstain bool
+	// EvidenceTextOnly shows each retrieved memory as its text and dates only.
+	EvidenceTextOnly bool
 	// ToolLimits nil uses ShippedToolLimits.
 	ToolLimits *ToolLimits
 	ReflectID  string
@@ -254,7 +263,7 @@ func newAgent(p Params) (*agent, error) {
 	if p.Encoding == nil {
 		return nil, errors.New("reflect: no tokenizer encoding")
 	}
-	a := &agent{p: p, start: clock.MonoNow(), presenter: present.New(p.TZ),
+	a := &agent{p: p, start: clock.MonoNow(), presenter: present.New(p.TZ, p.EvidenceTextOnly),
 		availableMemoryIDs: map[string]bool{}, availableMentalModelIDs: map[string]bool{},
 		availableObservationIDs: map[string]bool{}, emittedWireIDs: map[string]bool{}}
 	a.limits = ShippedToolLimits
@@ -277,9 +286,10 @@ func newAgent(p Params) (*agent, error) {
 	if len(p.Directives) > 0 {
 		rules = reflectp.DirectiveRules(promptDirectives)
 	}
+	includeExpand := p.StoreDocumentText && (p.IncludeRecall || (p.IncludeObservations && p.ObservationsShowSourceFacts))
 	a.tools = reflectp.GetReflectTools(reflectp.ToolFlags{
 		DirectiveRules: rules, IncludeMentalModels: p.HasMentalModels, IncludeObservations: p.IncludeObservations,
-		IncludeRecall: p.IncludeRecall, IncludeExpand: p.StoreDocumentText, AnswerAsDocument: p.AnswerAsDocument,
+		IncludeRecall: p.IncludeRecall, IncludeExpand: includeExpand, AnswerAsDocument: p.AnswerAsDocument,
 		OutputLanguage: p.OutputLanguage, AnswerReady: true,
 	})
 	var err error
@@ -296,14 +306,18 @@ func newAgent(p Params) (*agent, error) {
 	system, err := reflectp.SystemPromptForTools(reflectp.ToolsPrompt{
 		Profile: p.Profile, Context: p.Context, Directives: promptDirectives, HasMentalModels: p.HasMentalModels,
 		IncludeObservations: p.IncludeObservations, Budget: p.Budget, AnswerAsDocument: p.AnswerAsDocument,
-		OutputLanguage: p.OutputLanguage, AnswerReady: true, TZ: p.TZ,
-	}, p.Clock)
+		OutputLanguage: p.OutputLanguage, AnswerReady: true, IncludeRecall: p.IncludeRecall, IncludeExpand: includeExpand,
+	})
 	if err != nil {
 		return nil, err
 	}
+	user := reflectp.AgentUserPrompt(p.Query, p.OutputLanguage, p.Profile.Mission, p.Clock.Now(), p.TZ)
+	if p.Abstain {
+		user += abstainDirective
+	}
 	a.messages = []llm.Message{
 		{Role: "system", Content: system},
-		{Role: "user", Content: reflectp.AgentUserPrompt(p.Query, p.OutputLanguage, p.Profile.Mission)},
+		{Role: "user", Content: user},
 	}
 	for _, m := range a.messages {
 		a.presenter.See(m.Content)
@@ -482,6 +496,9 @@ func (a *agent) loopRun(ctx context.Context) (*Result, error) {
 
 		for _, tc := range calls {
 			if isDoneTool(tc.Name) {
+				if p.Abstain && saysNothing(tc.Arguments) {
+					return a.abstained(iteration + 1), nil
+				}
 				return a.answerStep(ctx, iteration+1)
 			}
 		}
@@ -780,6 +797,32 @@ func allMentalModelsUsableAndFresh(output *pyjson.OrderedMap) bool {
 }
 
 // answerFound reads answer_found leniently: only an explicit false (or "false") is not found.
+// abstainDirective closes the opening user turn of an Abstain reflect.
+const abstainDirective = "\n\nIf what you retrieved does not state what this asks for, answer nothing: call done with " +
+	"answer_found false and an empty answer. Never write an answer saying that nothing was found."
+
+// saysNothing is a done that reports nothing found, or carries neither an answer nor a document.
+func saysNothing(args *pyjson.OrderedMap) bool {
+	if !answerFound(args) {
+		return true
+	}
+	if args == nil {
+		return true
+	}
+	answer, _ := args.Get("answer")
+	s, ok := answer.(string)
+	document, _ := args.Get("document")
+	return !(ok && pyfmt.Strip(s) != "") && !pyval.Truthy(document)
+}
+
+// abstained is the empty answer an Abstain caller asked for, in place of searching on or failing.
+func (a *agent) abstained(iterations int) *Result {
+	a.logf(slog.LevelInfo, "Abstained: what was retrieved does not answer the request.")
+	res := a.partialResult(iterations)
+	res.Abstained = true
+	return res
+}
+
 func answerFound(args *pyjson.OrderedMap) bool {
 	if args == nil {
 		return true
@@ -797,7 +840,8 @@ func answerFound(args *pyjson.OrderedMap) bool {
 func isContextOverflowError(err error) bool {
 	msg := strings.ToLower(err.Error())
 	for _, phrase := range []string{"context_length_exceeded", "context length exceeded", "maximum context length",
-		"prompt_too_long", "prompt is too long", "resource_exhausted", "input is too long", "too many tokens"} {
+		"prompt_too_long", "prompt is too long", "resource_exhausted", "input is too long", "too many tokens",
+		"longer than the context length", "exceeds the available context size"} {
 		if strings.Contains(msg, phrase) {
 			return true
 		}
