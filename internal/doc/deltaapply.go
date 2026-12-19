@@ -256,7 +256,15 @@ func ApplyOperations(d Document, ops []Op) AppliedDelta {
 					skip(op, "unknown after_section_id: "+*op.AfterSectionID)
 					continue
 				}
-				doc.Sections = append(doc.Sections[:idx+1], append([]Section{ns}, doc.Sections[idx+1:]...)...)
+				addedHere := map[string]bool{}
+				for _, v := range added {
+					addedHere[v] = true
+				}
+				idx++
+				for idx < len(doc.Sections) && addedHere[doc.Sections[idx].ID] {
+					idx++
+				}
+				doc.Sections = append(doc.Sections[:idx], append([]Section{ns}, doc.Sections[idx:]...)...)
 			}
 			e := op.summary()
 			e.Set("assigned_id", id)

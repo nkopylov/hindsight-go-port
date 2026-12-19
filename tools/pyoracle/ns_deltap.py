@@ -2,7 +2,8 @@
 
 deltap.fit_parts runs _fit_structured_delta_prompt_parts and returns the fitted sections;
 deltap.structured_delta_prompt and deltap.structured_retraction_prompt render the user prompts.
-Facts are plain objects with optional id/type/text.
+Facts are plain objects with optional id/type/text and dates; ``tz`` names the zone the delta
+prompt shows fact dates in ("" keeps the default, UTC).
 """
 
 from oracle_fns import _arg, _hs, fn
@@ -28,7 +29,12 @@ def _fit_parts(a):
 
 @fn("deltap.structured_delta_prompt")
 def _structured_delta_prompt(a):
+    from zoneinfo import ZoneInfo
+
+    zone = a.get("tz")
+    extra = {"tz": ZoneInfo(zone)} if zone else {}
     return _prompts().build_structured_delta_prompt(
+        **extra,
         current_document_json=_arg(a, "current_document_json", str),
         supporting_facts=_arg(a, "supporting_facts", list),
         source_query=_arg(a, "source_query", str),

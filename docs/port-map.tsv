@@ -2957,3 +2957,12 @@ internal/store/pg_test.TestLivenessPreflightTakesNoRowLocks	tests/test_retain_co
 internal/consolidation_test.TestObservationSearchMatchesTheScopeExactly	tests/test_consolidation_scope_isolation.py:48	L2
 internal/consolidation.TestDedupProbeSkipsKeywordArmAndMatchesTheScopeExactly	tests/test_consolidation_dedup.py:539	L2
 internal/mentalmodels/autorefresh.TestNullTagGroupsModelNotACandidateForUntaggedRun	tests/test_mental_model_consolidation_refresh_scope.py:151	L2
+internal/mentalmodels/refresh.capBelowOpenWrites	engine/memory_engine.py:2246	L4
+internal/mentalmodels/refresh.PGStore.OpenWritesFloor	engine/memories/pg/reads.py:707	L4
+internal/mentalmodels.Service.refuseIfMoved	engine/memory_engine.py:21376	L4
+internal/tasks.refreshFinalFailure	engine/memory_engine.py:21719	L4
+internal/tasks.transientRemote	engine/remote_retry.py:139	L4
+internal/worker.Executor.pauseAutomaticRefresh	engine/memory_engine.py:21733	L4
+internal/worker.effects.PauseAutomaticRefresh	engine/memory_engine.py:21733	L4
+internal/prompts/delta.FactDates	engine/reflect/prompts.py:1646	L4
+internal/prompts/delta.shortDate	engine/reflect/prompts.py:1625	L4

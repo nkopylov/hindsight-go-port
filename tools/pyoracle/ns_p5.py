@@ -515,12 +515,14 @@ def _delta_failure_reason(a):
 
 @fn("mm.scope_watermark")
 def _scope_watermark(a):
-    """_mental_model_scope_watermark with its two reads stubbed: the row's
-    COALESCE(last_memory_seen_at, last_refreshed_at) is `current`, the store's newest reading `newest`."""
+    """_mental_model_scope_watermark with its three reads stubbed: the row's
+    COALESCE(last_memory_seen_at, last_refreshed_at) is `current`, the store's newest reading `newest`,
+    its open-writes floor `floor`."""
     from unittest import mock
 
     me = _me()
     current, newest = _dt_or_none(a.get("current")), _dt_or_none(a.get("newest"))
+    floor = _dt_or_none(a.get("floor"))
 
     class _Conn:
         async def fetchval(self, *args):
@@ -534,6 +536,9 @@ def _scope_watermark(a):
             return False
 
     class _Store:
+        async def open_writes_floor(self, **kw):
+            return floor
+
         async def newest_memory_updated_at(self, **kw):
             return newest
 

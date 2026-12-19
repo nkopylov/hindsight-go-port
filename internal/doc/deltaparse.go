@@ -49,8 +49,8 @@ func extractBalancedJSONObject(text string) (string, bool) {
 	return "", false
 }
 
-// operationsOf is the "operations" value of payload; a reply with any other top-level key is
-// refused.
+// operationsOf is the "operations" value of payload; a reply without it, or with any other
+// top-level key, is refused.
 func operationsOf(payload *pyjson.OrderedMap) (any, error) {
 	var stray []string
 	for k := range payload.All() {
@@ -66,7 +66,7 @@ func operationsOf(payload *pyjson.OrderedMap) (any, error) {
 	if v, ok := payload.Get("operations"); ok {
 		return v, nil
 	}
-	return []any{}, nil
+	return nil, pyval.ValueError(msgNoOperations)
 }
 
 func isTypeError(err error) bool {
@@ -97,7 +97,7 @@ func ParseDeltaOperationList(raw any) (*OperationList, error) {
 	s, _ := raw.(string)
 	text := pyfmt.Strip(s)
 	if text == "" {
-		return &OperationList{Operations: []Op{}}, nil
+		return nil, pyval.ValueError("the reply is empty; send an object with an operations array")
 	}
 	candidates := []string{text}
 	if extracted, ok := extractBalancedJSONObject(text); ok && extracted != "" && extracted != text {

@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
@@ -154,7 +155,49 @@ func TestGoldenSystemPrompts(t *testing.T) {
 			t.Errorf("system prompt starts %.80q, want %q", c.got, c.head)
 		}
 	}
-	if len(StructuredDeltaSystemPrompt) != 13419 || len(StructuredRetractionSystemPrompt) != 4292 {
-		t.Errorf("system prompt sizes %d, %d; want 13419, 4292", len(StructuredDeltaSystemPrompt), len(StructuredRetractionSystemPrompt))
+	if len(StructuredDeltaSystemPrompt) != 13830 || len(StructuredRetractionSystemPrompt) != 4292 {
+		t.Errorf("system prompt sizes %d, %d; want 13830, 4292", len(StructuredDeltaSystemPrompt), len(StructuredRetractionSystemPrompt))
+	}
+	if !strings.Contains(StructuredDeltaSystemPrompt, "``occurred`` is when the event") {
+		t.Error("the system prompt does not explain the fact dates")
+	}
+}
+
+func TestDeltaFactLinesShowTheirDates(t *testing.T) {
+	enc := encoding(t)
+	prompt := StructuredDeltaPrompt(enc, DeltaPrompt{CurrentDocumentJSON: `{"sections": []}`, SourceQuery: "topic?",
+		SupportingFacts: []Fact{
+			{ID: "a", Text: "HWC is 250 litres", Type: "observation", OccurredStart: "2014-03-01T00:00:00+00:00",
+				OccurredEnd: "2014-03-02T00:00:00+00:00", MentionedAt: "2014-03-05T10:00:00+00:00"},
+			{ID: "b", Text: "HWC is 180 litres", Type: "world", MentionedAt: "2013-07-01T00:00:00+00:00"},
+			{ID: "c", Text: "no dates", Type: "world"},
+		}})
+	for _, want := range []string{
+		"- [observation:a] (occurred 2014-03-01 to 2014-03-02; mentioned 2014-03-05 10:00) HWC is 250 litres",
+		"- [world:b] (mentioned 2013-07-01) HWC is 180 litres", "- [world:c] no dates"} {
+		if !strings.Contains(prompt, want) {
+			t.Errorf("no %q in the prompt", want)
+		}
+	}
+}
+
+func TestDeltaFactDatesAreInTheBankZone(t *testing.T) {
+	shanghai, err := time.LoadLocation("Asia/Shanghai")
+	if err != nil {
+		t.Fatal(err)
+	}
+	prompt := StructuredDeltaPrompt(encoding(t), DeltaPrompt{CurrentDocumentJSON: `{"sections": []}`, SourceQuery: "topic?",
+		SupportingFacts: []Fact{{ID: "a", Text: "x", Type: "world", MentionedAt: "2013-07-01T00:00:00+00:00"}}, TZ: shanghai})
+	if !strings.Contains(prompt, "- [world:a] (mentioned 2013-07-01 08:00) x") {
+		t.Error(prompt)
+	}
+}
+
+func TestDeltaPromptAsksForAReReadOfTheOpeningSummary(t *testing.T) {
+	prompt := StructuredDeltaPrompt(encoding(t), DeltaPrompt{CurrentDocumentJSON: `{"sections": []}`, SourceQuery: "topic?"})
+	tail := prompt[strings.Index(prompt, "## Task"):]
+	if !strings.Contains(tail, "summary (section 'preamble' if there is one, else the first section)") ||
+		strings.Index(tail, "re-read CURRENT DOCUMENT") > strings.Index(tail, "Facts arrive out of date order") {
+		t.Error(tail)
 	}
 }

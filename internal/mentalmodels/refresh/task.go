@@ -57,8 +57,8 @@ func payloadString(p *pyjson.OrderedMap, key string) string {
 
 // HandleTask runs a claimed refresh_mental_model task. An automatic refresh within the model's
 // minimum interval is deferred (a *tasks.DeferOperation) before any work; a failed refresh writes
-// its outcome to the operation and, unless it was cancelled or rate limited, records the failure
-// on the model before the error is returned.
+// its outcome to the operation and, unless it was cancelled, rate limited or deferred, records the
+// failure in the model's history before the error is returned.
 func (s *Service) HandleTask(ctx context.Context, payload *pyjson.OrderedMap, opID string) (*Refreshed, error) {
 	bankID, id := payloadString(payload, "bank_id"), payloadString(payload, "mental_model_id")
 	if bankID == "" || id == "" {
@@ -76,14 +76,15 @@ func (s *Service) HandleTask(ctx context.Context, payload *pyjson.OrderedMap, op
 	if err != nil {
 		var refusal *tasks.MentalModelRefreshError
 		var rateLimit *llm.RateLimitResetError
+		var deferred *tasks.DeferOperation
 		switch {
 		case errors.As(err, &refusal):
 			s.writeFailureMetadata(ctx, opID, refusal.Outcome, refusal.Reason)
-		case ctx.Err() != nil || errors.Is(err, context.Canceled) || errors.As(err, &rateLimit):
+		case ctx.Err() != nil || errors.Is(err, context.Canceled) || errors.As(err, &rateLimit) || errors.As(err, &deferred):
 		default:
 			s.writeFailureMetadata(ctx, opID, string(refreshtypes.OutcomeRefreshFailedError), string(refreshtypes.FailureUnexpectedError))
 			s.RecordFailure(ctx, bankID, id, refreshtypes.OutcomeRefreshFailedError, refreshtypes.FailureUnexpectedError,
-				typeAndMessage(err), !llm.IsTransientRemoteError(err))
+				typeAndMessage(err))
 		}
 		return nil, err
 	}

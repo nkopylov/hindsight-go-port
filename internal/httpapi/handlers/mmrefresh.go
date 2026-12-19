@@ -70,7 +70,8 @@ func (s *Server) MentalModelRefresh() (*refresh.Service, error) {
 				if err != nil {
 					return refresh.BankConfig{}, err
 				}
-				return refresh.BankConfig{EnableObservations: pyval.Truthy(res.Get("enable_observations"))}, nil
+				zone, _ := res.Get("default_timezone").(string)
+				return refresh.BankConfig{EnableObservations: pyval.Truthy(res.Get("enable_observations")), Timezone: zone}, nil
 			},
 			Monotonic: clock.Real{}, Encoding: rs.Encoding, ReflectMaxCompletionTokens: st.ReflectMaxCompletionTokens,
 			Temperature: st.LLMTemperatureMentalModelRefresh, StrictSchema: st.LLMStrictSchemaReflect,

@@ -6743,6 +6743,9 @@
    },
    "engine_calls": [
     [
+     "pause_automatic_refresh"
+    ],
+    [
      "webhook",
      "mental_model.refreshed",
      "failed",
@@ -6776,6 +6779,9 @@
     "kind": "return"
    },
    "engine_calls": [
+    [
+     "pause_automatic_refresh"
+    ],
     [
      "webhook",
      "mental_model.refreshed",
@@ -7089,6 +7095,9 @@
    },
    "engine_calls": [
     [
+     "pause_automatic_refresh"
+    ],
+    [
      "webhook",
      "mental_model.refreshed",
      "failed",
@@ -7122,6 +7131,9 @@
     "kind": "return"
    },
    "engine_calls": [
+    [
+     "pause_automatic_refresh"
+    ],
     [
      "webhook",
      "mental_model.refreshed",
@@ -7159,6 +7171,9 @@
    },
    "engine_calls": [
     [
+     "pause_automatic_refresh"
+    ],
+    [
      "webhook",
      "mental_model.refreshed",
      "failed",
@@ -7194,6 +7209,9 @@
     "kind": "return"
    },
    "engine_calls": [
+    [
+     "pause_automatic_refresh"
+    ],
     [
      "webhook",
      "mental_model.refreshed",
@@ -7259,6 +7277,9 @@
    },
    "engine_calls": [
     [
+     "pause_automatic_refresh"
+    ],
+    [
      "webhook",
      "mental_model.refreshed",
      "failed",
@@ -7319,6 +7340,9 @@
     "error": "UnknownPostgresError: unknown integrity code"
    },
    "engine_calls": [
+    [
+     "pause_automatic_refresh"
+    ],
     [
      "webhook",
      "mental_model.refreshed",
@@ -7381,6 +7405,9 @@
    },
    "engine_calls": [
     [
+     "pause_automatic_refresh"
+    ],
+    [
      "webhook",
      "mental_model.refreshed",
      "failed",
@@ -7411,6 +7438,9 @@
     "kind": "return"
    },
    "engine_calls": [
+    [
+     "pause_automatic_refresh"
+    ],
     [
      "webhook",
      "mental_model.refreshed",
@@ -7446,6 +7476,9 @@
    },
    "engine_calls": [
     [
+     "pause_automatic_refresh"
+    ],
+    [
      "webhook",
      "mental_model.refreshed",
      "failed",
@@ -7480,6 +7513,9 @@
    },
    "engine_calls": [
     [
+     "pause_automatic_refresh"
+    ],
+    [
      "webhook",
      "mental_model.refreshed",
      "failed",
@@ -7513,6 +7549,9 @@
     "kind": "return"
    },
    "engine_calls": [
+    [
+     "pause_automatic_refresh"
+    ],
     [
      "webhook",
      "mental_model.refreshed",
@@ -7549,6 +7588,9 @@
    },
    "engine_calls": [
     [
+     "pause_automatic_refresh"
+    ],
+    [
      "webhook",
      "mental_model.refreshed",
      "failed",
@@ -7583,6 +7625,9 @@
     "kind": "return"
    },
    "engine_calls": [
+    [
+     "pause_automatic_refresh"
+    ],
     [
      "webhook",
      "mental_model.refreshed",
@@ -7619,6 +7664,9 @@
    },
    "engine_calls": [
     [
+     "pause_automatic_refresh"
+    ],
+    [
      "webhook",
      "mental_model.refreshed",
      "failed",
@@ -7653,6 +7701,9 @@
     "kind": "return"
    },
    "engine_calls": [
+    [
+     "pause_automatic_refresh"
+    ],
     [
      "webhook",
      "mental_model.refreshed",
@@ -7834,6 +7885,9 @@
    },
    "engine_calls": [
     [
+     "pause_automatic_refresh"
+    ],
+    [
      "webhook",
      "mental_model.refreshed",
      "failed",
@@ -7892,6 +7946,9 @@
     "error": "RuntimeError: Fact extraction failed after 3 attempts"
    },
    "engine_calls": [
+    [
+     "pause_automatic_refresh"
+    ],
     [
      "webhook",
      "mental_model.refreshed",
@@ -8009,6 +8066,9 @@
    },
    "engine_calls": [
     [
+     "pause_automatic_refresh"
+    ],
+    [
      "webhook",
      "mental_model.refreshed",
      "failed",
@@ -8084,6 +8144,9 @@
    },
    "engine_calls": [
     [
+     "pause_automatic_refresh"
+    ],
+    [
      "webhook",
      "mental_model.refreshed",
      "failed",
@@ -8124,6 +8187,9 @@
    },
    "engine_calls": [
     [
+     "pause_automatic_refresh"
+    ],
+    [
      "webhook",
      "mental_model.refreshed",
      "failed",
@@ -8158,6 +8224,9 @@
     "kind": "return"
    },
    "engine_calls": [
+    [
+     "pause_automatic_refresh"
+    ],
     [
      "webhook",
      "mental_model.refreshed",
@@ -8223,6 +8292,9 @@
    },
    "engine_calls": [
     [
+     "pause_automatic_refresh"
+    ],
+    [
      "webhook",
      "mental_model.refreshed",
      "failed",
@@ -8258,6 +8330,9 @@
     "kind": "return"
    },
    "engine_calls": [
+    [
+     "pause_automatic_refresh"
+    ],
     [
      "webhook",
      "mental_model.refreshed",
@@ -8297,6 +8372,9 @@
     "kind": "return"
    },
    "engine_calls": [
+    [
+     "pause_automatic_refresh"
+    ],
     [
      "webhook",
      "mental_model.refreshed",
@@ -8367,6 +8445,9 @@
     "error": "ConcurrentAppendConflict: moved"
    },
    "engine_calls": [
+    [
+     "pause_automatic_refresh"
+    ],
     [
      "webhook",
      "mental_model.refreshed",

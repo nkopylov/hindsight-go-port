@@ -51,6 +51,9 @@ func (r *recEffects) ConsolidationFailed(_ context.Context, msg string) {
 func (r *recEffects) RefreshFailed(_ context.Context, _ error, msg string) {
 	r.calls = append(r.calls, []any{"webhook", "mental_model.refreshed", "failed", msg})
 }
+func (r *recEffects) PauseAutomaticRefresh(context.Context) {
+	r.calls = append(r.calls, []any{"pause_automatic_refresh"})
+}
 func (r *recEffects) OtherPendingConsolidation(context.Context) string {
 	r.calls = append(r.calls, []any{"find_other_pending"})
 	return r.other

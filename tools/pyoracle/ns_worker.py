@@ -237,6 +237,9 @@ async def _engine_outcome(a, err, calls):
     async def refresh_webhook(task_dict, e, msg, schema):
         calls.append(["webhook", "mental_model.refreshed", "failed", msg])
 
+    async def pause(bank_id, mental_model_id):
+        calls.append(["pause_automatic_refresh"])
+
     async def find_other(**k):
         calls.append(["find_other_pending"])
         return other
@@ -252,6 +255,7 @@ async def _engine_outcome(a, err, calls):
     eng._mark_operation_completed_and_fire_webhook = completed_webhook
     eng._fire_consolidation_webhook = cons_webhook
     eng._fire_mental_model_refresh_failed_webhook = refresh_webhook
+    eng._pause_automatic_refresh = pause
     eng._find_other_pending_consolidation = find_other
     eng._mark_operation_superseded = superseded
     eng._delete_operation_record = delete

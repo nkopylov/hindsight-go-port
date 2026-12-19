@@ -3,6 +3,8 @@ package refresh
 import (
 	"context"
 	"errors"
+	"log/slog"
+	"sync/atomic"
 	"time"
 
 	"github.com/google/uuid"
@@ -108,6 +110,23 @@ func (s *PGStore) RefreshCutoff(ctx context.Context, bankID, id string) (*time.T
 func (s *PGStore) CurrentMemorySeenAt(ctx context.Context, bankID, id string) (*time.Time, error) {
 	return s.scalarTime(ctx, "SELECT COALESCE(last_memory_seen_at, last_refreshed_at) "+
 		"FROM "+s.table(ctx, "mental_models")+" WHERE bank_id = $1 AND id = $2", bankID, id)
+}
+
+var openWritesWarned atomic.Bool
+
+// OpenWritesFloor is the earlier of this statement's start and the start of every other open
+// transaction of this database that has written something. A failed read answers nil.
+func (s *PGStore) OpenWritesFloor(ctx context.Context) *time.Time {
+	at, err := s.scalarTime(ctx, "SELECT LEAST(statement_timestamp(), ("+
+		"SELECT MIN(xact_start) FROM pg_stat_activity "+
+		"WHERE datname = current_database() AND backend_xid IS NOT NULL AND pid <> pg_backend_pid()))")
+	if err != nil {
+		if ctx.Err() == nil && !openWritesWarned.Swap(true) {
+			slog.WarnContext(ctx, "Cannot read pg_stat_activity, refresh watermark is not held back for open writes: "+err.Error())
+		}
+		return nil
+	}
+	return at
 }
 
 func (s *PGStore) NewestMemoryUpdatedAt(ctx context.Context, bankID string, q NewestQuery) (*time.Time, error) {

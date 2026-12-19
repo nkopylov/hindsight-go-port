@@ -310,6 +310,10 @@ func (f *effects) RefreshFailed(ctx context.Context, err error, msg string) {
 	f.fire(ctx, outbox.EventMentalModelRefreshed, data)
 }
 
+func (f *effects) PauseAutomaticRefresh(ctx context.Context) {
+	f.x.pauseAutomaticRefresh(ctx, payloadString(f.t, "bank_id"), payloadString(f.t, "mental_model_id"))
+}
+
 func (f *effects) OtherPendingConsolidation(ctx context.Context) string {
 	x := f.x
 	bankID := payloadString(f.t, "bank_id")
