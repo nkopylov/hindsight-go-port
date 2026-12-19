@@ -359,6 +359,15 @@ Ported:
 - `GET mental-models/search` shares one body with page search (`c7a5d560e`).
 - A client disconnect cancels page search (both prefixes), mental-model search and the observation tree. The two searches answer 499 (`919ed3ef3`).
 - Page create, update and delete routes write the audit log (`014ab790f`).
+- `POST documents/delete`: bulk document delete by `document_ids`, `id_prefix`, `tags` with `tags_match`, and `metadata`. `dry_run` answers the counts. Otherwise the route queues one `delete_documents` operation, which the Go worker runs 100 documents per transaction, with the progress counts in `result_metadata` and one graph maintenance at the end. An empty selector answers 422. `delete_documents` is a slot type, a destructive audit action and an audited route (`75e6af0c0`).
+- `POST memories/invalidate`: up to 1000 ids in one transaction, each id `invalidated`, `already_invalidated`, `not_found` or `not_curatable`, audited as `invalidate_memories`. The single and the bulk invalidate take the bank row first (`6038a52c4`, `75e6af0c0`).
+- A memory is locked before its links are deleted: on document delete, replace-on-retain, the fact-type clear and invalidate (`81382cc6c`). The bulk delete path drops the links first, as upstream 1.3.3 does. L5-DV-1 lists the extension hooks the bulk routes do not run.
+- The default bank template is applied whatever write creates the bank. A page folder as a bank's first write did not get it. Directive, mental model, page, folder, webhook and async-retain writes now share `banks.Service.WriteInBank`, which retries the whole transaction and applies the template after the commit, so webhooks and async retain also get the deadlock retry. A source scan keeps `EnsureBankExists` on a caller's transaction inside `WriteInBank` (`f0c89ac28`).
+
+Not ported as tests: `test_bulk_document_delete_store_defaults.py` and `test_bulk_invalidate_store_default.py`
+test the defaults an external memories store inherits, and the port has no store extension. The deadlock
+test runs only the paths with a Go route (`delete_one` and `delete_many` have none). httpdiff
+`testdata/http/bulk.jsonl`: 31 cases, 0 differing.
 
 Not ported as tests: upstream `test_memories_timeseries_counts_every_row_in_the_window` needs retain and
 consolidation with an LLM. The stats corpus covers the summary instead (19 cases, all equal to Python).
