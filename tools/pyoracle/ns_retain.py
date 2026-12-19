@@ -667,6 +667,11 @@ def _build_delta_contents(a):
     ]
 
 
+@fn("retain.chunk_ends_body")
+def _chunk_ends_body(a):
+    return _orc()._chunk_ends_body(_arg(a, "body", str), _arg(a, "chunk", str), _arg(a, "previous", str, None))
+
+
 @fn("retain.assert_append_extends_stored_body")
 def _assert_append(a):
     _orc().assert_append_extends_stored_body(
@@ -1123,6 +1128,23 @@ def seeds():
     add("retain.chunks_moved_since_plan", {"stored": [[5, None]], "planned": [], "written": []})
     add("retain.classify_chunk_diff", {"stored": [[0, "a"], [1, "b"], [3, "d"], [4, None]], "new_hashes": ["a", "x", "c"]})
     add("retain.build_delta_contents", {"contents": [["first", "ctx"], ["second", "other"]], "chunks": ["c0", "", "c2", "c3"], "to_process": [3, 1, 0]})
+    _conv = [{"role": "user", "content": "hi"}, {"role": "assistant", "content": "continue"}, {"role": "user", "content": "long turn cut here"}]
+    _body = json.dumps(_conv)
+    for chunk, prev in (
+        (json.dumps(_conv[1:]), json.dumps(_conv[:1])),
+        (json.dumps([{"role": "user", "content": "cut here"}]), None),
+        (json.dumps(_conv[1:2]), None),
+        (json.dumps(_conv[2:]), json.dumps(_conv[:1])),
+        (json.dumps(_conv[2:], ensure_ascii=False, indent=1), None),
+        ("\n".join(json.dumps(e) for e in _conv[1:]), None),
+        ("plain tail, end.", None),
+        ("", None),
+    ):
+        add("retain.chunk_ends_body", {"body": _body, "chunk": chunk, "previous": prev})
+    add("retain.chunk_ends_body", {"body": "Some prose. The end!", "chunk": "prose. The end", "previous": None})
+    add("retain.chunk_ends_body", {"body": "Some prose. The end!", "chunk": "Some prose.", "previous": None})
+    add("retain.chunk_ends_body", {"body": "\n".join(json.dumps(e) for e in _conv), "chunk": json.dumps(_conv[-1]), "previous": json.dumps(_conv[-2])})
+    add("retain.chunk_ends_body", {"body": json.dumps([{"t": "Grüße ü"}]), "chunk": json.dumps([{"t": "Grüße ü"}], ensure_ascii=False), "previous": None})
     add("retain.build_delta_contents", {"contents": [], "chunks": ["c0"], "to_process": [0]})
     add("retain.assert_append_extends_stored_body", {"stored_original_text": "abc", "new_body": "abc\ndef"})
     add("retain.assert_append_extends_stored_body", {"stored_original_text": None, "new_body": "x"})

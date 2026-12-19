@@ -417,8 +417,14 @@ func (p *Pipeline) trackDocument(ctx context.Context, c *tx.Conn, s *stream) err
 	d := store.DocumentTracking{BankID: s.bankID, DocumentID: s.docID, Content: s.combined, IsFirstBatch: s.isFirstBatch,
 		RetainParams: s.retainParams, DocumentTags: s.mergedTags, StoreDocumentText: s.set.StoreDocumentText,
 		Filenames: s.filenames, Changes: s.changes}
+	var err error
 	if s.isRecovery {
-		return p.Store.UpsertDocumentMetadata(ctx, c, d)
+		err = p.Store.UpsertDocumentMetadata(ctx, c, d)
+	} else {
+		err = p.Store.HandleDocumentTracking(ctx, c, d)
 	}
-	return p.Store.HandleDocumentTracking(ctx, c, d)
+	if err != nil {
+		return err
+	}
+	return store.PersistAppendApplied(ctx, c, p.Store.OperationsTable(ctx), s.appendOps, s.docID)
 }

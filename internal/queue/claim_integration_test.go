@@ -411,6 +411,13 @@ func TestClaimUpstream(t *testing.T) {
 		e.exec(`UPDATE `+e.table+` SET status = 'processing' WHERE operation_id = $1`, first.String())
 		wantIDs(e, ids(e.claimWith(unbounded, false, nil)), []string{})
 	})
+	run("a_retain_waiting_out_a_retry_holds_the_line", func(e *claimEnv) {
+		bank := e.bank("doc-bank")
+		first := retainOp(e, bank, sp("doc-a"), "one", 2)
+		retainOp(e, bank, sp("doc-a"), "two", 1)
+		e.exec(`UPDATE `+e.table+` SET next_retry_at = now() + interval '1 hour', retry_count = 1 WHERE operation_id = $1`, first.String())
+		wantIDs(e, ids(e.claimWith(unbounded, false, nil)), []string{})
+	})
 	run("claim_waits_for_a_processing_refresh", func(e *claimEnv) {
 		bank := e.bank("doc-bank")
 		first := refreshOp(e, bank, "mm-a", 2)

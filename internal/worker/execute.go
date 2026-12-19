@@ -130,6 +130,9 @@ func (x *Executor) Execute(ctx context.Context, t *Task) error {
 			slog.ErrorContext(ctx, fmt.Sprintf("Failed to check operation status %s: %v", opID, err))
 		case !alive:
 			slog.InfoContext(ctx, "Skipping cancelled operation: "+opID)
+			if len(foldMemberIDs(t)) > 1 {
+				return &tasks.DeferOperation{At: x.Engine.Clock.Now().UTC(), Reason: "a folded retain was cancelled"}
+			}
 			return nil
 		}
 	}
@@ -451,6 +454,16 @@ func (x *Executor) batchRetain(ctx context.Context, t *Task, opID string) error 
 	if err != nil {
 		return err
 	}
+	for i, it := range items {
+		if v, _ := it.Get("update_mode"); v == "append" && i < len(itemOpIDs) {
+			c := pyjson.NewOrderedMap()
+			for k, v := range it.All() {
+				c.Set(k, v)
+			}
+			c.Set("append_operation_id", itemOpIDs[i])
+			items[i] = c
+		}
+	}
 	submitted, err := x.submittedOperationIDs(ctx, itemOpIDs)
 	if err != nil {
 		return err
@@ -463,7 +476,7 @@ func (x *Executor) batchRetain(ctx context.Context, t *Task, opID string) error 
 		eventItemOpIDs = submitted
 	}
 	_, err = x.Retain.RetainBatchAsync(ctx, entry.Request{BankID: bankID, Items: items, RC: &engine.RequestContext{Internal: true},
-		DocumentTags: tags, OperationID: opID, Strategy: payloadString(t, "strategy"),
+		DocumentTags: tags, OperationID: opID, Strategy: payloadString(t, "strategy"), FoldMembers: foldMemberIDs(t),
 		OutboxFactory: x.Retain.RetainOutboxFactoryItems(bankID, eventOpID, eventItemOpIDs)})
 	if err != nil {
 		return err

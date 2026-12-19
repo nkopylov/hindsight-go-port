@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"slices"
 	"time"
 
 	"github.com/google/uuid"
@@ -26,6 +27,22 @@ func operationUUID(operationID string) (uuid.UUID, error) {
 // PersistOperationDocumentID adds documentID to the operation's result_metadata.document_ids
 // unless it is there; table is the async_operations table.
 func PersistOperationDocumentID(ctx context.Context, c *tx.Conn, table, operationID, documentID string) error {
+	return persistOperationListID(ctx, c, table, operationID, documentID, "document_ids")
+}
+
+// PersistAppendApplied records, in the transaction that writes the document's body, that the
+// body holds the text of these queued appends (result_metadata.appended_document_ids), in id order.
+func PersistAppendApplied(ctx context.Context, c *tx.Conn, table string, operationIDs []string, documentID string) error {
+	ids := slices.Sorted(slices.Values(operationIDs))
+	for _, id := range ids {
+		if err := persistOperationListID(ctx, c, table, id, documentID, "appended_document_ids"); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func persistOperationListID(ctx context.Context, c *tx.Conn, table, operationID, documentID, listKey string) error {
 	op, err := operationUUID(operationID)
 	if err != nil {
 		return err
@@ -38,11 +55,11 @@ func PersistOperationDocumentID(ctx context.Context, c *tx.Conn, table, operatio
         UPDATE `+table+`
         SET result_metadata = jsonb_set(
             COALESCE(result_metadata, '{}'::jsonb),
-            '{document_ids}',
+            '{`+listKey+`}',
             CASE
-                WHEN COALESCE(result_metadata->'document_ids', '[]'::jsonb) @> $1::jsonb
-                    THEN result_metadata->'document_ids'
-                ELSE COALESCE(result_metadata->'document_ids', '[]'::jsonb) || $1::jsonb
+                WHEN COALESCE(result_metadata->'`+listKey+`', '[]'::jsonb) @> $1::jsonb
+                    THEN result_metadata->'`+listKey+`'
+                ELSE COALESCE(result_metadata->'`+listKey+`', '[]'::jsonb) || $1::jsonb
             END,
             true
         ),

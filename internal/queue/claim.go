@@ -414,7 +414,8 @@ func claimConsolidationNotLike(ctx context.Context, c querier, table string, cla
 }
 
 // FetchFoldableRetainPeers locks up to limit pending retains queued behind a claimed retain of the
-// same bank and serialization key, oldest first.
+// same bank and serialization key, oldest first, and keeps those before the first one still waiting
+// out a retry.
 func FetchFoldableRetainPeers(ctx context.Context, c *tx.Conn, table, bankID, key string, limit int) ([]Row, error) {
 	return fetchFoldableRetainPeers(ctx, c, table, bankID, key, limit)
 }
@@ -424,14 +425,14 @@ func fetchFoldableRetainPeers(ctx context.Context, c querier, table, bankID, key
 		return nil, nil
 	}
 	rows, err := c.Query(ctx, `
-            SELECT operation_id, task_payload, retry_count
+            SELECT operation_id, task_payload, retry_count,
+                   CASE WHEN next_retry_at IS NULL OR next_retry_at <= NOW() THEN 1 ELSE 0 END AS ready
             FROM `+table+`
             WHERE status = 'pending'
               AND task_payload IS NOT NULL
               AND operation_type = 'retain'
               AND bank_id = $1
               AND serialization_key = $2
-              AND (next_retry_at IS NULL OR next_retry_at <= NOW())
             ORDER BY created_at, operation_id
             LIMIT $3
             FOR UPDATE SKIP LOCKED
@@ -441,16 +442,23 @@ func fetchFoldableRetainPeers(ctx context.Context, c querier, table, bankID, key
 	}
 	defer rows.Close()
 	var out []Row
+	done := false
 	for rows.Next() {
 		var r Row
 		var retry *int
-		if err := rows.Scan(&r.OperationID, &r.TaskPayload, &retry); err != nil {
+		var ready int
+		if err := rows.Scan(&r.OperationID, &r.TaskPayload, &retry, &ready); err != nil {
 			return nil, err
 		}
 		if retry != nil {
 			r.RetryCount = *retry
 		}
-		out = append(out, r)
+		if ready == 0 {
+			done = true
+		}
+		if !done {
+			out = append(out, r)
+		}
 	}
 	return out, rows.Err()
 }
