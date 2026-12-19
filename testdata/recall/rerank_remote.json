@@ -1185,6 +1185,149 @@
    }
   ]
  },
+ "openrouter_extra_body": {
+  "calls": [
+   {
+    "scores": [
+     {
+      "f64": "3ff0000000000000"
+     },
+     {
+      "f64": "3fd0000000000000"
+     }
+    ],
+    "served": null,
+    "provider": "cohere"
+   }
+  ],
+  "primary": "cohere",
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/api/v1/rerank",
+    "headers": {
+     "authorization": "Bearer o",
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.3"
+    },
+    "body": "{\"model\": \"m2\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"provider\": {\"zdr\": true, \"data_collection\": \"deny\"}}"
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "cohere",
+    "model": "cohere/rerank-v3.5",
+    "scope": "rerank",
+    "input": {
+     "queries": [
+      "Where does Alice live?"
+     ],
+     "documents": [
+      "[Date: May 08, 2023 (2023-05-08)] chat: Berlin",
+      "Привет 🧠 \"x\"\n"
+     ]
+    },
+    "output": {
+     "scores": [
+      {
+       "f64": "3ff0000000000000"
+      },
+      {
+       "f64": "3fd0000000000000"
+      }
+     ]
+    },
+    "input_count": 2,
+    "error": null
+   }
+  ]
+ },
+ "openrouter_extra_body_member": {
+  "calls": [
+   {
+    "scores": [
+     {
+      "f64": "3ff0000000000000"
+     },
+     {
+      "f64": "3fd0000000000000"
+     }
+    ],
+    "served": "cohere",
+    "provider": "cohere"
+   }
+  ],
+  "primary": "siliconflow",
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "authorization": "Bearer stub-key",
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.3"
+    },
+    "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
+   },
+   {
+    "method": "POST",
+    "path": "/api/v1/rerank",
+    "headers": {
+     "authorization": "Bearer o",
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.3"
+    },
+    "body": "{\"model\": \"cohere/rerank-v3.5\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"provider\": {\"order\": [\"a\"]}}"
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "siliconflow",
+    "model": "stub-rerank",
+    "scope": "rerank",
+    "input": {
+     "queries": [
+      "Where does Alice live?"
+     ],
+     "documents": [
+      "[Date: May 08, 2023 (2023-05-08)] chat: Berlin",
+      "Привет 🧠 \"x\"\n"
+     ]
+    },
+    "output": null,
+    "input_count": 2,
+    "error": "UpstreamHTTPError"
+   },
+   {
+    "provider": "cohere",
+    "model": "cohere/rerank-v3.5",
+    "scope": "rerank",
+    "input": {
+     "queries": [
+      "Where does Alice live?"
+     ],
+     "documents": [
+      "[Date: May 08, 2023 (2023-05-08)] chat: Berlin",
+      "Привет 🧠 \"x\"\n"
+     ]
+    },
+    "output": {
+     "scores": [
+      {
+       "f64": "3ff0000000000000"
+      },
+      {
+       "f64": "3fd0000000000000"
+      }
+     ]
+    },
+    "input_count": 2,
+    "error": null
+   }
+  ]
+ },
  "permanent_status": {
   "calls": [
    {
