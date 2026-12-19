@@ -294,14 +294,14 @@ func (s *Store) bm25Text(ctx context.Context, c *tx.Conn, st *config.StaticConfi
 // BM25Text is bm25Text with the term statistics read from table's search_vector in language.
 func (s *Store) BM25Text(ctx context.Context, c *tx.Conn, st *config.StaticConfig, tokens []string, table, language string) string {
 	selected := tokens
-	if st.TextSearchExtension == "native" && NeedsTermSelection(tokens, st.Bm25MaxQueryTerms, st.Bm25SelectiveTerms) {
+	if st.TextSearchExtension == "native" && NeedsTermSelection(tokens, st.Bm25MaxQueryTerms, st.TextSearchExtensionNativeMaxTermDocFreq, st.Bm25SelectiveTerms) {
 		var rows []TermDF
 		if recs, err := fetchRecall(ctx, c, s.TermDFSQL(ctx, tokens, table, language)); err == nil {
 			rows = termDFRows(recs)
 		} else {
 			slog.Debug("BM25 term-df lookup failed; falling back to first-N cap", "error", err)
 		}
-		selected = SelectSelectiveTokens(tokens, rows, st.Bm25MaxQueryTerms)
+		selected = SelectSelectiveTokens(tokens, rows, st.Bm25MaxQueryTerms, st.TextSearchExtensionNativeMaxTermDocFreq)
 	}
 	return BM25QueryText(selected, st.Bm25MaxQueryTerms)
 }

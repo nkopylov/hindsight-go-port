@@ -573,6 +573,18 @@ Tests:
   matrix kernel is scalar float32 (7.7 GMAC/s); a SIMD kernel would close most of the gap. The loaded parser
   holds 19.7 MiB of heap, once per process.
 
+### L3 recall (PR 2): fusion, temporal proximity, BM25 ceiling
+
+| Commit | Go | Tests |
+|---|---|---|
+| `96745927a` fusion keeps every arm's score | RRF and interleave fill the fields the first-seen row lacks from the other arms' rows (`fusion.mergeRetrieval`, first non-nil wins, on a copy) | `TestPortedMergedCandidateCarriesEveryArmsScore`; `TestOracleFusion` now compares the merged row's similarity, bm25, activation and temporal proximity (fails without the change) |
+| `3685ffa08` distance to the window | `windowProximity`: 1 inside the window, decay from the nearest edge, 0 outside a window of no length | ported `test_temporal_window_proximity.py` (pure parts); oracle `recall.row_proximity`, 50 000 cases, 0 mismatches |
+| `e1f043f10` a span covering the day is on time | `rowProximity` replaces the midpoint best date | as above |
+| `b46dfa705`, `26c4f842e` (BM25 part) | `text_search_extension_native_max_term_doc_freq` (default 1.0, off) drops common native query terms, keeping the rarest; the range check is in config validation | ported ceiling cases of `test_bm25_term_selection.py` |
+
+`TestRecallHTTPGolden` (stage-1b `public-noindex` snapshot) on PR 1 + PR 2: 1 of 180 bodies differs (`en-0130`, a
+German date only text2date finds); with the text2date PR merged as well, 0 of 180.
+
 ## v1.3.0..47831d5, 2026-12-15 (rehearsal, P6.20)
 
 A triage rehearsal on a real range. Nothing was ported. `47831d5` is upstream `main`, not a release: no tag
