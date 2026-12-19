@@ -2796,3 +2796,5 @@ internal/llm/openaicompat.ParseJSONReply	engine/providers/openai_compatible_llm.
 internal/llm/anthropic.LLM.recordRetried	engine/providers/openai_compatible_llm.py:442	L5
 internal/llm/gemini.LLM.recordRetried	engine/providers/openai_compatible_llm.py:442	L5
 internal/llm/gemini.New	engine/providers/gemini_llm.py:254	L5
+internal/llm/toolschema.WithSchemaOnTurn	engine/providers/tools_via_schema.py:332	L5
+internal/llm/openaicompat.ensureJSONWord	engine/providers/openai_compatible_llm.py:731	L5

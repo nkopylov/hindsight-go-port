@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/llm/toolschema"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 )
@@ -176,12 +177,18 @@ func (l *LLM) buildRequest(ctx context.Context, p llm.CallParams) request {
 			enforce := schema != nil && jsonMode && l.opts.EnforceSchema
 			if schema != nil && len(messages) > 0 {
 				msg := "\n\n" + schemaInstruction + "\n" + compact(schema)
-				first := messages[0].(*pyjson.OrderedMap)
-				content, _ := first.Get("content")
-				if role, _ := first.Get("role"); role == "system" {
-					first.Set("content", content.(string)+msg)
+				_, toolTurn := p.ResponseFormat.(*toolschema.Format)
+				if onTurn := toolschema.WithSchemaOnTurn(toolTurn, messages, msg); onTurn != nil {
+					messages = onTurn
+					body.Set("messages", messages)
 				} else {
-					first.Set("content", msg+"\n\n"+content.(string))
+					first := messages[0].(*pyjson.OrderedMap)
+					content, _ := first.Get("content")
+					if role, _ := first.Get("role"); role == "system" {
+						first.Set("content", content.(string)+msg)
+					} else {
+						first.Set("content", msg+"\n\n"+content.(string))
+					}
 				}
 			}
 			if enforce {
@@ -264,8 +271,9 @@ func compact(v any) string {
 	return s
 }
 
-// ensureJSONWord prepends the json hint to the last user message when no user message
-// mentions "json", or appends a user message with it when there is none.
+// ensureJSONWord appends the json hint to the last user message when no user message mentions
+// "json" (after its text, so the prefix a tool loop resends stays cached), or appends a user
+// message with it when there is none.
 func ensureJSONWord(messages []any) []any {
 	out := make([]any, len(messages))
 	var users []int
@@ -292,6 +300,6 @@ func ensureJSONWord(messages []any) []any {
 	}
 	last := out[users[len(users)-1]].(*pyjson.OrderedMap)
 	c, _ := last.Get("content")
-	last.Set("content", jsonModeUserHint+"\n\n"+c.(string))
+	last.Set("content", c.(string)+"\n\n"+jsonModeUserHint)
 	return out
 }
