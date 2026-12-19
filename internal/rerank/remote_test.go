@@ -292,7 +292,7 @@ func goldenArgs() map[string]remoteArgs {
 		"openrouter": {Env: map[string]string{"HINDSIGHT_API_RERANKER_PROVIDER": "openrouter", "HINDSIGHT_API_LLM_API_KEY": "o",
 			"HINDSIGHT_API_RERANKER_OPENROUTER_BASE_URL": "{url}/api/v1/rerank"}, Replies: ok, Calls: two},
 		"openrouter_extra_body": {Env: map[string]string{"HINDSIGHT_API_RERANKER_PROVIDER": "openrouter", "HINDSIGHT_API_LLM_API_KEY": "o",
-			"HINDSIGHT_API_RERANKER_OPENROUTER_BASE_URL": "{url}/api/v1/rerank",
+			"HINDSIGHT_API_RERANKER_OPENROUTER_BASE_URL":   "{url}/api/v1/rerank",
 			"HINDSIGHT_API_RERANKER_OPENROUTER_EXTRA_BODY": `{"provider": {"zdr": true, "data_collection": "deny"}, "model": "m2"}`},
 			Replies: ok, Calls: two},
 		"openrouter_extra_body_member": {Env: siliconflowEnv("MAX_RETRIES", "0", "1_PROVIDER", "openrouter", "1_OPENROUTER_API_KEY", "o",
