@@ -15,6 +15,8 @@ import (
 //go:generate cp ../../../testdata/schemas/consolidation/facts-strict-0/strict.json ../../../testdata/schemas/consolidation/facts-strict-0/provider.json static/consolidation/facts-strict-0/
 //go:generate mkdir -p static/delta/operations
 //go:generate cp ../../../testdata/schemas/delta/operations/strict.json ../../../testdata/schemas/delta/operations/provider.json static/delta/operations/
+//go:generate mkdir -p static/scan/split
+//go:generate cp ../../../testdata/schemas/scan/split/strict.json ../../../testdata/schemas/scan/split/provider.json static/scan/split/
 
 //go:embed static
 var staticFS embed.FS
@@ -44,6 +46,9 @@ func ConsolidationDedup() *Schema {
 
 // DeltaOperations is the delta and retraction passes' operation list model.
 func DeltaOperations() *Schema { return golden("DeltaOperationList", "delta/operations") }
+
+// ScanSplit is the scan chunking split call's model.
+func ScanSplit() *Schema { return golden("Split", "scan/split") }
 
 // ConsolidationFacts is the per-batch consolidation model with the batch's fact ids pinned as
 // the enum of fact_id, in the given order.

@@ -97,6 +97,7 @@ func SettingsFrom(s *config.StaticConfig, get func(name string) any) (Settings, 
 		StrictSchema:           s.LLMStrictSchemaRetain,
 		MaxCompletionTokens:    s.RetainMaxCompletionTokens,
 		BatchEnabled:           s.RetainBatchEnabled,
+		Chunking:               resolvedStr(get, "retain_chunking"),
 		ChunkContextTokens:     s.RetainChunkContextTokens,
 		Tokens:                 enc,
 	}, nil

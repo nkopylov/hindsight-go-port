@@ -103,6 +103,8 @@ func TestGolden(t *testing.T) {
 				s = ConsolidationFacts(e.IDs)
 			case e.ID == "delta/operations":
 				s = DeltaOperations()
+			case e.ID == "scan/split":
+				s = ScanSplit()
 			case laterTasks[group] != "":
 				v, err := pyjson.LoadsString(wantProvider)
 				if err != nil {

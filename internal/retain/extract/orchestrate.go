@@ -15,6 +15,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/chunking"
+	"github.com/nkopylov/hindsight-go-port/internal/retain/scan"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 )
 
@@ -38,6 +39,8 @@ type Settings struct {
 	StrictSchema        bool
 	MaxCompletionTokens int
 	BatchEnabled        bool
+	// Chunking is retain_chunking: "fixed", or "scan" (package scan).
+	Chunking string
 	// ChunkContextTokens is retain_chunk_context_tokens: the neighbours' share, 0 for none.
 	ChunkContextTokens int
 	Tokens             *tokenizer.Encoding
@@ -411,6 +414,9 @@ func (x *Extractor) FromContents(ctx context.Context, contents []Content) (Resul
 	if x.Settings.Mode == "chunks" {
 		facts, chunks, err := ExtractFactsChunks(contents, func(t string) ([]string, error) { return x.chunkText(t), nil })
 		return Result{Facts: facts, Chunks: chunks}, err
+	}
+	if scan.Applies(x.Settings.Chunking, x.Settings.Mode, x.Settings.BatchEnabled) {
+		return x.fromContentsScan(ctx, contents)
 	}
 	if x.Settings.BatchEnabled {
 		return Result{}, ErrBatchAPI

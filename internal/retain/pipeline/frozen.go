@@ -154,7 +154,8 @@ type frozenAppend struct {
 func chunkForDelta(x *extract.Extractor, texts ...string) []string {
 	var out []string
 	for _, t := range texts {
-		out = append(out, chunking.ChunkText(t, x.Settings.ChunkSize, chunkOptions(x))...)
+		size, opt := contentChunking(x, t)
+		out = append(out, chunking.ChunkText(t, size, opt)...)
 	}
 	return out
 }

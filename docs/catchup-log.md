@@ -383,8 +383,7 @@ target (DV6-10).
 - `89c47b2c5`: `RETAIN_MAX_COMPLETION_TOKENS` is compared to the chunk size converted at ~4 chars per token
   (rounded up), and the startup message names both (`3000 chars ≈ 750 tokens`). `TestOracleStartupErrors` is green.
 - `8c67c156b` (start only): `engine/retain/scan.py` joins the prompt check modules and `SPLIT_PROMPT` is extracted
-  as `retain/scan_split`. The scan chunker itself (outline, split call, pieces, extractor and sub-batch hooks, the
-  `Split` response schema) is not ported yet.
+  as `retain/scan_split`. The scan chunker itself is PR 6.
 
 ### L1: queued appends, frozen append chunks, structured entry split, tail-only redaction (PR 4)
 
@@ -417,6 +416,28 @@ The phase-4 SQL renderer (`tools/goldens/render_sql_phase4.py`) stops at 1.3.3 o
 `read_document_base` drive step matches 1.3.3; `hsrun drive --a python --b go` of `store/chunks.json` and
 `store/document.json` is identical.
 Not ported: the hook cases of `test_memory_review_hooks.py` and `test_95d` (no operation validator, DV-09).
+
+### L1: scan chunking (PR 6)
+
+- `8c67c156b`: `internal/retain/scan` cuts a conversation (JSON lines, or one JSON array of turns with a
+  `content`) into pieces of work: an outline of one line per turn, one `retain_scan_split` call per window of 1000
+  turns (`retain/scan_split`, response model `Split`), pieces with no gaps, none under 3 turns, none over 40,000
+  characters. On a bank with `retain_chunking=scan` (not in `chunks` mode, not with batch extraction) the
+  streaming and delta paths store a conversation as one chunk (2,000,000-character chunk size), the sub-batch
+  split leaves such a retain whole, and the extractor extracts each piece as one chunk and maps the facts back
+  to their item (`Extractor.fromContentsScan`). A split reply that misses the schema is asked again, up to 5 times.
+  Prose on the same bank is chunked as before. The dry run keeps fixed chunking, as upstream does.
+- Tests: the cases of `test_retain_scan.py` (`internal/retain/scan`, `TestScanExtractionReadsEachPieceWholeAndMapsItsFactsBack`),
+  `test_scan_chunking_keeps_a_conversation_whole_and_chunks_prose_as_usual`, and
+  `TestScanBankKeepsAConversationWholeUpstream` (integration, MockLLM: one stored chunk, 1 split call, 2 extraction
+  calls; 3 chunks without the sub-batch check). Oracle `TestOracleScan`: `turn_lines`, `parse_turns`, `outline`,
+  `pieces_from_starts`, `Split` validation, `split_pieces` (prompts included), `reads_whole_document`, 20,000
+  cases each, 0 differing. Golden `testdata/schemas/scan/split` (`jsonschema.ScanSplit`, `TestGolden`).
+- `tools/schemas/dump_schemas.py --check` passes again: it writes the `scan/split` golden, the reflect `done` and
+  `next-call-default` goldens are regenerated from 1.3.3 (they still held the 1.3.0 `depth` argument; Go checks
+  them by transform only), and the MCP README header says 1.3.3 as the committed file already did.
+- Not ported: `test_scan_split_llm.py`, `test_concise_keeps_threads_llm.py` (live model), the control-plane and
+  client changes.
 
 ### L5 LLM layer
 
