@@ -236,9 +236,14 @@ func (r Ranker) Rank(ctx context.Context, c *tx.Conn, bankID, query string, embe
 		var h Hit
 		var content *string
 		var score pgtype.Numeric
+		var keyword *float32
 		if err := q.Scan(&h.ID, &h.Name, &h.MentalModelID, &content, &h.SourceQuery, &h.UpdatedAt, &score,
-			&h.Scores.Semantic, &h.Scores.Keyword); err != nil {
+			&h.Scores.Semantic, &keyword); err != nil {
 			return nil, err
+		}
+		if keyword != nil {
+			k := float64(*keyword)
+			h.Scores.Keyword = &k
 		}
 		h.Snippet = Snippet(content)
 		if h.Scores.Final, err = ScoreFloat(score); err != nil {

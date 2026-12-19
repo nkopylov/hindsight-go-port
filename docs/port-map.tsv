@@ -2880,3 +2880,17 @@ internal/store/pg.Store.InvalidateMemories	engine/memories/pg/writes.py:484	L5
 internal/store/pg.Store.InvalidateMemory	engine/memories/pg/writes.py:478	L5
 internal/store/pg.Store.snapshotCausalLinks	engine/memories/pg/links.py:951	L5
 internal/banks.Service.WriteInBank	engine/memory_engine.py:16512	L5
+internal/pages.Ranker.Rank	engine/memory_engine.py:22568	L4
+internal/pages.Ranker.filters	engine/memory_engine.py:22595	L4
+internal/pages.Service.Ranker	engine/memory_engine.py:22568	L4
+internal/pages.floorGate	engine/memory_engine.py:22724	L4
+internal/pages.CheckMinScores	engine/memory_engine.py:22532	L4
+internal/pages.MinScores	engine/response_models.py:425	L4
+internal/pages.Scores	engine/response_models.py:381	L4
+internal/pages.Scores.Dump	engine/response_models.py:381	L4
+internal/pages.optFloat	engine/response_models.py:381	L4
+internal/httpapi/handlers.pageMinScoresQuery	api/http.py:4068	L4
+internal/httpapi/handlers.modelFloat	api/http.py:4068	L4
+internal/httpapi/handlers.jsonErrorsRepr	api/http.py:4085	L4
+internal/httpapi/handlers.basicAsMetadata	api/http.py:6929	L4
+internal/mcp/backend.pageFloors	mcp_tools.py:2859	L4
