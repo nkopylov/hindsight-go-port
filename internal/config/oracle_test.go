@@ -449,3 +449,41 @@ func TestOracleRandomEnv(t *testing.T) {
 	}
 	t.Logf("random env: seed %d, cases %d, mismatches %d, NaN/Infinity JSON refused (DV-20) %d", seed, *oracleN, mismatch, refusedJSON)
 }
+
+// TestOracleReflectBudget draws the settings from_env sizes the reflect budget from (#7260).
+func TestOracleReflectBudget(t *testing.T) {
+	o := startOracle(t)
+	r := rand.New(rand.NewPCG(20261219, 1))
+	providers := []string{"ollama", "Ollama", "openai", ""}
+	ints := []string{"", "0", "1", "4096", "8192", "32768", "131072", "1000000", "50000"}
+	for i := range 600 {
+		env := []string{"HINDSIGHT_API_LLM_API_KEY=k", "HINDSIGHT_API_LLM_PROVIDER=" + []string{"ollama", "Ollama", "openai"}[r.IntN(3)]}
+		for _, k := range []string{"REFLECT_LLM_PROVIDER", "MENTAL_MODEL_REFRESH_LLM_PROVIDER"} {
+			if v := providers[r.IntN(len(providers))]; v != "" || r.IntN(2) == 0 {
+				env = append(env, "HINDSIGHT_API_"+k+"="+v)
+			}
+		}
+		for _, prefix := range []string{"", "REFLECT_", "MENTAL_MODEL_REFRESH_", "RETAIN_"} {
+			for n := range r.IntN(3) {
+				base := fmt.Sprintf("HINDSIGHT_API_%sLLM_%d_", prefix, n+1)
+				env = append(env, base+"PROVIDER="+providers[r.IntN(3)], base+"API_KEY=k")
+			}
+		}
+		for _, k := range []string{"LLM_OLLAMA_NUM_CTX", "REFLECT_MAX_COMPLETION_TOKENS", "REFLECT_MAX_CONTEXT_TOKENS"} {
+			if v := ints[r.IntN(len(ints))]; v != "" || r.IntN(2) == 0 {
+				env = append(env, "HINDSIGHT_API_"+k+"="+v)
+			}
+		}
+		py, perr := pyFromEnv(t, o, env)
+		c, gerr := Parse(env)
+		if (perr == nil) != (gerr == nil) {
+			t.Errorf("case %d %v: python err %v, go err %v", i, env, perr, gerr)
+			continue
+		}
+		if perr == nil {
+			for _, d := range compareValues(py, c, false) {
+				t.Errorf("case %d %v: %s", i, env, d)
+			}
+		}
+	}
+}
