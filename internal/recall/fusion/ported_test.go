@@ -443,3 +443,30 @@ func TestPortedCount(t *testing.T) {
 		t.Fatalf("%d ported cases, want >= %d", n, portedMin)
 	}
 }
+
+// Port of tests/test_fusion_merges_arm_signals.py (96745927a).
+func TestPortedMergedCandidateCarriesEveryArmsScore(t *testing.T) {
+	f := func(v float64) *float64 { return &v }
+	r := func() *recall.RetrievalResult {
+		return &recall.RetrievalResult{ID: "x", Text: "Alice hiked the Dolomites", FactType: "world"}
+	}
+	for name, fuse := range map[string]func([][]*recall.RetrievalResult) []*recall.MergedCandidate{
+		"rrf":        func(l [][]*recall.RetrievalResult) []*recall.MergedCandidate { return ReciprocalRankFusion(l, DefaultK) },
+		"interleave": InterleaveFusion,
+	} {
+		semantic, bm25, graph, temporal := r(), r(), r(), r()
+		semantic.Similarity, bm25.BM25Score, graph.Activation = f(0.9), f(3.2), f(0.4)
+		temporal.TemporalScore, temporal.TemporalProximity = f(0.87), f(0.87)
+		out := fuse([][]*recall.RetrievalResult{{semantic}, {bm25}, {graph}, {temporal}})
+		if len(out) != 1 {
+			t.Fatalf("%s: %d candidates", name, len(out))
+		}
+		m := out[0].Retrieval
+		if *m.Similarity != 0.9 || *m.BM25Score != 3.2 || *m.Activation != 0.4 || *m.TemporalScore != 0.87 || *m.TemporalProximity != 0.87 {
+			t.Errorf("%s: merged %+v", name, m)
+		}
+		if semantic.TemporalProximity != nil {
+			t.Errorf("%s: the semantic arm's row was changed", name)
+		}
+	}
+}
