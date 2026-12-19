@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
+	"github.com/nkopylov/hindsight-go-port/internal/configresolver"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
@@ -25,6 +26,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/chunking"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/pipeline"
+	"github.com/nkopylov/hindsight-go-port/internal/retain/scan"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/split"
 	retainstore "github.com/nkopylov/hindsight-go-port/internal/retain/store"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
@@ -423,14 +425,19 @@ func (s *Service) runExecution(ctx context.Context, req Request, items []pipelin
 	}
 	total := s.countTokens(items)
 	budget := s.Engine.Config.Static.RetainBatchTokens
-	applied := false
+	onePass := false
 	if total > budget {
 		var err error
-		if applied, err = s.isAppliedAppend(ctx, items); err != nil {
+		if onePass, err = s.isAppliedAppend(ctx, items); err != nil {
 			return Result{}, err
 		}
+		if !onePass {
+			if onePass, err = s.readsAWholeDocument(ctx, req, items); err != nil {
+				return Result{}, err
+			}
+		}
 	}
-	if total <= budget || applied {
+	if total <= budget || onePass {
 		stage.Set(ctx, "batch_retain.sub_batch.1")
 		out, err := s.Internal(ctx, InternalRequest{BankID: req.BankID, Items: items, DocumentID: req.DocumentID, IsFirstBatch: true,
 			FactTypeOverride: req.FactTypeOverride, DocumentTags: req.DocumentTags, OperationID: req.OperationID,
@@ -460,19 +467,44 @@ func (s *Service) isAppliedAppend(ctx context.Context, items []pipeline.Item) (b
 	return len(applied) > 0, err
 }
 
-func (s *Service) chunkingOf(ctx context.Context, req Request) (split.Chunking, split.Screen, error) {
+// retainConfig is the configuration a retain runs under, strategy overrides applied.
+func (s *Service) retainConfig(ctx context.Context, req Request) (*configresolver.Resolved, error) {
 	res, err := s.Engine.Resolver.Resolve(ctx, req.BankID, true)
 	if err != nil {
-		return split.Chunking{}, split.Screen{}, err
+		return nil, err
 	}
 	strategy := req.Strategy
 	if strategy == "" {
 		strategy, _ = res.Get("retain_default_strategy").(string)
 	}
 	if strategy != "" {
-		if res, err = s.Engine.Resolver.ApplyStrategy(res, strategy); err != nil {
-			return split.Chunking{}, split.Screen{}, err
+		return s.Engine.Resolver.ApplyStrategy(res, strategy)
+	}
+	return res, nil
+}
+
+// readsAWholeDocument reports whether scan chunking keeps one of items whole (a conversation), so
+// the retain must not be sliced into sub-batches.
+func (s *Service) readsAWholeDocument(ctx context.Context, req Request, items []pipeline.Item) (bool, error) {
+	res, err := s.retainConfig(ctx, req)
+	if err != nil {
+		return false, err
+	}
+	chunking, _ := res.Get("retain_chunking").(string)
+	mode, _ := res.Get("retain_extraction_mode").(string)
+	applies := scan.Applies(chunking, mode, res.Static.RetainBatchEnabled)
+	for _, it := range items {
+		if content, _ := get(it, "content").(string); scan.ReadsWholeDocument(applies, content) {
+			return true, nil
 		}
+	}
+	return false, nil
+}
+
+func (s *Service) chunkingOf(ctx context.Context, req Request) (split.Chunking, split.Screen, error) {
+	res, err := s.retainConfig(ctx, req)
+	if err != nil {
+		return split.Chunking{}, split.Screen{}, err
 	}
 	size, err := intSetting(res.Get("retain_chunk_size"), "retain_chunk_size")
 	if err != nil {

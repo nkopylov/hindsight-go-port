@@ -1,0 +1,17 @@
+{
+  "properties": {
+    "starts": {
+      "description": "the turn id where each piece of work begins, in order",
+      "items": {
+        "type": "integer"
+      },
+      "title": "Starts",
+      "type": "array"
+    }
+  },
+  "required": [
+    "starts"
+  ],
+  "title": "Split",
+  "type": "object"
+}

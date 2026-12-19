@@ -8298,12 +8298,19 @@
     "provider.json": "925a0a4a2c90695003253a81323a0a0621a2d1ecef0262c16839e68c6a66bf0b"
   },
   {
+    "id": "scan/split",
+    "model": "Split",
+    "note": "scan chunking split call",
+    "strict.json": "2fb597ca6e37ce331e958b13800ae1c25028572ca95df3ff5c4b9c2df6929894",
+    "provider.json": "7dd62423bfd3d852f16196689c9fbb498b87c73ce5f60b0e53d8a0babb491558"
+  },
+  {
     "id": "reflect/done-default-handles_none",
     "model": "done",
     "tools": {},
     "handles": {},
-    "strict.json": "8125d34bd3d879af1d13c96ce3c520463635998a424559523d4b41eb8a24d830",
-    "provider.json": "8125d34bd3d879af1d13c96ce3c520463635998a424559523d4b41eb8a24d830"
+    "strict.json": "132238da6a59dba039a1d585af8b4ab91f48d63aa0576685433b886166e8b85e",
+    "provider.json": "132238da6a59dba039a1d585af8b4ab91f48d63aa0576685433b886166e8b85e"
   },
   {
     "id": "reflect/done-default-handles_one-fact",
@@ -8312,8 +8319,8 @@
     "handles": {
       "f": 1
     },
-    "strict.json": "eba5a69053773aa80b41bd770dbb33b8a0cb415e2a5a2858bb15e7a9dfb8b53c",
-    "provider.json": "eba5a69053773aa80b41bd770dbb33b8a0cb415e2a5a2858bb15e7a9dfb8b53c"
+    "strict.json": "bcc8df316b079d6f18d96beb312db8bf7e578b30882beb1e241e7057fb840ea2",
+    "provider.json": "bcc8df316b079d6f18d96beb312db8bf7e578b30882beb1e241e7057fb840ea2"
   },
   {
     "id": "reflect/done-default-handles_mixed",
@@ -8324,8 +8331,8 @@
       "o": 2,
       "p": 1
     },
-    "strict.json": "a37a4e35f183fe68cdb9cdd74eacc7d1999dc258fabfb9ab663c4b6af6fcb671",
-    "provider.json": "a37a4e35f183fe68cdb9cdd74eacc7d1999dc258fabfb9ab663c4b6af6fcb671"
+    "strict.json": "5bdc80f007f3e4826786acd77af11c8c9f2520aa5fe55d5b73654caf03682aa0",
+    "provider.json": "5bdc80f007f3e4826786acd77af11c8c9f2520aa5fe55d5b73654caf03682aa0"
   },
   {
     "id": "reflect/done-directives-handles_none",
@@ -8450,8 +8457,8 @@
     "tools": {},
     "tool_choice": "required",
     "note": "loop turn: done withheld",
-    "strict.json": "33dca82eb04a197685da7255caa5fffafca984c32134776db987b1d8c211911e",
-    "provider.json": "33dca82eb04a197685da7255caa5fffafca984c32134776db987b1d8c211911e"
+    "strict.json": "bf28fcd0f98462c0f3051e4d0a630de97056c710a4877834e2b0866f1a4deb13",
+    "provider.json": "bf28fcd0f98462c0f3051e4d0a630de97056c710a4877834e2b0866f1a4deb13"
   },
   {
     "id": "structured-output/flat",

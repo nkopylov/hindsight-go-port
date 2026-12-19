@@ -19,6 +19,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/retain/embed"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/extract"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/links"
+	"github.com/nkopylov/hindsight-go-port/internal/retain/scan"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/store"
 	"golang.org/x/sync/errgroup"
 )
@@ -190,6 +191,19 @@ func chunkOptions(x *extract.Extractor) chunking.Options {
 	return chunking.Options{StructuredChunkSize: x.Settings.StructuredChunkSize, MaxAttachmentsPerChunk: &maxAtt}
 }
 
+// wholeDocumentChars is the chunk size of a conversation scan chunking cuts itself.
+const wholeDocumentChars = 2_000_000
+
+// contentChunking is the chunk size and limits for text: whole for a conversation on a scan bank.
+func contentChunking(x *extract.Extractor, text string) (int, chunking.Options) {
+	size, opt := x.Settings.ChunkSize, chunkOptions(x)
+	if scan.ReadsWholeDocument(scan.Applies(x.Settings.Chunking, x.Settings.Mode, x.Settings.BatchEnabled), text) {
+		whole := wholeDocumentChars
+		size, opt.StructuredChunkSize = whole, &whole
+	}
+	return size, opt
+}
+
 // extracted is one pre-chunk after extraction and embedding.
 type extracted struct {
 	globalIdx int
@@ -206,9 +220,9 @@ func (p *Pipeline) streamRetain(ctx context.Context, req Request, prep *Prep, ch
 	contents := prep.Contents
 	var preChunks []string
 	var chunkToContent []int
-	opt := chunkOptions(x)
 	for ci, c := range contents {
-		for ch := range chunking.IterChunks(c.Content, x.Settings.ChunkSize, opt) {
+		size, opt := contentChunking(x, c.Content)
+		for ch := range chunking.IterChunks(c.Content, size, opt) {
 			preChunks = append(preChunks, ch)
 			chunkToContent = append(chunkToContent, ci)
 		}

@@ -680,6 +680,72 @@ def _assert_append(a):
     return None
 
 
+# ---- scan chunking (1.3.3, 8c67c156b) ------------------------------------------------------
+
+
+def _scan():
+    return _hs("engine.retain.scan")
+
+
+def _scan_turns(a):
+    return [_scan().Turn(r, t, at) for r, t, at in _arg(a, "turns", list)]
+
+
+@fn("retain.scan_turn_lines")
+def _scan_turn_lines(a):
+    return _scan().turn_lines(_arg(a, "content", str))
+
+
+@fn("retain.scan_parse_turns")
+def _scan_parse_turns(a):
+    return [[t.role, t.text, t.at] for t in _scan().parse_turns(_arg(a, "lines", list))]
+
+
+@fn("retain.scan_outline")
+def _scan_outline(a):
+    return _scan().outline(_scan_turns(a), _arg(a, "first_id", int, 0))
+
+
+@fn("retain.scan_pieces_from_starts")
+def _scan_pieces(a):
+    return _scan().pieces_from_starts(_scan_turns(a), _arg(a, "starts", list))
+
+
+@fn("retain.scan_split_validate")
+def _scan_split_validate(a):
+    from pydantic import ValidationError
+
+    try:
+        return {"starts": _scan().Split.model_validate(a.get("value")).starts}
+    except ValidationError as e:
+        return {"errors": [[x["type"], list(x["loc"])] for x in e.errors()]}
+
+
+@fn("retain.scan_split_pieces")
+def _scan_split_pieces(a):
+    """split_pieces with a split call answering each window's prompt from "starts" (by window)."""
+    scan = _scan()
+    answers = _arg(a, "starts", list)
+    prompts = []
+
+    async def ask(prompt, model, scope):
+        prompts.append(prompt)
+        return scan.Split(starts=answers[len(prompts) - 1] if len(prompts) <= len(answers) else [])
+
+    pieces = asyncio.run(scan.split_pieces(_scan_turns(a), ask))
+    return {"pieces": pieces, "prompts": prompts}
+
+
+@fn("retain.scan_reads_whole_document")
+def _scan_reads_whole(a):
+    cfg = types.SimpleNamespace(
+        retain_chunking=_arg(a, "chunking", str),
+        retain_extraction_mode=_arg(a, "mode", str),
+        retain_batch_enabled=_arg(a, "batch", bool),
+    )
+    return _scan().reads_whole_document(cfg, _arg(a, "content", str))
+
+
 # ---- entities ----------------------------------------------------------------------------
 
 
