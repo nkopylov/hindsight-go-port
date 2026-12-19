@@ -49,7 +49,32 @@ func (s *Server) registerMemories() error {
 			return err
 		}
 	}
+	if err := s.Handle(http.MethodPost, "/v1/default/banks/{bank_id}/memories/get", m.getMany); err != nil {
+		return err
+	}
 	return s.Handle(http.MethodPatch, memory, m.update)
+}
+
+func (m memoryRoutes) getMany(w http.ResponseWriter, r *http.Request, b *binding.Bound) {
+	bankID, _ := b.Values["bank_id"].(string)
+	var req apireq.GetMemoryUnitsRequest
+	if err := b.DecodeModel("request", &req); err != nil {
+		errmap.WriteEscaped(w, err)
+		return
+	}
+	found, err := m.mem.GetMany(r.Context(), RequestContext(r), bankID, req.Ids)
+	if err != nil {
+		WriteError(w, err, "/v1/default/banks/"+bankID+"/memories/get")
+		return
+	}
+	missing := make([]any, len(found.Missing))
+	for i, id := range found.Missing {
+		missing[i] = id
+	}
+	out := pyjson.NewOrderedMap()
+	out.Set("items", found.Items)
+	out.Set("missing", missing)
+	writeRaw(w, out)
 }
 
 func (s *Server) curation() *curation.Service {

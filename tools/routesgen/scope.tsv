@@ -136,10 +136,10 @@ GET	/v1/default/banks/{bank_id}/audit-logs/stats	1	implemented
 GET	/v1/default/banks/{bank_id}/audit-logs/{log_id}	1	implemented
 GET	/v1/default/banks/{bank_id}/llm-requests	1	implemented
 GET	/v1/default/banks/{bank_id}/llm-requests/stats	1	implemented
-POST	/v1/default/banks/{bank_id}/memories/get	1.3.3	stub-501
+POST	/v1/default/banks/{bank_id}/memories/get	1.3.3	implemented
 POST	/v1/default/banks/{bank_id}/memories/invalidate	1.3.3	stub-501
-GET	/v1/default/banks/{bank_id}/stats/summary	1.3.3	stub-501
-GET	/v1/default/banks/{bank_id}/mental-models/search	1.3.3	stub-501
+GET	/v1/default/banks/{bank_id}/stats/summary	1.3.3	implemented
+GET	/v1/default/banks/{bank_id}/mental-models/search	1.3.3	implemented
 POST	/v1/default/banks/{bank_id}/documents/delete	1.3.3	stub-501
 GET	/v1/default/banks/{bank_id}/llm-requests/{request_id}	1.3.3	stub-501
 POST	/v1/default/banks/{bank_id}/sessions/{session_id}	L6	implemented

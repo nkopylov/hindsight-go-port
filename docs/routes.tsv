@@ -35,7 +35,7 @@ index	method	path	handler	operation_id	in_schema	status_code	response_model	phas
 33	GET	/v1/default/banks/{bank_id}/memories/list	api_list	list_memories	true	200	ListMemoryUnitsResponse	1	implemented
 34	POST	/v1/default/banks/{bank_id}/memories/dry-run-extract	api_dry_run_extract	dry_run_extract_memories	true	200	DryRunExtractionResult	2	implemented
 35	POST	/v1/default/banks/{bank_id}/prompts/preview	api_preview_prompt	preview_prompt	true	200	PromptPreviewResponse	1	implemented
-36	POST	/v1/default/banks/{bank_id}/memories/get	api_get_memories	get_memories	true	200	GetMemoryUnitsResponse	1.3.3	stub-501
+36	POST	/v1/default/banks/{bank_id}/memories/get	api_get_memories	get_memories	true	200	GetMemoryUnitsResponse	1.3.3	implemented
 37	POST	/v1/default/banks/{bank_id}/memories/invalidate	api_invalidate_memories	invalidate_memories	true	200	InvalidateMemoriesResponse	1.3.3	stub-501
 38	GET	/v1/default/banks/{bank_id}/memories/{memory_id}	api_get_memory	get_memory	true	200	MemoryUnitResponse	1	implemented
 39	PATCH	/v1/default/banks/{bank_id}/memories/{memory_id}	api_update_memory	update_memory	true	200	MemoryUnitResponse	2	implemented
@@ -46,14 +46,14 @@ index	method	path	handler	operation_id	in_schema	status_code	response_model	phas
 44	GET	/v1/default/banks/{bank_id}/stats	api_stats	get_agent_stats	true	200	BankStatsResponse	1	implemented
 45	POST	/v1/default/banks/{bank_id}/health/llm	api_bank_llm_health	test_bank_llm	true	200	BankLlmHealthResponse	1	implemented
 46	GET	/v1/default/banks/{bank_id}/stats/memories-timeseries	api_memories_timeseries	get_memories_timeseries	true	200	MemoriesTimeseriesResponse	1	implemented
-47	GET	/v1/default/banks/{bank_id}/stats/summary	api_stats_summary	get_stats_summary	true	200	StatsSummaryResponse	1.3.3	stub-501
+47	GET	/v1/default/banks/{bank_id}/stats/summary	api_stats_summary	get_stats_summary	true	200	StatsSummaryResponse	1.3.3	implemented
 48	GET	/v1/default/banks/{bank_id}/entities	api_list_entities	list_entities	true	200	EntityListResponse	1	implemented
 49	GET	/v1/default/banks/{bank_id}/observations/tree	api_get_observation_tree	get_observation_tree	true	200	ObservationTreeFolder	4	implemented
 50	GET	/v1/default/banks/{bank_id}/entities/graph	api_entity_graph	get_entity_graph	true	200	EntityGraphResponse	1	implemented
 51	GET	/v1/default/banks/{bank_id}/entities/{entity_id}	api_get_entity	get_entity	true	200	EntityDetailResponse	1	implemented
 52	POST	/v1/default/banks/{bank_id}/entities/{entity_id}/regenerate	api_regenerate_entity_observations	regenerate_entity_observations	true	200	EntityDetailResponse	1	gone-410
 53	GET	/v1/default/banks/{bank_id}/mental-models	api_list_mental_models	list_mental_models	true	200	MentalModelListResponse	5	implemented
-54	GET	/v1/default/banks/{bank_id}/mental-models/search	api_search_mental_models	search_mental_models	true	200	MentalModelSearchResponse	1.3.3	stub-501
+54	GET	/v1/default/banks/{bank_id}/mental-models/search	api_search_mental_models	search_mental_models	true	200	MentalModelSearchResponse	1.3.3	implemented
 55	GET	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}	api_get_mental_model	get_mental_model	true	200	MentalModelResponse	5	implemented
 56	GET	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}/history	api_get_mental_model_history	get_mental_model_history	true	200		5	implemented
 57	POST	/v1/default/banks/{bank_id}/mental-models	api_create_mental_model	create_mental_model	true	200	CreateMentalModelResponse	5	implemented
