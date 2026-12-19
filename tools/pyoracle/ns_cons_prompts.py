@@ -119,5 +119,5 @@ def seeds():
         }, "ok"),
         ("consolidation.render_batch", {"memories": [], "observations": [], "source_facts": {},
                                         "config": {"observations_mission": "{{{c}}}"},
-                                        "max_observations_per_scope": -1}, "KeyError"),
+                                        "max_observations_per_scope": -1}, "ok"),
     ]

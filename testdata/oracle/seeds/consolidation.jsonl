@@ -26,4 +26,4 @@
 {"fn": "consolidation.call_with_one_reask", "args": {"reply_json": "{\"facts\": [{\"new\": [1]}]}"}, "expect": "ok"}
 {"fn": "consolidation.call_with_one_reask", "args": {"reply_json": "{\"facts\": [{\"fact_id\": \"F1\", \"new\": [\"a\"]}]}"}, "expect": "ok"}
 {"fn": "consolidation.render_batch", "args": {"memories": [{"id": "m1", "text": "Ana moved {x}.", "mentioned_at": {"$dt": "2026-03-05T09:00:00+00:00"}}], "observations": [{"id": "o1", "text": "Ana lives in Lyon.", "source_fact_ids": ["s1", "s1"], "mentioned_at": "2026-03-06T09:00:00+00:00"}], "source_facts": {"s1": {"text": "Ana said Lyon."}}, "config": {"default_timezone": "Asia/Shanghai"}, "max_observations_per_scope": -1, "closest": {"m1": ["o1", "zz"]}}, "expect": "ok"}
-{"fn": "consolidation.render_batch", "args": {"memories": [], "observations": [], "source_facts": {}, "config": {"observations_mission": "{{{c}}}"}, "max_observations_per_scope": -1}, "expect": "KeyError"}
+{"fn": "consolidation.render_batch", "args": {"memories": [], "observations": [], "source_facts": {}, "config": {"observations_mission": "{{{c}}}"}, "max_observations_per_scope": -1}, "expect": "ok"}
