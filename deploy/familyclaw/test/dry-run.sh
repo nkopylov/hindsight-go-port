@@ -34,6 +34,15 @@ PATH=$work/shim:$PATH "$kit/rollback-to-hybrid.sh" --dry-run >"$work/to-hybrid.t
 PATH=$work/shim:$PATH "$kit/restore.sh" --dry-run latest >"$work/restore.txt" 2>&1
 PATH=$work/shim:$PATH "$kit/restore.sh" latest >"$work/restore-noyes.txt" 2>&1 && restore_noyes=0 || restore_noyes=$?
 PATH=$work/shim:$PATH "$kit/cutover.sh" --dry-run --queries "/x;reboot" >"$work/cutover-bad.txt" 2>&1 && cutover_bad=0 || cutover_bad=$?
+PATH=$work/shim:$PATH "$kit/restore.sh" --dry-run --release v0.2.1 hindsight-x-pre-v0.3.0.dump >"$work/restore-rel.txt" 2>&1
+PATH=$work/shim:$PATH "$kit/restore.sh" --dry-run --release '../x' latest >"$work/restore-rel-bad.txt" 2>&1 && restore_rel_bad=0 || restore_rel_bad=$?
+# --release from a local base URL: a stand-in archive with the three binaries and its checksums
+rel=$work/rel/v9.9.9
+mkdir -p "$rel/files"
+for b in hindsight-api hsfront hindsight-admin; do printf 'stand-in\n' >"$rel/files/$b"; done
+tar -czf "$rel/hindsight-go-port_9.9.9_linux_amd64.tar.gz" -C "$rel/files" hindsight-api hsfront hindsight-admin
+(cd "$rel" && shasum -a 256 hindsight-go-port_9.9.9_linux_amd64.tar.gz >checksums.txt)
+PATH=$work/shim:$PATH DF_RELEASE_BASE=file://$work/rel "$kit/install.sh" --dry-run --release v9.9.9 >"$work/install-rel.txt" 2>&1 && install_rel=0 || install_rel=$?
 
 i=$work/install.txt
 check "no remote call was made" "[ ! -s '$work/calls' ]"
@@ -93,7 +102,19 @@ check "restore: services stop before the instance moves; pg0 creates it on 5432;
 check "restore: refuses to run without --yes" "[ $restore_noyes = 2 ]"
 check "install: staged kit has both topologies and the query file" \
 	"grep -qF './units/go-only/hindsight-go.service' '$i' && grep -qF './env/go-only.env' '$i' && grep -qF './cutover-queries.txt' '$i' && grep -qF './bin/hindsight-admin' '$i'"
-check "install: a failed activation in go-only goes back to the hybrid" "grep -q 'to-hybrid.sh' '$kit/install.sh'"
+check "install: a failed activation in go-only restores the pre-deploy dump with the previous release" \
+	"grep -qF 'restore.sh \"\$predump\" \"\$prev\"' '$kit/install.sh' && ! grep -q 'to-hybrid.sh' '$kit/install.sh'"
+check "install --release: a DF_RELEASE_BASE archive is verified and staged under the tag" \
+	"[ $install_rel = 0 ] && grep -q '^stamp=v9.9.9$' '$root/out/deploy/v9.9.9/bin/VERSION' && [ \"\$(cat '$root/out/deploy/v9.9.9/bin/hsfront')\" = stand-in ] && [ ! -s '$work/calls' ]"
+check "restore --release: the release goes to the remote script, which checks it before any stop and sets it after the restore" \
+	"grep -qF '.sh /root/backups/hindsight/hindsight-x-pre-v0.3.0.dump v0.2.1' '$work/restore-rel.txt' && before 'no release \$release' 'systemctl stop' '$work/restore-rel.txt' && before 'pg_restore\" --exit-on-error' 'set_current \"\$release\"' '$work/restore-rel.txt' && before 'set_current \"\$release\"' 'start_services || {' '$work/restore-rel.txt'"
+check "backup: pg0 started for the dump only in go-only with no postmaster and Go not active, and stopped after it" \
+	"grep -qF 'if [ \"\$(topology)\" = go-only ] && [ -z \"\$(postmasters)\" ] && ! systemctl is-active --quiet hindsight-go.service; then' '$i' && before 'pg0cli start' 'hindsight-backup \"pre-' '$i' && before 'hindsight-backup \"pre-' 'wait_no_postmaster 60' '$i'"
+check "restore: refuses a --release that is not a plain name" "[ $restore_rel_bad = 2 ]"
+check "rollback and to-hybrid: refuse before any stop when Python cannot take pg0 back" \
+	"before 'why=\$(python_refusal)' 'systemctl disable --now' '$r' && before 'why=\$(python_refusal)' 'to_hybrid' '$kit/remote/to-hybrid.sh' && grep -q 'PY_HEAD=kbtok1a2b3c4' '$kit/remote/common.sh'"
+check "go-only without Python: preflight, status and activation do not need its units" \
+	"grep -qF '[ \"\$(topology)\" = go-only ] || unit_exists hindsight.service' '$kit/remote/preflight.sh' && grep -q 'want_off hindsight.service' '$kit/remote/status.sh' && grep -q 'want_off hsfront.service' '$kit/remote/status.sh' && grep -qF 'if [ \"\$topo\" = hybrid ] || [ -f \"\$UNITS/hsfront.service\" ]; then' '$i'"
 echo "dry-run: $fails failed"
 [ "$fails" = 0 ] && /bin/rm -rf "$work" "$root/out/deploy"
 [ "$fails" = 0 ]

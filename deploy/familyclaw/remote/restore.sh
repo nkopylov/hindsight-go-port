@@ -2,8 +2,10 @@
 # Restores a pg_dump -Fc archive into an empty pg0 instance, in either topology. The services stop (the owner
 # of pg0 stops it), the instance directory moves aside, the pg0 CLI creates the instance "hindsight" anew on port
 # 5432, pg_restore loads the archive, the CLI stops it, and the services start again: the owner of pg0 starts it.
-# A failure before the services start moves the old instance back. Args: DUMP (a path on the server).
+# A failure before the services start moves the old instance back. Args: DUMP (a path on the server) [RELEASE]:
+# with RELEASE, current points at releases/RELEASE before the services start (the old one comes back on a failure).
 dump=$1
+release=${2:-}
 inst=/home/openclaw/.pg0/instances/hindsight
 ts=$(date -u +%Y%m%dT%H%M%SZ)
 aside=$inst.pre-restore-$ts
@@ -15,6 +17,18 @@ aside=$inst.pre-restore-$ts
 	echo "restore: pg_restore --list cannot read $dump" >&2
 	exit 1
 }
+if [ -n "$release" ]; then
+	[ -x "$GO_HOME/releases/$release/hindsight-api" ] || {
+		echo "restore: no release $release in $GO_HOME/releases; nothing was changed" >&2
+		exit 1
+	}
+	[ "$(topology)" = go-only ] || {
+		echo "restore: a release with the restore is for the go-only topology; nothing was changed" >&2
+		exit 1
+	}
+fi
+was=$(readlink "$GO_HOME/current" 2>/dev/null || true)
+was=${was##*/}
 pg0=$GO_PG0
 [ -x "$pg0" ] || pg0=$PY_PG0
 pg0cli() { runuser -u openclaw -- env HOME=/home/openclaw "$pg0" "$@"; }
@@ -41,6 +55,7 @@ undo() {
 		rm -rf "$inst"
 		mv "$aside" "$inst"
 	fi
+	[ -z "$release" ] || [ -z "$was" ] || set_current "$was"
 	start_services || echo "restore: the services did not come back; check them by hand" >&2
 	exit 1
 }
@@ -71,6 +86,10 @@ echo "restored $(basename "$dump"): $(psql_rw "SELECT count(*) FROM pg_tables WH
 	"$(psql_rw 'SELECT count(*) FROM banks') banks, $(psql_rw 'SELECT count(*) FROM memory_units') memory units"
 pg0cli stop --name hindsight >/dev/null || undo "pg0 could not stop the restored instance"
 wait_no_postmaster 60 || undo "the restored instance did not stop"
+if [ -n "$release" ]; then
+	set_current "$release"
+	echo "current release $was -> $release"
+fi
 start_services || {
 	echo "restore: the services did not come up on the restored instance (old instance: $aside)" >&2
 	exit 1

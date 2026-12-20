@@ -7,11 +7,13 @@
 # upload of the stage to /root/hindsight-df/<stamp>, pg_dump -Fc backup (checked by pg_restore --list),
 # then activation: release in /home/openclaw/.hindsight-go/releases/<stamp>, units, Python port drop-in,
 # restarts Python -> Go -> hsfront (go-only: Go), /healthz and a recall on bank family through :8888. A failed
-# activation rolls back to pure Python on :8888 (rollback.sh), in go-only to the hybrid with the previous release
-# (to-hybrid.sh). Re-running with the same tree is idempotent.
+# activation rolls back to pure Python on :8888 (rollback.sh); in go-only it restores the pre-deploy dump with the
+# previous release (restore.sh), since a release may have migrated the schema (D-3). Re-running with the same tree
+# is idempotent.
 # --dry-run builds locally and prints every remote command and script instead of running it.
 # --release takes hindsight-api, hsfront and hindsight-admin from that GitHub release (checksums verified);
-# hsinvariants, which the release does not ship, is built from this tree.
+# hsinvariants, which the release does not ship, is built from this tree. DF_RELEASE_BASE replaces the download
+# base URL (default https://github.com/nkopylov/hindsight-go-port/releases/download), e.g. file:///dir for a candidate.
 set -eu
 kit=$(cd "$(dirname "$0")" && pwd)
 # shellcheck source=deploy/familyclaw/lib.sh
@@ -48,7 +50,7 @@ if [ -n "${release:-}" ]; then
 	dl=$build/dl
 	mkdir -p "$dl"
 	archive=hindsight-go-port_${release#v}_linux_$GOARCH_TARGET.tar.gz
-	url=https://github.com/nkopylov/hindsight-go-port/releases/download/$release
+	url=${DF_RELEASE_BASE:-https://github.com/nkopylov/hindsight-go-port/releases/download}/$release
 	curl -fsSL -o "$dl/$archive" "$url/$archive"
 	curl -fsSL -o "$dl/checksums.txt" "$url/checksums.txt"
 	(cd "$dl" && grep " $archive\$" checksums.txt | shasum -a 256 -c -)
@@ -97,11 +99,18 @@ else
 	topo=$(printf '%s\n' "$facts" | sed -n 's/^topology=//p')
 fi
 send_tar "upload stage $stamp" "$stage" "/root/hindsight-df/$stamp"
-on_server "backup before deploy" backup-now.sh "$stamp"
+backup=$(on_server "backup before deploy" backup-now.sh "$stamp")
+printf '%s\n' "$backup"
+predump=$(printf '%s\n' "$backup" | sed -n 's/^backup \(\/root\/backups\/hindsight\/[^ ]*\.dump\) .*/\1/p')
 if ! on_server "activate $stamp" activate.sh "$stamp"; then
 	if [ "$topo" = go-only ]; then
-		echo "install: activation of $stamp failed; back to the hybrid with release ${prev:-none}" >&2
-		on_server "back to the hybrid" to-hybrid.sh "$prev" || echo "install: RETURN TO THE HYBRID FAILED; check the server by hand (deploy/familyclaw/status.sh)" >&2
+		if [ -z "$prev" ] || [ -z "$predump" ]; then
+			echo "install: activation of $stamp failed, and there is no previous release or pre-deploy dump to go back to; check the server by hand (deploy/familyclaw/status.sh)" >&2
+			exit 1
+		fi
+		echo "install: activation of $stamp failed; restoring $predump with release $prev" >&2
+		on_server_detached "restore the pre-deploy dump with release $prev" restore.sh "$predump" "$prev" ||
+			echo "install: THE RESTORE FAILED; check the server by hand (deploy/familyclaw/status.sh)" >&2
 	else
 		echo "install: activation of $stamp failed; rolling back to pure Python on :8888" >&2
 		on_server "rollback" rollback.sh "$prev" || echo "install: ROLLBACK FAILED; check the server by hand (deploy/familyclaw/status.sh)" >&2
