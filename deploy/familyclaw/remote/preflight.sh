@@ -7,7 +7,7 @@ fail() {
 }
 arch=$(uname -m)
 [ "$arch" = "$want_arch" ] || fail "server is $arch, the build is for $want_arch"
-unit_exists hindsight.service || fail "hindsight.service is not installed"
+[ "$(topology)" = go-only ] || unit_exists hindsight.service || fail "hindsight.service is not installed"
 [ -f "$PY_ENV" ] || fail "$PY_ENV is missing"
 if grep -q '^HINDSIGHT_API_DATABASE_URL=' "$PY_ENV"; then
 	fail "$PY_ENV sets HINDSIGHT_API_DATABASE_URL; the kit assumes Python starts pg0"

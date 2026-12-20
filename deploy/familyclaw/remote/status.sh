@@ -12,6 +12,12 @@ want() {
 	fi
 }
 state() { systemctl is-active "$1" 2>/dev/null || true; }
+# want_off UNIT: disabled, or not-found once P6.17 removed the unit
+want_off() {
+	e=$(systemctl is-enabled "$1" 2>/dev/null || true)
+	e=${e:-not-found}
+	if [ "$e" = not-found ]; then want "$1_enabled" "$e" not-found; else want "$1_enabled" "$e" disabled; fi
+}
 http() { curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$1" || true; }
 
 dropin=absent
@@ -20,6 +26,8 @@ release=$(readlink "$GO_HOME/current" 2>/dev/null || echo -)
 fact release "${release##*/}"
 fact topology "$(topology)"
 fact pg0_owner "$(pg_owner)"
+fact alembic_version "$(PGPASSWORD=hindsight PGOPTIONS='-c default_transaction_read_only=on' "$PG_BIN/psql" -X -q -At -h 127.0.0.1 \
+	-p 5432 -U hindsight -d hindsight -c 'SELECT version_num FROM alembic_version' 2>/dev/null || echo -)"
 pinned=$(sed -n 's/^HSFRONT_PYTHON_ROUTES=//p' "$GO_HOME/hsfront.env" 2>/dev/null | tr -d '"' || true)
 fact hsfront_pinned_to_python "${pinned:-none}"
 skipped=$(sed -n 's/^HINDSIGHT_GO_WORKER_SKIP_TYPES=//p' "$GO_HOME/worker.env" 2>/dev/null | tr -d '"' || true)
@@ -69,9 +77,9 @@ hybrid | '')
 go-only)
 	want topology "$(topology)" go-only
 	want hindsight.service "$(state hindsight.service)" inactive
-	want hindsight.service_enabled "$(systemctl is-enabled hindsight.service 2>/dev/null || true)" disabled
+	want_off hindsight.service
 	want hsfront.service "$(state hsfront.service)" inactive
-	want hsfront.service_enabled "$(systemctl is-enabled hsfront.service 2>/dev/null || true)" disabled
+	want_off hsfront.service
 	want hindsight-go.service "$(state hindsight-go.service)" active
 	want hindsight-go.service_enabled "$(systemctl is-enabled hindsight-go.service 2>/dev/null || true)" enabled
 	want go_listens_8888 "$(go_listens 8888)" yes

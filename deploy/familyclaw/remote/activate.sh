@@ -34,8 +34,11 @@ mv "$KIT.new" "$KIT"
 topo=$(topology)
 echo "topology $topo"
 [ -f "$GO_HOME/hsfront.env" ] || install -o openclaw -g openclaw -m 0644 "$stage/env/hsfront.env" "$GO_HOME/hsfront.env"
-install -m 0644 -t "$UNITS" "$stage/units/hsfront.service" \
-	"$stage/units/hindsight-backup.service" "$stage/units/hindsight-backup.timer" \
+# go-only after P6.17 has no hsfront unit; the kit keeps it for the way back
+if [ "$topo" = hybrid ] || [ -f "$UNITS/hsfront.service" ]; then
+	install -m 0644 -t "$UNITS" "$stage/units/hsfront.service"
+fi
+install -m 0644 -t "$UNITS" "$stage/units/hindsight-backup.service" "$stage/units/hindsight-backup.timer" \
 	"$stage/units/hindsight-invariants.service" "$stage/units/hindsight-invariants.timer" \
 	"$stage/units/hindsight-invariants-alert.service"
 install -m 0755 "$stage/remote/backup.sh" /usr/local/sbin/hindsight-backup
