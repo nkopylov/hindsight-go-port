@@ -1,6 +1,7 @@
 # G4.7 prod list (plan phase 4 §5): pytest arguments, one per line, relative to harness/systest.
 tests/test_20_consolidation.py
 tests/test_21_consolidation_failure.py
+tests/test_21b_consolidation_outage.py
 tests/test_22_consolidation_safety_nets.py
 tests/test_22_observation_merge.py
 tests/test_23_contradiction.py
@@ -18,4 +19,9 @@ tests/test_65_provider_outages.py
 # worker_retry_server (WORKER_MAX_RETRIES=2, WORKER_TASK_RETRY_BACKOFF_SECONDS=1), 13 §1.4
 tests/test_115_retried_replace_keeps_the_newer_version.py
 tests/test_116_a_blocked_retain_fails_once.py
+tests/test_125_a_retried_append_keeps_its_place.py
 tests/test_65_provider_auth_rejection.py
+# 1.3.3 consolidation stories: scope-local observations, entity inheritance, mission notes
+tests/test_125_an_observation_names_only_its_scopes_entities.py
+tests/test_127_a_wider_scope_leaves_a_narrower_ones_observation_alone.py
+tests/test_128_an_older_fact_brings_no_raw_sentence_into_a_missioned_scope.py

@@ -4,7 +4,7 @@
 # Python baseline (scripts/gates/systest_gate.py compare). --record runs the reference venv instead and
 # writes the baseline. Skip rows (--skip, nodeid<TAB>deviation<TAB>reason) are deselected on the compared side;
 # race rows (--racy, nodeid<TAB>deviation<TAB>failure regex<TAB>reason) may fail once, with that failure only.
-# Only the baseline tests named by --list count, so a list can be compared with the full baselines/python-1.3.0/systest.json.
+# Only the baseline tests named by --list count, so a list can be compared with the full baselines/python-1.3.3/systest.json.
 # The runs use a pg0 instance of their own (--pg0 name:port), dropped before and after, so other system-test
 # runs on the shared instance cannot claim their work or stop their database.
 #   scripts/gates/systest.sh --record --env-patch harness/systest/env-phase4.patch --list harness/systest/phase4-prod.txt
@@ -17,7 +17,7 @@ cd "$root"
 
 runs=3 record=0 env_patch='' list=harness/systest/phase4-prod.txt skip=harness/systest/phase4-skip.tsv
 racy=harness/systest/phase4-racy.tsv
-baseline=baselines/python-1.3.0/systest-phase4.json label='' pg0=hindsight-systest-gate:15497
+baseline=baselines/python-1.3.3/systest-phase4.json label='' pg0=hindsight-systest-gate:15497
 while [ $# -gt 0 ]; do
 	case $1 in
 	--runs) runs=$2; shift 2 ;;

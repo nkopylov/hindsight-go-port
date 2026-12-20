@@ -223,13 +223,13 @@ def harness() -> None:
     check("pyoracle", ALL, "all", rc == 0, f"tools/pyoracle/server.py answers _ctl.info: {out.splitlines()[-1] if out else ''} functions")
 
     try:
-        b = json.loads(read("baselines/python-1.3.0/systest.json") or "")
+        b = json.loads(read("baselines/python-1.3.3/systest.json") or "")
         n = len(b["tests"])
-        ok = ((REPO / "harness/systest").is_dir() and (REPO / "baselines/python-1.3.0/systest-requests.jsonl.zst").is_file()
+        ok = ((REPO / "harness/systest").is_dir() and (REPO / "baselines/python-1.3.3/systest-requests.jsonl.zst").is_file()
               and n > 0 and n == b.get("collected_expected"))
         detail = f"harness/systest, systest.json {n} tests (collected_expected {b.get('collected_expected')}), systest-requests.jsonl.zst"
     except (ValueError, KeyError) as e:
-        ok, detail = False, f"baselines/python-1.3.0/systest.json unreadable: {e}"
+        ok, detail = False, f"baselines/python-1.3.3/systest.json unreadable: {e}"
     check("systest-baseline", ("5C",), "P5.31-P5.33", ok, detail)
 
 

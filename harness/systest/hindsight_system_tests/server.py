@@ -60,12 +60,16 @@ def _env_patch() -> dict[str, str]:
         patch[key.strip()] = value.strip()
     return patch
 
-# A pg0 instance of its own, on a port nothing else uses. The api-slim suite and
-# the dev server share the default "hindsight" instance, and pointing system
-# tests at that one would both see their leftovers and block on their locks.
-# Go-port harness: HINDSIGHT_SYSTEST_PG0=name:port gives a run an instance (and lock) of its own.
+
+# Go-port harness: HINDSIGHT_SYSTEST_PG0=name:port gives a run an instance (and lock) of its own, on a
+# fixed port the gates and the invariants command know (upstream 1.3.3: per-checkout name, free port,
+# data dir in the checkout).
 PG0_INSTANCE, _, _pg0_port = os.environ.get("HINDSIGHT_SYSTEST_PG0", "hindsight-systest:15499").partition(":")
 PG0_PORT = int(_pg0_port)
+#: Another database instead, e.g. ``postgresql://...``: for a machine where that pg0 instance
+#: belongs to another checkout (its migrations ahead of this branch's) or where starting one
+#: more embedded Postgres runs out of shared memory.
+DATABASE_URL = os.environ.get("HINDSIGHT_SYSTEST_DATABASE_URL") or f"pg0://{PG0_INSTANCE}:{PG0_PORT}"
 
 SERVER_STARTUP_TIMEOUT = 180.0
 
@@ -236,6 +240,9 @@ def stub_environment(stub_url: str) -> dict[str, str]:
         # private still fails, which is what keeps the guard under test.
         "HINDSIGHT_API_WEBHOOK_ALLOWED_HOSTS": "127.0.0.1",
         "HINDSIGHT_API_CONSOLIDATION_RECONCILE_INTERVAL_SECONDS": "5",
+        # A live session saves its conversation every 10 turn ends by default; a story is one or two
+        # turns, so it would only be saved when idle, ten minutes later.
+        "HINDSIGHT_API_SESSION_SAVE_EVERY_TURNS": "1",
         # The knowledge banks' embedder reuses the memory banks' (the stub's lexical embeddings), so it
         # embeds text only: texts, and PDFs through their text layer.
         "HINDSIGHT_API_KB_EMBEDDINGS_PROVIDER": "text",
@@ -342,12 +349,17 @@ def _server_env(stub_url: str, extra_env: dict[str, str] | None) -> dict[str, st
     # A second server for a story that needs different server-level config — the
     # reranker provider, say, which is not per-bank. It shares the stub and the
     # database; banks are isolated by id, so two servers on one database do not
-    # collide.
+    # collide. They do share its connection limit, though: some 30 servers and
+    # workers at the default pool (5 held open, up to 100) go over it, and the next
+    # one to start dies with "too many clients" (#7226). A second server serves a
+    # story or two, so a small pool is plenty; a story can still set its own.
+    if extra_env is not None:
+        env.update({"HINDSIGHT_API_DB_POOL_MIN_SIZE": "1", "HINDSIGHT_API_DB_POOL_MAX_SIZE": "10"})
     env.update(extra_env or {})
 
     env.update(
         {
-            "HINDSIGHT_API_DATABASE_URL": f"pg0://{PG0_INSTANCE}:{PG0_PORT}",
+            "HINDSIGHT_API_DATABASE_URL": DATABASE_URL,
             "HINDSIGHT_API_LOG_LEVEL": "info",
             # Everything the server does by default stays on, background work
             # included. A retain enqueues observation extraction and can trigger

@@ -34,9 +34,7 @@ ANSWER = "Alice lives in Berlin."
 
 
 async def _refreshes(client, bank_id: str, status: str | None = None) -> int:
-    operations = await client.operations.list_operations(
-        bank_id, type="refresh_mental_model", status=status, limit=100
-    )
+    operations = await client.operations.list_operations(bank_id, type="refresh_mental_model", status=status, limit=100)
     return operations.total
 
 
@@ -95,9 +93,7 @@ async def test_a_failed_refresh_is_not_retried_by_every_consolidation(client, ll
     assert await _refreshes(client, bank_id) == baseline + 3
 
 
-async def test_a_refresh_failed_by_a_rate_limit_runs_again_on_the_next_consolidation(
-    client, llm, bank_id, settled
-):
+async def test_a_refresh_failed_by_a_rate_limit_runs_again_on_the_next_consolidation(client, llm, bank_id, settled):
     reflect_loop(llm, answer=ANSWER)
     await _retain(client, llm, bank_id, "Alice moved to Berlin")
     created = await client.mental_models.create_mental_model(
@@ -169,3 +165,31 @@ async def test_a_refresh_failed_by_a_reranker_outage_runs_again_on_the_next_cons
     assert await _refreshes(client, bank_id) == baseline + 2
     assert await _refreshes(client, bank_id, status="failed") == 1
     assert (await client.mental_models.get_mental_model(bank_id, model, detail="full")).content.strip() == ANSWER
+
+
+async def test_a_refresh_pauses_only_once_its_retries_have_run_out(worker_retry_client, llm, worker_retry_bank):
+    """A failed try the worker will retry is not a pause: only the operation failing
+    for good is. The first try used to pause the page while its retries were still
+    queued, so automatic refreshes answered "paused" during the backoff (#7456)."""
+    client, bank = worker_retry_client, worker_retry_bank
+    await _retain(client, llm, bank, "Alice moved to Berlin")
+
+    # Every try ends without an answer: a failure that would repeat, so it should pause.
+    reflect_loop(llm, answer="")
+    created = await client.mental_models.create_mental_model(
+        bank,
+        {
+            "name": "Housing",
+            "source_query": "Where does Alice live?",
+            "trigger": {"refresh_after_consolidation": False},
+        },
+    )
+    await wait_until_settled(client, bank, allow_failed=True)
+
+    # This server retries twice, so the one operation ran three times. Each try is in
+    # the history; the pause came once, when the last one failed.
+    assert await _refreshes(client, bank) == 1
+    assert await _refreshes(client, bank, status="failed") == 1
+    history = await client.mental_models.get_mental_model_history(bank, created.mental_model_id)
+    assert [h["kind"] for h in history] == ["refresh_failed"] * 3
+    assert await _paused(client, bank) == 1
