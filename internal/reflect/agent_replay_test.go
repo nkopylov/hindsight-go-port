@@ -295,7 +295,8 @@ func replayParams(t *testing.T, ctx context.Context, environ []string, bank stri
 			}
 			return withConn(ctx, func(c *pool.Conn) (*pyjson.OrderedMap, error) {
 				return tl.SearchMentalModels(ctx, c.Conn, bank, str(q), vec, tools.MentalModelsOptions{
-					MaxResults: n, FullPagesMaxTokens: 16000, LastMemoryWriteAt: fresh.LastMemoryWriteAt})
+					MaxResults: n, FullPagesMaxTokens: 16000, LastMemoryWriteAt: fresh.LastMemoryWriteAt,
+					NoTextSearch: res.Get("enable_text_search") == false})
 			})
 		},
 		ReadMentalModels: func(ctx context.Context, ids []any, n int) (*pyjson.OrderedMap, error) {
