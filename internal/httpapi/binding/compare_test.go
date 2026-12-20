@@ -16,6 +16,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/handlers"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/middleware"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/router"
+	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 )
 
@@ -31,15 +32,6 @@ type response struct {
 
 var keptHeaders = []string{"content-type", "x-ignored-params", "allow", "location"}
 
-// pageTagGroups is the one dependency that can refuse validated values on a route compared here.
-func pageTagGroups(call string, values map[string]any) error {
-	if call != "hindsight_api.api.http._page_tag_filter" {
-		return nil
-	}
-	_, err := handlers.TagGroupsQuery(values["tag_groups"], nil)
-	return err
-}
-
 // goServer is the Go stack with a stub endpoint behind binding on every route that has a spec; the
 // stub answers 299 with the bound values in the oracle's format.
 func goServer(t testing.TB) http.Handler {
@@ -52,7 +44,7 @@ func goServer(t testing.TB) http.Handler {
 		if _, err := binding.Route(r.Index); err != nil {
 			continue
 		}
-		h, err := binding.Handle(r.Index, binding.Options{Dependency: pageTagGroups}, stub(r.Index))
+		h, err := binding.Handle(r.Index, binding.Options{Dependency: handlers.RefuseBadPageQuery}, stub(r.Index))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -107,6 +99,14 @@ func valueJSON(v any) any {
 		m := pyjson.NewOrderedMap()
 		m.Set("upload", x.Filename)
 		return m
+	case binding.DateTime:
+		if x.Py != nil {
+			return x.Py.Isoformat()
+		}
+		t := x.T
+		_, off := t.Zone()
+		return pyiso.DateTime{Year: t.Year(), Month: int(t.Month()), Day: t.Day(), Hour: t.Hour(), Minute: t.Minute(),
+			Second: t.Second(), Microsecond: t.Nanosecond() / 1000, Aware: x.Aware, OffsetUS: int64(off) * 1_000_000}.Isoformat()
 	case []any:
 		out := make([]any, len(x))
 		for i, e := range x {

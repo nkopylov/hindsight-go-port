@@ -11,14 +11,14 @@ Everything runs from the Mac, from the repo root. `ssh familyclaw` (root) goes t
 
 | Command | What it does |
 |---|---|
-| `deploy/familyclaw/install.sh [--dry-run]` | Builds linux/amd64 into `out/deploy/<stamp>` (stamp = commit, plus `-dirty-<hash>` when `cmd/`, `internal/`, `go.mod` or `go.sum` has local changes). Then a read-only preflight and the upload to `/root/hindsight-df/<stamp>`. Then the `pg_dump -Fc` backup `/root/backups/hindsight/hindsight-<ts>-pre-<stamp>.dump`, checked with `pg_restore --list`. Then the activation: release in `~openclaw/.hindsight-go/releases/<stamp>` with `current` pointing at it, units, the Python port drop-in, and restarts Python → Go → hsfront. It checks `/healthz`, a recall on `family` that Go must serve, and an MCP initialize that the expected side must serve (see "MCP"). A failed activation runs the rollback. Running it again with the same build is idempotent. |
-| `deploy/familyclaw/status.sh [--expect hybrid\|python] [--hours 24]` | Shows units, health, release, last backup and memory, and which side served an MCP initialize through hsfront (`front_mcp_side_8888`). Then queue and consolidation lag (`remote/status.sql`, read-only) and the hsfront log: requests per side, 5xx, replays per route. With `--expect`, it exits 1 on a mismatch or on a failed operation in the window. |
+| `deploy/familyclaw/install.sh [--dry-run] [--release vX.Y.Z]` | Builds linux/amd64 into `out/deploy/<stamp>` (stamp = commit, plus `-dirty-<hash>` when `cmd/`, `internal/`, `go.mod` or `go.sum` has local changes). Then a read-only preflight and the upload to `/root/hindsight-df/<stamp>`. Then the `pg_dump -Fc` backup `/root/backups/hindsight/hindsight-<ts>-pre-<stamp>.dump`, checked with `pg_restore --list`. Then the activation: release in `~openclaw/.hindsight-go/releases/<stamp>` with `current` pointing at it, units, the Python port drop-in, and restarts Python → Go → hsfront. It checks `/healthz`, a recall on `family` that Go must serve, and an MCP initialize that the expected side must serve (see "MCP"). A failed activation runs the rollback; in go-only it restores that pre-deploy dump with the previous release (`restore.sh --release`), because the new release may have migrated the schema. `--release` installs the binaries of a GitHub release (checksums verified); `DF_RELEASE_BASE` replaces the download URL (`file:///dir` for a candidate). Running it again with the same build is idempotent. |
+| `deploy/familyclaw/status.sh [--expect hybrid\|go-only\|python] [--hours 24]` | Shows units, health, release, the schema's `alembic_version`, last backup and memory, and which side served an MCP initialize through hsfront (`front_mcp_side_8888`). Then queue and consolidation lag (`remote/status.sql`, read-only) and the hsfront log: requests per side, 5xx, replays per route. With `--expect`, it exits 1 on a mismatch or on a failed operation in the window. |
 | `deploy/familyclaw/pin.sh [--dry-run] 'ROUTES'` | Sends the listed routes straight to Python, without trying Go, and restarts hsfront only. ROUTES is comma-separated `METHOD TEMPLATE`, as in the hsfront log's `method` and `route`. `''` unpins all. The list is checked with `hsfront -check` before the restart. If hsfront is not healthy within 60 s, the previous list comes back. A deploy keeps the list. |
 | `deploy/familyclaw/canary.sh [--dry-run] [TRIES]` | Retains into bank `hs-canary` through hsfront until the Go worker has run one retain and one consolidation of it (up to TRIES, default 8; the two workers race for each row). An observation must exist and an `observation,world` recall of the last note must find it. Then it creates a mental model about the note and refreshes it until the Go worker has run one refresh that wrote content (up to TRIES again). The bank is deleted at the end. Uses the production LLM (a few calls, about five more per refresh). |
-| `deploy/familyclaw/rollback.sh [--dry-run]` | Stops and disables hsfront and Go and removes the drop-in and the topology marker. Python then serves `:8888` again (from go-only too). The DB is not touched. |
+| `deploy/familyclaw/rollback.sh [--dry-run]` | Stops and disables hsfront and Go and removes the drop-in and the topology marker. Python then serves `:8888` again (from go-only too). The DB is not touched. Refuses with nothing changed when the venv or `hindsight.service` is gone (prod since P6.17) or the schema is not at the 1.3.0 head `kbtok1a2b3c4`; `rollback-to-hybrid.sh` does the same. |
 | `deploy/familyclaw/cutover.sh [--dry-run] [--window-days N] [--queries FILE]` | hybrid → go-only (below). |
 | `deploy/familyclaw/rollback-to-hybrid.sh [--dry-run]` | go-only → hybrid (below). |
-| `deploy/familyclaw/restore.sh [--dry-run] --yes DUMP\|latest` | Restores a dump of `/root/backups/hindsight` into an empty pg0 instance, in either topology (below). |
+| `deploy/familyclaw/restore.sh [--dry-run] --yes [--release R] DUMP\|latest` | Restores a dump of `/root/backups/hindsight` into an empty pg0 instance, in either topology (below). `--release R` (go-only) points `current` at `releases/R` before Go starts: the way back after a migration (see "Release upgrade with a migration"). |
 
 On the server:
 
@@ -213,7 +213,7 @@ Python 1.3.0 (venv, hindsight.service, its env file) and hsfront: on disk, stopp
 The marker `/home/openclaw/.hindsight-go/topology` holds `go-only`; without it the topology is the hybrid. Every
 activation keeps the units and env files of both topologies in `/root/hindsight-df/kit`, and `install.sh` deploys
 in the topology the marker names (in go-only: only Go restarts, and Postgres with it). `rollback.sh` (to pure
-Python) works from both and removes the marker.
+Python) works from both and removes the marker, as long as Python is still on disk.
 
 | File | Hybrid | go-only |
 |---|---|---|
@@ -267,3 +267,60 @@ Go through hsfront. `install.sh` does the same with the previous release when an
 `instances/hindsight.pre-restore-<time>`, the pg0 CLI creates the instance anew on 5432, `pg_restore` loads the dump,
 the CLI stops it, the services start and the owner starts pg0. A failure before the services start brings the old
 instance back. Delete the old directory by hand once the restore is confirmed.
+
+## Release upgrade with a migration (v0.3.0)
+
+v0.3.0 (Hindsight API 1.3.3) migrates the schema from `kbtok1a2b3c4` to `987888d4c7fa` when Go starts (8 revisions,
+one transaction; 12 ms on the family copy). v0.2.1 and Python 1.3.0 refuse the new head, so the way back is the
+pre-deploy dump plus v0.2.1 (plan D-3). Rehearsed on a family copy: `test/drill.sh --dump FILE --upgrade`,
+`docs/reports/catchup/upgrade-drill.md` (downtime 1.0 s for the upgrade, 4.1 s for the rollback). Run every command
+from a checkout that has this section: the kit's scripts are sent from the Mac, and older kits fail on a server
+without Python.
+
+Pre-checks (all read-only):
+
+1. `deploy/familyclaw/status.sh --expect go-only` exits 0 and shows `release v0.2.1`, `alembic_version
+   kbtok1a2b3c4`, `ops_failed_window 0`, no `ops_processing_oldest_s_*` line, `last_invariants` with 37 pass and a
+   `last_backup` under 24 h.
+2. No bank `hs-canary` is left (`canary.sh` refuses otherwise).
+3. The GitHub release v0.3.0 has `hindsight-go-port_0.3.0_linux_amd64.tar.gz` and `checksums.txt`.
+
+Deploy and checks:
+
+```
+deploy/familyclaw/install.sh --release v0.3.0
+# prints: backup /root/backups/hindsight/hindsight-<ts>-pre-v0.3.0.dump (...), pg_restore --list ok  <- the rollback dump
+ssh familyclaw "journalctl -u hindsight-go.service -o cat --since '15 min ago' | grep -E 'Running upgrade|Schema startup'"
+#   8 lines "Running upgrade kbtok1a2b3c4 -> b7e4c1a9d2f6 ..." up to "-> 987888d4c7fa", then "Schema startup: [upgrade]"
+deploy/familyclaw/status.sh --expect go-only       # exit 0, release v0.3.0, alembic_version 987888d4c7fa
+deploy/familyclaw/canary.sh                        # Go retain, consolidation, refresh; bank deleted
+ssh familyclaw "systemctl start hindsight-invariants.service" && deploy/familyclaw/status.sh --expect go-only
+```
+
+- `install.sh` exits 1 when the activation fails. It has then restored the pre-deploy dump with v0.2.1 already:
+  `status.sh --expect go-only` shows `release v0.2.1` and `alembic_version kbtok1a2b3c4`. The log names the cause.
+- Recall answers may change for queries with a date in them: 1.3.3 finds dates with `text2date` (D-1). The drill
+  saw 20 of 133 answers change, none fail or come back empty.
+- Three new tables, empty until Hermes uses sessions: `sessions`, `session_turns`, `session_moments`.
+
+Rollback (D-3), at any time after the upgrade, with the dump `install.sh` printed:
+
+```
+deploy/familyclaw/restore.sh --yes --release v0.2.1 hindsight-<ts>-pre-v0.3.0.dump
+deploy/familyclaw/status.sh --expect go-only       # exit 0, release v0.2.1, alembic_version kbtok1a2b3c4
+```
+
+- Everything written after the pre-deploy dump is lost. Decide within the first days, while that is little; later
+  fix forward with v0.3.x.
+- `backup.sh` keeps the 14 newest `pre-*` dumps; copy the v0.3.0 one aside if more deploys follow before the
+  decision.
+- The old instance stays at `/home/openclaw/.pg0/instances/hindsight.pre-restore-<time>`; delete it once the
+  rollback is confirmed.
+
+Do not:
+
+- `install.sh --release v0.2.1` on the migrated schema. v0.2.1 refuses to start (`... is at alembic revision
+  987888d4c7fa, which hindsight-api 1.3.0 does not know ...; refusing to start`) and restarts every 5 s without
+  changing the database. After 300 s the activation fails, and `install.sh` restores its own pre-deploy dump, which
+  is at the new head, with v0.3.0 again.
+- `rollback.sh` or `rollback-to-hybrid.sh`: Python is gone, and both refuse with nothing changed.

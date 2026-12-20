@@ -9,13 +9,16 @@
 # directory: downtime per step is the longest run without a 200, and no sample may see two postmasters. Recall
 # answers (ids and types of observation,world recalls for corpus/private/queries.yaml) must equal those of the
 # hybrid after every step. Private data (dump, answers) stays in out/p617a-drill/private and is deleted at the end.
-# Usage: deploy/familyclaw/test/drill.sh --dump FILE [--keep]
+# --upgrade runs the release upgrade drill of test/drill/upgrade.sh instead (go-only v0.2.1 -> v0.3.0 -> back),
+# in out/upgrade-drill.
+# Usage: deploy/familyclaw/test/drill.sh --dump FILE [--upgrade] [--keep]
 set -euo pipefail
 kit=$(cd "$(dirname "$0")/.." && pwd)
 root=$(cd "$kit/../.." && pwd)
 cd "$root"
 dump=
 keep=
+upgrade=
 while [ $# -gt 0 ]; do
 	case $1 in
 	--dump)
@@ -23,8 +26,9 @@ while [ $# -gt 0 ]; do
 		shift
 		;;
 	--keep) keep=1 ;;
+	--upgrade) upgrade=1 ;;
 	*)
-		echo "usage: $0 --dump FILE [--keep]" >&2
+		echo "usage: $0 --dump FILE [--upgrade] [--keep]" >&2
 		exit 2
 		;;
 	esac
@@ -36,6 +40,10 @@ done
 }
 name=p617a-drill-$$
 out=$root/out/p617a-drill
+if [ -n "$upgrade" ]; then
+	name=upgrade-drill-$$
+	out=$root/out/upgrade-drill
+fi
 priv=$out/private
 export FAMILYCLAW_HOST=docker:$name
 case $(docker info --format '{{.Architecture}}') in
@@ -96,6 +104,29 @@ same_snap() { cmp -s "$priv/snap-hybrid.txt" "$priv/snap-$1.txt"; }
 snap_diff() { paste -d '\t' "$priv/snap-hybrid.txt" "$priv/snap-$1.txt" | awk -F '\t' '$1 != $2' | wc -l | tr -d ' '; }
 mark() { marks+=("$1 $2 $3"); } # STEP START_MS END_MS
 marks=()
+finish() { # GATED_STEPS: downtime and postmasters from the prober; the steps named must stay within 60 s
+	local gated=$1
+	docker cp -q "$name:/var/log/hs-probe.log" "$out/probe.log"
+	check "no sample saw two postmasters on the data directory ($(wc -l <"$out/probe.log" | tr -d ' ') samples)" \
+		"[ \"\$(awk '\$3 > 1' '$out/probe.log' | wc -l | tr -d ' ')\" = 0 ]"
+	: >"$out/downtime.tsv"
+	for m in "${marks[@]}"; do
+		# shellcheck disable=SC2086
+		set -- $m
+		awk -v s="$1" -v a="$2" -v b="$3" '
+			$1 >= a && $1 <= b + 2000 { if ($2 == 200) { if (down) { gap = $1 - first; if (gap > max) max = gap; down = 0 } } else if (!down) { down = 1; first = $1 } }
+			END { printf "%s\t%.1f\n", s, max / 1000 }' "$out/probe.log" >>"$out/downtime.tsv"
+	done
+	sed 's/^/  downtime_s  /' "$out/downtime.tsv"
+	check "downtime of $gated at most 60 s" \
+		"awk -F '\t' -v g=' $gated ' 'index(g, \" \" \$1 \" \") && \$2 > 60 { bad = 1 } END { exit bad }' '$out/downtime.tsv'"
+
+	jq -n --argjson fails "$fails" --argjson checks "${#results[@]}" --rawfile dt "$out/downtime.tsv" \
+		'{ok: ($fails == 0), checks: $checks, failed: $fails,
+		  downtime_s: ($dt | split("\n") | map(select(length > 0) | split("\t") | {(.[0]): (.[1] | tonumber)}) | add)}' >"$out/summary.json"
+	echo "drill: $fails failed of ${#results[@]} checks (summary $out/summary.json)"
+	[ "$fails" = 0 ]
+}
 
 /bin/rm -rf "$out"
 mkdir -p "$priv"
@@ -177,6 +208,12 @@ in_c "chmod 0644 /root/familyclaw-copy.dump && runuser -u openclaw -- env HOME=/
 in_c "PGPASSWORD=hindsight $PG_BIN/pg_restore --no-owner --exit-on-error -h 127.0.0.1 -p 5432 -U hindsight -d hindsight /root/familyclaw-copy.dump && rm /root/familyclaw-copy.dump"
 in_c 'chmod 0755 /usr/local/bin/hs-reembed && hs-reembed' >"$out/reembed.txt"
 in_c "runuser -u openclaw -- env HOME=/home/openclaw $pg0 stop --name hindsight >/dev/null"
+if [ -n "$upgrade" ]; then
+	# shellcheck source=deploy/familyclaw/test/drill/upgrade.sh
+	. "$kit/test/drill/upgrade.sh"
+	finish "upgrade rollback failed-upgrade"
+	exit
+fi
 in_c 'systemctl enable -q --now hindsight.service'
 wait_up 8888 /health 600 || die "Python did not come up on :8888 ($(in_c 'journalctl -u hindsight -n 20 -o cat' | tail -n 5))"
 in_c 'systemctl enable -q --now hs-probe.service'
@@ -287,24 +324,4 @@ check "Python after the return: no migration, no dimension mismatch" \
 snap back
 check "back in the hybrid: recall answers equal the hybrid's ($(snap_diff back) differ)" "same_snap back"
 
-# downtime and postmasters from the prober
-docker cp -q "$name:/var/log/hs-probe.log" "$out/probe.log"
-check "no sample saw two postmasters on the data directory ($(wc -l <"$out/probe.log" | tr -d ' ') samples)" \
-	"[ \"\$(awk '\$3 > 1' '$out/probe.log' | wc -l | tr -d ' ')\" = 0 ]"
-: >"$out/downtime.tsv"
-for m in "${marks[@]}"; do
-	# shellcheck disable=SC2086
-	set -- $m
-	awk -v s="$1" -v a="$2" -v b="$3" '
-		$1 >= a && $1 <= b + 2000 { if ($2 == 200) { if (down) { gap = $1 - first; if (gap > max) max = gap; down = 0 } } else if (!down) { down = 1; first = $1 } }
-		END { printf "%s\t%.1f\n", s, max / 1000 }' "$out/probe.log" >>"$out/downtime.tsv"
-done
-sed 's/^/  downtime_s  /' "$out/downtime.tsv"
-check "downtime of the cutover and of the return to the hybrid at most 60 s" \
-	"awk -F '\t' '(\$1 == \"cutover\" || \$1 == \"to-hybrid\") && \$2 > 60 { bad = 1 } END { exit bad }' '$out/downtime.tsv'"
-
-jq -n --argjson fails "$fails" --argjson checks "${#results[@]}" --rawfile dt "$out/downtime.tsv" \
-	'{ok: ($fails == 0), checks: $checks, failed: $fails,
-	  downtime_s: ($dt | split("\n") | map(select(length > 0) | split("\t") | {(.[0]): (.[1] | tonumber)}) | add)}' >"$out/summary.json"
-echo "drill: $fails failed of ${#results[@]} checks (summary $out/summary.json)"
-[ "$fails" = 0 ]
+finish "cutover to-hybrid"

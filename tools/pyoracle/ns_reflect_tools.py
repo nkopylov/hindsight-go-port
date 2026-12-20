@@ -115,6 +115,7 @@ async def _call(eng, bank_id, c, rc):
                 full_pages_max_tokens=c["full_pages_max_tokens"],
                 exclude_ids=c.get("exclude_ids"),
                 last_memory_write_at=_dt_opt(c.get("watermark")),
+                enable_text_search=c.get("enable_text_search", True),
                 **filt,
             )
     if tool == "read_mental_models":

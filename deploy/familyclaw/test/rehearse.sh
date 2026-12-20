@@ -58,7 +58,7 @@ wait_http() { # URL SECONDS
 	done
 }
 for p in "$base" $((base + 1)) $((base + 2)); do
-	! lsof -nP -iTCP:$p -sTCP:LISTEN >/dev/null 2>&1 || die "port $p is busy"
+	! lsof -nP -iTCP:"$p" -sTCP:LISTEN >/dev/null 2>&1 || die "port $p is busy"
 done
 /bin/rm -rf "$out"
 mkdir -p "$bin"
