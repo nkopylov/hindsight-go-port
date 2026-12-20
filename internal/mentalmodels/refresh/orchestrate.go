@@ -143,7 +143,7 @@ func (s *Service) Refresh(ctx context.Context, rc *engine.RequestContext, bankID
 		return nil, &tasks.MentalModelRefreshError{
 			Msg: fmt.Sprintf("Refresh failed for mental_model_id=%s: %s Previous content preserved in DB; recorded in the model's history for audit.",
 				id, detail),
-			Outcome: string(refreshtypes.OutcomeRefreshFailedError), Reason: string(reason), Retryable: true}
+			Outcome: string(refreshtypes.OutcomeRefreshFailedError), Reason: string(reason), Retryable: true, Err: err}
 	}
 	if err != nil || run == nil {
 		return nil, err

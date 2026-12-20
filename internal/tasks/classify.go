@@ -33,16 +33,18 @@ func (e *DeferOperation) PyClass() string { return "DeferOperation" }
 func (e *DeferOperation) Unwrap() error   { return e.Err }
 
 // MentalModelRefreshError is a refresh that could not produce content; Retryable false means a
-// validator rejected the document for good.
+// validator rejected the document for good. Err is the reflect error it was raised from, if any.
 type MentalModelRefreshError struct {
 	Msg       string
 	Outcome   string
 	Reason    string
 	Retryable bool
+	Err       error
 }
 
 func (e *MentalModelRefreshError) Error() string   { return e.Msg }
 func (e *MentalModelRefreshError) PyClass() string { return "MentalModelRefreshError" }
+func (e *MentalModelRefreshError) Unwrap() error   { return e.Err }
 
 const (
 	embeddingsDownDefer      = 60 * time.Second
