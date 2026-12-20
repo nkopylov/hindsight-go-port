@@ -374,6 +374,10 @@ def seeds():
         out.append(("worker.format_task_error", {"error": spec}, "ok"))
         out.append(("worker.is_store_backpressure", {"error": spec}, "ok"))
         out.append(("worker.is_non_retryable", {"error": spec}, "ok"))
+        out.append(("worker.is_append_conflict", {"error": spec}, "ok"))
+    out.append(("worker.is_append_conflict", {"error": {"cls": "RuntimeError", "msg": "x", "cause": {"cls": "ConcurrentAppendConflict", "msg": "moved"}}}, "ok"))
+    out.append(("worker.timedelta_us", {"seconds": 1.5}, "ok"))
+    out.append(("worker.timedelta_us", {"seconds": {"f64": "3fb999999999999a"}}, "ok"))
     out.append(("worker.consolidation_backoff", {"retry_count": 9}, "ok"))
     out.append(("worker.append_conflict_defer_seconds", {"defer_count": 3, "uniform": 0.75}, "ok"))
     out.append(("worker.dispatch", {"task_type": "consolidation", "error": {"cls": "RuntimeError", "msg": "boom"},

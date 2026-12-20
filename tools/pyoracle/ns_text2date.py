@@ -85,3 +85,20 @@ def _analyze(a):
         _A["a"] = an
     c = _A["a"].analyze(_arg(a, "query", str), _dt.datetime.fromisoformat(_arg(a, "ref", str))).temporal_constraint
     return None if c is None else [c.start_date.isoformat(), c.end_date.isoformat()]
+
+
+def seeds():
+    anchor = "2026-03-12T10:00:00"
+    out = [
+        ("text2date.chunks", {"text": "What did I do last week? Notes from May 2025."}, "ok"),
+        ("text2date.encode_code", {"code": "week -1"}, "ok"),
+        ("text2date.decode_code", {"ids": [9, 156]}, "ok"),
+        ("text2date.resolve", {"code": "week -1", "anchor": anchor, "tz": "Europe/Rome"}, "ok"),
+        ("text2date.resolve", {"code": "none", "anchor": anchor}, "ok"),
+        ("text2date.parse", {"text": "gestern", "anchor": anchor + "+00:00", "tz": "Europe/Rome", "min_confidence": 0.0}, "ok"),
+    ]
+    for text in ("what did I do last week", "wifi password", "в прошлом году"):
+        out.append(("text2date.code", {"text": text}, "ok"))
+        out.append(("text2date.parse", {"text": text, "anchor": anchor}, "ok"))
+        out.append(("text2date.analyze", {"query": text, "ref": anchor + "+00:00"}, "ok"))
+    return out

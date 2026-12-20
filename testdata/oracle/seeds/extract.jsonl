@@ -16,3 +16,5 @@
 {"fn": "extract.attachment_ids_for", "args": {"from_attachments": [1, 2, 3], "chunk_text": "\u27e6hs-att:0123456789ab\u27e7 \u27e6hs-att:ba9876543210\u27e7"}, "expect": "ok"}
 {"fn": "extract.attachment_ids_for", "args": {"from_attachments": [2, 2, 0, -1, true], "chunk_text": "\u27e6hs-att:0123456789ab\u27e7 \u27e6hs-att:ba9876543210\u27e7"}, "expect": "ok"}
 {"fn": "extract.attachment_ids_for", "args": {"from_attachments": [], "chunk_text": "\u27e6hs-att:0123456789ab\u27e7 \u27e6hs-att:ba9876543210\u27e7"}, "expect": "ok"}
+{"fn": "extract.chunk_neighbours", "args": {"limit": 3, "chunks": ["Alice moved to Berlin last year.", "She works at a bakery.", "Bob visited in May."], "before": "Earlier text.", "after": ""}, "expect": "ok"}
+{"fn": "extract.chunk_neighbours", "args": {"limit": 0, "chunks": ["Alice moved to Berlin last year."], "before": "", "after": "Later."}, "expect": "ok"}

@@ -67,3 +67,18 @@ def _parse(a):
             "dry_run": dry.model_dump(mode="json"),
         }
     }
+
+
+def seeds():
+    manifest = {
+        "version": "1",
+        "bank": {"retain_chunk_size": 900, "retain_mission": "Track the family"},
+        "mental_models": [{"id": "team", "name": "Team", "source_query": "Who is on the team?", "tags": ["ops"]}],
+        "directives": [{"name": "Tone", "content": "Be brief."}],
+    }
+    return [
+        ("banktemplate.parse", {"body": json.dumps(manifest)}, "ok"),
+        ("banktemplate.parse", {"body": '{"version": "1"}'}, "ok"),
+        ("banktemplate.parse", {"body": '{"version": "2"}'}, "ok"),
+        ("banktemplate.parse", {"body": "{"}, "ok"),
+    ]

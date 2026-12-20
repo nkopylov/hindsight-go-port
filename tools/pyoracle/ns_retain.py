@@ -1304,6 +1304,25 @@ def seeds():
     # MockLLM fact tables on retain-shaped prompts (mock.build_mock_facts is registered in oracle_fns)
     for text in (_TEXTS[2], _TEXTS[3], _TEXTS[4], long_text[:2000]):
         add("mock.build_mock_facts", {"messages": [{"role": "system", "content": "s"}, {"role": "user", "content": f"Extract facts.\n\nContent:\n{text}"}]})
+
+    # scan chunking
+    session = '{"role": "user", "content": "Fix the build"}\n\n{"role": "assistant", "content": "Done", "timestamp": "2026-01-02T03:04:05Z"}\n'
+    add("retain.scan_turn_lines", {"content": session})
+    add("retain.scan_turn_lines", {"content": '[{"content": "hi"}, {"role": "user", "content": ["a", "b"]}]'})
+    add("retain.scan_turn_lines", {"content": "plain prose"})
+    add("retain.scan_parse_turns", {"lines": ['{"role": "user", "content": "Fix   the build\\nrule"}',
+                                              '{"content": "ok\\nrule", "timestamp": "2026-01-02T03:04:05Z"}']})
+    work = [["user", "Fix the build", ""], ["assistant", "Trying make", ""], ["user", "Still red", ""],
+            ["assistant", "Fixed the import", "2026-01-02T03:04:05Z"], ["user", "Green now, thanks", ""],
+            ["user", "Next: update the docs", ""], ["assistant", "Docs  updated", ""], ["user", "Looks good", ""]]
+    add("retain.scan_outline", {"turns": work, "first_id": 3})
+    add("retain.scan_pieces_from_starts", {"turns": work, "starts": [3, 5, 9]})
+    add("retain.scan_split_validate", {"value": {"starts": [0, 5]}})
+    add("retain.scan_split_validate", {"value": {"starts": ["x"]}})
+    add("retain.scan_split_pieces", {"turns": work, "starts": [[5]]})
+    add("retain.scan_split_pieces", {"turns": work[:3], "starts": []})
+    for chunking, mode in (("scan", "concise"), ("scan", "chunks"), ("fixed", "concise")):
+        add("retain.scan_reads_whole_document", {"chunking": chunking, "mode": mode, "batch": False, "content": session})
     return out
 
 

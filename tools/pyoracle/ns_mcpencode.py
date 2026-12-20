@@ -83,3 +83,21 @@ def _model_json(a):
 def _reflect_text(a):
     v = _value(_arg(a, "value"))
     return _wrap(lambda: json.dumps(json.loads(_any_adapter().dump_json(v, indent=2)), indent=2))
+
+
+def seeds():
+    value = {
+        "bank_id": "b",
+        "when": {"$dt": "2026-01-02T03:04:05.120000+00:00"},
+        "id": {"$uuid": "6f9619ff-8b86-d011-b42d-00c04fc964ff"},
+        "score": {"$f": "3fe0000000000000"},
+        "results": [{"text": "Grüße", "tags": ["a", None, True]}],
+    }
+    nan = {"x": {"$f": "7ff8000000000000"}}
+    out = [("mcpencode.text", {"value": value, "indent": i}, "ok") for i in (True, False)]
+    out.append(("mcpencode.text", {"value": [1, "x"], "indent": False}, "ok"))
+    for f in ("mcpencode.structured", "mcpencode.model_json", "mcpencode.reflect_text"):
+        out.append((f, {"value": value}, "ok"))
+        out.append((f, {"value": nan}, "ok"))
+    out.append(("mcpencode.structured", {"value": [1]}, "OracleArgError"))
+    return out

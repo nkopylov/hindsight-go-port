@@ -433,4 +433,8 @@ def seeds():
             "ok",
         ),
         ("recall.arms", {"dsn": None, "graph": "other"}, "OracleArgError"),
+        ("recall.row_proximity", {"row": {"occurred_start": {"y": 2024, "mo": 5, "d": 3, "tz": "utc"},
+                                          "occurred_end": {"y": 2024, "mo": 5, "d": 9, "tz": "utc"}}, "start": t, "end": u}, "ok"),
+        ("recall.row_proximity", {"row": {"mentioned_at": {"y": 2025, "mo": 3, "d": 1, "tz": "utc"}}, "start": t, "end": u}, "ok"),
+        ("recall.row_proximity", {"row": {}, "start": t, "end": u}, "ok"),
     ]

@@ -292,6 +292,23 @@ def seeds():
             {"env": {}, "bank_id": "b", "updates": '{"llm_api_key": "k"}', "stored": "{}", "persist_stored": "{}", "bank_exists": True},
             "ValueError",
         ),
+        (
+            "config.operation_llms",
+            {
+                "env": {
+                    "HINDSIGHT_API_LLM_PROVIDER": "openai",
+                    "HINDSIGHT_API_LLM_API_KEY": "global-key",
+                    "HINDSIGHT_API_EMBEDDINGS_PROVIDER": "openai",
+                    "HINDSIGHT_API_EMBEDDINGS_OPENAI_API_KEY": "k",
+                    "HINDSIGHT_API_RERANKER_PROVIDER": "rrf",
+                    "HINDSIGHT_API_DATABASE_URL": "postgresql://x@127.0.0.1:1/x",
+                    "HINDSIGHT_API_RETAIN_LLM_MODEL": "cheap",
+                    "HINDSIGHT_API_REFLECT_LLM_PROVIDER": "groq",
+                    "HINDSIGHT_API_REFLECT_LLM_BASE_URL": "http://reflect/v1",
+                }
+            },
+            "ok",
+        ),
     ]
 
 
