@@ -75,7 +75,7 @@ step() {
 snapshot() {
 	local lock=testdata/recall/fixtures/snapshots.lock
 	bin=$(scripts/harness/build.sh) || return 1
-	"$bin/hsrun" snapshot build --name public-noindex --out "$out/snapshot" || return 1
+	"$bin/hsrun" snapshot build --name public-noindex --out "$out/snapshot" --cross-platform || return 1
 	if ! diff <(git show "HEAD:$lock" | jq -S '.snapshots["public-noindex"] | del(.dump_sha256, .bytes, .hsdump_sha256)') \
 		<(jq -S '.snapshots["public-noindex"] | del(.dump_sha256, .bytes, .hsdump_sha256)' "$lock"); then
 		echo "public-noindex built on $(uname -sm) differs from $lock in rows, scenarios or indexes"
