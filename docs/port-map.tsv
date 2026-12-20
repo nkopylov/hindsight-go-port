@@ -3026,3 +3026,4 @@ internal/retain/pipeline.contentChunking	engine/retain/orchestrator.py:76	1.3.3 
 internal/retain/entry.Service.retainConfig	engine/memory_engine.py:8012	1.3.3 catch-up
 internal/retain/entry.Service.readsAWholeDocument	engine/memory_engine.py:8042	1.3.3 catch-up
 internal/llm/jsonschema.ScanSplit	engine/retain/scan.py:144	1.3.3 catch-up
+internal/pyjson.JiterError	jiter (in pydantic_core 2.50.5) crates/jiter/src/parse.rs Parser, value.rs take_value	1.3.3 catch-up

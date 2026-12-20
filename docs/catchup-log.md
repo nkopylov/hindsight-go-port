@@ -785,6 +785,9 @@ the drift map is green.
 
 New deviation rows: DV-L4P1 (the bad-JSON text of `min_scores`). DV-M1 is closed.
 
+Stage 3b closed DV-L4P1: `pyjson.JiterError` gives jiter's message for bad `min_scores` JSON (pyjson oracle
+`Jiter`, 100000 cases, 0 differ).
+
 ### L2: observation scope and sweep locks (PR 2)
 
 Branch `sync/l2-observations`. Ported:

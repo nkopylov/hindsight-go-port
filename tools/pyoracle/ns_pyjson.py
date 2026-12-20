@@ -1,4 +1,5 @@
-"""pyjson.loads oracle function (internal/pyjson, plan P1.6); pyjson.dumps lives in oracle_fns.py."""
+"""pyjson.loads and pyjson.jiter_error oracle functions (internal/pyjson, plan P1.6); pyjson.dumps lives in
+oracle_fns.py."""
 
 import json
 
@@ -17,6 +18,20 @@ def _loads(a):
     return {"ascii": json.dumps(v), "raw_hex": raw.hex()}
 
 
+@fn("pyjson.jiter_error")
+def _jiter_error(a):
+    """The json_invalid error pydantic's validate_json gives for "text" (ctx["error"]), "" when it parses."""
+    from typing import Any
+
+    from pydantic import TypeAdapter, ValidationError
+
+    try:
+        TypeAdapter(Any).validate_json(_arg(a, "text", str))
+    except ValidationError as e:
+        return {"error": e.errors(include_url=False)[0]["ctx"]["error"]}
+    return {"error": ""}
+
+
 def seeds():
     out = []
     for text in ('{"b": 1, "a": [1.5, -0, 1E400, NaN], "b": "\\ud800\\udc00\\ud800"}', "-Infinity", ' "\\u2028" '):
@@ -28,4 +43,7 @@ def seeds():
     out.append(("pyjson.loads", {"hex": "22eda022"}, "UnicodeDecodeError"))
     out.append(("pyjson.loads", {"text": "1" * 4301}, "ValueError"))
     out.append(("pyjson.loads", {}, "OracleArgError"))
+    for text in ('{"semantic": 0.5}', "abc", "5.", '{"a":1,}', '"\\ud83d\\de00"', "[" * 201 + "1" + "]" * 201):
+        out.append(("pyjson.jiter_error", {"text": text}, "ok"))
+    out.append(("pyjson.jiter_error", {}, "OracleArgError"))
     return out
