@@ -714,7 +714,8 @@ func (r *Runner) invariants(ctx context.Context, st *Step) error {
 		return err
 	}
 	var expect map[string]string
-	if st.Kind != KindInvariants {
+	// Under the real clock an exempted violation may not occur (H-20: an append's timestamps then differ).
+	if st.Kind != KindInvariants || r.RealClock {
 		expect = seenExpectations(r.Scenario, rep)
 	} else if st.Invariants != nil {
 		expect = st.Invariants.ExpectViolations
