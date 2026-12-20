@@ -36,10 +36,13 @@ func canonParams(params []param, s reflect.Value) *pyjson.OrderedMap {
 }
 
 func canonField(p param, f reflect.Value) any {
-	if f.Kind() == reflect.Pointer || f.Kind() == reflect.Slice {
+	if f.Kind() == reflect.Pointer || f.Kind() == reflect.Slice || f.Kind() == reflect.Interface {
 		if f.IsNil() {
 			return nil
 		}
+	}
+	if f.Kind() == reflect.Interface {
+		f = f.Elem()
 	}
 	if p.kind == kModel {
 		e := f.Elem()
@@ -63,6 +66,16 @@ func canonField(p param, f reflect.Value) any {
 		l := make([]any, len(x))
 		for i, s := range x {
 			l[i] = s
+		}
+		return l
+	case [][]string:
+		l := make([]any, len(x))
+		for i, g := range x {
+			inner := make([]any, len(g))
+			for j, s := range g {
+				inner[j] = s
+			}
+			l[i] = inner
 		}
 		return l
 	case *pyjson.OrderedMap:
