@@ -258,7 +258,9 @@ func TestPageSearchMinScores(t *testing.T) {
 	}
 	t.Run("test_malformed_min_scores_is_400", func(t *testing.T) {
 		st, body := r.do("GET", "/v1/default/banks/"+s.bank+"/pages/search?q=billing&min_scores=%7Bnope", nil)
-		if detail, _ := body["detail"].(string); st != 400 || !strings.Contains(detail, "Invalid min_scores") {
+		want := "Invalid min_scores: [{'type': 'json_invalid', 'loc': (), 'msg': 'Invalid JSON: key must be a string at " +
+			"line 1 column 2', 'input': '{nope', 'ctx': {'error': 'key must be a string at line 1 column 2'}}]"
+		if st != 400 || body["detail"] != want {
 			t.Errorf("%d %v", st, body)
 		}
 	})

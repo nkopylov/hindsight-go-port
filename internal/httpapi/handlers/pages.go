@@ -75,12 +75,12 @@ func (s *Server) registerPages() error {
 			{http.MethodPatch, prefix + "/nodes/{node_id}", p.update},
 			{http.MethodDelete, prefix + "/nodes/{node_id}", p.delete},
 		} {
-			if err := s.handleWith(r.method, r.path, refuseBadTagGroups, r.h); err != nil {
+			if err := s.handleWith(r.method, r.path, RefuseBadPageQuery, r.h); err != nil {
 				return err
 			}
 		}
 	}
-	return s.handleWith(http.MethodGet, "/v1/default/banks/{bank_id}/mental-models/search", refuseBadTagGroups, p.searchMentalModels)
+	return s.handleWith(http.MethodGet, "/v1/default/banks/{bank_id}/mental-models/search", RefuseBadPageQuery, p.searchMentalModels)
 }
 
 func writeRawStatus(w http.ResponseWriter, status int, v any) {
@@ -203,9 +203,9 @@ const (
 	pageMinScores = "hindsight_api.api.http._page_min_scores"
 )
 
-// refuseBadTagGroups answers an invalid tag_groups or min_scores before the route's own parameters
+// RefuseBadPageQuery answers an invalid tag_groups or min_scores before the route's own parameters
 // are checked.
-func refuseBadTagGroups(call string, values map[string]any) error {
+func RefuseBadPageQuery(call string, values map[string]any) error {
 	switch call {
 	case pageTagFilter:
 		_, err := TagGroupsQuery(values["tag_groups"], nil)
@@ -224,9 +224,15 @@ func pageMinScoresQuery(raw any) (*pages.MinScores, error) {
 	if !ok || pyfmt.Strip(s) == "" {
 		return nil, nil
 	}
+	if msg := pyjson.JiterError(s); msg != "" {
+		c := pyjson.NewOrderedMap()
+		c.Set("error", msg)
+		return nil, errmap.New(http.StatusBadRequest, "Invalid min_scores: "+jsonErrorsRepr([]binding.ErrorDetail{
+			{Type: "json_invalid", Loc: []any{}, Msg: "Invalid JSON: " + msg, Input: s, Ctx: c}}))
+	}
 	v, err := pyjson.LoadsString(s)
 	if err != nil {
-		return nil, errmap.New(http.StatusBadRequest, "Invalid min_scores: "+err.Error())
+		return nil, err
 	}
 	out, err := binding.BodyField("/v1/default/banks/{bank_id}/memories/recall", "min_scores", v)
 	var ve *binding.ValidationError
