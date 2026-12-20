@@ -1,3 +1,1 @@
-{
- "tests/test_95_model_call_traces.py::test_embedding_and_rerank_calls_are_in_request_history": "upstream test race (v1.3.0): trace rows are flushed in 0.5 s batches and the poll lists embedding rows, then rerank rows, in two requests; the consolidation's embedding_query row (operation=consolidation) satisfies the embedding check, so when the recall's batch commits between the two reads the loop exits with a stale embedding list and next(... operation == 'recall') raises StopIteration at test_95_model_call_traces.py:42. Failed in 1 of 6 full runs on macOS arm64, 2026-12-04."
-}
+{}

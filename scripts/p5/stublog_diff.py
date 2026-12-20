@@ -30,7 +30,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
-STORIES = re.compile(r"tests/test_(3\d|4[0-8]|54|56|64b|114|116_page|117)_")
+STORIES = re.compile(r"tests/test_(3\d|4[0-8]|54|56|64b|114|116_page|117|120_page|121|126|127_page)_")
 IDS = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|systest-[0-9a-f]{12}|\b[0-9a-f]{32}\b")
 ISO = re.compile(r"(\d{4}-\d\d-\d\d)([T ]\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|\+00:00| UTC)?)?")
 MONTHS = "January February March April May June July August September October November December".split()

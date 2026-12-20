@@ -87,7 +87,7 @@
 "tests/test_117_an_oversized_page_is_trimmed.py::test_an_oversized_limit_returns_one_full_page_and_the_rest_is_reachable": in_scope
 "tests/test_118_an_operation_says_when_it_ran.py::test_an_async_retain_says_when_it_ran": in_scope
 "tests/test_118_an_operation_says_when_it_ran.py::test_an_async_ingest_lists_once_and_says_when_it_ran": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_119_model_calls_join_the_callers_trace.py::test_model_calls_are_found_by_the_callers_trace": in_scope
+"tests/test_119_model_calls_join_the_callers_trace.py::test_model_calls_are_found_by_the_callers_trace": {out_of_scope: DV-L5A, reason: "OpenTelemetry tracing (D9)"}
 "tests/test_11_replace_document.py::test_the_starting_point": in_scope
 "tests/test_11_replace_document.py::test_a_replaced_fact_is_gone_and_its_successor_is_present": in_scope
 "tests/test_11_replace_document.py::test_the_document_text_is_replaced_too": in_scope
