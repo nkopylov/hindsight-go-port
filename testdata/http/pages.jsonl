@@ -168,8 +168,8 @@
 {"id": "search-ms-bool", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=garden&min_scores=%7B%22semantic%22%3A%20true%7D"}
 {"id": "search-ms-int", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=garden&min_scores=%7B%22semantic%22%3A%201%7D"}
 {"id": "search-ms-extra-key", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=garden&min_scores=%7B%22semantic%22%3A%200.1%2C%20%22x%22%3A%201%7D"}
-{"id": "search-ms-bad-json", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=garden&min_scores=%7Bnope", "ignore": ["detail"]}
-{"id": "mm-search-ms-bad-json", "method": "GET", "path": "/v1/default/banks/pg-s/mental-models/search?q=garden&min_scores=nope", "ignore": ["detail"]}
+{"id": "search-ms-bad-json", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=garden&min_scores=%7Bnope"}
+{"id": "mm-search-ms-bad-json", "method": "GET", "path": "/v1/default/banks/pg-s/mental-models/search?q=garden&min_scores=nope"}
 {"id": "search-ms-not-object", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=garden&min_scores=5"}
 {"id": "mm-search-ms-list", "method": "GET", "path": "/v1/default/banks/pg-s/mental-models/search?q=garden&min_scores=%5B1%5D"}
 {"id": "search-ms-bad-fields", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=garden&min_scores=%7B%22semantic%22%3A%20%22x%22%2C%20%22keyword%22%3A%20%7B%7D%7D"}

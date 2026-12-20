@@ -18,6 +18,7 @@ import (
 	"testing"
 	"time"
 	"unicode/utf16"
+	"unicode/utf8"
 
 	"github.com/google/uuid"
 
@@ -45,6 +46,7 @@ func TestOracle(t *testing.T) {
 		{"Dumps", genDumps},
 		{"Loads", genLoadsText},
 		{"LoadsBytes", genLoadsBytes},
+		{"Jiter", genJiter},
 	}
 	for _, tg := range targets {
 		t.Run(tg.name, func(t *testing.T) {
@@ -542,6 +544,21 @@ func reencode(v any, err error) (any, error) {
 		return nil, err
 	}
 	return loaded{a, hex.EncodeToString([]byte(raw))}, nil
+}
+
+// genJiter is mostly broken JSON; texts that are not valid UTF-8 (surrogatepass) cannot be a query string.
+func genJiter(r *rand.Rand, _ int) oracleCase {
+	s, extras := genText(r)
+	for range r.IntN(4) {
+		s = mutate(r, s)
+	}
+	if !utf8.ValidString(s) {
+		s = strings.ToValidUTF8(s, "?")
+	}
+	return oracleCase{
+		fn: "pyjson.jiter_error", args: map[string]any{"text": s}, mode: "str", extras: extras,
+		local: func() (any, error) { return map[string]any{"error": JiterError(s)}, nil },
+	}
 }
 
 func genLoadsText(r *rand.Rand, _ int) oracleCase {

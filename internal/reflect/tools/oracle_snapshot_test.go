@@ -59,6 +59,7 @@ var snapshots = []struct{ scenario, bank string }{
 	{"R02-mid-fresh-pages", "p5-r02"},
 	{"R03-high-expand-read", "p5-r03"},
 	{"R17-tags", "p5-r17"},
+	{"R05-absent-before-recall", "p5-r05"},
 }
 
 // restore loads a pg_dump archive into a new database on the server behind admin and returns its URL.
@@ -509,9 +510,12 @@ func (g *gen) memoryIDVariant() string {
 func (g *gen) cases(n int) []map[string]any {
 	var out []map[string]any
 	models := append(slices.Clone(g.d.modelIDs), "mm-missing")
-	for range n {
+	for i := range n {
 		c := map[string]any{"tool": "search_mental_models", "query": g.query(), "max_results": 1 + g.r.IntN(8),
 			"full_pages_max_tokens": g.oneOf(1, 5, 12, 40, 200, 400, 1000, 16000, g.r.IntN(900))}
+		if i%4 == 3 {
+			c["enable_text_search"] = false
+		}
 		g.filter(c, false)
 		if g.r.IntN(3) == 0 {
 			c["exclude_ids"] = g.idsFor(models, 3)
@@ -634,7 +638,7 @@ func (h *harness) run(t *testing.T, ctx context.Context, bank string, c map[stri
 		return h.tools.SearchMentalModels(ctx, conn.Conn, bank, q, h.vecs[q], tools.MentalModelsOptions{
 			MaxResults: c["max_results"].(int), FullPagesMaxTokens: c["full_pages_max_tokens"].(int),
 			Tags: filter.Tags, TagsMatch: filter.TagsMatch, TagGroups: filter.TagGroups, ExcludeIDs: strs(c["exclude_ids"]),
-			LastMemoryWriteAt: optTime(t, c["watermark"])})
+			LastMemoryWriteAt: optTime(t, c["watermark"]), NoTextSearch: c["enable_text_search"] == false})
 	case "read_mental_models":
 		return h.tools.ReadMentalModels(ctx, conn.Conn, bank, strs(c["ids"]), c["max_tokens"].(int), parseGroups(t, c["tag_scope"]))
 	case "search_observations":
