@@ -162,3 +162,69 @@ and 1.3.3's `engine/reflect/tools_schema.py` has no `depth` argument, like the g
 
 `hybrid-live` (OpenRouter), G3 family and G4.10 (familyclaw), the family-copy rehearsal, the Linux platform
 workflow.
+
+## Final run
+
+**Result:** on `sync/1.3.3` at `a8ffc25a` (PRs #56–#76 merged), every gate below is green except G5.9. G5.9 failed
+on two system tests that are new in the 1.3.3 suite. The violation is H-59, and Python shows it on the same two
+tests, so the accepted-rows file was missing them. #77 adds them to the H-59 row. G5.6 and
+G5.9 then ran again on the #77 branch and are green. No Go code changed. The tree is ready to merge into `main` once
+#77 is merged.
+
+Measured 2026-12-20, 14:18–23:38, in a fresh clone set up as in "How it was measured": `reference` a
+`git clone --shared` at v1.3.3, `.venv-ref` a symlink, `build-faketime.sh`, `setup-systest.sh` (suite at v1.3.3),
+`agent-snapshot.sh` (302 s), `doctor.sh` ok, and the stage-1b snapshots. `HS_NO_CACHE=1`, one gate script at a
+time; `phase4.sh` and `phase5.sh` ran with `--jobs 2`. Load average 4–15. There were no LLM calls and no
+recordings. Evidence paths are in the run directory.
+
+| Gate | Command | Result | Time (s) | Evidence |
+|---|---|---|---|---|
+| G1 cloud | `make -k gate-p1-cloud` | green: gate-config included; schemagate 42/42; httpdiff 13 corpora, 0 differing; specdiff 0; http-hs 0; sdk; auth 403 requests, 0 differing; db-p1 8 packages × 2 profiles; golangci-lint 0 issues; devcheck 0 problems; funcscan ok | 880 | `runs/s3final/gate-p1-cloud.log` |
+| G2.3 | `scripts/gate/phase2-mock.sh` | green, 59/59 | 1680 | `out/mock/summary.json` |
+| G2.4/2.5 | `scripts/gate/phase2-replay.sh` | green, 112/112 | 3724 | `out/replay/summary.json` |
+| G3 public | `scripts/p3/gate.sh public` | green: A (20 tests), B, C, D-E1…E5b (self and Python–Go; deviated rows are the 4 `uc-017` queries, P3-D2), E, F, G, H, I, J, K, M3a-graph-order | 3436 | `runs/s3final/p3-public.log`, `out/p3/gate-public/` |
+| G4.4 | `phase4.sh --full` | green; slowest cfg 1642 s | 3962 | `out/phase4-full/G4.4.log` |
+| G4.3 | `phase4.sh --full` | green: 16 packages under `-race`; `check_upstream_tsv.py` 558 rows, 0 errors | 332 | `out/phase4-full/G4.3.log` |
+| G4.1 | `phase4.sh --full` | green, 9 GoldenSQL tests | 16 | `out/phase4-full/G4.1.log` |
+| G4.2 | `phase4.sh --full` | green: 18 oracle targets, 7 292 486 cases; the one target with mismatches is the IDNA-host deviation (DV4-40, reported, not gated) | 217 | `out/phase4-full/G4.2.log` |
+| P4.27 | `phase4.sh --full` | green, 15 repros, 0 problems (N5 included) | 84 | `out/phase4-full/P4.27.log` |
+| P4.16 | `phase4.sh --full` | green, specdiff 0 violations | 11 | `out/phase4-full/P4.16.log` |
+| P4.24 | `phase4.sh --full` | green, 18 requests, 0 differing | 11 | `out/phase4-full/P4.24.log` |
+| G4.5 | `phase4.sh --full` | green, 80/80 | 3903 | `out/phase4-full/replay/summary.json` |
+| G4.8 | `phase4.sh --full` | green | 1327 | `out/phase4-full/stress/verify.json` |
+| G4.9 | `phase4.sh --full` | green, C01–C15, 5 runs each | 983 | `out/phase4-full/prod4/metrics.json` |
+| R-hybrid-ported | `phase4.sh --full` | green, 60/60, 0 of 375 requests to Python | 2386 | `out/phase4-full/hybrid-ported/summary.json` |
+| R-hybrid | `phase4.sh --full` | green, 60/60 (R39 included), 74 of 130 consolidations by Go | 2378 | `out/phase4-full/hybrid/summary.json` |
+| phase4 total | `phase4.sh --full --jobs 2 --only` the 12 targets above | 12/12 green | 8606 | `out/phase4-full/summary.json` |
+| G4.7 | `phase4.sh --full --only G4.7` | green: 3 runs, 121 passed in every run, as in the 1.3.3 baseline (122 tests, 1 deselected) | 971 | `out/phase4-g47/G4.7.log` |
+| G5.10 | `phase5.sh` | green: lint 0 issues, `go test -race` 134 packages | 443 | `out/p5gate/pass-1/G5.10.log` |
+| G5.1 | `phase5.sh` | green, 11 tests | 3 | `out/p5gate/pass-1/G5.1.log` |
+| G5.2 | `phase5.sh` | green: 22 oracle runs, 0 mismatches, no ULP allowance (P5.24 and P5.32b included) | 4848 | `out/p5gate/pass-1/G5.2/` |
+| G5.3 | `phase5.sh` | green, 23 scenarios | 741 | `out/p5gate/pass-1/G5.3.log` |
+| G5.4 | `phase5.sh` | green, 17 scenarios, 366 steps | 750 | `out/p5gate/pass-1/G5.4.log` |
+| G5.5 | `phase5.sh` | green: 9 httpdiff runs, 0 differing; specdiff 0; reflect 406 observations, 0 differing | 177 | `out/p5gate/pass-1/G5.5.log` |
+| G5.6 | `phase5.sh` | green on the 1.3.3 suite: 446 required, 446 passed in both Go runs, 0 regressions; stub requests of 30 stories, 0 differences | 2337 | `out/p5gate/pass-1/G5.6.log` |
+| G5.7 | `phase5.sh` | green: py 37, ts 23, go 15, rust 1 | 121 | `out/p5gate/pass-1/G5.7.log` |
+| G5.8 | `phase5.sh` | green: mcpdiff 1338 calls, 0 differences | 130 | `out/p5gate/pass-1/G5.8.log` |
+| G5.9 | `phase5.sh` | red: the Python proof is green (38 invariants), but each Go run has 2 `links_semantic_self_once` rows outside the accepted rows → **#77** | 1906 | `out/p5gate/pass-1/G5.9.log` |
+| G5.11 | `phase5.sh` | green, 36 scenarios | 1656 | `out/p5gate/pass-1/G5.11.log` |
+| G5.6 + G5.9 | `phase5.sh --only G5.6,G5.9` on the #77 branch | green: G5.6 446/446 in both Go runs, 0 regressions; G5.9: each Go run has 8 violations, all inside accepted rows, 0 other. The Python proof is the one the first G5.9 built in this clone (`phase5b.sh` reuses `runs/p5/invariants-python.json` while the invariant SQL is unchanged) | 2376 + 7 | `out/p5gate-g59/` |
+| H6 | `scripts/harness/h6-repeat.sh --runs 10 --jobs 4` | green: 31 scenarios × 10 runs, 1395/1395 pairs identical, 0 misses, 0 errors; L01 35 of 45 under H-72 | 1429 | `runs/h6-final/report.json` |
+| integration | `go test -count=1 -tags integration -p 1 ./...` | green: 143 packages ok, 0 failed (`internal/reflect` `TestAgentReplay` included) | 921 | `runs/s3final/go-test-integration.log` |
+| lint | `make lint` | 0 issues | 16 | `runs/s3final/lint.log` |
+| devcheck | `go run ./tools/devcheck` | 0 problems (328 deviation rows) | 4 | `runs/s3final/devcheck.log` |
+| funcscan | `go run ./tools/funcscan --check` | ok, 330 functions | 2 | `runs/s3final/funcscan.log` |
+| seeds | `tools/pyoracle/seeds.py --check` | up to date, 2342 seeds in 49 files | 9 | `runs/s3final/seeds.log` |
+| selftest | `tools/pyoracle/selftest.py` | ok: 2342 seeds, 378 functions answered | 44 | `runs/s3final/selftest.log` |
+| schemas | `tools/schemas/dump_schemas.py --check` | ok | 35 | `runs/s3final/dump_schemas.log` |
+| prompt goldens | `render_goldens.py --check`; `extract.py --check` | ok: 805 cases; 95 prompt files, 0 uncovered literals | 4, 5 | `runs/s3final/render_goldens.log`, `runs/s3final/extract.log` |
+
+The 1.3.3 suite added two tests to `test_15_memory_curation.py`: `test_the_curated_memory_comes_back_typed`
+(#7124) and `test_a_cleanup_invalidates_many_memories_in_one_call` (#7708). The G5.9 violations are on these two.
+Both tests invalidate a memory, and an invalidation deletes the fact's semantic self-link (H-59). On Python 1.3.3,
+`run-systest.sh --label py-t15 -- tests/test_15_memory_curation.py` passes 8 tests and shows the same 5
+`links_semantic_self_once` rows as Go: the 3 tests the H-59 row already named and these 2.
+
+Not run: `hybrid-live` (dropped by the coordinator: prod is go-only); G3 family, G4.10 and the family-copy
+rehearsal, all three need familyclaw. `phase4.sh` did not repeat R-phase2-mock, R-phase2-replay and R-p3: they ran
+on the same commit above.
