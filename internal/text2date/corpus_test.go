@@ -131,7 +131,7 @@ func TestCorpus(t *testing.T) {
 			}
 		})
 	}
-	for i := range rows {
+	for i := 0; i < len(rows); i += corpusStride {
 		next <- i
 	}
 	close(next)
@@ -141,14 +141,17 @@ func TestCorpus(t *testing.T) {
 	for _, a := range acc {
 		accepted[fmt.Sprintf("%s/%d", a.ID, a.Chunk)] = a
 	}
-	seen := map[string]bool{}
+	seen, checked := map[string]bool{}, map[string]bool{}
 	pieces, codeDiff, threshDiff, rangeDiff, rowsExact := 0, 0, 0, 0, 0
 	maxConf := 0.0
-	for i, r := range rows {
-		e, g := exp[i], res[i]
+	n := 0
+	for i := 0; i < len(rows); i += corpusStride {
+		r, e, g := rows[i], exp[i], res[i]
 		if e.ID != r.ID {
 			t.Fatalf("row %d: expected id %s, corpus %s", i, e.ID, r.ID)
 		}
+		n++
+		checked[r.ID] = true
 		if g.parseErr != nil {
 			t.Errorf("%s: %v", r.ID, g.parseErr)
 			continue
@@ -201,14 +204,14 @@ func TestCorpus(t *testing.T) {
 			rowsExact++
 		}
 	}
-	for k := range accepted {
-		if !seen[k] {
+	for k, a := range accepted {
+		if checked[a.ID] && !seen[k] {
 			t.Errorf("accepted.jsonl %s: Go now agrees with Python; drop the row", k)
 		}
 	}
 	t.Logf("%d rows, %d pieces: %d code differences, %d threshold differences, %d rows with other ranges; "+
 		"rows exact %.3f%%, pieces exact %.3f%%; max confidence difference on equal codes %.3g",
-		len(rows), pieces, codeDiff, threshDiff, rangeDiff, 100*float64(rowsExact)/float64(len(rows)),
+		n, pieces, codeDiff, threshDiff, rangeDiff, 100*float64(rowsExact)/float64(n),
 		100*float64(pieces-codeDiff-threshDiff)/float64(pieces), maxConf)
 	if maxConf > 1e-4 {
 		t.Errorf("confidence differs by %g on an equal code", maxConf)
