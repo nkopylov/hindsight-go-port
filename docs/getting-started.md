@@ -191,8 +191,8 @@ The server speaks MCP over streamable HTTP on its own port:
 
 | Endpoint | Tools | Bank |
 |---|---|---|
-| `http://localhost:8888/mcp/{bank_id}/` | 36 | fixed by the URL; use this for one agent |
-| `http://localhost:8888/mcp/` | 39 | the tool's `bank_id` argument, else the `X-Bank-Id` header, else the bank `default` |
+| `http://localhost:8888/mcp/{bank_id}/` | 41 | fixed by the URL; use this for one agent |
+| `http://localhost:8888/mcp/` | 44 | the tool's `bank_id` argument, else the `X-Bank-Id` header, else the bank `default` |
 
 A bank is one agent's or one user's memory. The first retain into a bank creates it.
 
@@ -306,6 +306,10 @@ Or use `hindsight-admin backup FILE.zip` and `hindsight-admin restore FILE.zip`,
 upgrades, pin a version (`HINDSIGHT_VERSION=0.1.1`). Then back up, change the version, and run
 `docker compose pull && docker compose up -d --wait`. The server applies schema changes at startup. Release
 notes are on the [Releases](https://github.com/nkopylov/hindsight-go-port/releases) page.
+
+From 0.2.x to 0.3.0, take the `pg_dump` above first. 0.3.0 migrates the schema to Hindsight 1.3.3 at startup, and
+0.2.x refuses the migrated schema: the way back is the dump restored into an empty volume with 0.2.x
+([release notes](releases/v0.3.0.md#upgrade)).
 
 From 0.1.0 to 0.1.1, also download the new `docker-compose.yml`: the 0.1.1 image has no shell, so the old
 file's `wget` healthchecks fail, and the demo fake LLM moved to its own image.
