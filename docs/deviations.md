@@ -1,4 +1,4 @@
-# Deviations from Hindsight 1.3.0 (47831d5)
+# Deviations from Hindsight 1.3.3 (b4d4232)
 
 Every intentional behavioural difference between this port and the Python original.
 An entry is required before a gate may accept a mismatch.
