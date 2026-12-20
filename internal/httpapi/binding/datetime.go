@@ -268,10 +268,10 @@ func parseDateTime(s string) (DateTime, bool) {
 	return DateTime{T: time.Date(y, time.Month(mo), d, h, mi, sec, micro*1000, loc), Aware: aware}, true
 }
 
-// timestampOf is an optional minus sign and decimal digits that fit an int64.
+// timestampOf is an optional sign and decimal digits that fit an int64.
 func timestampOf(s string) (int64, bool) {
 	t := s
-	if len(t) > 0 && t[0] == '-' {
+	if len(t) > 0 && (t[0] == '-' || t[0] == '+') {
 		t = t[1:]
 	}
 	if t == "" {
@@ -286,10 +286,10 @@ func timestampOf(s string) (int64, bool) {
 	return n, err == nil
 }
 
-// floatOf is an optional minus sign, digits, a point and digits.
+// floatOf is an optional sign and digits with one point, at least one digit on either side ("5.", ".5").
 func floatOf(s string) (float64, bool) {
 	t := s
-	if len(t) > 0 && t[0] == '-' {
+	if len(t) > 0 && (t[0] == '-' || t[0] == '+') {
 		t = t[1:]
 	}
 	dot := -1
@@ -301,7 +301,7 @@ func floatOf(s string) (float64, bool) {
 			return 0, false
 		}
 	}
-	if dot <= 0 || dot == len(t)-1 {
+	if dot < 0 || len(t) < 2 {
 		return 0, false
 	}
 	f, err := strconv.ParseFloat(s, 64)
