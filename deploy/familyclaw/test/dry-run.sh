@@ -108,6 +108,8 @@ check "install --release: a DF_RELEASE_BASE archive is verified and staged under
 	"[ $install_rel = 0 ] && grep -q '^stamp=v9.9.9$' '$root/out/deploy/v9.9.9/bin/VERSION' && [ \"\$(cat '$root/out/deploy/v9.9.9/bin/hsfront')\" = stand-in ] && [ ! -s '$work/calls' ]"
 check "restore --release: the release goes to the remote script, which checks it before any stop and sets it after the restore" \
 	"grep -qF '.sh /root/backups/hindsight/hindsight-x-pre-v0.3.0.dump v0.2.1' '$work/restore-rel.txt' && before 'no release \$release' 'systemctl stop' '$work/restore-rel.txt' && before 'pg_restore\" --exit-on-error' 'set_current \"\$release\"' '$work/restore-rel.txt' && before 'set_current \"\$release\"' 'start_services || {' '$work/restore-rel.txt'"
+check "backup: pg0 started for the dump only in go-only with no postmaster and Go not active, and stopped after it" \
+	"grep -qF 'if [ \"\$(topology)\" = go-only ] && [ -z \"\$(postmasters)\" ] && ! systemctl is-active --quiet hindsight-go.service; then' '$i' && before 'pg0cli start' 'hindsight-backup \"pre-' '$i' && before 'hindsight-backup \"pre-' 'wait_no_postmaster 60' '$i'"
 check "restore: refuses a --release that is not a plain name" "[ $restore_rel_bad = 2 ]"
 check "rollback and to-hybrid: refuse before any stop when Python cannot take pg0 back" \
 	"before 'why=\$(python_refusal)' 'systemctl disable --now' '$r' && before 'why=\$(python_refusal)' 'to_hybrid' '$kit/remote/to-hybrid.sh' && grep -q 'PY_HEAD=kbtok1a2b3c4' '$kit/remote/common.sh'"
