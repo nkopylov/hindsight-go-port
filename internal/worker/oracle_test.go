@@ -254,18 +254,9 @@ func TestOracleBackoff(t *testing.T) {
 			}
 			u := 0.5 + r.Float64()
 			args := map[string]any{"defer_count": dc, "uniform": u}
-			base := appendConflictDeferBase
-			switch r.IntN(3) {
-			case 1:
-				base = rateLimitDeferBase
-				args["base"] = base
-			case 2:
-				base = r.Float64() * 100
-				args["base"] = base
-			}
 			cases = append(cases, oracletest.Case{Fn: "worker.append_conflict_defer_seconds", Args: args,
 				Want: func() any {
-					return oracletest.Bits(AppendConflictDeferSeconds(dc, base, func(float64, float64) float64 { return u }))
+					return oracletest.Bits(AppendConflictDeferSeconds(dc, func(float64, float64) float64 { return u }))
 				}})
 		default:
 			x := r.Float64() * 450

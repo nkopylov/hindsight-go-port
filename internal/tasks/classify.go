@@ -52,18 +52,6 @@ const (
 	reembedGuardSQLState     = "HS503"
 )
 
-// RateLimitDeferredTasks are the task types whose upstream 429 the worker defers instead of failing.
-var RateLimitDeferredTasks = []string{"knowledge_ingest"}
-
-func rateLimitDeferred(taskType string) bool {
-	for _, t := range RateLimitDeferredTasks {
-		if t == taskType {
-			return true
-		}
-	}
-	return false
-}
-
 // ConsolidationRetryBackoff is the delay before the retry-th consolidation retry: 5 s doubling to 1800 s.
 func ConsolidationRetryBackoff(retryCount int) int {
 	if retryCount < 0 {
@@ -96,14 +84,6 @@ func IsAppendConflict(err error) bool {
 	return pyerrors.Walk(err, func(link error) bool {
 		c := pyerrors.ClassOf(link)
 		return c != "" && (pyerrors.IsInstanceClass(c, "ConcurrentAppendConflict") || pyerrors.IsInstanceClass(c, "StoreWriteConflict"))
-	})
-}
-
-// IsUpstreamRateLimit reports an upstream 429 anywhere in the chain.
-func IsUpstreamRateLimit(err error) bool {
-	return pyerrors.Walk(err, func(link error) bool {
-		c, ok := pyerrors.LinkStatusCode(link)
-		return ok && c == 429
 	})
 }
 
@@ -191,7 +171,7 @@ func Classify(ctx context.Context, t Task, err error, fx Effects) error {
 		return nil
 	case IsEmbeddingModelMismatch(err):
 		return &DeferOperation{At: t.Now.Add(modelMismatchDefer), Reason: pyerrors.Str(err), Err: err}
-	case rateLimitDeferred(t.Type) && IsUpstreamRateLimit(err), IsStoreBackpressure(err):
+	case IsStoreBackpressure(err):
 		return err
 	}
 	msg := pyerrors.FormatTaskError(err)

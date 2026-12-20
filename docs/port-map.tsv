@@ -1643,8 +1643,6 @@ internal/tasks.MentalModelRefreshError	engine/memory_engine.py:622	P4.4
 internal/tasks.ConsolidationRetryBackoff	engine/memory_engine.py:581	P4.4
 internal/tasks.IsStoreBackpressure	worker/backpressure.py:49	P4.4
 internal/tasks.IsAppendConflict	worker/backpressure.py:71	P4.4
-internal/tasks.RateLimitDeferredTasks	worker/backpressure.py:96	P4.4
-internal/tasks.IsUpstreamRateLimit	worker/backpressure.py:99	P4.4
 internal/tasks.IsEmbeddingModelMismatch	engine/embeddings.py:2553	P4.4
 internal/tasks.IsNonRetryable	engine/memory_engine.py:1893	P4.4
 internal/tasks.Classify	engine/memory_engine.py:5513	P4.4

@@ -64,7 +64,7 @@ pages, L5 API, MCP, LLM, worker and admin, L6 sessions. S1 marks a commit whose 
 | `10dbdc474` | fix(mcp): legacy static-token 401s carry a WWW-Authenticate Bearer challenge | defer | port | L5 | MCP is ported; 401 header |
 | `96745927a` | fix(recall): fusion keeps every arm's score on the merged fact, so a date in the query reaches the rerank | port | port | L3 | recall fusion on the prod path |
 | `39b1d3ad1` | fix(api): a failed retain no longer logs the memory text | port | port | L5 | failed retain log line |
-| `0d8e4017a` | fix(knowledge-banks): an embedder 429 spends a retry like a retain's instead of deferring forever | port | skip | — | removes a knowledge-ingest-only 429 deferral Go never had (D9) |
+| `0d8e4017a` | fix(knowledge-banks): an embedder 429 spends a retry like a retain's instead of deferring forever | port | port | stage 3 | Go had the 429 deferral (`tasks.RateLimitDeferredTasks`, `rate_limit_defers`); removed, found by G4.2 `TestOracleDispatchMatrix` |
 | `31c52125f` | fix(retain): a turn too long for one chunk keeps its role and timestamp in every chunk | port | port | L1 | retain chunking on the prod path |
 | `9fda87c69` | fix(llm): read the call from Groq's tool_use_failed 400 instead of retrying it | port | port | L5 | Groq is an OpenAI-compatible provider in Go |
 | `cc0d35cae` | fix(vchord): keep extension schemas we cannot relocate on the runtime search_path | port | skip | — | vchord extension (D9 backends) |

@@ -33,13 +33,11 @@ func (e *WallTimeoutError) PyClass() string { return "_WallTimeoutExceeded" }
 const (
 	appendConflictDeferBase    = 2.0
 	appendConflictDeferMax     = 300.0
-	rateLimitDeferBase         = 15.0
 	storeBackpressureMaxDefers = 180
 
-	// AppendConflictDefersKey, RateLimitDefersKey and StoreBackpressureDefersKey are the
+	// AppendConflictDefersKey and StoreBackpressureDefersKey are the
 	// result_metadata counters of each kind of deferral.
 	AppendConflictDefersKey    = "append_conflict_defers"
-	RateLimitDefersKey         = "rate_limit_defers"
 	StoreBackpressureDefersKey = "store_backpressure_defers"
 
 	// StoreBackpressureStage is the stage the timeout notification names for a store that never
@@ -57,9 +55,9 @@ func DefaultUniform(lo, hi float64) float64 { return lo + (hi-lo)*rand.Float64()
 func NoJitter(lo, hi float64) float64 { return (lo + hi) / 2 }
 
 // AppendConflictDeferSeconds is the jittered backoff of the deferCount-th deferral (1-based):
-// base doubling up to 300 s, times U(0.5, 1.5).
-func AppendConflictDeferSeconds(deferCount int, base float64, uniform Uniform) float64 {
-	delay := base * math.Ldexp(1, max(0, deferCount-1))
+// 2 s doubling up to 300 s, times U(0.5, 1.5).
+func AppendConflictDeferSeconds(deferCount int, uniform Uniform) float64 {
+	delay := appendConflictDeferBase * math.Ldexp(1, max(0, deferCount-1))
 	return math.Min(delay, appendConflictDeferMax) * uniform(0.5, 1.5)
 }
 
@@ -155,17 +153,10 @@ func (c Classifier) Classify(ctx context.Context, taskType string, err error) Ac
 		stuck = fmt.Sprintf("the store kept shedding this write: deferred %d times "+
 			"for backpressure and never accepted it. Last error: ", storeBackpressureMaxDefers)
 	}
-	if rateLimitDeferred(taskType) && tasks.IsUpstreamRateLimit(err) {
-		n := c.DeferCount(RateLimitDefersKey) + 1
-		return Action{Kind: ActionDefer, Direct: true,
-			At:       c.Now.Add(TimedeltaSeconds(AppendConflictDeferSeconds(n, rateLimitDeferBase, c.Uniform))),
-			Message:  fmt.Sprintf("upstream rate limit (deferral #%d): %s", n, text),
-			Metadata: counter(RateLimitDefersKey, n)}
-	}
 	if tasks.IsAppendConflict(err) {
 		n := c.DeferCount(AppendConflictDefersKey) + 1
 		return Action{Kind: ActionDefer, Direct: true,
-			At:       c.Now.Add(TimedeltaSeconds(AppendConflictDeferSeconds(n, appendConflictDeferBase, c.Uniform))),
+			At:       c.Now.Add(TimedeltaSeconds(AppendConflictDeferSeconds(n, c.Uniform))),
 			Message:  fmt.Sprintf("append conflict (deferral #%d): %s", n, text),
 			Metadata: counter(AppendConflictDefersKey, n)}
 	}
@@ -174,13 +165,4 @@ func (c Classifier) Classify(ctx context.Context, taskType string, err error) Ac
 		a.NotifyStage = StoreBackpressureStage
 	}
 	return a
-}
-
-func rateLimitDeferred(taskType string) bool {
-	for _, t := range tasks.RateLimitDeferredTasks {
-		if t == taskType {
-			return true
-		}
-	}
-	return false
 }

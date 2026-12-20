@@ -9038,22 +9038,16 @@
   },
   "result": {
    "engine": {
-    "kind": "raise",
-    "error": "RateLimitError: Error code: 429 - Rate limit exceeded"
+    "kind": "retry",
+    "at": "2026-03-14T12:01:00+00:00",
+    "message": "RateLimitError: Error code: 429 - Rate limit exceeded"
    },
    "engine_calls": [],
    "poller_calls": [
     [
-     "defer_count",
-     "rate_limit_defers"
-    ],
-    [
-     "defer",
-     "2026-03-14T12:00:11.250000+00:00",
-     "upstream rate limit (deferral #1): Error code: 429 - Rate limit exceeded",
-     {
-      "rate_limit_defers": 1
-     }
+     "retry",
+     "2026-03-14T12:01:00+00:00",
+     "RateLimitError: Error code: 429 - Rate limit exceeded"
     ]
    ]
   }
@@ -9078,16 +9072,8 @@
    "engine_calls": [],
    "poller_calls": [
     [
-     "defer_count",
-     "rate_limit_defers"
-    ],
-    [
-     "defer",
-     "2026-03-14T12:00:11.250000+00:00",
-     "upstream rate limit (deferral #1): Error code: 429 - Rate limit exceeded",
-     {
-      "rate_limit_defers": 1
-     }
+     "failed",
+     "RateLimitError: Error code: 429 - Rate limit exceeded"
     ]
    ]
   }
@@ -9110,22 +9096,16 @@
   },
   "result": {
    "engine": {
-    "kind": "raise",
-    "error": "RuntimeError: batch failed"
+    "kind": "retry",
+    "at": "2026-03-14T12:01:00+00:00",
+    "message": "RuntimeError: batch failed"
    },
    "engine_calls": [],
    "poller_calls": [
     [
-     "defer_count",
-     "rate_limit_defers"
-    ],
-    [
-     "defer",
-     "2026-03-14T12:00:11.250000+00:00",
-     "upstream rate limit (deferral #1): batch failed",
-     {
-      "rate_limit_defers": 1
-     }
+     "retry",
+     "2026-03-14T12:01:00+00:00",
+     "RuntimeError: batch failed"
     ]
    ]
   }
@@ -9154,16 +9134,8 @@
    "engine_calls": [],
    "poller_calls": [
     [
-     "defer_count",
-     "rate_limit_defers"
-    ],
-    [
-     "defer",
-     "2026-03-14T12:00:11.250000+00:00",
-     "upstream rate limit (deferral #1): batch failed",
-     {
-      "rate_limit_defers": 1
-     }
+     "failed",
+     "RuntimeError: batch failed"
     ]
    ]
   }
@@ -14634,22 +14606,16 @@
   },
   "result": {
    "engine": {
-    "kind": "raise",
-    "error": "RateLimitError: Error code: 429"
+    "kind": "retry",
+    "at": "2026-03-14T12:01:00+00:00",
+    "message": "RateLimitError: Error code: 429"
    },
    "engine_calls": [],
    "poller_calls": [
     [
-     "defer_count",
-     "rate_limit_defers"
-    ],
-    [
-     "defer",
-     "2026-03-14T12:00:09.270510+00:00",
-     "upstream rate limit (deferral #1): Error code: 429",
-     {
-      "rate_limit_defers": 1
-     }
+     "retry",
+     "2026-03-14T12:01:00+00:00",
+     "RateLimitError: Error code: 429"
     ]
    ]
   }
@@ -14707,22 +14673,16 @@
   },
   "result": {
    "engine": {
-    "kind": "raise",
-    "error": "RateLimitError: Error code: 429"
+    "kind": "retry",
+    "at": "2026-03-14T12:01:00+00:00",
+    "message": "RateLimitError: Error code: 429"
    },
    "engine_calls": [],
    "poller_calls": [
     [
-     "defer_count",
-     "rate_limit_defers"
-    ],
-    [
-     "defer",
-     "2026-03-14T12:00:18.541020+00:00",
-     "upstream rate limit (deferral #2): Error code: 429",
-     {
-      "rate_limit_defers": 2
-     }
+     "retry",
+     "2026-03-14T12:01:00+00:00",
+     "RateLimitError: Error code: 429"
     ]
    ]
   }
@@ -14780,22 +14740,16 @@
   },
   "result": {
    "engine": {
-    "kind": "raise",
-    "error": "RateLimitError: Error code: 429"
+    "kind": "retry",
+    "at": "2026-03-14T12:01:00+00:00",
+    "message": "RateLimitError: Error code: 429"
    },
    "engine_calls": [],
    "poller_calls": [
     [
-     "defer_count",
-     "rate_limit_defers"
-    ],
-    [
-     "defer",
-     "2026-03-14T12:03:05.410197+00:00",
-     "upstream rate limit (deferral #8): Error code: 429",
-     {
-      "rate_limit_defers": 8
-     }
+     "retry",
+     "2026-03-14T12:01:00+00:00",
+     "RateLimitError: Error code: 429"
     ]
    ]
   }
@@ -14853,22 +14807,16 @@
   },
   "result": {
    "engine": {
-    "kind": "raise",
-    "error": "RateLimitError: Error code: 429"
+    "kind": "retry",
+    "at": "2026-03-14T12:01:00+00:00",
+    "message": "RateLimitError: Error code: 429"
    },
    "engine_calls": [],
    "poller_calls": [
     [
-     "defer_count",
-     "rate_limit_defers"
-    ],
-    [
-     "defer",
-     "2026-03-14T12:03:05.410197+00:00",
-     "upstream rate limit (deferral #10): Error code: 429",
-     {
-      "rate_limit_defers": 10
-     }
+     "retry",
+     "2026-03-14T12:01:00+00:00",
+     "RateLimitError: Error code: 429"
     ]
    ]
   }
@@ -14926,22 +14874,16 @@
   },
   "result": {
    "engine": {
-    "kind": "raise",
-    "error": "RateLimitError: Error code: 429"
+    "kind": "retry",
+    "at": "2026-03-14T12:01:00+00:00",
+    "message": "RateLimitError: Error code: 429"
    },
    "engine_calls": [],
    "poller_calls": [
     [
-     "defer_count",
-     "rate_limit_defers"
-    ],
-    [
-     "defer",
-     "2026-03-14T12:03:05.410197+00:00",
-     "upstream rate limit (deferral #41): Error code: 429",
-     {
-      "rate_limit_defers": 41
-     }
+     "retry",
+     "2026-03-14T12:01:00+00:00",
+     "RateLimitError: Error code: 429"
     ]
    ]
   }
