@@ -216,13 +216,14 @@ func RefreshMentalModel(ctx context.Context, e *engine.Engine, rc *engine.Reques
 	if err != nil {
 		return nil, err
 	}
-	if !o.Automatic && res.Deduplicated {
-		if err := clearRefreshPark(ctx, e, res.OperationID, bankID); err != nil {
+	// Upgrade before releasing the park: once released, a worker can claim the row before the upgrade.
+	if o.Mode == "full" && res.Deduplicated {
+		if err := upgradeQueuedRefreshToFull(ctx, e, res.OperationID, bankID); err != nil {
 			return nil, err
 		}
 	}
-	if o.Mode == "full" && res.Deduplicated {
-		if err := upgradeQueuedRefreshToFull(ctx, e, res.OperationID, bankID); err != nil {
+	if !o.Automatic && res.Deduplicated {
+		if err := clearRefreshPark(ctx, e, res.OperationID, bankID); err != nil {
 			return nil, err
 		}
 	}
