@@ -972,6 +972,37 @@ The Ollama native path's 4xx retry rule of `410035a1f` has no Go counterpart: Go
   red). The S30 `13-reflect` replay miss of stage 1b fits the same cause (the reflect prompt carries the time);
   it was not re-run here.
 
+### Stage 3: the system tests at 1.3.3 (G4.7, G5.6)
+
+- `harness/systest` is the v1.3.3 `hindsight-system-tests` (76 files changed since v1.3.0; 564 elements, 499
+  before) plus the harness changes of H-13. Upstream 1.3.3 names its pg0 instance after the checkout and picks a
+  free port; the harness keeps the fixed `HINDSIGHT_SYSTEST_PG0=name:port`, which the gates drop and the
+  invariants hook connects to. `setup-systest.sh` exports the client and `bank-llm-routing` from v1.3.3 to
+  `.ref-v1.3.3/`.
+- The systest baselines move to `baselines/python-1.3.3/` (the other files of `baselines/python-1.3.0/` stay).
+  `systest.json`: 6 runs on the 1.3.3 wheel, 562 passed and 2 skipped (ONNX) in each; no flaky test, since
+  1.3.3 fixed the test_95 race (#7228, H-ST2) and story 114 now passes on the freeze (H-ST1).
+  `systest-phase4.json`: `phase4-full.txt`, 122 passed in each of 3 runs.
+- Scope (`scope.yaml`, P5-DV-22): the 66 new elements are in scope except 9, which name existing rows:
+  knowledge banks (`test_110` 1, `test_113` 1, `test_118` ingest; DV-04), the page-edit chain (`test_123`;
+  DV-19), the review extension (`test_95d` 1; DV-09), reflect abstain on the decision-model server
+  (`test_47_reflect_abstain` 3; P3-D8) and the caller's OpenTelemetry trace (`test_119`; DV-L5A). 446 in
+  scope, 118 out.
+- G4.7 lists (`phase4-prod.txt`, `phase4-full.txt`) add the 1.3.3 queue and consolidation stories 21b, 125
+  (retried append, scope entities), 127 (wider scope) and 128 (missioned scope).
+- `scripts/p5/stublog_diff.py` also compares stories 120, 121, 126 and 127, and masks the session ids of
+  `test_47_live_session` (`live-<8 hex>` and the like, made by the test).
+- Of the 8 G5.6 regressions of the stage-3 report, 7 were the 1.3.0 suite: `test_115` (rewritten for
+  `d61be0d44`), the 5 `PageSearchResult` parse failures (the 1.3.0 client) and `test_19` (1.3.3 logs
+  `query_length=` instead of the query). `test_34` reranker outage was Go: the refresh error dropped its cause, so
+  the last-attempt pause check did not see the 503 (#68).
+- `systest-p5-requests.jsonl.zst` (H-60) is collected from 18 Python 1.3.3 runs: the 6 full runs and 12 runs
+  of the phase-5 stories (4 at the suite's 500 ms poll interval, 2 each at 250, 120, 60 and 20 ms).
+- Results with #68, `HS_NO_CACHE=1`, one heavy run at a time: G5.6 (`scripts/p5/systest.sh --runs 2
+  --strict`) required 446, passed in both Go runs 446, regressions 0; the stub requests of the phase-5 stories
+  differ from the 18 Python runs in 0 places in either Go run. G4.7 (`phase4.sh --full --only G4.7`, 3 runs of
+  `phase4-full.txt`): 121 of 121 baseline tests pass in every run, 1 deselected by its skip row, no problems.
+
 ## v1.3.0..47831d5, 2026-12-15 (rehearsal, P6.20)
 
 A triage rehearsal on a real range. Nothing was ported. `47831d5` is upstream `main`, not a release: no tag
