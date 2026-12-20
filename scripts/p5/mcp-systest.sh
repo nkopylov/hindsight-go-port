@@ -7,5 +7,5 @@ root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root"
 bin=$(scripts/harness/build.sh)
 HINDSIGHT_SYSTEST_SERVER_CMD="$bin/hindsight-api" HINDSIGHT_SYSTEST_WORKER_CMD="$bin/hindsight-api worker" \
-  scripts/gates/systest.sh --list scripts/p5/mcp-systest.txt --baseline baselines/python-1.3.0/systest.json \
+  scripts/gates/systest.sh --list scripts/p5/mcp-systest.txt --baseline baselines/python-1.3.3/systest.json \
   --skip /dev/null --racy /dev/null --label p529-go --pg0 hindsight-systest-p529:15494 "$@"

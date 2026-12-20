@@ -5,7 +5,7 @@
 set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root"
-systest=baselines/python-1.3.0/systest-requests.jsonl.zst
+systest=baselines/python-1.3.3/systest-requests.jsonl.zst
 tmp=$(mktemp -d)
 trap '/bin/rm -rf "$tmp"' EXIT
 

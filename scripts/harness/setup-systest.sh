@@ -1,21 +1,22 @@
 #!/usr/bin/env bash
-# Prepares harness/systest (plan P0.18): exports the v1.3.0 Python client to .ref-v1.3.0, checks that the
-# copy differs from `git archive v1.3.0 hindsight-system-tests` only in the files the harness owns, and
+# Prepares harness/systest (plan P0.18): exports the v1.3.3 Python client to .ref-v1.3.3, checks that the
+# copy differs from `git archive v1.3.3 hindsight-system-tests` only in the files the harness owns, and
 # syncs the suite's own venv (harness/systest/.venv) from its lock.
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root"
 
-TAG=v1.3.0
+TAG=v1.3.3
+ref=.ref-$TAG
 scratch=runs/setup-systest
 rm -rf "$scratch" && mkdir -p "$scratch/tag"
 log() { printf '==> %s\n' "$*" >&2; }
 
 log "client and bank-llm-routing extension from $TAG"
-rm -rf .ref-v1.3.0/hindsight-clients/python .ref-v1.3.0/hindsight-extensions/bank-llm-routing
-mkdir -p .ref-v1.3.0
-git -C reference archive "$TAG" hindsight-clients/python hindsight-extensions/bank-llm-routing | tar -x -C .ref-v1.3.0
+rm -rf $ref/hindsight-clients/python $ref/hindsight-extensions/bank-llm-routing
+mkdir -p $ref
+git -C reference archive "$TAG" hindsight-clients/python hindsight-extensions/bank-llm-routing | tar -x -C $ref
 
 log "harness/systest vs $TAG"
 git -C reference archive "$TAG" hindsight-system-tests | tar -x -C "$scratch/tag"

@@ -4,7 +4,7 @@
 # runs/systest/<label>-<i>.{results.json,requests.jsonl,invariants.jsonl,log} and runs/systest-<label>[-i].xml.
 # HINDSIGHT_SYSTEST_INVARIANTS_CMD defaults to bin/hsrun invariants (P0.9); set it empty to skip the checks.
 # Usage: run-systest.sh [--runs N] [--label L] [--baseline] [-- pytest args]
-#   --baseline: build baselines/python-1.3.0/systest.json and systest-requests.jsonl.zst from the runs.
+#   --baseline: build baselines/python-1.3.3/systest.json and systest-requests.jsonl.zst from the runs.
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -57,6 +57,6 @@ if [ "$baseline" = 1 ]; then
 	results=()
 	for i in $(seq 1 "$runs"); do results+=("$out/$label-$i.results.json"); done
 	"$py" -I scripts/harness/systest_baseline.py --collected "$out/$label.collected" \
-		--out baselines/python-1.3.0/systest.json "${results[@]}"
-	zstd -q -19 -f "$out/$label-1.requests.jsonl" -o baselines/python-1.3.0/systest-requests.jsonl.zst
+		--out baselines/python-1.3.3/systest.json "${results[@]}"
+	zstd -q -19 -f "$out/$label-1.requests.jsonl" -o baselines/python-1.3.3/systest-requests.jsonl.zst
 fi

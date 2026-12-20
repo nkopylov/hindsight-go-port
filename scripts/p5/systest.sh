@@ -43,10 +43,10 @@ for i in $(seq 1 "$runs"); do
 done
 mkdir -p runs/p5
 rc=0
-go run ./tools/systestcmp --python baselines/python-1.3.0/systest.json --go "$(IFS=,; echo "${junit[*]}")" \
+go run ./tools/systestcmp --python baselines/python-1.3.3/systest.json --go "$(IFS=,; echo "${junit[*]}")" \
 	--scope harness/systest/scope.yaml ${strict[@]+"${strict[@]}"} | tee "runs/p5/systest-$label.txt" || rc=1
 if [ "$full" = 1 ]; then
-	.venv-ref/bin/python -I scripts/p5/stublog_diff.py compare --python baselines/python-1.3.0/systest-p5-requests.jsonl.zst \
+	.venv-ref/bin/python -I scripts/p5/stublog_diff.py compare --python baselines/python-1.3.3/systest-p5-requests.jsonl.zst \
 		--go "$(IFS=,; echo "${logs[*]}")" | tee "runs/p5/stublog-$label.txt" || [ ${#strict[@]} -eq 0 ] || rc=1
 fi
 exit $rc

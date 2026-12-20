@@ -241,7 +241,7 @@ The Python original runs next to the Go code in the test harness; recorded answe
   - The whole project spent about $12.94 on real LLM calls: recordings, plus $0.44 for the LongMemEval comparison.
 - **Upstream tests.**
   - 392 of the original's queue and consolidation tests and 338 of its MCP tests are ported.
-  - The upstream system tests pass: 387 of 387 required checks.
+  - The upstream system tests (v1.3.3) pass: 446 of 446 required checks.
   - The Python, TypeScript, Go and Rust SDK suites pass against the Go server.
 - **Formal models.** The queue and consolidation protocols are modelled in TLA+ (`tla/`, 32 configurations,
   checked with TLC). They found races that exist in the original too. These are reproduced against Python (15

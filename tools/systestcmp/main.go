@@ -1,7 +1,7 @@
 // Command systestcmp compares system-test runs of the Go server with the Python baseline over the frozen
 // scope (gate G5.6): every in-scope element that passed in all baseline runs must pass in every Go run.
 //
-//	systestcmp --python baselines/python-1.3.0/systest.json --go runs/systest-go-1.xml,runs/systest-go-2.xml \
+//	systestcmp --python baselines/python-1.3.3/systest.json --go runs/systest-go-1.xml,runs/systest-go-2.xml \
 //	  --scope harness/systest/scope.yaml [--strict]
 //
 // An invalid scope (an element without a verdict, an unknown deviation row, a hash other than scope.lock's)
@@ -38,7 +38,7 @@ func main() {
 func run(args []string, w *bytes.Buffer) int {
 	fs := flag.NewFlagSet("systestcmp", flag.ContinueOnError)
 	fs.SetOutput(w)
-	python := fs.String("python", "baselines/python-1.3.0/systest.json", "Python baseline")
+	python := fs.String("python", "baselines/python-1.3.3/systest.json", "Python baseline")
 	goRuns := fs.String("go", "", "junit XML files of the Go runs, comma-separated")
 	scopePath := fs.String("scope", "harness/systest/scope.yaml", "scope of every collected element")
 	lockPath := fs.String("lock", "", "sha256 of the scope (default: scope.lock next to it)")
