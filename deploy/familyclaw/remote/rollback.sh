@@ -3,6 +3,11 @@
 # removes the port drop-in and the topology marker, enables and restarts Python, which starts pg0. The database
 # is not touched. Args: [RELEASE] to point $GO_HOME/current back to.
 go_worker=familyclaw-go
+why=$(python_refusal)
+[ -z "$why" ] || {
+	echo "rollback: $why; nothing was changed" >&2
+	exit 1
+}
 for u in hsfront.service hindsight-go.service; do
 	if unit_exists "$u"; then
 		systemctl disable --now "$u"

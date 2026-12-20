@@ -8,6 +8,9 @@ PY_ENV=/home/openclaw/.hindsight-server/env
 PG_BIN=/home/openclaw/.pg0/installation/18.7.0/bin
 PG_DATA=/home/openclaw/.pg0/instances/hindsight/data
 PY_PG0=/home/openclaw/.hindsight-server/venv/lib/python3.12/site-packages/pg0/bin/pg0
+PY_API=/home/openclaw/.hindsight-server/venv/bin/hindsight-api
+# alembic head of hindsight-api 1.3.0: Python and the Go releases before v0.3.0 refuse any other
+PY_HEAD=kbtok1a2b3c4
 GO_PG0=$GO_HOME/bin/pg0
 KIT=/root/hindsight-df/kit
 TOPOLOGY_FILE=$GO_HOME/topology
@@ -59,6 +62,21 @@ mcp_side() {
 # unit_exists UNIT
 unit_exists() { systemctl cat "$1" >/dev/null 2>&1; }
 
+# python_present: the Python 1.3.0 venv and its unit are on disk (P6.17 removes both).
+python_present() { [ -f "$UNITS/hindsight.service" ] && [ -x "$PY_API" ]; }
+
+# python_refusal: why Python 1.3.0 cannot take pg0 back (no venv or unit, or a schema above its head); empty when
+# it can. Reads alembic_version read-only while the current owner runs pg0.
+python_refusal() {
+	if ! python_present; then
+		echo "Python 1.3.0 is not on this server ($UNITS/hindsight.service or $PY_API missing)"
+		return
+	fi
+	v=$(PGPASSWORD=hindsight PGOPTIONS='-c default_transaction_read_only=on' "$PG_BIN/psql" -X -q -At -h 127.0.0.1 -p 5432 \
+		-U hindsight -d hindsight -c 'SELECT version_num FROM alembic_version' 2>/dev/null || true)
+	[ "$v" = "$PY_HEAD" ] || echo "the schema is at alembic revision ${v:-unknown}, not $PY_HEAD (hindsight-api 1.3.0); restore a dump of that revision instead (restore.sh --release)"
+}
+
 # topology: go-only when the marker says so, else hybrid.
 topology() {
 	if [ "$(cat "$TOPOLOGY_FILE" 2>/dev/null)" = go-only ]; then echo go-only; else echo hybrid; fi
@@ -106,7 +124,7 @@ set_current() {
 }
 
 # install_topology hybrid|go-only: Go's unit and env file of the topology from $KIT, and the marker. The
-# Python port drop-in stays in both: a Python started by hand never takes :8888 from Go.
+# Python port drop-in stays in both while Python's unit exists: a Python started by hand never takes :8888 from Go.
 install_topology() {
 	case $1 in
 	hybrid)
@@ -119,8 +137,10 @@ install_topology() {
 		;;
 	*) return 2 ;;
 	esac
-	install -d -m 0755 "$DROPIN"
-	install -m 0644 -t "$DROPIN" "$KIT/units/hindsight.service.d/hybrid-port.conf" "$KIT/units/hindsight.service.d/hybrid-port.env"
+	if [ "$1" = hybrid ] || [ -f "$UNITS/hindsight.service" ]; then
+		install -d -m 0755 "$DROPIN"
+		install -m 0644 -t "$DROPIN" "$KIT/units/hindsight.service.d/hybrid-port.conf" "$KIT/units/hindsight.service.d/hybrid-port.env"
+	fi
 	printf '%s\n' "$1" >"$TOPOLOGY_FILE.new"
 	mv "$TOPOLOGY_FILE.new" "$TOPOLOGY_FILE"
 	systemctl daemon-reload

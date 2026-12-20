@@ -7,6 +7,11 @@ if [ "$(topology)" = hybrid ] && [ "$(systemctl is-active hindsight.service 2>/d
 	echo "already hybrid"
 	exit 0
 fi
+why=$(python_refusal)
+[ -z "$why" ] || {
+	echo "to-hybrid: $why; nothing was changed" >&2
+	exit 1
+}
 t0=$(date +%s.%N)
 to_hybrid "${1:-}"
 t1=$(date +%s.%N)
