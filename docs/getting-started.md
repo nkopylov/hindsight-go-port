@@ -93,30 +93,25 @@ The examples below are `.env` files for the compose setup. The binary reads them
 directory; then use `localhost` instead of `host.docker.internal`. With compose, always set both base URLs: the
 compose file points them at the demo's fake LLM when they are unset.
 
-**Everything on your machine, with [Ollama](https://ollama.com).** Run `ollama pull qwen3:1.7b` and
-`ollama pull nomic-embed-text` first. This example was run end to end with version 0.2: retain, recall and reflect. Retain of
-one sentence took 13 s and reflect 28 s on an Apple silicon Mac. A small model extracts fewer and plainer facts
-than a hosted one.
+**Everything on your machine, with [Ollama](https://ollama.com).** Run `ollama pull qwen3.5:0.8b` (1.2 GB) first; the
+embeddings and the reranker run in the server. This example was run end to end on an Apple silicon Mac: retain of two
+sentences took 3 s, reflect 4 s. It shows that the setup works; for real use take a larger model, a small one misses
+facts.
 
 ```sh
 HINDSIGHT_API_LLM_PROVIDER=ollama
 HINDSIGHT_API_LLM_BASE_URL=http://host.docker.internal:11434/v1
-HINDSIGHT_API_LLM_MODEL=qwen3:1.7b
-HINDSIGHT_API_EMBEDDINGS_PROVIDER=openai
-HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL=http://host.docker.internal:11434/v1
-HINDSIGHT_API_EMBEDDINGS_OPENAI_MODEL=nomic-embed-text
-HINDSIGHT_API_EMBEDDINGS_OPENAI_API_KEY=ollama
-HINDSIGHT_API_RERANKER_PROVIDER=rrf
-```
-
-The embeddings key is required by the `openai` embeddings provider; Ollama ignores its value.
-
-As in Hindsight, calls that need a JSON answer go to Ollama's own API (`/api/chat`), which holds the model to the
-schema, with the model's thinking switched off. Two optional settings:
-
-```sh
+HINDSIGHT_API_LLM_MODEL=qwen3.5:0.8b
 # the model's context window in tokens; without it Ollama uses its own default and cuts longer prompts
 HINDSIGHT_API_LLM_OLLAMA_NUM_CTX=16384
+```
+
+As in Hindsight, calls that need a JSON answer go to Ollama's own API (`/api/chat`), which holds the model to the
+schema, with the model's thinking switched off. With `HINDSIGHT_API_LLM_OLLAMA_NUM_CTX` all calls do. Without it, a model
+that thinks can fail the connection check at startup ("LLM output exceeded token limits"), in Hindsight too; the server
+starts and works anyway. To turn thinking on:
+
+```sh
 # thinking back on, and any other option of Ollama
 HINDSIGHT_API_LLM_EXTRA_BODY={"think": true, "options": {"seed": 1}}
 ```
