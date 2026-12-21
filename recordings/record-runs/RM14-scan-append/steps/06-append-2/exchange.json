@@ -1,0 +1,45 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rm14-scan/memories",
+  "request": {
+    "items": [
+      {
+        "content": "{\"role\": \"user\", \"content\": \"Tjark Feddersen brought the seal for the barrel. It holds.\"}\n{\"role\": \"assistant\", \"content\": \"Noted: the barrel holds.\"}",
+        "timestamp": "2026-02-13T10:00:00+00:00",
+        "document_id": "allotment",
+        "update_mode": "append"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rm14-scan",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "b978f090-5eed-4cce-9878-0bb84a4052ec",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "{\"role\": \"user\", \"content\": \"Tjark Feddersen brought the seal for the barrel. It holds.\"}\n{\"role\": \"assistant\", \"content\": \"Noted: the barrel holds.\"}",
+        "document_id": "allotment",
+        "timestamp": "T0-1378800.000000",
+        "update_mode": "append"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "rm14-scan",
+    "items_count": 1,
+    "operation_id": "OP6",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

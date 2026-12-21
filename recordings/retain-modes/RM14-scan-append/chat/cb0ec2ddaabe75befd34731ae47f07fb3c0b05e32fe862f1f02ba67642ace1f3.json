@@ -1,0 +1,54 @@
+{
+  "key": "cb0ec2ddaabe75befd34731ae47f07fb3c0b05e32fe862f1f02ba67642ace1f3",
+  "key_obj": {
+    "body": {
+      "max_completion_tokens": 64000,
+      "messages": [
+        {
+          "content": "\n\nRespond with one JSON object holding your answer, shaped as this JSON Schema describes. The schema is a description, not the answer: never repeat it.\n{\"properties\":{\"starts\":{\"description\":\"the turn id where each piece of work begins, in order\",\"items\":{\"type\":\"integer\"},\"title\":\"Starts\",\"type\":\"array\"}},\"required\":[\"starts\"],\"title\":\"Split\",\"type\":\"object\"}\n\nBelow is the outline of an AI agent's work session: one line per turn (id, role, size, opening). Split it into consecutive pieces of work. A piece of work is one task the agent took on, from the request through every attempt to its verdict or feedback and the agent's reflection on it: a piece never ends before the turn that judges its outcome. Return the turn id where each piece starts. Do not merge separate tasks; do not split one task.\n\nOUTLINE (20 turns):\n#0 U 212c | Imke Dorsten says the allotment shed needs a new roof before the autumn storms. She has an offer for felt from the yard in Leer and wants the board to pay half \n#1 A 186c | Noted: the shed roof goes on the agenda. Imke Dorsten brings the written offer, two photographs of the damaged corner and the bill from 2019, when the ridge was\n#2 U 181c | Tjark Feddersen found that the rain barrel leaks at the tap. He thinks a rubber seal and some tape will do, and he can fetch both from the hardware shop next to\n#3 A 179c | Noted: Tjark Feddersen repairs the barrel. If the thread is broken as well, the club replaces the whole tap; a brass one costs eleven euros and survives frost b\n#4 U 186c | Wiebke Harms weighed the quinces: forty kilos from a single tree. She boiled jelly for the summer party and still has nineteen jars, which anybody may take home\n#5 A 170c | Noted: Wiebke Harms prunes the quince in February, before its buds swell. The long branch over the path has to go first, since visitors bump their heads on it a\n#6 U 168c | Onno Janssen moved the gate key. It now hangs inside the club house kitchen, on a hook beside the first aid box, and the old hiding place under the flower pot i\n#7 A 166c | Noted: new members hear about the key hook from Onno Janssen in person. The number of the padlock is never sent by e-mail, and the spare one stays with the trea\n#8 U 164c | Femke Ubben turns the compost every second Friday. Cooked food attracted rats last winter, therefore she put up a sign with drawings of what is allowed on the h\n#9 A 153c | Noted: citrus peel and meat stay out of the compost. Femke Ubben asks for a second fork, because the handle of the present one is cracked near the blade.\n#10 U 169c | Hauke Reemts reads the water meter on the last day of each month. In August it showed 412 cubic metres, far more than usual, and he suspects a burst hose near p\n#11 A 163c | Noted: Hauke Reemts walks along the hoses on Sunday and sends the figure to the board by post card. The waterworks refund losses only when a plumber confirms th\n#12 U 164c | Antje Coordes offered bees. Two hives could stand behind the hazel hedge, far from the playground, and the veterinary office wants a form with a sketch of the s\n#13 A 162c | Noted: Antje Coordes asks the neighbours about allergies before anything is ordered. A shallow bowl with stones and fresh drinking water belongs beside the hive\n#14 U 161c | Keno Wessels wants to rent a wood chipper in October. One day costs ninety euros, petrol included, provided that someone owns a trailer with a working light bar\n#15 A 165c | Noted: Keno Wessels collects names for the chipper day. Goggles and ear protection are in the red cupboard, and children keep behind the rope while the machine \n#16 U 213c | Silke Behrends lists the paths that turn to mud. Three barrows of gravel per metre would be enough on the stretch between the pump and the greenhouse, she recko\n#17 A 179c | Noted: Silke Behrends asks the quarry about a mixed load. Paving stones left over from the terrace can fill the deepest hole in the meantime, provided somebody \n#18 U 178c | Dirk Eilers painted the benches. He mixed linseed oil with a little ochre, let every coat dry for two days, and counted seven loose screws, which he replaced wi\n#19 A 169c | Noted: Dirk Eilers keeps the leftover oil in the metal locker, never near the stove. Rags soaked with it are laid out flat outdoors, since a heap of them can ca\n\nReturn valid json only.",
+          "role": "user"
+        }
+      ],
+      "model": "openai/gpt-6-luna",
+      "provider": {
+        "require_parameters": true
+      },
+      "response_format": {
+        "type": "json_object"
+      }
+    },
+    "endpoint": "chat"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "chatcmpl-fake-bda709f9e28de48b4325c43a",
+        "object": "chat.completion",
+        "created": 0,
+        "model": "openai/gpt-6-luna",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "{\"starts\":[0,6,12,18]}",
+              "refusal": null
+            },
+            "finish_reason": "stop",
+            "logprobs": null
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1075,
+          "completion_tokens": 11,
+          "total_tokens": 1086,
+          "cost": 0
+        }
+      }
+    }
+  ]
+}

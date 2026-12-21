@@ -1,0 +1,115 @@
+{
+  "scenario": "RM14-scan-append",
+  "corpus": "retain-modes",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-config",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/rm14-scan/config",
+      "status": 200
+    },
+    {
+      "name": "02-retain-conversation",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm14-scan/memories",
+      "status": 200
+    },
+    {
+      "name": "03-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "04-append-1",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm14-scan/memories",
+      "status": 200
+    },
+    {
+      "name": "05-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "06-append-2",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm14-scan/memories",
+      "status": 200
+    },
+    {
+      "name": "07-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "08-retain-prose",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm14-scan/memories",
+      "status": 200
+    },
+    {
+      "name": "09-document",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/rm14-scan/documents/allotment",
+      "status": 200
+    },
+    {
+      "name": "10-chunks",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/rm14-scan/documents/allotment/chunks?limit=50",
+      "status": 200
+    },
+    {
+      "name": "11-operations",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/rm14-scan/operations",
+      "status": 200
+    },
+    {
+      "name": "12-dump",
+      "kind": "dump",
+      "dump": "steps/12-dump/dump"
+    },
+    {
+      "name": "13-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 10,
+      "embeddings": 39
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 4,
+          "completion_tokens": 1,
+          "total_tokens": 5
+        },
+        "upstream": {
+          "prompt_tokens": 25053,
+          "completion_tokens": 3352,
+          "total_tokens": 28405
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 23,
+          "total_tokens": 23
+        },
+        "upstream": {
+          "prompt_tokens": 843,
+          "total_tokens": 843
+        }
+      }
+    }
+  }
+}

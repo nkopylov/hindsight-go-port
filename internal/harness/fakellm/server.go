@@ -236,6 +236,8 @@ func (s *Server) answer(req *chatRequest) (kind, string) {
 		v = consolidateAnswer(req, sch)
 	case kindDedup:
 		v = dedupAnswer(req, sch)
+	case kindSplit, kindRelate:
+		v = scanAnswer(req, k)
 	case kindSchema:
 		v = sch.minimal(0)
 	case kindJSON:
