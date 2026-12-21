@@ -264,14 +264,13 @@ If something differs and is not listed in [`deviations.md`](deviations.md), plea
 ### Running both on one database
 
 Hindsight 1.3.3 and the port can also share one live database (not tested with 1.4.0): both run workers on the same
-queue and claim
-tasks with `SKIP LOCKED`. Give the port `HINDSIGHT_GO_WORKER_CLAIM_PORTED_ONLY=true` and its own
-`HINDSIGHT_API_WORKER_ID`, so that it leaves the task types it does not run to Hindsight. `hsfront` (in the
-release archives) can sit in front of both: it sends each request to the port, and the routes you list with
-`-python-routes` straight to Hindsight. The one production deployment ran this way for nine days, with Hindsight 1.3.0 and
-earlier port releases, before it switched. Hindsight
-must be 1.4.0 or 1.3.3: an older version on the database the port migrated runs on a schema it was not written for.
-Hindsight caches bank settings for a while, so change them through one server or restart both.
+queue and claim tasks with `SKIP LOCKED`. Give the port `HINDSIGHT_GO_WORKER_CLAIM_PORTED_ONLY=true` and its own
+`HINDSIGHT_API_WORKER_ID`, so that it leaves the task types it does not run to Hindsight. `hsfront` (in the release
+archives) can sit in front of both: it sends each request to the port, and the routes you list with `-python-routes`
+straight to Hindsight. The one production deployment ran this way for nine days, with Hindsight 1.3.0 and earlier port
+releases, before it switched. Hindsight must be 1.4.0 or 1.3.3: an older version on the database the port migrated
+runs on a schema it was not written for. Hindsight caches bank settings for a while, so change them through one server
+or restart both.
 
 ## 3. Switch
 
