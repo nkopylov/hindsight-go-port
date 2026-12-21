@@ -312,7 +312,7 @@ integrated branch with no LLM calls ([final run](reports/catchup/stage3.md#final
   (P6.0). Production use is a smoke test; the gates are the evidence.
 - **Speed was checked late.** Until December 2026 latency had been compared only with Python 1.3.0. The first side-by-side
   benchmark against 1.3.3 showed that v0.3.0 used more CPU than Python for recall and reflect. The causes (token
-  counting, a sort key, the date model) are fixed after v0.3.0 ([log](catchup-log.md), [benchmarks](benchmarks.md)).
+  counting, a sort key, the date model) are fixed in v0.3.1 ([log](catchup-log.md), [benchmarks](benchmarks.md)).
 - **The models are bounded.** One bank, 2 workers with 2 slots, bounded crashes and retries; graph maintenance,
   Batch-API recovery and row deletion are not modelled ([MAPPING](../tla/MAPPING.md)). TLC proves the model, and
   `MAPPING.md` is the argument that the model matches the code.
