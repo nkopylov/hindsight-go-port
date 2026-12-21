@@ -309,9 +309,9 @@ integrated branch with no LLM calls ([final run](reports/catchup/stage3.md#final
   ([migration guide](migrate-from-hindsight.md#features)).
 - **Production is small.** One bank, 119 memory units, 27 queue operations, none in the 14 days before 2026-12-15
   (P6.0). Production use is a smoke test; the gates are the evidence.
-- **Some numbers are from 1.3.0.** Memory, disk and latency were measured against Python 1.3.0 with Go v0.1–v0.2
-  and not again for 1.3.3. The `text2date` date model of 1.3.3 is slower in Go: 5.0 ms against 1.1 ms per query on
-  an Apple M5 Pro, with a scalar float32 kernel ([log](catchup-log.md#l3-text2date)).
+- **Speed was checked late.** Until December 2026 latency had been compared only with Python 1.3.0. The first side-by-side
+  benchmark against 1.3.3 showed that v0.3.0 used more CPU than Python for recall and reflect. The causes (token
+  counting, a sort key, the date model) are fixed after v0.3.0 ([log](catchup-log.md), [benchmarks](benchmarks.md)).
 - **The models are bounded.** One bank, 2 workers with 2 slots, bounded crashes and retries; graph maintenance,
   Batch-API recovery and row deletion are not modelled ([MAPPING](../tla/MAPPING.md)). TLC proves the model, and
   `MAPPING.md` is the argument that the model matches the code.
