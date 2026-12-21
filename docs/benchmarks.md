@@ -304,6 +304,22 @@ Bank: 1664 facts and 1120 observations. CPUs of the server: 0,1; of Postgres, th
 
 Failed requests: map[go:0 python:0 python-2-workers:0]. No sample is dropped except the warm-up requests and the first start of each server; all are in `raw.json`.
 
+## The same run again
+
+The same code was measured a second time on the same day, on another machine (AMD EPYC 9V74;
+[tables](benchmarks/v1.3.3-repeat/tables.md), [samples](benchmarks/v1.3.3-repeat/raw.json)). Median time of the port against
+Python 1.3.3:
+
+| | Run under Results | Second run |
+|---|---|---|
+| Recall, no date | 26% faster | 23% faster (47.8 / 62.2 ms) |
+| Recall, with a date | 23% faster | 21% faster (56.5 / 71.1 ms) |
+| Reflect | 30% faster | 30% faster (100 / 143 ms) |
+| Retain | 29% faster | 27% faster (43.9 / 60.4 ms) |
+
+**One figure where Python was better in the second run:** retain with 8 requests at a time, p95: 356 ms for Python, 454 ms for
+the port. In the first run it was 321 and 264 ms. Postgres is the limit there.
+
 ## The release v0.3.0
 
 v0.3.0 is **slower than Python** at recall and reflect. The same benchmark, with the port built from the tag `v0.3.0`
