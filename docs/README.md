@@ -4,6 +4,7 @@ For users:
 - [`getting-started.md`](getting-started.md): models, MCP clients, SDKs, API keys, backup and upgrade.
 - [`migrate-from-hindsight.md`](migrate-from-hindsight.md): checks, a side-by-side test on a copy, the switch
   from a running Hindsight server and the way back.
+- [`benchmarks.md`](benchmarks.md): speed, memory and size next to Hindsight 1.3.3, and how to measure them again.
 - [`deviations.md`](deviations.md): every known difference from Hindsight 1.3.3.
 - [`routes.tsv`](routes.tsv): each upstream HTTP route and whether the port serves it.
 - [`releases/`](releases): release notes, from v0.3.0 on.

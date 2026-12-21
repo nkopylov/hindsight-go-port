@@ -118,7 +118,8 @@ D13). LLM answers come from three sources, in this order:
 The spend ledger shows what this cost. Phase 0 spent $12.40 over 37,633 calls, most of it on the AMB baselines
 (PHASE0-REPORT). Phases 1 to 5 added about $0.10 together, most of it for a few natural reflect cassettes
 ([P5.15](reports/phase-5/P5.15.md), [P5.15m](reports/phase-5/P5.15m.md)). The ledger stood at $12.50 until the
-LongMemEval run on both servers added $0.44, for $12.94 in all ([P6.15b](reports/phase-6/P6.15b.md)).
+LongMemEval run on both servers added $0.44, for $12.94 in all ([P6.15b](reports/phase-6/P6.15b.md)). The 1.3.3
+run with 50 questions added $5.53, for $18.47 ([report](reports/quality-1.3.3.md)).
 
 ## 2. Verification layers
 
@@ -309,9 +310,9 @@ integrated branch with no LLM calls ([final run](reports/catchup/stage3.md#final
   ([migration guide](migrate-from-hindsight.md#features)).
 - **Production is small.** One bank, 119 memory units, 27 queue operations, none in the 14 days before 2026-12-15
   (P6.0). Production use is a smoke test; the gates are the evidence.
-- **Some numbers are from 1.3.0.** Memory, disk and latency were measured against Python 1.3.0 with Go v0.1–v0.2
-  and not again for 1.3.3. The `text2date` date model of 1.3.3 is slower in Go: 5.0 ms against 1.1 ms per query on
-  an Apple M5 Pro, with a scalar float32 kernel ([log](catchup-log.md#l3-text2date)).
+- **Speed was checked late.** Until December 2026 latency had been compared only with Python 1.3.0. The first side-by-side
+  benchmark against 1.3.3 showed that v0.3.0 used more CPU than Python for recall and reflect. The causes (token
+  counting, a sort key, the date model) are fixed after v0.3.0 ([log](catchup-log.md), [benchmarks](benchmarks.md)).
 - **The models are bounded.** One bank, 2 workers with 2 slots, bounded crashes and retries; graph maintenance,
   Batch-API recovery and row deletion are not modelled ([MAPPING](../tla/MAPPING.md)). TLC proves the model, and
   `MAPPING.md` is the argument that the model matches the code.
@@ -319,9 +320,9 @@ integrated branch with no LLM calls ([final run](reports/catchup/stage3.md#final
   ([phase-4](reports/phase-4.md)).
 - **Some paths never met the real service.** The Anthropic and Gemini providers have not called the real APIs
   ([phase-2](reports/phase-2.md)). The planned live confirmation recording of the phase-2 corpus was not made.
-- **Quality evidence is thin.** LongMemEval used 20 questions: Python 15, Go 13, with overlapping 95 % intervals and
-  the same verdict on 18 (P6.15b). LoCoMo and the judged evals on Go are not run. The 19 recall cases pass 8 on
-  both sides (P6.15a).
+- **Quality evidence is thin.** LongMemEval used 50 questions of one category: Python 1.3.3 42, Go 43, the same verdict on
+  49 ([report](reports/quality-1.3.3.md)). With 1.3.0 and 20 questions it was 15 and 13 (P6.15b). LoCoMo and the judged
+  evals on Go are not run. The 19 recall cases pass 8 on both sides (P6.15a).
 - **Platforms.** The phase-5 gate closed on the Mac; its Linux run was not made then (phase-5). For v0.3.0 the
   Linux platform workflow, the live hybrid run and the gates on the private corpus were not run
   ([stage 3](reports/catchup/stage3.md)).

@@ -8,6 +8,7 @@ recall-cases: baselines/go/recall-cases.json: on every seeding Go passes every c
     runs (the prod runs of P0.25b and the Python side of every P6.15 seeding).
 amb-locomo, amb-longmemeval: baselines/go/<part>.json against the Python rerun baselines/python-1.3.0/<part>-p6.json
     (same AMB sha, models and units, both within 48 h): Go accuracy is at least the lower bound of Python's 95% CI.
+    For 1.3.3: --go-dir baselines/go-1.3.3 --py-dir baselines/python-1.3.3 (no -p6 file there, <part>.json is read).
 evals-retain, evals-consolidation: pending until their baselines/go file exists (paid runs, P6.15b).
 Writes DIR/report.json (default out/p6/quality); --go-dir and --py-dir replace baselines/go and
 baselines/python-1.3.0. Exit 0: every selected part passes; 1: a part fails; 3: no failure, a part pending.
@@ -81,7 +82,8 @@ def recall_cases(go_dir: Path, py_dir: Path) -> dict:
 def amb(part: str, go_dir: Path, py_dir: Path) -> dict:
     if not (go_dir / f"{part}.json").exists():
         return paid(part, go_dir)
-    go, py = load(go_dir / f"{part}.json"), load(py_dir / f"{part}-p6.json")
+    rerun = py_dir / f"{part}-p6.json"
+    go, py = load(go_dir / f"{part}.json"), load(rerun if rerun.exists() else py_dir / f"{part}.json")
     failed = [f"{k} differs: Go {go[k]!r}, Python {py[k]!r}" for k in ("amb_sha", "models", "units", "dataset", "split")
               if go[k] != py[k]]
     times = [t for d in (go, py) for t in (d.get("window_utc") or [])]

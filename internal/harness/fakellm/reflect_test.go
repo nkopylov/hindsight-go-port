@@ -51,6 +51,8 @@ func TestWithReflect(t *testing.T) {
 		want         string
 	}{
 		{"search", "", []string{q + "\n\nCall `recall` now (Search raw memories)."}, `{"query": "What is stored?", "reason": "hsfakellm"}`},
+		{"search with the date header", "", []string{"## Current Date and Time\nThe current date and time is 2026-12-21 12:56 UTC.\n\n" + q + "\n\nCall `recall` now (Search raw memories)."},
+			`{"query": "What is stored?", "reason": "hsfakellm"}`},
 		{"free turn", "", []string{q, results + freeTurn + " of the declared functions."}, `{"call": {"name": "answer_ready", "arguments": {"answer_found": true}}}`},
 		{"document", `{"type":"object","properties":{"markdown":{"type":"string"}}}`, []string{q, results + "Call `done` now."},
 			`{"answer_found": true, "markdown": "## Known facts\n\n- a\n- b\n- c", "memory_ids": ["f2", "f1"], "mental_model_ids": [], "observation_ids": ["o1"]}`},

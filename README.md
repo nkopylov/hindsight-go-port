@@ -21,29 +21,36 @@ on their Python server; this port's own quality numbers are below.
 
 ## Why use it
 
-Measured with the same data and settings on both servers:
+Both servers at version 1.3.3, with the same database, settings and limits (2 CPUs, 2 GB) on a GitHub runner
+(linux/amd64), and a fake model that answers at once. [All numbers, the method and how to repeat it](docs/benchmarks.md).
 
-| | Hindsight (Python) | This port | Source |
-|---|---|---|---|
-| Server memory in production (RSS, same host, same bank) | 429–459 MB | 83 MB | [report](docs/reports/phase-6/P6.0.md) |
-| On disk | 1.6 GB virtualenv | one static binary, 50 MB (v0.3.0, linux/amd64) | [report](docs/reports/phase-6/P6.0.md), [release](https://github.com/nkopylov/hindsight-go-port/releases/tag/v0.3.0) |
-| Retain, synchronous (median of 30, stub LLM) | 113 ms | 69 ms | [report](docs/reports/phase-5/P5.36.md) |
-| Reflect (median of 30, stub LLM) | 296 ms | 207 ms | [report](docs/reports/phase-5/P5.36.md) |
-| Date parsing of a recall query (Apple M5 Pro) | 1.1 ms | 5.0 ms (slower) | [log](docs/catchup-log.md#l3-text2date) |
-| Retrieval quality, SciFact nDCG@10 (5 runs) | 0.5229 | 0.5229 | [report](docs/reports/phase-6/P6.15a.md) |
-| LongMemEval, 20 questions (same window, same judge) | 15/20 | 13/20 | [report](docs/reports/phase-6/P6.15b.md) |
+| | Hindsight (Python) | This port |
+|---|---|---|
+| Memory after start / after load | 361 / 461 MB | 145 / 190 MB |
+| Start, until the first healthy answer | 3.1 s | 1.2 s |
+| Recall, median | 51.7 ms | 38.5 ms |
+| Recall with a date in the query, median | 58.5 ms | 44.9 ms |
+| Reflect, median | 116 ms | 81 ms |
+| Retain, synchronous, median | 50.6 ms | 35.8 ms |
+| Server CPU per recall / reflect / retain | 25.9 / 69.4 / 19.8 ms | 14.4 / 40.3 / 7.9 ms |
+| Installed size | 1.2 GB virtualenv | one static binary, 50 MB |
+| Retrieval quality, SciFact nDCG@10 (5 runs on 1.3.0, [report](docs/reports/phase-6/P6.15a.md)) | 0.5229 | 0.5229 |
+| LongMemEval, 50 questions ([report](docs/reports/quality-1.3.3.md)) | 42/50 | 43/50 |
 
 What these numbers mean:
-- **Speed with a real model.** The latencies use a stub LLM that answers at once. With a real model, the model
-  call dominates retain and reflect, and both servers wait for it equally. The gain you see is the server's own
-  overhead, tens of milliseconds per request.
-- **Where it is slower.** The date model that 1.3.3 uses for recall queries takes 5.0 ms per query in Go and 1.1 ms
-  in Python, and holds about 20 MiB of heap.
-- **LongMemEval.** 20 questions is a small sample: the 95% intervals are [0.55, 0.90] and [0.45, 0.85]. The
-  verdicts agree on 18 questions. On the other 2, Go's answer contained the right answer with extra detail and
-  the judge marked it wrong. An earlier Python run on the same questions also scored 13/20.
-- **Versions.** Memory, disk and latency were measured against Python 1.3.0 with Go v0.1–v0.2, not again for
-  1.3.3. Not measured: startup time, CPU per request, recall latency side by side, LoCoMo on Go.
+- **The release v0.3.0 is not this fast.** The table is for the code after v0.3.0. v0.3.0 itself is slower than Python: 26%
+  to 31% at recall and 50% at reflect, with up to twice the CPU time. Memory, start and retain are better there too
+  ([numbers](docs/benchmarks.md#the-release-v030)).
+- **Speed with a real model.** A real model takes seconds for retain and reflect, and both servers wait for it equally.
+  What you save is the server's own part, tens of milliseconds per request.
+- **Under load** the gain in requests per second is smaller, 1.1 to 1.6 times, because Postgres does most of the work of a
+  recall and becomes the limit.
+- **Memory.** The port keeps the date parser's language tables, the tokenizer and the date model in memory from the start.
+- **LongMemEval** shows no measurable difference: the verdicts agree on 49 of 50 questions. The questions are of one
+  category, and a sample of 50 cannot show a gap of a few points. The port was given the facts that the model had
+  extracted for Python. An earlier run on 20 questions with 1.3.0 gave 15 for Python and 13 for the port. The models used
+  are small, so the scores are not comparable with published ones.
+- **Not measured:** banks of more than a few thousand memories, runs of many hours on 1.3.3, LoCoMo's quality score on Go.
 
 ## Differences from Hindsight
 

@@ -1,0 +1,45 @@
+name: Benchmark
+
+# Hindsight (Python) against this port on linux/amd64: docs/benchmarks.md. Started by hand, or by pushing a branch bench/run-*.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["bench/run-*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: benchmark-${{ github.ref }}
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: machine
+        run: |
+          lscpu
+          free -m
+          df -h / "$GITHUB_WORKSPACE"
+          docker version
+      - name: compare
+        run: go run ./tools/hsload compare --out runs/benchmark
+      - name: tables on the summary page
+        if: ${{ !cancelled() }}
+        run: cat runs/benchmark/tables.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
+        with:
+          name: benchmark
+          path: |
+            runs/benchmark/raw.json
+            runs/benchmark/tables.md
+          retention-days: 90
+          if-no-files-found: warn

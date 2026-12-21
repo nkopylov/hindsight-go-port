@@ -31,6 +31,8 @@ type Options struct {
 	SlowDelay time.Duration // delay of the slow fault without a param (default 2s)
 	MaxHang   time.Duration // longest a timeout fault holds a request (default 10m)
 	Log       func(format string, args ...any)
+	// RoughUsage reports usage as bytes/4: counting the tokens of a reflect prompt takes longer than the rest of the answer.
+	RoughUsage bool
 }
 
 // Server is the fake upstream.
@@ -249,11 +251,15 @@ func (s *Server) answer(req *chatRequest) (kind, string) {
 }
 
 func (s *Server) completion(req *chatRequest, key [32]byte, content, finish string) []byte {
+	count := s.enc.Count
+	if s.opts.RoughUsage {
+		count = func(text string) int { return len(text) / 4 }
+	}
 	prompt := 0
 	for _, m := range req.Messages {
-		prompt += s.enc.Count(m.text())
+		prompt += count(m.text())
 	}
-	completion := s.enc.Count(content)
+	completion := count(content)
 	msg := pyjson.NewOrderedMap()
 	msg.Set("role", "assistant")
 	msg.Set("content", content)
