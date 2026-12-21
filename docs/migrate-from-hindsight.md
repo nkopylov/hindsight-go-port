@@ -74,6 +74,10 @@ database filled by Hindsight 1.3.0 in the same order for 6 of 6 queries
   providers (`claude-code`, `openai-codex`, `chatgpt`, `github-copilot`, `cursor`, `antigravity`, `nous`,
   `xai-oauth`) and a provider class of your own (`package.module:ClassName`). For a llama.cpp server, or another
   server with an OpenAI-compatible chat API, use `openai` with its URL.
+- **Ollama** works as in Hindsight: calls that need a JSON answer, and every call once `HINDSIGHT_API_LLM_OLLAMA_NUM_CTX`
+  is set, go to its own API (`/api/chat`); images are not sent. Versions of the port before 0.4 used Ollama's
+  OpenAI-compatible API for everything and ignored the context size. If you upgrade from one, expect the model to
+  answer without thinking first; `HINDSIGHT_API_LLM_EXTRA_BODY={"think": true}` turns it back on.
 - **A separate LLM for one operation** (`HINDSIGHT_API_RETAIN_LLM_PROVIDER`, `..._REFLECT_...`,
   `..._MENTAL_MODEL_REFRESH_...`, `..._CONSOLIDATION_...`) takes the same names. A provider that does not work here
   stops the startup before the database is touched, and the message names the variable.

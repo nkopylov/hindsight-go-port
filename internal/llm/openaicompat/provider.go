@@ -1,5 +1,5 @@
 // Package openaicompat is the provider for OpenAI-compatible chat completion APIs (OpenRouter,
-// OpenAI, Groq, Ollama's /v1 and the other base-URL aliases): the request body, headers, the
+// OpenAI, Groq, Ollama and the other base-URL aliases): the request body, headers, the
 // per-attempt retry loop, rate-limit deferral, reasoning-tag and fence stripping, and the
 // startup probe.
 package openaicompat

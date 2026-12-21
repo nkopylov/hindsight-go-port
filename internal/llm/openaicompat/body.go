@@ -98,17 +98,22 @@ func copyMap(m *pyjson.OrderedMap) *pyjson.OrderedMap {
 	return out
 }
 
+func bodyFromMessages(messages []llm.Message) []any {
+	out := make([]any, len(messages))
+	for i, m := range messages {
+		om := pyjson.NewOrderedMap()
+		om.Set("role", m.Role)
+		om.Set("content", m.Content)
+		out[i] = om
+	}
+	return out
+}
+
 // buildRequest builds the body once per call, before the retry loop.
 func (l *LLM) buildRequest(ctx context.Context, p llm.CallParams) request {
 	body := pyjson.NewOrderedMap()
 	body.Set("model", l.opts.Model)
-	messages := make([]any, len(p.Messages))
-	for i, m := range p.Messages {
-		om := pyjson.NewOrderedMap()
-		om.Set("role", m.Role)
-		om.Set("content", m.Content)
-		messages[i] = om
-	}
+	messages := bodyFromMessages(p.Messages)
 	body.Set("messages", messages)
 
 	reasoning := l.isReasoningModel()

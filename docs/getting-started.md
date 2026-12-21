@@ -53,7 +53,7 @@ directory; then use `localhost` instead of `host.docker.internal`. With compose,
 compose file points them at the demo's fake LLM when they are unset.
 
 **Everything on your machine, with [Ollama](https://ollama.com).** Run `ollama pull qwen3:1.7b` and
-`ollama pull nomic-embed-text` first. This example was run end to end: retain, recall and reflect. Retain of
+`ollama pull nomic-embed-text` first. This example was run end to end with version 0.2: retain, recall and reflect. Retain of
 one sentence took 13 s and reflect 28 s on an Apple silicon Mac. A small model extracts fewer and plainer facts
 than a hosted one.
 
@@ -69,6 +69,16 @@ HINDSIGHT_API_RERANKER_PROVIDER=rrf
 ```
 
 The embeddings key is required by the `openai` embeddings provider; Ollama ignores its value.
+
+As in Hindsight, calls that need a JSON answer go to Ollama's own API (`/api/chat`), which holds the model to the
+schema, with the model's thinking switched off. Two optional settings:
+
+```sh
+# the model's context window in tokens; without it Ollama uses its own default and cuts longer prompts
+HINDSIGHT_API_LLM_OLLAMA_NUM_CTX=16384
+# thinking back on, and any other option of Ollama
+HINDSIGHT_API_LLM_EXTRA_BODY={"think": true, "options": {"seed": 1}}
+```
 
 The hosted examples below were checked with `check-config` and a server start against the real API with a
 placeholder key. No paid calls were made in testing.
