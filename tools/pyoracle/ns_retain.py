@@ -721,6 +721,30 @@ def _scan_split_validate(a):
         return {"errors": [[x["type"], list(x["loc"])] for x in e.errors()]}
 
 
+@fn("retain.scan_related_validate")
+def _scan_related_validate(a):
+    from pydantic import ValidationError
+
+    try:
+        return {"turns": _scan().Related.model_validate(a.get("value")).turns}
+    except ValidationError as e:
+        return {"errors": [[x["type"], list(x["loc"])] for x in e.errors()]}
+
+
+@fn("retain.scan_related_context")
+def _scan_related_context(a):
+    """related_context with a relate call that picks "turns"."""
+    scan = _scan()
+    prompts = []
+
+    async def ask(prompt, model, scope):
+        prompts.append([scope, model.__name__, prompt])
+        return scan.Related(turns=_arg(a, "turns", list))
+
+    context = asyncio.run(scan.related_context(_arg(a, "earlier", str), _arg(a, "content", str), ask))
+    return {"context": context, "prompts": prompts}
+
+
 @fn("retain.scan_split_pieces")
 def _scan_split_pieces(a):
     """split_pieces with a split call answering each window's prompt from "starts" (by window)."""
@@ -1319,6 +1343,10 @@ def seeds():
     add("retain.scan_pieces_from_starts", {"turns": work, "starts": [3, 5, 9]})
     add("retain.scan_split_validate", {"value": {"starts": [0, 5]}})
     add("retain.scan_split_validate", {"value": {"starts": ["x"]}})
+    add("retain.scan_related_validate", {"value": {}})
+    add("retain.scan_related_validate", {"value": {"turns": ["2", 1]}})
+    add("retain.scan_related_context", {"earlier": session, "content": '{"role": "user", "content": "still red"}', "turns": [1, 0, 1, 9]})
+    add("retain.scan_related_context", {"earlier": "plain prose", "content": session, "turns": [0]})
     add("retain.scan_split_pieces", {"turns": work, "starts": [[5]]})
     add("retain.scan_split_pieces", {"turns": work[:3], "starts": []})
     for chunking, mode in (("scan", "concise"), ("scan", "chunks"), ("fixed", "concise")):

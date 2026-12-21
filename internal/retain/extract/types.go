@@ -39,6 +39,8 @@ type Content struct {
 	// ContextBefore and ContextAfter are the neighbouring chunks of the same document, shown as
 	// read-only context and trimmed to ChunkContextTokens.
 	ContextBefore, ContextAfter string
+	// EarlierText is the stored conversation an append on a scan bank adds to.
+	EarlierText string
 	// DocumentChunkIndex is the item's place in its document when it is one chunk already cut from
 	// a longer one; DocumentChunkCount is nil when that document's count is unknown.
 	DocumentChunkIndex, DocumentChunkCount *int
