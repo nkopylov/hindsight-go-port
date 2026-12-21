@@ -34,8 +34,8 @@ Both servers at version 1.3.3, with the same database, settings and limits (2 CP
 | Retain, synchronous, median | 50.6 ms | 35.8 ms |
 | Server CPU per recall / reflect / retain | 25.9 / 69.4 / 19.8 ms | 14.4 / 40.3 / 7.9 ms |
 | Installed size | 1.2 GB virtualenv | one static binary, 50 MB |
-| Retrieval quality, SciFact nDCG@10 (5 runs, [report](docs/reports/phase-6/P6.15a.md)) | 0.5229 | 0.5229 |
-| LongMemEval, 20 questions (same window, same judge, [report](docs/reports/phase-6/P6.15b.md)) | 15/20 | 13/20 |
+| Retrieval quality, SciFact nDCG@10 (5 runs on 1.3.0, [report](docs/reports/phase-6/P6.15a.md)) | 0.5229 | 0.5229 |
+| LongMemEval, 50 questions ([report](docs/reports/quality-1.3.3.md)) | 42/50 | 43/50 |
 
 What these numbers mean:
 - **v0.3.0 is slower than this.** The numbers are for the current code. The release v0.3.0 uses more CPU for recall and
@@ -45,9 +45,10 @@ What these numbers mean:
 - **Under load** the gain in requests per second is smaller, 1.1 to 1.6 times, because Postgres does most of the work of a
   recall and becomes the limit.
 - **Memory.** The port keeps the date parser's language tables, the tokenizer and the date model in memory from the start.
-- **LongMemEval.** 20 questions is a small sample: the 95% intervals are [0.55, 0.90] and [0.45, 0.85]. The
-  verdicts agree on 18 questions. On the other 2, Go's answer contained the right answer with extra detail and
-  the judge marked it wrong. An earlier Python run on the same questions also scored 13/20.
+- **LongMemEval** shows no measurable difference: the verdicts agree on 49 of 50 questions. The questions are of one
+  category, and a sample of 50 cannot show a gap of a few points. The port was given the facts that the model had
+  extracted for Python. An earlier run on 20 questions with 1.3.0 gave 15 for Python and 13 for the port. The models used
+  are small, so the scores are not comparable with published ones.
 - **Not measured:** banks of more than a few thousand memories, runs of many hours on 1.3.3, LoCoMo's quality score on Go.
 
 ## Differences from Hindsight
