@@ -51,14 +51,16 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
 
 - **Not ported:** knowledge banks; file upload, conversion and attachments; document and bank export, import and
   clone; models inside the server process (`local` embeddings and rerankers, the `llamacpp` provider); Oracle and
-  other non-Postgres backends, and Postgres extensions other than pgvector; LLM chains (failover between models),
-  LiteLLM, Bedrock and Vertex AI; the decision model; subscription LLM providers; Azure Entra sign-in; the Batch
-  API; custom extensions (only the built-in API-key tenant). Their routes answer 404, or what Hindsight answers
-  with the feature switched off ([`docs/routes.tsv`](docs/routes.tsv)).
+  other non-Postgres backends, and Postgres extensions other than pgvector; LLM chains (failover between models);
+  the LLM providers LiteLLM, Bedrock, Vertex AI, Fireworks, `openai-responses` and the subscription ones; the
+  decision model; Azure Entra sign-in; the Batch API; custom extensions (only the built-in API-key tenant). Their
+  routes answer 404, or what Hindsight answers with the feature switched off ([`docs/routes.tsv`](docs/routes.tsv)).
 - **Embeddings and reranker.** Upstream's default, `local`, is refused at startup. Run the same models in
   [Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference) and use the `tei`
   providers, or use `openai`, `openrouter` or `rrf`.
-- **Configuration** comes from the process environment only; no `.env` file is read.
+- **Configuration** comes from the process environment only; no `.env` file is read. Some settings of features that
+  are not ported are ignored **without a warning**: LLM failover, the decision model, a read replica, database
+  password rotation, OpenTelemetry, JSON logs. [The list](docs/migrate-from-hindsight.md#settings-that-are-ignored).
 - **Schema.** A database from Hindsight 1.3.0 to 1.3.2 is migrated to 1.3.3 on start, and the step is one-way. An
   older one is refused (run Hindsight 1.3.0 once first), and so is one from a newer Hindsight.
 - **Background tasks.** The worker runs 7 of the 15 task types; the others belong to the features above.

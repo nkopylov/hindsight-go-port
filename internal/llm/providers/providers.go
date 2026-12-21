@@ -3,7 +3,9 @@ package providers
 
 import (
 	"bytes"
+	"fmt"
 	"slices"
+	"strings"
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
@@ -15,11 +17,36 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/llm/openaicompat"
 )
 
+// Supported are the LLM provider names New builds.
+func Supported() []string {
+	return append(slices.Clone(openaicompat.Providers), "anthropic", gemini.Provider, "mock", none.Provider)
+}
+
+// notPorted are the providers Hindsight has and this port does not (DV-49); its custom
+// "package.module:ClassName" ones are told by their colon.
+var notPorted = []string{"openai-responses", "llamacpp", "vertexai", "openai-codex", "chatgpt", "claude-code", "cursor",
+	"antigravity", "github-copilot", "litellm", "litellmrouter", "bedrock", "fireworks", "nous", "xai-oauth"}
+
+func checkProvider(name string) error {
+	works := Supported()
+	if slices.Contains(works, name) {
+		return nil
+	}
+	if strings.Contains(name, ":") || slices.Contains(notPorted, strings.ToLower(name)) {
+		return &config.UnsupportedError{Msg: fmt.Sprintf("LLM provider '%s' is not available in this port. Use one of: %s",
+			name, strings.Join(works, ", "))}
+	}
+	return &config.Error{Msg: fmt.Sprintf("Invalid LLM provider: %s. Must be one of: %s", name, strings.Join(works, ", "))}
+}
+
 // New is the configured implementation with its provider and model names: timeout (seconds, nil:
 // the global one) caps an attempt, clk reads rate-limit resets and rec traces the calls (nil:
 // untraced).
 func New(c *config.Config, timeout *float64, clk clock.Clock, rec llm.Recorder) (impl llm.Interface, name, model string, err error) {
 	s := &c.Static
+	if err := checkProvider(s.LLMProvider); err != nil {
+		return nil, "", "", err
+	}
 	switch s.LLMProvider {
 	case "mock":
 		m := mock.New("mock", s.LLMModel)
