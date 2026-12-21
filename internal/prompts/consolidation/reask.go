@@ -20,24 +20,6 @@ const deleteModelTitle = "_DeleteAction"
 // maxReaskErrors is how many validation errors the re-ask lists.
 const maxReaskErrors = 10
 
-// TypeError is the TypeError a text validator raises on a non-string value that is truthy. It is
-// not a validation error: it escapes the item filter and the re-ask.
-type TypeError struct{ Msg string }
-
-func (e *TypeError) Error() string   { return e.Msg }
-func (e *TypeError) PyClass() string { return "TypeError" }
-
-func sanitizeValue(v any) (string, error) {
-	if !pyval.Truthy(v) {
-		return "", nil
-	}
-	s, ok := v.(string)
-	if !ok {
-		return "", &TypeError{Msg: fmt.Sprintf("expected string or bytes-like object, got '%s'", pyval.TypeName(v))}
-	}
-	return llm.SanitizeText(s), nil
-}
-
 type validator struct {
 	errs []pyerrors.LineError
 }
@@ -66,10 +48,21 @@ func (v *validator) str(m *pyjson.OrderedMap, key string, loc []any) string {
 	return s
 }
 
+// text is a sanitized text; a falsy value of any type reads as "".
+func (v *validator) text(x any, field string) string {
+	if !pyval.Truthy(x) {
+		return ""
+	}
+	s, ok := x.(string)
+	if !ok {
+		v.fail([]any{field}, "string_type", x)
+	}
+	return llm.SanitizeText(s)
+}
+
 // ValidateReply validates a decoded reply against the batch response model as pydantic does in
 // lax mode: invalid fact entries and invalid observation changes are dropped one by one, texts
-// are sanitized. It returns *pyerrors.ValidationError when the reply's shape is wrong, or
-// *TypeError when a text field holds a non-string.
+// are sanitized. It returns *pyerrors.ValidationError when the reply's shape is wrong.
 func ValidateReply(reply any) (*core.FactBatchResponse, error) {
 	m, ok := reply.(*pyjson.OrderedMap)
 	if !ok {
@@ -85,11 +78,7 @@ func ValidateReply(reply any) (*core.FactBatchResponse, error) {
 			v.fail([]any{"facts"}, "list_type", x)
 		}
 		for _, item := range items {
-			f, keep, err := validateFact(item)
-			if err != nil {
-				return nil, err
-			}
-			if keep {
+			if f, keep := validateFact(item); keep {
 				out.Facts = append(out.Facts, f)
 			}
 		}
@@ -111,11 +100,11 @@ func ValidateReply(reply any) (*core.FactBatchResponse, error) {
 	return out, nil
 }
 
-func validateFact(item any) (core.FactDecision, bool, error) {
+func validateFact(item any) (core.FactDecision, bool) {
 	f := core.FactDecision{Existing: []core.ObservationChange{}, New: []string{}}
 	m, ok := item.(*pyjson.OrderedMap)
 	if !ok {
-		return f, false, nil
+		return f, false
 	}
 	v := &validator{}
 	f.FactID = v.str(m, "fact_id", nil)
@@ -128,11 +117,7 @@ func validateFact(item any) (core.FactDecision, bool, error) {
 		}
 		f.Existing = []core.ObservationChange{}
 		for _, it := range items {
-			c, keep, err := validateChange(it)
-			if err != nil {
-				return f, false, err
-			}
-			if keep {
+			if c, keep := validateChange(it); keep {
 				f.Existing = append(f.Existing, c)
 			}
 		}
@@ -145,11 +130,7 @@ func validateFact(item any) (core.FactDecision, bool, error) {
 		}
 		f.New = []string{}
 		for _, it := range items {
-			t, err := sanitizeValue(it)
-			if err != nil {
-				return f, false, err
-			}
-			if pyfmt.Strip(t) != "" {
+			if t := v.text(it, "new"); pyfmt.Strip(t) != "" {
 				f.New = append(f.New, t)
 			}
 		}
@@ -161,14 +142,14 @@ func validateFact(item any) (core.FactDecision, bool, error) {
 			v.fail([]any{"same_as_fact"}, "string_type", x)
 		}
 	}
-	return f, len(v.errs) == 0, nil
+	return f, len(v.errs) == 0
 }
 
-func validateChange(item any) (core.ObservationChange, bool, error) {
+func validateChange(item any) (core.ObservationChange, bool) {
 	var c core.ObservationChange
 	m, ok := item.(*pyjson.OrderedMap)
 	if !ok {
-		return c, false, nil
+		return c, false
 	}
 	v := &validator{}
 	if x, ok := m.Get("observation_id"); !ok {
@@ -182,13 +163,9 @@ func validateChange(item any) (core.ObservationChange, bool, error) {
 	c.Effect = v.str(m, "effect", nil)
 	c.ObservationText = v.str(m, "observation_text", nil)
 	if x, ok := m.Get("text"); ok {
-		t, err := sanitizeValue(x)
-		if err != nil {
-			return c, false, err
-		}
-		c.Text = t
+		c.Text = v.text(x, "text")
 	}
-	return c, len(v.errs) == 0, nil
+	return c, len(v.errs) == 0
 }
 
 func (v *validator) delete(item any, loc []any) (core.DeleteAction, bool) {

@@ -161,6 +161,22 @@ Three more: an API key set to `azure-entra` is sent as it is, not exchanged for 
 - `--proxy-headers`, `--forwarded-allow-ips` and `--reload` are ignored with a warning.
 - `hindsight-local-mcp` is `hindsight-api` with `HINDSIGHT_API_DATABASE_URL=pg0://hindsight-mcp`.
 
+### Bugs of Hindsight that are fixed here
+
+These are reported and were still open upstream at 1.4.0. The port behaves differently on purpose:
+
+| In Hindsight | Here |
+|---|---|
+| A text over `HINDSIGHT_API_RETAIN_BATCH_TOKENS` (10,000 tokens) sent with `async: true` and no `document_id` loses most of its facts, and the operation still completes. Sent synchronously, it is stored as several documents ([#7782](https://github.com/hindsightai/hindsight/issues/7782)) | one document with all its facts |
+| A synchronous request with several documents, together over the same limit: later documents lose the stored text on `append` and keep outdated facts on replace ([#7776](https://github.com/hindsightai/hindsight/issues/7776)) | every document is updated as if it were sent alone |
+| When a reply of the model is too long and the text is split, causal links point at the wrong facts ([#7777](https://github.com/hindsightai/hindsight/issues/7777)) | they point at the right ones |
+| `retain.completed` is sent several times for one changed document, even if storing it then fails ([#7778](https://github.com/hindsightai/hindsight/issues/7778)) | sent once, when the document is stored |
+| Some `entity_labels` names (`_mood`, `model_config`) are accepted, and then every retain of the bank fails ([#7779](https://github.com/hindsightai/hindsight/issues/7779)) | the config update answers 400 and names the label |
+| One malformed entry in a consolidation reply rejects the whole reply and repeats the calls ([#7780](https://github.com/hindsightai/hindsight/issues/7780)) | only that entry is dropped |
+
+Data that Hindsight already stored this way is not repaired. If you have sent long texts without a `document_id`,
+`POST /v1/default/banks/{bank_id}/documents/{document_id}/reprocess` extracts their facts again.
+
 ### Where your data lives
 
 - **External Postgres** (`HINDSIGHT_API_DATABASE_URL` is set, or upstream's `external-pg` Compose file): the

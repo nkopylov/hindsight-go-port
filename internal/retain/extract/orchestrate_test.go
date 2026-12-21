@@ -139,6 +139,45 @@ func TestFromContentsAutoSplit(t *testing.T) {
 	}
 }
 
+// TestAutoSplitKeepsCausalTargets: after a split a cause still points at the fact of its own half.
+func TestAutoSplitKeepsCausalTargets(t *testing.T) {
+	text := "FIRSTHALF " + strings.Repeat("Alpha words go here. ", 20) + strings.Repeat("Beta words go here. ", 20) + "LASTHALF"
+	fact := func(what string, targets ...any) any {
+		rels := []any{}
+		for _, i := range targets {
+			rels = append(rels, omap("target_index", i, "relation_type", "caused_by"))
+		}
+		return omap("what", what, "fact_kind", "conversation", "fact_type", "world", "entities", []any{}, "causal_relations", rels)
+	}
+	reply := func(facts ...any) (llm.Result, error) {
+		return llm.Result{Content: omap("facts", facts)}, nil
+	}
+	answer := callerFunc(func(user string) (llm.Result, error) {
+		switch first, last := strings.Contains(user, "FIRSTHALF"), strings.Contains(user, "LASTHALF"); {
+		case first && last:
+			return llm.Result{}, &llm.OutputTooLongError{Msg: "too long"}
+		case first:
+			return reply(fact("a0"), fact("a1", int64(0)))
+		}
+		return reply(fact("b0"), fact("b1"), fact("b2", int64(0), int64(1)))
+	})
+	x := &Extractor{LLM: answer, Provider: "fake", Model: "fake-model",
+		Settings: settingsForEnv(t, map[string]string{"HINDSIGHT_API_RETAIN_EXTRACT_CAUSAL_LINKS": "true"})}
+	res, err := x.FromContents(context.Background(), []Content{{Content: text, Metadata: pyjson.NewOrderedMap()}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, f := range res.Facts {
+		for _, r := range f.CausalRelations {
+			got = append(got, f.FactText+"<-"+res.Facts[r.TargetFactIndex].FactText)
+		}
+	}
+	if s := strings.Join(got, " "); s != "a1<-a0 b2<-b0 b2<-b1" {
+		t.Fatalf("causes %q", s)
+	}
+}
+
 func TestFromContentsTooSmallToSplit(t *testing.T) {
 	b := &byMarker{order: []string{"tiny"}, answers: map[string]func() (llm.Result, error){"tiny": fail(&llm.OutputTooLongError{Msg: "x"})}}
 	_, err := extractor(t, b, nil).FromContents(context.Background(), []Content{{Content: "tiny text", Metadata: pyjson.NewOrderedMap()}})
