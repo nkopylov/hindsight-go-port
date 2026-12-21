@@ -10,6 +10,7 @@ Phase files:
 [phase-6-shadow-cutover.md](phase-6-shadow-cutover.md) (since 2026-12-09 in the D14 revision: dogfood instead of
 shadow, §0 of the phase file).
 After the port: [catchup-1.3.3.md](catchup-1.3.3.md), the full sync to upstream 1.3.3 (2026-12-18).
+What is left to full parity, with effort: [parity-gap.md](parity-gap.md) (2026-12-21).
 Research: `docs/research/01..17`, prod facts: `docs/research/17-prod-facts.md`, deviation register:
 `docs/deviations.md`. Planning inputs (condensed estimate, default decisions D1–D12, notes digest; D13–D14 were
 adopted later, §3):
