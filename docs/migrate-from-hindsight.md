@@ -22,11 +22,11 @@ psql "$HINDSIGHT_API_DATABASE_URL" -c 'SELECT version_num FROM alembic_version'
 
 | Revision | Hindsight version | What this port does on start |
 |---|---|---|
-| `987888d4c7fa` | 1.3.3 | uses it as it is |
-| `d4f8b2e6a1c9` | 1.3.1, 1.3.2 | migrates it to 1.3.3 |
-| `kbtok1a2b3c4` | 1.3.0 | migrates it to 1.3.3 (8 upstream migrations in one transaction) |
+| `987888d4c7fa` | 1.3.3, 1.4.0 | uses it as it is |
+| `d4f8b2e6a1c9` | 1.3.1, 1.3.2 | migrates it to the schema of 1.3.3 and 1.4.0 |
+| `kbtok1a2b3c4` | 1.3.0 | migrates it to the schema of 1.3.3 and 1.4.0 (8 upstream migrations in one transaction) |
 | older | before 1.3.0 | refuses to start: run Hindsight 1.3.0 or later once on it first |
-| any other | after 1.3.3 | refuses to start ("which this server does not know"): wait for a port release that follows that version |
+| any other | after 1.4.0 | refuses to start ("which this server does not know"): wait for a port release that follows that version |
 
 **The migration is one-way.** Hindsight below 1.3.3 only warns about a schema it does not know and runs on it
 anyway, so do not point an older Hindsight at a migrated database. Port releases before v0.3.0 refuse it.
@@ -91,7 +91,7 @@ Some of these are refused at startup, and [others are ignored without a warning]
 
 `hindsight-admin` has `backup`, `restore`, `worker-status`, `decommission-worker` and `decommission-workers`. For
 `rename-bank`, `repair-bank`, `reembed`, `export-bank`, `import-bank` and the others, use the one of Hindsight
-1.3.3.
+1.4.0.
 `/metrics` has the HTTP request series only: dashboards and alerts on operations, LLM calls and tokens, the
 database pool or the process find no data.
 
@@ -228,13 +228,13 @@ If something differs and is not listed in [`deviations.md`](deviations.md), plea
 
 ### Running both on one database
 
-Hindsight 1.3.3 and the port can also share one live database: both run workers on the same queue and claim
+Hindsight 1.4.0 and the port can also share one live database: both run workers on the same queue and claim
 tasks with `SKIP LOCKED`. Give the port `HINDSIGHT_GO_WORKER_CLAIM_PORTED_ONLY=true` and its own
 `HINDSIGHT_API_WORKER_ID`, so that it leaves the task types it does not run to Hindsight. `hsfront` (in the
 release archives) can sit in front of both: it sends each request to the port, and the routes you list with
 `-python-routes` straight to Hindsight. The one production deployment ran this way for nine days, with Hindsight 1.3.0 and
 earlier port releases, before it switched. Hindsight
-must be 1.3.3: an older version on the database the port migrated runs on a schema it was not written for.
+must be 1.4.0 or 1.3.3: an older version on the database the port migrated runs on a schema it was not written for.
 Hindsight caches bank settings for a while, so change them through one server or restart both.
 
 ## 3. Switch
@@ -309,10 +309,10 @@ absolute path (or put it in `~/.local/bin/`). The production deployment runs thi
 
 ## 4. Roll back
 
-- **The database was already at 1.3.3** (no `Running upgrade` lines in the port's first log): stop the port and
-  start Hindsight 1.3.3 again on the same database. What the port wrote is in the same tables and format.
-- **The port migrated the database** from 1.3.0–1.3.2: either upgrade Hindsight to 1.3.3 and start it on the
-  migrated database (the port's migrations produce the same schema as Hindsight 1.3.3's, which is checked by
+- **The database was already at 1.3.3 or 1.4.0** (no `Running upgrade` lines in the port's first log): stop the port and
+  start Hindsight again on the same database. What the port wrote is in the same tables and format.
+- **The port migrated the database** from 1.3.0–1.3.2: either upgrade Hindsight to 1.4.0 and start it on the
+  migrated database (the port's migrations produce the same schema as Hindsight 1.4.0's, which is checked by
   comparing the two catalogs), or restore the dump taken before the switch into an empty database and start your
   old version. A restore loses everything written after the dump.
 

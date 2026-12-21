@@ -5,7 +5,7 @@ policy is triage, not full parity: once a month, classify the upstream range and
 server needs. The user decides on a full sync to a release (Q8).
 
 The pin is the upstream commit the port matches: the `reference` submodule and `prompts/manifest.lock.json`
-(`package.version`, now `1.3.3`, tag `v1.3.3`). Every decision goes into `docs/catchup-log.md`.
+(`package.version`, now `1.4.0`, tag `v1.4.0`). Every decision goes into `docs/catchup-log.md`.
 
 ## 1. Classify the range
 
@@ -13,7 +13,7 @@ Use a separate branch and session, because this is the only step that changes `r
 
 ```sh
 git -C reference fetch --tags origin
-go run ./tools/upstreamdiff --from v1.3.3 --to <release> --out out/p6/upstream
+go run ./tools/upstreamdiff --from v1.4.0 --to <release> --out out/p6/upstream
 ```
 
 `tools/upstreamdiff` only reads git. It writes `out/p6/upstream/upstream-<from>-<to>.md` (the triage table) and a

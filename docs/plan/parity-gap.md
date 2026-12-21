@@ -193,7 +193,8 @@ What 1.4.0 means for the port:
 | `992dc410a`, `1dbace078` | knowledge banks on Windows, sessions on Oracle | no |
 | `cdeaebc53` | release | version only |
 
-**Catch-up to 1.4.0: 3–5 ad, about a day with gates.** The steady cost is about 2 ad per day (45 ad for 24 days of
+**Done on 2026-12-21** ([log](../catchup-log.md)); a check makes at most 3 model calls in the released code, not 2.
+The estimate was 3–5 ad, about a day with gates. The steady cost is about 2 ad per day (45 ad for 24 days of
 upstream work), some 12% of the pace above. It grows with parity: in the last range 60 of 199 commits were
 not ported, mostly because their feature is not here, so full parity would raise the running cost by up to 40%.
 

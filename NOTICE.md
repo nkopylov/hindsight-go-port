@@ -3,7 +3,7 @@
 ## Hindsight
 
 This project is a port of Hindsight (https://github.com/hindsightai/hindsight),
-`hindsight-api-slim` 1.3.3, commit b4d4232574d8c9065118b011e4aab92bb3ea6131.
+`hindsight-api-slim` 1.4.0, commit cdeaebc53b7fbdc609f885ae00a013625675b684.
 LLM prompts, schema and API contract are taken from it unchanged.
 
 Copyright (c) 2025 Vectorize AI, Inc. Licensed under the MIT License

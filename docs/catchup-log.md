@@ -2,6 +2,69 @@
 
 One section per catch-up cycle (`docs/catchup.md`, step 2 and step 8).
 
+## v1.3.3..v1.4.0, 2026-12-21
+
+One lane, no stages. The `reference` submodule moves to `v1.4.0` (`cdeaebc53`).
+
+Input: `go run ./tools/upstreamdiff --from v1.3.3 --to v1.4.0 --out out/p6/upstream`. 12 commits in the areas of
+the map (7 port, 4 defer, 1 skip proposed), 22 server files +960/−132, 0 unknown files, 0 new alembic revisions
+(head stays `987888d4c7fa`) and that one edited, 1 new prompt (`retain/scan_relate`), 5 openapi operations (1 new).
+
+### Decisions
+
+| Commit | Subject | Proposal | Decision | Why |
+|---|---|---|---|---|
+| `54f9f7301` | sessions: checks see the work, a cap on LLM calls, independent sessions (#7720) | port | port | the decision-model part is not ported (P5-DV-13): Go has no decision model |
+| `e5856fcd0` | sessions: the retention sweep expires turns a memories store keeps (#7667) | port | skip | store-owned turns belong to a memories extension (DV-S3, DV-09) |
+| `befc11dc1`, `9503ca47c`, `924e61eed` | hermes 2.1.0 and 2.1.1 | defer | defer | plugin; familyclaw runs 1.2.4 (D-R9) |
+| `992dc410a` | knowledge: Linux-only worker setup on Windows (#7732) | skip | skip | knowledge banks (D9) |
+| `1dbace078` | sessions on Oracle (#7718) | defer | port in part | Oracle is D9; the request file is now written by its own `UPDATE` on Postgres too, and Go follows |
+| `bfcf9b8e7` | `987888d4c7fa` creates the staged knowledge-bank tables an early schema lacks (#7746) | port | port | see Migration |
+| `faa686ead` | sessions: validator hooks, session retention per bank (#7734) | port | port the setting | the hooks need an operation validator (DV-S1) |
+| `58bdaee9d` | `GET .../sessions/activity`, trace ids and tokens on a check (#7767) | port | port | the UI parts are not in the server |
+| `be7e592cf` | a scan append reads only the new turns, with the earlier turns they go back to (#7736, #7771) | port | port | prod path, only for banks with `retain_chunking=scan` |
+| `cdeaebc53` | release 1.4.0 | port | port | version, openapi |
+
+### What was ported
+
+- **Scan append** (`internal/retain/scan`, `extract`, `pipeline`). A last chunk past 4,000 characters is frozen and the
+  new turns start a chunk of their own. The call `retain_scan_relate` picks earlier turns by outline (80 turns, 8,000
+  characters), and extraction gets them as its only context, also with `RETAIN_CHUNK_CONTEXT_TOKENS=0`.
+- **Reflect call cap** (`internal/reflect/callcap.go`). `Request.MaxLLMCalls` counts every call into the provider; the
+  last one is kept for the answer. Session checks pass 3. The commit title says 2: 3 is what 1.4.0 ships.
+- **Session checks** (`internal/sessions`). Each check has its own trace id, a trace step carries the tokens of its LLM
+  call, the file a request points to comes right after the request, and a session no longer inherits what an
+  earlier one with the same request set aside (`found_wrong` and `_inherit` are gone).
+- **Activity** (`GET .../sessions/activity`): turns by role and thoughts by verdict per bucket of 1 to 60 minutes.
+- **Session retention per bank**. `session_retention_days` is the 70th configurable field. The sweep reads the banks
+  with a value of their own, purges the others by the server's window, then each own window.
+- **Migration**. `0008_987888d4c7fa.sql` has the two `CREATE TABLE IF NOT EXISTS` before the `ALTER`s. The revision id did
+  not change, so a database already at it runs nothing. The head fingerprint did not change either.
+- **Refresh trace**. `llm_calls` of a dry-run refresh carries `input_tokens` and `output_tokens`.
+
+### Recordings
+
+No model was called, local or paid.
+
+- The scan append is `corpus/retain-modes/RM14-scan-append.yaml`, recorded by Python 1.4.0 against `hsfakellm`, which
+  now answers the split and the relate call.
+- `S40-session-thoughts`: the call cap changes one request per check, the closing one. The answers the local model gave
+  to those requests on 1.3.3 are stored under the new requests; the 7 chat and 2 embedding recordings nothing asks
+  for any more are removed.
+- No other prompt changed, and no other recording was touched.
+
+### Not ported, and why
+
+- Validator hooks and the `session_check` operation (DV-S1), expiry in a turn store (DV-S3), the decision model in
+  session checks (P5-DV-13).
+- Upstream tests: `test_scan_relate_llm.py` (a live model with an LLM judge), `test_reflect_decision_orchestrated.py`
+  (decision model), the validator and turn-store tests of `test_sessions.py`, `test_oracle_sessions.py`,
+  `test_knowledge_banks.py`.
+- The system tests, their client and their baselines stay at v1.3.3 (`harness/systest`, `baselines/python-1.3.3`), and so
+  do the benchmark and the LongMemEval numbers.
+
+New deviation: DV-S4. Changed: DV-S1, DV-S3.
+
 ## v1.3.0..v1.3.3, 2026-12-18
 
 The first full sync (plan `docs/plan/catchup-1.3.3.md`, stage 0). The `reference` submodule moves to `v1.3.3`
