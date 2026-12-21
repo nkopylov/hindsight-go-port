@@ -86,8 +86,9 @@ All against Python 1.4.0 from `harness/ref`.
 | Oracles of the changed packages | green |
 
 Not run: the system tests, the other 65 retain scenarios, the consolidation and recall replays, and the live and
-private gates. `RM05` turns sessions off for its second start, because the reconcile it covers does not run on Python
-1.4.0 otherwise (DV-S5).
+private gates. `RM05`, `M02` and the maintenance scenarios `M01`–`M05` start with sessions off, because the jobs they cover do
+not run on Python 1.4.0 otherwise (DV-S5). With that, the maintenance set (`--full --sets maintenance`, not in the
+Linux workflow) is 5 of 5 green.
 
 ## v1.3.0..v1.3.3, 2026-12-18
 

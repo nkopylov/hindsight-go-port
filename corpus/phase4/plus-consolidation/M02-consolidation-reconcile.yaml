@@ -10,8 +10,9 @@ steps:
       method: POST
       path: /v1/default/banks/m02-reconcile/memories
       body: {"items": [{"content": "Aino Virtanen runs a sauna by the lake in Tampere.", "timestamp": "2026-03-19T09:00:00+01:00", "document_id": "sauna"}], "async": true}
+  # Python 1.4.0 ends the first maintenance tick, and with it the reconcile, when sessions are on (DV-S5).
   - restart_server:
-      env: {HINDSIGHT_API_CONSOLIDATION_RECONCILE_INTERVAL_SECONDS: "300"}
+      env: {HINDSIGHT_API_CONSOLIDATION_RECONCILE_INTERVAL_SECONDS: "300", HINDSIGHT_API_ENABLE_SESSIONS: "false"}
   - name: operations
     http:
       method: GET
