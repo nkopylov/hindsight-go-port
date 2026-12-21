@@ -222,7 +222,7 @@ func (r *Resolver) activeOverrides(bankID string, raw []byte) (*pyjson.OrderedMa
 	if !ok {
 		return nil, &pyval.Exception{Class: "AttributeError", Msg: "'" + pyval.TypeName(v) + "' object has no attribute 'items'"}
 	}
-	for k, x := range normalizeDict(m).All() {
+	for k, x := range NormalizeDict(m).All() {
 		if configurable[k] && x != nil {
 			out.Set(k, x)
 		}

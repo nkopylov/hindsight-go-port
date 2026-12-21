@@ -5,10 +5,13 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"maps"
+	"math/big"
 	"slices"
 	"strings"
 	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/configresolver"
 	"github.com/nkopylov/hindsight-go-port/internal/db/fq"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
@@ -23,6 +26,11 @@ const (
 	retentionMaxBatches = 1000
 	retentionPause      = 250 * time.Millisecond
 	day                 = 24 * time.Hour
+	// Session retention is per bank, so discovery asks for rows this old and each schema is purged by
+	// its banks' windows.
+	sessionMinDiscoveryDays = 1
+	// A longer session_retention_days reaches past year 1: it keeps forever.
+	maxRetentionDays = 700_000
 )
 
 var errNoEngine = errors.New("maintenance: the loop has no engine")
@@ -65,7 +73,7 @@ func (l *Loop) schemaNames(ctx context.Context, sql string, args ...any) ([]stri
 func (l *Loop) knownSchema(schema string) bool { return schema == l.Static.DatabaseSchema }
 
 func cutoffDays(now time.Time, days int) time.Time {
-	return now.UTC().Add(-time.Duration(days) * day)
+	return now.UTC().AddDate(0, 0, -days)
 }
 
 func retentionDiscoverySQL(n fq.Names) string {
@@ -75,7 +83,21 @@ func retentionDiscoverySQL(n fq.Names) string {
 // sessionTables are keyed by (bank_id, session_id, seq) instead of an id.
 var sessionTables = []string{"session_moments", "session_turns"}
 
-func retentionChunkSQL(table, tsCol string) string {
+// bankFilter is which banks' rows a session purge pass may delete: only these, or all but exclude.
+type bankFilter struct{ only, exclude []string }
+
+func (f bankFilter) sql() (string, []any) {
+	switch {
+	case f.only != nil:
+		return " AND x.bank_id = ANY($3::text[])", []any{f.only}
+	case len(f.exclude) > 0:
+		return " AND NOT (x.bank_id = ANY($3::text[]))", []any{f.exclude}
+	}
+	return "", nil
+}
+
+// retentionChunkSQL deletes one chunk of expired rows; banks narrows a session table's.
+func retentionChunkSQL(table, tsCol, banks string) string {
 	schema, name := "", table
 	if i := strings.LastIndex(table, "."); i >= 0 {
 		schema, name = table[:i+1], table[i+1:]
@@ -88,7 +110,7 @@ func retentionChunkSQL(table, tsCol string) string {
 				" WHERE s.bank_id = x.bank_id AND s.session_id = x.session_id" +
 				" AND (x.seq <= s.saved_seq OR s.settings->>'document' = 'false'))"
 		}
-		return "WITH expired AS (SELECT x.bank_id, x.session_id, x.seq FROM " + table + " x WHERE x." + tsCol + " < $1" + unsaved +
+		return "WITH expired AS (SELECT x.bank_id, x.session_id, x.seq FROM " + table + " x WHERE x." + tsCol + " < $1" + unsaved + banks +
 			" ORDER BY x." + tsCol + " LIMIT $2 FOR UPDATE SKIP LOCKED), removed AS (DELETE FROM " + table +
 			" t USING expired e WHERE t.bank_id = e.bank_id AND t.session_id = e.session_id AND t.seq = e.seq RETURNING 1)" +
 			" SELECT count(*) FROM removed"
@@ -112,13 +134,13 @@ func (l *Loop) runRetention(ctx context.Context) error {
 			return err
 		}
 	}
-	if s.EnableSessions && s.SessionRetentionDays > 0 {
-		if _, err := l.purgeExpired(ctx, "session_moments", "at", s.SessionRetentionDays); err != nil {
-			return err
+	if s.EnableSessions {
+		if l.Engine == nil {
+			return errNoEngine
 		}
-		if _, err := l.purgeExpired(ctx, "session_turns", "created_at", s.SessionRetentionDays); err != nil {
-			return err
-		}
+		days := l.Engine.Config.Bank.SessionRetentionDays
+		l.purgeExpiredSessions(ctx, "session_moments", "at", days)
+		l.purgeExpiredSessions(ctx, "session_turns", "created_at", days)
 	}
 	return nil
 }
@@ -137,7 +159,7 @@ func (l *Loop) purgeExpired(ctx context.Context, table, tsCol string, days int) 
 	cutoff := cutoffDays(l.Engine.Clock.Now(), days)
 	var total int64
 	for _, schema := range schemas {
-		deleted, err := l.purgeTableInBatches(ctx, fq.Quote(schema)+"."+table, tsCol, cutoff)
+		deleted, err := l.purgeTableInBatches(ctx, fq.Quote(schema)+"."+table, tsCol, cutoff, bankFilter{})
 		if err != nil {
 			slog.Warn(fmt.Sprintf("Retention sweep failed for %s.%s: %v", schema, table, err))
 			continue
@@ -150,9 +172,119 @@ func (l *Loop) purgeExpired(ctx context.Context, table, tsCol string, days int) 
 	return total, nil
 }
 
+// purgeExpiredSessions is purgeExpired for a session table, by each bank's session_retention_days:
+// one pass for the banks on the server's value, then one per distinct value banks set themselves.
+func (l *Loop) purgeExpiredSessions(ctx context.Context, table, tsCol string, defaultDays int) {
+	schemas, err := l.schemaNames(ctx, retentionDiscoverySQL(l.Engine.Names), table, tsCol, sessionMinDiscoveryDays)
+	if err != nil {
+		slog.Warn(fmt.Sprintf("Retention sweep discovery failed for %s: %v", table, err))
+		return
+	}
+	now := l.Engine.Clock.Now()
+	for _, schema := range schemas {
+		deleted, err := l.purgeSchemaSessions(ctx, schema, table, tsCol, defaultDays, now)
+		if err != nil {
+			slog.Warn(fmt.Sprintf("Retention sweep failed for %s.%s: %v", schema, table, err))
+			continue
+		}
+		if deleted > 0 {
+			slog.Info(fmt.Sprintf("Retention sweep %s.%s: DELETE %d", schema, table, deleted))
+		}
+	}
+}
+
+func (l *Loop) purgeSchemaSessions(ctx context.Context, schema, table, tsCol string, defaultDays int, now time.Time) (int64, error) {
+	own, err := l.bankSessionRetention(ctx, schema)
+	if err != nil {
+		return 0, err
+	}
+	type window struct {
+		days  int
+		banks bankFilter
+	}
+	var windows []window
+	if defaultDays > 0 {
+		windows = append(windows, window{defaultDays, bankFilter{exclude: slices.Sorted(maps.Keys(own))}})
+	}
+	byDays := map[int][]string{}
+	for bankID, days := range own {
+		if days > 0 {
+			byDays[days] = append(byDays[days], bankID)
+		}
+	}
+	for _, days := range slices.Sorted(maps.Keys(byDays)) {
+		slices.Sort(byDays[days])
+		windows = append(windows, window{days, bankFilter{only: byDays[days]}})
+	}
+	var deleted int64
+	for _, w := range windows {
+		n, err := l.purgeTableInBatches(ctx, fq.Quote(schema)+"."+table, tsCol, cutoffDays(now, w.days), w.banks)
+		if err != nil {
+			return deleted, err
+		}
+		deleted += n
+	}
+	return deleted, nil
+}
+
+func bankSessionRetentionSQL(schema string) string {
+	return "SELECT bank_id, config FROM " + fq.TableExplicit("banks", schema) +
+		" WHERE config IS NOT NULL AND config::text ILIKE '%session_retention_days%'"
+}
+
+func retentionDays(v any) (int, bool) {
+	if _, ok := v.(bool); ok {
+		return 0, false
+	}
+	n, ok := pyval.BigInt(v)
+	if !ok || n.Sign() < 0 {
+		return 0, false
+	}
+	if n.Cmp(big.NewInt(maxRetentionDays)) > 0 {
+		return 0, true
+	}
+	return int(n.Int64()), true
+}
+
+// bankSessionRetention is the banks of schema that set session_retention_days, with the value. A
+// value that is no integer >= 0 is ignored: the bank is on the server's.
+func (l *Loop) bankSessionRetention(ctx context.Context, schema string) (map[string]int, error) {
+	c, err := l.acquire(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer c.Release()
+	rows, err := c.Query(ctx, bankSessionRetentionSQL(schema))
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[string]int{}
+	for rows.Next() {
+		var bankID string
+		var raw []byte
+		if err := rows.Scan(&bankID, &raw); err != nil {
+			return nil, err
+		}
+		v, err := pyjson.Loads(raw)
+		if err != nil {
+			return nil, err
+		}
+		m, ok := v.(*pyjson.OrderedMap)
+		if !ok {
+			continue
+		}
+		value, _ := configresolver.NormalizeDict(m).Get("session_retention_days")
+		if days, ok := retentionDays(value); ok {
+			out[bankID] = days
+		}
+	}
+	return out, rows.Err()
+}
+
 // purgeTableInBatches deletes the expired rows of one qualified table oldest first, in chunks
 // that skip rows another sweeper holds, each chunk its own transaction. A short chunk ends it.
-func (l *Loop) purgeTableInBatches(ctx context.Context, table, tsCol string, cutoff time.Time) (int64, error) {
+func (l *Loop) purgeTableInBatches(ctx context.Context, table, tsCol string, cutoff time.Time, banks bankFilter) (int64, error) {
 	batchSize := orDefault(l.retentionBatchSize, retentionBatchSize)
 	maxBatches := orDefault(l.retentionMaxBatches, retentionMaxBatches)
 	var deleted int64
@@ -165,7 +297,7 @@ func (l *Loop) purgeTableInBatches(ctx context.Context, table, tsCol string, cut
 				return deleted, err
 			}
 		}
-		removed, err := l.purgeChunk(ctx, table, tsCol, cutoff, batchSize)
+		removed, err := l.purgeChunk(ctx, table, tsCol, cutoff, batchSize, banks)
 		if err != nil {
 			return deleted, err
 		}
@@ -178,7 +310,7 @@ func (l *Loop) purgeTableInBatches(ctx context.Context, table, tsCol string, cut
 	return deleted, nil
 }
 
-func (l *Loop) purgeChunk(ctx context.Context, table, tsCol string, cutoff time.Time, batchSize int) (int64, error) {
+func (l *Loop) purgeChunk(ctx context.Context, table, tsCol string, cutoff time.Time, batchSize int, banks bankFilter) (int64, error) {
 	c, err := l.acquire(ctx)
 	if err != nil {
 		return 0, err
@@ -186,7 +318,8 @@ func (l *Loop) purgeChunk(ctx context.Context, table, tsCol string, cutoff time.
 	defer c.Release()
 	var removed int64
 	err = c.Transaction(ctx, func(ctx context.Context) error {
-		return c.QueryRow(ctx, retentionChunkSQL(table, tsCol), cutoff, batchSize).Scan(&removed)
+		where, args := banks.sql()
+		return c.QueryRow(ctx, retentionChunkSQL(table, tsCol, where), append([]any{cutoff, batchSize}, args...)...).Scan(&removed)
 	})
 	return removed, err
 }

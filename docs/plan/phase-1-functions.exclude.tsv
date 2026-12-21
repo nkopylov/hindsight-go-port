@@ -1,6 +1,6 @@
 # Functions in phase-1-functions.tsv that phase 1 does not port (G1.10). location	symbol	reason
-api/http.py:11028	_register_routes.api_file_retain._resolve_parser	deferred (D9): files/retain after the flag check, the flag is forced off (DV-04)
-api/http.py:11034	_register_routes.api_file_retain._validate_parsers	deferred (D9): files/retain after the flag check, the flag is forced off (DV-04)
+api/http.py:11071	_register_routes.api_file_retain._resolve_parser	deferred (D9): files/retain after the flag check, the flag is forced off (DV-04)
+api/http.py:11077	_register_routes.api_file_retain._validate_parsers	deferred (D9): files/retain after the flag check, the flag is forced off (DV-04)
 engine/memory_engine.py:4070	MemoryEngine._check_retain_writes	phase 2: retain write checks; here reachable only from files/retain after the flag (DV-04)
 engine/memory_engine.py:4133	MemoryEngine._refuse_unwritable_label_tags	phase 2: retain write checks; here reachable only from files/retain after the flag (DV-04)
 engine/memory_engine.py:8012	MemoryEngine._resolve_retain_config	phase 2: retain config for files/retain (DV-04) and the prompt preview render (DV-14)
@@ -16,18 +16,18 @@ engine/memory_engine.py:9852	MemoryEngine.import_documents_async	later (D9): tra
 engine/memory_engine.py:9920	MemoryEngine._stash_archive	later (D9): transfer, the import flag is forced off (DV-04)
 engine/memory_engine.py:9928	MemoryEngine._stash_archive.chunks	later (D9): transfer, the import flag is forced off (DV-04)
 engine/memory_engine.py:9976	MemoryEngine._validate_import	later (D9): transfer, the import flag is forced off (DV-04)
-engine/memory_engine.py:23719	MemoryEngine.list_directives	phase 5: directives; in phase 1 only the prompt preview render needs them (DV-14)
-engine/memory_engine.py:24092	MemoryEngine._row_to_directive	phase 5: directives; in phase 1 only the prompt preview render needs them (DV-14)
-engine/memory_engine.py:25800	MemoryEngine.submit_async_file_retain	deferred (D9): files/retain after the flag check (DV-04)
+engine/memory_engine.py:23734	MemoryEngine.list_directives	phase 5: directives; in phase 1 only the prompt preview render needs them (DV-14)
+engine/memory_engine.py:24107	MemoryEngine._row_to_directive	phase 5: directives; in phase 1 only the prompt preview render needs them (DV-14)
+engine/memory_engine.py:25815	MemoryEngine.submit_async_file_retain	deferred (D9): files/retain after the flag check (DV-04)
 engine/memories/postgres.py:1040	PostgresMemories.existing_documents_tags	deferred (D9): files/retain after the flag check (DV-04)
 engine/memories/postgres.py:1046	PostgresMemories.documents_tags	deferred (D9): files/retain after the flag check (DV-04)
 engine/memories/pg/documents.py:481	documents_tags	deferred (D9): files/retain after the flag check (DV-04)
-api/http.py:1138	bank_attachment_url	deferred (D9): attachments are neither read nor deleted — documents and chunks have `attachments: null` (DV-41), memories have no `attachments` key (DV-44)
-api/http.py:1180	_attachment_model	deferred (D9): attachments are neither read nor deleted — documents and chunks have `attachments: null` (DV-41), memories have no `attachments` key (DV-44)
-api/http.py:1193	_attachment_payload	deferred (D9): attachments are neither read nor deleted — documents and chunks have `attachments: null` (DV-41), memories have no `attachments` key (DV-44)
-api/http.py:1198	_attach_to_memories	deferred (D9): attachments are neither read nor deleted — documents and chunks have `attachments: null` (DV-41), memories have no `attachments` key (DV-44)
-api/http.py:5252	_register_routes.precheck_for	no operation validator extension: OPERATION_VALIDATOR_EXTENSION is refused at startup (DV-09); without it the function does nothing (no tag scope, write scope or template import pre-authorization), and phase 1 reaches it only that way
-api/http.py:5279	_register_routes.precheck_for._precheck_dep	no operation validator extension: OPERATION_VALIDATOR_EXTENSION is refused at startup (DV-09); without it the function does nothing (no tag scope, write scope or template import pre-authorization), and phase 1 reaches it only that way
+api/http.py:1139	bank_attachment_url	deferred (D9): attachments are neither read nor deleted — documents and chunks have `attachments: null` (DV-41), memories have no `attachments` key (DV-44)
+api/http.py:1181	_attachment_model	deferred (D9): attachments are neither read nor deleted — documents and chunks have `attachments: null` (DV-41), memories have no `attachments` key (DV-44)
+api/http.py:1194	_attachment_payload	deferred (D9): attachments are neither read nor deleted — documents and chunks have `attachments: null` (DV-41), memories have no `attachments` key (DV-44)
+api/http.py:1199	_attach_to_memories	deferred (D9): attachments are neither read nor deleted — documents and chunks have `attachments: null` (DV-41), memories have no `attachments` key (DV-44)
+api/http.py:5253	_register_routes.precheck_for	no operation validator extension: OPERATION_VALIDATOR_EXTENSION is refused at startup (DV-09); without it the function does nothing (no tag scope, write scope or template import pre-authorization), and phase 1 reaches it only that way
+api/http.py:5280	_register_routes.precheck_for._precheck_dep	no operation validator extension: OPERATION_VALIDATOR_EXTENSION is refused at startup (DV-09); without it the function does nothing (no tag scope, write scope or template import pre-authorization), and phase 1 reaches it only that way
 engine/memory_engine.py:240	_is_unwritten_body	no operation validator extension: OPERATION_VALIDATOR_EXTENSION is refused at startup (DV-09); without it the function does nothing (no tag scope, write scope or template import pre-authorization), and phase 1 reaches it only that way
 engine/memory_engine.py:381	count_tokens	no operation validator extension: OPERATION_VALIDATOR_EXTENSION is refused at startup (DV-09); without it the function does nothing (no tag scope, write scope or template import pre-authorization), and phase 1 reaches it only that way
 engine/memory_engine.py:2285	_resolve_refresh_tag_filtering	phase 5: the full mental model read (staleness, read hooks); phase 1 reaches it only from queuing a refresh, which needs only the model's existence and name (submit.RefreshMentalModel reads `name`)
@@ -59,9 +59,9 @@ engine/memory_engine.py:16912	MemoryEngine._consume_preauthorized_mental_model_o
 engine/memory_engine.py:16931	MemoryEngine._consume_preauthorized_config_update	no operation validator extension: OPERATION_VALIDATOR_EXTENSION is refused at startup (DV-09); without it the function does nothing (no tag scope, write scope or template import pre-authorization), and phase 1 reaches it only that way
 engine/memory_engine.py:16952	MemoryEngine._get_bank_template_import_authorization_state	no operation validator extension: OPERATION_VALIDATOR_EXTENSION is refused at startup (DV-09); without it the function does nothing (no tag scope, write scope or template import pre-authorization), and phase 1 reaches it only that way
 engine/memory_engine.py:17044	MemoryEngine._apply_default_bank_template	DV-34 (temporary): in phase 1 the default bank template is not applied to a new bank
-engine/memory_engine.py:19057	MemoryEngine.get_mental_model	phase 5: the full mental model read (staleness, read hooks); phase 1 reaches it only from queuing a refresh, which needs only the model's existence and name (submit.RefreshMentalModel reads `name`)
-engine/memory_engine.py:23218	MemoryEngine.compute_mental_model_is_stale	phase 5: the full mental model read (staleness, read hooks); phase 1 reaches it only from queuing a refresh, which needs only the model's existence and name (submit.RefreshMentalModel reads `name`)
-engine/memory_engine.py:23456	MemoryEngine._row_to_mental_model	phase 5: the full mental model read (staleness, read hooks); phase 1 reaches it only from queuing a refresh, which needs only the model's existence and name (submit.RefreshMentalModel reads `name`)
+engine/memory_engine.py:19072	MemoryEngine.get_mental_model	phase 5: the full mental model read (staleness, read hooks); phase 1 reaches it only from queuing a refresh, which needs only the model's existence and name (submit.RefreshMentalModel reads `name`)
+engine/memory_engine.py:23233	MemoryEngine.compute_mental_model_is_stale	phase 5: the full mental model read (staleness, read hooks); phase 1 reaches it only from queuing a refresh, which needs only the model's existence and name (submit.RefreshMentalModel reads `name`)
+engine/memory_engine.py:23471	MemoryEngine._row_to_mental_model	phase 5: the full mental model read (staleness, read hooks); phase 1 reaches it only from queuing a refresh, which needs only the model's existence and name (submit.RefreshMentalModel reads `name`)
 engine/memories/postgres.py:114	PostgresMemories.delete_where	memory store hook: the Postgres store has no external storage, so the function does nothing; Go has only the Postgres store (D9)
 engine/memories/postgres.py:121	PostgresMemories.drop_bank_storage	memory store hook: the Postgres store has no external storage, so the function does nothing; Go has only the Postgres store (D9)
 engine/memories/postgres.py:360	PostgresMemories.get_memories	no operation validator extension: OPERATION_VALIDATOR_EXTENSION is refused at startup (DV-09); without it the function does nothing (no tag scope, write scope or template import pre-authorization), and phase 1 reaches it only that way

@@ -495,7 +495,6 @@ type StaticConfig struct {
 	SessionCheckMaxWaitMs                      int            `py:"session_check_max_wait_ms"`
 	SessionIdleMs                              int            `py:"session_idle_ms"`
 	SessionSaveEveryTurns                      int            `py:"session_save_every_turns"`
-	SessionRetentionDays                       int            `py:"session_retention_days"`
 	WorkerMaxRetries                           int            `py:"worker_max_retries"`
 	WorkerTaskRetryBackoffSeconds              int            `py:"worker_task_retry_backoff_seconds"`
 	WorkerHTTPPort                             int            `py:"worker_http_port"`
@@ -597,6 +596,7 @@ type BankConfig struct {
 	SessionDocument                                 bool      `py:"session_document"`
 	SessionThoughts                                 bool      `py:"session_thoughts"`
 	SessionDropSavedTurns                           bool      `py:"session_drop_saved_turns"`
+	SessionRetentionDays                            int       `py:"session_retention_days"`
 	SessionIndexToolOutput                          bool      `py:"session_index_tool_output"`
 	ReflectUseDecisionModel                         bool      `py:"reflect_use_decision_model"`
 	MentalModelRefreshUseDecisionModel              bool      `py:"mental_model_refresh_use_decision_model"`
@@ -1156,7 +1156,7 @@ func (p *parser) readFields(c *Config) {
 	c.Bank.SessionDocument = p.parseBooleanEnv("HINDSIGHT_API_SESSION_DOCUMENT", true)
 	c.Bank.SessionThoughts = p.parseBooleanEnv("HINDSIGHT_API_SESSION_THOUGHTS", false)
 	c.Bank.SessionDropSavedTurns = p.parseBooleanEnv("HINDSIGHT_API_SESSION_DROP_SAVED_TURNS", false)
-	c.Static.SessionRetentionDays = p.parseNonNegativeInt("HINDSIGHT_API_SESSION_RETENTION_DAYS", p.env("HINDSIGHT_API_SESSION_RETENTION_DAYS"), 7)
+	c.Bank.SessionRetentionDays = p.parseNonNegativeInt("HINDSIGHT_API_SESSION_RETENTION_DAYS", p.env("HINDSIGHT_API_SESSION_RETENTION_DAYS"), 7)
 	c.Bank.SessionIndexToolOutput = p.parseBooleanEnv("HINDSIGHT_API_SESSION_INDEX_TOOL_OUTPUT", true)
 	c.Static.WorkerMaxRetries = p.intEnv("HINDSIGHT_API_WORKER_MAX_RETRIES", 3)
 	c.Static.WorkerTaskRetryBackoffSeconds = p.intEnv("HINDSIGHT_API_WORKER_TASK_RETRY_BACKOFF_SECONDS", 60)
@@ -1688,7 +1688,7 @@ var Fields = []Field{
 	{Name: "session_document", Env: "HINDSIGHT_API_SESSION_DOCUMENT", Configurable: true, Credential: false},
 	{Name: "session_thoughts", Env: "HINDSIGHT_API_SESSION_THOUGHTS", Configurable: true, Credential: false},
 	{Name: "session_drop_saved_turns", Env: "HINDSIGHT_API_SESSION_DROP_SAVED_TURNS", Configurable: true, Credential: false},
-	{Name: "session_retention_days", Env: "HINDSIGHT_API_SESSION_RETENTION_DAYS", Configurable: false, Credential: false},
+	{Name: "session_retention_days", Env: "HINDSIGHT_API_SESSION_RETENTION_DAYS", Configurable: true, Credential: false},
 	{Name: "session_index_tool_output", Env: "HINDSIGHT_API_SESSION_INDEX_TOOL_OUTPUT", Configurable: true, Credential: false},
 	{Name: "worker_max_retries", Env: "HINDSIGHT_API_WORKER_MAX_RETRIES", Configurable: false, Credential: false},
 	{Name: "worker_task_retry_backoff_seconds", Env: "HINDSIGHT_API_WORKER_TASK_RETRY_BACKOFF_SECONDS", Configurable: false, Credential: false},
