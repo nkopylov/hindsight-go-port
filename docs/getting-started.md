@@ -93,18 +93,23 @@ The examples below are `.env` files for the compose setup. The binary reads them
 directory; then use `localhost` instead of `host.docker.internal`. With compose, always set both base URLs: the
 compose file points them at the demo's fake LLM when they are unset.
 
-**Everything on your machine, with [Ollama](https://ollama.com).** Run `ollama pull qwen3.5:0.8b` (1.2 GB) first; the
-embeddings and the reranker run in the server. This example was run end to end on an Apple silicon Mac: retain of two
-sentences took 3 s, reflect 4 s. It shows that the setup works; for real use take a larger model, a small one misses
-facts.
+**Everything on your machine, with [Ollama](https://ollama.com).** Run `ollama pull qwen3.5:0.8b` (1.2 GB) first. The
+all-in-one image runs the embeddings and the reranker itself, so no key is needed:
 
 ```sh
-HINDSIGHT_API_LLM_PROVIDER=ollama
-HINDSIGHT_API_LLM_BASE_URL=http://host.docker.internal:11434/v1
-HINDSIGHT_API_LLM_MODEL=qwen3.5:0.8b
-# the model's context window in tokens; without it Ollama uses its own default and cuts longer prompts
-HINDSIGHT_API_LLM_OLLAMA_NUM_CTX=16384
+docker run -it --name hindsight --restart unless-stopped -p 8888:8888 -p 9999:9999 \
+  --add-host host.docker.internal:host-gateway \
+  -e HINDSIGHT_API_LLM_PROVIDER=ollama \
+  -e HINDSIGHT_API_LLM_BASE_URL=http://host.docker.internal:11434/v1 \
+  -e HINDSIGHT_API_LLM_MODEL=qwen3.5:0.8b \
+  -e HINDSIGHT_API_LLM_OLLAMA_NUM_CTX=16384 \
+  -v hindsight-data:/home/hindsight/.pg0 \
+  ghcr.io/nkopylov/hindsight-go-port-allinone:latest
 ```
+
+`NUM_CTX` is the model's context window in tokens; without it Ollama uses its own default and cuts longer prompts. Retain,
+recall and reflect were tried this way on an Apple silicon Mac. It shows that the setup works; for real use take a larger
+model, a small one misses facts. On Linux, Ollama must listen on more than localhost (`OLLAMA_HOST`).
 
 As in Hindsight, calls that need a JSON answer go to Ollama's own API (`/api/chat`), which holds the model to the
 schema, with the model's thinking switched off. With `HINDSIGHT_API_LLM_OLLAMA_NUM_CTX` all calls do. Without it, a model
