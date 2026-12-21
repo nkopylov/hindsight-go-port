@@ -48,11 +48,15 @@ type phaseSpec struct {
 }
 
 type plan struct {
-	Settle     float64     `json:"settle_s"`
-	PgCgroup   string      `json:"pg_cgroup"`
-	StubCgroup string      `json:"stub_cgroup"`
-	First      *request    `json:"first"`
-	Phases     []phaseSpec `json:"phases"`
+	Settle     float64              `json:"settle_s"`
+	PgCgroup   string               `json:"pg_cgroup"`
+	ServerSet  string               `json:"server_set"`
+	OtherSet   string               `json:"other_set"`
+	StubCgroup string               `json:"stub_cgroup"`
+	First      *request             `json:"first"`
+	Phases     []phaseSpec          `json:"phases"`
+	Profile    string               `json:"profile,omitempty"` // the server's name: profile it instead
+	Load       map[string][]request `json:"load,omitempty"`
 }
 
 type procMem struct {
@@ -75,20 +79,21 @@ type result struct {
 }
 
 type phaseResult struct {
-	Kind      string         `json:"kind"`
-	Conc      int            `json:"conc"`
-	WarmupMS  []float64      `json:"warmup_ms"`
-	MS        []float64      `json:"ms"`
-	Failed    int            `json:"failed"`
-	Errors    []string       `json:"errors,omitempty"`
-	WallS     float64        `json:"wall_s"`
-	UserMS    float64        `json:"cpu_user_ms"`
-	SysMS     float64        `json:"cpu_sys_ms"`
-	PgCPUMS   float64        `json:"postgres_cpu_ms"`
-	StubCPUMS float64        `json:"stub_cpu_ms"`
-	StubCalls map[string]int `json:"stub_calls"`
-	Answers   []string       `json:"answers,omitempty"` // digest of each answer, in request order
-	Results   [][]result     `json:"results,omitempty"` // recall: dropped from raw.json after the comparison
+	Kind      string             `json:"kind"`
+	Conc      int                `json:"conc"`
+	WarmupMS  []float64          `json:"warmup_ms"`
+	MS        []float64          `json:"ms"`
+	Failed    int                `json:"failed"`
+	Errors    []string           `json:"errors,omitempty"`
+	WallS     float64            `json:"wall_s"`
+	UserMS    float64            `json:"cpu_user_ms"`
+	SysMS     float64            `json:"cpu_sys_ms"`
+	PgCPUMS   float64            `json:"postgres_cpu_ms"`
+	StubCPUMS float64            `json:"stub_cpu_ms"`
+	Busy      map[string]float64 `json:"cpu_sets,omitempty"` // share of the time, by CPU set
+	StubCalls map[string]int     `json:"stub_calls"`
+	Answers   []string           `json:"answers,omitempty"` // digest of each answer, in request order
+	Results   [][]result         `json:"results,omitempty"` // recall: dropped from raw.json after the comparison
 }
 
 type serverRun struct {
@@ -104,6 +109,7 @@ type serverRun struct {
 	FirstRecallMS float64        `json:"first_recall_ms,omitempty"`
 	Phases        []*phaseResult `json:"phases,omitempty"`
 	DBAfter       map[string]int `json:"db_after,omitempty"`
+	Profiles      []*kindProfile `json:"profiles,omitempty"`
 }
 
 // launchCmd stamps the time and becomes the server, so the stamp is the server's exec.
@@ -168,10 +174,14 @@ func agentCmd() error {
 		return err
 	}
 	out := &serverRun{StartMS: round3(float64(up.UnixNano()-srv.execNS) / 1e6), LoadStart: loadavg()}
-	if p.First != nil {
-		if err := srv.run(&p, out); err != nil {
-			return err
-		}
+	switch {
+	case p.Profile != "":
+		err = srv.profileAll(&p, out)
+	case p.First != nil:
+		err = srv.run(&p, out)
+	}
+	if err != nil {
+		return err
 	}
 	out.LoadEnd = loadavg()
 	return json.NewEncoder(os.Stdout).Encode(out)
@@ -258,6 +268,51 @@ func cpu(cgroup string) (user, sys float64, err error) {
 		}
 	}
 	return user, sys, nil
+}
+
+type cpuTime struct{ busy, steal, total float64 }
+
+// cpuTimes reads the machine's CPUs from /proc/stat, which is not namespaced.
+func cpuTimes() map[string]cpuTime {
+	b, _ := os.ReadFile("/proc/stat")
+	m := map[string]cpuTime{}
+	for _, l := range strings.Split(string(b), "\n") {
+		f := strings.Fields(l)
+		if len(f) < 9 || !strings.HasPrefix(f[0], "cpu") {
+			continue
+		}
+		var t cpuTime
+		for i, s := range f[1:9] { // user nice system idle iowait irq softirq steal
+			n, _ := strconv.ParseFloat(s, 64)
+			t.total += n
+			switch i {
+			case 3, 4:
+			case 7:
+				t.steal += n
+			default:
+				t.busy += n
+			}
+		}
+		m[strings.TrimPrefix(f[0], "cpu")] = t
+	}
+	return m
+}
+
+func busy(p *plan, t0, t1 map[string]cpuTime) map[string]float64 {
+	if p.ServerSet == "" {
+		return nil
+	}
+	share := func(set string, f func(cpuTime) float64) float64 {
+		var part, total float64
+		for _, c := range strings.Split(set, ",") {
+			part += f(t1[c]) - f(t0[c])
+			total += t1[c].total - t0[c].total
+		}
+		return round3(part / max(1, total))
+	}
+	used := func(t cpuTime) float64 { return t.busy }
+	return map[string]float64{"server": share(p.ServerSet, used), "others": share(p.OtherSet, used),
+		"steal": share("", func(t cpuTime) float64 { return t.steal })}
 }
 
 // memory reads every process of the server's container; cgroup.procs lists them all.
@@ -362,6 +417,7 @@ func (s *serverProc) phase(p *plan, ph phaseSpec) (*phaseResult, error) {
 	}
 	pu0, ps0, _ := cpu(p.PgCgroup)
 	su0, ss0, _ := cpu(p.StubCgroup)
+	t0 := cpuTimes()
 	start := clock.MonoNow()
 	var next atomic.Int64
 	var wg sync.WaitGroup
@@ -374,6 +430,7 @@ func (s *serverProc) phase(p *plan, ph phaseSpec) (*phaseResult, error) {
 	}
 	wg.Wait()
 	r.WallS = round3(clock.Since(start).Seconds())
+	r.Busy = busy(p, t0, cpuTimes())
 	u1, s1, _ := cpu(s.cgroup)
 	pu1, ps1, _ := cpu(p.PgCgroup)
 	su1, ss1, _ := cpu(p.StubCgroup)

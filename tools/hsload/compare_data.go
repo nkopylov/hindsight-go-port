@@ -28,6 +28,7 @@ var datedQuery = regexp.MustCompile(`\b(January|February|March|April|May|June|Ju
 type benchData struct {
 	seed           []request // whole sessions of the first conversations
 	retain         []request // six-turn pieces of the other conversations
+	retainLoad     []request // the same with every starting turn: enough texts for a profile
 	plain, dated   []request // recall
 	reflect        []request
 	plainQ, datedQ int
@@ -111,8 +112,12 @@ func buildData(raw []byte, conversations int) (*benchData, error) {
 				d.seed = append(d.seed, retainRequest(doc, strings.Join(lines, "\n"), ts))
 				continue
 			}
-			for i := 0; i+6 <= len(lines); i += 6 {
-				d.retain = append(d.retain, retainRequest(fmt.Sprintf("%s-%d", doc, i), strings.Join(lines[i:i+6], "\n"), ts))
+			for i := 0; i+6 <= len(lines); i++ {
+				piece := strings.Join(lines[i:i+6], "\n")
+				if i%6 == 0 {
+					d.retain = append(d.retain, retainRequest(fmt.Sprintf("%s-%d", doc, i), piece, ts))
+				}
+				d.retainLoad = append(d.retainLoad, retainRequest(fmt.Sprintf("%s-load-%d", doc, i), piece, ts))
 			}
 		}
 		if ci >= conversations {

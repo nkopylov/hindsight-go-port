@@ -6,7 +6,7 @@
 //
 //	hsload --suite all|idle,recall,retain,soak --out DIR [--bank family10|locomo10 | --restore DUMP] [flags]
 //	hsload compare [--quick] [flags]        Hindsight (Python) against the Go port: docs/benchmarks.md
-//	hsload compare-tables RAW.json          its tables again
+//	hsload compare-tables RAW.json [DOC.md]  its tables again, or into the document
 //	hsload check [--suites ...] [--min-idle 30m] [--min-recall 30m] [--min-soak 6h] [--soak-window 4h] DIR
 package main
 
@@ -32,6 +32,8 @@ func main() {
 		err = agentCmd()
 	case "launch":
 		err = launchCmd(args[1:])
+	case "relay":
+		err = relayCmd()
 	case "stub":
 		err = stubCmd()
 	default:

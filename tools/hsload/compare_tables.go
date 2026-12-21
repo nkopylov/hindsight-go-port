@@ -11,8 +11,8 @@ import (
 )
 
 func compareTablesCmd(args []string) error {
-	if len(args) != 1 {
-		return errors.New("usage: hsload compare-tables RAW.json")
+	if len(args) != 1 && len(args) != 2 {
+		return errors.New("usage: hsload compare-tables RAW.json [DOCUMENT.md]")
 	}
 	b, err := os.ReadFile(args[0])
 	if err != nil {
@@ -21,6 +21,9 @@ func compareTablesCmd(args []string) error {
 	var r compareRun
 	if err := json.Unmarshal(b, &r); err != nil {
 		return err
+	}
+	if len(args) == 2 {
+		return fillDoc(args[1], &r)
 	}
 	fmt.Print(tables(&r))
 	return nil
@@ -63,6 +66,13 @@ func spreadOf(xs []float64, format string) string {
 func median(xs []float64) float64 {
 	s := slices.Sorted(slices.Values(xs))
 	return (s[(len(s)-1)/2] + s[len(s)/2]) / 2
+}
+
+func (r *compareRun) cpuSet(key string) string {
+	if s, _ := r.Settings[key].(string); s != "" {
+		return s
+	}
+	return "shared by all"
 }
 
 func tables(r *compareRun) string {
@@ -114,8 +124,8 @@ func tables(r *compareRun) string {
 	for _, x := range r.Rounds {
 		load = append(load, strings.Fields(x.LoadStart)[0])
 	}
-	fmt.Fprintf(&t.b, "Bank: %d facts and %d observations. Server CPUs pinned: %v. Other running containers: %s. Load average before each round: %s.\n",
-		r.Seed["units_world"]+r.Seed["units_experience"], r.Seed["units_observation"], r.Settings["server_cpus_pinned"], r.Host["other_running_containers"], strings.Join(load, ", "))
+	fmt.Fprintf(&t.b, "Bank: %d facts and %d observations. CPUs of the server: %s; of Postgres, the fake model and the client: %s. Other running containers: %s. Load average before each round: %s.\n",
+		r.Seed["units_world"]+r.Seed["units_experience"], r.Seed["units_observation"], r.cpuSet("server_cpu_set"), r.cpuSet("other_cpu_set"), r.Host["other_running_containers"], strings.Join(load, ", "))
 
 	t.head("Start to first answer on /health, seconds: median (min–max)", names...)
 	for _, db := range []string{"seeded", "empty"} {
@@ -190,6 +200,17 @@ func tables(r *compareRun) string {
 		})...)
 		t.row(kindNames[k]+", p50", cells(func(s string) string { return fmt.Sprintf("%.1f", quantile(pooled(s, k, true), 0.5)) })...)
 		t.row(kindNames[k]+", p95", cells(func(s string) string { return fmt.Sprintf("%.1f", quantile(pooled(s, k, true), 0.95)) })...)
+	}
+
+	if s, _ := r.Settings["server_cpu_set"].(string); s != "" {
+		t.head(fmt.Sprintf("How busy the CPUs were at concurrency %v, %%: median of the rounds (min–max)", r.Settings["concurrency"]), names...)
+		for _, k := range kinds {
+			for _, set := range []struct{ key, name string }{{"server", "the server's CPUs"}, {"others", "the CPUs of Postgres, the fake model and the client"}, {"steal", "taken by other virtual machines, all CPUs"}} {
+				t.row(kindNames[k]+", "+set.name, cells(func(s string) string {
+					return spreadOf(perRound(s, k, true, func(p *phaseResult) float64 { return 100 * p.Busy[set.key] }), "%.0f")
+				})...)
+			}
+		}
 	}
 
 	t.head("CPU time per request, ms: median of the rounds (min–max)", names...)

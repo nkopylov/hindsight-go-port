@@ -36,7 +36,6 @@ const (
 	publishedPy   = "ghcr.io/vectorize-io/hindsight-api:1.3.3-slim"
 	publishedFull = "ghcr.io/vectorize-io/hindsight-api:1.3.3"
 	publishedGo   = "ghcr.io/nkopylov/hindsight-go-port:0.3.0"
-	pinnedCPUs    = 6 // with fewer, the server shares its CPUs with Postgres, the stub and the client
 )
 
 type compareOpts struct {
@@ -46,7 +45,7 @@ type compareOpts struct {
 	cpus                          int
 	memory                        string
 	settle                        float64
-	quick, skipDisk               bool
+	quick, skipDisk, profile      bool
 	servers                       []string
 	sets                          map[string]string
 }
@@ -99,8 +98,9 @@ type compare struct {
 	compareOpts
 	root, work, id string
 	arch           string
-	pinned         bool
 	ncpu           int
+	serverSet      string // CPUs of the server alone; empty when all share
+	otherSet       string
 	pgID, stubID   string
 	cgroup         string // format of a container's cgroup directory
 	res            compareRun
@@ -124,6 +124,7 @@ func compareCmd(args []string) error {
 	fs.Float64Var(&c.settle, "settle", 15, "seconds without requests before the idle and after-load memory samples")
 	fs.BoolVar(&c.quick, "quick", false, "smoke run: 1 round, 8 requests, 2 starts, 2 conversations; the numbers mean nothing")
 	fs.BoolVar(&c.skipDisk, "skip-disk", false, "do not measure image sizes (needs to pull two published images)")
+	fs.BoolVar(&c.profile, "profile", false, "instead of measuring: per kind of request, where its time goes on both servers, and the Go server's CPU and allocation profiles")
 	servers := fs.String("servers", "python,go,python-2-workers", "servers to run, in this order in every round")
 	fs.Var(setFlag(c.sets), "set", "env override for every server KEY=VALUE (repeatable)")
 	_ = fs.Parse(args)
@@ -138,6 +139,12 @@ func compareCmd(args []string) error {
 		}
 		c.rounds, c.startups, c.empty, c.requests, c.warmup, c.convs, c.settle = 1, 2, 1, 8, 3, 2, 4
 		c.seedFile, c.res.Kind = strings.TrimSuffix(c.seedFile, ".dump")+"-quick.dump", "smoke"
+	}
+	if c.profile {
+		c.res.Kind = "profile"
+		if c.out == fs.Lookup("out").DefValue {
+			c.out = "runs/hsload-compare/profile"
+		}
 	}
 	if c.settle < 3 {
 		return errors.New("--settle: want at least 3")
@@ -200,6 +207,10 @@ func (c *compare) run(ctx context.Context) error {
 	}
 	c.logf("bank: %v", c.res.Seed)
 	c.res.Seed["queries_without_date"], c.res.Seed["queries_with_date"] = data.plainQ, data.datedQ
+
+	if c.profile {
+		return c.profileRun(ctx, data, phases)
+	}
 
 	single := c.specs(false)
 	for i := range c.startups + 1 {
@@ -283,7 +294,6 @@ func (c *compare) prepare(ctx context.Context) error {
 	}
 	h := strings.Split(host, "|")
 	c.ncpu, _ = strconv.Atoi(h[0])
-	c.pinned = c.ncpu >= pinnedCPUs && c.ncpu >= c.cpus+4
 	c.arch = map[string]string{"aarch64": "arm64", "arm64": "arm64", "x86_64": "amd64", "amd64": "amd64"}[h[2]]
 	c.cgroup = cgroupRoot + "/docker/%s"
 	if h[7] == "systemd" {
@@ -297,8 +307,15 @@ func (c *compare) prepare(ctx context.Context) error {
 	}
 	c.res.Host = map[string]string{"cpu": hostCPU(ctx), "docker_cpus": h[0], "docker_memory_bytes": h[1], "arch": c.arch,
 		"docker": h[3] + " " + h[5], "kernel": h[4], "other_running_containers": h[6]}
-	if !c.pinned {
-		c.logf("WARNING: Docker has %d CPUs; the server shares them with Postgres, the stub and the client. Give it %d or more for a real run", c.ncpu, pinnedCPUs)
+	if c.ncpu >= c.cpus+2 {
+		siblings, err := c.docker(ctx, "run", "--rm", "--label", "hsload="+c.id, toolImage, "cat", "/sys/devices/system/cpu/cpu0/topology/thread_siblings_list")
+		if err != nil {
+			return err
+		}
+		c.res.Host["cpu0_core"] = siblings
+		c.serverSet, c.otherSet = cpuSets(siblings, c.cpus, c.ncpu)
+	} else {
+		c.logf("WARNING: Docker has %d CPUs; the server shares them with Postgres, the stub and the client. Give it %d or more for a real run", c.ncpu, c.cpus+2)
 	}
 
 	if h[6] != "0" {
@@ -347,14 +364,14 @@ func (c *compare) prepare(ctx context.Context) error {
 	c.res.Servers = c.specs(true)
 	c.res.Settings = map[string]any{"rounds": c.rounds, "startups": c.startups, "empty_startups": c.empty, "requests": c.requests,
 		"warmup": c.warmup, "concurrency": c.conc, "conversations": c.convs, "server_cpus": c.cpus, "server_memory": c.memory,
-		"settle_s": c.settle, "server_cpus_pinned": c.pinned}
+		"settle_s": c.settle, "server_cpu_set": c.serverSet, "other_cpu_set": c.otherSet}
 
 	if _, err := c.docker(ctx, "network", "create", "--label", "hsload="+c.id, c.id); err != nil {
 		return err
 	}
 	helper := []string{"run", "-d", "--label", "hsload=" + c.id, "--network", c.id}
-	if c.pinned {
-		helper = append(helper, "--cpuset-cpus", fmt.Sprintf("%d-%d", c.cpus, c.ncpu-1))
+	if c.otherSet != "" {
+		helper = append(helper, "--cpuset-cpus", c.otherSet)
 	}
 	if c.pgID, err = c.docker(ctx, append(slices.Clone(helper), "--network-alias", "pg", "--shm-size", "256m", "-e", "POSTGRES_USER=hindsight",
 		"-e", "POSTGRES_PASSWORD=hindsight", pgImage)...); err != nil {
@@ -510,6 +527,7 @@ func (c *compare) session(ctx context.Context, s serverSpec, template string, p 
 
 // serve starts the client, then the server, collects the client's session and stops the server.
 func (c *compare) serve(ctx context.Context, s serverSpec, p *plan, before func() error) (*serverRun, error) {
+	p.ServerSet, p.OtherSet = c.serverSet, c.otherSet
 	p.PgCgroup, p.StubCgroup = fmt.Sprintf(c.cgroup, c.pgID), fmt.Sprintf(c.cgroup, c.stubID)
 	in, err := json.Marshal(p)
 	if err != nil {
@@ -533,8 +551,8 @@ func (c *compare) serve(ctx context.Context, s serverSpec, p *plan, before func(
 	name := c.id + "-server"
 	args := []string{"run", "-d", "--name", name, "--label", "hsload=" + c.id, "--network", "container:" + c.id, "--pid", "container:" + c.id,
 		"--cpus", strconv.Itoa(c.cpus), "--memory", c.memory, "--memory-swap", c.memory, "-v", filepath.Join(c.work, "bin") + ":/bench:ro"}
-	if c.pinned {
-		args = append(args, "--cpuset-cpus", fmt.Sprintf("0-%d", c.cpus-1))
+	if c.serverSet != "" {
+		args = append(args, "--cpuset-cpus", c.serverSet)
 	}
 	env := maps.Clone(c.res.Env)
 	maps.Copy(env, s.Extra)
@@ -562,6 +580,35 @@ func (c *compare) serve(ctx context.Context, s serverSpec, p *plan, before func(
 	}
 	_, err = c.docker(ctx, "stop", "-t", "40", name)
 	return out, err
+}
+
+// cpuSets splits the CPUs into the server's and the others'. The server gets whole cores where that
+// is possible, so that no other container runs on the second thread of its core.
+func cpuSets(siblings string, cpus, ncpu int) (server, others string) {
+	var set []string
+	if lo, hi, ok := strings.Cut(siblings, "-"); ok {
+		a, _ := strconv.Atoi(lo)
+		b, _ := strconv.Atoi(hi)
+		for ; a <= b; a++ {
+			set = append(set, strconv.Itoa(a))
+		}
+	} else {
+		set = strings.Split(siblings, ",")
+	}
+	if len(set) != cpus {
+		set = nil
+	}
+	var rest []string
+	for i := range ncpu {
+		switch s := strconv.Itoa(i); {
+		case slices.Contains(set, s):
+		case len(set) < cpus:
+			set = append(set, s)
+		default:
+			rest = append(rest, s)
+		}
+	}
+	return strings.Join(set, ","), strings.Join(rest, ",")
 }
 
 func overlaps(rounds []*serverRun) []overlap {
