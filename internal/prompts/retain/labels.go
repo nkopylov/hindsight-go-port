@@ -412,12 +412,12 @@ var protectedFieldNames = map[string]bool{
 func modelError(fieldNames []string, nameHasNUL bool) error {
 	for _, n := range fieldNames {
 		if n == "model_config" {
-			return &pyval.Exception{Class: "TypeError", Msg: "'FieldInfo' object is not iterable"}
+			return &pyval.Exception{Class: "TypeError", Msg: "'model_config' cannot be used as a name"}
 		}
 	}
 	for _, n := range fieldNames {
 		if strings.HasPrefix(n, "_") {
-			return &pyval.Exception{Class: "PydanticUserError", Msg: "Fields must not use names with leading underscores"}
+			return &pyval.Exception{Class: "PydanticUserError", Msg: "names must not start with an underscore: " + pyval.Repr(n)}
 		}
 	}
 	if nameHasNUL {
@@ -425,7 +425,7 @@ func modelError(fieldNames []string, nameHasNUL bool) error {
 	}
 	for _, n := range fieldNames {
 		if protectedFieldNames[n] {
-			return pyval.ValueError(fmt.Sprintf("Field '%s' conflicts with member of protected namespace", n))
+			return pyval.ValueError(pyval.Repr(n) + " cannot be used as a name")
 		}
 	}
 	return nil
@@ -460,6 +460,16 @@ func labelsModel(cfg *EntityLabels) (bool, error) {
 		return false, nil
 	}
 	return true, modelError(names, false)
+}
+
+// CheckEntityLabels reports why extraction could not run with a raw entity_labels value.
+func CheckEntityLabels(raw any) error {
+	cfg, err := ParseEntityLabels(raw)
+	if err != nil || cfg == nil {
+		return err
+	}
+	_, err = labelsModel(cfg)
+	return err
 }
 
 func mapModel(fs []MapField, nameHasNUL bool) (bool, error) {

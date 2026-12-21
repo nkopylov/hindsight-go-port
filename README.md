@@ -73,6 +73,9 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
 - **No web UI.** Only the API server is ported; upstream's image also serves a UI on port 9999.
 - **Monitoring and errors.** `/metrics` has the HTTP series only, there is no OpenTelemetry tracing, log lines
   differ, and MCP error texts and SSE framing come from the Go MCP SDK.
+- **Fixed here, still open upstream.** Six bugs of the original, two of which lose data without an error: long texts
+  queued without a `document_id` lose most of their facts, and a large synchronous retain of several documents loses
+  appended text or keeps outdated facts. [The list](docs/migrate-from-hindsight.md#bugs-of-hindsight-that-are-fixed-here).
 - **Platforms.** Linux and macOS, amd64 and arm64. No Windows build.
 
 ## Quick start

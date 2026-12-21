@@ -17,6 +17,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/configresolver"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/memorydefense"
 	"github.com/nkopylov/hindsight-go-port/internal/operations"
@@ -550,9 +551,39 @@ type subTask struct {
 	err  error
 }
 
+func named(it pipeline.Item) bool {
+	d, _ := get(it, "document_id").(string)
+	return d != ""
+}
+
+// nameSlicedItems gives each item that will be cut into slices a document id when it has none, so
+// that its slices are one document. A rerun of an operation keeps the id of the earlier run.
+func (s *Service) nameSlicedItems(ctx context.Context, operationID string, items []pipeline.Item, budget int) error {
+	for _, it := range items {
+		if content, _ := get(it, "content").(string); named(it) || s.Tokens.Count(content) <= budget {
+			continue
+		}
+		id := ""
+		if operationID != "" && len(items) == 1 {
+			var err error
+			if id, _, err = retainstore.New(s.Engine).RecoveredDocumentID(ctx, operationID); err != nil {
+				return err
+			}
+		}
+		if id == "" {
+			id = ids.NewUUID().String()
+		}
+		it.Set("document_id", id)
+	}
+	return nil
+}
+
 func (s *Service) runSubBatches(ctx context.Context, req Request, items []pipeline.Item, ob pipeline.OutboxFunc, budget int) (Result, error) {
 	c, screen, err := s.chunkingOf(ctx, req)
 	if err != nil {
+		return Result{}, err
+	}
+	if err := s.nameSlicedItems(ctx, req.OperationID, items, budget); err != nil {
 		return Result{}, err
 	}
 	prepend, base, err := s.appendBases(ctx, req.BankID, items, c)
@@ -568,13 +599,13 @@ func (s *Service) runSubBatches(ctx context.Context, req Request, items []pipeli
 	var collected []subOutcome
 	chunkOffsets := map[string]int{}
 	cancelled := false
-	start := func(sub split.SubBatch, offset int) *subTask {
+	start := func(sub split.SubBatch, offset int, first bool) *subTask {
 		t := &subTask{}
 		var body, hash *string
 		if sub.DocumentBody != nil {
 			body, hash = &sub.DocumentBody.Text, &sub.DocumentBody.ContentHash
 		}
-		r := InternalRequest{BankID: req.BankID, Items: sub.Contents, DocumentID: req.DocumentID, IsFirstBatch: sub.Index == 1,
+		r := InternalRequest{BankID: req.BankID, Items: sub.Contents, DocumentID: req.DocumentID, IsFirstBatch: first,
 			FactTypeOverride: req.FactTypeOverride, DocumentTags: req.DocumentTags, OperationID: req.OperationID,
 			Strategy: req.Strategy, FullDocumentBody: body, DocumentBodyHash: hash, ChunkIndexOffset: offset}
 		if sub.IsLast {
@@ -603,6 +634,17 @@ func (s *Service) runSubBatches(ctx context.Context, req Request, items []pipeli
 		waitAll()
 		return Result{}, err
 	}
+	collectAll := func() error {
+		waitAll()
+		for _, t := range pending {
+			if t.err != nil {
+				return t.err
+			}
+			collected = append(collected, t.out)
+		}
+		pending = nil
+		return nil
+	}
 	for sub, err := range split.IterSubBatches(items, budget, c, screen, base, s.Tokens.Count) {
 		if err != nil {
 			return abort(err)
@@ -624,23 +666,23 @@ func (s *Service) runSubBatches(ctx context.Context, req Request, items []pipeli
 			subDoc, _ = get(sub.Contents[0], "document_id").(string)
 		}
 		offset := 0
+		first := sub.Index == 1 || slices.ContainsFunc(sub.Contents, named)
 		if subDoc != "" {
-			offset = chunkOffsets[subDoc]
+			var seen bool
+			offset, seen = chunkOffsets[subDoc]
+			first = !seen
 			n := sub.ChunkCount
-			if sub.Index == 1 {
+			if first {
 				n += prepend[subDoc]
 			}
 			chunkOffsets[subDoc] = offset + n
 		}
-		t := start(sub, offset)
-		pending = append(pending, t)
-		if sub.Index == 1 {
-			waitAll()
-			pending = nil
-			if t.err != nil {
-				return Result{}, t.err
+		pending = append(pending, start(sub, offset, first))
+		// The later slices of a document build on the row its first slice writes.
+		if sub.Index == 1 || first && sub.DocumentBody != nil {
+			if err := collectAll(); err != nil {
+				return Result{}, err
 			}
-			collected = append(collected, t.out)
 			continue
 		}
 		for len(pending) >= concurrency {
@@ -666,14 +708,8 @@ func (s *Service) runSubBatches(ctx context.Context, req Request, items []pipeli
 			collected = append(collected, done.out)
 		}
 	}
-	if len(pending) > 0 {
-		waitAll()
-		for _, t := range pending {
-			if t.err != nil {
-				return Result{}, t.err
-			}
-			collected = append(collected, t.out)
-		}
+	if err := collectAll(); err != nil {
+		return Result{}, err
 	}
 	slices.SortStableFunc(collected, func(a, b subOutcome) int { return a.index - b.index })
 	res := Result{MemoryIDs: make([][]string, len(items)), Cancelled: cancelled}
