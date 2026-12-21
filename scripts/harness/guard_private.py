@@ -8,7 +8,7 @@ Usage (via guard-private.sh):
   guard-private.sh --self-test   prove the checks and the .gitignore rules work
 
 Staged files are refused if they are under corpus/private/, recordings/private/, runs/,
-baselines/**/private*, or end in .dump (except the synthetic seed in ALLOWED_PATHS). If the hash file exists (default
+baselines/**/private*, or end in .dump (except the dumps in ALLOWED_PATHS). If the hash file exists (default
 corpus/private/.text-hashes, override with GUARD_PRIVATE_HASHES), every staged text blob is
 also cut into segments and refused when a segment hash is in that file. Every staged blob is
 refused when it holds the OpenRouter key prefix or the key value from the env file (default
@@ -36,8 +36,9 @@ FORBIDDEN_PATHS = [
     (re.compile(r"\.dump$"), "database dump"),
 ]
 
-# Synthetic dumps built by a committed script from invented texts (plan P1.24); still text-checked.
-ALLOWED_PATHS = {"testdata/seed/p1.dump"}
+# Synthetic dumps built by a committed script from invented texts (plan P1.24), and the public recall snapshot built
+# from the committed public recordings only (H-74); still text-checked.
+ALLOWED_PATHS = {"testdata/seed/p1.dump", "testdata/recall/fixtures/public-noindex.dump"}
 
 _WORD = re.compile(r"\w+")
 _BOUNDARY = re.compile(r"(?:[.!?…;:\"«»„“”\[\]{}()<>|\t\r\n]|\\[nrt])+")

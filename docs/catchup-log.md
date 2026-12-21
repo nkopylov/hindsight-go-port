@@ -1006,6 +1006,21 @@ The Ollama native path's 4xx retry rule of `410035a1f` has no Go counterpart: Go
   differ from the 18 Python runs in 0 places in either Go run. G4.7 (`phase4.sh --full --only G4.7`, 3 runs of
   `phase4-full.txt`): 121 of 121 baseline tests pass in every run, 1 deselected by its skip row, no problems.
 
+### Stage 4: the Linux recall job (PR #80)
+
+- `linux-platform.yml` `recall` failed on PR #80. Every scenario after L01 stopped at its startup check: a
+  consolidation of L01 was waiting for `next_retry_at`, with the error `Failed to generate batch embeddings:
+  ... replay_miss`. That error came from the Python reference: the snapshot is built by Python only. L01 had 4
+  chat misses on Linux. Its 1.3.3 consolidation prompt lists each fact's closest observations in recall order,
+  and two of them were near-tied (H-31). With the 1.3.3 outage retry (L2, #52) the failed consolidation stays
+  pending instead of failing, and the next scenario's worker picked it up under that scenario's recordings.
+  The startup check was right.
+- Matching the prompts up to the closest-id order and the O1..On numbering (tried on the branch, not kept) got
+  the first 11 of 31 scenarios through. S19 still missed: one observation fewer made its list on Linux. The
+  real-LLM recordings cannot be recorded again in CI, so the job now restores the Mac build of public-noindex,
+  committed as `testdata/recall/fixtures/public-noindex.dump` (2.4 MB, public recordings only), and checks it
+  against the lock (H-74), as `scripts/p3/gate-linux.sh` already did.
+
 ## v1.3.0..47831d5, 2026-12-15 (rehearsal, P6.20)
 
 A triage rehearsal on a real range. Nothing was ported. `47831d5` is upstream `main`, not a release: no tag
