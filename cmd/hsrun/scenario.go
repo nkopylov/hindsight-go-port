@@ -37,7 +37,7 @@ type runFlags struct {
 	hybridClaim                                                                                     string
 	delay, timeout                                                                                  time.Duration
 	budgetUSD                                                                                       float64
-	dropPGData, invEachStep, hybridPyWorker, normalizeTimes, onlyEventDate, closestOrder            bool
+	dropPGData, invEachStep, hybridPyWorker, normalizeTimes, onlyEventDate, observationOrder        bool
 }
 
 func (f *runFlags) register(fs *flag.FlagSet) {
@@ -387,7 +387,7 @@ func (s *session) executeInner(ctx context.Context, sc *scenario.Scenario, dir s
 	}
 	proxy, err := replay.New(replay.Options{Store: store, Mode: mode, Upstream: s.upstream, RunDir: dir,
 		ReplyDelay: s.flags.delay, ReplyOrder: s.order, DenyChat: s.mock,
-		NormalizeTimes: s.flags.normalizeTimes, ClosestOrder: s.flags.closestOrder})
+		NormalizeTimes: s.flags.normalizeTimes, ObservationOrder: s.flags.observationOrder})
 	if err != nil {
 		return nil, nil, err
 	}

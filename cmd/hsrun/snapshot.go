@@ -90,7 +90,7 @@ func snapshotBuild(args []string) error {
 	out := fs.String("out", "", "scratch directory, recreated (default runs/snapshot-<name>)")
 	cache := fs.String("cache", "", "archive directory (default $HSRUN_SNAPSHOT_DIR or runs/cache/snapshots)")
 	lockPath := fs.String("lock", defaultSnapshotLock, "lock file to update")
-	cross := fs.Bool("cross-platform", false, "the recordings come from another platform: a consolidation prompt may list a fact's closest observations in another order (H-70)")
+	cross := fs.Bool("cross-platform", false, "the recordings come from another platform: a consolidation prompt may number and order its observations otherwise (H-70)")
 	_ = fs.Parse(args)
 	root, err := repoRoot()
 	if err != nil {
@@ -118,7 +118,7 @@ func snapshotBuild(args []string) error {
 	}
 	f := runFlags{profile: snap.Profile, server: kindPython, scenarios: strings.Join(spec.Scenarios, ","),
 		out: *out, mode: string(replay.ModeReplay), recordings: filepath.Join(root, spec.Recordings),
-		locale: "en_US.UTF-8", timeout: 10 * time.Minute, delay: 150 * time.Millisecond, hybridClaim: claimPorted, closestOrder: *cross}
+		locale: "en_US.UTF-8", timeout: 10 * time.Minute, delay: 150 * time.Millisecond, hybridClaim: claimPorted, observationOrder: *cross}
 	s, err := newSession(f)
 	if err != nil {
 		return err
@@ -145,8 +145,8 @@ func snapshotBuild(args []string) error {
 	var failed []string
 	for _, sc := range s.scens {
 		rf := s.execute(ctx, sc, filepath.Join(s.outDir, sc.Name), s.mode)
-		if rf.Proxy != nil && rf.Proxy.ClosestTwins > 0 {
-			fmt.Printf("   %d chat requests answered by the recording with their closest observations in another order\n", rf.Proxy.ClosestTwins)
+		if rf.Proxy != nil && rf.Proxy.ObsTwins > 0 {
+			fmt.Printf("   %d consolidation requests answered by the recording with the observations in another order\n", rf.Proxy.ObsTwins)
 		}
 		if rf.Error != "" || rf.Misses > 0 {
 			failed = append(failed, fmt.Sprintf("%s: misses %d, error %q", sc.Name, rf.Misses, rf.Error))

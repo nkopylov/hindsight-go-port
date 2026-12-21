@@ -67,10 +67,11 @@ type Options struct {
 	// NormalizeTimes: production mode only. A replayed chat request with no recording of its own is answered
 	// by the one it equals up to instants of the running clock (14 §7.3).
 	NormalizeTimes bool
-	// ClosestOrder: a recording replayed on another platform (H-70). A replayed chat request with no recording
-	// of its own is answered by the one it equals up to the order of the ids on its closest-observations lines.
-	ClosestOrder bool
-	Faults       []FaultRule // rules every session starts with (SetFaults replaces them)
+	// ObservationOrder: a recording replayed on another platform (H-70). A replayed consolidation request with
+	// no recording of its own is answered by the one it equals up to the numbering and order of the observations,
+	// with the answer's observation ids renumbered.
+	ObservationOrder bool
+	Faults           []FaultRule // rules every session starts with (SetFaults replaces them)
 }
 
 // LogEntry is one line of session.jsonl; an embeddings request logs one entry per text.
@@ -90,10 +91,10 @@ type LogEntry struct {
 	Decimal         bool      `json:"decimal,omitempty"` // upstream sent a decimal embedding instead of base64
 	HallucinatedIDs int       `json:"hallucinated_ids,omitempty"`
 	Error           string    `json:"error,omitempty"`
-	Fault           string    `json:"fault,omitempty"`        // rule that answered the request
-	Held            string    `json:"held,omitempty"`         // barrier the request passed
-	TimeTwin        bool      `json:"time_twin,omitempty"`    // Key is the recording matched by NormalizeTimes
-	ClosestTwin     bool      `json:"closest_twin,omitempty"` // Key is the recording matched by ClosestOrder
+	Fault           string    `json:"fault,omitempty"`     // rule that answered the request
+	Held            string    `json:"held,omitempty"`      // barrier the request passed
+	TimeTwin        bool      `json:"time_twin,omitempty"` // Key is the recording matched by NormalizeTimes
+	ObsTwin         bool      `json:"obs_twin,omitempty"`  // Key is the recording matched by ObservationOrder
 }
 
 // Miss describes a request the proxy could not answer from the store; one line of misses.jsonl.
@@ -354,10 +355,10 @@ type Stats struct {
 	HallucinatedIDs   int                          `json:"hallucinated_ids"`
 	DecimalEmbeddings int                          `json:"decimal_embeddings"`
 	Rerecorded        bool                         `json:"rerecorded"`
-	TimeTwins         int                          `json:"time_twins,omitempty"`    // requests answered through NormalizeTimes
-	ClosestTwins      int                          `json:"closest_twins,omitempty"` // requests answered through ClosestOrder
-	Faults            map[string]int               `json:"faults,omitempty"`        // requests answered, by rule
-	Usage             map[string]map[string]*Usage `json:"usage"`                   // endpoint -> source (upstream = paid) -> sum
+	TimeTwins         int                          `json:"time_twins,omitempty"` // requests answered through NormalizeTimes
+	ObsTwins          int                          `json:"obs_twins,omitempty"`  // requests answered through ObservationOrder
+	Faults            map[string]int               `json:"faults,omitempty"`     // requests answered, by rule
+	Usage             map[string]map[string]*Usage `json:"usage"`                // endpoint -> source (upstream = paid) -> sum
 }
 
 // Stats computes the run summary from the log.
@@ -377,8 +378,8 @@ func (p *Proxy) Stats() Stats {
 		if e.TimeTwin {
 			st.TimeTwins++
 		}
-		if e.ClosestTwin {
-			st.ClosestTwins++
+		if e.ObsTwin {
+			st.ObsTwins++
 		}
 		if e.Decimal {
 			st.DecimalEmbeddings++
@@ -660,10 +661,11 @@ func (p *Proxy) handleChat(w http.ResponseWriter, r *http.Request) {
 			entry.Key, entry.TimeTwin, rec = twin, true, sc.records[twin]
 		}
 	}
-	if p.opts.ClosestOrder && sc.mode == ModeReplay && rec == nil && loadErr == nil {
+	var renum map[string]string
+	if p.opts.ObservationOrder && sc.mode == ModeReplay && rec == nil && loadErr == nil {
 		var twin string
-		if twin, loadErr = p.closestTwin(sc, ck); twin != "" {
-			entry.Key, entry.ClosestTwin, rec = twin, true, sc.records[twin]
+		if twin, renum, loadErr = p.obsTwin(sc, ck); twin != "" {
+			entry.Key, entry.ObsTwin, rec = twin, true, sc.records[twin]
 		}
 	}
 	sc.occ[entry.Key]++
@@ -696,7 +698,11 @@ func (p *Proxy) handleChat(w http.ResponseWriter, r *http.Request) {
 		p.respond(c, missReply(miss), entry)
 	case stored != nil:
 		entry.Source = "replay"
-		p.respond(c, p.storedReply(entry, stored, ck.Labels), entry)
+		rep := p.storedReply(entry, stored, ck.Labels)
+		if renum != nil {
+			rep.body = renumberAnswer(rep.body, renum)
+		}
+		p.respond(c, rep, entry)
 	default:
 		p.recordChat(c, entry, sc, ck, body)
 	}
