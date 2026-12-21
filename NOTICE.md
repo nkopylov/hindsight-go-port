@@ -15,6 +15,16 @@ Copyright (c) 2025 Vectorize AI, Inc. Licensed under the MIT License
 model weights (hs-date-1) and holiday table unchanged. Copyright (c) 2026 Vectorize AI, Inc. Licensed under the
 MIT License (full text in `third_party/text2date/LICENSE`).
 
+## All-in-one image
+
+`ghcr.io/nkopylov/hindsight-go-port-allinone` also contains, unchanged:
+
+- Hindsight's web UI (`hindsight-control-plane` 1.4.0, from Hindsight's own image, without the unused `sharp`
+  library). Copyright (c) 2025 Vectorize AI, Inc. MIT License, the text in `LICENSE`.
+- pg0 0.18.1 (https://github.com/vectorize-io/pg0), MIT License. It carries PostgreSQL 18.7 (PostgreSQL License) and
+  pgvector 0.8.5 (PostgreSQL License), and unpacks them with their notices to `~/.pg0/installation/`.
+- Node.js 24 (license in `/usr/share/doc/node/LICENSE`) and Debian packages (licenses in `/usr/share/doc/`).
+
 ## LoCoMo
 
 `corpus/locomo/` and `corpus/queries/locomo.yaml` contain a slice of the LoCoMo dataset
