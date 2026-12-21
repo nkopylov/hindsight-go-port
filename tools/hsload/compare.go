@@ -288,6 +288,15 @@ func (c *compare) prepare(ctx context.Context) error {
 			*p = filepath.Join(c.root, *p)
 		}
 	}
+	// Before any "docker run": its output is read, and a pull would be part of it.
+	for _, ref := range []string{pgImage, toolImage} {
+		if _, err := c.docker(ctx, "image", "inspect", ref); err == nil {
+			continue
+		}
+		if _, err := c.docker(ctx, "pull", "-q", ref); err != nil {
+			return err
+		}
+	}
 	host, err := c.docker(ctx, "info", "--format", "{{.NCPU}}|{{.MemTotal}}|{{.Architecture}}|{{.OperatingSystem}}|{{.KernelVersion}}|{{.ServerVersion}}|{{.ContainersRunning}}|{{.CgroupDriver}}")
 	if err != nil {
 		return err
