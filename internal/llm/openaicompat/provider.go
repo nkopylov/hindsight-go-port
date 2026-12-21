@@ -174,9 +174,7 @@ type LLM struct {
 // New validates the options and resolves the base URL, key, cache affinity and headers.
 func New(o Options) (*LLM, error) {
 	if !slices.Contains(Providers, o.Provider) {
-		return nil, fmt.Errorf("OpenAICompatibleLLM only supports: %s. Got: %s",
-			"openai, groq, ollama, ollama-cloud, lmstudio, llamacpp, minimax, deepseek, volcano, openrouter, requesty, zai, opencode-go, atlas, fireworks, meta",
-			o.Provider)
+		return nil, fmt.Errorf("OpenAICompatibleLLM only supports: %s. Got: %s", strings.Join(Providers, ", "), o.Provider)
 	}
 	mode, err := parseCacheAffinity(o.CacheAffinity)
 	if err != nil {
