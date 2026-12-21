@@ -13,7 +13,7 @@ You need Docker, Go (the version in `go.mod`) and about 5 GB of free disk. No AP
 sent to a paid service.
 
 ```sh
-go run ./tools/hsload compare            # the full run, about 35 minutes; writes docs/benchmarks/v1.3.3/
+go run ./tools/hsload compare            # the full run, about 40 minutes; writes docs/benchmarks/v1.3.3/
 go run ./tools/hsload compare --quick    # 3 minutes; shows only that everything works
 go run ./tools/hsload compare-tables docs/benchmarks/v1.3.3/raw.json    # prints the tables again
 ```
@@ -80,7 +80,8 @@ the measurement are pieces of six messages from the other conversations.
   Postgres is counted separately. Background work of the server is included; the idle row shows how much that is.
 - **Same work.** Every recall and reflect answer is compared between the servers, request by request. Equal scores are
   common in recall, and Hindsight orders them by chance, differently in each process, which changes what fits into the
-  answer. So the table also compares Python with itself: the port should agree with Python as well as Python does.
+  answer. The port orders them by their content. So no two processes return quite the same memories, and the table
+  also compares Python with itself. The scores of the memories that both return must be equal.
 - Nothing is dropped except the warm-up. Failed requests are counted, and one is enough to fail the run.
 
 ## What is not equal

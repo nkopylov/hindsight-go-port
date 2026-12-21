@@ -56,7 +56,13 @@ func spreadOf(xs []float64, format string) string {
 	if len(xs) == 0 {
 		return "–"
 	}
-	return fmt.Sprintf(format+" ("+format+"–"+format+")", quantile(xs, 0.5), slices.Min(xs), slices.Max(xs))
+	return fmt.Sprintf(format+" ("+format+"–"+format+")", median(xs), slices.Min(xs), slices.Max(xs))
+}
+
+// median averages the two middle values of an even count; quantile would take the upper one.
+func median(xs []float64) float64 {
+	s := slices.Sorted(slices.Values(xs))
+	return (s[(len(s)-1)/2] + s[len(s)/2]) / 2
 }
 
 func tables(r *compareRun) string {
@@ -104,6 +110,12 @@ func tables(r *compareRun) string {
 		})
 	}
 	kinds := []string{"recall", "recall_dated", "reflect", "retain"}
+	var load []string
+	for _, x := range r.Rounds {
+		load = append(load, strings.Fields(x.LoadStart)[0])
+	}
+	fmt.Fprintf(&t.b, "Bank: %d facts and %d observations. Server CPUs pinned: %v. Other running containers: %s. Load average before each round: %s.\n",
+		r.Seed["units_world"]+r.Seed["units_experience"], r.Seed["units_observation"], r.Settings["server_cpus_pinned"], r.Host["other_running_containers"], strings.Join(load, ", "))
 
 	t.head("Start to first answer on /health, seconds: median (min–max)", names...)
 	for _, db := range []string{"seeded", "empty"} {
