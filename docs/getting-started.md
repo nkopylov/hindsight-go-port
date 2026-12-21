@@ -93,30 +93,30 @@ The examples below are `.env` files for the compose setup. The binary reads them
 directory; then use `localhost` instead of `host.docker.internal`. With compose, always set both base URLs: the
 compose file points them at the demo's fake LLM when they are unset.
 
-**Everything on your machine, with [Ollama](https://ollama.com).** Run `ollama pull qwen3:1.7b` and
-`ollama pull nomic-embed-text` first. This example was run end to end with version 0.2: retain, recall and reflect. Retain of
-one sentence took 13 s and reflect 28 s on an Apple silicon Mac. A small model extracts fewer and plainer facts
-than a hosted one.
+**Everything on your machine, with [Ollama](https://ollama.com).** Run `ollama pull qwen3.5:0.8b` (1.2 GB) first. The
+all-in-one image runs the embeddings and the reranker itself, so no key is needed:
 
 ```sh
-HINDSIGHT_API_LLM_PROVIDER=ollama
-HINDSIGHT_API_LLM_BASE_URL=http://host.docker.internal:11434/v1
-HINDSIGHT_API_LLM_MODEL=qwen3:1.7b
-HINDSIGHT_API_EMBEDDINGS_PROVIDER=openai
-HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL=http://host.docker.internal:11434/v1
-HINDSIGHT_API_EMBEDDINGS_OPENAI_MODEL=nomic-embed-text
-HINDSIGHT_API_EMBEDDINGS_OPENAI_API_KEY=ollama
-HINDSIGHT_API_RERANKER_PROVIDER=rrf
+docker run -it --name hindsight --restart unless-stopped -p 8888:8888 -p 9999:9999 \
+  --add-host host.docker.internal:host-gateway \
+  -e HINDSIGHT_API_LLM_PROVIDER=ollama \
+  -e HINDSIGHT_API_LLM_BASE_URL=http://host.docker.internal:11434/v1 \
+  -e HINDSIGHT_API_LLM_MODEL=qwen3.5:0.8b \
+  -e HINDSIGHT_API_LLM_OLLAMA_NUM_CTX=16384 \
+  -v hindsight-data:/home/hindsight/.pg0 \
+  ghcr.io/nkopylov/hindsight-go-port-allinone:latest
 ```
 
-The embeddings key is required by the `openai` embeddings provider; Ollama ignores its value.
+`NUM_CTX` is the model's context window in tokens; without it Ollama uses its own default and cuts longer prompts. Retain,
+recall and reflect were tried this way on an Apple silicon Mac. It shows that the setup works; for real use take a larger
+model, a small one misses facts. On Linux, Ollama must listen on more than localhost (`OLLAMA_HOST`).
 
 As in Hindsight, calls that need a JSON answer go to Ollama's own API (`/api/chat`), which holds the model to the
-schema, with the model's thinking switched off. Two optional settings:
+schema, with the model's thinking switched off. With `HINDSIGHT_API_LLM_OLLAMA_NUM_CTX` all calls do. Without it, a model
+that thinks can fail the connection check at startup ("LLM output exceeded token limits"), in Hindsight too; the server
+starts and works anyway. To turn thinking on:
 
 ```sh
-# the model's context window in tokens; without it Ollama uses its own default and cuts longer prompts
-HINDSIGHT_API_LLM_OLLAMA_NUM_CTX=16384
 # thinking back on, and any other option of Ollama
 HINDSIGHT_API_LLM_EXTRA_BODY={"think": true, "options": {"seed": 1}}
 ```
@@ -403,7 +403,7 @@ Or use `hindsight-admin backup FILE.zip` and `hindsight-admin restore FILE.zip`,
 `HINDSIGHT_API_DATABASE_URL` set. Their files are interchangeable with the Python original's.
 
 **Upgrade.** The compose file runs the `latest` image unless `HINDSIGHT_VERSION` is set in `.env`. To control
-upgrades, pin a version (`HINDSIGHT_VERSION=0.3.1`). Then back up, change the version, and run
+upgrades, pin a version (`HINDSIGHT_VERSION=0.4.0`). Then back up, change the version, and run
 `docker compose pull && docker compose up -d --wait`. The server applies schema changes at startup. Release
 notes are on the [Releases](https://github.com/nkopylov/hindsight-go-port/releases) page.
 
