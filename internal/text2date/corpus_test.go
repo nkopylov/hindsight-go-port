@@ -131,7 +131,7 @@ func TestCorpus(t *testing.T) {
 			}
 		})
 	}
-	for i := 0; i < len(rows); i += corpusStride {
+	for i := range rows {
 		next <- i
 	}
 	close(next)
@@ -145,7 +145,7 @@ func TestCorpus(t *testing.T) {
 	pieces, codeDiff, threshDiff, rangeDiff, rowsExact := 0, 0, 0, 0, 0
 	maxConf := 0.0
 	n := 0
-	for i := 0; i < len(rows); i += corpusStride {
+	for i := range rows {
 		r, e, g := rows[i], exp[i], res[i]
 		if e.ID != r.ID {
 			t.Fatalf("row %d: expected id %s, corpus %s", i, e.ID, r.ID)

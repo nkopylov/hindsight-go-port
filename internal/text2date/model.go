@@ -7,11 +7,10 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 )
 
-// linear holds a weight matrix transposed, out × in, so each output is one contiguous dot product.
+// linear is a weight matrix and its bias.
 type linear struct {
-	wt   []float32
+	w    panels
 	b    []float32
-	in   int
 	outN int
 }
 
@@ -59,12 +58,12 @@ func NewParser(raw []byte) (*Parser, error) {
 	}
 	lin := func(prefix string) linear {
 		w, b := get(prefix+".w", 2), get(prefix+".b", 1)
-		return newLinear(w, b.f32)
+		return newLinear(w.shape[0], w.shape[1], b.f32, func(i, j int) float32 { return w.f32[i*w.shape[1]+j] })
 	}
 	conv := func(name string) (linear, int) {
 		w, b := get(name+".w", 3), get(name+".b", 1)
-		// torch (out, in, k) reshaped to (out, in*k) is already out × in.
-		return linear{wt: w.f32, b: b.f32, in: w.shape[1] * w.shape[2], outN: w.shape[0]}, w.shape[2]
+		in := w.shape[1] * w.shape[2]
+		return newLinear(in, w.shape[0], b.f32, func(i, j int) float32 { return w.f32[j*in+i] }), w.shape[2]
 	}
 	be := get("byte_emb", 2)
 	p.byteEmb, p.embDim = be.f32, be.shape[1]
@@ -74,7 +73,8 @@ func NewParser(raw []byte) (*Parser, error) {
 	p.decPos = get("dec_pos", 2).f32
 	te := get("tok_emb", 2)
 	p.tokEmb, p.d = te.f32, te.shape[1]
-	p.tokOut = linear{wt: append([]float32(nil), te.f32...), b: make([]float32, te.shape[0]), in: te.shape[1], outN: te.shape[0]}
+	p.tokOut = newLinear(te.shape[1], te.shape[0], make([]float32, te.shape[0]),
+		func(i, j int) float32 { return te.f32[j*te.shape[1]+i] })
 	norms := map[string][2][]float32{}
 	ln := func(name string) {
 		norms[name] = [2][]float32{get(name+".g", 1).f32, get(name+".b", 1).f32}
@@ -102,15 +102,14 @@ func NewParser(raw []byte) (*Parser, error) {
 	return p, nil
 }
 
-func newLinear(w tensor, b []float32) linear {
-	in, out := w.shape[0], w.shape[1]
-	wt := make([]float32, in*out)
+func newLinear(in, out int, b []float32, at func(i, j int) float32) linear {
+	w := newPanels(in, out)
 	for i := range in {
 		for j := range out {
-			wt[j*in+i] = w.f32[i*out+j]
+			*w.at(i, j) = at(i, j)
 		}
 	}
-	return linear{wt: wt, b: b, in: in, outN: out}
+	return linear{w: w, b: b, outN: out}
 }
 
 // fold is Parser._fold: (n*g+b) @ W + c = n @ (g*W) + (b@W + c), and 1/sqrt(head size) moves into
@@ -119,24 +118,22 @@ func (p *Parser) fold(norms map[string][2][]float32) {
 	fold := func(name string, l *linear) {
 		g, b := norms[name][0], norms[name][1]
 		nb := make([]float32, l.outN)
-		matmul(nb, b, 1, l.in, l.wt, l.outN)
+		matmul(nb, b, 1, &l.w)
 		for j := range nb {
 			nb[j] += l.b[j]
 		}
 		l.b = nb
-		for j := range l.outN {
-			row := l.wt[j*l.in : (j+1)*l.in]
-			for i := range row {
-				row[i] *= g[i]
+		for i := range l.w.k {
+			for j := range l.outN {
+				*l.w.at(i, j) *= g[i]
 			}
 		}
 	}
 	scale := float32(1.0 / math.Sqrt(float64(p.d/p.heads)))
 	scaleRows := func(l *linear, n int) {
 		for j := range n {
-			row := l.wt[j*l.in : (j+1)*l.in]
-			for i := range row {
-				row[i] *= scale
+			for i := range l.w.k {
+				*l.w.at(i, j) *= scale
 			}
 			l.b[j] *= scale
 		}
@@ -161,78 +158,10 @@ func (p *Parser) fold(norms map[string][2][]float32) {
 	fold("dec_ln", &p.tokOut)
 }
 
-// matmul sets out[t*n+j] to the dot product of row t of x (rows × k) and row j of wt (n × k),
-// summed in k order with each product rounded to float32 (no fused multiply-add on any platform).
-func matmul(out, x []float32, rows, k int, wt []float32, n int) {
-	t := 0
-	for ; t+2 <= rows; t += 2 {
-		x0 := x[t*k : t*k+k]
-		x1 := x[(t+1)*k : (t+1)*k+k][:len(x0)]
-		o0 := out[t*n : t*n+n]
-		o1 := out[(t+1)*n : (t+1)*n+n][:len(o0)]
-		j := 0
-		for ; j+4 <= n; j += 4 {
-			w0 := wt[j*k : j*k+k][:len(x0)]
-			w1 := wt[(j+1)*k : (j+1)*k+k][:len(x0)]
-			w2 := wt[(j+2)*k : (j+2)*k+k][:len(x0)]
-			w3 := wt[(j+3)*k : (j+3)*k+k][:len(x0)]
-			var s00, s01, s02, s03, s10, s11, s12, s13 float32
-			for i, a := range x0 {
-				c := x1[i]
-				s00 += float32(a * w0[i])
-				s01 += float32(a * w1[i])
-				s02 += float32(a * w2[i])
-				s03 += float32(a * w3[i])
-				s10 += float32(c * w0[i])
-				s11 += float32(c * w1[i])
-				s12 += float32(c * w2[i])
-				s13 += float32(c * w3[i])
-			}
-			o0[j], o0[j+1], o0[j+2], o0[j+3] = s00, s01, s02, s03
-			o1[j], o1[j+1], o1[j+2], o1[j+3] = s10, s11, s12, s13
-		}
-		for ; j < n; j++ {
-			o0[j] = dot(x0, wt[j*k:j*k+k])
-			o1[j] = dot(x1, wt[j*k:j*k+k])
-		}
-	}
-	for ; t < rows; t++ {
-		xr := x[t*k : t*k+k]
-		o := out[t*n : t*n+n]
-		j := 0
-		for ; j+4 <= n; j += 4 {
-			w0 := wt[j*k : j*k+k][:len(xr)]
-			w1 := wt[(j+1)*k : (j+1)*k+k][:len(xr)]
-			w2 := wt[(j+2)*k : (j+2)*k+k][:len(xr)]
-			w3 := wt[(j+3)*k : (j+3)*k+k][:len(xr)]
-			var s0, s1, s2, s3 float32
-			for i, xv := range xr {
-				s0 += float32(xv * w0[i])
-				s1 += float32(xv * w1[i])
-				s2 += float32(xv * w2[i])
-				s3 += float32(xv * w3[i])
-			}
-			o[j], o[j+1], o[j+2], o[j+3] = s0, s1, s2, s3
-		}
-		for ; j < n; j++ {
-			o[j] = dot(xr, wt[j*k:j*k+k])
-		}
-	}
-}
-
-func dot(x, w []float32) float32 {
-	w = w[:len(x)]
-	var s float32
-	for i, v := range x {
-		s += float32(v * w[i])
-	}
-	return s
-}
-
 // apply is x @ W + b for rows of x.
 func (l *linear) apply(x []float32, rows int) []float32 {
 	out := make([]float32, rows*l.outN)
-	matmul(out, x, rows, l.in, l.wt, l.outN)
+	matmul(out, x, rows, &l.w)
 	for t := range rows {
 		o := out[t*l.outN : (t+1)*l.outN]
 		for j := range o {
@@ -245,7 +174,7 @@ func (l *linear) apply(x []float32, rows int) []float32 {
 // residual is (x + y @ W) + b, the order runtime.py writes it in.
 func (l *linear) residual(x, y []float32, rows int) {
 	m := make([]float32, rows*l.outN)
-	matmul(m, y, rows, l.in, l.wt, l.outN)
+	matmul(m, y, rows, &l.w)
 	for t := range rows {
 		xr, mr := x[t*l.outN:(t+1)*l.outN], m[t*l.outN:(t+1)*l.outN]
 		for j := range xr {
@@ -332,27 +261,24 @@ func (p *Parser) attnQKV(qkv []float32, t int) []float32 {
 	d, h := p.d, p.heads
 	hd := d / h
 	out := make([]float32, t*d)
-	a := make([]float32, t)
+	q, o, a := make([]float32, t*hd), make([]float32, t*hd), make([]float32, t*t)
+	keys, vals := newPanels(hd, t), newPanels(t, hd)
 	for head := range h {
 		for i := range t {
-			q := qkv[i*3*d+head*hd : i*3*d+head*hd+hd]
-			for j := range t {
-				k := qkv[j*3*d+d+head*hd : j*3*d+d+head*hd+hd][:len(q)]
-				var s float32
-				for e, qv := range q {
-					s += float32(qv * k[e])
-				}
-				a[j] = s
+			row := qkv[i*3*d+head*hd:]
+			copy(q[i*hd:(i+1)*hd], row)
+			for e := range hd {
+				*keys.at(e, i) = row[d+e]
+				*vals.at(i, e) = row[2*d+e]
 			}
-			softmaxRow(a)
-			o := out[i*d+head*hd : i*d+head*hd+hd]
-			for e := range o {
-				var s float32
-				for j, av := range a {
-					s += float32(av * qkv[j*3*d+2*d+head*hd+e])
-				}
-				o[e] = s
-			}
+		}
+		matmul(a, q, t, &keys)
+		for i := range t {
+			softmaxRow(a[i*t : (i+1)*t])
+		}
+		matmul(o, a, t, &vals)
+		for i := range t {
+			copy(out[i*d+head*hd:], o[i*hd:(i+1)*hd])
 		}
 	}
 	return out
