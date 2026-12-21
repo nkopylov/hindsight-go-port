@@ -8,7 +8,7 @@ from a running Hindsight server: [`migrate-from-hindsight.md`](migrate-from-hind
 ## One command
 
 With an OpenAI key, this starts everything in one container: the server, a Postgres and Hindsight's web UI. The
-image comes with releases from 0.4.0 on.
+image comes with releases from 0.4.0 on. The first start downloads two small models (400 MB) and takes longer.
 
 ```sh
 export OPENAI_API_KEY=sk-...
@@ -22,10 +22,10 @@ docker run -it --name hindsight --restart unless-stopped -p 8888:8888 -p 9999:99
 The API is on http://localhost:8888, the web UI on http://localhost:9999. This is the command of Hindsight's own
 README with another image name: the ports, the volume path and the variables are the same.
 
-- **Models.** The image uses OpenAI for chat and embeddings (`text-embedding-3-small`) with one key, and no
-  reranker model (`rrf`). For other models, pass the variables of [Configure the models](#configure-the-models)
-  with `-e` or `--env-file`. With a chat provider other than OpenAI, set the embeddings too: otherwise the
-  embeddings requests go to OpenAI with the key of the other provider.
+- **Models.** Only the chat model is remote, OpenAI's by default; for another provider pass the variables of
+  [Configure the models](#configure-the-models) with `-e` or `--env-file`. The embeddings and the reranker
+  [run inside the server](#models-inside-the-server), as in Hindsight's image, and are kept in the volume. Without a
+  volume they are downloaded again for every new container.
 - **Data** is in the volume `hindsight-data`. `docker rm` keeps it, `docker volume rm hindsight-data` deletes it. A
   host directory works too if it belongs to UID 1000.
 - **Stop** with `docker stop hindsight`; `docker start hindsight` starts it again. After Ctrl-C it keeps running in the
@@ -177,7 +177,7 @@ database are all you have to configure.
   `HINDSIGHT_API_RERANKER_LOCAL_MODEL`.
 - **Memory.** About 0.6 GB for both models.
 - **Speed.** A recall reranks up to 300 memories, which takes seconds on two CPU cores ([measurements](reports/local-models.md);
-  slower than the original on macOS, not measured yet on amd64). If that is too slow, lower
+  about as fast as the original on Linux, slower on macOS). If that is too slow, lower
   `HINDSIGHT_API_RERANKER_MAX_CANDIDATES`, or set `HINDSIGHT_API_RERANKER_PROVIDER=rrf` to rank without a model.
 - **Other models.** `HINDSIGHT_API_EMBEDDINGS_LOCAL_MODEL` also takes models built like the default, for example
   `BAAI/bge-base-en-v1.5`. The server refuses any other kind and says so; run it in TEI, below. Changing the

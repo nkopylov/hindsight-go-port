@@ -335,10 +335,9 @@ docker run -d --name hindsight-go -p 8890:8888 -p 9990:9999 --env-file hindsight
 ```
 
 `hindsight.env` holds your Hindsight settings. The embedding model must be the one the memories were written with.
-If you never set one, that is Hindsight's `local` default. The port's image sets `openai` and `rrf` instead, so add
-`HINDSIGHT_API_EMBEDDINGS_PROVIDER=local` and `HINDSIGHT_API_RERANKER_PROVIDER=local` to `hindsight.env`. Add
-`HF_HOME=/home/hindsight/.pg0/huggingface` too, to keep the downloaded models on the volume. With another vector size
-the server does not start and leaves the data alone.
+If you never set one, that is the `local` default, here as in Hindsight; the first start downloads the models to the
+volume (400 MB). If you ran Hindsight's `-slim` image, `hindsight.env` names the embeddings provider already; keep it.
+With another vector size the server does not start and leaves the data alone.
 
 Never run both containers on one volume at the same time. To switch, stop Hindsight and start the port on the
 original volume. The way back is the same if the volume was at Hindsight 1.3.3: this was tested in both directions

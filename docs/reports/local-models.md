@@ -5,11 +5,10 @@ embeddings and `hindsight-ai/hs-rerank-1` for reranking. The code is our own, in
 without a framework. The binary stays one static file. Vectors and scores match Python's to float32 noise, and both
 servers can work on one database. It uses well under half of Python's memory.
 
-**Speed: depends on the platform, and amd64 is not measured.** On two CPUs of linux/arm64 the port needed about 0.6 of
-Python's CPU time for a full rerank. On macOS it is 2.3 times slower than Python, whose torch uses Apple's own math
-library there. Torch for linux/amd64 is a different build again, so neither number says how the port compares on an
-amd64 server. The workflow [`local-models.yml`](../../.github/workflows/local-models.yml) measures that, see
-[below](#measuring-amd64); run it before relying on the speed there.
+**Speed: close to Python on linux, slower on macOS.** On two CPUs of linux/amd64 a full rerank takes 9.4 s, in Python
+10.0 s. A query is embedded faster than in Python, batches of texts 25 to 40% slower, and very long texts are reranked
+about 1.5 times slower. On linux/arm64 the port needed about 0.6 of Python's CPU time for a full rerank. On macOS it is
+2.3 times slower than Python, whose torch uses Apple's own math library there.
 
 ## The models
 
@@ -43,9 +42,23 @@ The matrix kernels are in `internal/nn`: NEON on arm64; AVX2 or AVX-512 on amd64
 ## Speed and memory
 
 Two threads each, the versions of the original's `uv.lock` (torch 2.13.0, sentence-transformers 6.2.0), runs of the
-programs alternated. The tables have the lowest, the median and the highest run. **The Mac was busy with other work
+programs alternated. The tables have the lowest, the median and the highest run. **For arm64 and macOS the Mac was busy with other work
 (load 12 to 60), so the spread is wide. Read the numbers as a comparison, not as what a server does.** CPU time
 suffers less from the load than wall time.
+
+Linux/amd64, a GitHub runner (Xeon Platinum 8370C with AVX-512), two CPUs, three runs of each program in turn on
+2026-12-21. Medians of the three runs:
+
+| | Go | Python |
+|---|---|---|
+| embed 1 query | 17.0 / 17.2 / 17.4 ms | 29.0 / 29.2 / 30.5 ms |
+| embed 8 texts | 0.549 / 0.552 / 0.552 s | 0.393 / 0.402 / 0.410 s |
+| embed 64 texts | 3.93 / 3.95 / 3.98 s | 3.08 / 3.15 / 3.18 s |
+| rerank 32 pairs | 0.93 / 0.94 / 0.95 s | 1.03 / 1.03 / 1.04 s |
+| **rerank 300 pairs** | **9.33 / 9.33 / 9.41 s** | **9.88 / 9.98 / 9.98 s** |
+| the same, CPU time | 18.6 / 18.6 / 18.8 s | 19.7 / 19.9 / 20.0 s |
+| rerank 8 long pairs | 9.69 / 9.72 / 9.75 s | 6.50 / 6.55 / 6.65 s |
+| memory after the run | 0.62–0.65 GB | 1.42–1.44 GB |
 
 Linux/arm64, in Docker with `--cpus=2`, torch from the index the original uses:
 
@@ -109,13 +122,9 @@ Go, and the other way round; both were tried offline. The two default models are
 For an image, fill a cache and set `HF_HOME`, rather than name a directory: the model's name is part of the id
 that the server gives the database, so a directory would change it.
 
-## Measuring amd64
+## Measuring again
 
-Run the workflow "Local models" on GitHub (Actions → Local models → Run workflow; that needs the file on the default
-branch), or push a branch named `bench/local-models-<anything>`. It runs the kernel tests and the golden tests with
-the real models, then Python and Go in turn, three times, on two CPUs. The numbers are on the run's summary page, below
-the CPU's description.
-
-What to look at: `rerank 300 pairs`, Go against Python in the same run; "pairs of candidates in another order"; and which
-kernel tests were skipped. The AVX-512 one is skipped on a CPU without it. That kernel has not run anywhere yet; the
-AVX2 one passes its tests, and the golden test with the real models, under emulation.
+Push a branch named `bench/local-models-<anything>`, or run the workflow
+[`local-models.yml`](../../.github/workflows/local-models.yml) by hand once it is on the default branch. It runs the
+kernel tests and the golden tests with the real models, then Python and Go in turn, three times, on two CPUs. The
+numbers are on the run's summary page, below the CPU's description. The kernel tests skip AVX-512 on a CPU without it.
