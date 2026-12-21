@@ -6,6 +6,8 @@
 #
 #   go run ./cmd/hsrun snapshot build --spec testdata/recall/scenarios/public-build.yaml --name public-noindex
 #   go run ./cmd/hsrun snapshot restore --name public-noindex --verify testdata/recall/fixtures/snapshots.lock
+#
+# After a rebuild, copy public-noindex.dump to testdata/recall/fixtures/: the Linux recall job restores it (H-74).
 t0: "2026-03-01 09:00:00"
 recordings: recordings
 snapshots:

@@ -14,6 +14,8 @@ __pycache__/
 *.dump
 # synthetic phase-1 seed (scripts/gate/make-p1-seed.sh)
 !testdata/seed/p1.dump
+# the Mac build of the public recall snapshot, restored by the Linux recall job (H-74)
+!testdata/recall/fixtures/public-noindex.dump
 # harness scratch, reference venvs, the v1.3.0 tag export, SDK caches
 /runs/
 /.venv-ref/
