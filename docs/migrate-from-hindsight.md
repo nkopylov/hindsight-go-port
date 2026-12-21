@@ -31,6 +31,10 @@ psql "$HINDSIGHT_API_DATABASE_URL" -c 'SELECT version_num FROM alembic_version'
 **The migration is one-way.** Hindsight below 1.3.3 only warns about a schema it does not know and runs on it
 anyway, so do not point an older Hindsight at a migrated database. Port releases before v0.3.0 refuse it.
 
+**Coming from 1.4.0, check the retention of session turns.** Hindsight 1.4.0 never deletes them, because of a bug
+([DV-S5](deviations.md)). The port deletes turns older than `HINDSIGHT_API_SESSION_RETENTION_DAYS` (7 by default) soon
+after it starts, as 1.3.3 did. Set it to `0` first to keep them.
+
 The port reads one schema, `public` unless `HINDSIGHT_API_DATABASE_SCHEMA` says otherwise. Custom tenant
 extensions that spread banks over several schemas are refused.
 
@@ -258,7 +262,7 @@ If something differs and is not listed in [`deviations.md`](deviations.md), plea
 
 ### Running both on one database
 
-Hindsight 1.4.0 and the port can also share one live database: both run workers on the same queue and claim
+Hindsight 1.3.3 and the port can also share one live database (not tested with 1.4.0): both run workers on the same queue and claim
 tasks with `SKIP LOCKED`. Give the port `HINDSIGHT_GO_WORKER_CLAIM_PORTED_ONLY=true` and its own
 `HINDSIGHT_API_WORKER_ID`, so that it leaves the task types it does not run to Hindsight. `hsfront` (in the
 release archives) can sit in front of both: it sends each request to the port, and the routes you list with

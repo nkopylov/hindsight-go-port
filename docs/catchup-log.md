@@ -64,7 +64,10 @@ No model was called, local or paid.
 - The system tests, their client and their baselines stay at v1.3.3 (`harness/systest`, `baselines/python-1.3.3`), and so
   do the benchmark and the LongMemEval numbers.
 
-New deviation: DV-S4. Changed: DV-S1, DV-S3.
+New deviations: DV-S4 and DV-S5. Changed: DV-S1, DV-S3.
+
+DV-S5 is a bug of 1.4.0: with sessions on, which is the default, its retention sweep raises on every run and no session
+turn is ever deleted. Upstream's tests call the purge directly and do not see it. The port deletes them.
 
 ## v1.3.0..v1.3.3, 2026-12-18
 

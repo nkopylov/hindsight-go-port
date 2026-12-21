@@ -153,10 +153,11 @@ server next to yours on a copy of your database, how to switch, and how to roll 
 
 ## Status
 
-v0.3.1 (December 2026) follows Hindsight 1.3.3; the code in this branch follows 1.4.0. Before each release the port is checked against the Python
-original: the same requests to both servers, the same scenarios with recorded model answers, and upstream's own
-system tests (446 of 446 required checks pass) and SDK test suites. One small production deployment, a personal
-assistant with one bank on a 4 GB host, has run on it alone since 2026-12-18. Expect rough edges at higher load.
+v0.3.1 (December 2026) follows Hindsight 1.3.3; the code in this branch follows 1.4.0. Before each release the port is
+checked against the Python original: the same requests to both servers, the same scenarios with recorded model
+answers, and upstream's own system tests (446 of 446 required checks pass) and SDK test suites. One small production
+deployment, a personal assistant with one bank on a 4 GB host, has run on it alone since 2026-12-18. Expect rough
+edges at higher load.
 
 ## More
 
