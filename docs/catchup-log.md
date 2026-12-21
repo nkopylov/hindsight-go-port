@@ -673,6 +673,15 @@ Tests:
   45 ms for a 260-byte text. Python 0.1.3 on the same machine (Accelerate): 1.1, 0.9 and 3.5 ms. The Go
   matrix kernel is scalar float32 (7.7 GMAC/s); a SIMD kernel would close most of the gap. The loaded parser
   holds 19.7 MiB of heap, once per process.
+- After v0.3.0 the kernel became SIMD (`internal/text2date/kernel_*.s`, NEON and AVX with FMA3, 64 outputs per
+  pass; a Go fallback for older amd64 CPUs). Profile before: 83% of the time in the scalar `matmul`. Same M5 Pro,
+  macOS: 4.05 to 1.09 ms for "what did I decide last week", 3.2 to 0.92 ms with no date, 35.5 to 8.2 ms for a
+  260-byte text; Python (Accelerate, which uses Apple's matrix coprocessor) 0.74, 0.64 and 2.2 ms. In a Linux arm64
+  container on the same machine: Go 1.12, 0.93 and 8.5 ms, Python (OpenBLAS) 1.81, 1.40 and 7.2 ms. On amd64
+  (EPYC 7763, GitHub runner): Go 1.74, 1.44 and 13.2 ms, Python 3.96, 3.07 and 11.5 ms. Taking 128 inputs at a
+  time, to stay in the L1 cache, gave 20 to 27% there (EPYC 9V74); a hand-written `exp` gave 4 to 7% and was
+  dropped. Rust was considered and not used: it would run the same vector instructions and need cgo, which ends the static binary.
+  Corpus: 0 differences from Python with each kernel; `TestCorpus` checks every row under `-race` again.
 
 ### L3 recall (PR 2): fusion, temporal proximity, BM25 ceiling
 
