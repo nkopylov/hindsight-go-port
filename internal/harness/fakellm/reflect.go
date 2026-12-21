@@ -19,7 +19,10 @@ var (
 	handle     = regexp.MustCompile(`^[fop]\d+$`)
 )
 
-const freeTurn = "Decide your next step: call exactly ONE"
+const (
+	freeTurn   = "Decide your next step: call exactly ONE"
+	dateHeader = "## Current Date and Time\n"
+)
 
 // WithReflect is Handler that also answers the turns of a reflect conversation (a mental-model
 // refresh included): each named search runs with the question as its query, a free turn says
@@ -93,7 +96,11 @@ func reflectAnswer(req *chatRequest) (string, bool) {
 			args.Set(f.name, cited)
 		}
 	default:
-		question, _, _ := strings.Cut(users[0], "\n")
+		prompt := users[0]
+		if strings.HasPrefix(prompt, dateHeader) {
+			_, prompt, _ = strings.Cut(prompt, "\n\n")
+		}
+		question, _, _ := strings.Cut(prompt, "\n")
 		args.Set("query", question)
 		args.Set("reason", "hsfakellm")
 	}
