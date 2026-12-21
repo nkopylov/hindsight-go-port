@@ -6,7 +6,13 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"sync"
 )
+
+var gzipWriters = sync.Pool{New: func() any {
+	zw, _ := gzip.NewWriterLevel(nil, gzip.BestCompression)
+	return zw
+}}
 
 var excludedContentTypes = map[string]bool{
 	"application/grpc": true, "application/gzip": true, "application/x-gzip": true, "application/zip": true,
@@ -55,9 +61,11 @@ func GZip(minSize int) func(http.Handler) http.Handler {
 				addVary(buf.header, "Accept-Encoding")
 				if strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") {
 					var z bytes.Buffer
-					zw, _ := gzip.NewWriterLevel(&z, gzip.BestCompression)
+					zw := gzipWriters.Get().(*gzip.Writer)
+					zw.Reset(&z)
 					_, _ = zw.Write(body)
 					_ = zw.Close()
+					gzipWriters.Put(zw)
 					body = z.Bytes()
 					buf.header.Set("Content-Encoding", "gzip")
 					buf.header.Set("Content-Length", strconv.Itoa(len(body)))

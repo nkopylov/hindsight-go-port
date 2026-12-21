@@ -287,8 +287,10 @@ func stripReasoningTags(text string) string {
 				text = text[at+len(t.close):]
 			}
 		}
-		text = t.closed.ReplaceAllLiteralString(text, "")
-		text = t.unclosed.ReplaceAllLiteralString(text, "")
+		if strings.Contains(text, t.open) {
+			text = t.closed.ReplaceAllLiteralString(text, "")
+			text = t.unclosed.ReplaceAllLiteralString(text, "")
+		}
 	}
 	return pyfmt.Strip(text)
 }

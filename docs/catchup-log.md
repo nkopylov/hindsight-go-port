@@ -682,6 +682,12 @@ Tests:
   time, to stay in the L1 cache, gave 20 to 27% there (EPYC 9V74); a hand-written `exp` gave 4 to 7% and was
   dropped. Rust was considered and not used: it would run the same vector instructions and need cgo, which ends the static binary.
   Corpus: 0 differences from Python with each kernel; `TestCorpus` checks every row under `-race` again.
+- The first side-by-side benchmark against Python 1.3.3 showed more CPU per recall and reflect in Go. Changes, none
+  of which alters an answer: a hand-written token splitter instead of `regexp2` (`internal/tokenizer/split.go`,
+  505 to 44 us for 4 KB), `recall.CompareTieKey` stops at the first difference (it formatted dates and sorted tags
+  on every comparison), JSON strings written in runs (95 to 26 us for 19 KB), gzip writers reused, and no
+  reasoning-tag regular expressions on replies without the tag. Checked with the tokenizer, `pyjson` and
+  `openaicompat` oracles (0 mismatches; every code point for the splitter).
 
 ### L3 recall (PR 2): fusion, temporal proximity, BM25 ceiling
 

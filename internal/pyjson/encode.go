@@ -229,6 +229,15 @@ func (e *encoder) u4(c rune) {
 func (e *encoder) str(s string) error {
 	e.b.WriteByte('"')
 	for i := 0; i < len(s); {
+		plain := i
+		for plain < len(s) && s[plain] >= 0x20 && s[plain] <= 0x7e && s[plain] != '"' && s[plain] != '\\' {
+			plain++
+		}
+		if plain > i {
+			e.b.WriteString(s[i:plain])
+			i = plain
+			continue
+		}
 		c, n := decodeRune(s[i:])
 		if c < 0 {
 			return &Error{Class: "ValueError", Msg: fmt.Sprintf("pyjson: invalid UTF-8 at byte %d of a string", i)}
