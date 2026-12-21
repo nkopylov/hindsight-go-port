@@ -677,8 +677,10 @@ Tests:
   pass; a Go fallback for older amd64 CPUs). Profile before: 83% of the time in the scalar `matmul`. Same M5 Pro,
   macOS: 4.05 to 1.09 ms for "what did I decide last week", 3.2 to 0.92 ms with no date, 35.5 to 8.2 ms for a
   260-byte text; Python (Accelerate, which uses Apple's matrix coprocessor) 0.74, 0.64 and 2.2 ms. In a Linux arm64
-  container on the same machine: Go 1.12, 0.93 and 8.5 ms, Python (OpenBLAS) 1.81, 1.40 and 7.2 ms. Rust was
-  considered and not used: it would run the same vector instructions and need cgo, which ends the static binary.
+  container on the same machine: Go 1.12, 0.93 and 8.5 ms, Python (OpenBLAS) 1.81, 1.40 and 7.2 ms. On amd64
+  (EPYC 7763, GitHub runner): Go 1.74, 1.44 and 13.2 ms, Python 3.96, 3.07 and 11.5 ms. Taking 128 inputs at a
+  time, to stay in the L1 cache, gave 20 to 27% there (EPYC 9V74); a hand-written `exp` gave 4 to 7% and was
+  dropped. Rust was considered and not used: it would run the same vector instructions and need cgo, which ends the static binary.
   Corpus: 0 differences from Python with each kernel; `TestCorpus` checks every row under `-race` again.
 
 ### L3 recall (PR 2): fusion, temporal proximity, BM25 ceiling

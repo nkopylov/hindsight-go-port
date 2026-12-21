@@ -16,7 +16,11 @@ func TestKernelMatchesGo(t *testing.T) {
 		for i := range w {
 			w[i] = float32(r.NormFloat64())
 		}
-		var got, want [lanes]float32
+		var got [lanes]float32
+		for i := range got {
+			got[i] = float32(r.NormFloat64())
+		}
+		want := got
 		kernel(&got, &x[0], &w[0], k)
 		kernelGo(&want, &x[0], &w[0], k)
 		for j := range got {
@@ -30,7 +34,7 @@ func TestKernelMatchesGo(t *testing.T) {
 func TestMatmulShapes(t *testing.T) {
 	r := rand.New(rand.NewPCG(3, 4))
 	for _, n := range []int{1, 63, 64, 65, 200} {
-		const rows, k = 3, 5
+		const rows, k = 3, 2*depth + 5
 		p := newPanels(k, n)
 		x, want := make([]float32, rows*k), make([]float32, rows*n)
 		for i := range x {
