@@ -40,7 +40,8 @@ the map (7 port, 4 defer, 1 skip proposed), 22 server files +960/−132, 0 unkno
   with a value of their own, purges the others by the server's window, then each own window.
 - **Migration**. `0008_987888d4c7fa.sql` has the two `CREATE TABLE IF NOT EXISTS` before the `ALTER`s. The revision id did
   not change, so a database already at it runs nothing. The head fingerprint did not change either.
-- **Refresh trace**. `llm_calls` of a dry-run refresh carries `input_tokens` and `output_tokens`.
+- **Reflect trace**. `llm_calls` of a dry-run refresh and `llm_trace` of the MCP reflect tool carry `input_tokens`
+  and `output_tokens`. `mcpdiff` found the second one missing.
 
 ### Recordings
 
