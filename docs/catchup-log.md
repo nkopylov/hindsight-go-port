@@ -69,6 +69,26 @@ New deviations: DV-S4 and DV-S5. Changed: DV-S1, DV-S3.
 DV-S5 is a bug of 1.4.0: with sessions on, which is the default, its retention sweep raises on every run and no session
 turn is ever deleted. Upstream's tests call the purge directly and do not see it. The port deletes them.
 
+### Checks
+
+All against Python 1.4.0 from `harness/ref`.
+
+| Check | Result |
+|---|---|
+| Refpatches | the 10 patches apply to 1.4.0 |
+| Schema: `schemagate -matrix full`; overlay rehearsal from 1.3.0 | 42 of 42 checks; 6 of 6, Python 1.4.0 starts on the overlaid database and changes nothing |
+| HTTP (13 corpora of `make gate-http`, `/hs`, auth, sessions, reflect, templates, refresh) | 0 differing |
+| `phase5b.sh` G5.5 (mental models, pages, directives, templates) with specdiff | 0 differing, 0 violations |
+| `mcpdiff`, default and audit profiles | 349 and 320 calls each, 0 differences |
+| Strict replay of reflect (`phase5a.sh` G5.3) and refresh (`phase5b.sh` G5.4) | 23 of 23 and 17 of 17 |
+| Strict replay of retain: 48 of the 113 scenarios of `phase2-replay.sh --full`: appends, deltas, restarts, long documents, scan | green; new accepted lines: DV-S5 |
+| `S40-session-thoughts` | green |
+| Oracles of the changed packages | green |
+
+Not run: the system tests, the other 65 retain scenarios, the consolidation and recall replays, and the live and
+private gates. `RM05` turns sessions off for its second start, because the reconcile it covers does not run on Python
+1.4.0 otherwise (DV-S5).
+
 ## v1.3.0..v1.3.3, 2026-12-18
 
 The first full sync (plan `docs/plan/catchup-1.3.3.md`, stage 0). The `reference` submodule moves to `v1.3.3`
