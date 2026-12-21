@@ -15,6 +15,13 @@ Copyright (c) 2025 Vectorize AI, Inc. Licensed under the MIT License
 model weights (hs-date-1) and holiday table unchanged. Copyright (c) 2026 Vectorize AI, Inc. Licensed under the
 MIT License (full text in `third_party/text2date/LICENSE`).
 
+## Local models
+
+The server downloads `BAAI/bge-small-en-v1.5` (https://huggingface.co/BAAI/bge-small-en-v1.5) and
+`hindsight-ai/hs-rerank-1` (https://huggingface.co/hindsight-ai/hs-rerank-1), both under the MIT License; this
+repository does not contain their weights. `testdata/localmodels/tiny-bert` and `tiny-modernbert` have random weights
+and a small cut of the two models' tokenizer files.
+
 ## LoCoMo
 
 `corpus/locomo/` and `corpus/queries/locomo.yaml` contain a slice of the LoCoMo dataset

@@ -1,0 +1,51 @@
+name: Local models
+
+# The in-process models (internal/localmodel) against Python's on two CPUs of linux/amd64: docs/reports/local-models.md.
+# Started by hand, or by pushing a branch bench/local-models-*.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["bench/local-models-*"]
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      HF_HOME: ${{ github.workspace }}/runs/hf
+      GOMAXPROCS: "2"
+      OMP_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: machine
+        run: lscpu | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Python at the versions of the original's uv.lock
+        run: |
+          pip install -q --index-url https://download.pytorch.org/whl/cpu torch==2.13.0
+          pip install -q sentence-transformers==6.2.0 transformers==5.22.2 tokenizers==0.23.3 numpy==2.3.4 \
+            safetensors==0.8.0 huggingface-hub==1.33.0
+      - name: kernels, and the models against the golden files
+        run: HS_LOCAL_MODELS=1 go test -v ./internal/nn ./internal/localmodel
+      - name: compare
+        run: |
+          CGO_ENABLED=0 go build -o runs/localmodels ./tools/localmodels
+          file runs/localmodels
+          for _ in 1 2 3; do
+            taskset -c 0,1 python -u tools/localmodels/ref.py bench runs | tee -a runs/local-models.txt
+            taskset -c 0,1 runs/localmodels bench runs | tee -a runs/local-models.txt
+          done
+      - name: numbers on the summary page
+        if: ${{ !cancelled() }}
+        run: |
+          { echo '```'; grep -v Loading runs/local-models.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
