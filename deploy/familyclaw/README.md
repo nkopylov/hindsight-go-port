@@ -11,7 +11,7 @@ Everything runs from the Mac, from the repo root. `ssh familyclaw` (root) goes t
 
 | Command | What it does |
 |---|---|
-| `deploy/familyclaw/install.sh [--dry-run] [--release vX.Y.Z]` | Builds linux/amd64 into `out/deploy/<stamp>` (stamp = commit, plus `-dirty-<hash>` when `cmd/`, `internal/`, `go.mod` or `go.sum` has local changes). Then a read-only preflight and the upload to `/root/hindsight-df/<stamp>`. Then the `pg_dump -Fc` backup `/root/backups/hindsight/hindsight-<ts>-pre-<stamp>.dump`, checked with `pg_restore --list`. Then the activation: release in `~openclaw/.hindsight-go/releases/<stamp>` with `current` pointing at it, units, the Python port drop-in, and restarts Python → Go → hsfront. It checks `/healthz`, a recall on `family` that Go must serve, and an MCP initialize that the expected side must serve (see "MCP"). A failed activation runs the rollback; in go-only it restores that pre-deploy dump with the previous release (`restore.sh --release`), because the new release may have migrated the schema. `--release` installs the binaries of a GitHub release (checksums verified); `DF_RELEASE_BASE` replaces the download URL (`file:///dir` for a candidate). Running it again with the same build is idempotent. |
+| `deploy/familyclaw/install.sh [--dry-run] [--release vX.Y.Z]` | Builds linux/amd64 into `out/deploy/<stamp>` (stamp = commit, plus `-dirty-<hash>` when `cmd/`, `internal/`, `go.mod` or `go.sum` has local changes). Then a read-only preflight (among other things, no `.env` in `~openclaw/.hindsight-go` or above) and the upload to `/root/hindsight-df/<stamp>`. Then the `pg_dump -Fc` backup `/root/backups/hindsight/hindsight-<ts>-pre-<stamp>.dump`, checked with `pg_restore --list`. Then the activation: release in `~openclaw/.hindsight-go/releases/<stamp>` with `current` pointing at it, units, the Python port drop-in, and restarts Python → Go → hsfront. It checks `/healthz`, a recall on `family` that Go must serve, and an MCP initialize that the expected side must serve (see "MCP"). A failed activation runs the rollback; in go-only it restores that pre-deploy dump with the previous release (`restore.sh --release`), because the new release may have migrated the schema. `--release` installs the binaries of a GitHub release (checksums verified); `DF_RELEASE_BASE` replaces the download URL (`file:///dir` for a candidate). Running it again with the same build is idempotent. |
 | `deploy/familyclaw/status.sh [--expect hybrid\|go-only\|python] [--hours 24]` | Shows units, health, release, the schema's `alembic_version`, last backup and memory, and which side served an MCP initialize through hsfront (`front_mcp_side_8888`). Then queue and consolidation lag (`remote/status.sql`, read-only) and the hsfront log: requests per side, 5xx, replays per route. With `--expect`, it exits 1 on a mismatch or on a failed operation in the window. |
 | `deploy/familyclaw/pin.sh [--dry-run] 'ROUTES'` | Sends the listed routes straight to Python, without trying Go, and restarts hsfront only. ROUTES is comma-separated `METHOD TEMPLATE`, as in the hsfront log's `method` and `route`. `''` unpins all. The list is checked with `hsfront -check` before the restart. If hsfront is not healthy within 60 s, the previous list comes back. A deploy keeps the list. |
 | `deploy/familyclaw/canary.sh [--dry-run] [TRIES]` | Retains into bank `hs-canary` through hsfront until the Go worker has run one retain and one consolidation of it (up to TRIES, default 8; the two workers race for each row). An observation must exist and an `observation,world` recall of the last note must find it. Then it creates a mental model about the note and refreshes it until the Go worker has run one refresh that wrote content (up to TRIES again). The bank is deleted at the end. Uses the production LLM (a few calls, about five more per refresh). |
@@ -227,6 +227,10 @@ command line) and stops it at shutdown. A Go killed with SIGKILL takes the postm
 restart starts it again. A postmaster that dies under Go is seen within 2 s: Go shuts down, exits 4, and its restart
 starts pg0 with crash recovery (DF-DV-38).
 
+A `.env` in the service's working directory or above it would override the units' env files, since Go reads one as
+Python does. The preflight of a deploy and the cutover pre-checks stop on it. One that appears later takes effect at
+the next restart, with a warning in the journal that names the file and its variables.
+
 ### Cutover
 
 ```
@@ -238,7 +242,8 @@ deploy/familyclaw/canary.sh                        # Go alone runs retain, conso
 ```
 
 Pre-checks (`remote/cutover-pre.sh`, read-only; any failure stops here with nothing changed): the hybrid healthy
-and pg0 in `hindsight.service`; the kit of the current release; `check-config` of Python's env plus `go-only.env`;
+and pg0 in `hindsight.service`; the kit of the current release; no `.env` in `~openclaw/.hindsight-go` or above; `check-config` of
+Python's env plus `go-only.env`;
 no pinned route, no skipped task type, MCP on Go; the hsfront log covers 14 days (`--window-days`) and holds no
 request served by Python; no `pending` or `processing` operation and none of a type only Python runs; a backup less
 than 25 h old; 1 GB free.

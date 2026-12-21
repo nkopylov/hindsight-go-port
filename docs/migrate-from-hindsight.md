@@ -79,6 +79,10 @@ TEI's vectors for the default model are very close to Hindsight's too: on 7 test
   providers (`claude-code`, `openai-codex`, `chatgpt`, `github-copilot`, `cursor`, `antigravity`, `nous`,
   `xai-oauth`) and a provider class of your own (`package.module:ClassName`). For a llama.cpp server, or another
   server with an OpenAI-compatible chat API, use `openai` with its URL.
+- **Ollama** works as in Hindsight: calls that need a JSON answer, and every call once `HINDSIGHT_API_LLM_OLLAMA_NUM_CTX`
+  is set, go to its own API (`/api/chat`); images are not sent. Versions of the port before 0.4 used Ollama's
+  OpenAI-compatible API for everything and ignored the context size. If you upgrade from one, expect the model to
+  answer without thinking first; `HINDSIGHT_API_LLM_EXTRA_BODY={"think": true}` turns it back on.
 - **A separate LLM for one operation** (`HINDSIGHT_API_RETAIN_LLM_PROVIDER`, `..._REFLECT_...`,
   `..._MENTAL_MODEL_REFRESH_...`, `..._CONSOLIDATION_...`) takes the same names. A provider that does not work here
   stops the startup before the database is touched, and the message names the variable.
@@ -92,7 +96,7 @@ built-in API-key tenant, `ApiKeyTenantExtension`); Postgres extensions other tha
 `TEXT_SEARCH_EXTENSION` other than the defaults); OpenTelemetry tracing; a read replica for recall; Oracle.
 The full list is in [`deviations.md`](deviations.md), and each route's status in [`routes.tsv`](routes.tsv).
 
-Some of these are refused at startup, and [others are ignored without a warning](#settings-that-are-ignored).
+Some of these are refused at startup, and [others are ignored with a warning](#settings-that-are-ignored).
 
 `hindsight-admin` has `backup`, `restore`, `worker-status`, `decommission-worker` and `decommission-workers`. For
 `rename-bank`, `repair-bank`, `reembed`, `export-bank`, `import-bank` and the others, use the one of Hindsight
@@ -119,17 +123,25 @@ The web UI is Hindsight's own: it is in the port's all-in-one image, and a profi
 
 ### Configuration
 
-The port reads the same `HINDSIGHT_API_*` variables, but only from the process environment: **no `.env` file is
-read**. Export them, or use `env_file:` in Compose or `EnvironmentFile=` in systemd. Your Hindsight `.env` can be
-checked as it is, without starting anything:
+The port reads the same `HINDSIGHT_API_*` variables, from the same places: the environment, and a `.env` file in the
+working directory or the nearest directory above it. As in Hindsight, **the `.env` wins over the environment**. The
+log says at startup which file was read and which variables it sets.
+
+Versions of the port before 0.4 did not read `.env`. **If you upgrade from one, look for a forgotten `.env`** in the
+directory the server starts in and in every directory above it: it takes effect now. `PYTHON_DOTENV_DISABLED=1`
+switches this off.
+
+Check a configuration without starting anything, in the directory you start the server from:
 
 ```sh
-hindsight-api check-config --env-file .env
+hindsight-api check-config
 ```
 
-`check-config` uses only the variables in the file (`KEY=VALUE` lines; a line that starts with `export` is
-skipped) and prints `ok` or the first setting it refuses. **`ok` does not mean that every setting has an effect.**
-It says nothing about the settings in the next section.
+For a service, name its environment files and its working directory instead:
+`check-config --env-file /etc/hindsight.env --working-dir /srv/hindsight`. These files are read as systemd reads
+`EnvironmentFile=`: `KEY=VALUE` lines, and a line that starts with `export` is skipped.
+
+`check-config` prints the first setting it refuses, or `ok` after a warning for each setting that has no effect.
 
 These are refused, by `check-config` and at startup before the database is touched. Remove them:
 - `HINDSIGHT_API_DATABASE_BACKEND=oracle`: the port runs on Postgres only;
@@ -140,8 +152,8 @@ These are refused, by `check-config` and at startup before the database is touch
 
 #### Settings that are ignored
 
-The port starts with these settings, does nothing with them and logs no warning. Search your configuration for
-them (all start with `HINDSIGHT_API_`):
+The port starts with these settings and does nothing with them. `check-config` and the server's log name the ones you
+have set, except those with their default value or switched off. All start with `HINDSIGHT_API_`:
 
 | Setting | What you lose |
 |---|---|
@@ -153,18 +165,19 @@ them (all start with `HINDSIGHT_API_`):
 | `METRICS_...`, `RECALL_DIAGNOSTIC_PHASES`, `LOOP_LAG_...`, `LOOP_WATCHDOG_...`, `PROFILE` | no such metrics or diagnostics |
 | `LOG_FORMAT=json`, `LOG_JSON_FIELDS` | logs stay text (`time=... level=... msg=...`), on stderr |
 | `ENABLE_KB`, `KB_...`, `ENABLE_FILE_UPLOAD_API`, `FILE_...`, `VLM_...`, `ENABLE_DOCUMENT_EXPORT_API`, `ENABLE_DOCUMENT_IMPORT_API` | the features stay off |
+| `EMBEDDINGS_LOCAL_FORCE_CPU`, `..._TRUST_REMOTE_CODE`, `RERANKER_LOCAL_FP16`, `..._BUCKET_BATCHING`, `..._BATCH_SIZE`, `LOCAL_MODELS_SHARED` | local models always run on the CPU with the server's own code, without batches |
 | `EXTENSION_PASSTHROUGH_HEADERS`, `MIGRATION_ISOLATION`, `MIGRATION_CONCURRENCY` | nothing in the port uses them |
 
-Three more: an API key set to `azure-entra` is sent as it is, not exchanged for a token; `OPENAI_ORG_ID` and
-`OPENAI_PROJECT_ID` are not sent (use `HINDSIGHT_API_LLM_DEFAULT_HEADERS`); of the proxy variables, only
-`HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY` are read.
+Two more, without a warning: an API key set to `azure-entra` is sent as it is, not exchanged for a token; and
+`OPENAI_ORG_ID`, `OPENAI_PROJECT_ID` and `OPENAI_CUSTOM_HEADERS` apply to the chat model but not to embeddings.
 
 #### Commands and options
 
 - `hindsight-worker` (a separate worker process) is `hindsight-api worker`, with the same options.
-- `--workers N` is ignored: one process serves all requests. `--daemon` is refused; run it under a supervisor.
-- `--proxy-headers`, `--forwarded-allow-ips` and `--reload` are ignored with a warning.
-- `hindsight-local-mcp` is `hindsight-api` with `HINDSIGHT_API_DATABASE_URL=pg0://hindsight-mcp`.
+- `hindsight-local-mcp` is `hindsight-api local-mcp`. Links to the binary named `hindsight-worker` and
+  `hindsight-local-mcp` work like the original commands.
+- `--workers N` and `--reload` are ignored with a warning: one process serves all requests.
+- `--daemon`, `--proxy-headers` and `--forwarded-allow-ips` work as in Hindsight.
 
 ### Bugs of Hindsight that are fixed here
 

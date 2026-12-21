@@ -4,6 +4,7 @@ NAMES = [
     "ns_pyiso",
     "ns_tags",
     "ns_config",
+    "ns_dotenv",
     "ns_routing",
     "ns_pyjson",
     "ns_pyre",

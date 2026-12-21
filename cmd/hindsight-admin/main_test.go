@@ -2,6 +2,9 @@ package main
 
 import (
 	"bytes"
+	"os"
+	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -36,6 +39,24 @@ func TestCLI(t *testing.T) {
 				t.Fatalf("code %d, stdout %q, stderr %q", code, out, errOut)
 			}
 		})
+	}
+}
+
+func TestLoadDotenv(t *testing.T) {
+	const name = "HINDSIGHT_API_DATABASE_URL"
+	t.Setenv(name, "postgresql://before")
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, ".env"), []byte(name+"=postgresql://secret\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(dir)
+	var stderr bytes.Buffer
+	environ, err := loadDotenv([]string{name + "=postgresql://before"}, &stderr)
+	if err != nil || !slices.Equal(environ, []string{name + "=postgresql://secret"}) || os.Getenv(name) != "postgresql://secret" {
+		t.Errorf("%q, %v, process %q", environ, err, os.Getenv(name))
+	}
+	if out := stderr.String(); !strings.Contains(out, ".env: sets 1 variable(s) ("+name+")") || strings.Contains(out, "secret") {
+		t.Error(out)
 	}
 }
 

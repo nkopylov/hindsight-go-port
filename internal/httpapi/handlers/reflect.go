@@ -17,13 +17,10 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/errmap"
 	"github.com/nkopylov/hindsight-go-port/internal/mentalmodels"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
-	"github.com/nkopylov/hindsight-go-port/internal/recall/pipeline"
 	"github.com/nkopylov/hindsight-go-port/internal/reflect"
 	"github.com/nkopylov/hindsight-go-port/internal/reflect/tools"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
 	"github.com/nkopylov/hindsight-go-port/internal/tags"
-	"github.com/nkopylov/hindsight-go-port/internal/temporal"
-	"github.com/nkopylov/hindsight-go-port/internal/temporal/dateparse"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 )
 
@@ -61,11 +58,7 @@ func (s *Server) reflectService() (*reflect.Service, error) {
 	if err != nil {
 		return nil, err
 	}
-	ce, err := s.crossEncoder()
-	if err != nil {
-		return nil, err
-	}
-	an, err := temporal.NewQueryAnalyzer(st.QueryAnalyzer, st.QueryAnalyzerLanguages, dateparse.Searcher{})
+	recaller, err := s.recallPipeline()
 	if err != nil {
 		return nil, err
 	}
@@ -90,14 +83,6 @@ func (s *Server) reflectService() (*reflect.Service, error) {
 	}
 	store := pg.New(e.Names)
 	ents := entities.New(e, s.banks)
-	recaller := pipeline.New(pipeline.Deps{
-		Static: st, Clock: e.Clock, Authenticate: e.Authenticate, Banks: s.banks,
-		BankConfig: func(ctx context.Context, bankID string) (*pyjson.OrderedMap, error) {
-			return e.Resolver.BankConfig(ctx, bankID, true)
-		},
-		Pool: e.Pool, Memories: store, Graph: pg.NewLinkExpansion(store, st), EmbedQuery: embedQuery,
-		Analyzer: an, Reranker: ce, Encoding: enc, Enrich: store, ResolveTagGroups: ents.ResolveFuzzyTagGroups,
-	})
 	s.reflectSvc = &reflect.Service{
 		Engine: e, Banks: s.banks, Directives: directives.New(e, s.banks), Store: store,
 		Tools: &tools.Tools{Names: e.Names, Store: store, MentalModels: mentalmodels.New(e, s.banks, embedDocs),

@@ -48,7 +48,9 @@ func tinyPairs(t *testing.T) (pairs [][2]string, scores []float64) {
 
 type callRows struct{ rows []llm.ModelCallRecord }
 
-func (r *callRows) RecordModelCall(_ context.Context, c llm.ModelCallRecord) { r.rows = append(r.rows, c) }
+func (r *callRows) RecordModelCall(_ context.Context, c llm.ModelCallRecord) {
+	r.rows = append(r.rows, c)
+}
 
 func TestLocalIsTheDefault(t *testing.T) {
 	ce := localReranker(t, true)

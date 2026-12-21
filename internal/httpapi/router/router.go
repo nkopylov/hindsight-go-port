@@ -169,8 +169,8 @@ func (c *compiled) params(routePath string) (map[string]string, bool) {
 }
 
 // Match routes a request: rawPath is the request-target path still percent-encoded, rawQuery its
-// query, host the Host header and server the listening address ("ip:port").
-func (rt *Router) Match(method, rawPath, rawQuery, host, server string) Match {
+// query, scheme, host (the Host header) and server (the listening address, "ip:port") the base of a redirect.
+func (rt *Router) Match(method, rawPath, rawQuery, scheme, host, server string) Match {
 	path := unquote(rawPath)
 	rp := routePath(path, rt.rootPath)
 	partial := -1
@@ -199,7 +199,7 @@ func (rt *Router) Match(method, rawPath, rawQuery, host, server string) Match {
 		rrp := routePath(redirect, rt.rootPath)
 		for i := range rt.routes {
 			if _, ok := rt.routes[i].params(rrp); ok {
-				return Match{Kind: Redirect, Location: location(redirect, rawQuery, host, server), Path: path}
+				return Match{Kind: Redirect, Location: location(redirect, rawQuery, scheme, host, server), Path: path}
 			}
 		}
 	}
@@ -209,7 +209,7 @@ func (rt *Router) Match(method, rawPath, rawQuery, host, server string) Match {
 // Label is the template of the route a request hits (first full match, else first method-only
 // match), or UnmatchedLabel.
 func (rt *Router) Label(r *http.Request) string {
-	m := rt.Match(r.Method, requestPath(r), "", "", "")
+	m := rt.Match(r.Method, requestPath(r), "", "", "", "")
 	if m.Route != nil {
 		return m.Route.Template
 	}
@@ -236,7 +236,14 @@ func (rt *Router) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		server = a.String()
 	}
 	raw, query := requestPath(r), r.URL.RawQuery
-	m := rt.Match(r.Method, raw, query, r.Host, server)
+	scheme := r.URL.Scheme // set by the proxy headers
+	if scheme == "" {
+		scheme = "http"
+		if r.TLS != nil {
+			scheme = "https"
+		}
+	}
+	m := rt.Match(r.Method, raw, query, scheme, r.Host, server)
 	switch m.Kind {
 	case NotFound:
 		errmap.Write(w, errmap.New(http.StatusNotFound, "Not Found"))

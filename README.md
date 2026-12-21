@@ -65,9 +65,10 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
   CPU only, and are downloaded on the first start. Other local models must be of the same two kinds; serve the rest
   with [Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference) and the `tei` providers.
   `openai` and `openrouter` embeddings and the Cohere-compatible rerankers work too, the other providers do not.
-- **Configuration** comes from the process environment only; no `.env` file is read. Some settings of features that
-  are not ported are ignored **without a warning**: LLM failover, the decision model, a read replica, database
-  password rotation, OpenTelemetry, JSON logs. [The list](docs/migrate-from-hindsight.md#settings-that-are-ignored).
+- **Configuration** is the original's, `.env` file included. Settings of features that are not ported have no effect:
+  LLM failover, the decision model, a read replica, database password rotation, OpenTelemetry, JSON logs. The server
+  and `check-config` name the ones you have set.
+  [The list](docs/migrate-from-hindsight.md#settings-that-are-ignored).
 - **Schema.** A database from Hindsight 1.3.0 to 1.3.2 is migrated to 1.3.3 on start, and the step is one-way. An
   older one is refused (run Hindsight 1.3.0 once first), and so is one from a newer Hindsight.
 - **Background tasks.** The worker runs 7 of the 15 task types; the others belong to the features above.
