@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -355,4 +356,97 @@ func fullMatch(re *pyre.Regexp, s string) *pyre.Match {
 		return m
 	}
 	return nil
+}
+
+// ActivityQuery selects what Activity counts; "" and nil are no filter.
+type ActivityQuery struct {
+	SessionID     *string
+	Role          string
+	Start, End    *time.Time
+	BucketMinutes int
+}
+
+// Activity is activity: turns, and thoughts by verdict, counted per time bucket.
+func (s *Service) Activity(ctx context.Context, rc *engine.RequestContext, bankID string, q ActivityQuery) (*apiresp.SessionActivity, error) {
+	ctx, err := s.e.Authenticate(ctx, rc)
+	if err != nil {
+		return nil, err
+	}
+	if err := s.banks.RequireBankExists(ctx, bankID); err != nil {
+		return nil, err
+	}
+	if q.SessionID != nil {
+		if err := s.require(ctx, bankID, *q.SessionID); err != nil {
+			return nil, err
+		}
+	}
+	size := int64(q.BucketMinutes) * 60
+	at := func(bucket int64) apiresp.PydanticTime { return pydTime(time.Unix(bucket*size, 0).UTC()) }
+	out := &apiresp.SessionActivity{BucketMinutes: q.BucketMinutes, Turns: []apiresp.TurnCount{}, Thoughts: []apiresp.ThoughtCount{}}
+	c, err := s.acquire(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer c.Release()
+
+	where, args := q.filter("at", []any{bankID}, false)
+	rows, err := c.Query(ctx, fmt.Sprintf(`SELECT floor(extract(epoch from at) / %[1]d)::bigint AS bucket, thought->'feedback'->>'verdict' AS verdict, COUNT(*) AS n
+        FROM %[2]s WHERE bank_id = $1 AND thought_seq IS NOT NULL%[3]s GROUP BY 1, 2 ORDER BY 1`,
+		size, s.table(ctx, "session_moments"), where), args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var bucket, n int64
+		var verdict *string
+		if err := rows.Scan(&bucket, &verdict, &n); err != nil {
+			return nil, err
+		}
+		if verdict != nil && !slices.Contains(Verdicts, *verdict) {
+			verdict = nil
+		}
+		out.Thoughts = append(out.Thoughts, apiresp.ThoughtCount{At: at(bucket), Verdict: verdict, Count: int(n)})
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	where, args = q.filter("created_at", []any{bankID}, true)
+	rows, err = c.Query(ctx, fmt.Sprintf(`SELECT floor(extract(epoch from created_at) / %[1]d)::bigint AS bucket, COUNT(*) AS n
+        FROM %[2]s WHERE bank_id = $1 AND role <> '%[3]s'%[4]s GROUP BY 1 ORDER BY 1`,
+		size, s.table(ctx, "session_turns"), droppedRole, where), args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var bucket, n int64
+		if err := rows.Scan(&bucket, &n); err != nil {
+			return nil, err
+		}
+		out.Turns = append(out.Turns, apiresp.TurnCount{At: at(bucket), Count: int(n)})
+	}
+	return out, rows.Err()
+}
+
+func (q *ActivityQuery) filter(timeColumn string, args []any, role bool) (string, []any) {
+	where := ""
+	add := func(column, op string, value any) {
+		args = append(args, value)
+		where += fmt.Sprintf(" AND %s %s $%d", column, op, len(args))
+	}
+	if q.SessionID != nil {
+		add("session_id", "=", *q.SessionID)
+	}
+	if role && q.Role != "" {
+		add("role", "=", q.Role)
+	}
+	if q.Start != nil {
+		add(timeColumn, ">=", *q.Start)
+	}
+	if q.End != nil {
+		add(timeColumn, "<", *q.End)
+	}
+	return where, args
 }

@@ -65,6 +65,7 @@ func (s *Server) registerSessions() error {
 		{http.MethodPost, base + "/{session_id}", (*Server).appendSession},
 		{http.MethodGet, base, (*Server).listSessions},
 		{http.MethodGet, base + "/search", (*Server).searchSessions},
+		{http.MethodGet, base + "/activity", (*Server).sessionActivity},
 		{http.MethodGet, base + "/{session_id}", (*Server).getSession},
 		{http.MethodGet, base + "/{session_id}/turns", (*Server).sessionTurns},
 		{http.MethodPatch, base + "/{session_id}", (*Server).updateSession},
@@ -287,6 +288,27 @@ func (s *Server) searchSessions(w http.ResponseWriter, r *http.Request, b *bindi
 		out.Hits = append(out.Hits, hits[i].Response())
 	}
 	writeModel(w, out)
+}
+
+func (s *Server) sessionActivity(w http.ResponseWriter, r *http.Request, b *binding.Bound) {
+	bankID, _ := b.Values["bank_id"].(string)
+	q := sessions.ActivityQuery{Role: "user", Start: queryTime(b.Values["start_date"]), End: queryTime(b.Values["end_date"]),
+		BucketMinutes: int(intArg(b.Values["bucket_minutes"], 5).Int64())}
+	if id, ok := b.Values["session_id"].(string); ok {
+		q.SessionID = &id
+	}
+	if role, ok := b.Values["role"].(string); ok {
+		q.Role = role
+	}
+	if q.Role == "any" {
+		q.Role = ""
+	}
+	out, err := s.Sessions().Activity(r.Context(), RequestContext(r), bankID, q)
+	if err != nil {
+		writeSessionError(w, err, sessionWhere(b, "/activity"))
+		return
+	}
+	writeModel(w, *out)
 }
 
 func (s *Server) getSession(w http.ResponseWriter, r *http.Request, b *binding.Bound) {

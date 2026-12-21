@@ -126,14 +126,12 @@ type WatchState struct {
 	SentMemories []string
 	Judged       []string
 	SetAside     []int
-	FoundWrong   []int
 	// RequestFile lives in the session's own column, not in the JSON.
 	RequestFile  string
 	Batch        []string
 	BatchFrom    int64
 	BatchActions int
 	BatchReady   bool
-	Inherited    bool
 }
 
 func (s *WatchState) setTool(id, tool string, input *pyjson.OrderedMap) {
@@ -206,12 +204,10 @@ func (s *WatchState) Dump() *pyjson.OrderedMap {
 	m.Set("sent_memories", strList(s.SentMemories))
 	m.Set("judged", strList(s.Judged))
 	m.Set("set_aside", intList(s.SetAside))
-	m.Set("found_wrong", intList(s.FoundWrong))
 	m.Set("batch", strList(s.Batch))
 	m.Set("batch_from", s.BatchFrom)
 	m.Set("batch_actions", int64(s.BatchActions))
 	m.Set("batch_ready", s.BatchReady)
-	m.Set("inherited", s.Inherited)
 	return m
 }
 
@@ -269,12 +265,10 @@ func ParseWatchState(v any) *WatchState {
 	s.SentMemories = anyStrings(get(m, "sent_memories"))
 	s.Judged = anyStrings(get(m, "judged"))
 	s.SetAside = intsOf(get(m, "set_aside"))
-	s.FoundWrong = intsOf(get(m, "found_wrong"))
 	s.Batch = anyStrings(get(m, "batch"))
 	s.BatchFrom = int64Of(get(m, "batch_from"))
 	s.BatchActions = intOf(get(m, "batch_actions"))
 	s.BatchReady, _ = get(m, "batch_ready").(bool)
-	s.Inherited, _ = get(m, "inherited").(bool)
 	return s
 }
 
@@ -602,6 +596,10 @@ func FilesLine(files []FileChange) string {
 // Situation is situation: the moment as reflect's context.
 func Situation(goal string, m *Moment, sent, setAside []string, requestFile string, earlierGoals []string) string {
 	parts := []string{"MY REQUEST:\n" + pyfmt.Slice(goal, 0, 3000)}
+	if requestFile != "" {
+		parts = append(parts, "THE FILE MY REQUEST POINTS TO (its rules are part of my request and are current: where memory "+
+			"says otherwise, the file wins and memory is out of date):\n"+requestFile)
+	}
 	if m.Trigger != "request" && pyfmt.Strip(m.Text) != "" {
 		lines := pyfmt.SplitLines(pyfmt.Strip(m.Text), false)
 		parts = append([]string{"MY LATEST STEP:\n" + lines[len(lines)-1]}, parts...)
@@ -617,10 +615,6 @@ func Situation(goal string, m *Moment, sent, setAside []string, requestFile stri
 		if len(m.Files) > 0 {
 			parts = append(parts, "FILES I CHANGED SO FAR: "+FilesLine(m.Files))
 		}
-	}
-	if requestFile != "" {
-		parts = append(parts, "THE FILE MY REQUEST POINTS TO (its rules are part of my request and are current: where memory "+
-			"says otherwise, the file wins and memory is out of date):\n"+requestFile)
 	}
 	if len(sent) > 0 {
 		parts = append(parts, "ALREADY TOLD ME:\n"+strings.Join(sent, "\n"))

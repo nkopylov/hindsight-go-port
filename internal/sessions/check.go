@@ -16,6 +16,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apiresp"
+	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/reflect"
@@ -24,6 +25,7 @@ import (
 // The memory check's limits (engine/sessions/service.py).
 const (
 	reflectMaxTokens = 600
+	checkMaxLLMCalls = 3
 	minQuoteScore    = 3
 )
 
@@ -85,7 +87,12 @@ func traceSteps(r *reflect.ReflectResult) []apiresp.TraceStep {
 		steps = append(steps, step{t.StartedAtMS, apiresp.TraceStep{Kind: t.Tool, Ms: int(t.DurationMS), Detail: fmt.Sprintf("%s -> %d found", query, found)}})
 	}
 	for _, c := range r.LLMTrace {
-		steps = append(steps, step{c.StartedAtMS, apiresp.TraceStep{Kind: c.Scope, Ms: int(c.DurationMS)}})
+		t := apiresp.TraceStep{Kind: c.Scope, Ms: int(c.DurationMS)}
+		if !strings.HasSuffix(c.Scope, "_err") {
+			in, out := int(c.InputTokens), int(c.OutputTokens)
+			t.InputTokens, t.OutputTokens = &in, &out
+		}
+		steps = append(steps, step{c.StartedAtMS, t})
 	}
 	slices.SortStableFunc(steps, func(a, b step) int { return cmp.Compare(a.at, b.at) })
 	out := make([]apiresp.TraceStep, len(steps))
@@ -140,14 +147,10 @@ func (s *Service) check(ctx context.Context, rc *engine.RequestContext, bankID, 
 	var asideNotes, spentNotes, recentNotes []*apiresp.ThoughtLog
 	err := s.withConn(ctx, func(c *tx.Conn) error {
 		var err error
-		if asideNotes, err = s.thoughtsNumbered(ctx, c, bankID, state.SetAside, nil); err != nil {
+		if asideNotes, err = s.thoughtsNumbered(ctx, c, bankID, sessionID, state.SetAside); err != nil {
 			return err
 		}
-		mine, err := s.thoughtsNumbered(ctx, c, bankID, state.SetAside, &sessionID)
-		if err != nil {
-			return err
-		}
-		for _, n := range mine {
+		for _, n := range asideNotes {
 			if n.Feedback != nil && (n.Feedback.Verdict == "outdated" || n.Feedback.Verdict == "all_clear") {
 				spentNotes = append(spentNotes, n)
 			}
@@ -166,7 +169,9 @@ func (s *Service) check(ctx context.Context, rc *engine.RequestContext, bankID, 
 	var steps []apiresp.TraceStep
 	startedAt := s.now()
 	t0 := clock.Monotonic{}.Now()
-	result, err := s.reflectCheck(ctx, rc, bankID, asked, sitText)
+	operation := "reflect"
+	run := llm.NewTraceContext(&bankID, &operation, nil)
+	result, err := s.reflectCheck(llm.WithTraceContext(ctx, run), rc, bankID, asked, sitText)
 	var te *reflect.TimeoutError
 	switch {
 	case errors.Is(err, context.DeadlineExceeded) || errors.As(err, &te):
@@ -238,7 +243,7 @@ func (s *Service) check(ctx context.Context, rc *engine.RequestContext, bankID, 
 	ms := int(clock.Since(t0).Milliseconds())
 	rec.Ms = &ms
 	if outcome != "thought" {
-		rec.Trace = &apiresp.ThoughtTrace{Question: asked, Context: ctxCut, Steps: steps, Memories: memories, Answer: text, ReflectMs: reflectMs}
+		rec.Trace = &apiresp.ThoughtTrace{Question: asked, Context: ctxCut, Steps: steps, Memories: memories, Answer: text, ReflectMs: reflectMs, TraceID: &run.TraceID}
 	}
 
 	return s.e.Pool.Transaction(ctx, func(ctx context.Context, c *tx.Conn) error {
@@ -272,7 +277,7 @@ func (s *Service) check(ctx context.Context, rc *engine.RequestContext, bankID, 
 				return err
 			}
 			rec.ThoughtNumber = &number
-			trace := &apiresp.ThoughtTrace{Question: asked, Context: ctxCut, Steps: steps, Memories: memories, Answer: text, ReflectMs: reflectMs}
+			trace := &apiresp.ThoughtTrace{Question: asked, Context: ctxCut, Steps: steps, Memories: memories, Answer: text, ReflectMs: reflectMs, TraceID: &run.TraceID}
 			var src *apiresp.SessionThoughtSource
 			if source != nil {
 				src = &source.source
@@ -340,8 +345,9 @@ func (s *Service) reflectCheck(ctx context.Context, rc *engine.RequestContext, b
 	}
 	ctx, cancel := context.WithTimeout(ctx, checkTimeout)
 	defer cancel()
+	calls := checkMaxLLMCalls
 	return s.Reflect(ctx, reflect.Request{RC: rc, BankID: bankID, Query: query, Context: &context_, Budget: "low",
-		MaxTokens: reflectMaxTokens, ExcludeMentalModels: true, Abstain: true, EvidenceTextOnly: true})
+		MaxTokens: reflectMaxTokens, ExcludeMentalModels: true, Abstain: true, EvidenceTextOnly: true, MaxLLMCalls: &calls})
 }
 
 func (s *Service) withConn(ctx context.Context, f func(c *tx.Conn) error) error {

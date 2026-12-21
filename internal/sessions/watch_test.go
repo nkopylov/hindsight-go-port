@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/reflect"
 )
 
 type ev struct {
@@ -341,8 +342,13 @@ func TestTheFileARequestPointsToBecomesPartOfTheRequest(t *testing.T) {
 		t.Fatal(s.RequestFile)
 	}
 	m := &Moment{Trigger: "work", Text: "agent called git: status"}
-	if !strings.Contains(Situation(s.Goal, m, nil, nil, s.RequestFile, nil), "THE FILE MY REQUEST POINTS TO (its rules are part of my request and are current") {
+	seen := Situation(s.Goal, m, nil, nil, s.RequestFile, nil)
+	if !strings.Contains(seen, "THE FILE MY REQUEST POINTS TO (its rules are part of my request and are current") {
 		t.Fatal("request file not in the situation")
+	}
+	request, file, work := strings.Index(seen, "MY REQUEST:"), strings.Index(seen, "THE FILE MY REQUEST POINTS TO"), strings.Index(seen, "WHAT I DID")
+	if request >= file || file >= work {
+		t.Fatalf("request %d, file %d, work %d", request, file, work)
 	}
 	ReadStep(s, step("ask", "", "", "now something else entirely, fix the footer links", false), 0, "")
 	if s.RequestFile != "" {
@@ -516,5 +522,17 @@ func TestIntOf(t *testing.T) {
 		if got := intOf(c.v); got != c.want {
 			t.Errorf("intOf(%v) = %d, want %d", c.v, got, c.want)
 		}
+	}
+}
+
+func TestATraceStepCarriesTokensOnlyForACallReflectBilled(t *testing.T) {
+	steps := traceSteps(&reflect.ReflectResult{LLMTrace: []reflect.LLMCall{
+		{Scope: "round_query", DurationMS: 3, StartedAtMS: 1, InputTokens: 40, OutputTokens: 5},
+		{Scope: "agent_2_err", DurationMS: 9, StartedAtMS: 3},
+		{Scope: "closing_done", DurationMS: 7, StartedAtMS: 4, InputTokens: 900, OutputTokens: 60},
+	}})
+	if len(steps) != 3 || *steps[0].InputTokens != 40 || *steps[0].OutputTokens != 5 ||
+		steps[1].InputTokens != nil || steps[1].OutputTokens != nil || *steps[2].InputTokens != 900 || *steps[2].OutputTokens != 60 {
+		t.Fatalf("%+v", steps)
 	}
 }

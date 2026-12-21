@@ -158,6 +158,8 @@ type Params struct {
 	StrictStructured bool
 	// MaxCompletionTokens is reflect_max_completion_tokens.
 	MaxCompletionTokens *int
+	// MaxLLMCalls caps the run's LLM calls: a call past it fails the run with LLMCallLimitError.
+	MaxLLMCalls *int
 }
 
 // NoAnswerError is a run that ended without an answer.
@@ -192,6 +194,8 @@ type summaryEntry struct {
 
 type agent struct {
 	p        Params
+	llm      caller
+	cap      *callCap
 	limits   ToolLimits
 	start    time.Time
 	tools    []toolschema.Tool
@@ -269,6 +273,14 @@ func newAgent(p Params) (*agent, error) {
 	a := &agent{p: p, start: clock.MonoNow(), presenter: present.New(p.TZ, p.EvidenceTextOnly),
 		availableMemoryIDs: map[string]bool{}, availableMentalModelIDs: map[string]bool{},
 		availableObservationIDs: map[string]bool{}, emittedWireIDs: map[string]bool{}}
+	if p.LLM != nil {
+		a.llm = p.LLM
+	}
+	if p.MaxLLMCalls != nil {
+		a.cap = &callCap{llm: a.llm, limit: *p.MaxLLMCalls}
+		a.llm = a.cap
+		a.p.MaxIterations = min(p.MaxIterations, *p.MaxLLMCalls)
+	}
 	a.limits = ShippedToolLimits
 	if p.ToolLimits != nil {
 		a.limits = *p.ToolLimits
@@ -521,7 +533,7 @@ func (a *agent) loopTurn(ctx context.Context, iteration int, choice llm.ToolChoi
 	errorsSeen := 0
 	for {
 		start := clock.MonoNow()
-		res, err := a.p.LLM.CallWithTools(ctx, llm.ToolCallParams{
+		res, err := a.llm.CallWithTools(ctx, llm.ToolCallParams{
 			Messages: a.messages, Tools: a.loop, DeclaredTools: a.llmTools, Scope: "reflect_tool_call",
 			ToolChoice: choice, Temperature: a.p.Temperature, StrictSchema: &strict,
 			MaxCompletionTokens: a.loopTurnMaxCompletionTokens,
@@ -531,7 +543,8 @@ func (a *agent) loopTurn(ctx context.Context, iteration int, choice llm.ToolChoi
 			a.recordLLM(fmt.Sprintf("agent_%d", iteration+1), clock.Since(start), res.InputTokens, res.OutputTokens)
 			return res, false, nil
 		}
-		if cancelled(ctx, err) {
+		var limit *LLMCallLimitError
+		if cancelled(ctx, err) || errors.As(err, &limit) {
 			return nil, false, err
 		}
 		d := clock.Since(start)

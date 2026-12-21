@@ -17927,6 +17927,233 @@
   {
    "body_form": false,
    "dependant": {
+    "call": "hindsight_api.api.http._register_routes.<locals>.api_session_activity",
+    "deps": [
+     {
+      "call": "hindsight_api.api.http._require_sessions",
+      "deps": [],
+      "params": []
+     },
+     {
+      "call": "hindsight_api.api.http._register_routes.<locals>.get_request_context",
+      "deps": [],
+      "params": [
+       {
+        "aliases": [
+         [
+          "authorization",
+          "authorization"
+         ]
+        ],
+        "default": null,
+        "embed": false,
+        "file": false,
+        "form": false,
+        "in": "header",
+        "name": "authorization",
+        "required": false,
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "str"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "sequence": false,
+        "validate_default": false
+       }
+      ]
+     }
+    ],
+    "params": [
+     {
+      "aliases": [
+       [
+        "bank_id",
+        "bank_id"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "path",
+      "name": "bank_id",
+      "required": true,
+      "schema": {
+       "type": "str"
+      },
+      "sequence": false,
+      "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "session_id",
+        "session_id"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "query",
+      "name": "session_id",
+      "required": false,
+      "schema": {
+       "default": null,
+       "schema": {
+        "schema": {
+         "type": "str"
+        },
+        "type": "nullable"
+       },
+       "type": "default"
+      },
+      "sequence": false,
+      "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "role",
+        "role"
+       ]
+      ],
+      "default": "user",
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "query",
+      "name": "role",
+      "required": false,
+      "schema": {
+       "default": "user",
+       "schema": {
+        "expected": [
+         "user",
+         "assistant",
+         "tool",
+         "any"
+        ],
+        "type": "literal"
+       },
+       "type": "default"
+      },
+      "sequence": false,
+      "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "start_date",
+        "start_date"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "query",
+      "name": "start_date",
+      "required": false,
+      "schema": {
+       "default": null,
+       "schema": {
+        "schema": {
+         "microseconds_precision": "truncate",
+         "type": "datetime"
+        },
+        "type": "nullable"
+       },
+       "type": "default"
+      },
+      "sequence": false,
+      "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "end_date",
+        "end_date"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "query",
+      "name": "end_date",
+      "required": false,
+      "schema": {
+       "default": null,
+       "schema": {
+        "schema": {
+         "microseconds_precision": "truncate",
+         "type": "datetime"
+        },
+        "type": "nullable"
+       },
+       "type": "default"
+      },
+      "sequence": false,
+      "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "bucket_minutes",
+        "bucket_minutes"
+       ]
+      ],
+      "default": 5,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "query",
+      "name": "bucket_minutes",
+      "required": false,
+      "schema": {
+       "default": 5,
+       "schema": {
+        "ge": 1,
+        "le": 60,
+        "type": "int"
+       },
+       "type": "default"
+      },
+      "sequence": false,
+      "validate_default": false
+     }
+    ]
+   },
+   "embed_body": false,
+   "has_body": false,
+   "index": 89,
+   "known_body": null,
+   "known_query": [
+    "bucket_minutes",
+    "end_date",
+    "role",
+    "session_id",
+    "start_date"
+   ],
+   "methods": [
+    "GET"
+   ],
+   "name": "api_session_activity",
+   "path": "/v1/default/banks/{bank_id}/sessions/activity",
+   "path_params": [
+    "bank_id"
+   ],
+   "reports_unknown": true
+  },
+  {
+   "body_form": false,
+   "dependant": {
     "call": "hindsight_api.api.http._register_routes.<locals>.api_get_session",
     "deps": [
      {
@@ -18013,7 +18240,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 89,
+   "index": 90,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -18202,7 +18429,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 90,
+   "index": 91,
    "known_body": null,
    "known_query": [
     "from_seq",
@@ -18400,7 +18627,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 91,
+   "index": 92,
    "known_body": [
     "document",
     "drop_saved_turns",
@@ -18508,7 +18735,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 92,
+   "index": 93,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -18664,7 +18891,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 93,
+   "index": 94,
    "known_body": null,
    "known_query": [
     "limit",
@@ -18765,7 +18992,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 94,
+   "index": 95,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -18863,7 +19090,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 95,
+   "index": 96,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -19054,7 +19281,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 96,
+   "index": 97,
    "known_body": null,
    "known_query": [
     "limit",
@@ -19136,7 +19363,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 97,
+   "index": 98,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -19357,7 +19584,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 98,
+   "index": 99,
    "known_body": [
     "add_tags",
     "observation_scopes",
@@ -19573,7 +19800,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 99,
+   "index": 100,
    "known_body": [
     "document_ids",
     "dry_run",
@@ -19677,7 +19904,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 100,
+   "index": 101,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -19891,7 +20118,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 101,
+   "index": 102,
    "known_body": null,
    "known_query": [
     "exclude_parents",
@@ -20018,7 +20245,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 102,
+   "index": 103,
    "known_body": null,
    "known_query": [
     "include_payload"
@@ -20118,7 +20345,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 103,
+   "index": 104,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -20216,7 +20443,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 104,
+   "index": 105,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -20314,7 +20541,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 105,
+   "index": 106,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -20392,7 +20619,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 106,
+   "index": 107,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -20549,7 +20776,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 107,
+   "index": 108,
    "known_body": [
     "disposition"
    ],
@@ -20681,7 +20908,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 108,
+   "index": 109,
    "known_body": [
     "content",
     "update_disposition"
@@ -20761,7 +20988,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 109,
+   "index": 110,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -20891,7 +21118,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 110,
+   "index": 111,
    "known_body": [
     "alias",
     "primary"
@@ -21033,7 +21260,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 111,
+   "index": 112,
    "known_body": [
     "primary"
    ],
@@ -21133,7 +21360,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 112,
+   "index": 113,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -21570,7 +21797,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 113,
+   "index": 114,
    "known_body": [
     "background",
     "disposition",
@@ -22027,7 +22254,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 114,
+   "index": 115,
    "known_body": [
     "background",
     "disposition",
@@ -22125,7 +22352,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 115,
+   "index": 116,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -22226,7 +22453,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 116,
+   "index": 117,
    "known_body": null,
    "known_query": [
     "dry_run"
@@ -22305,7 +22532,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 117,
+   "index": 118,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -22382,7 +22609,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 118,
+   "index": 119,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -22537,7 +22764,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 119,
+   "index": 120,
    "known_body": null,
    "known_query": [
     "document_id",
@@ -22669,7 +22896,7 @@
    },
    "embed_body": true,
    "has_body": true,
-   "index": 120,
+   "index": 121,
    "known_body": [
     "file"
    ],
@@ -22852,7 +23079,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 121,
+   "index": 122,
    "known_body": null,
    "known_query": [
     "document_id",
@@ -23117,7 +23344,7 @@
    },
    "embed_body": true,
    "has_body": true,
-   "index": 122,
+   "index": 123,
    "known_body": [
     "file"
    ],
@@ -23295,7 +23522,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 123,
+   "index": 124,
    "known_body": null,
    "known_query": [
     "include_bank_config",
@@ -23397,7 +23624,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 124,
+   "index": 125,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -23475,7 +23702,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 125,
+   "index": 126,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -23497,7 +23724,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 126,
+   "index": 127,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -23572,7 +23799,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 127,
+   "index": 128,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -23707,7 +23934,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 128,
+   "index": 129,
    "known_body": null,
    "known_query": [
     "limit",
@@ -23974,7 +24201,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 129,
+   "index": 130,
    "known_body": [
     "sample_limit",
     "strategies"
@@ -24054,7 +24281,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 130,
+   "index": 131,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -24151,7 +24378,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 131,
+   "index": 132,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -24229,7 +24456,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 132,
+   "index": 133,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -24354,7 +24581,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 133,
+   "index": 134,
    "known_body": [
     "updates"
    ],
@@ -24433,7 +24660,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 134,
+   "index": 135,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -24571,7 +24798,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 135,
+   "index": 136,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -24812,7 +25039,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 136,
+   "index": 137,
    "known_body": [
     "enabled",
     "event_types",
@@ -24953,7 +25180,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 137,
+   "index": 138,
    "known_body": null,
    "known_query": [
     "limit",
@@ -25053,7 +25280,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 138,
+   "index": 139,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -25328,7 +25555,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 139,
+   "index": 140,
    "known_body": [
     "enabled",
     "event_types",
@@ -25492,7 +25719,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 140,
+   "index": 141,
    "known_body": null,
    "known_query": [
     "cursor",
@@ -26224,7 +26451,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 141,
+   "index": 142,
    "known_body": [
     "async",
     "async_",
@@ -26417,7 +26644,7 @@
    },
    "embed_body": true,
    "has_body": true,
-   "index": 142,
+   "index": 143,
    "known_body": [
     "files",
     "request"
@@ -26524,7 +26751,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 143,
+   "index": 144,
    "known_body": null,
    "known_query": [
     "type"
@@ -26769,7 +26996,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 144,
+   "index": 145,
    "known_body": null,
    "known_query": [
     "action",
@@ -26904,7 +27131,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 145,
+   "index": 146,
    "known_body": null,
    "known_query": [
     "action",
@@ -27004,7 +27231,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 146,
+   "index": 147,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -27494,7 +27721,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 147,
+   "index": 148,
    "known_body": null,
    "known_query": [
     "call_type",
@@ -27702,7 +27929,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 148,
+   "index": 149,
    "known_body": null,
    "known_query": [
     "call_type",
@@ -27804,7 +28031,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 149,
+   "index": 150,
    "known_body": null,
    "known_query": [],
    "methods": [
