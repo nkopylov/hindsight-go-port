@@ -3,12 +3,10 @@
 package tokenizer
 
 import (
-	"sort"
 	"strings"
 	"sync"
 	"unicode/utf8"
 
-	"github.com/dlclark/regexp2"
 	tiktokenloader "github.com/pkoukk/tiktoken-go-loader"
 
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
@@ -16,19 +14,6 @@ import (
 
 // Default is the encoding of HINDSIGHT_API_TOKENIZER_ENCODING when unset.
 const Default = "o200k_base"
-
-var patterns = map[string]string{
-	"o200k_base": strings.Join([]string{
-		`[^\r\n\p{L}\p{N}]?[\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{M}]*[\p{Ll}\p{Lm}\p{Lo}\p{M}]+(?i:'s|'t|'re|'ve|'m|'ll|'d)?`,
-		`[^\r\n\p{L}\p{N}]?[\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{M}]+[\p{Ll}\p{Lm}\p{Lo}\p{M}]*(?i:'s|'t|'re|'ve|'m|'ll|'d)?`,
-		`\p{N}{1,3}`,
-		` ?[^\s\p{L}\p{N}]+[\r\n/]*`,
-		`\s*[\r\n]+`,
-		`\s+(?!\S)`,
-		`\s+`,
-	}, "|"),
-	"cl100k_base": `(?i:'s|'t|'re|'ve|'m|'ll|'d)|[^\r\n\p{L}\p{N}]?\p{L}+|\p{N}{1,3}| ?[^\s\p{L}\p{N}]+[\r\n]*|\s*[\r\n]+|\s+(?!\S)|\s+`,
-}
 
 var supported = []string{"o200k_base", "cl100k_base"}
 
@@ -44,7 +29,7 @@ func (e *UnknownEncodingError) Error() string {
 type Encoding struct {
 	name  string
 	ranks map[string]int
-	split *regexp2.Regexp
+	split func(s string, i int) int
 }
 
 type loaded struct {
@@ -70,11 +55,7 @@ func load(name string) (*Encoding, error) {
 	if err != nil {
 		return nil, err
 	}
-	split, err := regexp2.Compile(patterns[name], regexp2.None)
-	if err != nil {
-		return nil, err
-	}
-	return &Encoding{name: name, ranks: ranks, split: split}, nil
+	return &Encoding{name: name, ranks: ranks, split: splitters[name]}, nil
 }
 
 // EmbeddingEncoding names the vocabulary of an OpenAI embedding model given by its exact
@@ -144,19 +125,10 @@ func (e *Encoding) truncate(text string, maxTokens int, keepFitting bool) Trunca
 
 // encode calls emit with the end byte offset of each token of the valid UTF-8 text s.
 func (e *Encoding) encode(s string, emit func(end int)) {
-	if s == "" {
-		return
-	}
-	runes := []rune(s)
-	offsets := make([]int, len(runes)+1)
-	for i, r := range runes {
-		offsets[i+1] = offsets[i] + utf8.RuneLen(r)
-	}
-	m, _ := e.split.FindRunesMatch(shadow(runes))
-	for m != nil {
-		start, end := offsets[m.Index], offsets[m.Index+m.Length]
-		e.bytePairEncode(s[start:end], start, emit)
-		m, _ = e.split.FindNextMatch(m)
+	for i := 0; i < len(s); {
+		end := e.split(s, i)
+		e.bytePairEncode(s[i:end], i, emit)
+		i = end
 	}
 }
 
@@ -254,28 +226,6 @@ func (h *pairHeap) pop() pair {
 		h.a[i], h.a[m] = h.a[m], h.a[i]
 		i = m
 	}
-}
-
-type standIn struct{ lo, hi, rep rune }
-
-// shadow replaces each code point whose class membership changed after Unicode 15.0 by a
-// stand-in with the newer membership, so that the pattern splits as with current tables.
-func shadow(runes []rune) []rune {
-	out, copied := runes, false
-	for i, r := range runes {
-		if r < standIns[0].lo {
-			continue
-		}
-		j := sort.Search(len(standIns), func(k int) bool { return standIns[k].hi >= r })
-		if j == len(standIns) || r < standIns[j].lo {
-			continue
-		}
-		if !copied {
-			out, copied = append([]rune(nil), runes...), true
-		}
-		out[i] = standIns[j].rep
-	}
-	return out
 }
 
 // normalize turns the surrogatepass form of surrogates into valid UTF-8: a high surrogate
