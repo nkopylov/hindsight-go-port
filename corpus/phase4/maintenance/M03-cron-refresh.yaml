@@ -26,7 +26,7 @@ steps:
         ('mm-invalid', 'm03-cron', 'Broken schedule', 'Who is Mikael?', 'A dog owner.',
          '{"refresh_after_consolidation": false, "refresh_cron": "61 * * * *"}', now(), now());
   - advance_clock: {by: 1h}
-  - restart_server: {env: {HINDSIGHT_API_MENTAL_MODEL_REFRESH_TICK_SECONDS: "60"}}
+  - restart_server: {env: {HINDSIGHT_API_ENABLE_SESSIONS: "false", HINDSIGHT_API_MENTAL_MODEL_REFRESH_TICK_SECONDS: "60"}}
   - name: operations
     http: {method: GET, path: /v1/default/banks/m03-cron/operations}
   - name: mental-models
