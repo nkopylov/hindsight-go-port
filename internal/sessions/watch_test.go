@@ -3,6 +3,8 @@ package sessions
 // Ported from hindsight-api-slim/tests/test_session_watch.py (1.3.3).
 
 import (
+	"math"
+	"math/big"
 	"slices"
 	"strings"
 	"testing"
@@ -501,4 +503,18 @@ func mustLoads(t *testing.T, s string) any {
 		t.Fatal(err)
 	}
 	return v
+}
+
+func TestIntOf(t *testing.T) {
+	for _, c := range []struct {
+		v    any
+		want int
+	}{
+		{int64(math.MaxInt64), math.MaxInt64}, {int64(math.MinInt64), math.MinInt64}, {7, 7}, {float64(42), 42},
+		{new(big.Int).Lsh(big.NewInt(1), 70), 0}, {"3", 0}, {nil, 0},
+	} {
+		if got := intOf(c.v); got != c.want {
+			t.Errorf("intOf(%v) = %d, want %d", c.v, got, c.want)
+		}
+	}
 }

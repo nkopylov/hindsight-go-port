@@ -3,6 +3,7 @@
 package sessions
 
 import (
+	"math"
 	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apiresp"
@@ -250,13 +251,22 @@ func anyStrings(v any) []string {
 }
 
 func intOf(v any) int {
+	var n int64
 	switch x := v.(type) {
 	case int64:
-		return int(x)
+		n = x
 	case int:
 		return x
 	case float64:
-		return int(x)
+		n = int64(x)
+	default:
+		return 0
 	}
-	return 0
+	if n > math.MaxInt { // 32-bit platforms only
+		return math.MaxInt
+	}
+	if n < math.MinInt {
+		return math.MinInt
+	}
+	return int(n)
 }
