@@ -164,7 +164,8 @@ database are all you have to configure.
   the files of a model in a directory and name it in `HINDSIGHT_API_EMBEDDINGS_LOCAL_MODEL` or
   `HINDSIGHT_API_RERANKER_LOCAL_MODEL`.
 - **Memory.** About 0.6 GB for both models.
-- **Speed.** A recall reranks up to 300 memories, which takes seconds on two CPU cores. If that is too slow, lower
+- **Speed.** A recall reranks up to 300 memories, which takes seconds on two CPU cores ([measurements](reports/local-models.md);
+  slower than the original on macOS, not measured yet on amd64). If that is too slow, lower
   `HINDSIGHT_API_RERANKER_MAX_CANDIDATES`, or set `HINDSIGHT_API_RERANKER_PROVIDER=rrf` to rank without a model.
 - **Other models.** `HINDSIGHT_API_EMBEDDINGS_LOCAL_MODEL` also takes models built like the default, for example
   `BAAI/bge-base-en-v1.5`. The server refuses any other kind and says so; run it in TEI, below. Changing the
