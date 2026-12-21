@@ -326,7 +326,7 @@ func (p *Pipeline) tryDelta(ctx context.Context, req Request, prep *Prep, change
 		}
 		var ids [][]string
 		var ok bool
-		err = pool.RetryIf(ctx, pool.DefaultMaxRetries, pool.IsDeadlock, func(ctx context.Context) (err error) {
+		err = p.writeWithRetry(ctx, func(ctx context.Context) (err error) {
 			ids, ok, err = p.deltaWrite(ctx, d, b, chunkMap, group, isFinal)
 			return err
 		})

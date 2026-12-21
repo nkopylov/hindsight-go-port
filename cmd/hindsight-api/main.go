@@ -121,6 +121,11 @@ func run(args, environ []string, stderr io.Writer) int {
 		return 1
 	}
 
+	if err := checkModels(cfg, allow); err != nil {
+		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
+		return exitStartup
+	}
+
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 	eng, emb, ce, pg, err := startEngine(ctx, cfg, environ, auth, clk)

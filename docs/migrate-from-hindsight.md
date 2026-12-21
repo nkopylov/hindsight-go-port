@@ -76,8 +76,7 @@ database filled by Hindsight 1.3.0 in the same order for 6 of 6 queries
   server with an OpenAI-compatible chat API, use `openai` with its URL.
 - **A separate LLM for one operation** (`HINDSIGHT_API_RETAIN_LLM_PROVIDER`, `..._REFLECT_...`,
   `..._MENTAL_MODEL_REFRESH_...`, `..._CONSOLIDATION_...`) takes the same names. A provider that does not work here
-  stops the startup, except for consolidation: the server then starts with a `Consolidation is not available`
-  warning (only when its worker is on), and consolidation tasks fail. Look for that line in the log.
+  stops the startup before the database is touched, and the message names the variable.
 
 ### Features
 
@@ -124,13 +123,14 @@ hindsight-api check-config --env-file .env
 
 `check-config` uses only the variables in the file (`KEY=VALUE` lines; a line that starts with `export` is
 skipped) and prints `ok` or the first setting it refuses. **`ok` does not mean that every setting has an effect.**
-It does not check:
-- the LLM providers of single operations, and `HINDSIGHT_API_TOKENIZER_ENCODING` (only `o200k_base` and
-  `cl100k_base` work). The server refuses these when it starts, after it has migrated the database, so make the
-  first start on [a copy](#2-test-side-by-side-on-a-copy);
-- `HINDSIGHT_API_RETAIN_BATCH_ENABLED=true` and `HINDSIGHT_API_RETAIN_ENTITY_LOOKUP=full`. The server starts with
-  them, and then retains fail. Remove them;
-- the settings in the next section.
+It says nothing about the settings in the next section.
+
+These are refused, by `check-config` and at startup before the database is touched. Remove them:
+- `HINDSIGHT_API_DATABASE_BACKEND=oracle`: the port runs on Postgres only;
+- `HINDSIGHT_API_RETAIN_BATCH_ENABLED=true`: there is no Batch API client;
+- `HINDSIGHT_API_RETAIN_ENTITY_LOOKUP` other than `trigram`, the default;
+- `HINDSIGHT_API_TOKENIZER_ENCODING` other than `o200k_base`, the default, and `cl100k_base`;
+- `HINDSIGHT_API_RETAIN_MAX_CONCURRENT` below 1.
 
 #### Settings that are ignored
 
@@ -143,11 +143,9 @@ them (all start with `HINDSIGHT_API_`):
 | `DECISION_MODEL_...`, `RECALL_DECISION_MODEL_...` and the other operations | the decision model is never called |
 | `READ_DATABASE_URL`, `READ_DB_POOL_...` | recall reads from the main database |
 | `DATABASE_CONNECT_HOOK` | no rotating database password (IAM, Entra): the password in the URL is used |
-| `DATABASE_BACKEND=oracle` | the server uses Postgres, without the duplicate check of consolidation and without the LLM request log. Remove it |
 | `OTEL_...` | no traces |
 | `METRICS_...`, `RECALL_DIAGNOSTIC_PHASES`, `LOOP_LAG_...`, `LOOP_WATCHDOG_...`, `PROFILE` | no such metrics or diagnostics |
 | `LOG_FORMAT=json`, `LOG_JSON_FIELDS` | logs stay text (`time=... level=... msg=...`), on stderr |
-| `RETAIN_MAX_CONCURRENT` | Hindsight lets 4 retains write at once by default; the port has no such limit |
 | `ENABLE_KB`, `KB_...`, `ENABLE_FILE_UPLOAD_API`, `FILE_...`, `VLM_...`, `ENABLE_DOCUMENT_EXPORT_API`, `ENABLE_DOCUMENT_IMPORT_API` | the features stay off |
 | `EXTENSION_PASSTHROUGH_HEADERS`, `MIGRATION_ISOLATION`, `MIGRATION_CONCURRENCY` | nothing in the port uses them |
 

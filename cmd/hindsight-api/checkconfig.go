@@ -14,10 +14,13 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
+	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/handlers"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/providers"
+	"github.com/nkopylov/hindsight-go-port/internal/queue"
 	"github.com/nkopylov/hindsight-go-port/internal/rerank"
+	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 )
 
 type stringList []string
@@ -98,7 +101,7 @@ func checkEnviron(environ []string, stderr io.Writer) error {
 	if _, err := apikey.FromEnv(environ, cfg.Static.DatabaseSchema); err != nil {
 		return err
 	}
-	if _, _, _, err := providers.New(cfg, nil, clock.Real{}, nil); err != nil {
+	if err := checkModels(cfg, nil); err != nil {
 		return err
 	}
 	if _, err := embeddings.FromConfig(&cfg.Static, environ); err != nil {
@@ -111,6 +114,31 @@ func checkEnviron(environ []string, stderr io.Writer) error {
 		if _, err := strconv.ParseBool(v); err != nil {
 			return fmt.Errorf("%s=%q is not a boolean", handlers.EnvServeMCP, v)
 		}
+	}
+	return nil
+}
+
+// checkModels refuses LLM and tokenizer settings that would stop the server, or fail its tasks, only after the
+// schema was migrated. A worker with a narrowed claim (allow) leaves consolidation and refresh to the worker it
+// shares the queue with (wireConsolidation).
+func checkModels(cfg *config.Config, allow *queue.Allow) error {
+	if _, _, _, err := providers.New(cfg, nil, clock.Real{}, nil); err != nil {
+		return err
+	}
+	ops := []string{providers.Retain, providers.Reflect}
+	if allow == nil {
+		ops = append(ops, providers.Consolidation)
+		if providers.RefreshOverride(&cfg.Static) {
+			ops = append(ops, providers.MentalModelRefresh)
+		}
+	}
+	for _, op := range ops {
+		if _, _, _, err := providers.New(providers.ForOperation(cfg, op), nil, clock.Real{}, nil); err != nil {
+			return fmt.Errorf("HINDSIGHT_API_%s_LLM_PROVIDER: %w", strings.ToUpper(op), err)
+		}
+	}
+	if _, err := tokenizer.Get(cfg.Static.TokenizerEncoding); err != nil {
+		return fmt.Errorf("HINDSIGHT_API_TOKENIZER_ENCODING: %w", err)
 	}
 	return nil
 }

@@ -155,6 +155,8 @@ type Pipeline struct {
 	Entities *entities.Resolver
 	Embedder Embedder
 	Tokens   *tokenizer.Encoding
+	// WriteSlots bounds the retains in their database phase; nil: no bound.
+	WriteSlots chan struct{}
 	// Webhooks and Audit get the memory_defense decisions; nil: none.
 	Webhooks *outbox.Manager
 	Audit    *audit.Logger

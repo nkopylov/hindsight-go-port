@@ -299,6 +299,10 @@ func runWorker(args, environ []string, stdout, stderr io.Writer) int {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return 1
 	}
+	if err := checkModels(cfg, allow); err != nil {
+		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
+		return exitStartup
+	}
 
 	var (
 		pgMu sync.Mutex

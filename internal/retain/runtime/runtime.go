@@ -126,7 +126,8 @@ func NewPipeline(e *engine.Engine, clk clock.Clock, emb *embeddings.Client, rec 
 		return nil, err
 	}
 	return &pipeline.Pipeline{Store: store.New(e), Clock: clk, IDs: ids.Default, Engine: e,
-		Entities: ents, Embedder: emb, Tokens: enc, Webhooks: outbox.NewManager(e)}, nil
+		Entities: ents, Embedder: emb, Tokens: enc, Webhooks: outbox.NewManager(e),
+		WriteSlots: make(chan struct{}, e.Config.Static.RetainMaxConcurrent)}, nil
 }
 
 // New is the retain of a server process; rec is its llm_requests recorder.

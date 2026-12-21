@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/nkopylov/hindsight-go-port/internal/worker"
 )
 
 func checkConfig(t *testing.T, args ...string) (int, string) {
@@ -59,6 +61,11 @@ func TestCheckConfigRefusals(t *testing.T) {
 		"llm not ported":    {"HINDSIGHT_API_LLM_PROVIDER=fireworks\n", "LLM provider 'fireworks' is not available in this port. Use one of: openai, "},
 		"claim needs id":    {base + "HINDSIGHT_GO_WORKER_CLAIM_PORTED_ONLY=true\n", "HINDSIGHT_API_WORKER_ID"},
 		"serve mcp":         {base + "HINDSIGHT_GO_SERVE_MCP=maybe\n", "HINDSIGHT_GO_SERVE_MCP"},
+		"retain llm":        {base + "HINDSIGHT_API_RETAIN_LLM_PROVIDER=bedrock\n", "HINDSIGHT_API_RETAIN_LLM_PROVIDER: unsupported configuration: LLM provider 'bedrock'"},
+		"reflect llm":       {base + "HINDSIGHT_API_REFLECT_LLM_PROVIDER=nope\n", "HINDSIGHT_API_REFLECT_LLM_PROVIDER: Invalid LLM provider: nope."},
+		"consolidation llm": {base + "HINDSIGHT_API_CONSOLIDATION_LLM_PROVIDER=bedrock\n", "HINDSIGHT_API_CONSOLIDATION_LLM_PROVIDER: unsupported"},
+		"refresh llm":       {base + "HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_PROVIDER=bedrock\n", "HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_PROVIDER: unsupported"},
+		"tokenizer":         {base + "HINDSIGHT_API_TOKENIZER_ENCODING=qwen3.5\n", "HINDSIGHT_API_TOKENIZER_ENCODING: Unknown tokenizer encoding 'qwen3.5'"},
 		"bad port":          {base + "HINDSIGHT_API_PORT=x\n", "invalid literal for int()"},
 	} {
 		f := writeFile(t, filepath.Join(dir, strings.ReplaceAll(name, " ", "-")+".env"), c.env)
@@ -106,5 +113,35 @@ func TestParseEnvFile(t *testing.T) {
 	want := []string{"A=1", "B=two words", "C=", "D=q", "E=x=y", "A=3"}
 	if strings.Join(got, "|") != strings.Join(want, "|") {
 		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
+// TestStartRefusesBeforeDatabase: a setting the server cannot work with stops it before the database is
+// opened, so nothing is migrated.
+func TestStartRefusesBeforeDatabase(t *testing.T) {
+	base := []string{"HINDSIGHT_API_LLM_PROVIDER=mock", "HINDSIGHT_API_ENABLE_RERANKING=false", "HINDSIGHT_API_PORT=0",
+		"HINDSIGHT_API_DATABASE_URL=postgresql://127.0.0.1:1/none"}
+	for _, extra := range []string{"HINDSIGHT_API_CONSOLIDATION_LLM_PROVIDER=bedrock", "HINDSIGHT_API_TOKENIZER_ENCODING=qwen3.5"} {
+		name, _, _ := strings.Cut(extra, "=")
+		for _, args := range [][]string{nil, {"worker"}} {
+			var out bytes.Buffer
+			if code := run(args, append(base[:len(base):len(base)], extra), &out); code != exitStartup || !strings.Contains(out.String(), "Error: "+name+": ") {
+				t.Errorf("%v %s: exit %d, want %d and the setting's name in\n%s", args, extra, code, exitStartup, out.String())
+			}
+		}
+	}
+}
+
+// A worker that shares its queue leaves consolidation to the other one when its own LLM cannot do it.
+func TestSharedQueueKeepsConsolidationWarning(t *testing.T) {
+	cfg, err := loadConfig([]string{"HINDSIGHT_API_LLM_PROVIDER=mock", "HINDSIGHT_API_CONSOLIDATION_LLM_PROVIDER=bedrock"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := checkModels(cfg, worker.PortedOnly()); err != nil {
+		t.Errorf("shared queue: %v", err)
+	}
+	if err := checkModels(cfg, nil); err == nil {
+		t.Error("own queue: no error")
 	}
 }

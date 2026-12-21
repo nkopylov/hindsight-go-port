@@ -8,7 +8,6 @@ import (
 	"strings"
 
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
-	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/documents/history"
 	"github.com/nkopylov/hindsight-go-port/internal/entitylabels"
@@ -354,8 +353,7 @@ func (p *Pipeline) streamRetain(ctx context.Context, req Request, prep *Prep, ch
 				b, u := p.assemble(req, items)
 				usage = usage.Add(u)
 				s.batchesWritten++
-				// A deadlock victim rolled back only the write: run it again with the facts already extracted.
-				if err := pool.RetryIf(ctx, pool.DefaultMaxRetries, pool.IsDeadlock, func(ctx context.Context) error {
+				if err := p.writeWithRetry(ctx, func(ctx context.Context) error {
 					return p.writeBatch(ctx, s, b, isLast)
 				}); err != nil {
 					return err
