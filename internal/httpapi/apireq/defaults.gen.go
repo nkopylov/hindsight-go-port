@@ -9,6 +9,13 @@ func (r *AddBackgroundRequest) ApplyDefaults() {
 	}
 }
 
+// ApplyDefaults sets the schema defaults of AssistantTurn on the fields the request left out.
+func (r *AssistantTurn) ApplyDefaults() {
+	if r.Content == nil {
+		setDefault(&r.Content, "\"\"")
+	}
+}
+
 // ApplyDefaults sets the schema defaults of BankAliasEntry on the fields the request left out.
 func (r *BankAliasEntry) ApplyDefaults() {
 	if r.Primary == nil {
@@ -172,6 +179,16 @@ func (r *CreateWebhookRequest) ApplyDefaults() {
 	}
 }
 
+// ApplyDefaults sets the schema defaults of DeleteDocumentsRequest on the fields the request left out.
+func (r *DeleteDocumentsRequest) ApplyDefaults() {
+	if r.TagsMatch == nil {
+		setDefault(&r.TagsMatch, "\"any_strict\"")
+	}
+	if r.DryRun == nil {
+		setDefault(&r.DryRun, "false")
+	}
+}
+
 // ApplyDefaults sets the schema defaults of DirectiveResponse on the fields the request left out.
 func (r *DirectiveResponse) ApplyDefaults() {
 	if r.Priority == nil {
@@ -182,6 +199,22 @@ func (r *DirectiveResponse) ApplyDefaults() {
 	}
 	if r.Tags == nil {
 		setDefault(&r.Tags, "[]")
+	}
+}
+
+// ApplyDefaults sets the schema defaults of DocumentDeleteCounts on the fields the request left out.
+func (r *DocumentDeleteCounts) ApplyDefaults() {
+	if r.Documents == nil {
+		setDefault(&r.Documents, "0")
+	}
+	if r.MemoryUnits == nil {
+		setDefault(&r.MemoryUnits, "0")
+	}
+	if r.Observations == nil {
+		setDefault(&r.Observations, "0")
+	}
+	if r.SourcesRequeued == nil {
+		setDefault(&r.SourcesRequeued, "0")
 	}
 }
 
@@ -279,6 +312,19 @@ func (r *EntityIncludeOptions) ApplyDefaults() {
 func (r *FeaturesInfo) ApplyDefaults() {
 	if r.KnowledgeBanks == nil {
 		setDefault(&r.KnowledgeBanks, "false")
+	}
+	if r.Sessions == nil {
+		setDefault(&r.Sessions, "false")
+	}
+}
+
+// ApplyDefaults sets the schema defaults of FileChange on the fields the request left out.
+func (r *FileChange) ApplyDefaults() {
+	if r.Added == nil {
+		setDefault(&r.Added, "0")
+	}
+	if r.Removed == nil {
+		setDefault(&r.Removed, "0")
 	}
 }
 
@@ -522,6 +568,38 @@ func (r *MemoryUnitListItem) ApplyDefaults() {
 	}
 }
 
+// ApplyDefaults sets the schema defaults of MemoryUnitResponse on the fields the request left out.
+func (r *MemoryUnitResponse) ApplyDefaults() {
+	if r.Text == nil {
+		setDefault(&r.Text, "\"\"")
+	}
+	if r.Context == nil {
+		setDefault(&r.Context, "\"\"")
+	}
+	if r.Date == nil {
+		setDefault(&r.Date, "\"\"")
+	}
+	if r.Entities == nil {
+		setDefault(&r.Entities, "[]")
+	}
+	if r.Tags == nil {
+		setDefault(&r.Tags, "[]")
+	}
+	if r.Metadata == nil {
+		setDefault(&r.Metadata, "{}")
+	}
+	if r.State == nil {
+		setDefault(&r.State, "\"valid\"")
+	}
+}
+
+// ApplyDefaults sets the schema defaults of MemoryUnitSourceMemory on the fields the request left out.
+func (r *MemoryUnitSourceMemory) ApplyDefaults() {
+	if r.Text == nil {
+		setDefault(&r.Text, "\"\"")
+	}
+}
+
 // ApplyDefaults sets the schema defaults of MentalModelDryRunRefreshResult on the fields the request left out.
 func (r *MentalModelDryRunRefreshResult) ApplyDefaults() {
 	if r.DurationMs == nil {
@@ -582,6 +660,22 @@ func (r *MentalModelTriggerOutput) ApplyDefaults() {
 	}
 	if r.KeepTrace == nil {
 		setDefault(&r.KeepTrace, "false")
+	}
+}
+
+// ApplyDefaults sets the schema defaults of ModelCall on the fields the request left out.
+func (r *ModelCall) ApplyDefaults() {
+	if r.InputTokens == nil {
+		setDefault(&r.InputTokens, "0")
+	}
+	if r.OutputTokens == nil {
+		setDefault(&r.OutputTokens, "0")
+	}
+	if r.CacheReadTokens == nil {
+		setDefault(&r.CacheReadTokens, "0")
+	}
+	if r.CacheWriteTokens == nil {
+		setDefault(&r.CacheWriteTokens, "0")
 	}
 }
 
@@ -694,6 +788,16 @@ func (r *ReflectRequest) ApplyDefaults() {
 	if r.ExcludeMentalModels == nil {
 		setDefault(&r.ExcludeMentalModels, "false")
 	}
+	if r.Abstain == nil {
+		setDefault(&r.Abstain, "false")
+	}
+}
+
+// ApplyDefaults sets the schema defaults of ReflectResponse on the fields the request left out.
+func (r *ReflectResponse) ApplyDefaults() {
+	if r.Abstained == nil {
+		setDefault(&r.Abstained, "false")
+	}
 }
 
 // ApplyDefaults sets the schema defaults of ReflectToolCall on the fields the request left out.
@@ -737,6 +841,53 @@ func (r *RunSettingModel) ApplyDefaults() {
 	}
 }
 
+// ApplyDefaults sets the schema defaults of SessionAppendRequest on the fields the request left out.
+func (r *SessionAppendRequest) ApplyDefaults() {
+	if r.TurnEnd == nil {
+		setDefault(&r.TurnEnd, "false")
+	}
+}
+
+// ApplyDefaults sets the schema defaults of SessionDetail on the fields the request left out.
+func (r *SessionDetail) ApplyDefaults() {
+	if r.Request == nil {
+		setDefault(&r.Request, "\"\"")
+	}
+	if r.TurnOpen == nil {
+		setDefault(&r.TurnOpen, "false")
+	}
+}
+
+// ApplyDefaults sets the schema defaults of SessionMessage on the fields the request left out.
+func (r *SessionMessage) ApplyDefaults() {
+	if r.IsError == nil {
+		setDefault(&r.IsError, "false")
+	}
+}
+
+// ApplyDefaults sets the schema defaults of SessionSettings on the fields the request left out.
+func (r *SessionSettings) ApplyDefaults() {
+	if r.Document == nil {
+		setDefault(&r.Document, "true")
+	}
+	if r.Thoughts == nil {
+		setDefault(&r.Thoughts, "false")
+	}
+	if r.DropSavedTurns == nil {
+		setDefault(&r.DropSavedTurns, "false")
+	}
+	if r.IndexToolOutput == nil {
+		setDefault(&r.IndexToolOutput, "true")
+	}
+}
+
+// ApplyDefaults sets the schema defaults of SessionThoughtSource on the fields the request left out.
+func (r *SessionThoughtSource) ApplyDefaults() {
+	if r.Quote == nil {
+		setDefault(&r.Quote, "\"\"")
+	}
+}
+
 // ApplyDefaults sets the schema defaults of SourceFactsIncludeOptions on the fields the request left out.
 func (r *SourceFactsIncludeOptions) ApplyDefaults() {
 	if r.MaxTokens == nil {
@@ -754,6 +905,20 @@ func (r *TagGroupLeaf) ApplyDefaults() {
 	}
 	if r.Resolve == nil {
 		setDefault(&r.Resolve, "\"exact\"")
+	}
+}
+
+// ApplyDefaults sets the schema defaults of ThoughtFeedback on the fields the request left out.
+func (r *ThoughtFeedback) ApplyDefaults() {
+	if r.Reason == nil {
+		setDefault(&r.Reason, "\"\"")
+	}
+}
+
+// ApplyDefaults sets the schema defaults of ThoughtLog on the fields the request left out.
+func (r *ThoughtLog) ApplyDefaults() {
+	if r.Moment == nil {
+		setDefault(&r.Moment, "\"\"")
 	}
 }
 
@@ -776,10 +941,37 @@ func (r *TokenUsage) ApplyDefaults() {
 	}
 }
 
+// ApplyDefaults sets the schema defaults of ToolCall on the fields the request left out.
+func (r *ToolCall) ApplyDefaults() {
+	if r.Type == nil {
+		setDefault(&r.Type, "\"function\"")
+	}
+}
+
 // ApplyDefaults sets the schema defaults of ToolCallsIncludeOptions on the fields the request left out.
 func (r *ToolCallsIncludeOptions) ApplyDefaults() {
 	if r.Output == nil {
 		setDefault(&r.Output, "true")
+	}
+}
+
+// ApplyDefaults sets the schema defaults of ToolTurn on the fields the request left out.
+func (r *ToolTurn) ApplyDefaults() {
+	if r.Content == nil {
+		setDefault(&r.Content, "\"\"")
+	}
+	if r.ToolCallId == nil {
+		setDefault(&r.ToolCallId, "\"\"")
+	}
+	if r.IsError == nil {
+		setDefault(&r.IsError, "false")
+	}
+}
+
+// ApplyDefaults sets the schema defaults of TraceStep on the fields the request left out.
+func (r *TraceStep) ApplyDefaults() {
+	if r.Detail == nil {
+		setDefault(&r.Detail, "\"\"")
 	}
 }
 
@@ -794,6 +986,13 @@ func (r *UpdateDocumentResponse) ApplyDefaults() {
 func (r *UpdateMemoryRequest) ApplyDefaults() {
 	if r.ResolveEntities == nil {
 		setDefault(&r.ResolveEntities, "true")
+	}
+}
+
+// ApplyDefaults sets the schema defaults of UserTurn on the fields the request left out.
+func (r *UserTurn) ApplyDefaults() {
+	if r.Content == nil {
+		setDefault(&r.Content, "\"\"")
 	}
 }
 

@@ -27,7 +27,7 @@ import (
 var openRows = []string{
 	"DocumentListItem", "EntityGraphEdge", "EntityGraphEdgeData", "EntityGraphNode", "EntityGraphNodeData",
 	"MemoryGraphEdge", "MemoryGraphEdgeData", "MemoryGraphNode", "MemoryGraphNodeData", "MemoryGraphTableRow",
-	"MemoryUnitListItem",
+	"MemoryUnitListItem", "MemoryUnitResponse", "MemoryUnitSourceMemory",
 }
 
 func main() {
@@ -298,6 +298,9 @@ func (g *gen) typeOf(s any) (typ, error) {
 			return typ{kind: kAppender, goT: goName}, nil
 		}
 		return typ{kind: kEnum, goT: goName}, nil
+	}
+	if _, ok := get(s, "oneOf").([]any); ok {
+		return typ{kind: kAppender, goT: "Any"}, nil
 	}
 	if anyOf, ok := get(s, "anyOf").([]any); ok {
 		var branches []any

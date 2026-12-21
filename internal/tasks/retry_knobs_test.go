@@ -16,6 +16,7 @@ type noEffects struct{}
 func (noEffects) MarkFailed(context.Context, string)               {}
 func (noEffects) ConsolidationFailed(context.Context, string)      {}
 func (noEffects) RefreshFailed(context.Context, error, string)     {}
+func (noEffects) PauseAutomaticRefresh(context.Context)            {}
 func (noEffects) OtherPendingConsolidation(context.Context) string { return "" }
 func (noEffects) MarkSuperseded(context.Context, string, string)   {}
 

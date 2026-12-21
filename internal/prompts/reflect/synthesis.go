@@ -16,6 +16,7 @@ import (
 
 var (
 	finalInstructions         = prompts.Text("reflect/final_instructions")
+	doneInstructions          = prompts.Text("reflect/done_instructions")
 	finalSystemBase           = prompts.Text("reflect/final_system_base")
 	finalLanguageRule         = prompts.Text("reflect/final_language_rule")
 	documentShapeInstructions = prompts.Text("reflect/document_shape_instructions")
@@ -26,7 +27,6 @@ var (
 	doneRequestStop           = prompts.Text("reflect/done_request_stop")
 	doneRequestAnswer         = prompts.Text("reflect/done_request_answer")
 	mmRefreshContext          = prompts.Text("reflect/mm_refresh_context")
-	mmRefreshContextDelta     = prompts.Text("reflect/mm_refresh_context_delta")
 	mmRefreshContextTime      = prompts.Text("reflect/mm_refresh_context_time")
 
 	// ClaimsSystemPrompt is the system prompt of a split-synthesis map call.
@@ -255,22 +255,26 @@ func bankIdentitySection(p BankProfile, additionalContext string) []string {
 	return parts
 }
 
-// LengthDirective is the soft visible-length target of a synthesis prompt; "" for nil.
-func LengthDirective(maxTokens *int) string {
+// LengthDirective is the soft visible-length line of a synthesis prompt: a target for a document
+// (a page's length budget), a ceiling for an answer; "" for nil.
+func LengthDirective(maxTokens *int, asDocument bool) string {
 	if maxTokens == nil {
 		return ""
 	}
-	s, err := pyfmt.Format(lengthDirective, nil, map[string]any{"max_tokens": *maxTokens})
-	if err != nil {
-		panic(err)
+	target := fmt.Sprintf("Keep the answer under %d tokens. Write only as much as the question needs: "+
+		"a simple question gets a short answer. ", *maxTokens)
+	if asDocument {
+		target = fmt.Sprintf("Aim for a complete, self-contained answer of approximately %d tokens. ", *maxTokens)
 	}
-	return s
+	return lengthDirective + target + "Finishing cleanly matters more than length: end on a complete sentence and NEVER stop " +
+		"mid-word, mid-list, or mid-code-fence. If you near the budget, wrap up gracefully rather " +
+		"than cutting off."
 }
 
 // FinalPrompt is the user message of the forced synthesis: bank identity, the history blocks
 // newest first within the token budget (shown oldest first), the question and the instructions.
 func FinalPrompt(enc *tokenizer.Encoding, query string, history []HistoryEntry, p BankProfile, additionalContext string,
-	maxContextTokens int, maxTokens *int, language string) string {
+	maxContextTokens int, maxTokens *int, language string, asDocument bool) string {
 	parts := bankIdentitySection(p, additionalContext)
 	if len(history) > 0 {
 		parts = append(parts, "\n## Retrieved Data (synthesize and reason from this data)")
@@ -298,7 +302,7 @@ func FinalPrompt(enc *tokenizer.Encoding, query string, history []HistoryEntry, 
 	}
 	parts = append(parts, "\n## Question\n"+query, "\n## Instructions\n"+finalInstructions)
 	if maxTokens != nil {
-		parts = append(parts, LengthDirective(maxTokens))
+		parts = append(parts, LengthDirective(maxTokens, asDocument))
 	}
 	return strings.Join(parts, "\n") + retain.OutputLanguageDirective(language)
 }
@@ -310,13 +314,13 @@ func DoneRequestPrompt(query string, maxTokens *int, language string, asDocument
 		doneRequestStop,
 		doneRequestAnswer,
 		"\n## Question\n" + query,
-		"\n## Instructions\n" + finalInstructions,
+		"\n## Instructions\n" + doneInstructions,
 	}
 	if asDocument {
 		parts = append(parts, documentShapeInstructions)
 	}
 	if maxTokens != nil {
-		parts = append(parts, LengthDirective(maxTokens))
+		parts = append(parts, LengthDirective(maxTokens, asDocument))
 	}
 	return strings.Join(parts, "\n") + retain.OutputLanguageDirective(language)
 }
@@ -333,7 +337,7 @@ func ChunkClaimsPrompt(query string, chunk []HistoryEntry) string {
 
 // ReducePrompt is the user message that writes the answer from every map call's claims.
 func ReducePrompt(query string, claimSections []string, p BankProfile, additionalContext string, maxTokens *int,
-	language string) string {
+	language string, asDocument bool) string {
 	parts := bankIdentitySection(p, additionalContext)
 	parts = append(parts, reduceEvidence)
 	for i, s := range claimSections {
@@ -341,7 +345,7 @@ func ReducePrompt(query string, claimSections []string, p BankProfile, additiona
 	}
 	parts = append(parts, "\n## Question\n"+query, reduceInstructions+finalInstructions)
 	if maxTokens != nil {
-		parts = append(parts, LengthDirective(maxTokens))
+		parts = append(parts, LengthDirective(maxTokens, asDocument))
 	}
 	return strings.Join(parts, "\n") + retain.OutputLanguageDirective(language)
 }
@@ -354,7 +358,7 @@ func FinalSystemPrompt(mission, language string, directives []Directive, tz *tim
 	}
 	role := defaultFinalRole
 	if mission != "" {
-		role = pyfmt.EscapeForPrompt(pyfmt.Strip(mission))
+		role = pyfmt.Strip(mission)
 	}
 	base, err := pyfmt.Format(finalSystemBase, nil, map[string]any{
 		"role_section": role, "grounding_boundary": groundingBoundary, "no_ids_rule": noIDsInTextRule,
@@ -362,7 +366,12 @@ func FinalSystemPrompt(mission, language string, directives []Directive, tz *tim
 	if err != nil {
 		return "", err
 	}
-	parts := []string{DirectivesSection(directives), base, retain.DefaultLanguageSection(finalLanguageRule, language),
+	rule := finalLanguageRule
+	if len(directives) > 0 {
+		rule += "\n- If a directive above specifies a response language, follow the directive — " +
+			"it takes precedence over this default."
+	}
+	parts := []string{DirectivesSection(directives), base, retain.DefaultLanguageSection(rule, language),
 		DirectivesReminder(directives), CurrentDatetimeSection(clk.Now(), tz)}
 	var kept []string
 	for _, p := range parts {
@@ -380,7 +389,7 @@ func MentalModelRefreshContext(name string, delta bool) string {
 		panic(err)
 	}
 	if delta {
-		return head + mmRefreshContextDelta
+		return head
 	}
 	return head + mmRefreshContextTime
 }

@@ -21,6 +21,14 @@ type LinkRows struct {
 // SHARE lock on the units it references (sorted), and drops links whose endpoints are gone.
 func (s *Store) BulkInsertLinks(ctx context.Context, c *tx.Conn, r LinkRows, bankID, nilEntityUUID string, chunkSize int) error {
 	table, mu := s.Table(ctx, "memory_links"), s.Table(ctx, "memory_units")
+	if len(r.From) > chunkSize {
+		// A later chunk can need an id below one an earlier chunk holds: take every endpoint first.
+		all := slices.Concat(r.From, r.To)
+		slices.Sort(all)
+		if _, err := c.Exec(ctx, "SELECT id FROM "+mu+" WHERE id = ANY($1::uuid[]) ORDER BY id FOR KEY SHARE", slices.Compact(all)); err != nil {
+			return err
+		}
+	}
 	for start := 0; start < len(r.From); start += chunkSize {
 		end := min(start+chunkSize, len(r.From))
 		seen := map[string]bool{}

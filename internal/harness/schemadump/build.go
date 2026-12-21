@@ -13,7 +13,7 @@ import (
 type Render func(p ddl.Params) (string, error)
 
 // Build creates the schemas in the empty database at dbURL from the templates: the extensions in
-// public, then each schema in turn; the first is the configured one (routines, DocFK). It returns
+// public, then each schema in turn; the first is the configured one (routines). It returns
 // the canonical dump after the first schema and after all of them.
 func Build(ctx context.Context, pgBin, dbURL string, dim int, schemas []string, objects, routines Render) (first, all []byte, err error) {
 	conn, err := pgx.Connect(ctx, dbURL)
@@ -27,7 +27,7 @@ func Build(ctx context.Context, pgBin, dbURL string, dim int, schemas []string, 
 		}
 	}
 	for i, s := range schemas {
-		p := ddl.Params{Schema: pgx.Identifier{s}.Sanitize(), Dim: dim, DocFK: i == 0}
+		p := ddl.Params{Schema: pgx.Identifier{s}.Sanitize(), Dim: dim}
 		sql := "CREATE SCHEMA IF NOT EXISTS " + p.Schema + ";\n"
 		if i == 0 {
 			r, err := routines(p)

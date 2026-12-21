@@ -28,7 +28,7 @@
     {
       "name": "05-edit",
       "kind": "http",
-      "endpoint": "PATCH /v1/default/banks/cu-obs/memories/e9b846f4-37bd-4a6d-bdd1-1f2b5754a8e3",
+      "endpoint": "PATCH /v1/default/banks/cu-obs/memories/48275446-82ff-4ef2-9859-087d2a5bcd6f",
       "status": 200
     },
     {
@@ -38,7 +38,7 @@
     {
       "name": "07-invalidate",
       "kind": "http",
-      "endpoint": "PATCH /v1/default/banks/cu-obs/memories/e9b846f4-37bd-4a6d-bdd1-1f2b5754a8e3",
+      "endpoint": "PATCH /v1/default/banks/cu-obs/memories/48275446-82ff-4ef2-9859-087d2a5bcd6f",
       "status": 200
     },
     {
@@ -48,7 +48,7 @@
     {
       "name": "09-revert",
       "kind": "http",
-      "endpoint": "PATCH /v1/default/banks/cu-obs/memories/e9b846f4-37bd-4a6d-bdd1-1f2b5754a8e3",
+      "endpoint": "PATCH /v1/default/banks/cu-obs/memories/48275446-82ff-4ef2-9859-087d2a5bcd6f",
       "status": 200
     },
     {
@@ -99,9 +99,9 @@
           "total_tokens": 5
         },
         "upstream": {
-          "prompt_tokens": 16674,
+          "prompt_tokens": 15458,
           "completion_tokens": 239,
-          "total_tokens": 16913
+          "total_tokens": 15697
         }
       },
       "embeddings": {

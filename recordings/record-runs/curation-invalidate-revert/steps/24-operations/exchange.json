@@ -9,9 +9,9 @@
     "offset": 0,
     "operations": [
       {
-        "id": "3af31e05-acc3-40e0-be4f-b6a0dcc3b5f0",
+        "id": "df4814e5-7fba-4818-b367-fc0475a048ac",
         "task_type": "graph_maintenance",
-        "operation_id": "3af31e05-acc3-40e0-be4f-b6a0dcc3b5f0",
+        "operation_id": "df4814e5-7fba-4818-b367-fc0475a048ac",
         "operation_type": "graph_maintenance",
         "items_count": 0,
         "document_id": null,
@@ -20,6 +20,8 @@
         "details": null,
         "created_at": "2026-03-01T09:06:00+00:00",
         "updated_at": "2026-03-01T09:06:00+00:00",
+        "started_at": "2026-03-01T09:06:00+00:00",
+        "completed_at": "2026-03-01T09:06:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -27,9 +29,9 @@
         "progress": null
       },
       {
-        "id": "035fdc1c-38fd-420d-8e86-4feb91846a06",
+        "id": "ebfc519b-c9d7-41f3-9057-8d4d439ddb14",
         "task_type": "graph_maintenance",
-        "operation_id": "035fdc1c-38fd-420d-8e86-4feb91846a06",
+        "operation_id": "ebfc519b-c9d7-41f3-9057-8d4d439ddb14",
         "operation_type": "graph_maintenance",
         "items_count": 0,
         "document_id": null,
@@ -38,6 +40,8 @@
         "details": null,
         "created_at": "2026-03-01T09:05:00+00:00",
         "updated_at": "2026-03-01T09:05:00+00:00",
+        "started_at": "2026-03-01T09:05:00+00:00",
+        "completed_at": "2026-03-01T09:05:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -45,9 +49,9 @@
         "progress": null
       },
       {
-        "id": "364d12f0-09d0-400b-95e1-2a6d8b709cfb",
+        "id": "a5179cd4-9e33-4ba3-9e0d-c582d440ca51",
         "task_type": "graph_maintenance",
-        "operation_id": "364d12f0-09d0-400b-95e1-2a6d8b709cfb",
+        "operation_id": "a5179cd4-9e33-4ba3-9e0d-c582d440ca51",
         "operation_type": "graph_maintenance",
         "items_count": 0,
         "document_id": null,
@@ -56,6 +60,8 @@
         "details": null,
         "created_at": "2026-03-01T09:04:00+00:00",
         "updated_at": "2026-03-01T09:04:00+00:00",
+        "started_at": "2026-03-01T09:04:00+00:00",
+        "completed_at": "2026-03-01T09:04:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -63,9 +69,9 @@
         "progress": null
       },
       {
-        "id": "0e90195f-8bdc-4da0-b8ee-f1bacb80690e",
+        "id": "8dd65ce3-5fb5-4943-b71e-803a5f8e1344",
         "task_type": "graph_maintenance",
-        "operation_id": "0e90195f-8bdc-4da0-b8ee-f1bacb80690e",
+        "operation_id": "8dd65ce3-5fb5-4943-b71e-803a5f8e1344",
         "operation_type": "graph_maintenance",
         "items_count": 0,
         "document_id": null,
@@ -74,6 +80,8 @@
         "details": null,
         "created_at": "2026-03-01T09:03:00+00:00",
         "updated_at": "2026-03-01T09:03:00+00:00",
+        "started_at": "2026-03-01T09:03:00+00:00",
+        "completed_at": "2026-03-01T09:03:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -81,9 +89,9 @@
         "progress": null
       },
       {
-        "id": "530432c2-5353-4420-aca1-7f7e3f89727d",
+        "id": "d98d744e-b2cd-4a81-9ac7-badf1a8777a1",
         "task_type": "graph_maintenance",
-        "operation_id": "530432c2-5353-4420-aca1-7f7e3f89727d",
+        "operation_id": "d98d744e-b2cd-4a81-9ac7-badf1a8777a1",
         "operation_type": "graph_maintenance",
         "items_count": 0,
         "document_id": null,
@@ -92,6 +100,8 @@
         "details": null,
         "created_at": "2026-03-01T09:01:00+00:00",
         "updated_at": "2026-03-01T09:01:00+00:00",
+        "started_at": "2026-03-01T09:01:00+00:00",
+        "completed_at": "2026-03-01T09:01:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -99,9 +109,9 @@
         "progress": null
       },
       {
-        "id": "ba34c2c3-d0a8-42cc-ab7d-c27b6f69c11a",
+        "id": "0405b25f-3da3-4208-b935-b3cc71543132",
         "task_type": "batch_retain",
-        "operation_id": "ba34c2c3-d0a8-42cc-ab7d-c27b6f69c11a",
+        "operation_id": "0405b25f-3da3-4208-b935-b3cc71543132",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "valley",
@@ -110,6 +120,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -117,9 +129,9 @@
         "progress": null
       },
       {
-        "id": "5714b230-d20c-4d6d-9471-e17c0c8566c6",
+        "id": "d21b034b-3d40-4870-afb9-8c497e1c30ef",
         "task_type": "retain",
-        "operation_id": "5714b230-d20c-4d6d-9471-e17c0c8566c6",
+        "operation_id": "d21b034b-3d40-4870-afb9-8c497e1c30ef",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "valley",
@@ -128,6 +140,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": "2026-03-01T09:00:00+00:00",
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -150,6 +164,7 @@
     "offset": 0,
     "operations": [
       {
+        "completed_at": "T0+360.000000",
         "created_at": "T0+360.000000",
         "details": null,
         "document_id": null,
@@ -163,11 +178,13 @@
         "operation_type": "graph_maintenance",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+360.000000",
         "status": "completed",
         "task_type": "graph_maintenance",
         "updated_at": "T0+360.000000"
       },
       {
+        "completed_at": "T0+300.000000",
         "created_at": "T0+300.000000",
         "details": null,
         "document_id": null,
@@ -181,11 +198,13 @@
         "operation_type": "graph_maintenance",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+300.000000",
         "status": "completed",
         "task_type": "graph_maintenance",
         "updated_at": "T0+300.000000"
       },
       {
+        "completed_at": "T0+240.000000",
         "created_at": "T0+240.000000",
         "details": null,
         "document_id": null,
@@ -199,11 +218,13 @@
         "operation_type": "graph_maintenance",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+240.000000",
         "status": "completed",
         "task_type": "graph_maintenance",
         "updated_at": "T0+240.000000"
       },
       {
+        "completed_at": "T0+180.000000",
         "created_at": "T0+180.000000",
         "details": null,
         "document_id": null,
@@ -217,11 +238,13 @@
         "operation_type": "graph_maintenance",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+180.000000",
         "status": "completed",
         "task_type": "graph_maintenance",
         "updated_at": "T0+180.000000"
       },
       {
+        "completed_at": "T0+60.000000",
         "created_at": "T0+60.000000",
         "details": null,
         "document_id": null,
@@ -235,11 +258,13 @@
         "operation_type": "graph_maintenance",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+60.000000",
         "status": "completed",
         "task_type": "graph_maintenance",
         "updated_at": "T0+60.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "valley",
@@ -253,11 +278,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+0.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "valley",
@@ -279,6 +306,7 @@
           "total": 1
         },
         "retry_count": 0,
+        "started_at": "T0+0.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+0.000000"

@@ -1,0 +1,1137 @@
+{
+ "collected_expected": 122,
+ "env_patch": "harness/systest/env-phase4.patch",
+ "env_patch_sha256": "9650621b2d6fd0169523f95345642ef20bf03cbbb2a942f41014e49fe9fce26d",
+ "invariants": {
+  "tests/test_25b_document_history.py::test_an_edit_and_its_rebuild_are_both_on_the_document_timeline": [
+   "links_semantic_self_once"
+  ],
+  "tests/test_62_operation_failures.py::test_a_failed_operation_can_be_retried_after_the_cause_is_fixed": [
+   "queue_i6_completed_clean"
+  ],
+  "tests/test_65_provider_outages.py::test_a_failed_async_update_keeps_the_previous_version_until_its_retry": [
+   "queue_i6_completed_clean"
+  ]
+ },
+ "list": "harness/systest/phase4-full.txt",
+ "reference": "hindsight-api-slim==1.3.3 (PyPI wheel, .venv-ref); hindsight-system-tests from tag v1.3.3",
+ "runs": [
+  {
+   "collected": 122,
+   "passed": 122,
+   "wall_seconds": 300.0
+  },
+  {
+   "collected": 122,
+   "passed": 122,
+   "wall_seconds": 299.9
+  },
+  {
+   "collected": 122,
+   "passed": 122,
+   "wall_seconds": 299.0
+  }
+ ],
+ "same_passed_set": true,
+ "same_passed_set_except_flaky": true,
+ "tests": {
+  "tests/test_100_rollout_hands_back_work.py::test_a_rollout_hands_in_flight_work_to_the_new_pod": {
+   "duration": 13.639,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_102_observation_tree_shows_what_each_scope_learned.py::test_a_rewritten_observation_shows_its_new_text_in_the_same_file": {
+   "duration": 3.809,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_102_observation_tree_shows_what_each_scope_learned.py::test_each_team_sees_only_its_own_observations": {
+   "duration": 2.465,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_115_retried_replace_keeps_the_newer_version.py::test_a_retried_older_replace_leaves_the_newer_version_in_place": {
+   "duration": 5.283,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_116_a_blocked_retain_fails_once.py::test_a_blocked_async_retain_fails_without_a_retry": {
+   "duration": 2.036,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_116_a_blocked_retain_fails_once.py::test_a_blocked_retain_answers_422": {
+   "duration": 1.044,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_125_a_retried_append_keeps_its_place.py::test_a_retried_append_lands_before_the_turn_sent_after_it": {
+   "duration": 2.574,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_125_an_observation_names_only_its_scopes_entities.py::test_the_company_scope_reads_no_label_only_the_private_fact_carries": {
+   "duration": 1.752,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_125_an_observation_names_only_its_scopes_entities.py::test_the_private_fact_keeps_its_own_entities": {
+   "duration": 1.519,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_127_a_wider_scope_leaves_a_narrower_ones_observation_alone.py::test_the_app_scope_does_not_rewrite_the_ios_observation": {
+   "duration": 2.208,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_128_an_older_fact_brings_no_raw_sentence_into_a_missioned_scope.py::test_an_older_fact_leaves_the_company_observation_as_the_mission_wrote_it": {
+   "duration": 2.247,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_19_append_contention.py::test_a_burst_of_appends_to_one_document_loses_nothing": {
+   "duration": 3.089,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_20_consolidation.py::test_an_observation_is_recallable_on_its_own": {
+   "duration": 1.472,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_20_consolidation.py::test_raw_recall_is_unaffected_by_the_observation": {
+   "duration": 1.703,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_20_consolidation.py::test_reading_a_fact_alone_agrees_with_the_listing": {
+   "duration": 1.46,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_20_consolidation.py::test_the_facts_behind_it_survive": {
+   "duration": 1.776,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_20_consolidation.py::test_the_observation_cites_evidence_that_resolves": {
+   "duration": 1.911,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_20_consolidation.py::test_the_observation_is_written": {
+   "duration": 8.427,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_21_consolidation_failure.py::test_no_fact_is_lost_to_a_failed_round": {
+   "duration": 1.451,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_21_consolidation_failure.py::test_reading_a_failed_fact_alone_shows_the_failure": {
+   "duration": 1.681,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_21_consolidation_failure.py::test_recovery_is_explicit_and_clears_the_backlog": {
+   "duration": 42.025,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_21_consolidation_failure.py::test_the_facts_still_answer_recalls": {
+   "duration": 1.781,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_21_consolidation_failure.py::test_the_failure_is_visible_in_the_bank_stats": {
+   "duration": 1.46,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_21_consolidation_failure.py::test_the_operation_does_not_wedge": {
+   "duration": 1.477,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_21b_consolidation_outage.py::test_an_outage_keeps_the_facts_pending_and_consolidates_them_once_it_ends": {
+   "duration": 10.132,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_22_consolidation_safety_nets.py::test_a_fact_ignored_twice_gets_a_call_of_its_own": {
+   "duration": 1.687,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_22_consolidation_safety_nets.py::test_a_fact_the_answer_ignores_is_re_asked_on_its_own": {
+   "duration": 1.671,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_22_consolidation_safety_nets.py::test_a_folding_delete_moves_its_evidence_to_the_survivor": {
+   "duration": 2.291,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_22_consolidation_safety_nets.py::test_a_lone_fact_the_answer_ignores_is_not_re_asked": {
+   "duration": 1.431,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_22_consolidation_safety_nets.py::test_a_malformed_fact_id_does_not_fail_the_batch": {
+   "duration": 2.149,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_22_consolidation_safety_nets.py::test_a_merge_into_an_unnamed_observation_re_queues_its_evidence": {
+   "duration": 2.16,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_22_consolidation_safety_nets.py::test_a_plain_delete_retires_its_evidence": {
+   "duration": 2.155,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_22_consolidation_safety_nets.py::test_an_update_aimed_at_the_new_fact_is_recorded_as_a_create": {
+   "duration": 1.96,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_22_observation_merge.py::test_both_rounds_of_facts_are_still_there": {
+   "duration": 2.173,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_22_observation_merge.py::test_recall_returns_the_merged_statement_once": {
+   "duration": 2.158,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_22_observation_merge.py::test_recall_says_how_many_facts_back_it": {
+   "duration": 2.175,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_22_observation_merge.py::test_the_bank_holds_one_observation_not_two": {
+   "duration": 2.169,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_22_observation_merge.py::test_the_evidence_accumulates_across_rounds": {
+   "duration": 2.157,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_23_contradiction.py::test_a_recall_does_not_return_both_sides_of_the_contradiction": {
+   "duration": 2.17,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_23_contradiction.py::test_only_the_current_observation_remains": {
+   "duration": 1.928,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_23_contradiction.py::test_retiring_an_observation_does_not_retire_its_evidence": {
+   "duration": 2.168,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_24_observation_scope_globs.py::test_a_client_that_declares_its_scopes_keeps_them": {
+   "duration": 1.939,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_24_observation_scope_globs.py::test_memories_from_different_sources_consolidate_by_topic": {
+   "duration": 2.204,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_24_observation_scope_globs.py::test_storing_the_same_notes_again_keeps_the_bank_scope": {
+   "duration": 3.159,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_24_observation_scopes.py::test_an_empty_scope_list_is_not_the_global_scope": {
+   "duration": 1.479,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_24_observation_scopes.py::test_an_explicit_scope_list_takes_exactly_those_combinations": {
+   "duration": 1.744,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_24_observation_scopes.py::test_by_default_the_tags_are_one_scope": {
+   "duration": 1.914,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_24_observation_scopes.py::test_existing_documents_can_move_to_the_shared_scope": {
+   "duration": 2.686,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_24_observation_scopes.py::test_moving_to_the_same_scopes_rebuilds_nothing": {
+   "duration": 1.73,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_24_observation_scopes.py::test_one_scope_is_recallable_without_the_other": {
+   "duration": 1.479,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_24_observation_scopes.py::test_per_tag_gives_each_tag_its_own_observation": {
+   "duration": 1.492,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_24_observation_scopes.py::test_renaming_a_tag_moves_the_explicit_scopes_with_it[add-remove]": {
+   "duration": 2.2,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_24_observation_scopes.py::test_renaming_a_tag_moves_the_explicit_scopes_with_it[full-set]": {
+   "duration": 1.977,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_24_observation_scopes.py::test_shared_puts_everything_in_one_untagged_scope": {
+   "duration": 1.476,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_24_observation_scopes.py::test_the_bank_lists_the_scopes_it_holds": {
+   "duration": 1.935,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_25_observation_lifecycle.py::test_a_cleared_observation_stops_answering_recalls": {
+   "duration": 1.77,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_25_observation_lifecycle.py::test_clearing_observations_leaves_every_fact_behind": {
+   "duration": 1.701,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_25_observation_lifecycle.py::test_clearing_one_memory_retries_it_even_when_nothing_was_drawn_from_it": {
+   "duration": 2.13,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_25_observation_lifecycle.py::test_deleting_the_source_document_takes_the_observation_with_it": {
+   "duration": 2.165,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_25_observation_lifecycle.py::test_the_starting_point": {
+   "duration": 1.654,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_25b_document_history.py::test_an_edit_and_its_rebuild_are_both_on_the_document_timeline": {
+   "duration": 2.617,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_25c_consolidation_answer_per_fact.py::test_an_ended_observation_is_rewritten_and_the_new_one_recorded": {
+   "duration": 2.402,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_25c_consolidation_answer_per_fact.py::test_chatter_records_nothing_and_is_not_asked_again": {
+   "duration": 2.217,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_26_trigger_consolidation.py::test_a_trigger_drains_the_backlog_with_auto_consolidation_off": {
+   "duration": 2.148,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_26_trigger_consolidation.py::test_a_trigger_over_an_already_consolidated_bank_is_harmless": {
+   "duration": 2.136,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_26_trigger_consolidation.py::test_a_trigger_reports_the_operation_it_started": {
+   "duration": 1.892,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_26_trigger_consolidation.py::test_triggering_again_while_work_is_queued_is_deduplicated": {
+   "duration": 2.152,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_27_observations_in_recall.py::test_a_bank_can_prefer_observations_for_callers_that_never_ask": {
+   "duration": 1.684,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_27_observations_in_recall.py::test_by_default_the_synthesis_and_its_evidence_both_come_back": {
+   "duration": 1.449,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_27_observations_in_recall.py::test_preferring_observations_drops_the_facts_they_superseded": {
+   "duration": 1.668,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_27_observations_in_recall.py::test_source_facts_are_absent_unless_asked_for": {
+   "duration": 1.679,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_27_observations_in_recall.py::test_the_evidence_is_still_reachable_as_provenance": {
+   "duration": 1.438,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_28_consolidation_serialisation.py::test_a_burst_of_requests_produces_one_pass": {
+   "duration": 2.179,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_28_consolidation_serialisation.py::test_a_second_request_joins_the_run_already_in_flight": {
+   "duration": 1.437,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_28_consolidation_serialisation.py::test_the_facts_survive_the_burst": {
+   "duration": 2.156,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_28_consolidation_serialisation.py::test_the_observation_layer_survives_the_burst": {
+   "duration": 2.134,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_29_consolidation_strategies.py::test_a_later_strategy_never_fills_the_winners_gaps": {
+   "duration": 1.685,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_29_consolidation_strategies.py::test_a_malformed_strategy_is_ignored_rather_than_breaking_consolidation": {
+   "duration": 1.714,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_29_consolidation_strategies.py::test_a_strategy_may_set_the_cap_without_touching_the_mission": {
+   "duration": 1.473,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_29_consolidation_strategies.py::test_each_scope_is_consolidated_under_its_own_mission": {
+   "duration": 1.698,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_29_consolidation_strategies.py::test_one_strategy_can_claim_several_scopes": {
+   "duration": 1.487,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_29_consolidation_strategies.py::test_strategies_win_over_the_deprecated_scope_limits": {
+   "duration": 1.712,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_29_consolidation_strategies.py::test_tags_match_all_claims_a_scope_that_also_has_other_tags": {
+   "duration": 1.495,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_29_consolidation_strategies.py::test_tags_match_exact_refuses_a_scope_with_extra_tags": {
+   "duration": 1.498,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_29_consolidation_strategies.py::test_the_deprecated_field_still_applies_where_no_strategy_claims": {
+   "duration": 1.468,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_29_consolidation_strategies.py::test_the_preview_shows_which_existing_scopes_each_rule_would_take": {
+   "duration": 1.498,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_29_consolidation_strategies.py::test_when_two_strategies_claim_a_scope_the_first_one_wins": {
+   "duration": 1.574,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_45_tag_groups.py::test_a_group_matching_nothing_returns_nothing": {
+   "duration": 1.53,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_45_tag_groups.py::test_a_single_leaf_behaves_like_the_flat_parameter": {
+   "duration": 1.556,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_45_tag_groups.py::test_and_requires_both_leaves": {
+   "duration": 1.585,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_45_tag_groups.py::test_not_excludes_what_it_names": {
+   "duration": 1.559,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_45_tag_groups.py::test_operators_nest": {
+   "duration": 1.536,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_45_tag_groups.py::test_or_admits_either_leaf": {
+   "duration": 1.624,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_60_async_operations.py::test_an_async_retain_returns_an_operation_to_follow": {
+   "duration": 1.403,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_60_async_operations.py::test_operations_are_listed_for_the_bank": {
+   "duration": 1.622,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_60_async_operations.py::test_replaying_an_operation_id_does_not_store_it_twice": {
+   "duration": 1.634,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_60_async_operations.py::test_the_list_and_the_single_read_name_fields_the_same": {
+   "duration": 1.613,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_60_async_operations.py::test_the_operation_says_what_it_actually_stored": {
+   "duration": 1.611,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_60_async_operations.py::test_the_work_really_happened": {
+   "duration": 1.833,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_60_async_operations.py::test_two_different_ids_are_two_different_operations": {
+   "duration": 1.407,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_62_operation_failures.py::test_a_batch_retain_reports_a_parent_over_its_items": {
+   "duration": 1.629,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_62_operation_failures.py::test_a_failed_operation_can_be_retried_after_the_cause_is_fixed": {
+   "duration": 2.999,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_62_operation_failures.py::test_a_failed_retain_is_visible_with_its_error": {
+   "duration": 1.975,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_62_operation_failures.py::test_the_parent_is_excluded_when_a_caller_asks_for_leaves_only": {
+   "duration": 1.396,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_64_webhooks.py::test_a_delivery_reaches_the_endpoint": {
+   "duration": 1.488,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_64_webhooks.py::test_a_link_local_metadata_address_is_refused": {
+   "duration": 0.968,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_64_webhooks.py::test_a_loopback_destination_is_refused": {
+   "duration": 0.955,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_64_webhooks.py::test_an_async_retain_event_names_the_operation_the_caller_was_given": {
+   "duration": 1.648,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_64_webhooks.py::test_the_delivery_is_signed_with_the_shared_secret": {
+   "duration": 1.474,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_64_webhooks.py::test_the_event_type_travels_in_a_header_too": {
+   "duration": 1.477,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_64_webhooks.py::test_the_payload_says_what_happened": {
+   "duration": 1.704,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_64_webhooks.py::test_the_receiver_can_dedupe_and_match_the_delivery_log": {
+   "duration": 1.501,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_64_webhooks.py::test_the_server_records_the_delivery_as_completed": {
+   "duration": 1.7,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_65_provider_auth_rejection.py::test_a_provider_outage_is_still_retried": {
+   "duration": 3.595,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_65_provider_auth_rejection.py::test_a_rejected_key_fails_the_retain_on_the_first_attempt[401]": {
+   "duration": 1.529,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_65_provider_auth_rejection.py::test_a_rejected_key_fails_the_retain_on_the_first_attempt[403]": {
+   "duration": 1.532,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_65_provider_outages.py::test_a_failed_async_update_keeps_the_previous_version_until_its_retry": {
+   "duration": 3.535,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_65_provider_outages.py::test_a_first_retain_during_an_outage_leaves_no_document_behind": {
+   "duration": 1.713,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_65_provider_outages.py::test_a_model_outage_during_an_update_keeps_the_previous_version": {
+   "duration": 2.013,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_65_provider_outages.py::test_a_retain_deferred_to_a_quota_reset_runs_now_on_retry": {
+   "duration": 2.885,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_65_provider_outages.py::test_a_retain_during_a_known_embeddings_outage_waits_without_paying_for_extraction": {
+   "duration": 2.672,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  "tests/test_65_provider_outages.py::test_an_embeddings_outage_during_an_update_keeps_the_previous_version": {
+   "duration": 2.246,
+   "status": "passed",
+   "statuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  }
+ }
+}

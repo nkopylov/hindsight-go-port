@@ -174,7 +174,7 @@ func SortByLockOrder(links []Link) {
 	copy(links, sorted)
 }
 
-// IndexError is raised when a fact with causal relations has no unit id.
+// IndexError is raised when a fact has no unit id.
 type IndexError struct{ Index, Len int }
 
 func (e *IndexError) Error() string {
@@ -184,14 +184,8 @@ func (e *IndexError) Error() string {
 // CausalLinks turns per-fact causal relations into weight-1.0 links between the facts' units,
 // skipping relation types outside allowed, targets outside the batch and self-links.
 func CausalLinks(unitIDs []string, relationsPerFact [][]CausalRelation, allowed []string) ([]Link, error) {
-	if len(unitIDs) == 0 || len(relationsPerFact) == 0 {
-		return nil, nil
-	}
 	var links []Link
 	for factIdx, rels := range relationsPerFact {
-		if len(rels) == 0 {
-			continue
-		}
 		if factIdx >= len(unitIDs) {
 			return nil, &IndexError{Index: factIdx, Len: len(unitIDs)}
 		}

@@ -6,7 +6,7 @@ Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, 
 
 --- a/hindsight_api/engine/memories/pg/entity_resolver.py
 +++ b/hindsight_api/engine/memories/pg/entity_resolver.py
-@@ -910,7 +910,7 @@
+@@ -920,7 +920,7 @@
                              WHERE e.bank_id = $1
                                AND e.entity_kind != 'label'
                                AND LOWER(e.canonical_name) % LOWER(q.query_text)

@@ -1,4 +1,4 @@
-"""Builds baselines/python-1.3.0/systest.json from the results files of run-systest.sh (plan P0.18).
+"""Builds baselines/python-1.3.3/systest.json from the results files of run-systest.sh (plan P0.18).
 
 A test whose status differs between runs is flaky; its reason comes from --flaky-reasons
 (JSON {nodeid: reason}). Exit 1 if a flaky test has no reason, the passed sets differ outside
@@ -19,7 +19,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("results", nargs="+", type=Path)
     ap.add_argument("--collected", type=Path, required=True, help="last line of `pytest --collect-only -q`")
-    ap.add_argument("--flaky-reasons", type=Path, default=Path("baselines/python-1.3.0/systest-flaky.json"))
+    ap.add_argument("--flaky-reasons", type=Path, default=Path("baselines/python-1.3.3/systest-flaky.json"))
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
 
@@ -59,7 +59,7 @@ def main() -> int:
             print(f"passed set differs without a flaky reason: {nodeid}", file=sys.stderr)
             ok = False
     out = {
-        "reference": "hindsight-api-slim==1.3.0 (PyPI wheel, .venv-ref); hindsight-system-tests from tag v1.3.0",
+        "reference": "hindsight-api-slim==1.3.3 (PyPI wheel, .venv-ref); hindsight-system-tests from tag v1.3.3",
         "collected_expected": expected,
         "runs": summary,
         "same_passed_set": all(p == passed[0] for p in passed),

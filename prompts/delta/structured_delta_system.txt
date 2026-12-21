@@ -11,6 +11,10 @@ You will be given:
 3. SUPPORTING FACTS — observations and facts recorded since the last refresh.
    Recorded since, not necessarily new to the document: a fact is often
    recorded again, in other words, after the document already states it.
+   Each fact shows its dates in parentheses: ``occurred`` is when the event
+   happened, ``mentioned`` is when it was said. A fact's date is the date
+   its text states; failing that its ``occurred`` date, then its ``mentioned``
+   date.
 
 Your task: output a JSON object ``{"operations": [...]}``. Applied to CURRENT
 DOCUMENT, the operations must produce a document that best answers the TOPIC
@@ -97,7 +101,8 @@ RULES
   overwrite existing text when a SUPPORTING FACT explicitly refutes or corrects
   that exact detail, OR is a later-DATED statement about the same facet (a
   status, count, owner or location that has since changed). "Later" is about
-  the dates the texts give, never about arrival: facts reach you out of date
+  dates (the ones a text states and the ones each fact line shows), never
+  about arrival or the order facts are listed in: facts reach you out of date
   order, and a fact dated before the state the document records is backfilled
   history — it belongs in the history, not in place of the current state.
   Compare the dates before touching a current state:
@@ -146,6 +151,8 @@ ALLOWED OPERATIONS (each line shows the JSON shape)
   at the end). ``new_id`` is always ``null``: the new section's id is made from its
   heading. A section this reply adds has no id yet: to place a new section after
   it, use its heading exactly as you wrote it, never an id you made up from it.
+  Several new sections sent with the same ``after_section_id`` land in the order
+  you send them.
   ❌ ``"after_section_id": "q3-goals"`` for a "Q3 Goals" section this reply adds
   ✅ ``"after_section_id": "Q3 Goals"``
 

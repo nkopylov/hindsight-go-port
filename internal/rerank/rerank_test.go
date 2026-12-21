@@ -3,6 +3,7 @@ package rerank
 import (
 	"context"
 	"math"
+	"strings"
 	"testing"
 	"time"
 
@@ -54,5 +55,22 @@ func TestPortedPairs(t *testing.T) {
 	c := &recall.MergedCandidate{Retrieval: &recall.RetrievalResult{Text: "hi", Context: &ctx, OccurredStart: &at}}
 	if got := Pairs("q", []*recall.MergedCandidate{c})[0][1]; got != "[Date: May 08, 2023 (2023-05-08)] chat: hi" {
 		t.Errorf("pair %q", got)
+	}
+}
+
+// Port of test_decision_reranker.py test_a_huge_per_memory_context_does_not_push_the_memory_out
+// (0bf8178a2): each memory keeps its cut context, then its own text whole.
+func TestPortedPairsCapContext(t *testing.T) {
+	huge := strings.Repeat("transcript line\n", 2500)
+	a, b := "a "+huge, "b "+huge
+	pairs := Pairs("q", []*recall.MergedCandidate{
+		{Retrieval: &recall.RetrievalResult{Text: "THE MEMORY A", Context: &a}},
+		{Retrieval: &recall.RetrievalResult{Text: "THE MEMORY B", Context: &b}},
+	})
+	for i, want := range []struct{ start, end string }{{"a transcript", "...: THE MEMORY A"}, {"b transcript", "...: THE MEMORY B"}} {
+		doc := pairs[i][1]
+		if !strings.HasPrefix(doc, want.start) || !strings.HasSuffix(doc, want.end) || len(doc) >= 300 {
+			t.Errorf("pair %d: %d bytes, %q...%q", i, len(doc), doc[:20], doc[len(doc)-20:])
+		}
 	}
 }

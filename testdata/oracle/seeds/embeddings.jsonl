@@ -3,3 +3,4 @@
 {"fn": "embeddings.truncate_inputs", "args": {"texts": ["one two three four five six"], "max_input_tokens": 5, "model": "m", "query_prefix": "query: ", "input_type": "query"}, "expect": "ok"}
 {"fn": "embeddings.truncate_inputs", "args": {"texts": ["x y"], "max_input_tokens": 1, "model": "m", "passage_prefix": "a long passage prefix"}, "expect": "ok"}
 {"fn": "embeddings.truncate_inputs", "args": {"texts": ["x"], "max_input_tokens": 3, "model": "m", "input_type": "bogus"}, "expect": "OracleArgError"}
+{"fn": "embeddings.tei_remote", "args": {"env": {"HINDSIGHT_API_EMBEDDINGS_PROVIDER": "tei", "HINDSIGHT_API_EMBEDDINGS_TEI_URL": "{url}"}, "replies": [{"body": "{\"model_id\": \"m\"}"}, {"body": "[[0.5, 0.25]]"}], "calls": [{"texts": ["a"], "input_type": "document"}]}, "expect": "ok"}

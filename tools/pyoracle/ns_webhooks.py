@@ -75,3 +75,24 @@ def _deliver(a):
     finally:
         me_mod.datetime, me_mod.acquire_with_retry = saved
     return {"sent": sent, "executed": executed, "outcome": outcome}
+
+
+def seeds():
+    now = "2026-03-14T12:00:00+00:00"
+    retried = {
+        "type": "webhook_delivery",
+        "url": "https://example.com/hook",
+        "secret": "s",
+        "event_type": "retain.completed",
+        "payload": "{}",
+        "event_id": "e",
+        "http_config": {"headers": {"X-Custom": "kept"}},
+        "_retry_count": 1,
+        "_operation_id": "00000000-0000-4000-8000-000000000001",
+    }
+    bare = {"type": "webhook_delivery", "event_type": "retain.completed", "payload": "{}"}
+    return [
+        ("webhooks.deliver", {"task": retried, "signing": True, "now": now,
+                              "reply": {"kind": "upstream", "status": 503, "body": "down", "url": "https://example.com/hook"}}, "ok"),
+        ("webhooks.deliver", {"task": bare, "now": now, "reply": {"kind": "ok", "status": 200, "body": "ok"}}, "ok"),
+    ]

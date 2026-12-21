@@ -12,6 +12,7 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/db/schema"
+	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/operations"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
@@ -215,13 +216,14 @@ func RefreshMentalModel(ctx context.Context, e *engine.Engine, rc *engine.Reques
 	if err != nil {
 		return nil, err
 	}
-	if !o.Automatic && res.Deduplicated {
-		if err := clearRefreshPark(ctx, e, res.OperationID, bankID); err != nil {
+	// Upgrade before releasing the park: once released, a worker can claim the row before the upgrade.
+	if o.Mode == "full" && res.Deduplicated {
+		if err := upgradeQueuedRefreshToFull(ctx, e, res.OperationID, bankID); err != nil {
 			return nil, err
 		}
 	}
-	if o.Mode == "full" && res.Deduplicated {
-		if err := upgradeQueuedRefreshToFull(ctx, e, res.OperationID, bankID); err != nil {
+	if !o.Automatic && res.Deduplicated {
+		if err := clearRefreshPark(ctx, e, res.OperationID, bankID); err != nil {
 			return nil, err
 		}
 	}
@@ -378,34 +380,42 @@ func retractedModels(ctx context.Context, e *engine.Engine, bankID string) ([]st
 		}
 		var affected []string
 		for _, id := range ids {
-			var raw *string
-			if err := c.QueryRow(ctx, "SELECT reflect_response FROM "+mm+" WHERE bank_id = $1 AND id = $2", bankID, id).Scan(&raw); err != nil &&
-				!errors.Is(err, pgx.ErrNoRows) {
-				return nil, err
-			}
-			cited, err := citedFactIDs(raw)
+			gone, err := HasRetractedGrounding(ctx, e, c.Conn, bankID, id)
 			if err != nil {
 				return nil, err
 			}
-			if len(cited) == 0 {
-				continue
-			}
-			var parsed []uuid.UUID
-			for _, s := range cited {
-				if u, ok := operations.ParseUUID(s); ok {
-					parsed = append(parsed, u)
-				}
-			}
-			live, err := store.LiveMemoryIDs(ctx, c.Conn, bankID, parsed)
-			if err != nil {
-				return nil, err
-			}
-			if len(live) < len(cited) {
+			if gone {
 				affected = append(affected, id)
 			}
 		}
 		return affected, nil
 	})
+}
+
+// HasRetractedGrounding reports whether the mental model's stored grounding cites memories that
+// no longer exist.
+func HasRetractedGrounding(ctx context.Context, e *engine.Engine, c *tx.Conn, bankID, mentalModelID string) (bool, error) {
+	var raw *string
+	err := c.QueryRow(ctx, "SELECT reflect_response FROM "+e.Names.Table(ctx, "mental_models")+" WHERE bank_id = $1 AND id = $2",
+		bankID, mentalModelID).Scan(&raw)
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		return false, err
+	}
+	cited, err := citedFactIDs(raw)
+	if err != nil || len(cited) == 0 {
+		return false, err
+	}
+	var parsed []uuid.UUID
+	for _, s := range cited {
+		if u, ok := operations.ParseUUID(s); ok {
+			parsed = append(parsed, u)
+		}
+	}
+	live, err := pg.New(e.Names).LiveMemoryIDs(ctx, c, bankID, parsed)
+	if err != nil {
+		return false, err
+	}
+	return len(live) < len(cited), nil
 }
 
 // citedFactIDs are the memory ids a stored reflect_response's based_on cites, first occurrence

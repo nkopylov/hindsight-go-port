@@ -305,7 +305,7 @@ func TestObservationDrillDownUpstream(t *testing.T) {
 		}
 		var expanded *pyjson.OrderedMap
 		s.withConn(func(c *tx.Conn) {
-			expanded, err = s.tools.Expand(ctx, c, b, srcIDs[:min(2, len(srcIDs))], "chunk", nil, tags.Any, nil)
+			expanded, err = s.tools.Expand(ctx, c, b, srcIDs[:min(2, len(srcIDs))], nil, tags.Any, nil)
 		})
 		if err != nil {
 			t.Fatal(err)

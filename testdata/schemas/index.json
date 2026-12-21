@@ -8228,6 +8228,13 @@
     "provider.json": "0b25de5e2d4589e217c677102bda3960b50ab64c1cb308a83b240155fd612a75"
   },
   {
+    "id": "consolidation/facts-strict-0",
+    "model": "_Constrained",
+    "fact_ids": [],
+    "strict.json": "b3a5e6da7d7345725df1ff3bc6c4e5dbc6ee00539602d32d54dfd05a66a905b7",
+    "provider.json": "39cef705923da7115b469850a82237fbe90c9a3d8f3d70b94e4fed3c1eb34c97"
+  },
+  {
     "id": "consolidation/facts-1",
     "model": "_Constrained",
     "fact_ids": [
@@ -8235,6 +8242,15 @@
     ],
     "strict.json": "dd0042fc94c1ef95af31c25147061919913baba8cf33cde8ed0a8062fcce5b3f",
     "provider.json": "0b77c32b08d8e148e8943dcc0c8dc06f92af59e945955b61e6e187d54b32c196"
+  },
+  {
+    "id": "consolidation/facts-strict-1",
+    "model": "_Constrained",
+    "fact_ids": [
+      "F1"
+    ],
+    "strict.json": "6b84cf9196bb3340c5f7ae8acaf5b79509197f0a3f123cfb33f1c3639d3feb60",
+    "provider.json": "129575943d8a00c0bb3292a4c88cd80a345459155d2964747addb67489a55b84"
   },
   {
     "id": "consolidation/facts-8",
@@ -8253,25 +8269,48 @@
     "provider.json": "e56870f83089295ae535c677b55c7214e882405a405c0f42c632eeebcf0cf54b"
   },
   {
+    "id": "consolidation/facts-strict-8",
+    "model": "_Constrained",
+    "fact_ids": [
+      "F1",
+      "F2",
+      "F3",
+      "F4",
+      "F5",
+      "F6",
+      "F7",
+      "F8"
+    ],
+    "strict.json": "7d5c5732c83359b44886be879613399c89b6609a402ec4c6a9bf5e802c38b91a",
+    "provider.json": "6054d14f36b4da2e27e04a8270d9fc0420fa76535262f12e8d0ab1a27d2b2077"
+  },
+  {
     "id": "consolidation/dedup",
     "model": "_DedupDecision",
-    "strict.json": "bd7a37dabf6986cba861fa85518e9ac5743c5a96137b833cfbabdeea227fca9f",
-    "provider.json": "21c9f717870358ad0ac399d4e5e5526437d809c7653e9f969da4728897f74b39"
+    "strict.json": "35d1d64b2088751cb5f92c1a7a0bc9daff865441447080cac2b057807b21744b",
+    "provider.json": "33c5e877d1e737800180c7a29ea56f53b2905f39f69effb112c5ae371045e504"
   },
   {
     "id": "delta/operations",
     "model": "DeltaOperationList",
     "note": "delta and retraction passes",
-    "strict.json": "e181d9dcabe9428d223533447b6013e51dfeb07f1a62229370637503b5c2e227",
-    "provider.json": "0b66ca70a3e82411f26d1782c987ff3e5d1b4a65a4b25e59812098ef14a5391a"
+    "strict.json": "536f3b3b64d97aaff46617f629f2697ea102d0dcda1b71cdee7a79947ccf467f",
+    "provider.json": "925a0a4a2c90695003253a81323a0a0621a2d1ecef0262c16839e68c6a66bf0b"
+  },
+  {
+    "id": "scan/split",
+    "model": "Split",
+    "note": "scan chunking split call",
+    "strict.json": "2fb597ca6e37ce331e958b13800ae1c25028572ca95df3ff5c4b9c2df6929894",
+    "provider.json": "7dd62423bfd3d852f16196689c9fbb498b87c73ce5f60b0e53d8a0babb491558"
   },
   {
     "id": "reflect/done-default-handles_none",
     "model": "done",
     "tools": {},
     "handles": {},
-    "strict.json": "8125d34bd3d879af1d13c96ce3c520463635998a424559523d4b41eb8a24d830",
-    "provider.json": "8125d34bd3d879af1d13c96ce3c520463635998a424559523d4b41eb8a24d830"
+    "strict.json": "132238da6a59dba039a1d585af8b4ab91f48d63aa0576685433b886166e8b85e",
+    "provider.json": "132238da6a59dba039a1d585af8b4ab91f48d63aa0576685433b886166e8b85e"
   },
   {
     "id": "reflect/done-default-handles_one-fact",
@@ -8280,8 +8319,8 @@
     "handles": {
       "f": 1
     },
-    "strict.json": "eba5a69053773aa80b41bd770dbb33b8a0cb415e2a5a2858bb15e7a9dfb8b53c",
-    "provider.json": "eba5a69053773aa80b41bd770dbb33b8a0cb415e2a5a2858bb15e7a9dfb8b53c"
+    "strict.json": "bcc8df316b079d6f18d96beb312db8bf7e578b30882beb1e241e7057fb840ea2",
+    "provider.json": "bcc8df316b079d6f18d96beb312db8bf7e578b30882beb1e241e7057fb840ea2"
   },
   {
     "id": "reflect/done-default-handles_mixed",
@@ -8292,8 +8331,8 @@
       "o": 2,
       "p": 1
     },
-    "strict.json": "a37a4e35f183fe68cdb9cdd74eacc7d1999dc258fabfb9ab663c4b6af6fcb671",
-    "provider.json": "a37a4e35f183fe68cdb9cdd74eacc7d1999dc258fabfb9ab663c4b6af6fcb671"
+    "strict.json": "5bdc80f007f3e4826786acd77af11c8c9f2520aa5fe55d5b73654caf03682aa0",
+    "provider.json": "5bdc80f007f3e4826786acd77af11c8c9f2520aa5fe55d5b73654caf03682aa0"
   },
   {
     "id": "reflect/done-directives-handles_none",
@@ -8418,8 +8457,8 @@
     "tools": {},
     "tool_choice": "required",
     "note": "loop turn: done withheld",
-    "strict.json": "33dca82eb04a197685da7255caa5fffafca984c32134776db987b1d8c211911e",
-    "provider.json": "33dca82eb04a197685da7255caa5fffafca984c32134776db987b1d8c211911e"
+    "strict.json": "bf28fcd0f98462c0f3051e4d0a630de97056c710a4877834e2b0866f1a4deb13",
+    "provider.json": "bf28fcd0f98462c0f3051e4d0a630de97056c710a4877834e2b0866f1a4deb13"
   },
   {
     "id": "structured-output/flat",

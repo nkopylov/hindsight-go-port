@@ -161,10 +161,7 @@ def _defer_seconds(a):
     orig = poller.random
     poller.random = types.SimpleNamespace(uniform=lambda lo, hi: u)
     try:
-        if a.get("base") is None:
-            v = poller._append_conflict_defer_seconds(_arg(a, "defer_count", int))
-        else:
-            v = poller._append_conflict_defer_seconds(_arg(a, "defer_count", int), float(a["base"]))
+        v = poller._append_conflict_defer_seconds(_arg(a, "defer_count", int))
     finally:
         poller.random = orig
     return {"f64": struct.pack(">d", v).hex()}
@@ -237,6 +234,9 @@ async def _engine_outcome(a, err, calls):
     async def refresh_webhook(task_dict, e, msg, schema):
         calls.append(["webhook", "mental_model.refreshed", "failed", msg])
 
+    async def pause(bank_id, mental_model_id):
+        calls.append(["pause_automatic_refresh"])
+
     async def find_other(**k):
         calls.append(["find_other_pending"])
         return other
@@ -252,6 +252,7 @@ async def _engine_outcome(a, err, calls):
     eng._mark_operation_completed_and_fire_webhook = completed_webhook
     eng._fire_consolidation_webhook = cons_webhook
     eng._fire_mental_model_refresh_failed_webhook = refresh_webhook
+    eng._pause_automatic_refresh = pause
     eng._find_other_pending_consolidation = find_other
     eng._mark_operation_superseded = superseded
     eng._delete_operation_record = delete
@@ -370,6 +371,10 @@ def seeds():
         out.append(("worker.format_task_error", {"error": spec}, "ok"))
         out.append(("worker.is_store_backpressure", {"error": spec}, "ok"))
         out.append(("worker.is_non_retryable", {"error": spec}, "ok"))
+        out.append(("worker.is_append_conflict", {"error": spec}, "ok"))
+    out.append(("worker.is_append_conflict", {"error": {"cls": "RuntimeError", "msg": "x", "cause": {"cls": "ConcurrentAppendConflict", "msg": "moved"}}}, "ok"))
+    out.append(("worker.timedelta_us", {"seconds": 1.5}, "ok"))
+    out.append(("worker.timedelta_us", {"seconds": {"f64": "3fb999999999999a"}}, "ok"))
     out.append(("worker.consolidation_backoff", {"retry_count": 9}, "ok"))
     out.append(("worker.append_conflict_defer_seconds", {"defer_count": 3, "uniform": 0.75}, "ok"))
     out.append(("worker.dispatch", {"task_type": "consolidation", "error": {"cls": "RuntimeError", "msg": "boom"},

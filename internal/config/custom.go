@@ -258,3 +258,85 @@ func WorkerSlotTypes() []string {
 	}
 	return out
 }
+
+func (p *parser) customQueryAnalyzer() string {
+	raw := p.envOr(envQueryAnalyzer, "text2date")
+	v := pyLower(pyStrip(raw))
+	if v != "text2date" && v != "dateparser" {
+		slog.Warn("Invalid query analyzer '" + raw + "', must be one of ('text2date', 'dateparser'). Defaulting to 'text2date'.")
+		return "text2date"
+	}
+	return v
+}
+
+func (p *parser) customDecisionModelMaxQuestions() *int {
+	if v := p.env(envDecisionModelMaxQuestions); v != nil && *v != "" {
+		return ptr(p.pyInt(*v))
+	}
+	return nil
+}
+
+func (p *parser) customRetainChunking() string {
+	v := pyStrip(pyLower(p.envOr(envRetainChunking, "fixed")))
+	if v != "fixed" && v != "scan" {
+		p.fail(fmt.Sprintf("Invalid retain chunking '%s', must be one of ('fixed', 'scan')", v))
+	}
+	return v
+}
+
+func (p *parser) customReflectMaxContextTokens() int {
+	if v := p.env(envReflectMaxContextTokens); v != nil && *v != "" {
+		return p.pyInt(*v)
+	}
+	return 100000
+}
+
+// sizeReflectBudget is from_env's Ollama step (#7260): with no explicit budget and a num_ctx, the
+// budget fits the window when reflect, a page refresh or any of their chain members runs on Ollama.
+func (p *parser) sizeReflectBudget(c *Config) {
+	s := &c.Static
+	if v := p.env(envReflectMaxContextTokens); (v != nil && *v != "") || s.LLMOllamaNumCtx == nil {
+		return
+	}
+	reflect := s.LLMProvider
+	if s.ReflectLLMProvider != nil && *s.ReflectLLMProvider != "" {
+		reflect = *s.ReflectLLMProvider
+	}
+	refresh := reflect
+	if s.MentalModelRefreshLLMProvider != nil && *s.MentalModelRefreshLLMProvider != "" {
+		refresh = *s.MentalModelRefreshLLMProvider
+	}
+	providers := []string{reflect, refresh}
+	for _, prefix := range []string{"", "REFLECT_", "MENTAL_MODEL_REFRESH_"} {
+		providers = append(providers, p.memberProviders(prefix)...)
+	}
+	if slices.ContainsFunc(providers, func(v string) bool { return pyLower(v) == "ollama" }) {
+		s.ReflectMaxContextTokens = reflectContextBudgetFor(*s.LLMOllamaNumCtx, s.ReflectMaxCompletionTokens)
+	}
+}
+
+// memberProviders are the providers of _parse_llm_members(prefix): HINDSIGHT_API_{prefix}LLM_{n}_PROVIDER
+// for n = 1, 2, ... up to the first unset one. The port runs no chains (D9); only the budget reads them.
+func (p *parser) memberProviders(prefix string) []string {
+	var out []string
+	for n := 1; ; n++ {
+		v := p.env(fmt.Sprintf("HINDSIGHT_API_%sLLM_%d_PROVIDER", prefix, n))
+		if v == nil || *v == "" {
+			return out
+		}
+		out = append(out, *v)
+	}
+}
+
+// reflectContextBudgetFor is _reflect_context_budget_for.
+func reflectContextBudgetFor(numCtx int, completionCap *int) int {
+	reply := numCtx / 4
+	if completionCap != nil && *completionCap != 0 {
+		reply = *completionCap
+	}
+	if reply >= numCtx {
+		slog.Warn(fmt.Sprintf("%s=%d leaves no room in %s=%d: reflect will synthesize without gathering evidence. "+
+			"Raise the context or lower the cap.", envReflectMaxCompletionTokens, reply, envLLMOllamaNumCtx, numCtx))
+	}
+	return max(1, min(100000, int(float64(numCtx-reply)*0.9)))
+}

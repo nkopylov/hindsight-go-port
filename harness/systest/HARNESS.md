@@ -1,20 +1,20 @@
 # Go-port harness copy of hindsight-system-tests (plan P0.18)
 
-Source: `git -C reference archive v1.3.0 hindsight-system-tests` (tag v1.3.0, not the submodule HEAD 47831d5).
+Source: `git -C reference archive v1.3.3 hindsight-system-tests` (tag v1.3.3; until stage 3 of the 1.3.3 catch-up, v1.3.0).
 `scripts/harness/setup-systest.sh` checks that the copy differs from the tag only in these files:
 
 | File | Change |
 |---|---|
-| `pyproject.toml`, `uv.lock` | client path `../hindsight-clients/python` → `../../.ref-v1.3.0/hindsight-clients/python` (same tag); `addopts` loads `-p hindsight_system_tests.harness` |
-| `hindsight_system_tests/server.py` | server, worker and admin commands come from `HINDSIGHT_SYSTEST_{SERVER,WORKER,ADMIN}_CMD` (shlex-split, required) instead of `uv run --project hindsight-api-slim …`; `HINDSIGHT_SYSTEST_ENV_PATCH`, `HINDSIGHT_SYSTEST_PG0` |
+| `pyproject.toml`, `uv.lock` | client path `../hindsight-clients/python` → `../../.ref-v1.3.3/hindsight-clients/python` (same tag); `addopts` loads `-p hindsight_system_tests.harness` |
+| `hindsight_system_tests/server.py` | server, worker and admin commands come from `HINDSIGHT_SYSTEST_{SERVER,WORKER,ADMIN}_CMD` (shlex-split, required) instead of `uv run --project hindsight-api-slim …`; `HINDSIGHT_SYSTEST_ENV_PATCH`; `HINDSIGHT_SYSTEST_PG0` (a fixed `name:port`, where 1.3.3 names the instance after the checkout, picks a free port and keeps its data in `.local-db/systest`) |
 | `hindsight_system_tests/stub_server.py` | `install_request_log(app)` |
-| `tests/conftest.py` | `BANK_LLM_ROUTING_EXTENSION_DIR` → `.ref-v1.3.0/hindsight-extensions/bank-llm-routing` (same tag; upstream points at the monorepo's `hindsight-extensions/`, story 98) |
+| `tests/conftest.py` | `BANK_LLM_ROUTING_EXTENSION_DIR` → `.ref-v1.3.3/hindsight-extensions/bank-llm-routing` (same tag; upstream points at the monorepo's `hindsight-extensions/`, story 98) |
 | `hindsight_system_tests/harness.py` (new) | pytest plugin: stub request log, invariants after each test body, results file |
 | `HARNESS.md` (new) | this file |
 | `phase4-prod.txt`, `phase4-skip.tsv`, `phase4-racy.tsv`, `env-phase4.patch` (new) | G4.7 (plan phase 4 §5): the prod list, its skip rows, its race rows (a listed test may fail in one run with its known race only, DV4-35), and the environment patch (`RERANKER_PROVIDER=rrf`, DV4-15), run by `scripts/gates/systest.sh` |
 | `scope.yaml`, `scope.lock` (new) | G5.6 (plan phase 5 §5): `in_scope` or `out_of_scope` with its deviation row for every collected element, and the sha256 that freezes it; read by `tools/systestcmp`, run by `scripts/p5/systest.sh` |
 
-Environment (all optional except the commands):
+Environment (all optional except the commands; `HINDSIGHT_SYSTEST_DATABASE_URL`, upstream's, overrides the pg0 URL):
 
 | Variable | Meaning |
 |---|---|

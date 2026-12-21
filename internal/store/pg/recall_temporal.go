@@ -74,6 +74,7 @@ func (s *Store) TemporalPoolSQL(ctx context.Context, q TemporalQuery) (Statement
 	arms := make([]string, 0, len(q.FactTypes))
 	for _, ft := range q.FactTypes {
 		arms = append(arms, `(
+        SELECT * FROM (
         SELECT `+temporalPoolCols+`, 1 - (embedding <=> $1::vector) AS similarity
         FROM `+table+`
         WHERE bank_id = $2
@@ -89,12 +90,13 @@ func (s *Store) TemporalPoolSQL(ctx context.Context, q TemporalQuery) (Statement
               OR
               (occurred_end IS NOT NULL AND occurred_end BETWEEN $3 AND $4)
           )
-          AND (1 - (embedding <=> $1::vector)) >= $5
           `+tagsClause+`
           `+groupsClause+`
           `+window+`
         ORDER BY embedding <=> $1::vector
         LIMIT `+strconv.Itoa(TemporalPoolSize)+`
+        ) temporal_`+ft+`
+        WHERE similarity >= $5
         )`)
 	}
 	start, end := q.Window()
@@ -124,7 +126,7 @@ func (s *Store) TemporalNeighborsSQL(ctx context.Context, q TemporalQuery, factT
                       AND ml.link_type IN ('temporal', 'causes', 'caused_by', 'enables', 'prevents')
                       AND ml.weight >= 0.1
                     ORDER BY ml.weight DESC, mt.text COLLATE "C", mt.fact_type, mt.occurred_start NULLS FIRST,
-                             mt.mentioned_at NULLS FIRST, ml.link_type, ml.to_unit_id
+                             mt.mentioned_at NULLS FIRST, mt.chunk_id COLLATE "C" NULLS FIRST, ml.link_type, ml.to_unit_id
                     LIMIT $5
                 ) l
                 JOIN ` + units + ` mu ON mu.id = l.to_unit_id
@@ -160,20 +162,51 @@ func coalesceDate(r *recall.RetrievalResult) (int64, bool) {
 	return 0, false
 }
 
-// bestDate is the time a unit is scored at: the midpoint of its occurred range when both ends are
-// known, else either end, else when it was mentioned.
-func bestDate(r *recall.RetrievalResult) (int64, bool) {
+// rowProximity is how close a unit's time is to the window [startUS, endUS], false when it has
+// no date: a span with both occurred ends is on time when it overlaps the window, else scored from
+// its nearest end; otherwise the one known end, else when it was mentioned.
+func rowProximity(r *recall.RetrievalResult, startUS, endUS int64) (float64, bool) {
 	start, okStart := finiteMicros(r.OccurredStart)
 	end, okEnd := finiteMicros(r.OccurredEnd)
-	switch {
-	case okStart && okEnd:
-		return start + pyfmt.DivTimedelta(end-start, 2), true
-	case okStart:
-		return start, true
-	case okEnd:
-		return end, true
+	if okStart && okEnd {
+		if start <= endUS && end >= startUS {
+			return 1.0, true
+		}
+		when := start
+		if end < startUS {
+			when = end
+		}
+		return windowProximity(when, startUS, endUS), true
 	}
-	return finiteMicros(r.MentionedAt)
+	when, ok := start, okStart
+	if !ok {
+		when, ok = end, okEnd
+	}
+	if !ok {
+		when, ok = finiteMicros(r.MentionedAt)
+	}
+	if !ok {
+		return 0, false
+	}
+	return windowProximity(when, startUS, endUS), true
+}
+
+// windowProximity is 1 inside the window, falling linearly with the distance to its nearest edge
+// to 0 at half the window's length; 0 outside a window of no length.
+func windowProximity(when, startUS, endUS int64) float64 {
+	if startUS <= when && when <= endUS {
+		return 1.0
+	}
+	halfWindowDays := pyfmt.TotalSeconds(endUS-startUS) / 86400 / 2
+	if halfWindowDays <= 0 {
+		return 0.0
+	}
+	edge := endUS
+	if when < startUS {
+		edge = startUS
+	}
+	daysOutside := math.Abs(pyfmt.TotalSeconds(when-edge)) / 86400
+	return 1.0 - min(daysOutside/halfWindowDays, 1.0)
 }
 
 func similarityOf(r *recall.RetrievalResult) float64 {
@@ -242,17 +275,12 @@ func SelectWithTemporalCoverage(pool []*recall.RetrievalResult, start, end time.
 	return selected
 }
 
-// temporalProximity is 1 at the window's midpoint falling to 0 at its ends; noDate when the
-// unit has no date, 1 for a window of no length.
-func temporalProximity(best int64, ok bool, midUS int64, totalDays, noDate float64) float64 {
-	if !ok {
-		return noDate
+// temporalProximity is rowProximity, or noDate when the unit has no date.
+func temporalProximity(r *recall.RetrievalResult, startUS, endUS int64, noDate float64) float64 {
+	if p, ok := rowProximity(r, startUS, endUS); ok {
+		return p
 	}
-	if !(totalDays > 0) {
-		return 1.0
-	}
-	daysFromMid := math.Abs(pyfmt.TotalSeconds(best-midUS) / 86400)
-	return 1.0 - min(daysFromMid/(totalDays/2), 1.0)
+	return noDate
 }
 
 // orderedScores is the spreading's temporal score per unit id, in insertion order.
@@ -315,10 +343,8 @@ func (s *Store) searchTemporal(ctx context.Context, c *tx.Conn, q TemporalQuery,
 	for ft, rows := range poolByType {
 		entries[ft] = SelectWithTemporalCoverage(rows, start, end, TemporalEntryPoints, TemporalCoverageBuckets)
 	}
-	totalDays := pyfmt.TotalSeconds(endUS-startUS) / 86400
-	midUS := startUS + pyfmt.DivTimedelta(endUS-startUS, 2)
 	for _, ft := range q.FactTypes {
-		results, err := s.spreadTemporal(ctx, c, q, ft, entries[ft], budget, midUS, totalDays)
+		results, err := s.spreadTemporal(ctx, c, q, ft, entries[ft], budget, startUS, endUS)
 		if err != nil {
 			return nil, err
 		}
@@ -327,7 +353,7 @@ func (s *Store) searchTemporal(ctx context.Context, c *tx.Conn, q TemporalQuery,
 	return out, nil
 }
 
-func (s *Store) spreadTemporal(ctx context.Context, c *tx.Conn, q TemporalQuery, ft string, entryPoints []*recall.RetrievalResult, budget int, midUS int64, totalDays float64) ([]*recall.RetrievalResult, error) {
+func (s *Store) spreadTemporal(ctx context.Context, c *tx.Conn, q TemporalQuery, ft string, entryPoints []*recall.RetrievalResult, budget int, startUS, endUS int64) ([]*recall.RetrievalResult, error) {
 	results := []*recall.RetrievalResult{}
 	if len(entryPoints) == 0 {
 		return results, nil
@@ -336,8 +362,7 @@ func (s *Store) spreadTemporal(ctx context.Context, c *tx.Conn, q TemporalQuery,
 	scores := &orderedScores{score: map[string]float64{}}
 	for _, ep := range entryPoints {
 		visited[ep.ID] = true
-		best, ok := bestDate(ep)
-		prox := temporalProximity(best, ok, midUS, totalDays, entryNoDateProximity)
+		prox := temporalProximity(ep, startUS, endUS, entryNoDateProximity)
 		r := *ep
 		r.TemporalScore, r.TemporalProximity = &prox, &prox
 		results = append(results, &r)
@@ -402,8 +427,7 @@ func (s *Store) spreadTemporal(ctx context.Context, c *tx.Conn, q TemporalQuery,
 			res, nid := target.res, target.res.ID
 			visited[nid] = true
 			budgetRemaining--
-			bd, ok := bestDate(res)
-			prox := temporalProximity(bd, ok, midUS, totalDays, spreadNoDateProximity)
+			prox := temporalProximity(res, startUS, endUS, spreadNoDateProximity)
 			combined := prox
 			if target.propagated > prox {
 				combined = target.propagated

@@ -2,7 +2,9 @@ package observationtree
 
 import (
 	"compress/gzip"
+	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"math/rand/v2"
@@ -14,6 +16,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apiresp"
 )
 
@@ -503,5 +506,58 @@ func TestTheResponseBodyMatchesTheTree(t *testing.T) {
 	}
 	if back.ObservationCount != len(smallBank()) || len(back.Files) != len(tree.Files) || len(back.Folders) != len(tree.Folders) {
 		t.Fatal("body does not match the tree")
+	}
+}
+
+// Upstream test_a_large_bank_with_many_small_subjects_builds_in_seconds: the bound only catches a
+// return to quadratic work or dense per-node centroids.
+func TestALargeBankWithManySmallSubjectsBuildsInSeconds(t *testing.T) {
+	r := rand.New(rand.NewPCG(7, 7))
+	n := 20_000
+	subjects := make([][]string, n/60)
+	for s := range subjects {
+		for j := range 3 + r.IntN(23) {
+			subjects[s] = append(subjects[s], fmt.Sprintf("s%d-e%d", s, j))
+		}
+	}
+	shared := make([]string, n/20)
+	for j := range shared {
+		shared[j] = fmt.Sprintf("shared-%d", j)
+	}
+	obs := make([]Observation, n)
+	for i := range obs {
+		subject := subjects[r.IntN(len(subjects))]
+		perm := r.Perm(len(subject))[:min(len(subject), 1+r.IntN(4))]
+		var ents []string
+		for _, p := range perm {
+			ents = append(ents, subject[p])
+		}
+		if r.Float64() < 0.4 {
+			ents = append(ents, shared[r.IntN(len(shared))])
+		}
+		obs[i] = Observation{ID: fmt.Sprintf("%06d", i), Text: fmt.Sprintf("fact %d", i), ProofCount: 1, Entities: ents,
+			MentionedAt: utc(2026, time.Month(1+i%12), 1+i%28)}
+	}
+	start := clock.MonoNow()
+	tree := build(obs)
+	elapsed := clock.Since(start)
+	total := 0
+	for _, f := range topics(tree) {
+		total += len(f.Observations)
+	}
+	if total != n {
+		t.Fatalf("%d of %d observations in topic files", total, n)
+	}
+	if elapsed > 30*time.Second {
+		t.Fatalf("%.1fs", elapsed.Seconds())
+	}
+	t.Logf("%.2fs", elapsed.Seconds())
+}
+
+func TestAStoppedBuildReturnsInsteadOfFinishing(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if f, err := BuildContext(ctx, smallBank(), "Memories", time.UTC); !errors.Is(err, context.Canceled) || f != nil {
+		t.Fatalf("got %v, %v", f, err)
 	}
 }

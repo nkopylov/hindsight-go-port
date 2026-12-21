@@ -168,6 +168,7 @@ func (r retry) call(ctx context.Context, provider string, f func() ([]float64, e
 		left -= wait
 		slog.Warn(fmt.Sprintf("%s call failed (attempt %d/%d, %s), retrying in %.2fs (%.1fs of retry budget left): %s",
 			provider, attempt+1, attempts, errorLabel(err), wait, left, string(detail)))
+		llm.RecordRetriedAttempt(ctx, err, r.now().Sub(started))
 		if err := r.sleep(ctx, time.Duration(wait*float64(time.Second))); err != nil {
 			return nil, err
 		}

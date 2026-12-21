@@ -352,8 +352,8 @@ func (j *job) run(ctx context.Context) (*pyjson.OrderedMap, error) {
 		out.Set("memories_processed", int64(0))
 		return out, nil
 	}
-	slog.InfoContext(ctx, fmt.Sprintf("[CONSOLIDATION] bank=%s total_unconsolidated=%d", bankID, j.totalCount))
-	summary := []string{fmt.Sprintf("[1] Found %d pending memories to consolidate", j.totalCount)}
+	slog.InfoContext(ctx, fmt.Sprintf("[CONSOLIDATION] bank=%s total_unconsolidated=%s", bankID, fmtPending(j.totalCount)))
+	summary := []string{fmt.Sprintf("[1] Found %s pending memories to consolidate", fmtPending(j.totalCount))}
 
 	stage.Set(ctx, "consolidation.consolidating")
 	zero := 0
@@ -481,8 +481,12 @@ func (j *job) run(ctx context.Context) (*pyjson.OrderedMap, error) {
 	case hitRoundLimit && !j.req.CallerRequested && !j.s.EnableAutoConsolidation:
 		slog.InfoContext(ctx, fmt.Sprintf("[CONSOLIDATION] bank=%s hit round limit but auto-consolidation is disabled; not re-queuing.", bankID))
 	case hitRoundLimit:
-		slog.InfoContext(ctx, fmt.Sprintf("[CONSOLIDATION] bank=%s hit round limit of %d memories, ~%d remaining. Re-queuing consolidation.",
-			bankID, j.s.MaxMemoriesPerRound, int64(j.totalCount)-statInt(stats, "memories_processed")))
+		remaining := fmt.Sprintf("~%d", int64(j.totalCount)-statInt(stats, "memories_processed"))
+		if j.totalCount >= countLimit {
+			remaining = fmt.Sprintf("at least %d", int64(j.totalCount)-statInt(stats, "memories_processed"))
+		}
+		slog.InfoContext(ctx, fmt.Sprintf("[CONSOLIDATION] bank=%s hit round limit of %d memories, %s remaining. Re-queuing consolidation.",
+			bankID, j.s.MaxMemoriesPerRound, remaining))
 		if err := j.requeue(ctx, submit.ConsolidationOptions{ObservationScopes: j.req.ObservationScopes,
 			PendingRefreshTags: refreshArg, CallerRequested: j.req.CallerRequested}); err != nil {
 			return nil, err
@@ -713,26 +717,24 @@ type factOutcome struct {
 func outcomeOf(r FactResult) factOutcome {
 	o := factOutcome{action: r.Action, reason: r.Reason}
 	if r.Action == "multiple" {
-		o.created, o.updated, o.total, o.counted = 1, 1, 2, true
+		o.created, o.updated, o.merged, o.counted = r.Created, r.Updated, r.Merged, true
+		o.total = o.created + o.updated + o.merged
 	}
 	return o
 }
 
-func (o factOutcome) createdCount() int64 {
+// count is how many times the fact was kind ("created", "updated" or "merged").
+func (o factOutcome) count(kind string) int64 {
 	if o.counted {
-		return o.created
+		switch kind {
+		case "created":
+			return o.created
+		case "updated":
+			return o.updated
+		}
+		return o.merged
 	}
-	if o.action == "created" {
-		return 1
-	}
-	return 0
-}
-
-func (o factOutcome) updatedCount() int64 {
-	if o.counted {
-		return o.updated
-	}
-	if o.action == "updated" {
+	if o.action == kind {
 		return 1
 	}
 	return 0
@@ -785,7 +787,7 @@ func (j *job) passFor(perf *Perf) (*Pass, *history.ObservationChanges) {
 
 // runSubBatch runs a scope-homogeneous sub-batch: one pass per resolved scope (the stamps on the
 // last), or the combined pass over the first fact's tags.
-func (j *job) runSubBatch(ctx context.Context, perf *Perf, sub []jobMemory) ([]factOutcome, int, bool, error) {
+func (j *job) runSubBatch(ctx context.Context, perf *Perf, sub []jobMemory, reaskable map[string]bool) ([]factOutcome, int, bool, error) {
 	pass, changes := j.passFor(perf)
 	defer func() {
 		j.mu.Lock()
@@ -798,7 +800,7 @@ func (j *job) runSubBatch(ctx context.Context, perf *Perf, sub []jobMemory) ([]f
 		return nil, 0, false, err
 	}
 	if len(scopes) == 0 {
-		out, err := pass.Process(ctx, mems, nil, ids)
+		out, err := pass.ProcessReaskable(ctx, mems, nil, ids, reaskable)
 		if err != nil {
 			return nil, 0, false, err
 		}
@@ -818,7 +820,17 @@ func (j *job) runSubBatch(ctx context.Context, perf *Perf, sub []jobMemory) ([]f
 		if scope == nil {
 			scope = []string{}
 		}
-		out, err := pass.Process(ctx, mems, scope, stamp)
+		// A fact an earlier scope already acted on is never asked again.
+		left := map[string]bool{}
+		for id := range reaskable {
+			left[id] = true
+		}
+		for k, r := range results {
+			if r.action != "skipped" {
+				delete(left, sub[k].ID)
+			}
+		}
+		out, err := pass.ProcessReaskable(ctx, mems, scope, stamp, left)
 		if err != nil {
 			return nil, 0, false, err
 		}
@@ -836,12 +848,14 @@ func (j *job) runSubBatch(ctx context.Context, perf *Perf, sub []jobMemory) ([]f
 		for k, r := range out.Results {
 			existing, next := results[k], outcomeOf(r)
 			switch {
-			case existing.action == "skipped" && next.action != "skipped":
+			case existing.action == "skipped":
+				// The last scope's skip reason wins: the stamping pass decides the re-ask.
 				results[k] = next
-			case existing.action != "skipped" && next.action != "skipped":
-				c := existing.createdCount() + next.createdCount()
-				u := existing.updatedCount() + next.updatedCount()
-				results[k] = factOutcome{action: "multiple", created: c, updated: u, total: c + u, counted: true}
+			case next.action != "skipped":
+				c := existing.count("created") + next.count("created")
+				u := existing.count("updated") + next.count("updated")
+				g := existing.count("merged") + next.count("merged")
+				results[k] = factOutcome{action: "multiple", created: c, updated: u, merged: g, total: c + u + g, counted: true}
 			}
 		}
 	}
@@ -908,7 +922,15 @@ func (j *job) processLLMBatch(ctx context.Context, b numberedBatch) (batchDeltas
 			}
 		}
 
-		results, deleted, failed, err := j.runSubBatch(ctx, perf, sub)
+		reaskable := map[string]bool{}
+		if len(sub) > 1 {
+			for _, m := range sub {
+				if reasked[m.ID] < maxReasks {
+					reaskable[m.ID] = true
+				}
+			}
+		}
+		results, deleted, failed, err := j.runSubBatch(ctx, perf, sub, reaskable)
 		if err != nil {
 			return batchDeltas{}, err
 		}
@@ -1010,9 +1032,9 @@ func (j *job) processLLMBatch(ctx context.Context, b numberedBatch) (batchDeltas
 		failedPart = fmt.Sprintf(" failed=%d", local["memories_failed"])
 	}
 	elapsed := clock.Since(start).Seconds()
-	slog.InfoContext(ctx, fmt.Sprintf("[CONSOLIDATION] bank=%s llm_batch #%d (%d memories, %d llm calls) | processed=%d/%d | %s | "+
+	slog.InfoContext(ctx, fmt.Sprintf("[CONSOLIDATION] bank=%s llm_batch #%d (%d memories, %d llm calls) | processed=%d/%s | %s | "+
 		"created=%d updated=%d skipped=%d%s | input_tokens=~%d | avg=%.3fs/memory",
-		bankID, b.num, len(batch), perf.LLMCalls, snap.processed, j.totalCount, perf.batchTimings(),
+		bankID, b.num, len(batch), perf.LLMCalls, snap.processed, fmtPending(j.totalCount), perf.batchTimings(),
 		local["observations_created"], local["observations_updated"], local["skipped"], failedPart,
 		perf.PromptChars/4, elapsed/float64(max(1, len(batch)))))
 
@@ -1231,4 +1253,12 @@ func (j *job) writeProgress(ctx context.Context, stageName string, processed, to
 	if err != nil {
 		slog.DebugContext(ctx, fmt.Sprintf("Failed to write operation progress for %s: %v", j.req.OperationID, err))
 	}
+}
+
+// fmtPending is a pending count for logs: at the cap it is only a floor, shown as "N+".
+func fmtPending(count int) string {
+	if count >= countLimit {
+		return fmt.Sprintf("%d+", count)
+	}
+	return fmt.Sprint(count)
 }

@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
+	"github.com/nkopylov/hindsight-go-port/internal/configresolver"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
@@ -25,8 +26,11 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/chunking"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/pipeline"
+	"github.com/nkopylov/hindsight-go-port/internal/retain/scan"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/split"
+	retainstore "github.com/nkopylov/hindsight-go-port/internal/retain/store"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
+	"github.com/nkopylov/hindsight-go-port/internal/tasks"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 	"github.com/nkopylov/hindsight-go-port/internal/webhooks/outbox"
 	"github.com/nkopylov/hindsight-go-port/internal/worker/stage"
@@ -78,8 +82,10 @@ type Request struct {
 	DocumentID       string
 	FactTypeOverride string
 	// DocumentTags nil means no tags were given: appends without tags then carry the document's tags.
-	DocumentTags  []string
-	OperationID   string
+	DocumentTags []string
+	OperationID  string
+	// FoldMembers is every operation a claim folded into this one, primary first.
+	FoldMembers   []string
 	Strategy      string
 	Outbox        pipeline.OutboxFunc
 	OutboxFactory func([]pipeline.Item) pipeline.OutboxFunc
@@ -181,6 +187,9 @@ func (s *Service) RetainBatchAsync(ctx context.Context, req Request) (Result, er
 		res, err = s.runExecution(ctx, req, items)
 	} else {
 		res, err = s.runGroups(ctx, req, items)
+	}
+	if err == nil && res.Cancelled && len(req.FoldMembers) > 1 {
+		return Result{}, &tasks.DeferOperation{At: e.Clock.Now().UTC(), Reason: "a folded retain was cancelled"}
 	}
 	if err != nil || res.Cancelled {
 		return res, err
@@ -363,9 +372,17 @@ func (s *Service) runGroups(ctx context.Context, req Request, items []pipeline.I
 	}
 	zero := 0
 	res.ProcessedContentTokens = &zero
+	live := req.FoldMembers
+	if len(live) == 0 && req.OperationID != "" {
+		live = []string{req.OperationID}
+	}
 	for gi, g := range groups {
-		if req.OperationID != "" && !operations.CheckOpAlive(ctx, s.Engine, req.OperationID) {
-			slog.InfoContext(ctx, fmt.Sprintf("[BATCH_RETAIN] bank=%s operation %s cancelled, stopping after %d/%d documents",
+		alive := true
+		for _, id := range live {
+			alive = operations.CheckOpAlive(ctx, s.Engine, id) && alive
+		}
+		if !alive {
+			slog.InfoContext(ctx, fmt.Sprintf("[BATCH_RETAIN] bank=%s operation %s (or an operation folded into it) cancelled, stopping after %d/%d documents",
 				req.BankID, req.OperationID, gi, len(groups)))
 			res.Cancelled = true
 			break
@@ -408,7 +425,19 @@ func (s *Service) runExecution(ctx context.Context, req Request, items []pipelin
 	}
 	total := s.countTokens(items)
 	budget := s.Engine.Config.Static.RetainBatchTokens
-	if total <= budget {
+	onePass := false
+	if total > budget {
+		var err error
+		if onePass, err = s.isAppliedAppend(ctx, items); err != nil {
+			return Result{}, err
+		}
+		if !onePass {
+			if onePass, err = s.readsAWholeDocument(ctx, req, items); err != nil {
+				return Result{}, err
+			}
+		}
+	}
+	if total <= budget || onePass {
 		stage.Set(ctx, "batch_retain.sub_batch.1")
 		out, err := s.Internal(ctx, InternalRequest{BankID: req.BankID, Items: items, DocumentID: req.DocumentID, IsFirstBatch: true,
 			FactTypeOverride: req.FactTypeOverride, DocumentTags: req.DocumentTags, OperationID: req.OperationID,
@@ -423,19 +452,59 @@ func (s *Service) runExecution(ctx context.Context, req Request, items []pipelin
 	return s.runSubBatches(ctx, req, items, ob, budget)
 }
 
-func (s *Service) chunkingOf(ctx context.Context, req Request) (split.Chunking, split.Screen, error) {
+// isAppliedAppend reports whether items are one queued append that an earlier run of its operation
+// already stored: splitting it would put its text on the stored body again.
+func (s *Service) isAppliedAppend(ctx context.Context, items []pipeline.Item) (bool, error) {
+	if len(items) != 1 {
+		return false, nil
+	}
+	op, _ := get(items[0], "append_operation_id").(string)
+	doc, _ := get(items[0], "document_id").(string)
+	if op == "" || doc == "" {
+		return false, nil
+	}
+	applied, err := retainstore.New(s.Engine).AppliedAppendOperations(ctx, []string{op}, doc)
+	return len(applied) > 0, err
+}
+
+// retainConfig is the configuration a retain runs under, strategy overrides applied.
+func (s *Service) retainConfig(ctx context.Context, req Request) (*configresolver.Resolved, error) {
 	res, err := s.Engine.Resolver.Resolve(ctx, req.BankID, true)
 	if err != nil {
-		return split.Chunking{}, split.Screen{}, err
+		return nil, err
 	}
 	strategy := req.Strategy
 	if strategy == "" {
 		strategy, _ = res.Get("retain_default_strategy").(string)
 	}
 	if strategy != "" {
-		if res, err = s.Engine.Resolver.ApplyStrategy(res, strategy); err != nil {
-			return split.Chunking{}, split.Screen{}, err
+		return s.Engine.Resolver.ApplyStrategy(res, strategy)
+	}
+	return res, nil
+}
+
+// readsAWholeDocument reports whether scan chunking keeps one of items whole (a conversation), so
+// the retain must not be sliced into sub-batches.
+func (s *Service) readsAWholeDocument(ctx context.Context, req Request, items []pipeline.Item) (bool, error) {
+	res, err := s.retainConfig(ctx, req)
+	if err != nil {
+		return false, err
+	}
+	chunking, _ := res.Get("retain_chunking").(string)
+	mode, _ := res.Get("retain_extraction_mode").(string)
+	applies := scan.Applies(chunking, mode, res.Static.RetainBatchEnabled)
+	for _, it := range items {
+		if content, _ := get(it, "content").(string); scan.ReadsWholeDocument(applies, content) {
+			return true, nil
 		}
+	}
+	return false, nil
+}
+
+func (s *Service) chunkingOf(ctx context.Context, req Request) (split.Chunking, split.Screen, error) {
+	res, err := s.retainConfig(ctx, req)
+	if err != nil {
+		return split.Chunking{}, split.Screen{}, err
 	}
 	size, err := intSetting(res.Get("retain_chunk_size"), "retain_chunk_size")
 	if err != nil {

@@ -244,3 +244,85 @@ func TestPortedServerInstructionsConfig(t *testing.T) {
 		}
 	})
 }
+
+// test_mcp_routing.py::test_legacy_token_401_carries_bearer_challenge (10dbdc474): status and body
+// are unchanged, and the 401 carries a Bearer challenge.
+func TestPortedLegacyToken401Challenge(t *testing.T) {
+	tok := "the-token"
+	srv := httptest.NewServer(testHandler(&echoBackend{}, func(o *Options) { o.AuthToken = &tok }))
+	defer srv.Close()
+	r := &replayer{t: t, base: srv.URL, client: srv.Client()}
+	for _, tc := range []struct{ authorization, message, challenge string }{
+		{"", "Authorization header required", "Bearer"},
+		{"Bearer wrong", "Invalid authentication token", `Bearer error="invalid_token"`},
+	} {
+		hs := [][2]string{{"Content-Type", "application/json"}}
+		if tc.authorization != "" {
+			hs = append(hs, [2]string{"Authorization", tc.authorization})
+		}
+		st, h, body := r.send("POST", "/mcp/", hs, []byte(`{}`), false)
+		if st != 401 || h.Get("WWW-Authenticate") != tc.challenge || h.Get("Content-Type") != "application/json" {
+			t.Errorf("%q: %d %v", tc.authorization, st, h)
+		}
+		if want := `{"error": "` + tc.message + `"}`; string(body) != want {
+			t.Errorf("%q: body %s, want %s", tc.authorization, body, want)
+		}
+	}
+}
+
+// test_mcp_server_instructions.py (f964e8428): the initialize result of a single-bank connection
+// carries the bank's stripped mcp_server_instructions as its last key; no text, a blank or
+// non-string value, a failed lookup and the multi-bank endpoint send none.
+func TestPortedServerInstructionsOnInitialize(t *testing.T) {
+	srv := httptest.NewServer(testHandler(&echoBackend{}))
+	defer srv.Close()
+	r := &replayer{t: t, base: srv.URL, client: srv.Client()}
+	init := []byte(`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"t","version":"0"}}}`)
+	for _, tc := range []struct {
+		path   string
+		header [][2]string
+		want   string
+	}{
+		{"/mcp/withinstr/", nil, `,"instructions":"Bank instr — для withinstr"`},
+		{"/mcp/blankinstr/", nil, ``},
+		{"/mcp/intinstr/", nil, ``},
+		{"/mcp/failinstr/", nil, ``},
+		{"/mcp/b1/", nil, ``},
+		{"/mcp/", [][2]string{{"X-Bank-Id", "withinstr"}}, ``},
+	} {
+		hs := append([][2]string{{"Accept", "application/json, text/event-stream"}, {"Content-Type", "application/json"}}, tc.header...)
+		st, _, body := r.send("POST", tc.path, hs, init, false)
+		msg := string(sseMessage(t, body))
+		if st != 200 || !strings.HasSuffix(msg, `"serverInfo":{"name":"hindsight-mcp-server","version":"1.3.3"}`+tc.want+`}}`) {
+			t.Errorf("%s: %d %s", tc.path, st, msg)
+		}
+	}
+}
+
+// test_mcp_server_instructions.py, the on_initialize hook tests (#7181): the initialize result of a
+// bank with instructions carries them; without instructions it is the plain result.
+func TestPortedServerInstructionsInitializeResult(t *testing.T) {
+	srv := httptest.NewServer(testHandler(&echoBackend{}))
+	defer srv.Close()
+	r := &replayer{t: t, base: srv.URL, client: srv.Client()}
+	init := []byte(`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"t","version":"0"}}}`)
+	initialize := func(path string) string {
+		hs := [][2]string{{"Accept", "application/json, text/event-stream"}, {"Content-Type", "application/json"}}
+		st, _, body := r.send("POST", path, hs, init, false)
+		if st != 200 {
+			t.Fatalf("%s: status %d", path, st)
+		}
+		return string(sseMessage(t, body))
+	}
+	plain := `"serverInfo":{"name":"hindsight-mcp-server","version":"1.3.3"}}}`
+	t.Run("test_initialize_result_returned_by_the_middleware_carries_the_instructions", func(t *testing.T) {
+		if msg := initialize("/mcp/withinstr/"); !strings.HasSuffix(msg, `,"instructions":"Bank instr — для withinstr"}}`) {
+			t.Errorf("%s", msg)
+		}
+	})
+	t.Run("test_initialize_result_is_untouched_without_instructions", func(t *testing.T) {
+		if msg := initialize("/mcp/b1/"); !strings.HasSuffix(msg, plain) || strings.Contains(msg, "instructions") {
+			t.Errorf("%s", msg)
+		}
+	})
+}

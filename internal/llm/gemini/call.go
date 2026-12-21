@@ -20,7 +20,6 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
-	"github.com/nkopylov/hindsight-go-port/internal/llm/jsonparse"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/openaicompat"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/worker/stage"
@@ -225,7 +224,7 @@ func blockedReason(resp any) (string, bool) {
 }
 
 // Call runs one request with up to MaxRetries retries. 401, 403 and 400 fail at once, 429 and 5xx
-// back off with jitter, an empty or unparsable reply exponentially. The first unparsable reply to
+// back off with jitter, an empty reply or one that stays unparsable after repair exponentially. The first unparsable reply to
 // a structured call moves the schema into the prompt for the attempts after it. An attempt that
 // hits the deadline is repeated without a pause, at most twice.
 func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
@@ -254,6 +253,8 @@ func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 					return llm.Result{}, &runtimeError{fmt.Sprintf("Gemini returned empty response after %d attempts (reason: %s)",
 						p.MaxRetries+1, finishReason(resp))}
 				}
+				l.recordRetried(ctx, p, &runtimeError{fmt.Sprintf("Gemini returned empty response (reason: %s)", finishReason(resp))},
+					attemptStart, &stash)
 				if err := l.sleep(ctx, exponential(attempt, p.InitialBackoff, p.MaxBackoff)); err != nil {
 					return llm.Result{}, err
 				}
@@ -261,7 +262,7 @@ func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 			}
 			result, err = text, nil
 			if p.ResponseFormat != nil {
-				result, err = jsonparse.Parse(text)
+				result, err = openaicompat.ParseJSONReply(text, p, !strings.Contains(finishReason(resp), "MAX_TOKENS"))
 			}
 		}
 
@@ -274,6 +275,7 @@ func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 			if last {
 				return llm.Result{}, err
 			}
+			l.recordRetried(ctx, p, err, attemptStart, &stash)
 			if p.ResponseFormat != nil && !schemaInPrompt {
 				schemaInPrompt = true
 				if payload, err = l.payload(ctx, p, true); err != nil {
@@ -288,6 +290,7 @@ func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 			if last || se.Status != http.StatusTooManyRequests && se.Status < 500 {
 				return llm.Result{}, err
 			}
+			l.recordRetried(ctx, p, err, attemptStart, &stash)
 			if err := l.sleep(ctx, llm.JitteredBackoff(attempt, p.InitialBackoff, p.MaxBackoff, l.random)); err != nil {
 				return llm.Result{}, err
 			}
@@ -297,19 +300,12 @@ func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 				return llm.Result{}, err
 			}
 			timeoutsLeft--
-			l.record(ctx, llm.CallRecord{Scope: p.Scope, Messages: p.Messages, Usage: stash, Duration: clock.Since(attemptStart), Err: err})
-			stash = llm.TokenUsage{}
-			llm.SetResponseUsage(ctx, stash)
+			l.recordRetried(ctx, p, err, attemptStart, &stash)
 			continue
 		default:
 			return llm.Result{}, openaicompat.Classed(err)
 		}
 
-		if p.ResponseFormat != nil {
-			if result, err = openaicompat.Validated(p, result); err != nil {
-				return llm.Result{}, err
-			}
-		}
 		reason := finishReason(resp)
 		if strings.Contains(reason, "MAX_TOKENS") && result != "" {
 			slog.WarnContext(ctx, fmt.Sprintf("Gemini response truncated at max_output_tokens (scope=%s, model=%s, output_tokens=%d, "+
@@ -333,6 +329,14 @@ func (l *LLM) payload(ctx context.Context, p llm.CallParams, schemaInPrompt bool
 		return nil, err
 	}
 	return []byte(text), nil
+}
+
+// recordRetried traces a failed attempt that is about to be retried, with the usage of the reply
+// it got (consumed, so a later attempt does not report it again).
+func (l *LLM) recordRetried(ctx context.Context, p llm.CallParams, err error, started time.Time, stash *llm.TokenUsage) {
+	l.record(ctx, llm.CallRecord{Scope: p.Scope, Messages: p.Messages, Usage: *stash, Duration: clock.Since(started), Err: err})
+	*stash = llm.TokenUsage{}
+	llm.SetResponseUsage(ctx, llm.TokenUsage{})
 }
 
 func (l *LLM) record(ctx context.Context, r llm.CallRecord) {

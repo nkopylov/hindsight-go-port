@@ -14,6 +14,7 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
+	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
 )
 
 // DocumentBase is the stored body and content hash an append concatenates onto.
@@ -21,6 +22,8 @@ type DocumentBase struct {
 	OriginalText        *string           `json:"original_text"`
 	ContentHash         *string           `json:"content_hash"`
 	AttachmentFilenames map[string]string `json:"attachment_filenames"`
+	// AppliedAppendOperationIDs is always empty on Postgres: the marks live on the operations.
+	AppliedAppendOperationIDs []string `json:"applied_append_operation_ids"`
 }
 
 // ExistingChunk is a stored chunk of a document: its id, position and content hash.
@@ -71,7 +74,7 @@ func (s *Store) ReadDocumentBase(ctx context.Context, c *tx.Conn, bankID, docume
 	if err != nil {
 		return nil, err
 	}
-	b.AttachmentFilenames = map[string]string{}
+	b.AttachmentFilenames, b.AppliedAppendOperationIDs = map[string]string{}, []string{}
 	return &b, nil
 }
 
@@ -122,7 +125,8 @@ func (s *Store) LoadExistingChunks(ctx context.Context, c *tx.Conn, bankID, docu
 
 // RecoveryChunkHashes are the hashes of the chunks a crashed retain of this exact content
 // committed, in chunk order without repeats; none unless the row carries contentHash.
-func (s *Store) RecoveryChunkHashes(ctx context.Context, c *tx.Conn, bankID, documentID, contentHash string) ([]string, error) {
+// chunkIndices (non-nil) limits the read to those positions.
+func (s *Store) RecoveryChunkHashes(ctx context.Context, c *tx.Conn, bankID, documentID, contentHash string, chunkIndices []int) ([]string, error) {
 	var stored *string
 	err := c.QueryRow(ctx, "SELECT content_hash FROM "+s.Table(ctx, "documents")+" WHERE id = $1 AND bank_id = $2",
 		documentID, bankID).Scan(&stored)
@@ -132,7 +136,7 @@ func (s *Store) RecoveryChunkHashes(ctx context.Context, c *tx.Conn, bankID, doc
 	if err != nil {
 		return nil, err
 	}
-	chunks, err := s.LoadExistingChunks(ctx, c, bankID, documentID, nil)
+	chunks, err := s.LoadExistingChunks(ctx, c, bankID, documentID, chunkIndices)
 	if err != nil {
 		return nil, err
 	}
@@ -262,13 +266,19 @@ func (s *Store) DocumentUnitIDs(ctx context.Context, c *tx.Conn, bankID, documen
 
 // DeleteDocumentUnits deletes every memory unit of the document.
 func (s *Store) DeleteDocumentUnits(ctx context.Context, c *tx.Conn, bankID, documentID string) error {
+	if err := s.lockMemoriesForDelete(ctx, c, bankID, "document_id = $2", documentID); err != nil {
+		return err
+	}
 	_, err := c.Exec(ctx, "DELETE FROM "+s.Table(ctx, "memory_units")+" WHERE document_id = $1 AND bank_id = $2", documentID, bankID)
 	return err
 }
 
-// DeleteDocumentForReplace drops the outgoing units' links in lock order, the document's units,
-// then its row; the row's created_at (nil without a row).
+// DeleteDocumentForReplace locks the document's units in id order, drops the outgoing units'
+// links in lock order, deletes the units, then the row; the row's created_at (nil without a row).
 func (s *Store) DeleteDocumentForReplace(ctx context.Context, c *tx.Conn, bankID, documentID string, outgoingUnitIDs []uuid.UUID) (*time.Time, error) {
+	if err := s.lockMemoriesForDelete(ctx, c, bankID, "document_id = $2", documentID); err != nil {
+		return nil, err
+	}
 	if err := s.DeleteUnitLinks(ctx, c, bankID, outgoingUnitIDs, nil); err != nil {
 		return nil, err
 	}
@@ -355,6 +365,9 @@ func (s *Store) MemoryIDsForChunks(ctx context.Context, c *tx.Conn, bankID strin
 // links and then the chunks in a total order.
 func (s *Store) DeleteChunks(ctx context.Context, c *tx.Conn, bankID string, chunkIDs []string) error {
 	mu, ml, ch := s.Table(ctx, "memory_units"), s.Table(ctx, "memory_links"), s.Table(ctx, "chunks")
+	if err := s.lockMemoriesForDelete(ctx, c, bankID, "chunk_id = ANY($2::text[])", chunkIDs); err != nil {
+		return err
+	}
 	if _, err := c.Exec(ctx, `
         WITH target_units AS MATERIALIZED (
             SELECT id
@@ -566,13 +579,31 @@ func (s *Store) InsertFactsBatch(ctx context.Context, c *tx.Conn, bankID string,
 }
 
 // ScanQuery is the subset of a memories scan retain uses: one bank, optional fact types and
-// document, a page of Limit rows from the offset PageToken.
+// document, a page of Limit rows after the keyset PageToken.
 type ScanQuery struct {
 	BankID     string
 	FactTypes  []string
 	DocumentID *string
 	Limit      int
 	PageToken  string
+}
+
+// decodeScanToken reads a keyset token "<created_at iso>|<id>"; empty or malformed means start.
+func decodeScanToken(token string) (time.Time, string, bool) {
+	at, id, found := strings.Cut(token, "|")
+	if !found {
+		return time.Time{}, "", false
+	}
+	d, err := pyiso.FromISOFormat(at)
+	u, uerr := uuid.Parse(id)
+	if err != nil || uerr != nil {
+		return time.Time{}, "", false
+	}
+	t := d.Time()
+	if !d.Aware {
+		t = time.Date(t.Year(), t.Month(), t.Day(), t.Hour(), t.Minute(), t.Second(), t.Nanosecond(), time.UTC)
+	}
+	return t, u.String(), true
 }
 
 // ScanMemories is one page of the bank's stored memories in (created_at, id) order, and the
@@ -591,11 +622,12 @@ func (s *Store) ScanMemories(ctx context.Context, c *tx.Conn, q ScanQuery) ([]Re
 		params = append(params, *q.DocumentID)
 		where = append(where, "document_id = $"+strconv.Itoa(len(params)))
 	}
-	offset := 0
-	if n, err := strconv.Atoi(q.PageToken); err == nil && n > 0 {
-		offset = n
+	if at, id, ok := decodeScanToken(q.PageToken); ok {
+		params = append(params, at, id)
+		a, u := strconv.Itoa(len(params)-1), strconv.Itoa(len(params))
+		where = append(where, "(created_at > $"+a+" OR (created_at = $"+a+" AND id > $"+u+"))")
 	}
-	params = append(params, q.Limit, offset)
+	params = append(params, q.Limit, 0)
 	rows, err := c.Query(ctx, `
         SELECT `+storedMemoryColumns+`
         FROM `+s.Table(ctx, "memory_units")+`
@@ -612,7 +644,8 @@ func (s *Store) ScanMemories(ctx context.Context, c *tx.Conn, q ScanQuery) ([]Re
 	}
 	next := ""
 	if len(recs) == q.Limit {
-		next = fmt.Sprint(offset + len(recs))
+		last := recs[len(recs)-1]
+		next = IsoOrEmpty(last.Get("created_at")) + "|" + fmt.Sprint(last.Get("id"))
 	}
 	return recs, next, nil
 }

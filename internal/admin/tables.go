@@ -33,6 +33,9 @@ var BackupTables = []string{
 	"llm_requests",
 	"graph_maintenance_queue",
 	"entity_maintenance_queue",
+	"sessions",
+	"session_turns",
+	"session_moments",
 }
 
 // ManifestVersion is the only manifest version restore accepts.

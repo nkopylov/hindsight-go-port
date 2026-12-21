@@ -1,12 +1,12 @@
 {
   "method": "PATCH",
-  "path": "/v1/default/banks/cu-archive/memories/5178c455-5fbe-4565-ade0-14fa407cffcd",
+  "path": "/v1/default/banks/cu-archive/memories/1666b0aa-607e-4db0-a101-eb318fd98c5f",
   "request": {
     "state": "invalidated"
   },
   "status": 200,
   "body": {
-    "id": "5178c455-5fbe-4565-ade0-14fa407cffcd",
+    "id": "1666b0aa-607e-4db0-a101-eb318fd98c5f",
     "text": "The lower meadows of Tarnby flooded overnight. | Involving: Tarnby",
     "context": "",
     "date": "2026-02-10T08:00:00.010000+00:00",

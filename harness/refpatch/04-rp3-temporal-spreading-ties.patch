@@ -5,7 +5,7 @@ Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, 
 
 --- a/hindsight_api/engine/memories/pg/recall.py
 +++ b/hindsight_api/engine/memories/pg/recall.py
-@@ -663,7 +663,22 @@
+@@ -698,7 +698,23 @@
  
              # Strongest path first, so the `budget_remaining <= 0` cutoff below drops the
              # weakest targets rather than whichever ones the planner happened to return last.
@@ -20,6 +20,7 @@ Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, 
 +                        kv[1]["occurred_start"].isoformat() if kv[1]["occurred_start"] else "",
 +                        kv[1]["mentioned_at"].isoformat() if kv[1]["mentioned_at"] else "",
 +                        tuple(sorted(kv[1]["tags"] or ())),
++                        kv[1]["chunk_id"] or "",
 +                        kv[0],
 +                    ),
 +                ),

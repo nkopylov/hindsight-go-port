@@ -288,10 +288,10 @@ func tagFilteringCase(t *testing.T, r *rand.Rand) oracletest.Case {
 }
 
 func watermarkCase(t *testing.T, r *rand.Rand) oracletest.Case {
-	newest, current := pick(r, instants), pick(r, instants)
-	return oracletest.Case{Fn: "mm.scope_watermark", Args: map[string]any{"newest": newest, "current": current},
+	newest, current, floor := pick(r, instants), pick(r, instants), pick(r, instants)
+	return oracletest.Case{Fn: "mm.scope_watermark", Args: map[string]any{"newest": newest, "current": current, "floor": floor},
 		Want: func() any {
-			n, w := Watermark(parseISO(t, newest), parseISO(t, current))
+			n, w := Watermark(parseISO(t, newest), parseISO(t, current), parseISO(t, floor))
 			return map[string]any{"newest_in_scope": dtOut(n), "watermark": dtOut(w)}
 		}}
 }

@@ -29,6 +29,17 @@ func (s *Store) HasPendingConsolidation(ctx context.Context, c *tx.Conn, bankID 
 	return err == nil, err
 }
 
+// LiveSourceIDs is LiveMemoryIDs for string ids, dropping those that do not parse: no row locks.
+func (s *Store) LiveSourceIDs(ctx context.Context, c *tx.Conn, bankID string, unitIDs []string) (map[string]bool, error) {
+	parsed := make([]uuid.UUID, 0, len(unitIDs))
+	for _, id := range unitIDs {
+		if u, err := uuid.Parse(id); err == nil {
+			parsed = append(parsed, u)
+		}
+	}
+	return s.LiveMemoryIDs(ctx, c, bankID, parsed)
+}
+
 // LiveMemoryIDs are the ids among unitIDs still present in the bank's live memories.
 func (s *Store) LiveMemoryIDs(ctx context.Context, c *tx.Conn, bankID string, unitIDs []uuid.UUID) (map[string]bool, error) {
 	if len(unitIDs) == 0 {

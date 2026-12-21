@@ -54,9 +54,8 @@ func knowledgeBankWrite(bankID string) error {
 
 // EnsureBankExists creates the bank row (and its vector indexes) when it is missing and reports
 // whether this call created it. With c (an open transaction) the row commits with the caller's
-// write, and the caller must retry the whole transaction on a deadlock and call
-// ApplyDefaultTemplate after the commit when created; without, the bank is created in a
-// transaction of its own and the default template applied here.
+// write: only WriteInBank passes one. Without, the bank is created in a transaction of its own
+// and the default template applied here.
 func (s *Service) EnsureBankExists(ctx context.Context, rc *engine.RequestContext, bankID string, c *tx.Conn) (bool, error) {
 	if JobBankBound(ctx, bankID) {
 		var err error
@@ -107,6 +106,23 @@ func (s *Service) EnsureBankExists(ctx context.Context, rc *engine.RequestContex
 		s.ApplyDefaultTemplate(ctx, rc, bankID)
 	}
 	return created, err
+}
+
+// WriteInBank runs write in one transaction that also creates the bank when it is missing,
+// retried as a whole on a transient error. The default template is applied after the commit.
+func (s *Service) WriteInBank(ctx context.Context, rc *engine.RequestContext, bankID string, write func(ctx context.Context, c *tx.Conn) error) error {
+	var created bool
+	err := s.e.Pool.RetryTx(ctx, func(ctx context.Context, c *tx.Conn) error {
+		var err error
+		if created, err = s.EnsureBankExists(ctx, rc, bankID, c); err != nil {
+			return err
+		}
+		return write(ctx, c)
+	})
+	if err == nil && created {
+		s.ApplyDefaultTemplate(ctx, rc, bankID)
+	}
+	return err
 }
 
 // ApplyDefaultTemplate applies the default bank template to a bank that was just created; a

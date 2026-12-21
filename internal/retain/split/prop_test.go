@@ -3,8 +3,10 @@ package split
 import (
 	"math/rand/v2"
 	"slices"
+	"strings"
 	"testing"
 
+	"github.com/nkopylov/hindsight-go-port/internal/memorydefense"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"pgregory.net/rapid"
 )
@@ -68,7 +70,7 @@ func TestPropRawSubBatches(t *testing.T) {
 					t.Fatalf("multi-item sub-batch of %d tokens over budget %d", tokens, pc.budget)
 				}
 			}
-			if b.FullDocumentBody != nil {
+			if b.ItemBody != nil {
 				slice := contentOf(b.Contents[0])
 				if b.ChunkCount == 1 {
 					rebuilt[b.Origins[0]] = append(rebuilt[b.Origins[0]], slice)
@@ -112,7 +114,12 @@ func TestPropSubBatchIndices(t *testing.T) {
 			if sb.Index != i || sb.IsLast != (i == len(raw)) || sb.ChunkCount != raw[i-1].ChunkCount {
 				t.Fatalf("sub-batch %d of %d: index %d, is_last %v", i, len(raw), sb.Index, sb.IsLast)
 			}
-			if (sb.DocumentBody == nil) != (raw[i-1].FullDocumentBody == nil) || sb.DocumentBody != nil && sb.DocumentBody.Text != *raw[i-1].FullDocumentBody {
+			want := raw[i-1].ItemBody
+			if want != nil && raw[i-1].AppendBase != nil && *raw[i-1].AppendBase != "" {
+				w := AppendDocumentBody(*raw[i-1].AppendBase, *want)
+				want = &w
+			}
+			if (sb.DocumentBody == nil) != (want == nil) || sb.DocumentBody != nil && sb.DocumentBody.Text != *want {
 				t.Fatalf("sub-batch %d body differs from the raw body", i)
 			}
 		}
@@ -160,5 +167,34 @@ func TestRedactorRequired(t *testing.T) {
 	got, err := RedactDocumentBody("x", Screen{MemoryDefense: md, ApplyRedaction: func(s string, ex []string) string { return "[" + s + "]" }})
 	if err != nil || got != "[x]" {
 		t.Fatalf("got %q, %v", got, err)
+	}
+}
+
+// TestScreeningAnAppendRedactsOnlyTheTail ports test_screening_an_append_redacts_only_the_tail
+// (upstream a047b408e, #7269).
+func TestScreeningAnAppendRedactsOnlyTheTail(t *testing.T) {
+	md, err := pyjson.LoadsString(`{"enabled": true, "rules": [{"on": "sensitive_data", "action": "redact"}]}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := Screen{MemoryDefense: md, ApplyRedaction: func(c string, ex []string) string { return memorydefense.ApplyRedaction(c, ex).Content }}
+	old, fresh := "ghp_"+strings.Repeat("O", 36), "xoxb-"+strings.Repeat("N", 20)
+	for name, pair := range map[string][2]string{
+		"text": {"old token " + old, "new token " + fresh},
+		"json": {`[{"content": "old token ` + old + `"}]`, `[{"content": "new token ` + fresh + `"}]`},
+	} {
+		t.Run(name, func(t *testing.T) {
+			stored := pair[0]
+			got, err := ScreenDocumentBody(pair[1], &stored, s)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(got.Text, old) || strings.Contains(got.Text, "xoxb-") || !strings.Contains(got.Text, "[REDACTED:slack_token]") {
+				t.Fatalf("screened %q", got.Text)
+			}
+			if want := AppendDocumentBody(stored, s.ApplyRedaction(pair[1], nil)); got.Text != want {
+				t.Fatalf("screened %q, want the stored body with the redacted tail %q", got.Text, want)
+			}
+		})
 	}
 }

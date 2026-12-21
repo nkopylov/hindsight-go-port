@@ -15,6 +15,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/db/schema"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/memories/curation"
 )
 
@@ -194,5 +195,51 @@ func TestLastCausalEndpointRestoresTheEdge(t *testing.T) {
 	set(unit, "valid")
 	if got := edges(); got != "caused_by0.5" {
 		t.Errorf("edge %q after both came back", got)
+	}
+}
+
+// Upstream test_memory_curation.py::TestBulkInvalidate: an edge between two memories of the batch
+// lands on both archive rows and comes back when both are reverted one at a time.
+func TestBulkInvalidateArchivesAndReverts(t *testing.T) {
+	const peer = "00000000-0000-4000-8000-0000000000c2"
+	v := open(t)
+	v.exec("INSERT INTO memory_units (id, bank_id, text, fact_type, event_date) VALUES ('" + peer + "', 'b', 'The bell broke.', 'world', now())")
+	v.exec("INSERT INTO memory_links (from_unit_id, to_unit_id, link_type, weight, bank_id) VALUES ('" + unit + "', '" + peer + "', 'caused_by', 0.5, 'b')")
+	res, err := v.svc.InvalidateMany(context.Background(), &engine.RequestContext{Internal: true}, bank, []string{peer, unit}, ptr("cleanup"))
+	if err != nil || len(res) != 2 || res[0] != (curation.InvalidateResult{MemoryID: peer, Status: curation.StatusInvalidated}) ||
+		res[1].Status != curation.StatusInvalidated {
+		t.Fatalf("%v %v", res, err)
+	}
+	if got := v.one("SELECT count(*)::text FROM @invalidated_memory_units WHERE invalidation_reason = 'cleanup' AND jsonb_array_length(causal_links) = 1"); got != "2" {
+		t.Errorf("%s archive rows carry the edge, want 2", got)
+	}
+	if got := v.graphOps(); got != "1" {
+		t.Errorf("%s graph maintenance operations, want 1", got)
+	}
+	for _, id := range []string{unit, peer} {
+		state := "valid"
+		if m, err := v.svc.Update(context.Background(), &engine.RequestContext{Internal: true}, bank, id, curation.Update{State: &state}); err != nil || m == nil {
+			t.Fatalf("revert %s: %v", id, err)
+		}
+	}
+	if got := v.one("SELECT coalesce(string_agg(link_type || weight, ','), '') FROM @memory_links WHERE link_type = 'caused_by'"); got != "caused_by0.5" {
+		t.Errorf("edge %q after both came back", got)
+	}
+}
+
+// Upstream TestBulkInvalidate::test_bulk_invalidate_rejects_bad_input.
+func TestBulkInvalidateRejectsBadInput(t *testing.T) {
+	v := open(t)
+	rc := &engine.RequestContext{Internal: true}
+	var ve *engine.ErrValue
+	if _, err := v.svc.InvalidateMany(context.Background(), rc, "nope-bank", []string{"nope"}, nil); !errors.As(err, &ve) || !strings.Contains(ve.Msg, "not a valid UUID") {
+		t.Errorf("bad id: %v", err)
+	}
+	many := make([]string, 1001)
+	for i := range many {
+		many[i] = ids.NewUUID().String()
+	}
+	if _, err := v.svc.InvalidateMany(context.Background(), rc, "nope-bank", many, nil); !errors.As(err, &ve) || ve.Msg != "At most 1000 memory_ids per request." {
+		t.Errorf("too many: %v", err)
 	}
 }

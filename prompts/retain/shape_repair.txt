@@ -1,4 +1,3 @@
-Your previous answer was discarded. Every fact in it used key names that are not part of the output schema, so no fact could be read.
-Keys you used: {observed_keys}
-Valid keys for each fact: {expected_keys}
+Your previous answer was discarded. {which} facts in it had no "what" key, so they could not be read.
+{foreign}Valid keys for each fact: {expected_keys}
 Answer again with the SAME facts and the SAME content, shaped as {{"facts": [{{...}}, {{...}}]}}, using only the key names above. The statement itself goes in "what", which every fact must have.

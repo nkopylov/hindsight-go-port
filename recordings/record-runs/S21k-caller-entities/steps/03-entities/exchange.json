@@ -5,15 +5,7 @@
   "body": {
     "items": [
       {
-        "id": "37de5088-44ff-416f-ac92-ae2ea278aefa",
-        "canonical_name": "Copper Hill school",
-        "mention_count": 2,
-        "first_seen": "2026-02-25T09:00:00+00:00",
-        "last_seen": "2026-02-26T09:00:00+00:00",
-        "metadata": {}
-      },
-      {
-        "id": "47e3ee5f-4212-41c2-acd2-befc07e3bda1",
+        "id": "3346162f-cb72-4b8d-b421-95173a932f40",
         "canonical_name": "woodwork",
         "mention_count": 2,
         "first_seen": "2026-02-25T09:00:00+00:00",
@@ -21,15 +13,15 @@
         "metadata": {}
       },
       {
-        "id": "0bd06e00-1dd0-4cdd-9b99-b228c72829fe",
-        "canonical_name": "H. Ivers",
-        "mention_count": 1,
-        "first_seen": "2026-02-26T09:00:00+00:00",
+        "id": "54a6ae19-8183-4d02-9aec-ca2b05d0d713",
+        "canonical_name": "Copper Hill school",
+        "mention_count": 2,
+        "first_seen": "2026-02-25T09:00:00+00:00",
         "last_seen": "2026-02-26T09:00:00+00:00",
         "metadata": {}
       },
       {
-        "id": "146236a8-7012-4d70-90b9-205d0cad5e1a",
+        "id": "995a9c53-ef24-4096-af7a-8dafc077827d",
         "canonical_name": "school",
         "mention_count": 1,
         "first_seen": "2026-02-26T09:00:00+00:00",
@@ -37,7 +29,15 @@
         "metadata": {}
       },
       {
-        "id": "afd59240-be7a-4c83-a3f0-d0bd9973902c",
+        "id": "c080faa9-5d81-433f-8cdc-7ca24b30f785",
+        "canonical_name": "H. Ivers",
+        "mention_count": 1,
+        "first_seen": "2026-02-26T09:00:00+00:00",
+        "last_seen": "2026-02-26T09:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "c28baf46-d96c-47e2-a69a-d32e8634684c",
         "canonical_name": "lathe",
         "mention_count": 1,
         "first_seen": "2026-02-26T09:00:00+00:00",
@@ -45,7 +45,7 @@
         "metadata": {}
       },
       {
-        "id": "2ee6d32f-9b1a-4bfc-8d30-a6f21375535d",
+        "id": "b54c1347-ba4a-4fad-ab07-651537f34b46",
         "canonical_name": "Hollis Ivers",
         "mention_count": 1,
         "first_seen": "2026-02-25T09:00:00+00:00",
@@ -60,14 +60,6 @@
   "normalized_body": {
     "items": [
       {
-        "canonical_name": "Copper Hill school",
-        "first_seen": "T0-345600.000000",
-        "id": "E1",
-        "last_seen": "T0-259200.000000",
-        "mention_count": 2,
-        "metadata": {}
-      },
-      {
         "canonical_name": "woodwork",
         "first_seen": "T0-345600.000000",
         "id": "E6",
@@ -76,17 +68,25 @@
         "metadata": {}
       },
       {
-        "canonical_name": "H. Ivers",
-        "first_seen": "T0-259200.000000",
-        "id": "E2",
+        "canonical_name": "Copper Hill school",
+        "first_seen": "T0-345600.000000",
+        "id": "E1",
         "last_seen": "T0-259200.000000",
-        "mention_count": 1,
+        "mention_count": 2,
         "metadata": {}
       },
       {
         "canonical_name": "school",
         "first_seen": "T0-259200.000000",
         "id": "E5",
+        "last_seen": "T0-259200.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "H. Ivers",
+        "first_seen": "T0-259200.000000",
+        "id": "E2",
         "last_seen": "T0-259200.000000",
         "mention_count": 1,
         "metadata": {}

@@ -39,13 +39,15 @@ func (c Chunking) chunkText(text string) []string {
 	return slices.Collect(c.chunks(text))
 }
 
-// RawSubBatch is a sub-batch before its body is screened. FullDocumentBody is the complete
-// document an oversized item's slice belongs to (nil for packed items).
+// RawSubBatch is a sub-batch before its body is screened. ItemBody is the whole item an oversized
+// item's slice was cut from (nil for packed items); for an append it is only the new tail, and
+// AppendBase is the stored document it extends, joined on after screening.
 type RawSubBatch struct {
-	Contents         []Item
-	Origins          []int
-	FullDocumentBody *string
-	ChunkCount       int
+	Contents   []Item
+	Origins    []int
+	ItemBody   *string
+	ChunkCount int
+	AppendBase *string
 }
 
 // ScreenedDocumentBody is a Memory Defense redacted body and the sha256 of its sanitized text.
@@ -267,8 +269,9 @@ func IterRawSubBatches(contents []Item, tokensPerBatch int, c Chunking, appendBa
 
 func oversized(idx int, item Item, content string, tokensPerBatch int, c Chunking, appendBaseText map[string]string, count Counter, yield func(RawSubBatch) bool) bool {
 	body := content
-	if base := appendBaseText[documentKey(item)]; base != "" && isAppend(item) {
-		body = AppendDocumentBody(base, content)
+	var appendBase *string
+	if base, ok := appendBaseText[documentKey(item)]; ok && isAppend(item) {
+		appendBase = &base
 	}
 	cursor := 0
 	locatable := true
@@ -286,7 +289,7 @@ func oversized(idx int, item Item, content string, tokensPerBatch int, c Chunkin
 			joined, ok = RejoinNativeChunks(run, c)
 		}
 		emit := func(text string, n int) bool {
-			return yield(RawSubBatch{Contents: []Item{withContent(item, text)}, Origins: []int{idx}, FullDocumentBody: &body, ChunkCount: n})
+			return yield(RawSubBatch{Contents: []Item{withContent(item, text)}, Origins: []int{idx}, ItemBody: &body, ChunkCount: n, AppendBase: appendBase})
 		}
 		if ok {
 			if !emit(joined, len(run)) {
@@ -334,11 +337,15 @@ func RedactDocumentBody(body string, s Screen) (string, error) {
 	return body, nil
 }
 
-// ScreenDocumentBody redacts body and hashes the sanitized redacted text.
-func ScreenDocumentBody(body string, s Screen) (ScreenedDocumentBody, error) {
+// ScreenDocumentBody redacts body and hashes the sanitized redacted text. For an append, body is
+// the new tail and appendBase the stored document: only the tail is redacted, then joined on.
+func ScreenDocumentBody(body string, appendBase *string, s Screen) (ScreenedDocumentBody, error) {
 	redacted, err := RedactDocumentBody(body, s)
 	if err != nil {
 		return ScreenedDocumentBody{}, err
+	}
+	if appendBase != nil && *appendBase != "" {
+		redacted = AppendDocumentBody(*appendBase, redacted)
 	}
 	sum := sha256.Sum256([]byte(llm.SanitizeText(redacted)))
 	return ScreenedDocumentBody{Text: redacted, ContentHash: hex.EncodeToString(sum[:])}, nil
@@ -349,24 +356,32 @@ func ScreenDocumentBody(body string, s Screen) (ScreenedDocumentBody, error) {
 // already produced.
 func IterSubBatches(contents []Item, tokensPerBatch int, c Chunking, s Screen, appendBaseText map[string]string, count Counter) iter.Seq2[SubBatch, error] {
 	return func(yield func(SubBatch, error) bool) {
-		screened := map[string]*ScreenedDocumentBody{}
-		screen := func(body *string) (*ScreenedDocumentBody, error) {
-			if body == nil {
+		type key struct {
+			hasBase    bool
+			base, body string
+		}
+		screened := map[key]*ScreenedDocumentBody{}
+		screen := func(raw RawSubBatch) (*ScreenedDocumentBody, error) {
+			if raw.ItemBody == nil {
 				return nil, nil
 			}
-			if sb, ok := screened[*body]; ok {
+			k := key{body: *raw.ItemBody}
+			if raw.AppendBase != nil {
+				k.hasBase, k.base = true, *raw.AppendBase
+			}
+			if sb, ok := screened[k]; ok {
 				return sb, nil
 			}
-			sb, err := ScreenDocumentBody(*body, s)
+			sb, err := ScreenDocumentBody(*raw.ItemBody, raw.AppendBase, s)
 			if err != nil {
 				return nil, err
 			}
-			screened[*body] = &sb
+			screened[k] = &sb
 			return &sb, nil
 		}
 		index := 0
 		emit := func(raw RawSubBatch, last bool) bool {
-			body, err := screen(raw.FullDocumentBody)
+			body, err := screen(raw)
 			if err != nil {
 				yield(SubBatch{}, err)
 				return false

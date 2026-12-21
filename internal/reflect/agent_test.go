@@ -135,8 +135,8 @@ func (f *fakeTools) funcs() ToolFuncs {
 			m := object("id", memID, "text", "Ilse gave a pumpkin away.", "fact_type", "world")
 			return object("query", q, "memories", []any{m}, "chunks", pyjson.NewOrderedMap()), nil
 		},
-		Expand: func(_ context.Context, ids []any, depth any) (*pyjson.OrderedMap, error) {
-			f.note(fmt.Sprintf("expand(%v,%v)", ids, depth))
+		Expand: func(_ context.Context, ids []any) (*pyjson.OrderedMap, error) {
+			f.note(fmt.Sprintf("expand(%v)", ids))
 			return object("results", []any{}), nil
 		},
 	}
@@ -491,8 +491,8 @@ func TestToolArguments(t *testing.T) {
 		{args("mental_model_ids", "mm-1"), "read_mental_models", "read_mental_models([mm-1],6000)"},
 		{args("mental_model_ids", object()), "read_mental_models", `{"error": "read_mental_models requires mental_model_ids"}`},
 		{args("memory_ids", true), "expand", `{"error": "expand requires memory_ids"}`},
-		{args("memory_ids", "m1", "depth", "document"), "expand", "expand([m1],document)"},
-		{args("memory_ids", []any{"m1", "m2"}), "expand", "expand([m1 m2],chunk)"},
+		{args("memory_ids", "m1", "depth", "document"), "expand", "expand([m1])"},
+		{args("memory_ids", []any{"m1", "m2"}), "expand", "expand([m1 m2])"},
 		{args(), "answer_ready", `{"error": "Unknown tool: answer_ready"}`},
 		{args(), "call=functions.search_web<|x", `{"error": "Tool 'search_web' is not available. Use only the tools provided to you."}`},
 	}

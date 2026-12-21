@@ -50,6 +50,9 @@
 {"fn": "recall.arms", "args": {"dsn": null, "bank_id": "b", "fact_types": ["world", "observation"], "query_text": "what happened in May", "query_embedding": "[0.1, 0.2]", "limit": 300, "enable_text_search": true, "enable_graph": true, "window": ["2024-05-01T00:00:00", "2024-05-31T23:59:59.999999"]}, "expect": "ok"}
 {"fn": "recall.arms", "args": {"dsn": null, "bank_id": "b", "fact_types": ["world", "observation"], "query_text": "graph", "query_embedding": "[0.1, 0.2]", "limit": 100, "enable_text_search": false, "enable_graph": true, "graph": "link_expansion", "graph_timeout": true}, "expect": "ok"}
 {"fn": "recall.arms", "args": {"dsn": null, "graph": "other"}, "expect": "OracleArgError"}
+{"fn": "recall.row_proximity", "args": {"row": {"occurred_start": {"y": 2024, "mo": 5, "d": 3, "tz": "utc"}, "occurred_end": {"y": 2024, "mo": 5, "d": 9, "tz": "utc"}}, "start": {"y": 2024, "mo": 1, "d": 1, "tz": "utc"}, "end": {"y": 2024, "mo": 12, "d": 31, "tz": "utc"}}, "expect": "ok"}
+{"fn": "recall.row_proximity", "args": {"row": {"mentioned_at": {"y": 2025, "mo": 3, "d": 1, "tz": "utc"}}, "start": {"y": 2024, "mo": 1, "d": 1, "tz": "utc"}, "end": {"y": 2024, "mo": 12, "d": 31, "tz": "utc"}}, "expect": "ok"}
+{"fn": "recall.row_proximity", "args": {"row": {}, "start": {"y": 2024, "mo": 1, "d": 1, "tz": "utc"}, "end": {"y": 2024, "mo": 12, "d": 31, "tz": "utc"}}, "expect": "ok"}
 {"fn": "recall.param_oids", "args": {"dsn": null, "sqls": []}, "expect": "ok"}
 {"fn": "recall.param_oids", "args": {"sqls": [1]}, "expect": "OracleArgError"}
 {"fn": "recall.rerank_doc_text", "args": {"query": "q", "candidates": []}, "expect": "ok"}
@@ -61,6 +64,10 @@
 {"fn": "recall.rerank_wrapper", "args": {"scores": [0.4, null, 0.9], "n": 3, "timeout": true}, "expect": "ok"}
 {"fn": "recall.rerank_wrapper", "args": {"scores": [0.5, 0.0, 0.2], "n": 3, "prunes": true}, "expect": "ok"}
 {"fn": "recall.rerank_wrapper", "args": {"scores": [], "n": 0, "provider": "rrf", "served": "x"}, "expect": "ok"}
+{"fn": "recall.rerank_remote", "args": {"env": {"HINDSIGHT_API_RERANKER_PROVIDER": "siliconflow", "HINDSIGHT_API_RERANKER_SILICONFLOW_API_KEY": "k", "HINDSIGHT_API_RERANKER_SILICONFLOW_BASE_URL": "{url}"}, "replies": [{"body": "{\"results\": [{\"index\": 1, \"relevance_score\": 0.25}, {\"index\": 0, \"relevance_score\": 1}]}"}], "calls": [{"pairs": [["q", "a"], ["q", "b"]]}]}, "expect": "ok"}
+{"fn": "recall.rerank_remote", "args": {"env": {"HINDSIGHT_API_RERANKER_PROVIDER": "siliconflow", "HINDSIGHT_API_RERANKER_SILICONFLOW_API_KEY": "k", "HINDSIGHT_API_RERANKER_SILICONFLOW_BASE_URL": "{url}"}, "replies": [{"status": 503, "body": "x"}, {"body": "{\"results\": [{\"index\": 1, \"relevance_score\": 0.25}, {\"index\": 0, \"relevance_score\": 1}]}"}], "calls": [{"pairs": [["q", "a"], ["q", "b"]]}]}, "expect": "ok"}
+{"fn": "recall.rerank_remote", "args": {"env": {"HINDSIGHT_API_RERANKER_PROVIDER": "siliconflow", "HINDSIGHT_API_RERANKER_SILICONFLOW_API_KEY": "k", "HINDSIGHT_API_RERANKER_SILICONFLOW_BASE_URL": "{url}", "HINDSIGHT_API_RERANKER_1_PROVIDER": "rrf"}, "replies": [{"status": 400, "body": "x"}], "calls": [{"pairs": [["q", "a"], ["q", "b"]]}]}, "expect": "ok"}
+{"fn": "recall.rerank_remote", "args": {"env": {"HINDSIGHT_API_RERANKER_PROVIDER": "cohere"}, "replies": [{"body": "{\"results\": [{\"index\": 1, \"relevance_score\": 0.25}, {\"index\": 0, \"relevance_score\": 1}]}"}], "calls": [{"pairs": [["q", "a"], ["q", "b"]]}]}, "expect": "ok"}
 {"fn": "recall.consolidation_call", "args": {}, "expect": "ok"}
 {"fn": "recall.consolidation_recall", "args": {"env": {"PATH": "/bin"}}, "expect": "OracleArgError"}
 {"fn": "recall.planned", "args": {}, "expect": "ok"}

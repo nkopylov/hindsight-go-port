@@ -85,7 +85,7 @@ func iterChunks(text string, maxChars int, opt Options, yield func(string) bool)
 		if runeLen(text) <= structuredLimit {
 			return yield(text)
 		}
-		return recursiveSplits(text, maxChars, separators, yield)
+		return oversizedObjectChunks(text, maxChars, yield)
 	}
 	if looksLikeJSONL(text) {
 		return jsonlChunks(text, maxChars, structuredLimit, yield)
@@ -261,10 +261,18 @@ func conversationChunks(turns []any, maxChars, structuredLimit int, yield func(s
 			if !flush() {
 				return false
 			}
-			if !recursiveSplits(turnJSON, min(structuredLimit, maxChars), separators, func(f string) bool {
+			limit := min(structuredLimit, maxChars)
+			emit := func(f string) bool {
 				emitted = true
 				return yield(f)
-			}) {
+			}
+			if pieces, ok := splitStructuredEntry(turn, limit-2); ok {
+				for _, p := range pieces {
+					if !emit(dumpsRaw([]any{p})) {
+						return false
+					}
+				}
+			} else if !recursiveSplits(turnJSON, limit, separators, emit) {
 				return false
 			}
 			continue
@@ -333,7 +341,7 @@ func jsonlChunks(text string, maxChars, structuredLimit int, yield func(string) 
 	ok := nonblankLines(text, func(line string) bool {
 		unit := runeLen(line)
 		if unit > structuredLimit {
-			return flush() && recursiveSplits(line, min(structuredLimit, maxChars), separators, yield)
+			return flush() && oversizedObjectChunks(line, min(structuredLimit, maxChars), yield)
 		}
 		if size+unit+1 > maxChars && len(current) > 0 && !flush() {
 			return false

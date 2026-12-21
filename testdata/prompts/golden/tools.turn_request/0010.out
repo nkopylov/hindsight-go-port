@@ -1,1 +1,1 @@
-Call `expand` now (Get more context for one or more memories). Reply with one JSON object, {"call": {"name": "expand", "arguments": {...}}}.
+Call `expand` now (Get the text a memory was extracted from (its chunk), for one or more memories). Reply with one JSON object, {"call": {"name": "expand", "arguments": {...}}}.

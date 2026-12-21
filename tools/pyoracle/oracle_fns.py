@@ -209,11 +209,6 @@ def _format(a):
     return _arg(a, "template", str).format(*args, **decode_tags(_arg(a, "kwargs", dict, {})))
 
 
-@fn("pyfmt.escape_for_prompt")
-def _escape_for_prompt(a):
-    return _hs("engine.prompt_utils").escape_for_prompt(_arg(a, "text", str))
-
-
 @fn("pyfmt.repr")
 def _repr(a):
     return repr(decode_tags(_arg(a, "value", None, None)))

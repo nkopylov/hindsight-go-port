@@ -4,7 +4,7 @@
   refenv.py doctor [--expected FILE]  JSON report of the reference env; exit 1 if a check fails
   refenv.py refpatch apply [--without NN]... [--update-lock]
                                       restore pristine files, apply harness/refpatch/NN-*.patch (D5, P0.21)
-  refenv.py refpatch revert           restore every changed hindsight_api file from tag v1.3.0
+  refenv.py refpatch revert           restore every changed hindsight_api file from the reference tag
 
 Run with the reference interpreter (`.venv-ref/bin/python -I`): doctor inspects its own environment.
 """
@@ -25,7 +25,7 @@ REF = ROOT / "harness" / "ref"
 PATCHES = ROOT / "harness" / "refpatch"
 LOCK = PATCHES / "applied.lock"
 STATE = "refpatch-applied.json"  # in the venv root, outside the hindsight_api manifest
-TAG = "v1.3.0"
+TAG = "v" + json.loads((REF / "doctor.expected.json").read_text())["hindsight_api_slim"]
 PG_VERSION_DIR = "18.7.0"
 
 
@@ -348,7 +348,8 @@ def doctor(expected_path: Path) -> int:
     checks["hindsight_api_from_index"] = direct_url is None and report["hindsight_api"]["in_venv_site_packages"]
     checks["hindsight_api_sha256"] = not any(files_diff.values())
 
-    want = parse_pins((REF / "requirements-prod.txt").read_text().splitlines())
+    want = parse_pins((REF / "requirements-prod.txt").read_text().splitlines()
+                      + (REF / "requirements-added.txt").read_text().splitlines())
     want[norm("hindsight-api-slim")] = ("hindsight-api-slim", exp["hindsight_api_slim"])
     code, freeze = run([sys.executable, "-I", "-m", "pip", "freeze"])
     have = parse_pins(freeze.splitlines()) if code == 0 else {}
@@ -368,7 +369,8 @@ def doctor(expected_path: Path) -> int:
     checks["pip_version"] = pip_version == exp["pip"]
     code, out = run([sys.executable, "-I", "-m", "pip", "check"])
     report["pip_check"] = out
-    checks["pip_check"] = code == 0
+    allowed_lines = {e["line"] for e in exp.get("pip_check_exceptions", [])}
+    checks["pip_check"] = code == 0 or all(ln in allowed_lines for ln in out.splitlines() if ln.strip())
 
     source, bindir = pg_bin_dir()
     pgv = version_of([str(bindir / "postgres"), "--version"], r"\(PostgreSQL\)\s+(\S+)") if (bindir / "postgres").exists() else None

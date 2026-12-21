@@ -5,7 +5,7 @@
   compare --python F --go LOG[,LOG]    exit 1 unless every Go run is one Python could have sent
   self-test
 
-A request is its path and body with run-bound values masked: UUIDs and generated bank names become <id>, dates
+A request is its path and body with run-bound values masked: UUIDs, generated bank names and the session ids of story 47_live_session become <id>, dates
 within 45 days of the day its story file ran become <dayN> relative to that day, every other date stays. Models a
 search found equally relevant are put in name order: that search has no tie-break. Python orders other ties by random
 ids, so one run is only one of its possible answers; F holds several. Per story file and for each Go run:
@@ -30,8 +30,8 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
-STORIES = re.compile(r"tests/test_(3\d|4[0-8]|54|56|64b|114|116_page|117)_")
-IDS = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|systest-[0-9a-f]{12}|\b[0-9a-f]{32}\b")
+STORIES = re.compile(r"tests/test_(3\d|4[0-8]|54|56|64b|114|116_page|117|120_page|121|126|127_page)_")
+IDS = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|systest-[0-9a-f]{12}|\b(?:live|drop|nodoc|replay|tq)-[0-9a-f]{8}\b|\b[0-9a-f]{32}\b")
 ISO = re.compile(r"(\d{4}-\d\d-\d\d)([T ]\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|\+00:00| UTC)?)?")
 MONTHS = "January February March April May June July August September October November December".split()
 LONG = re.compile(r"(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day, )?(%s) (\d\d?), (\d{4})" % "|".join(MONTHS))

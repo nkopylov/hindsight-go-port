@@ -244,7 +244,7 @@ all=$(wc -l <"$queries" | tr -d ' ')
 
 if selected G3-A; then
 	gotest_gate G3-A TestOracleConsolidationRecall -- env HS_ORACLE=1 HS_ORACLE_CASES=100000 HS_SNAPSHOT=public-noindex \
-		go test ./internal/recall/... ./internal/tags/... ./internal/temporal/... ./internal/pyfmt/... -run TestOracle -count=1 -v -timeout 3h
+		go test -p 1 ./internal/recall/... ./internal/tags/... ./internal/temporal/... ./internal/pyfmt/... -run TestOracle -count=1 -v -timeout 3h
 	ulp=$(grep -c 'ULP counter' "$out/G3-A.log")
 	[ "$ulp" -gt 0 ] && echo "gate: G3-A ULP counters (P3-D11): $(grep -o 'ULP counter: [0-9]*' "$out/G3-A.log" | awk '{s += $3} END {print s}') floats in $ulp functions"
 fi

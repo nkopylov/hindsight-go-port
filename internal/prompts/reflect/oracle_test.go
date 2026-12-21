@@ -258,25 +258,27 @@ func genSlots(t testing.TB, r *rand.Rand, enc *tokenizer.Encoding) tcase {
 	case 0, 1, 2:
 		prof := genProfile(r)
 		dirs := genDirectives(r)
-		tz := pick(r, zones)
-		now := genNow(r)
 		a := om_("bank_profile", prof, "context", optText(r, 0, 6), "directives", dirs,
 			"has_mental_models", r.IntN(2) == 0, "include_observations", r.IntN(2) == 0, "budget", pick(r, budgets),
 			"answer_as_document", r.IntN(2) == 0, "llm_output_language", pick(r, langs), "answer_ready", r.IntN(2) == 0,
-			"tz", nilIfEmpty(tz), "now", now)
+			"include_recall", r.IntN(2) == 0, "include_expand", r.IntN(2) == 0)
 		return tcase{"reflectp.system_for_tools", a, func() (any, error) {
 			return SystemPromptForTools(ToolsPrompt{
 				Profile: profileOf(prof), Context: str(get(a, "context")), Directives: directives(dirs),
 				HasMentalModels: get(a, "has_mental_models").(bool), IncludeObservations: get(a, "include_observations").(bool),
 				Budget: str(get(a, "budget")), AnswerAsDocument: get(a, "answer_as_document").(bool),
 				OutputLanguage: str(get(a, "llm_output_language")), AnswerReady: get(a, "answer_ready").(bool),
-				TZ: zone(t, tz),
-			}, fixedClock(t, now))
+				IncludeRecall: get(a, "include_recall").(bool), IncludeExpand: get(a, "include_expand").(bool),
+			})
 		}}
 	case 3:
-		a := om_("query", text(r, 0, 6), "llm_output_language", pick(r, langs), "mission", optText(r, 0, 6))
+		tz := pick(r, zones)
+		now := genNow(r)
+		a := om_("query", text(r, 0, 6), "llm_output_language", pick(r, langs), "mission", optText(r, 0, 6),
+			"tz", nilIfEmpty(tz), "now", now)
 		return tcase{"reflectp.agent_user", a, func() (any, error) {
-			return AgentUserPrompt(str(get(a, "query")), str(get(a, "llm_output_language")), str(get(a, "mission"))), nil
+			return AgentUserPrompt(str(get(a, "query")), str(get(a, "llm_output_language")), str(get(a, "mission")),
+				fixedClock(t, now).Now(), zone(t, tz)), nil
 		}}
 	case 4:
 		tz := pick(r, zones)
@@ -292,10 +294,11 @@ func genSlots(t testing.TB, r *rand.Rand, enc *tokenizer.Encoding) tcase {
 		prof := genProfile(r)
 		a := om_("query", text(r, 0, 6), "context_history", raw, "bank_profile", prof, "additional_context", optText(r, 0, 4),
 			"max_context_tokens", int64(pick(r, []int{0, 10, 60, 150, 1000, 4000, 100000})), "max_tokens", optInt(r),
-			"llm_output_language", pick(r, langs))
+			"llm_output_language", pick(r, langs), "as_document", r.IntN(2) == 0)
 		return tcase{"reflectp.final_prompt", a, func() (any, error) {
 			return FinalPrompt(enc, str(get(a, "query")), hist, profileOf(prof), str(get(a, "additional_context")),
-				int(get(a, "max_context_tokens").(int64)), intPtr(get(a, "max_tokens")), str(get(a, "llm_output_language"))), nil
+				int(get(a, "max_context_tokens").(int64)), intPtr(get(a, "max_tokens")), str(get(a, "llm_output_language")),
+				get(a, "as_document").(bool)), nil
 		}}
 	case 6:
 		a := om_("query", text(r, 0, 6), "max_tokens", optInt(r), "llm_output_language", pick(r, langs), "as_document", r.IntN(2) == 0)
@@ -317,10 +320,10 @@ func genSlots(t testing.TB, r *rand.Rand, enc *tokenizer.Encoding) tcase {
 		}
 		prof := genProfile(r)
 		a := om_("query", text(r, 0, 6), "claim_sections", raw, "bank_profile", prof, "additional_context", optText(r, 0, 4),
-			"max_tokens", optInt(r), "llm_output_language", pick(r, langs))
+			"max_tokens", optInt(r), "llm_output_language", pick(r, langs), "as_document", r.IntN(2) == 0)
 		return tcase{"reflectp.reduce_prompt", a, func() (any, error) {
 			return ReducePrompt(str(get(a, "query")), sections, profileOf(prof), str(get(a, "additional_context")),
-				intPtr(get(a, "max_tokens")), str(get(a, "llm_output_language"))), nil
+				intPtr(get(a, "max_tokens")), str(get(a, "llm_output_language")), get(a, "as_document").(bool)), nil
 		}}
 	}
 	if r.IntN(2) == 0 {

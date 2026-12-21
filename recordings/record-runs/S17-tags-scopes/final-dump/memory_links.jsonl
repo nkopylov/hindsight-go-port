@@ -7,4 +7,4 @@
 {"bank_id":"s17-tags","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU4","link_type":"semantic","to_unit_id":"MU4","weight":1}
 {"bank_id":"s17-tags","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU4","link_type":"temporal","to_unit_id":"MU1","weight":0.3}
 {"bank_id":"s17-tags","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU4","link_type":"temporal","to_unit_id":"MU2","weight":0.3}
-{"bank_id":"s17-tags","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU4","link_type":"temporal","to_unit_id":"MU3","weight":0.8333333333333334}
+{"bank_id":"s17-tags","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU4","link_type":"temporal","to_unit_id":"MU3","weight":0.5}

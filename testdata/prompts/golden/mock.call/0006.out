@@ -5,8 +5,8 @@
     "$model": "_DedupDecision",
     "value": {
      "action": "keep",
-     "text": "",
-     "reason": "mock"
+     "reason": "mock",
+     "text": ""
     }
    },
    "usage": {

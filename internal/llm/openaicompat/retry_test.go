@@ -149,13 +149,10 @@ func TestRetryTable(t *testing.T) {
 			requests: 1, want: `"answer"`},
 		{name: "structured strips tags and fences", rf: fmtOnly{},
 			replies: []reply{{content: text("<think>x</think>\n```json\n{\"facts\": []}\n```"), finish: "stop"}}, requests: 1, want: `{"facts": []}`},
-		{name: "bad json retried then repaired", rf: fmtOnly{}, replies: []reply{{content: text(`{"facts": [1, 2`), finish: "stop"}},
-			requests: 4, sleeps: []float64{1, 2, 4}, want: `{"facts": [1, 2]}`},
+		{name: "bad json repaired at once", rf: fmtOnly{}, replies: []reply{{content: text(`{"facts": [1, 2`), finish: "stop"}},
+			requests: 1, want: `{"facts": [1, 2]}`},
 		{name: "bad json without finish reason", rf: fmtOnly{}, replies: []reply{{content: text(`{"facts": [1, 2`), finish: "-"}},
 			requests: 4, sleeps: []float64{1, 2, 4}, class: "JSONDecodeError"},
-		{name: "tool_use_failed", rf: fmtOnly{}, replies: []reply{{status: 400,
-			body: `{"error": {"error": {"code": "tool_use_failed", "failed_generation": "{\"name\": \"done\", \"arguments\": {\"x\": 1}}"}}}`}},
-			requests: 1, want: `{"actions": [{"tool": "done", "x": 1}]}`},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

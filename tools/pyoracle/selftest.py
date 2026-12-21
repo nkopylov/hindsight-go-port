@@ -22,6 +22,10 @@ import oracle_fns  # noqa: E402
 import seeds  # noqa: E402
 
 SERVER = os.path.join(HERE, "server.py")
+# Functions that only answer on a live database: they keep their argument-error seeds, and selftest runs no
+# database. recall.consolidation_recall: MemoryEngine.initialize connects to dsn (TestOracleConsolidationRecall
+# runs it on a snapshot database).
+DATABASE_ONLY = {"recall.consolidation_recall"}
 NAMESPACES = ("pyfmt", "pyjson", "pyre", "pyiso", "tokenizer", "tags", "config", "routing", "binding", "apiresp", "retain", "llm", "difflib", "defense")
 failures = []
 
@@ -173,7 +177,9 @@ def main():
             ok_by_fn[r["fn"]] = ok_by_fn.get(r["fn"], 0) + 1
         else:
             errors_by_class[got] = errors_by_class.get(got, 0) + 1
-    for name in sorted(set(oracle_fns.REGISTRY) - {"_ctl.exit"} - set(ok_by_fn)):
+    for name in sorted(DATABASE_ONLY - set(oracle_fns.REGISTRY)):
+        fail(f"DATABASE_ONLY names {name}, which is not registered")
+    for name in sorted(set(oracle_fns.REGISTRY) - {"_ctl.exit"} - DATABASE_ONLY - set(ok_by_fn)):
         fail(f"no successful seed for {name}")
 
     proto = [

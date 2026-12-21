@@ -5,7 +5,7 @@ Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, 
 
 --- a/hindsight_api/engine/memories/pg/reads.py
 +++ b/hindsight_api/engine/memories/pg/reads.py
-@@ -399,7 +399,7 @@
+@@ -426,7 +426,7 @@
          SELECT {_MEMORY_COLUMNS}
          FROM {fq_table("memory_units")}
          WHERE {" AND ".join(where)}

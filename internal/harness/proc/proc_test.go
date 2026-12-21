@@ -180,6 +180,43 @@ func runProbe(t *testing.T, pre *Preload, py string, sab Sabotage) (float64, flo
 	return ts, waited
 }
 
+const threadProbe = `
+import threading
+from datetime import datetime, UTC
+bad = []
+def work():
+    for _ in range(20000):
+        if datetime.now(UTC).year != 2026 or datetime.now(UTC).month != 3:
+            bad.append(1)
+ts = [threading.Thread(target=work) for _ in range(8)]
+[t.start() for t in ts]
+[t.join() for t in ts]
+print(len(bad))
+`
+
+// Threads reading the clock at once all read the frozen clock (H-73: the plain libfaketime leaked
+// real time in about 15 of 160,000 reads).
+func TestPythonThreadsStayOnTheFrozenClock(t *testing.T) {
+	pre, py := harnessPreload(t)
+	if err := clock.WriteFile(pre.ClockFile, time.Date(2026, 3, 1, 9, 0, 0, 0, time.UTC)); err != nil {
+		t.Fatal(err)
+	}
+	log := filepath.Join(t.TempDir(), "out")
+	p, err := Start(Spec{Name: "threads", Path: py, Args: []string{"-I", "-c", threadProbe}, Env: []string{"PATH=/usr/bin:/bin"},
+		Preload: pre, LogPath: log})
+	if err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-p.Done():
+	case <-time.After(120 * time.Second):
+		t.Fatal("probe hung")
+	}
+	if out, _ := os.ReadFile(log); strings.TrimSpace(string(out)) != "0" {
+		t.Errorf("real-time reads: %q", out)
+	}
+}
+
 func TestPythonUnderPreload(t *testing.T) {
 	pre, py := harnessPreload(t)
 	t0 := time.Date(2026, 3, 1, 9, 0, 0, 0, time.UTC)

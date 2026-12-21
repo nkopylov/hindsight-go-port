@@ -35,6 +35,16 @@ type RetrievalResult struct {
 	TemporalProximity *float64
 }
 
+// ObservationProofCount is ProofCount for an observation and nil for other types, whose column
+// default of 1 counts nothing.
+func (r *RetrievalResult) ObservationProofCount() *int64 {
+	if r.FactType != "observation" || r.ProofCount == nil {
+		return nil
+	}
+	n := *r.ProofCount
+	return &n
+}
+
 // ArmScores holds each arm's raw score for a fused document; nil means that arm did not surface it.
 type ArmScores struct {
 	Semantic *float64

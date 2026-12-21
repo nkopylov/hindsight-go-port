@@ -1,0 +1,10 @@
+{"fn": "mcpencode.text", "args": {"value": {"bank_id": "b", "when": {"$dt": "2026-01-02T03:04:05.120000+00:00"}, "id": {"$uuid": "6f9619ff-8b86-d011-b42d-00c04fc964ff"}, "score": {"$f": "3fe0000000000000"}, "results": [{"text": "Gr\u00fc\u00dfe", "tags": ["a", null, true]}]}, "indent": true}, "expect": "ok"}
+{"fn": "mcpencode.text", "args": {"value": {"bank_id": "b", "when": {"$dt": "2026-01-02T03:04:05.120000+00:00"}, "id": {"$uuid": "6f9619ff-8b86-d011-b42d-00c04fc964ff"}, "score": {"$f": "3fe0000000000000"}, "results": [{"text": "Gr\u00fc\u00dfe", "tags": ["a", null, true]}]}, "indent": false}, "expect": "ok"}
+{"fn": "mcpencode.text", "args": {"value": [1, "x"], "indent": false}, "expect": "ok"}
+{"fn": "mcpencode.structured", "args": {"value": {"bank_id": "b", "when": {"$dt": "2026-01-02T03:04:05.120000+00:00"}, "id": {"$uuid": "6f9619ff-8b86-d011-b42d-00c04fc964ff"}, "score": {"$f": "3fe0000000000000"}, "results": [{"text": "Gr\u00fc\u00dfe", "tags": ["a", null, true]}]}}, "expect": "ok"}
+{"fn": "mcpencode.structured", "args": {"value": {"x": {"$f": "7ff8000000000000"}}}, "expect": "ok"}
+{"fn": "mcpencode.model_json", "args": {"value": {"bank_id": "b", "when": {"$dt": "2026-01-02T03:04:05.120000+00:00"}, "id": {"$uuid": "6f9619ff-8b86-d011-b42d-00c04fc964ff"}, "score": {"$f": "3fe0000000000000"}, "results": [{"text": "Gr\u00fc\u00dfe", "tags": ["a", null, true]}]}}, "expect": "ok"}
+{"fn": "mcpencode.model_json", "args": {"value": {"x": {"$f": "7ff8000000000000"}}}, "expect": "ok"}
+{"fn": "mcpencode.reflect_text", "args": {"value": {"bank_id": "b", "when": {"$dt": "2026-01-02T03:04:05.120000+00:00"}, "id": {"$uuid": "6f9619ff-8b86-d011-b42d-00c04fc964ff"}, "score": {"$f": "3fe0000000000000"}, "results": [{"text": "Gr\u00fc\u00dfe", "tags": ["a", null, true]}]}}, "expect": "ok"}
+{"fn": "mcpencode.reflect_text", "args": {"value": {"x": {"$f": "7ff8000000000000"}}}, "expect": "ok"}
+{"fn": "mcpencode.structured", "args": {"value": [1]}, "expect": "OracleArgError"}

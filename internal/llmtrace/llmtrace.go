@@ -1,5 +1,5 @@
 // Package llmtrace reads the traced LLM requests of a bank: the paged list (flat or by
-// operation run) and the per-bucket counts and token sums.
+// operation run) with payload previews, one request in full, and the per-bucket counts and sums.
 package llmtrace
 
 import (
@@ -15,16 +15,33 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/operations"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
 )
 
-const columns = "id, bank_id, operation, scope, trace_id, span_id, parent_span_id, " +
+const metaColumns = "id, bank_id, operation, scope, trace_id, span_id, parent_span_id, " +
 	"provider, model, status, started_at, ended_at, duration_ms, " +
 	"input_tokens, output_tokens, cached_tokens, thoughts_tokens, total_tokens, " +
-	"input, output, error, llm_info, metadata"
+	"error, llm_info, metadata"
+
+// PreviewBytes is how much of a call's input and output the list returns.
+const PreviewBytes = 2000
+
+// previewColumns cut input and output in SQL: a payload up to PreviewBytes comes back whole in <col>, a longer
+// one only as its first bytes in <col>_head (raw bytes, so SQL_ASCII cannot split a character in SQL) and its
+// size in <col>_bytes.
+var previewColumns = func() string {
+	preview := func(col string) string {
+		size := fmt.Sprintf("octet_length(%s::text)", col)
+		return fmt.Sprintf("CASE WHEN %[2]s <= %[3]d THEN %[1]s END AS %[1]s, "+
+			"CASE WHEN %[2]s > %[3]d THEN substring(convert_to(%[1]s::text, 'UTF8') FROM 1 FOR %[3]d) "+
+			"END AS %[1]s_head, %[2]s AS %[1]s_bytes", col, size, PreviewBytes)
+	}
+	return metaColumns + ", " + preview("input") + ", " + preview("output")
+}()
 
 const (
 	embeddingScopePrefix = "embedding_"
@@ -71,10 +88,10 @@ type Service struct {
 func New(e *engine.Engine, b *banks.Service) *Service { return &Service{e: e, banks: b} }
 
 // ListQuery filters a list. Empty strings in the equality filters and CallType mean no filter;
-// DocumentID and MemoryID filter whenever they are set.
+// DocumentID, MemoryID, OperationID and OtelTraceID filter whenever they are set.
 type ListQuery struct {
 	Status, Operation, Scope, CallType, Provider, TraceID string
-	DocumentID, MemoryID                                  *string
+	DocumentID, MemoryID, OperationID, OtelTraceID        *string
 	StartDate, EndDate                                    *time.Time
 	Group                                                 bool
 	Limit                                                 int64
@@ -158,6 +175,20 @@ func (s *Service) List(ctx context.Context, rc *engine.RequestContext, bankID st
 		params = append(params, *q.DocumentID)
 		idx++
 	}
+	if q.OtelTraceID != nil {
+		where = append(where, fmt.Sprintf("metadata->>'otel_trace_id' = $%d", idx))
+		params = append(params, strings.ToLower(*q.OtelTraceID))
+		idx++
+	}
+	if q.OperationID != nil {
+		opIDs, err := s.operationAndChildren(ctx, bankID, *q.OperationID)
+		if err != nil {
+			return nil, err
+		}
+		where = append(where, fmt.Sprintf("metadata->>'operation_id' = ANY($%d::text[])", idx))
+		params = append(params, opIDs)
+		idx++
+	}
 	if q.MemoryID != nil {
 		where = append(where, fmt.Sprintf("(metadata->'memory_ids' ? $%d OR metadata->'source_memory_ids' ? $%d)", idx, idx))
 		params = append(params, *q.MemoryID)
@@ -211,7 +242,7 @@ func (s *Service) List(ctx context.Context, rc *engine.RequestContext, bankID st
                         SELECT %s FROM %s
                         WHERE %s AND %s = ANY($%d::text[])
                         ORDER BY started_at DESC
-                        `, columns, table, whereSQL, runKey, idx), append(params, keys)...)
+                        `, previewColumns, table, whereSQL, runKey, idx), append(params, keys)...)
 				if err != nil {
 					return err
 				}
@@ -232,7 +263,7 @@ func (s *Service) List(ctx context.Context, rc *engine.RequestContext, bankID st
                     WHERE %s
                     ORDER BY started_at DESC
                     LIMIT $%d OFFSET $%d
-                    `, columns, table, whereSQL, idx, idx+1), append(params, q.Limit, off)...)
+                    `, previewColumns, table, whereSQL, idx, idx+1), append(params, q.Limit, off)...)
 			if err != nil {
 				return err
 			}
@@ -242,7 +273,7 @@ func (s *Service) List(ctx context.Context, rc *engine.RequestContext, bankID st
 		}
 		out.Items = make([]Entry, len(recs))
 		for i, r := range recs {
-			if out.Items[i], err = entry(r); err != nil {
+			if out.Items[i], err = entry(r, true); err != nil {
 				return err
 			}
 		}
@@ -287,7 +318,83 @@ func jsonValue(v any, def func() any) (any, error) {
 	return pyjson.LoadsString(s)
 }
 
-func entry(r pg.Record) (Entry, error) {
+// operationAndChildren is the operation id and, for a batch retain, the ids of its sub-batches.
+func (s *Service) operationAndChildren(ctx context.Context, bankID, operationID string) ([]string, error) {
+	ids := []string{operationID}
+	opUUID, ok := operations.ParseUUID(operationID)
+	if !ok {
+		return ids, nil
+	}
+	err := s.withConn(ctx, func(c *tx.Conn) error {
+		rows, err := c.Query(ctx, fmt.Sprintf("SELECT operation_id FROM %s WHERE bank_id = $1 AND result_metadata::jsonb @> $2::jsonb",
+			s.e.Names.Table(ctx, "async_operations")), bankID, `{"parent_operation_id": "`+opUUID.String()+`"}`)
+		if err != nil {
+			return err
+		}
+		recs, err := pg.CollectRecords(rows)
+		if err != nil {
+			return err
+		}
+		for _, r := range recs {
+			id, _ := r.Get("operation_id").(uuid.UUID)
+			ids = append(ids, id.String())
+		}
+		return nil
+	})
+	return ids, err
+}
+
+// Get is one request of the bank with its full input and output; nil when the id is not a UUID, the bank does
+// not exist or the request is not the bank's.
+func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, requestID string) (*Entry, error) {
+	id, ok := operations.ParseUUID(requestID)
+	if !ok {
+		return nil, nil
+	}
+	ctx, err := s.e.Authenticate(ctx, rc)
+	if err != nil {
+		return nil, err
+	}
+	if p, err := s.banks.ProfileIfExists(ctx, bankID); err != nil || p == nil {
+		return nil, err
+	}
+	var out *Entry
+	err = s.withConn(ctx, func(c *tx.Conn) error {
+		rows, err := c.Query(ctx, fmt.Sprintf("SELECT %s, input, output FROM %s WHERE id = $1 AND bank_id = $2",
+			metaColumns, s.e.Names.Table(ctx, "llm_requests")), id, bankID)
+		if err != nil {
+			return err
+		}
+		recs, err := pg.CollectRecords(rows)
+		if err != nil || len(recs) == 0 {
+			return err
+		}
+		e, err := entry(recs[0], false)
+		out = &e
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// payload is a row's input or output: whole, or with preview the truncation marker for a long one.
+func payload(r pg.Record, col string, preview bool) (any, error) {
+	if !preview {
+		return jsonValue(r.Get(col), func() any { return nil })
+	}
+	if head, ok := r.Get(col + "_head").([]byte); ok {
+		m := pyjson.NewOrderedMap()
+		m.Set("_truncated", true)
+		m.Set("_original_bytes", r.Get(col+"_bytes"))
+		m.Set("preview", strings.ToValidUTF8(string(head), ""))
+		return m, nil
+	}
+	return jsonValue(r.Get(col), func() any { return nil })
+}
+
+func entry(r pg.Record, preview bool) (Entry, error) {
 	id, _ := r.Get("id").(uuid.UUID)
 	status, _ := r.Get("status").(string)
 	e := Entry{
@@ -299,13 +406,12 @@ func entry(r pg.Record) (Entry, error) {
 		CachedTokens: optInt(r.Get("cached_tokens")), ThoughtsTokens: optInt(r.Get("thoughts_tokens")),
 		TotalTokens: optInt(r.Get("total_tokens")), Error: optStr(r.Get("error")),
 	}
-	null := func() any { return nil }
 	empty := func() any { return pyjson.NewOrderedMap() }
 	var err error
-	if e.Input, err = jsonValue(r.Get("input"), null); err != nil {
+	if e.Input, err = payload(r, "input", preview); err != nil {
 		return e, err
 	}
-	if e.Output, err = jsonValue(r.Get("output"), null); err != nil {
+	if e.Output, err = payload(r, "output", preview); err != nil {
 		return e, err
 	}
 	if e.LLMInfo, err = jsonValue(r.Get("llm_info"), empty); err != nil {
@@ -320,8 +426,9 @@ func entry(r pg.Record) (Entry, error) {
 // TokenSums are a bucket's token totals.
 type TokenSums struct{ Input, Output, Cached, Thoughts, Total int64 }
 
-// SeriesSums are the calls and tokens (total plus reasoning) of one series value in a bucket.
-type SeriesSums struct{ Calls, Tokens int64 }
+// SeriesSums are the calls, tokens (total plus reasoning), failed calls and summed duration of one series value
+// in a bucket.
+type SeriesSums struct{ Calls, Tokens, Errors, DurationMs int64 }
 
 // Bucket is one time bucket. Statuses and Series keep the key order of first appearance in the
 // rows; Series is nil without a split.
@@ -331,6 +438,7 @@ type Bucket struct {
 	Statuses     map[string]int64
 	Total        int64
 	Tokens       TokenSums
+	DurationMs   int64
 	SeriesKeys   []string
 	Series       map[string]*SeriesSums
 	SeriesActive bool
@@ -397,7 +505,8 @@ func (s *Service) Stats(ctx context.Context, rc *engine.RequestContext, bankID, 
                        COALESCE(SUM(output_tokens), 0) AS output_tokens,
                        COALESCE(SUM(cached_tokens), 0) AS cached_tokens,
                        COALESCE(SUM(thoughts_tokens), 0) AS thoughts_tokens,
-                       COALESCE(SUM(total_tokens), 0) AS total_tokens
+                       COALESCE(SUM(total_tokens), 0) AS total_tokens,
+                       COALESCE(SUM(duration_ms), 0) AS duration_ms
                 FROM %s
                 WHERE %s
                 GROUP BY bucket, status, series
@@ -428,6 +537,8 @@ func (s *Service) Stats(ctx context.Context, rc *engine.RequestContext, bankID, 
 		}
 		b.Statuses[status] += n
 		b.Total += n
+		ms := r.Get("duration_ms").(int64)
+		b.DurationMs += ms
 		total, thoughts := r.Get("total_tokens").(int64), r.Get("thoughts_tokens").(int64)
 		if splitBy != "" {
 			series, _ := r.Get("series").(string)
@@ -439,6 +550,10 @@ func (s *Service) Stats(ctx context.Context, rc *engine.RequestContext, bankID, 
 			}
 			sums.Calls += n
 			sums.Tokens += total + thoughts
+			if status == "error" {
+				sums.Errors += n
+			}
+			sums.DurationMs += ms
 		}
 		b.Tokens.Input += r.Get("input_tokens").(int64)
 		b.Tokens.Output += r.Get("output_tokens").(int64)

@@ -1,0 +1,56 @@
+{
+  "key": "2411c3a43b523d421d1d93b097a91e9b1507563b09cdaaf6785f5f7df79525b8",
+  "key_obj": {
+    "body": {
+      "max_completion_tokens": 16000,
+      "messages": [
+        {
+          "content": "You are a precise data extraction assistant. Extract information from text and return it as valid JSON matching the provided schema. Always extract actual content - never return empty strings for required fields if information is available.\n\nRespond with one JSON object holding your answer, shaped as this JSON Schema describes. The schema is a description, not the answer: never repeat it.\n{\"$defs\":{\"StructuredResponse_cropsItem\":{\"properties\":{\"name\":{\"title\":\"Name\",\"type\":\"string\"},\"season\":{\"title\":\"Season\",\"type\":\"string\"}},\"required\":[\"name\",\"season\"],\"title\":\"StructuredResponse_cropsItem\",\"type\":\"object\"},\"StructuredResponse_place\":{\"properties\":{\"site\":{\"title\":\"Site\",\"type\":\"string\"},\"near\":{\"default\":null,\"title\":\"Near\",\"type\":\"string\"}},\"required\":[\"site\"],\"title\":\"StructuredResponse_place\",\"type\":\"object\"}},\"properties\":{\"summary\":{\"title\":\"Summary\",\"type\":\"string\"},\"crops\":{\"items\":{\"$ref\":\"#/$defs/StructuredResponse_cropsItem\"},\"title\":\"Crops\",\"type\":\"array\"},\"place\":{\"$ref\":\"#/$defs/StructuredResponse_place\"}},\"required\":[\"summary\",\"crops\",\"place\"],\"title\":\"StructuredResponse\",\"type\":\"object\"}",
+          "role": "system"
+        },
+        {
+          "content": "Your task is to extract specific information from the answer below and format it as JSON.\n\nANSWER TO EXTRACT FROM:\n\"\"\"\nIlse grows pumpkins every autumn; Mats planted leeks in January.\n\"\"\"\n\nREQUIRED OUTPUT FORMAT - Extract the following fields from the answer above:\n- summary (string) (REQUIRED): \n- crops (array) (REQUIRED): \n- place (object) (REQUIRED): \n\nJSON Schema:\n```json\n{\"type\":\"object\",\"properties\":{\"summary\":{\"type\":\"string\"},\"crops\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"season\":{\"type\":\"string\"}},\"required\":[\"name\",\"season\"]}},\"place\":{\"type\":\"object\",\"properties\":{\"site\":{\"type\":\"string\"},\"near\":{\"type\":\"string\"}},\"required\":[\"site\"]}},\"required\":[\"summary\",\"crops\",\"place\"]}\n```\n\nINSTRUCTIONS:\n1. Read the answer carefully and identify the information that matches each field\n2. Extract the ACTUAL content from the answer - do NOT leave fields empty if information is present\n3. For string fields: use the exact text or a clear summary from the answer\n4. For array fields: return a JSON array (e.g., [\"item1\", \"item2\"]), NOT a string\n5. For required fields: you MUST provide a value extracted from the answer\n6. Return ONLY the JSON object, no explanation\n\nOUTPUT:",
+          "role": "user"
+        }
+      ],
+      "model": "openai/gpt-6-luna",
+      "provider": {
+        "require_parameters": true
+      },
+      "response_format": {
+        "type": "json_object"
+      }
+    },
+    "endpoint": "chat"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "chatcmpl-stub",
+        "object": "chat.completion",
+        "created": 1797638826,
+        "model": "openai/gpt-6-luna",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "{\"summary\": \"Ilse grows pumpkins; Mats planted leeks.\", \"crops\": [{\"name\": \"pumpkins\", \"season\": \"autumn\"}, {\"name\": \"leeks\", \"season\": \"winter\"}], \"place\": {\"site\": \"community garden\", \"near\": \"old tram depot\"}}"
+            },
+            "finish_reason": "stop",
+            "logprobs": null
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 207,
+          "completion_tokens": 24,
+          "total_tokens": 231
+        }
+      }
+    }
+  ]
+}

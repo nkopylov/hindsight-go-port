@@ -2,9 +2,8 @@
 {"bank_id":"s21f-fold4","canonical_name":"Greta Hale","entity_kind":"regular","first_seen":"T0-36000.000000","id":"E2","last_seen":"T0-36000.000000","mention_count":1,"metadata":{}}
 {"bank_id":"s21f-fold4","canonical_name":"Ysolde Marrow","entity_kind":"regular","first_seen":"T0+4197600.000000","id":"E3","last_seen":"T0+4197600.000000","mention_count":1,"metadata":{}}
 {"bank_id":"s21f-fold4","canonical_name":"alto section","entity_kind":"regular","first_seen":"T0-36000.000000","id":"E4","last_seen":"T0-36000.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s21f-fold4","canonical_name":"capilla de San Odo","entity_kind":"regular","first_seen":"T0-36000.000000","id":"E5","last_seen":"T0-36000.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s21f-fold4","canonical_name":"coro","entity_kind":"regular","first_seen":"T0-36000.000000","id":"E6","last_seen":"T0-36000.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s21f-fold4","canonical_name":"escuela","entity_kind":"regular","first_seen":"T0-36000.000000","id":"E7","last_seen":"T0-36000.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s21f-fold4","canonical_name":"programmes","entity_kind":"regular","first_seen":"T0-1200.000000","id":"E8","last_seen":"T0-1200.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s21f-fold4","canonical_name":"chapel of Saint Odo","entity_kind":"regular","first_seen":"T0-36000.000000","id":"E5","last_seen":"T0-36000.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s21f-fold4","canonical_name":"choir","entity_kind":"regular","first_seen":"T0-36000.000000","id":"E6","last_seen":"T0-36000.000000","mention_count":3,"metadata":{}}
+{"bank_id":"s21f-fold4","canonical_name":"programmes","entity_kind":"regular","first_seen":"T0-1200.000000","id":"E7","last_seen":"T0-1200.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s21f-fold4","canonical_name":"schoolhouse","entity_kind":"regular","first_seen":"T0-36000.000000","id":"E8","last_seen":"T0-36000.000000","mention_count":1,"metadata":{}}
 {"bank_id":"s21f-fold4","canonical_name":"spring concert","entity_kind":"regular","first_seen":"T0+4197600.000000","id":"E9","last_seen":"T0+4197600.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s21f-fold4","canonical_name":"user","entity_kind":"regular","first_seen":"T0-36000.000000","id":"E10","last_seen":"T0-36000.000000","mention_count":1,"metadata":{}}

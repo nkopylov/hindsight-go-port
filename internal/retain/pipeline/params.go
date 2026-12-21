@@ -28,15 +28,21 @@ type Content struct {
 	Tags                []string
 	AttachmentFilenames *pyjson.OrderedMap
 	ObservationScopes   any
+	// The neighbours and the place in the document extraction labels the item with
+	// (extract.Content).
+	ContextBefore, ContextAfter            string
+	DocumentChunkIndex, DocumentChunkCount *int
 }
 
 // Extract is the part of c fact extraction reads.
 func (c Content) Extract() extract.Content {
 	return extract.Content{Content: c.Content, Context: c.Context, EventDate: c.EventDate, Metadata: c.Metadata,
-		Tags: c.Tags, ObservationScopes: c.ObservationScopes}
+		Tags: c.Tags, ObservationScopes: c.ObservationScopes, ContextBefore: c.ContextBefore, ContextAfter: c.ContextAfter,
+		DocumentChunkIndex: c.DocumentChunkIndex, DocumentChunkCount: c.DocumentChunkCount}
 }
 
-var notReplayed = map[string]bool{"content": true, "document_id": true, "update_mode": true, "tags": true, "force_reextract": true}
+var notReplayed = map[string]bool{"content": true, "document_id": true, "update_mode": true, "tags": true, "force_reextract": true,
+	"append_operation_id": true}
 
 func get(item Item, key string) any {
 	v, _ := item.Get(key)

@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
+	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/documents/history"
 	"github.com/nkopylov/hindsight-go-port/internal/entitylabels"
@@ -18,6 +19,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/retain/embed"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/extract"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/links"
+	"github.com/nkopylov/hindsight-go-port/internal/retain/scan"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/store"
 	"golang.org/x/sync/errgroup"
 )
@@ -62,6 +64,7 @@ type stream struct {
 	mergedTags      []string
 	filenames       [][2]string
 	appendBaseHash  *string
+	appendOps       []string
 	outbox          OutboxFunc
 	changes         *history.ObservationChanges
 	docTrackingDone bool
@@ -188,6 +191,19 @@ func chunkOptions(x *extract.Extractor) chunking.Options {
 	return chunking.Options{StructuredChunkSize: x.Settings.StructuredChunkSize, MaxAttachmentsPerChunk: &maxAtt}
 }
 
+// wholeDocumentChars is the chunk size of a conversation scan chunking cuts itself.
+const wholeDocumentChars = 2_000_000
+
+// contentChunking is the chunk size and limits for text: whole for a conversation on a scan bank.
+func contentChunking(x *extract.Extractor, text string) (int, chunking.Options) {
+	size, opt := x.Settings.ChunkSize, chunkOptions(x)
+	if scan.ReadsWholeDocument(scan.Applies(x.Settings.Chunking, x.Settings.Mode, x.Settings.BatchEnabled), text) {
+		whole := wholeDocumentChars
+		size, opt.StructuredChunkSize = whole, &whole
+	}
+	return size, opt
+}
+
 // extracted is one pre-chunk after extraction and embedding.
 type extracted struct {
 	globalIdx int
@@ -204,16 +220,52 @@ func (p *Pipeline) streamRetain(ctx context.Context, req Request, prep *Prep, ch
 	contents := prep.Contents
 	var preChunks []string
 	var chunkToContent []int
-	opt := chunkOptions(x)
 	for ci, c := range contents {
-		for ch := range chunking.IterChunks(c.Content, x.Settings.ChunkSize, opt) {
+		size, opt := contentChunking(x, c.Content)
+		for ch := range chunking.IterChunks(c.Content, size, opt) {
 			preChunks = append(preChunks, ch)
 			chunkToContent = append(chunkToContent, ci)
 		}
 	}
+	isSlice := req.FullDocumentBody != nil
+	contentChunkCount := map[int]int{}
+	for _, ci := range chunkToContent {
+		contentChunkCount[ci]++
+	}
+	chunkPosition := make([]int, len(chunkToContent))
+	seenPerContent := map[int]int{}
+	for i, ci := range chunkToContent {
+		chunkPosition[i] = seenPerContent[ci]
+		if isSlice {
+			chunkPosition[i] += req.ChunkIndexOffset
+		}
+		seenPerContent[ci]++
+	}
+	// chunkSource is the content pre-chunk i is extracted as part of: its neighbours in the same
+	// item and its place in the document.
+	chunkSource := func(i int) Content {
+		c := sourceOf(contents, chunkToContent, i)
+		if x.Settings.ChunkContextTokens > 0 {
+			if i > 0 && chunkToContent[i-1] == chunkToContent[i] {
+				c.ContextBefore = preChunks[i-1]
+			}
+			if i+1 < len(preChunks) && chunkToContent[i+1] == chunkToContent[i] {
+				c.ContextAfter = preChunks[i+1]
+			}
+		}
+		if len(chunkToContent) > 0 {
+			pos := chunkPosition[i]
+			c.DocumentChunkIndex = &pos
+			if !isSlice {
+				n := contentChunkCount[chunkToContent[i]]
+				c.DocumentChunkCount = &n
+			}
+		}
+		return c
+	}
 
 	s := &stream{bankID: req.BankID, docID: prep.DocumentID, isFirstBatch: req.IsFirstBatch, set: set,
-		appendBaseHash: prep.AppendBaseHash, outbox: req.Outbox, changes: changes,
+		appendBaseHash: prep.AppendBaseHash, appendOps: prep.AppendOperationIDs, outbox: req.Outbox, changes: changes,
 		filenames: attachmentFilenames(contents)}
 	if req.FullDocumentBody != nil {
 		s.combined = *req.FullDocumentBody
@@ -231,8 +283,21 @@ func (p *Pipeline) streamRetain(ctx context.Context, req Request, prep *Prep, ch
 	}
 
 	existing := map[string]bool{}
-	if !prep.ForceReextract {
-		if hashes, err := p.recoveryChunkHashes(ctx, s); err == nil && len(hashes) > 0 {
+	// A re-extraction run again by the operation that already committed the document's first
+	// sub-batch resumes from the chunks at its own positions only.
+	resumed := false
+	if prep.ForceReextract && req.OperationID != "" {
+		resumed, _ = p.Store.FactsAlreadyCommitted(ctx, req.OperationID, s.docID)
+	}
+	if !prep.ForceReextract || resumed {
+		var only []int
+		if resumed {
+			only = make([]int, 0, len(preChunks))
+			for i := range preChunks {
+				only = append(only, req.ChunkIndexOffset+i)
+			}
+		}
+		if hashes, err := p.recoveryChunkHashes(ctx, s, only); err == nil && len(hashes) > 0 {
 			for _, h := range hashes {
 				existing[h] = true
 			}
@@ -254,7 +319,7 @@ func (p *Pipeline) streamRetain(ctx context.Context, req Request, prep *Prep, ch
 	s.retainParams, s.mergedTags = BuildRetainParams(prep.Items, req.DocumentTags)
 
 	committed := false
-	if req.OperationID != "" && req.ChunkIndexOffset == 0 {
+	if req.OperationID != "" && req.ChunkIndexOffset == 0 && (!prep.IsAppend || prep.AppendResumes) {
 		var err error
 		if committed, err = p.Store.FactsAlreadyCommitted(ctx, req.OperationID, s.docID); err != nil {
 			slog.WarnContext(ctx, "Failed to check operation recovery state", "error", err)
@@ -282,14 +347,17 @@ func (p *Pipeline) streamRetain(ctx context.Context, req Request, prep *Prep, ch
 			budget:    newMemoryBudget(set.MemoryBudgetBytes),
 			extract: func(ctx context.Context, j int) (extracted, error) {
 				i := jobs[j]
-				return p.extractChunk(ctx, s, req, x, i, preChunks[i], sourceOf(contents, chunkToContent, i), prior)
+				return p.extractChunk(ctx, s, req, x, i, preChunks[i], chunkSource(i), prior)
 			},
 			aborted: func() bool { return s.aborted },
 			write: func(ctx context.Context, items []extracted, isLast bool) error {
 				b, u := p.assemble(req, items)
 				usage = usage.Add(u)
 				s.batchesWritten++
-				if err := p.writeBatch(ctx, s, b, isLast); err != nil {
+				// A deadlock victim rolled back only the write: run it again with the facts already extracted.
+				if err := pool.RetryIf(ctx, pool.DefaultMaxRetries, pool.IsDeadlock, func(ctx context.Context) error {
+					return p.writeBatch(ctx, s, b, isLast)
+				}); err != nil {
 					return err
 				}
 				chunksCommitted += len(items)
@@ -422,13 +490,13 @@ func (p *Pipeline) assemble(req Request, items []extracted) (*batch, llm.TokenUs
 	return b, usage
 }
 
-func (p *Pipeline) recoveryChunkHashes(ctx context.Context, s *stream) ([]string, error) {
+func (p *Pipeline) recoveryChunkHashes(ctx context.Context, s *stream, chunkIndices []int) ([]string, error) {
 	c, err := p.Store.Acquire(ctx)
 	if err != nil {
 		return nil, err
 	}
 	defer c.Release()
-	return p.Store.PG.RecoveryChunkHashes(ctx, c.Conn, s.bankID, s.docID, s.contentHash)
+	return p.Store.PG.RecoveryChunkHashes(ctx, c.Conn, s.bankID, s.docID, s.contentHash, chunkIndices)
 }
 
 func (p *Pipeline) persistCheckpoint(ctx context.Context, operationID string, s *stream) error {

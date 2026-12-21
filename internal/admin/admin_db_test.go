@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -194,7 +195,7 @@ func TestDBBackupRestoreRoundTrip(t *testing.T) {
 	if rows, tables := TotalRows(manifest); rows != 6 || tables != len(BackupTables) {
 		t.Errorf("TotalRows %d %d", rows, tables)
 	}
-	if !strings.Contains(out.String(), "  [1/28] Backing up banks... 2 rows\n") {
+	if !strings.Contains(out.String(), "  [1/31] Backing up banks... 2 rows\n") {
 		t.Errorf("progress output:\n%s", out.String())
 	}
 
@@ -211,7 +212,7 @@ func TestDBBackupRestoreRoundTrip(t *testing.T) {
 	if got := scalar[int64](t, conn, `INSERT INTO public.mental_model_history (mental_model_id, bank_id, content) VALUES ('m1', 'b1', '{}') RETURNING id`); got != 3 {
 		t.Fatalf("next history id %d, want 3", got)
 	}
-	for _, want := range []string{"  Clearing existing data...\n", "  [1/28] Restoring banks... 2 rows\n", "  Synchronizing identity sequences...\n"} {
+	for _, want := range []string{"  Clearing existing data...\n", "  [1/31] Restoring banks... 2 rows\n", "  Synchronizing identity sequences...\n"} {
 		if !strings.Contains(out.String(), want) {
 			t.Errorf("restore output lacks %q:\n%s", want, out.String())
 		}
@@ -265,4 +266,51 @@ func TestTimedelta(t *testing.T) {
 			t.Errorf("Timedelta(%+v) = %q, want %q", c.iv, got, c.want)
 		}
 	}
+}
+
+// Backup and restore stream each table instead of holding it in memory (upstream #7209): what
+// they allocate stays well under the table's size, for backup, a plain restore and a restore
+// that strips a column the target dropped.
+func TestDBBackupRestoreMemoryDoesNotGrowWithTableSize(t *testing.T) {
+	conn := schemaConn(t)
+	ctx := context.Background()
+	const rowBytes, rowCount = 1 << 20, 24
+	const tableBytes = rowBytes * rowCount
+	exec(t, conn, `ALTER TABLE public.documents ADD COLUMN IF NOT EXISTS legacy_dropped TEXT`)
+	t.Cleanup(func() {
+		_, _ = conn.Exec(context.Background(), `ALTER TABLE public.documents DROP COLUMN IF EXISTS legacy_dropped`)
+	})
+	exec(t, conn, `INSERT INTO public.banks (bank_id) VALUES ('mem-bank') ON CONFLICT DO NOTHING`)
+	exec(t, conn, `INSERT INTO public.documents (id, bank_id, original_text, legacy_dropped)
+		SELECT 'doc-' || i, 'mem-bank', (SELECT string_agg(md5(i::text || '-' || j::text), '') FROM generate_series(1, $1::int / 32) j), 'x'
+		FROM generate_series(1, $2::int) i`, rowBytes, rowCount)
+
+	allocated := func(op func() error) uint64 {
+		t.Helper()
+		var before, after runtime.MemStats
+		runtime.GC()
+		runtime.ReadMemStats(&before)
+		if err := op(); err != nil {
+			t.Fatal(err)
+		}
+		runtime.ReadMemStats(&after)
+		return after.TotalAlloc - before.TotalAlloc
+	}
+	path := filepath.Join(t.TempDir(), "big.zip")
+	o := Options{Schema: "public", Clock: clock.Real{}}
+	if n := allocated(func() error { _, err := Backup(ctx, conn, path, o); return err }); !raceEnabled && n >= tableBytes/4 {
+		t.Errorf("backup allocated %d bytes for a %d-byte table", n, tableBytes)
+	}
+	if n := allocated(func() error { _, err := Restore(ctx, conn, path, o); return err }); !raceEnabled && n >= tableBytes/4 {
+		t.Errorf("restore allocated %d bytes for a %d-byte table", n, tableBytes)
+	}
+	exec(t, conn, `ALTER TABLE public.documents DROP COLUMN legacy_dropped`)
+	if n := allocated(func() error { _, err := Restore(ctx, conn, path, o); return err }); !raceEnabled && n >= tableBytes/4 {
+		t.Errorf("stripping restore allocated %d bytes for a %d-byte table", n, tableBytes)
+	}
+	lengths := scalar[[]int32](t, conn, `SELECT array_agg(length(original_text)) FROM public.documents WHERE bank_id = 'mem-bank'`)
+	if len(lengths) != rowCount || slices.ContainsFunc(lengths, func(l int32) bool { return l != rowBytes }) {
+		t.Fatalf("restored lengths %v", lengths)
+	}
+	exec(t, conn, `DELETE FROM public.banks WHERE bank_id = 'mem-bank'`)
 }

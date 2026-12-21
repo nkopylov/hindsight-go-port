@@ -58,8 +58,10 @@ const (
 	errDateTooLarge  = "dates after 9999 are not supported as unix timestamps"
 	errDateTooSmall  = "dates before 0000 are not supported as unix timestamps"
 	errNaN           = "NaN values not permitted"
+	errYear0         = "year 0 is out of range"
 	msWatershed      = 20_000_000_000
 	unixYear0        = -62_167_219_200
+	unixYear1        = -62_135_596_800
 	unixYear10000    = 253_402_300_800
 	microsPerSecond  = 1_000_000
 	maxFractionKept  = 6
@@ -75,14 +77,12 @@ func (v *validator) datetime(s *Schema, in any) (any, []ErrorDetail) {
 		if d, ok := parseDateTime(x); ok {
 			return d, nil
 		}
-		if t, ok := timestampOf(x); ok {
-			d, msg := fromTimestamp(t, 0)
-			if msg == "" {
+		if d, msg, ok := stringTimestamp(x); ok {
+			switch msg {
+			case "":
 				return d, nil
-			}
-		} else if f, ok := floatOf(x); ok {
-			if d, msg := fromFloat(f); msg == "" {
-				return d, nil
+			case errYear0:
+				return nil, []ErrorDetail{newErr("datetime_parsing", in, ctx("error", msg))}
 			}
 		}
 		d, msg := parseDate(x)
@@ -268,10 +268,10 @@ func parseDateTime(s string) (DateTime, bool) {
 	return DateTime{T: time.Date(y, time.Month(mo), d, h, mi, sec, micro*1000, loc), Aware: aware}, true
 }
 
-// timestampOf is an optional minus sign and decimal digits that fit an int64.
+// timestampOf is an optional sign and decimal digits that fit an int64.
 func timestampOf(s string) (int64, bool) {
 	t := s
-	if len(t) > 0 && t[0] == '-' {
+	if len(t) > 0 && (t[0] == '-' || t[0] == '+') {
 		t = t[1:]
 	}
 	if t == "" {
@@ -286,10 +286,23 @@ func timestampOf(s string) (int64, bool) {
 	return n, err == nil
 }
 
-// floatOf is an optional minus sign, digits, a point and digits.
+// stringTimestamp is s read as an integer or a float timestamp; ok is false when it is neither.
+func stringTimestamp(s string) (DateTime, string, bool) {
+	if t, ok := timestampOf(s); ok {
+		d, msg := fromTimestamp(t, 0)
+		return d, msg, true
+	}
+	if f, ok := floatOf(s); ok {
+		d, msg := fromFloat(f)
+		return d, msg, true
+	}
+	return DateTime{}, "", false
+}
+
+// floatOf is an optional sign and digits with one point, at least one digit on either side ("5.", ".5").
 func floatOf(s string) (float64, bool) {
 	t := s
-	if len(t) > 0 && t[0] == '-' {
+	if len(t) > 0 && (t[0] == '-' || t[0] == '+') {
 		t = t[1:]
 	}
 	dot := -1
@@ -301,7 +314,7 @@ func floatOf(s string) (float64, bool) {
 			return 0, false
 		}
 	}
-	if dot <= 0 || dot == len(t)-1 {
+	if dot < 0 || len(t) < 2 {
 		return 0, false
 	}
 	f, err := strconv.ParseFloat(s, 64)
@@ -312,9 +325,8 @@ func fromFloat(f float64) (DateTime, string) {
 	if math.IsNaN(f) {
 		return DateTime{}, errNaN
 	}
-	_, frac := math.Modf(f)
-	micro := int64(math.Round(math.Abs(frac) * microsPerSecond))
 	fl := math.Floor(f)
+	frac := f - fl
 	var ts int64
 	switch {
 	case fl >= math.MaxInt64:
@@ -324,7 +336,10 @@ func fromFloat(f float64) (DateTime, string) {
 	default:
 		ts = int64(fl)
 	}
-	return fromTimestamp(ts, micro)
+	if math.Abs(f) > msWatershed {
+		return fromMillis(ts, int64(math.Round(frac*1000)))
+	}
+	return fromSeconds(ts, int64(math.Round(frac*microsPerSecond)))
 }
 
 // fromTimestamp is a Unix timestamp in seconds, or in milliseconds beyond 2e10 in magnitude, as
@@ -333,23 +348,31 @@ func fromTimestamp(ts, micro int64) (DateTime, string) {
 	if ts == math.MinInt64 {
 		return DateTime{}, errDateTooSmall
 	}
-	sec := ts
-	if abs := max(ts, -ts); abs > msWatershed {
-		sec = ts / 1000
-		ms := ts % 1000
-		if ms < 0 {
-			sec--
-			ms += 1000
-		}
-		micro += ms * 1000
+	if max(ts, -ts) > msWatershed {
+		return fromMillis(ts, micro)
 	}
+	return fromSeconds(ts, micro)
+}
+
+func fromMillis(ms, micro int64) (DateTime, string) {
+	sec, rem := ms/1000, ms%1000
+	if rem < 0 {
+		sec--
+		rem += 1000
+	}
+	return fromSeconds(sec, micro+rem*1000)
+}
+
+func fromSeconds(sec, micro int64) (DateTime, string) {
 	sec += micro / microsPerSecond
 	micro %= microsPerSecond
-	if sec < unixYear0 {
+	switch {
+	case sec < unixYear0:
 		return DateTime{}, errDateTooSmall
-	}
-	if sec >= unixYear10000 {
+	case sec >= unixYear10000:
 		return DateTime{}, errDateTooLarge
+	case sec < unixYear1:
+		return DateTime{}, errYear0
 	}
 	return DateTime{T: time.Unix(sec, micro*1000).UTC(), Aware: true}, ""
 }

@@ -292,4 +292,59 @@ def seeds():
             {"env": {}, "bank_id": "b", "updates": '{"llm_api_key": "k"}', "stored": "{}", "persist_stored": "{}", "bank_exists": True},
             "ValueError",
         ),
+        (
+            "config.operation_llms",
+            {
+                "env": {
+                    "HINDSIGHT_API_LLM_PROVIDER": "openai",
+                    "HINDSIGHT_API_LLM_API_KEY": "global-key",
+                    "HINDSIGHT_API_EMBEDDINGS_PROVIDER": "openai",
+                    "HINDSIGHT_API_EMBEDDINGS_OPENAI_API_KEY": "k",
+                    "HINDSIGHT_API_RERANKER_PROVIDER": "rrf",
+                    "HINDSIGHT_API_DATABASE_URL": "postgresql://x@127.0.0.1:1/x",
+                    "HINDSIGHT_API_RETAIN_LLM_MODEL": "cheap",
+                    "HINDSIGHT_API_REFLECT_LLM_PROVIDER": "groq",
+                    "HINDSIGHT_API_REFLECT_LLM_BASE_URL": "http://reflect/v1",
+                }
+            },
+            "ok",
+        ),
     ]
+
+
+_OPERATION_LLMS = {
+    "retain": "_retain_llm_config",
+    "reflect": "_reflect_llm_config",
+    "consolidation": "_consolidation_llm_config",
+    "mental_model_refresh": "_mental_model_refresh_llm_config",
+}
+
+
+@fn("config.operation_llms")
+def _operation_llms(a):
+    """The LLM settings MemoryEngine builds for each operation under exactly {"env": {...}} (D-5).
+
+    {op: {provider, model, base_url, api_key, reasoning_effort, extra_body, cache_affinity}}; no
+    connection is made: the engine is constructed, not initialized.
+    """
+    env = _arg(a, "env", dict)
+    cfg_mod = _hs("config")
+    saved_env, saved_cache = dict(os.environ), cfg_mod._config_cache
+    os.environ.clear()
+    os.environ.update(env)
+    try:
+        cfg_mod._config_cache = cfg_mod.HindsightConfig.from_env()
+        with contextlib.redirect_stdout(sys.stderr):
+            engine = _hs("engine.memory_engine").MemoryEngine()
+        out = {}
+        for op, attr in _OPERATION_LLMS.items():
+            c = getattr(engine, attr)
+            out[op] = {
+                k: to_json(getattr(c, k))
+                for k in ("provider", "model", "base_url", "api_key", "reasoning_effort", "extra_body", "cache_affinity")
+            }
+        return out
+    finally:
+        cfg_mod._config_cache = saved_cache
+        os.environ.clear()
+        os.environ.update(saved_env)

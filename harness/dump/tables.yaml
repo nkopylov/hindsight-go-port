@@ -1,4 +1,4 @@
-# hsdump table policies for the 30 tables of Hindsight 1.3.0 (research note 14 §8.1).
+# hsdump table policies for the 33 tables of Hindsight 1.3.3 (research note 14 §8.1; 1.3.3 adds the three session tables).
 # Every table of the dumped schema must be listed here; an unlisted (or missing) table fails the dump.
 # Policies: exact | drained-empty | multiset | excluded. Every non-exact policy, every volatile
 # column or JSON key, every float_tol column, column transform and unordered pair carries a reason (H8).
@@ -6,6 +6,7 @@ version: 1
 
 volatile_json_keys:
   - {pattern: "*_ms", reason: "wall-clock durations in milliseconds; not frozen by libfaketime monotonic passthrough"}
+  - {pattern: "ms", reason: "session moment and trace-step durations (MomentRecord.ms, TraceStep.ms); wall-clock, like *_ms"}
   - {pattern: "*duration*", reason: "wall-clock durations; depend on host speed"}
   - {pattern: "elapsed*", reason: "wall-clock durations; depend on host speed"}
   - {pattern: "worker_id", reason: "hostname/pid of the claiming worker process"}
@@ -27,6 +28,7 @@ unordered_json_lists:
   - {key: retraction.fact_ids, reason: "H-56: the trace of a refresh that unsays deleted facts lists them as sorted(retracted.ids), ordered by random UUID value (found by M06, P5.22)"}
   - {key: results.entities, reason: "recall: pg/graph._entity_rows_for_units_sql has no ORDER BY, the join order over random entity UUIDs decides a fact's entity-name order (found by the P0.8 smoke repeat)"}
 
+  - {key: trace.steps, reason: "sessions _trace_steps orders a check's searches and model calls by their start time in ms, which ties and varies with host speed (found by the S40 repeat)"}
 tables:
   alembic_version: {policy: exact}
   async_operations:
@@ -78,6 +80,9 @@ tables:
   mental_model_history: {policy: exact}
   mental_models: {policy: exact}
   observation_history: {policy: exact}
+  session_moments: {policy: exact}
+  session_turns: {policy: exact}
+  sessions: {policy: exact}
   unit_entities: {policy: exact}
   webhooks: {policy: exact}
 
@@ -112,3 +117,10 @@ responses:
     order: time
     by: [mention_count, last_seen]
     reason: "ORDER BY mention_count DESC, last_seen DESC, id (pg/curation.list_entities); the id tiebreak is a random UUID and last_seen ties under the frozen clock (P0.20: S16, S21k-o)"
+
+# Steps whose differences between two runs are a known tie (deviations H-72); reported as accepted.
+accepted_steps:
+  - scenario: L01-locomo-sessions-1-6
+    step: 29-locomo-q033
+    what: response
+    reason: "H-72: OBS33 and OBS34 are built from twin facts and equal in every RP-3 tie-key field (text, times, tags, NULL chunk_id); only their source facts differ, so the id tie decides their order and the graph expansion below rank 53"

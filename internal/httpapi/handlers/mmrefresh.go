@@ -12,6 +12,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/binding"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/errmap"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/llm/providers"
 	"github.com/nkopylov/hindsight-go-port/internal/mentalmodels"
 	"github.com/nkopylov/hindsight-go-port/internal/mentalmodels/refresh"
 	"github.com/nkopylov/hindsight-go-port/internal/operations/submit"
@@ -34,10 +35,6 @@ func (s *Server) MentalModelRefresh() (*refresh.Service, error) {
 	}
 	e := s.d.Engine
 	st := &e.Config.Static
-	if st.MentalModelRefreshLLMProvider != nil || st.MentalModelRefreshLLMModel != nil || st.MentalModelRefreshLLMBaseURL != nil ||
-		st.MentalModelRefreshLLMAPIKey != nil || st.MentalModelRefreshLLMReasoningEffort != nil {
-		return nil, errors.New("a separate mental model refresh LLM (HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_PROVIDER/MODEL/BASE_URL/API_KEY/REASONING_EFFORT) is not wired")
-	}
 	rs, err := s.reflectService()
 	if err != nil {
 		return nil, err
@@ -50,6 +47,12 @@ func (s *Server) MentalModelRefresh() (*refresh.Service, error) {
 	if rs.LLM != nil {
 		p := *rs.LLM
 		p.Defaults = llm.ResolveOperationDefaults(st).MentalModelRefresh
+		if providers.RefreshOverride(st) {
+			if p.Impl, p.Name, p.Model, err = providers.New(providers.ForOperation(e.Config, providers.MentalModelRefresh),
+				p.Defaults.Timeout, e.Clock, p.Recorder); err != nil {
+				return nil, err
+			}
+		}
 		provider = &p
 	}
 	refreshReflect := *rs
@@ -67,7 +70,8 @@ func (s *Server) MentalModelRefresh() (*refresh.Service, error) {
 				if err != nil {
 					return refresh.BankConfig{}, err
 				}
-				return refresh.BankConfig{EnableObservations: pyval.Truthy(res.Get("enable_observations"))}, nil
+				zone, _ := res.Get("default_timezone").(string)
+				return refresh.BankConfig{EnableObservations: pyval.Truthy(res.Get("enable_observations")), Timezone: zone}, nil
 			},
 			Monotonic: clock.Real{}, Encoding: rs.Encoding, ReflectMaxCompletionTokens: st.ReflectMaxCompletionTokens,
 			Temperature: st.LLMTemperatureMentalModelRefresh, StrictSchema: st.LLMStrictSchemaReflect,

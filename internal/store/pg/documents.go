@@ -4,12 +4,14 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	sqllike "github.com/nkopylov/hindsight-go-port/internal/db/like"
 	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
 
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
+	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
 	"github.com/nkopylov/hindsight-go-port/internal/tags"
 )
 
@@ -70,6 +72,7 @@ type DocumentsPageQuery struct {
 	SearchQuery *string
 	Tags        []string
 	TagsMatch   tags.Match
+	Groups      []tags.Group
 	TimeField   *string
 	Start, End  *time.Time
 	Limit       int64
@@ -77,6 +80,7 @@ type DocumentsPageQuery struct {
 	// only after the count has run.
 	Offset int64
 	Huge   bool
+	Cursor *DocumentCursor
 }
 
 // DocumentsPage is one page of documents rows with the match flags, the memory count of each
@@ -86,6 +90,7 @@ type DocumentsPage struct {
 	Counts          map[string]int64
 	Total           int64
 	TotalIsEstimate bool
+	NextCursor      *string
 }
 
 // ListDocumentsPage is a page of the bank's documents rows, ordered by updated_at unless the
@@ -103,8 +108,7 @@ func (s *Store) ListDocumentsPage(ctx context.Context, c *tx.Conn, q DocumentsPa
 		paramCount++
 		like := fmt.Sprintf("ILIKE $%d ESCAPE '!'", paramCount)
 		conditions = append(conditions, fmt.Sprintf("(id %s OR original_text %s)", like, like))
-		literal := strings.NewReplacer("!", "!!", "%", "!%", "_", "!_").Replace(*q.SearchQuery)
-		params = append(params, "%"+literal+"%")
+		params = append(params, "%"+sqllike.Escape(*q.SearchQuery)+"%")
 		matchColumns = fmt.Sprintf("CASE WHEN id %s THEN 1 ELSE 0 END AS id_matched, "+
 			"CASE WHEN original_text %s THEN 1 ELSE 0 END AS text_matched", like, like)
 	}
@@ -115,6 +119,15 @@ func (s *Store) ListDocumentsPage(ctx context.Context, c *tx.Conn, q DocumentsPa
 	}
 	params = append(params, built.Params...)
 	paramCount = built.Next - 1
+	if len(q.Groups) > 0 {
+		groups, err := tags.GroupsWhereClause(q.Groups, paramCount+1, "")
+		if err != nil {
+			return nil, err
+		}
+		conditions = append(conditions, strings.TrimPrefix(groups.SQL, "AND "))
+		params = append(params, groups.Params...)
+		paramCount = groups.Next - 1
+	}
 
 	window, err := BuildTimeClause(q.TimeField, q.Start, q.End, DocumentTimeFields, "updated_at", paramCount+1)
 	if err != nil {
@@ -134,7 +147,14 @@ func (s *Store) ListDocumentsPage(ctx context.Context, c *tx.Conn, q DocumentsPa
 	docs := s.Table(ctx, "documents")
 	page := &DocumentsPage{}
 	pageLimit := q.Limit
-	if search {
+	served := q.Offset
+	if q.Cursor != nil {
+		served = q.Cursor.Served
+		page.Total, page.TotalIsEstimate = q.Cursor.Total, q.Cursor.TotalIsEstimate
+		if search {
+			pageLimit = max(0, min(q.Limit, DocumentSearchCap-served))
+		}
+	} else if search {
 		var total int64
 		if err := c.QueryRow(ctx, fmt.Sprintf(`
                 SELECT COUNT(*) as total
@@ -164,6 +184,42 @@ func (s *Store) ListDocumentsPage(ctx context.Context, c *tx.Conn, q DocumentsPa
 	if orderBy == "" {
 		orderBy = "updated_at DESC, created_at DESC, id"
 	}
+	keyColumns := []string{"updated_at", "created_at"}
+	if window.OrderBy != "" {
+		keyColumns = []string{"updated_at"}
+		if q.TimeField != nil {
+			keyColumns[0] = *q.TimeField
+		}
+	}
+	pageWhere := whereClause
+	offset := q.Offset
+	if q.Cursor != nil {
+		offset = 0
+		after := q.Cursor.After
+		if len(after) != len(keyColumns)+1 {
+			return nil, &ValueError{Msg: "Invalid cursor: it belongs to a listing with a different time_field"}
+		}
+		first := paramCount + 1
+		for _, v := range after[:len(after)-1] {
+			d, err := pyiso.FromISOFormat(v)
+			if err != nil {
+				return nil, &ValueError{Msg: invalidCursor}
+			}
+			t := d.Time()
+			if !d.Aware {
+				t = time.Date(t.Year(), t.Month(), t.Day(), t.Hour(), t.Minute(), t.Second(), t.Nanosecond(), time.UTC)
+			}
+			params = append(params, t)
+		}
+		params = append(params, after[len(after)-1])
+		paramCount += len(after)
+		seek := fmt.Sprintf("id > $%d", paramCount)
+		for i := len(keyColumns) - 1; i >= 0; i-- {
+			col, p := keyColumns[i], fmt.Sprintf("$%d", first+i)
+			seek = fmt.Sprintf("%s < %s OR (%s = %s AND (%s))", col, p, col, p, seek)
+		}
+		pageWhere = fmt.Sprintf("%s AND (%s)", whereClause, seek)
+	}
 	rows, err := c.Query(ctx, fmt.Sprintf(`
             SELECT
                 id,
@@ -179,12 +235,22 @@ func (s *Store) ListDocumentsPage(ctx context.Context, c *tx.Conn, q DocumentsPa
             %s
             ORDER BY %s
             LIMIT $%d OFFSET $%d
-        `, matchColumns, docs, whereClause, orderBy, paramCount+1, paramCount+2), append(params, pageLimit, q.Offset)...)
+        `, matchColumns, docs, pageWhere, orderBy, paramCount+1, paramCount+2), append(params, pageLimit, offset)...)
 	if err != nil {
 		return nil, err
 	}
 	if page.Rows, err = CollectRecords(rows); err != nil {
 		return nil, err
+	}
+	if q.Limit > 0 && int64(len(page.Rows)) == q.Limit {
+		last := page.Rows[len(page.Rows)-1]
+		after := make([]string, 0, len(keyColumns)+1)
+		for _, col := range keyColumns {
+			after = append(after, IsoOrEmpty(last.Get(col)))
+		}
+		next := DocumentCursor{Served: served + int64(len(page.Rows)), Total: page.Total,
+			TotalIsEstimate: page.TotalIsEstimate, After: append(after, last.Get("id").(string))}.Encode()
+		page.NextCursor = &next
 	}
 	ids := make([]string, len(page.Rows))
 	for i, r := range page.Rows {

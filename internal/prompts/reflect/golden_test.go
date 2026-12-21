@@ -47,6 +47,13 @@ func str(v any) string {
 	return s
 }
 
+func boolOr(a *pyjson.OrderedMap, key string, def bool) bool {
+	if v, ok := a.Get(key); ok {
+		return v.(bool)
+	}
+	return def
+}
+
 func intPtr(v any) *int {
 	n, ok := v.(int64)
 	if !ok {
@@ -235,11 +242,13 @@ func render(t testing.TB, builder string, a *pyjson.OrderedMap) ([]byte, error) 
 			AnswerAsDocument:    get(a, "answer_as_document").(bool),
 			OutputLanguage:      str(get(a, "llm_output_language")),
 			AnswerReady:         get(a, "answer_ready").(bool),
-			TZ:                  pyTZ(t, get(a, "tz")),
-		}, fixedClock(t, get(a, "now")))
+			IncludeRecall:       boolOr(a, "include_recall", true),
+			IncludeExpand:       boolOr(a, "include_expand", true),
+		})
 		return []byte(s), err
 	case "reflect.agent_user":
-		return []byte(AgentUserPrompt(str(get(a, "query")), str(get(a, "llm_output_language")), str(get(a, "mission")))), nil
+		return []byte(AgentUserPrompt(str(get(a, "query")), str(get(a, "llm_output_language")), str(get(a, "mission")),
+			fixedClock(t, get(a, "now")).Now(), pyTZ(t, get(a, "tz")))), nil
 	case "reflect.final_system":
 		s, err := FinalSystemPrompt(str(get(a, "mission")), str(get(a, "llm_output_language")), directives(get(a, "directives")),
 			pyTZ(t, get(a, "tz")), fixedClock(t, get(a, "now")))
@@ -247,7 +256,7 @@ func render(t testing.TB, builder string, a *pyjson.OrderedMap) ([]byte, error) 
 	case "reflect.final_prompt":
 		return []byte(FinalPrompt(enc, str(get(a, "query")), history(t, get(a, "context_history"), true),
 			profile(get(a, "bank_profile")), str(get(a, "additional_context")), int(get(a, "max_context_tokens").(int64)),
-			intPtr(get(a, "max_tokens")), str(get(a, "llm_output_language")))), nil
+			intPtr(get(a, "max_tokens")), str(get(a, "llm_output_language")), boolOr(a, "as_document", false))), nil
 	case "reflect.done_request":
 		return []byte(DoneRequestPrompt(str(get(a, "query")), intPtr(get(a, "max_tokens")), str(get(a, "llm_output_language")),
 			get(a, "as_document").(bool))), nil
@@ -259,7 +268,8 @@ func render(t testing.TB, builder string, a *pyjson.OrderedMap) ([]byte, error) 
 			sections = append(sections, s.(string))
 		}
 		return []byte(ReducePrompt(str(get(a, "query")), sections, profile(get(a, "bank_profile")),
-			str(get(a, "additional_context")), intPtr(get(a, "max_tokens")), str(get(a, "llm_output_language")))), nil
+			str(get(a, "additional_context")), intPtr(get(a, "max_tokens")), str(get(a, "llm_output_language")),
+			boolOr(a, "as_document", false))), nil
 	case "reflect.split_context_history":
 		chunks := SplitContextHistory(enc, history(t, get(a, "context_history"), false), int(get(a, "max_context_tokens").(int64)))
 		out := []any{}
@@ -290,7 +300,7 @@ func render(t testing.TB, builder string, a *pyjson.OrderedMap) ([]byte, error) 
 			t.Fatal("answer within budget: no rewrite call")
 		}
 		document := get(a, "document") != nil
-		msgs := LengthRewriteMessages(answer, document, maxTokens)
+		msgs := LengthRewriteMessages(answer, str(get(a, "question")), document, maxTokens)
 		for _, r := range get(a, "replies").([]any) {
 			errs := rewriteErrors(r.(string))
 			if errs == nil {

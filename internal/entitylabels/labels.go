@@ -96,18 +96,41 @@ func SplitLabelTags(tags []string, keys map[string]bool) []string {
 	return out
 }
 
-// CarriedLabelTags are the label tags a unit keeps when its document's tags are rewritten: tags
-// the config claims, plus any key:value tag the document itself does not carry. documentTags is
-// the document's tags before the rewrite; nil (unknown) falls back to the config keys alone.
-func CarriedLabelTags(existing []string, keys map[string]bool, documentTags []string) []string {
-	if len(existing) == 0 {
-		return nil
-	}
+// RelabelledUnitTags are a unit's tags after its document's tags change from previousDocumentTags
+// to newDocumentTags without the unit being extracted again: the dropped tags leave (unless the
+// config claims them as labels), the added ones join, the unit's own tags stay. previousDocumentTags
+// nil (unknown) gives the new document tags plus the config-claimed label tags.
+func RelabelledUnitTags(existing, newDocumentTags, previousDocumentTags []string, keys map[string]bool) []string {
+	newTags := unique(newDocumentTags)
 	byConfig := SplitLabelTags(existing, keys)
+	out := []string{}
+	if previousDocumentTags == nil {
+		out = append(out, newTags...)
+		for _, t := range unique(existing) {
+			if slices.Contains(byConfig, t) && !slices.Contains(newTags, t) {
+				out = append(out, t)
+			}
+		}
+		return out
+	}
+	for _, t := range unique(existing) {
+		dropped := slices.Contains(previousDocumentTags, t) && !slices.Contains(newTags, t)
+		if !dropped || slices.Contains(byConfig, t) {
+			out = append(out, t)
+		}
+	}
+	for _, t := range newTags {
+		if !slices.Contains(previousDocumentTags, t) && !slices.Contains(out, t) {
+			out = append(out, t)
+		}
+	}
+	return out
+}
+
+func unique(tags []string) []string {
 	var out []string
-	for _, t := range existing {
-		if slices.Contains(byConfig, t) ||
-			(documentTags != nil && strings.Contains(t, ":") && !slices.Contains(documentTags, t)) {
+	for _, t := range tags {
+		if !slices.Contains(out, t) {
 			out = append(out, t)
 		}
 	}

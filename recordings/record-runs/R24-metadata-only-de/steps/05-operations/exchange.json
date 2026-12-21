@@ -9,9 +9,9 @@
     "offset": 0,
     "operations": [
       {
-        "id": "c498efc8-54a2-475f-9bec-fffdbe48c8da",
+        "id": "5acf154d-e903-4fdf-9c64-32bfd41362d9",
         "task_type": "retain",
-        "operation_id": "c498efc8-54a2-475f-9bec-fffdbe48c8da",
+        "operation_id": "5acf154d-e903-4fdf-9c64-32bfd41362d9",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "birkenau-chronik",
@@ -20,6 +20,8 @@
         "details": null,
         "created_at": "2026-03-01T10:00:00+00:00",
         "updated_at": "2026-03-01T10:00:00+00:00",
+        "started_at": "2026-03-01T10:00:00+00:00",
+        "completed_at": "2026-03-01T10:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -27,9 +29,9 @@
         "progress": null
       },
       {
-        "id": "2ccb1f7f-d22b-4019-916a-c72be70818c2",
+        "id": "07f15d18-54aa-4f75-8063-ee83accde9f6",
         "task_type": "batch_retain",
-        "operation_id": "2ccb1f7f-d22b-4019-916a-c72be70818c2",
+        "operation_id": "07f15d18-54aa-4f75-8063-ee83accde9f6",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "birkenau-chronik",
@@ -38,6 +40,8 @@
         "details": null,
         "created_at": "2026-03-01T10:00:00+00:00",
         "updated_at": "2026-03-01T10:00:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T10:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -45,9 +49,9 @@
         "progress": null
       },
       {
-        "id": "a3348c39-4083-4f7c-9cab-fb1be35c72ea",
+        "id": "d9bfb9ad-e839-4c61-b004-5aca0f82d89c",
         "task_type": "retain",
-        "operation_id": "a3348c39-4083-4f7c-9cab-fb1be35c72ea",
+        "operation_id": "d9bfb9ad-e839-4c61-b004-5aca0f82d89c",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "birkenau-chronik",
@@ -56,6 +60,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": "2026-03-01T09:00:00+00:00",
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -71,9 +77,9 @@
         }
       },
       {
-        "id": "9b4ff6d4-7f9b-411f-ac42-bcaaf3aaf1d4",
+        "id": "d88618fa-b198-4bac-90ac-be893250610a",
         "task_type": "batch_retain",
-        "operation_id": "9b4ff6d4-7f9b-411f-ac42-bcaaf3aaf1d4",
+        "operation_id": "d88618fa-b198-4bac-90ac-be893250610a",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "birkenau-chronik",
@@ -82,6 +88,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -96,6 +104,7 @@
     "offset": 0,
     "operations": [
       {
+        "completed_at": "T0+3600.000000",
         "created_at": "T0+3600.000000",
         "details": null,
         "document_id": "birkenau-chronik",
@@ -109,11 +118,13 @@
         "operation_type": "retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+3600.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+3600.000000"
       },
       {
+        "completed_at": "T0+3600.000000",
         "created_at": "T0+3600.000000",
         "details": null,
         "document_id": "birkenau-chronik",
@@ -127,11 +138,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+3600.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "birkenau-chronik",
@@ -153,11 +166,13 @@
           "total": 3
         },
         "retry_count": 0,
+        "started_at": "T0+0.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+0.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "birkenau-chronik",
@@ -171,6 +186,7 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+0.000000"

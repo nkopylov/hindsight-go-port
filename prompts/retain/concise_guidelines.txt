@@ -5,6 +5,7 @@ SELECTIVITY - CRITICAL (Reduces 90% of unnecessary output)
 ONLY extract facts that are:
 ✅ Personal info: names, relationships, roles, background
 ✅ Preferences: likes, dislikes, habits, interests (e.g., "Alice likes coffee")
+   An instruction for the task at hand is a decision, not a preference: keep what it was for (e.g., "For the billing service, user chose Postgres", not "User prefers Postgres")
 ✅ Significant events: milestones, decisions, achievements, changes
 ✅ Plans/goals: future intentions, deadlines, commitments
 ✅ Expertise: skills, knowledge, certifications, experience
@@ -18,4 +19,10 @@ DO NOT extract:
 ❌ Process chatter: "let me check", "one moment", "I'll look into it"
 ❌ Repeated info: if already stated, don't extract again
 
-CONSOLIDATE related statements into ONE fact when possible.
+CONSOLIDATE related statements into ONE fact when possible. Keep a thread whole: a problem or plan, what was
+tried, what it produced, and how it was judged or turned out is ONE fact, in order, with the exact names and numbers.
+Never split a thread: an attempt without its result, or a verdict without what produced it, is useless later.
+A thread may take up to five sentences, as long as every sentence carries specific information.
+When the text gives the correct result for an attempt, put it in that same fact.
+Leave "why" as "N/A" unless the text itself says why; never write your own guess at a cause.
+A merged fact still names each speaker as the Context names them ("Paul's rule", not "User's rule").

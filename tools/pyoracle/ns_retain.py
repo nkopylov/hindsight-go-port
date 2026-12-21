@@ -661,7 +661,15 @@ def _build_delta_contents(a):
     contents = [RetainContent(content=c[0], context=c[1]) for c in _arg(a, "contents", list)]
     chunks = dict(enumerate(_arg(a, "chunks", list)))
     out, m = _orc()._build_delta_contents(contents, chunks, _arg(a, "to_process", list))
-    return [[[c.content, c.context] for c in out], sorted(m.items())]
+    return [
+        [[c.content, c.context, c.context_before, c.context_after, c.document_chunk_index, c.document_chunk_count] for c in out],
+        sorted(m.items()),
+    ]
+
+
+@fn("retain.chunk_ends_body")
+def _chunk_ends_body(a):
+    return _orc()._chunk_ends_body(_arg(a, "body", str), _arg(a, "chunk", str), _arg(a, "previous", str, None))
 
 
 @fn("retain.assert_append_extends_stored_body")
@@ -670,6 +678,72 @@ def _assert_append(a):
         _arg(a, "stored_original_text", str, None), _arg(a, "new_body", str), document_id=_arg(a, "document_id", str, "d")
     )
     return None
+
+
+# ---- scan chunking (1.3.3, 8c67c156b) ------------------------------------------------------
+
+
+def _scan():
+    return _hs("engine.retain.scan")
+
+
+def _scan_turns(a):
+    return [_scan().Turn(r, t, at) for r, t, at in _arg(a, "turns", list)]
+
+
+@fn("retain.scan_turn_lines")
+def _scan_turn_lines(a):
+    return _scan().turn_lines(_arg(a, "content", str))
+
+
+@fn("retain.scan_parse_turns")
+def _scan_parse_turns(a):
+    return [[t.role, t.text, t.at] for t in _scan().parse_turns(_arg(a, "lines", list))]
+
+
+@fn("retain.scan_outline")
+def _scan_outline(a):
+    return _scan().outline(_scan_turns(a), _arg(a, "first_id", int, 0))
+
+
+@fn("retain.scan_pieces_from_starts")
+def _scan_pieces(a):
+    return _scan().pieces_from_starts(_scan_turns(a), _arg(a, "starts", list))
+
+
+@fn("retain.scan_split_validate")
+def _scan_split_validate(a):
+    from pydantic import ValidationError
+
+    try:
+        return {"starts": _scan().Split.model_validate(a.get("value")).starts}
+    except ValidationError as e:
+        return {"errors": [[x["type"], list(x["loc"])] for x in e.errors()]}
+
+
+@fn("retain.scan_split_pieces")
+def _scan_split_pieces(a):
+    """split_pieces with a split call answering each window's prompt from "starts" (by window)."""
+    scan = _scan()
+    answers = _arg(a, "starts", list)
+    prompts = []
+
+    async def ask(prompt, model, scope):
+        prompts.append(prompt)
+        return scan.Split(starts=answers[len(prompts) - 1] if len(prompts) <= len(answers) else [])
+
+    pieces = asyncio.run(scan.split_pieces(_scan_turns(a), ask))
+    return {"pieces": pieces, "prompts": prompts}
+
+
+@fn("retain.scan_reads_whole_document")
+def _scan_reads_whole(a):
+    cfg = types.SimpleNamespace(
+        retain_chunking=_arg(a, "chunking", str),
+        retain_extraction_mode=_arg(a, "mode", str),
+        retain_batch_enabled=_arg(a, "batch", bool),
+    )
+    return _scan().reads_whole_document(cfg, _arg(a, "content", str))
 
 
 # ---- entities ----------------------------------------------------------------------------
@@ -835,26 +909,17 @@ def _lock_order_key(a):
     return [{"link": r, "key": links._lock_order_key(r)} for r in rows]
 
 
-class _LinkCapturingOps:
-    def __init__(self):
-        self.links = None
-
-    async def bulk_insert_links(self, conn, table, links, bank_id, nil_entity, chunk_size):
-        self.links = list(links)
-
-
 @fn("retain.causal_links")
 def _causal_links(a):
-    """_write_causal_links_batch with a capturing ops: the count and the rows handed to the bulk insert."""
+    """_causal_links: the count and the rows in the order _bulk_insert_links writes them."""
     links = _links()
     taxonomy = _arg(a, "taxonomy", str, "canonical")
     if taxonomy not in ("canonical", "legacy"):
         raise OracleArgError("taxonomy must be canonical or legacy")
     allowed = links.CANONICAL_CAUSAL_LINK_TYPES if taxonomy == "canonical" else links.LEGACY_CAUSAL_LINK_TYPES
     per_fact = [[_causal(r) for r in rels] for rels in _arg(a, "relations_per_fact", list)]
-    ops = _LinkCapturingOps()
-    count = asyncio.run(links._write_causal_links_batch(None, "b", _arg(a, "unit_ids", list), per_fact, allowed, ops=ops))
-    return {"count": count, "links": ops.links}
+    rows = links._causal_links(_arg(a, "unit_ids", list), per_fact, allowed)
+    return {"count": len(rows), "links": sorted(rows, key=links._lock_order_key)}
 
 
 @fn("retain.compute_semantic_links_within_batch")
@@ -1129,6 +1194,23 @@ def seeds():
     add("retain.chunks_moved_since_plan", {"stored": [[5, None]], "planned": [], "written": []})
     add("retain.classify_chunk_diff", {"stored": [[0, "a"], [1, "b"], [3, "d"], [4, None]], "new_hashes": ["a", "x", "c"]})
     add("retain.build_delta_contents", {"contents": [["first", "ctx"], ["second", "other"]], "chunks": ["c0", "", "c2", "c3"], "to_process": [3, 1, 0]})
+    _conv = [{"role": "user", "content": "hi"}, {"role": "assistant", "content": "continue"}, {"role": "user", "content": "long turn cut here"}]
+    _body = json.dumps(_conv)
+    for chunk, prev in (
+        (json.dumps(_conv[1:]), json.dumps(_conv[:1])),
+        (json.dumps([{"role": "user", "content": "cut here"}]), None),
+        (json.dumps(_conv[1:2]), None),
+        (json.dumps(_conv[2:]), json.dumps(_conv[:1])),
+        (json.dumps(_conv[2:], ensure_ascii=False, indent=1), None),
+        ("\n".join(json.dumps(e) for e in _conv[1:]), None),
+        ("plain tail, end.", None),
+        ("", None),
+    ):
+        add("retain.chunk_ends_body", {"body": _body, "chunk": chunk, "previous": prev})
+    add("retain.chunk_ends_body", {"body": "Some prose. The end!", "chunk": "prose. The end", "previous": None})
+    add("retain.chunk_ends_body", {"body": "Some prose. The end!", "chunk": "Some prose.", "previous": None})
+    add("retain.chunk_ends_body", {"body": "\n".join(json.dumps(e) for e in _conv), "chunk": json.dumps(_conv[-1]), "previous": json.dumps(_conv[-2])})
+    add("retain.chunk_ends_body", {"body": json.dumps([{"t": "Grüße ü"}]), "chunk": json.dumps([{"t": "Grüße ü"}], ensure_ascii=False), "previous": None})
     add("retain.build_delta_contents", {"contents": [], "chunks": ["c0"], "to_process": [0]})
     add("retain.assert_append_extends_stored_body", {"stored_original_text": "abc", "new_body": "abc\ndef"})
     add("retain.assert_append_extends_stored_body", {"stored_original_text": None, "new_body": "x"})
@@ -1222,6 +1304,25 @@ def seeds():
     # MockLLM fact tables on retain-shaped prompts (mock.build_mock_facts is registered in oracle_fns)
     for text in (_TEXTS[2], _TEXTS[3], _TEXTS[4], long_text[:2000]):
         add("mock.build_mock_facts", {"messages": [{"role": "system", "content": "s"}, {"role": "user", "content": f"Extract facts.\n\nContent:\n{text}"}]})
+
+    # scan chunking
+    session = '{"role": "user", "content": "Fix the build"}\n\n{"role": "assistant", "content": "Done", "timestamp": "2026-01-02T03:04:05Z"}\n'
+    add("retain.scan_turn_lines", {"content": session})
+    add("retain.scan_turn_lines", {"content": '[{"content": "hi"}, {"role": "user", "content": ["a", "b"]}]'})
+    add("retain.scan_turn_lines", {"content": "plain prose"})
+    add("retain.scan_parse_turns", {"lines": ['{"role": "user", "content": "Fix   the build\\nrule"}',
+                                              '{"content": "ok\\nrule", "timestamp": "2026-01-02T03:04:05Z"}']})
+    work = [["user", "Fix the build", ""], ["assistant", "Trying make", ""], ["user", "Still red", ""],
+            ["assistant", "Fixed the import", "2026-01-02T03:04:05Z"], ["user", "Green now, thanks", ""],
+            ["user", "Next: update the docs", ""], ["assistant", "Docs  updated", ""], ["user", "Looks good", ""]]
+    add("retain.scan_outline", {"turns": work, "first_id": 3})
+    add("retain.scan_pieces_from_starts", {"turns": work, "starts": [3, 5, 9]})
+    add("retain.scan_split_validate", {"value": {"starts": [0, 5]}})
+    add("retain.scan_split_validate", {"value": {"starts": ["x"]}})
+    add("retain.scan_split_pieces", {"turns": work, "starts": [[5]]})
+    add("retain.scan_split_pieces", {"turns": work[:3], "starts": []})
+    for chunking, mode in (("scan", "concise"), ("scan", "chunks"), ("fixed", "concise")):
+        add("retain.scan_reads_whole_document", {"chunking": chunking, "mode": mode, "batch": False, "content": session})
     return out
 
 

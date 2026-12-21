@@ -21,6 +21,10 @@ var (
 	listPrefix   = map[string]string{"memories": "f", "observations": "o", "mental_models": "p"}
 	constantType = map[string]string{"observations": "observation"}
 	dateFields   = map[string]bool{"mentioned_at": true, "occurred_start": true, "occurred_end": true, "updated_at": true, "created_at": true}
+	// textOnlyFields is what a memory keeps for a caller that asks for its text only.
+	textOnlyFields = map[string]bool{"id": true, "text": true, "name": true, "content": true, "snippet": true,
+		"fact_type": true, "type": true, "source_fact_ids": true, "mentioned_at": true, "occurred_start": true,
+		"occurred_end": true, "updated_at": true, "created_at": true}
 )
 
 type shownKey struct {
@@ -36,15 +40,17 @@ type Presenter struct {
 	counters  map[string]int
 	shown     map[shownKey]struct{}
 	seen      map[string]struct{}
+	textOnly  bool
 }
 
-// New returns a presenter showing timestamps in tz (UTC when nil).
-func New(tz *time.Location) *Presenter {
+// New returns a presenter showing timestamps in tz (UTC when nil). With textOnly a memory is shown
+// as its text and dates only, without its entities, tags and metadata.
+func New(tz *time.Location, textOnly bool) *Presenter {
 	if tz == nil {
 		tz = time.UTC
 	}
 	return &Presenter{tz: tz, aliasByID: map[string]string{}, idByAlias: map[string]string{}, counters: map[string]int{},
-		shown: map[shownKey]struct{}{}, seen: map[string]struct{}{}}
+		shown: map[shownKey]struct{}{}, seen: map[string]struct{}{}, textOnly: textOnly}
 }
 
 // See records the UUIDs in text the model reads, so the answer may repeat them.
@@ -207,7 +213,9 @@ func (p *Presenter) Present(output any) (any, error) {
 				}
 				items = append(items, pi)
 			}
-			out.Set(key, items)
+			if _, sawShown := shown.Get(key); len(items) > 0 || !sawShown {
+				out.Set(key, items)
+			}
 		case key == "chunks" && isObj:
 			chunks := pyjson.NewOrderedMap()
 			for cid, chunk := range obj.All() {
@@ -234,6 +242,21 @@ func (p *Presenter) Present(output any) (any, error) {
 				facts.Set(alias, pi)
 			}
 			out.Set(key, facts)
+		case key == "results" && isSlice:
+			results := make([]any, len(list))
+			for i, r := range list {
+				rm, ok := r.(*pyjson.OrderedMap)
+				if !ok || rm == nil {
+					results[i] = r
+					continue
+				}
+				pr, err := p.presentExpansion(rm)
+				if err != nil {
+					return nil, err
+				}
+				results[i] = pr
+			}
+			out.Set(key, results)
 		case key == "count":
 		default:
 			out.Set(key, value)
@@ -249,6 +272,9 @@ func (p *Presenter) presentItem(item *pyjson.OrderedMap, listKey, alias string) 
 	constant, hasConstant := constantType[listKey]
 	out := pyjson.NewOrderedMap()
 	for field, value := range item.All() {
+		if p.textOnly && !textOnlyFields[field] {
+			continue
+		}
 		switch {
 		case field == "id":
 			out.Set("id", alias)
@@ -276,6 +302,50 @@ func (p *Presenter) presentItem(item *pyjson.OrderedMap, listKey, alias string) 
 		}
 	}
 	return out, nil
+}
+
+// presentExpansion is one expand result: the memory under its alias, its chunk as recall shows chunks.
+func (p *Presenter) presentExpansion(result *pyjson.OrderedMap) (*pyjson.OrderedMap, error) {
+	out := pyjson.NewOrderedMap()
+	for k, v := range result.All() {
+		out.Set(k, v)
+	}
+	if id, ok := result.Get("memory_id"); ok {
+		if alias, known := p.aliasByID[pyStr(id)]; known {
+			out.Set("memory_id", alias)
+		}
+	}
+	if memory, ok := get(result, "memory").(*pyjson.OrderedMap); ok && memory != nil {
+		if id, hasID := memory.Get("id"); hasID {
+			prefix := "f"
+			if isString(get(memory, "type"), "observation") {
+				prefix = "o"
+			}
+			alias := p.Alias(pyStr(id), prefix)
+			out.Set("memory_id", alias)
+			pm, err := p.presentItem(memory, "memories", alias)
+			if err != nil {
+				return nil, err
+			}
+			out.Set("memory", pm)
+		}
+	}
+	if chunk, ok := get(result, "chunk").(*pyjson.OrderedMap); ok && chunk != nil {
+		pc, err := p.presentChunk(chunk)
+		if err != nil {
+			return nil, err
+		}
+		out.Set("chunk", pc)
+		if id, hasID := chunk.Get("id"); hasID {
+			pc.(*pyjson.OrderedMap).Set("id", p.Alias(pyStr(id), "c"))
+		}
+	}
+	return out, nil
+}
+
+func get(m *pyjson.OrderedMap, k string) any {
+	v, _ := m.Get(k)
+	return v
 }
 
 func (p *Presenter) presentChunk(chunk any) (any, error) {

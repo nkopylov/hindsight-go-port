@@ -71,6 +71,7 @@ func Parse(environ []string) (*Config, error) {
 	if p.err != nil {
 		return nil, p.err
 	}
+	p.sizeReflectBudget(c)
 	if err := c.validate(); err != nil {
 		return nil, err
 	}

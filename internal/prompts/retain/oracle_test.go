@@ -235,19 +235,27 @@ type fuzzCase struct {
 	context   string
 	metadata  any
 	agent     any
+	before    string
+	after     string
 }
 
 func genCase(r *rand.Rand) fuzzCase {
 	total := 1 + r.IntN(6)
+	index := r.IntN(total)
+	if r.IntN(5) == 0 {
+		total = 0
+	}
 	return fuzzCase{
 		config:    genConfig(r),
 		chunk:     genText(r, 30),
-		index:     r.IntN(total),
+		index:     index,
 		total:     total,
 		eventDate: genEventDate(r),
 		context:   maybeText(r, 8),
 		metadata:  genMetadata(r),
 		agent:     nullable(r, genText(r, 4)),
+		before:    maybeText(r, 8),
+		after:     maybeText(r, 8),
 	}
 }
 
@@ -272,11 +280,17 @@ func (c fuzzCase) call(t testing.TB) oracle.BatchCall {
 	kw.Set("config", ns)
 	kw.Set("chunk", c.chunk)
 	kw.Set("chunk_index", int64(c.index))
-	kw.Set("total_chunks", int64(c.total))
+	if c.total == 0 {
+		kw.Set("total_chunks", nil)
+	} else {
+		kw.Set("total_chunks", int64(c.total))
+	}
 	kw.Set("event_date", ed)
 	kw.Set("context", c.context)
 	kw.Set("metadata", c.metadata)
 	kw.Set("agent_name", c.agent)
+	kw.Set("context_before", c.before)
+	kw.Set("context_after", c.after)
 	return oracle.BatchCall{Fn: "render.call", Args: map[string]any{
 		"builder": "retain.build_chunk_prompt_parts",
 		"kwargs":  rawJSON(t, kw),
@@ -302,7 +316,8 @@ func outcome(system, user, schema string) string {
 
 func (c fuzzCase) local(t testing.TB) string {
 	cfg := configFrom(t, c.config)
-	ch := Chunk{Text: c.chunk, Index: c.index, Total: c.total, Context: c.context}
+	ch := Chunk{Text: c.chunk, Index: c.index, Total: c.total, Context: c.context, ContextBefore: c.before,
+		ContextAfter: c.after}
 	if s, ok := c.agent.(string); ok {
 		ch.AgentName = s
 	}
@@ -347,8 +362,9 @@ func pythonOutcome(t testing.TB, res oracle.Result) string {
 }
 
 type shapeCase struct {
-	observed []string
-	expected []string
+	unreadable, total int
+	foreign           []string
+	expected          []string
 }
 
 func genShapeCase(r *rand.Rand) shapeCase {
@@ -364,17 +380,18 @@ func genShapeCase(r *rand.Rand) shapeCase {
 		}
 		return out
 	}
-	return shapeCase{observed: pick(), expected: pick()}
+	total := 1 + r.IntN(4)
+	return shapeCase{unreadable: r.IntN(total + 1), total: total, foreign: pick(), expected: pick()}
 }
 
 func (c shapeCase) call() oracle.BatchCall {
 	return oracle.BatchCall{Fn: "render.call", Args: map[string]any{
-		"builder": "retain._shape_repair_message", "args": []any{c.observed, c.expected},
+		"builder": "retain._shape_repair_message", "args": []any{c.unreadable, c.total, c.foreign, c.expected},
 	}}
 }
 
 func (c shapeCase) local() string {
-	msg, ok := ShapeRepairMessage(c.observed, c.expected)
+	msg, ok := ShapeRepairMessage(c.unreadable, c.total, c.foreign, c.expected)
 	if !ok {
 		return "null"
 	}
@@ -440,7 +457,7 @@ func TestOracle(t *testing.T) {
 			if w, g := shapeOutcome(t, res[n+i]), c.local(); w != g {
 				mismatches++
 				if mismatches <= 10 {
-					t.Errorf("shape %q / %q\npython %s\n    go %s", c.observed, c.expected, w, g)
+					t.Errorf("shape %d/%d %q / %q\npython %s\n    go %s", c.unreadable, c.total, c.foreign, c.expected, w, g)
 				}
 			}
 		}

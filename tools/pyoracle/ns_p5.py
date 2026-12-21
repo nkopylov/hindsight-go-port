@@ -99,9 +99,9 @@ def _tvs_with_cached_turn_request(a):
 # ---- reflect.*: presentation ---------------------------------------------------------------
 
 
-def _presenter(tz):
+def _presenter(tz, text_only=False):
     p = _hs("engine.reflect.presentation")
-    return p.ToolResultPresenter(_tz(tz) if tz is not None else p.UTC)
+    return p.ToolResultPresenter(_tz(tz) if tz is not None else p.UTC, text_only=bool(text_only))
 
 
 @fn("reflect.compact_timestamp")
@@ -155,7 +155,7 @@ def _present_steps(a):
     """reflect.present step by step: each op's result as json.dumps(default=str, ensure_ascii=False) (the prompt
     bytes), or its exception as [class, str], and the presenter state after the op. The input is dumped again after
     each op, so a mutation shows."""
-    pr = _presenter(a.get("tz"))
+    pr = _presenter(a.get("tz"), a.get("text_only", False))
     out = []
     for op in _list(a, "ops"):
         before = json.dumps(op, ensure_ascii=False)
@@ -515,12 +515,14 @@ def _delta_failure_reason(a):
 
 @fn("mm.scope_watermark")
 def _scope_watermark(a):
-    """_mental_model_scope_watermark with its two reads stubbed: the row's
-    COALESCE(last_memory_seen_at, last_refreshed_at) is `current`, the store's newest reading `newest`."""
+    """_mental_model_scope_watermark with its three reads stubbed: the row's
+    COALESCE(last_memory_seen_at, last_refreshed_at) is `current`, the store's newest reading `newest`,
+    its open-writes floor `floor`."""
     from unittest import mock
 
     me = _me()
     current, newest = _dt_or_none(a.get("current")), _dt_or_none(a.get("newest"))
+    floor = _dt_or_none(a.get("floor"))
 
     class _Conn:
         async def fetchval(self, *args):
@@ -534,6 +536,9 @@ def _scope_watermark(a):
             return False
 
     class _Store:
+        async def open_writes_floor(self, **kw):
+            return floor
+
         async def newest_memory_updated_at(self, **kw):
             return newest
 

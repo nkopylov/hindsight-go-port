@@ -12,8 +12,8 @@
         "document_id": "kiln",
         "kind": "fact_restored",
         "created_at": "2026-03-01T09:03:00Z",
-        "operation_id": "f59b50ff-edd9-436f-ae8d-65e866884894",
-        "fact_id": "e9b846f4-37bd-4a6d-bdd1-1f2b5754a8e3",
+        "operation_id": "b3889c97-c3dc-4586-87c8-493c52d8ad66",
+        "fact_id": "48275446-82ff-4ef2-9859-087d2a5bcd6f",
         "facts_added": 0,
         "facts_removed": 0,
         "observations_created": {
@@ -33,14 +33,14 @@
         "document_id": "kiln",
         "kind": "consolidation",
         "created_at": "2026-03-01T09:03:00Z",
-        "operation_id": "f59b50ff-edd9-436f-ae8d-65e866884894",
+        "operation_id": "b3889c97-c3dc-4586-87c8-493c52d8ad66",
         "fact_id": null,
         "facts_added": 0,
         "facts_removed": 0,
         "observations_created": {
           "count": 1,
           "ids": [
-            "37f8ba25-d605-4a1b-92e3-6d7038059066"
+            "12861711-cf9d-4bf5-957b-70a7cddfd89f"
           ]
         },
         "observations_updated": {
@@ -56,8 +56,8 @@
         "document_id": "kiln",
         "kind": "fact_invalidated",
         "created_at": "2026-03-01T09:02:00Z",
-        "operation_id": "59f56303-45bd-4035-91c0-29a07d592126",
-        "fact_id": "e9b846f4-37bd-4a6d-bdd1-1f2b5754a8e3",
+        "operation_id": "e5200b40-a79a-43c8-affc-6f9c6ae5a69d",
+        "fact_id": "48275446-82ff-4ef2-9859-087d2a5bcd6f",
         "facts_added": 0,
         "facts_removed": 0,
         "observations_created": {
@@ -71,7 +71,7 @@
         "observations_removed": {
           "count": 1,
           "ids": [
-            "cf713f4a-f967-4b57-b4d1-04db2d715651"
+            "9d2b0488-955f-423b-9c85-ae492445c2c1"
           ]
         }
       },
@@ -79,8 +79,8 @@
         "document_id": "kiln",
         "kind": "fact_edited",
         "created_at": "2026-03-01T09:01:00Z",
-        "operation_id": "f580b793-9c14-4543-ba50-e95de7d220eb",
-        "fact_id": "e9b846f4-37bd-4a6d-bdd1-1f2b5754a8e3",
+        "operation_id": "79d61ad8-917c-4a44-8104-781d743cd2b7",
+        "fact_id": "48275446-82ff-4ef2-9859-087d2a5bcd6f",
         "facts_added": 0,
         "facts_removed": 0,
         "observations_created": {
@@ -94,7 +94,7 @@
         "observations_removed": {
           "count": 1,
           "ids": [
-            "a26a1840-9fa6-431a-9fa1-16c7cd434f1b"
+            "971a2b5f-5df7-40a8-80dc-ffeee47e4973"
           ]
         }
       },
@@ -102,14 +102,14 @@
         "document_id": "kiln",
         "kind": "consolidation",
         "created_at": "2026-03-01T09:01:00Z",
-        "operation_id": "f580b793-9c14-4543-ba50-e95de7d220eb",
+        "operation_id": "79d61ad8-917c-4a44-8104-781d743cd2b7",
         "fact_id": null,
         "facts_added": 0,
         "facts_removed": 0,
         "observations_created": {
           "count": 1,
           "ids": [
-            "cf713f4a-f967-4b57-b4d1-04db2d715651"
+            "9d2b0488-955f-423b-9c85-ae492445c2c1"
           ]
         },
         "observations_updated": {
@@ -125,7 +125,7 @@
         "document_id": "kiln",
         "kind": "retain",
         "created_at": "2026-03-01T09:00:00Z",
-        "operation_id": "19337ad4-5dba-470f-bd9c-e1fd771f18c7",
+        "operation_id": "dbb1a0ea-9293-49db-b0d9-de7a44de4fcc",
         "fact_id": null,
         "facts_added": 1,
         "facts_removed": 0,
@@ -146,14 +146,14 @@
         "document_id": "kiln",
         "kind": "consolidation",
         "created_at": "2026-03-01T09:00:00Z",
-        "operation_id": "dce5127d-2b81-41cd-b7d5-4225bc6774cf",
+        "operation_id": "9eb7aa8d-2aef-4a0a-b64d-e39a81c8a7ac",
         "fact_id": null,
         "facts_added": 0,
         "facts_removed": 0,
         "observations_created": {
           "count": 1,
           "ids": [
-            "a26a1840-9fa6-431a-9fa1-16c7cd434f1b"
+            "971a2b5f-5df7-40a8-80dc-ffeee47e4973"
           ]
         },
         "observations_updated": {

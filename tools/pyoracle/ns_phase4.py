@@ -211,9 +211,9 @@ def _norm_obs_text(a):
     return _cons()._norm_obs_text(_arg(a, "text", str))
 
 
-@fn("consolidation.latest_time")
-def _latest_time(a):
-    return _cons()._latest_time(*_arg(a, "values", list))
+@fn("consolidation.stated_at")
+def _stated_at(a):
+    return _cons()._stated_at(a.get("mentioned_at"))
 
 
 @fn("consolidation.fact_sentence")
@@ -236,12 +236,11 @@ def _with_real_ids(a):
 def _to_actions(a):
     resp = _cons()._FactBatchResponse.model_validate(_arg(a, "response", dict))
     after = {tuple(p) for p in _arg(a, "stated_after", list, [])}
-    marked = {tuple(p) for p in _arg(a, "marked", list, [])}
     return resp.to_actions(
         _arg(a, "pool_text", dict),
         _arg(a, "earlier_states", dict),
         lambda f, o: (f, o) in after,
-        lambda f, o: (f, o) in marked,
+        earlier_state_notes=_arg(a, "earlier_state_notes", bool, True),
     )
 
 
@@ -290,7 +289,6 @@ def _build_observations_for_llm(a):
     return _cons()._build_observations_for_llm(
         [_fact(o) for o in _arg(a, "observations", list)],
         {k: _fact(v) for k, v in _arg(a, "source_facts", dict, {}).items()},
-        _opt_dt(a.get("newest_input_fact")),
         tz,
     )
 
@@ -355,13 +353,17 @@ def seeds():
             {"scopes": [{"tags": ["company:*"]}], "max_observations_per_scope": 3}]}, "fact_tags": ["company:acme"]}, "ok"),
         ("consolidation.strategy_for_scope", {"config": {}, "fact_tags": ["x"]}, "ok"),
         ("consolidation.norm_obs_text", {"text": "  TLS\t is\n on "}, "ok"),
-        ("consolidation.latest_time", {"values": [None, t0, "2026-03-06T00:00:00+01:00"]}, "ok"),
+        ("consolidation.stated_at", {"mentioned_at": "2026-03-06T00:00:59.5+01:00"}, "ok"),
+        ("consolidation.stated_at", {"mentioned_at": None}, "ok"),
         ("consolidation.fact_sentence", {"fact": {"text": "Ana moved. | When: 2026 | Where: Porto"}}, "ok"),
         ("consolidation.with_earlier_states", {"text": "Ana lives in Porto", "notes": ["(2026-01-02: Ana lived in Lyon.)"]}, "ok"),
         ("consolidation.with_real_ids", {"response": resp, "real_id": {"F1": "u-1", "O1": "o-1"}}, "ok"),
         ("consolidation.to_actions", {"response": resp, "pool_text": {"O1": "Ana lives in Lyon."},
                                       "earlier_states": {"F1": "2026-01-02: Ana lives in Porto.", "F2": "x", "F3": "y"},
-                                      "stated_after": [["F2", "O1"]], "marked": [["F2", "O1"]]}, "ok"),
+                                      "stated_after": [["F2", "O1"]]}, "ok"),
+        ("consolidation.to_actions", {"response": resp, "pool_text": {"O1": "Ana lives in Lyon."},
+                                      "earlier_states": {"F1": "2026-01-02: Ana lives in Porto.", "F2": "x", "F3": "y"},
+                                      "stated_after": [["F2", "O1"]], "earlier_state_notes": False}, "ok"),
         ("consolidation.aggregate_source_fields", {"sources": [
             {"tags": ["a"], "occurred_start": t0, "mentioned_at": t0},
             {"tags": ["b"], "occurred_end": "2026-03-07T00:00:00+00:00"}]}, "ok"),
@@ -380,5 +382,5 @@ def seeds():
             "observations": [{"id": "o1", "text": "Ana lives in Porto.", "source_fact_ids": ["f1", "f1", "f2"],
                               "mentioned_at": "2026-03-08T10:48:00.123+00:00"}],
             "source_facts": {"f1": {"text": "Ana moved to Porto.", "occurred_start": t0}},
-            "newest_input_fact": t0, "tz": "Asia/Singapore"}, "ok"),
+            "tz": "Asia/Singapore"}, "ok"),
     ]

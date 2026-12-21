@@ -163,7 +163,7 @@ func newStack(t *testing.T, env ...string) *stack {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s.tools = &tools.Tools{Names: e.Names, Store: s.store, MentalModels: s.mm, Recaller: s.recall, Encoding: enc}
+	s.tools = &tools.Tools{Names: e.Names, Store: s.store, MentalModels: s.mm, Recaller: s.recall, Encoding: enc, Static: &cfg.Static}
 
 	newPass := s.runner.NewPass
 	s.runner.NewPass = func(ctx context.Context, bankID string, rc *engine.RequestContext, cfg *consolidation.Config) (*consolidation.Pass, error) {

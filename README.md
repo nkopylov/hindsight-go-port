@@ -6,11 +6,12 @@
 [![License: MIT](https://img.shields.io/github/license/nkopylov/hindsight-go-port)](LICENSE)
 
 An unofficial Go port of [Hindsight](https://github.com/hindsightai/hindsight), the agent memory server by
-Hindsight AI (formerly Vectorize). It ports `hindsight-api-slim` **1.3.0** (upstream commit `47831d5`).
+Hindsight AI (formerly Vectorize). It ports `hindsight-api-slim` **1.3.3** (tag `v1.3.3`, upstream commit
+`b4d4232`). Releases up to v0.2.1 ported 1.3.0 (`47831d5`).
 
 The Go server serves the same HTTP API and MCP tools as the original, on the same Postgres schema. Clients and
-SDKs written for Hindsight work against it unchanged. It can share one database with a running Python server
-and take over task types one by one.
+SDKs written for Hindsight work against it unchanged. It can share one database with a running Python 1.3.3
+server and take over task types one by one.
 
 > **This is a port, not a fork or a rewrite.** The Python code is the specification, and every known
 > difference is listed in [`docs/deviations.md`](docs/deviations.md). It is not affiliated with Hindsight AI (formerly Vectorize). For
@@ -18,11 +19,14 @@ and take over task types one by one.
 
 **Status (December 2026).**
 - All six phases of the [plan](docs/plan/README.md) passed their gates.
+- The catch-up from 1.3.0 to 1.3.3 ([plan](docs/plan/catchup-1.3.3.md)) passed the full gate set again on the
+  integrated branch ([final run](docs/reports/catchup/stage3.md#final-run)).
 - One deployment serves a family assistant on a 4 GB host.
-  - Since 2026-12-09 it has run in a hybrid setup: Go serves the requests, and Python 1.3.0 runs next to it as
-    a fallback.
-  - Since 2026-12-17 Go also runs every task type it supports.
-- The plan is to remove the Python fallback after 14 days in which no request falls back to it.
+  - From 2026-12-09 it ran in a hybrid setup: Go served the requests, and Python 1.3.0 ran next to it as a
+    fallback. From 2026-12-17 Go also ran every task type it supports.
+  - Since 2026-12-18 Go runs alone, and Python has been removed from the host.
+  - The upgrade from v0.2.1 to v0.3.0 and its rollback were rehearsed on a copy of that database
+    ([upgrade drill](docs/reports/catchup/upgrade-drill.md)).
 - That is a small production: expect rough edges at higher load.
 
 ## Go vs Python at a glance
@@ -40,6 +44,10 @@ and take over task types one by one.
 | LongMemEval, 20 questions (same window, same judge) | 15/20 | 13/20, same verdict on 18 | [P6.15b](docs/reports/phase-6/P6.15b.md) |
 
 Notes on these numbers:
+- They were measured on 1.3.0 with Go v0.1–v0.2, and not again for 1.3.3. v0.3.0 adds the `text2date` date
+  model: 19.7 MiB of heap once loaded, and 5.0 ms per query on an Apple M5 Pro, where Python takes 1.1 ms
+  ([catch-up log](docs/catchup-log.md#l3-text2date)). In the upgrade drill, the go-only unit (Go and its
+  Postgres) used 96 MB on v0.2.1 and 128 MB on v0.3.0, one sample each on an idle copy.
 - The latencies exclude LLM time: a stub answers instantly. With a real LLM, the model call dominates retain and
   reflect, and both servers spend the same time waiting for it.
 - The Go server's memory floor is about 80 MB of live heap: the multilingual date parser's locale tables and the
@@ -54,17 +62,19 @@ Notes on these numbers:
 
 | Area | Status |
 |---|---|
-| HTTP API | 102 of 137 upstream routes. Another 6 answer exactly as Python does with their feature flag off, 5 are retired upstream too (410), and 24 are not ported (404). List: [`docs/routes.tsv`](docs/routes.tsv) |
-| MCP | 39 tools on `/mcp/`, 36 on `/mcp/{bank}/`, same JSON-RPC content |
-| Retain | fact extraction (all modes), entities, links, chunking, delta retain, curation, reprocess, memory defense |
-| Recall | semantic, text, graph and temporal retrieval, RRF, rerankers (`rrf`, `tei`, `cohere`, `siliconflow`, `openrouter`, `zeroentropy`), tag groups, temporal windows, budgets |
-| Reflect | the agent loop with its tools, directives, response schemas |
+| HTTP API | 115 of 150 upstream routes. Another 6 answer exactly as Python does with their feature flag off, 5 are retired upstream too (410), and 24 are not ported (404). List: [`docs/routes.tsv`](docs/routes.tsv) |
+| MCP | 44 tools on `/mcp/`, 41 on `/mcp/{bank}/`, same JSON-RPC content |
+| Retain | fact extraction (all modes), entities, links, chunking (also scan chunking of conversations and neighbouring-chunk context), delta retain, queued appends, curation, reprocess, memory defense |
+| Recall | semantic, text, graph and temporal retrieval, the `text2date` date finder (pure Go, the shipped model weights), RRF, rerankers (`rrf`, `tei`, `cohere`, `siliconflow`, `openrouter`, `zeroentropy`), tag groups, temporal windows, budgets, `proof_count` |
+| Reflect | the agent loop with its tools, directives, response schemas, `abstain` |
 | Consolidation | observations, the observation tree, scheduled and auto consolidation |
+| Sessions | the 7 session routes, turns, settings, search, the memory check ("thoughts"), retention, 3 MCP tools; `HINDSIGHT_API_ENABLE_SESSIONS` (on by default, as upstream) |
 | Mental models, pages, bank templates, webhooks | all routes and tasks |
-| Worker | 5 of 13 task types: `batch_retain`, `graph_maintenance`, `consolidation`, `refresh_mental_model`, `webhook_delivery` |
-| LLM providers | OpenAI-compatible (`openai`, `openrouter`, `groq`, `ollama`, `lmstudio`, `deepseek`, and others), Anthropic, Gemini |
+| Documents and memories | bulk document delete (`documents/delete`), bulk invalidate (`memories/invalidate`), `memories/get`, `stats/summary`, `llm-requests/{id}` |
+| Worker | 7 of 15 task types: `batch_retain`, `graph_maintenance`, `consolidation`, `refresh_mental_model`, `webhook_delivery`, `session_sync`, `delete_documents` |
+| LLM providers | OpenAI-compatible (`openai`, `openrouter`, `groq`, `ollama`, `lmstudio`, `deepseek`, and others), Anthropic, Gemini; per-operation settings (`HINDSIGHT_API_{RETAIN,REFLECT,CONSOLIDATION,MENTAL_MODEL_REFRESH}_LLM_*`) |
 | Embeddings | `openai`, `openrouter` (any OpenAI-compatible endpoint), `tei` (Text Embeddings Inference) |
-| Schema | the same Postgres schema at the 1.3.0 head. Go creates a fresh database; it does not run Python's migrations on an older one |
+| Schema | the same Postgres schema at the 1.3.3 head `987888d4c7fa`. Go creates a fresh database, and on start it migrates a database at the 1.3.0 head (`kbtok1a2b3c4`) with the 8 upstream revisions, in one transaction. Go up to v0.2.1 refuses the new head |
 | Admin CLI | `backup`, `restore`, `decommission-worker(s)`, `worker-status`; backups are interchangeable with Python's |
 
 ## What is not ported
@@ -76,7 +86,8 @@ These are out of scope by decision (D9 in the [plan](docs/plan/README.md)):
 - local embedding and reranker models in the server process (serve them with Text Embeddings Inference and the `tei`
   providers instead);
 - Oracle and other non-Postgres backends;
-- per-operation LLM routing;
+- LLM chains (failover between models), LiteLLM, the decision model and subscription LLM bridges;
+- Azure Entra sign-in;
 - the Batch API.
 
 Go answers these routes 404, or exactly what Python answers with the feature flag off. A Python server next to it
@@ -88,7 +99,10 @@ The most noticeable intentional differences (all in [`docs/deviations.md`](docs/
 - In-process rerankers (`local`, flashrank and others) are accepted only with reranking off; `tei` serves the
   same default model.
 - No `.env` file is read; configuration comes from the process environment.
-- A database below schema 1.3.0 is refused. Run Hindsight 1.3.0 once to migrate it.
+- Go migrates a database only from the 1.3.0 schema up. An older one is refused: run Hindsight 1.3.0 once to
+  migrate it first.
+- `text2date` runs in the server process, not in a child process with a 10 s kill; `TEXT2DATE_WEIGHTS` is
+  ignored.
 - MCP error texts and SSE framing come from the Go MCP SDK.
 
 ## Quick start
@@ -171,11 +185,17 @@ The `reference/` submodule is needed only for the tests; see [`CONTRIBUTING.md`]
 Configuration uses the original's `HINDSIGHT_API_*` variables. Go-only switches start with `HINDSIGHT_GO_`. The
 API is open by default, as in the original; see [`SECURITY.md`](SECURITY.md) to require a key.
 
+### Upgrade from v0.2.x
+
+v0.3.0 migrates the schema from the 1.3.0 head to the 1.3.3 head when it starts. The step is one-way: v0.2.x
+refuses the new head. Take a dump first (`pg_dump -Fc`, or `hindsight-admin backup`); the way back is that dump
+restored with v0.2.x. Details: [release notes](docs/releases/v0.3.0.md).
+
 ## Use as an MCP server
 
 The server speaks MCP over streamable HTTP on the same port as the API:
-- `http://localhost:8888/mcp/`: 39 tools; each tool takes an optional `bank_id` (default: the bank `default`).
-- `http://localhost:8888/mcp/{bank_id}/`: 36 tools bound to one bank.
+- `http://localhost:8888/mcp/`: 44 tools; each tool takes an optional `bank_id` (default: the bank `default`).
+- `http://localhost:8888/mcp/{bank_id}/`: 41 tools bound to one bank.
 
 Start it with the compose file above, or with `docker run` against a Postgres you already have:
 
@@ -185,7 +205,7 @@ docker run -d -p 8888:8888 \
   -e HINDSIGHT_API_LLM_API_KEY=... \
   -e HINDSIGHT_API_EMBEDDINGS_PROVIDER=openai \
   -e HINDSIGHT_API_RERANKER_PROVIDER=rrf \
-  ghcr.io/nkopylov/hindsight-go-port:0.1.1
+  ghcr.io/nkopylov/hindsight-go-port:0.3.0
 ```
 
 Client configuration (Claude Code's `.mcp.json`; clients that start only local servers need a bridge, see
@@ -208,11 +228,13 @@ with and without a key: [`docs/getting-started.md`](docs/getting-started.md#conn
 
 ## Running next to Python
 
-The setup in production (`deploy/familyclaw/` is that deployment's kit: systemd units, install, canary, rollback):
+`hsfront` puts Go in front of a Python server on the same database. The one production deployment ran this way
+from 2026-12-09 to 2026-12-18 and now runs Go alone; `deploy/familyclaw/` is its kit (systemd units, install,
+canary, upgrade, rollback).
 
 ```
 client → hsfront :8888 → Go :8890
-                           └─ answers 501 → Python 1.3.0 :8889   (one Postgres for both)
+                           └─ answers 501 → Python 1.3.3 :8889   (one Postgres for both)
 ```
 
 Both servers run workers on the same queue:
@@ -221,11 +243,14 @@ Both servers run workers on the same queue:
 - `hsfront` can pin chosen routes to Python.
 - Rollback means stopping Go and `hsfront`; Python then serves the same database.
 
+The Python side must be 1.3.3: v0.3.0 migrates the schema to the 1.3.3 head, and Python 1.3.0 would only warn
+and run on a schema it was not written for.
+
 ## How parity is checked
 
 The Python original runs next to the Go code in the test harness; recorded answers stand in for any LLM call.
 
-- **Function oracles.** `tools/pyoracle` exposes 361 functions of the original. Go tests call them on generated
+- **Function oracles.** `tools/pyoracle` exposes 378 functions of the original. Go tests call them on generated
   inputs and compare the results exactly:
   - 100,000 cases per target as the standard;
   - 1,000,000 cases for the closing runs;
@@ -233,7 +258,7 @@ The Python original runs next to the Go code in the test harness; recorded answe
 - **HTTP diffs.** Request corpora are replayed against both servers and the answers compared byte for byte
   (after documented normalizations):
   - phase 1: 1,440 requests;
-  - MCP: 1,262 calls;
+  - MCP: 1,338 calls;
   - 1,369 validation-error cases.
 - **Recorded LLM traffic.** Scenarios replay recorded LLM answers (`recordings/`, `testdata/cassettes`), or use a
   deterministic fake LLM (`cmd/hsfakellm`). The resulting databases are dumped and compared row by row.
@@ -241,7 +266,7 @@ The Python original runs next to the Go code in the test harness; recorded answe
   - The whole project spent about $12.94 on real LLM calls: recordings, plus $0.44 for the LongMemEval comparison.
 - **Upstream tests.**
   - 392 of the original's queue and consolidation tests and 338 of its MCP tests are ported.
-  - The upstream system tests pass: 387 of 387 required checks.
+  - The upstream system tests (v1.3.3) pass: 446 of 446 required checks.
   - The Python, TypeScript, Go and Rust SDK suites pass against the Go server.
 - **Formal models.** The queue and consolidation protocols are modelled in TLA+ (`tla/`, 32 configurations,
   checked with TLC). They found races that exist in the original too. These are reproduced against Python (15
@@ -268,7 +293,8 @@ environment and run locally; see [`CONTRIBUTING.md`](CONTRIBUTING.md).
   3. Ported changes come with their oracle cases and re-recorded cassettes.
 - New upstream migrations are added as an overlay (`internal/db/schema/migrations/`) and rehearsed with
   `tools/schemagate`.
-- A rehearsal over `v1.3.0..47831d5` (23 commits) is in [`docs/catchup-log.md`](docs/catchup-log.md).
+- The first full sync, `v1.3.0..v1.3.3` (199 commits), is in [`docs/catchup-log.md`](docs/catchup-log.md), with
+  its drift map and gate runs in [`docs/reports/catchup/`](docs/reports/catchup).
 - A user-visible difference is a bug unless it has a row in `docs/deviations.md`. Use the "Differs from Hindsight"
   issue template.
 
@@ -301,7 +327,7 @@ The approach, in order:
    time, nightly invariants, and the tooling for the final switch.
 
 Every map from a Go symbol to its Python source (`file:line`) is in [`docs/port-map.tsv`](docs/port-map.tsv),
-2,683 rows.
+3,028 rows.
 
 ## Repository layout
 

@@ -11,6 +11,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/documents/history"
 	"github.com/nkopylov/hindsight-go-port/internal/entitylabels"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/chunking"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/embed"
@@ -103,9 +104,10 @@ func eqHash(a, b *string) bool {
 }
 
 // BuildDeltaContents turns the chunks to process (in index order, empty chunks skipped) into
-// contents carrying the first content's context, date, metadata, entities, tags and scopes, and
-// maps each delta content's position to its document chunk index.
-func BuildDeltaContents(contents []Content, chunks []string, toProcess []int) ([]Content, map[int]int) {
+// contents carrying the first content's context, date, metadata, entities, tags and scopes, the
+// neighbouring chunks and the chunk's place in the document, and maps each delta content's
+// position to its document chunk index.
+func BuildDeltaContents(contents []Content, chunks []string, toProcess []int, dates map[int]*pyiso.Zoned) ([]Content, map[int]int) {
 	out := []Content{}
 	m := map[int]int{}
 	if len(toProcess) == 0 || len(contents) == 0 {
@@ -119,8 +121,21 @@ func BuildDeltaContents(contents []Content, chunks []string, toProcess []int) ([
 			continue
 		}
 		m[len(out)] = i
-		out = append(out, Content{Content: chunks[i], Context: t.Context, EventDate: t.EventDate, Metadata: t.Metadata,
-			Entities: t.Entities, ResolveEntities: t.ResolveEntities, Tags: t.Tags, ObservationScopes: t.ObservationScopes})
+		date := t.EventDate
+		if z, ok := dates[i]; ok {
+			date = z
+		}
+		c := Content{Content: chunks[i], Context: t.Context, EventDate: date, Metadata: t.Metadata,
+			Entities: t.Entities, ResolveEntities: t.ResolveEntities, Tags: t.Tags, ObservationScopes: t.ObservationScopes}
+		if i > 0 {
+			c.ContextBefore = chunks[i-1]
+		}
+		if i+1 < len(chunks) {
+			c.ContextAfter = chunks[i+1]
+		}
+		index, count := i, len(chunks)
+		c.DocumentChunkIndex, c.DocumentChunkCount = &index, &count
+		out = append(out, c)
 	}
 	return out, m
 }
@@ -135,6 +150,7 @@ type delta struct {
 	existing  map[int]pg.ExistingChunk
 	chunks    []string
 	newHashes []string
+	dates     map[int]*pyiso.Zoned
 	diff      ChunkDiff
 }
 
@@ -198,24 +214,46 @@ func (p *Pipeline) tryDelta(ctx context.Context, req Request, prep *Prep, change
 	for _, ch := range state.Chunks {
 		d.existing[ch.ChunkIndex] = ch
 	}
-	texts := []string{}
-	if prep.DeltaFullBody != nil {
-		texts = append(texts, *prep.DeltaFullBody)
-	} else {
-		for _, ct := range prep.Contents {
-			texts = append(texts, ct.Content)
+	x := req.Settings.Extractor
+	var frozen *frozenAppend
+	if prep.AppendSplit != nil {
+		if frozen, err = p.frozenAppendChunks(ctx, req.BankID, prep.DocumentID, state.Chunks, prep.AppendSplit, x); err != nil {
+			return nil, err
 		}
 	}
-	x := req.Settings.Extractor
-	for _, t := range texts {
-		for _, ch := range chunking.ChunkText(t, x.Settings.ChunkSize, chunkOptions(x)) {
-			d.chunks = append(d.chunks, ch)
+	if frozen != nil {
+		d.chunks, d.newHashes = frozen.texts, frozen.hashes
+	} else {
+		texts := []string{}
+		if prep.DeltaFullBody != nil {
+			texts = append(texts, *prep.DeltaFullBody)
+		} else {
+			for _, ct := range prep.Contents {
+				texts = append(texts, ct.Content)
+			}
+		}
+		d.chunks = chunkForDelta(x, texts...)
+		for _, ch := range d.chunks {
 			d.newHashes = append(d.newHashes, chunking.ComputeChunkHash(ch))
+		}
+	}
+	if c0 := prep.Contents; frozen != nil && len(c0) > 0 && c0[0].EventDateDefaulted && c0[0].EventDate != nil {
+		first, err := p.firstRetainedDate(ctx, req.BankID, state.Chunks[len(state.Chunks)-1].ChunkID)
+		if err != nil {
+			return nil, err
+		}
+		if first != nil {
+			tz, _ := c0[0].EventDate.TZ()
+			z := NowIn(*first, tz)
+			d.dates = map[int]*pyiso.Zoned{}
+			for _, i := range frozen.oldTexts {
+				d.dates[i] = &z
+			}
 		}
 	}
 	d.diff = ClassifyChunkDiff(state.Chunks, d.newHashes)
 
-	if len(d.diff.Unchanged) == 0 {
+	if len(d.diff.Unchanged) == 0 && frozen == nil {
 		if IsStrictAppendOfStoredDocument(state.OriginalText, prep.DeltaFullBody) {
 			return p.deltaMetadataOnly(ctx, d, d.hashAt, d.tagsAt)
 		}
@@ -229,7 +267,7 @@ func (p *Pipeline) tryDelta(ctx context.Context, req Request, prep *Prep, change
 	if len(toProcess) == 0 && len(d.diff.Removed) == 0 {
 		return p.deltaMetadataOnly(ctx, d, d.hashAt, d.tagsAt)
 	}
-	deltaContents, chunkMap := BuildDeltaContents(prep.Contents, d.chunks, toProcess)
+	deltaContents, chunkMap := BuildDeltaContents(prep.Contents, d.chunks, toProcess, d.dates)
 	if len(deltaContents) == 0 && len(d.diff.Removed) == 0 {
 		return p.deltaMetadataOnly(ctx, d, d.hashAt, d.tagsAt)
 	}
@@ -268,7 +306,7 @@ func (p *Pipeline) tryDelta(ctx context.Context, req Request, prep *Prep, change
 	for g, group := range groups {
 		isFinal := g == len(groups)-1
 		if len(groups) > 1 {
-			deltaContents, chunkMap = BuildDeltaContents(prep.Contents, d.chunks, group)
+			deltaContents, chunkMap = BuildDeltaContents(prep.Contents, d.chunks, group, d.dates)
 		}
 		meta := pyjson.NewOrderedMap()
 		meta.Set("document_id", prep.DocumentID)
@@ -286,7 +324,12 @@ func (p *Pipeline) tryDelta(ctx context.Context, req Request, prep *Prep, change
 			b.extracted = append(b.extracted, f)
 			b.processed = append(b.processed, processedFact(f, ext.Embeddings[j]))
 		}
-		ids, ok, err := p.deltaWrite(ctx, d, b, chunkMap, group, isFinal)
+		var ids [][]string
+		var ok bool
+		err = pool.RetryIf(ctx, pool.DefaultMaxRetries, pool.IsDeadlock, func(ctx context.Context) (err error) {
+			ids, ok, err = p.deltaWrite(ctx, d, b, chunkMap, group, isFinal)
+			return err
+		})
 		if err != nil {
 			return nil, err
 		}
@@ -387,6 +430,9 @@ func (p *Pipeline) deltaWrite(ctx context.Context, d *delta, b *batch, chunkMap 
 				DocumentID: prep.DocumentID, Content: d.combinedContent(), RetainParams: retainParams,
 				DocumentTags: mergedTags, StoreDocumentText: set.StoreDocumentText,
 				Filenames: attachmentFilenames(prep.Contents)}); err != nil {
+				return err
+			}
+			if err := store.PersistAppendApplied(ctx, c, p.Store.OperationsTable(ctx), prep.AppendOperationIDs, prep.DocumentID); err != nil {
 				return err
 			}
 		}

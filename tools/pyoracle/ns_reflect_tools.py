@@ -115,6 +115,7 @@ async def _call(eng, bank_id, c, rc):
                 full_pages_max_tokens=c["full_pages_max_tokens"],
                 exclude_ids=c.get("exclude_ids"),
                 last_memory_write_at=_dt_opt(c.get("watermark")),
+                enable_text_search=c.get("enable_text_search", True),
                 **filt,
             )
     if tool == "read_mental_models":
@@ -153,7 +154,7 @@ async def _call(eng, bank_id, c, rc):
         )
     if tool == "expand":
         async with backend.acquire() as conn:
-            return await tools.tool_expand(conn, bank_id, c["memory_ids"], c["depth"], **filt)
+            return await tools.tool_expand(conn, bank_id, c["memory_ids"], **filt)
     raise OracleArgError(f"unknown tool {tool!r}")
 
 

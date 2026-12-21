@@ -1,11 +1,13 @@
 # Public recall snapshots (plan phase 3, P3.7): every phase-0 scenario replayed by the Python reference,
 # in this order, into one database (one bank per scenario name, unique across the corpus), with
-# consolidation on and the phase-0 recordings (real gpt-6-luna answers, real text-embedding-3-small
-# vectors) as the only LLM source (D13). hsrun snapshot build writes the pg_dump -Fc archive to the
+# consolidation on and the phase-0 recordings (local Qwen4-35B-A3B answers and hsfakellm devstub vectors
+# under the prod model names, D-4) as the only LLM source (D13). hsrun snapshot build writes the pg_dump -Fc archive to the
 # snapshot cache and its sha256 and the canonical hsdump sha256 to testdata/recall/fixtures/snapshots.lock.
 #
 #   go run ./cmd/hsrun snapshot build --spec testdata/recall/scenarios/public-build.yaml --name public-noindex
 #   go run ./cmd/hsrun snapshot restore --name public-noindex --verify testdata/recall/fixtures/snapshots.lock
+#
+# After a rebuild, copy public-noindex.dump to testdata/recall/fixtures/: the Linux recall job restores it (H-74).
 t0: "2026-03-01 09:00:00"
 recordings: recordings
 snapshots:

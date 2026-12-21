@@ -4,6 +4,8 @@ recall.select_with_temporal_coverage {"pool": [{"id", "similarity": {"f64"}, "oc
 "occurred_end"}], "start", "end", "limit", "n_buckets"} -> the selected ids in order. Datetimes are oracle_fns
 component objects; a missing or null one is None.
 
+recall.row_proximity {"row": {"occurred_start", "occurred_end", "mentioned_at"}, "start", "end"} -> {"f64"} or null.
+
 recall.arms runs PostgresMemories.recall_unified of the reference on a live database:
 {"dsn" (null: a connection that answers every query with no rows), "env": {HINDSIGHT_API_*: str}, "bank_id", "fact_types", "query_text", "query_embedding" (the str(list)
 text recall binds), "limit", "tags", "tags_match", "tag_groups" (RecallRequest JSON), "created_after",
@@ -61,6 +63,14 @@ def _select_with_temporal_coverage(a):
         rows, _datetime(_arg(a, "start")), _datetime(_arg(a, "end")), _arg(a, "limit", int), _arg(a, "n_buckets", int)
     )
     return [r["id"] for r in out]
+
+
+@fn("recall.row_proximity")
+def _row_proximity(a):
+    r = _arg(a, "row", dict)
+    row = {k: _opt_dt(r, k) for k in ("occurred_start", "occurred_end", "mentioned_at")}
+    rec = _hs("engine.memories.pg.recall")
+    return _bits(rec._row_proximity(row, _datetime(_arg(a, "start")), _datetime(_arg(a, "end"))))
 
 
 _LOOP = None
@@ -423,4 +433,8 @@ def seeds():
             "ok",
         ),
         ("recall.arms", {"dsn": None, "graph": "other"}, "OracleArgError"),
+        ("recall.row_proximity", {"row": {"occurred_start": {"y": 2024, "mo": 5, "d": 3, "tz": "utc"},
+                                          "occurred_end": {"y": 2024, "mo": 5, "d": 9, "tz": "utc"}}, "start": t, "end": u}, "ok"),
+        ("recall.row_proximity", {"row": {"mentioned_at": {"y": 2025, "mo": 3, "d": 1, "tz": "utc"}}, "start": t, "end": u}, "ok"),
+        ("recall.row_proximity", {"row": {}, "start": t, "end": u}, "ok"),
     ]

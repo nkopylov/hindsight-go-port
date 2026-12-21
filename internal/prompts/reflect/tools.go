@@ -95,17 +95,23 @@ func GetReflectTools(f ToolFlags) []toolschema.Tool {
 	if f.IncludeMentalModels {
 		tools = append(tools, clone(toolSearchMentalModels), clone(toolReadMentalModels))
 	}
+	offer := func(t toolschema.Tool) toolschema.Tool {
+		if f.IncludeRecall {
+			return clone(t)
+		}
+		return withoutRecall(t)
+	}
 	if f.IncludeObservations {
-		tools = append(tools, clone(toolSearchObservations))
+		tools = append(tools, offer(toolSearchObservations))
 	}
 	if f.IncludeRecall {
 		tools = append(tools, clone(toolRecall))
 	}
 	if f.IncludeExpand {
-		tools = append(tools, clone(toolExpand))
+		tools = append(tools, offer(toolExpand))
 	}
 	if f.AnswerReady {
-		tools = append(tools, clone(toolAnswerReady))
+		tools = append(tools, offer(toolAnswerReady))
 	}
 	done := clone(toolDone)
 	if len(f.DirectiveRules) > 0 {
@@ -131,7 +137,37 @@ func GetReflectTools(f ToolFlags) []toolschema.Tool {
 		fn.Set("description", get(fn, "description").(string)+" LANGUAGE: Write the answer exclusively in "+
 			f.OutputLanguage+", whatever language the question "+"and the retrieved memories are in.")
 	}
+	if !f.IncludeRecall {
+		done = withoutRecall(done)
+	}
 	return append(tools, done)
+}
+
+// textAssumingRecall is cut from the tool descriptions of a reflect that does not offer recall.
+var textAssumingRecall = []string{
+	"If an observation is STALE, you should ALSO use recall() to verify with current facts. ",
+	", so search the next level (search_observations, then recall) instead of answering around it",
+	" from recall results",
+	" Never call done to report that nothing is known unless recall has already run on the question's key terms.",
+	" Never call answer_ready to report that nothing is known unless recall has already run on the question's key " +
+		"terms.",
+}
+
+func withoutRecall(t toolschema.Tool) toolschema.Tool {
+	t = clone(t)
+	fn := get(t, "function").(*pyjson.OrderedMap)
+	holders := []*pyjson.OrderedMap{fn}
+	for _, v := range path(fn, "parameters", "properties").All() {
+		holders = append(holders, v.(*pyjson.OrderedMap))
+	}
+	for _, h := range holders {
+		for _, text := range textAssumingRecall {
+			if d, ok := h.Get("description"); ok {
+				h.Set("description", strings.ReplaceAll(d.(string), text, ""))
+			}
+		}
+	}
+	return t
 }
 
 func doneForMarkdownDocument(done toolschema.Tool) toolschema.Tool {

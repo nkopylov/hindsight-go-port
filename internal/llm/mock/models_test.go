@@ -85,7 +85,7 @@ func validateDedup(in *pyjson.OrderedMap) (*pyjson.OrderedMap, error) {
 			}
 		}
 	}
-	return om("action", action, "text", str(in, "text", ""), "reason", str(in, "reason", "")), nil
+	return om("action", action, "reason", str(in, "reason", ""), "text", str(in, "text", "")), nil
 }
 
 func testFormat(spec string) llm.ResponseFormat {

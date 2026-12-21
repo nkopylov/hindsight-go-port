@@ -1,0 +1,31 @@
+{"id": "bulkdel-dry-ids", "method": "POST", "path": "/v1/default/banks/p1-docs/documents/delete", "json": {"document_ids": ["batch-a", "batch-b", "no-such-doc"], "dry_run": true}}
+{"id": "bulkdel-dry-prefix", "method": "POST", "path": "/v1/default/banks/p1-docs/documents/delete", "json": {"id_prefix": "batch-", "dry_run": true}}
+{"id": "bulkdel-dry-prefix-underscore", "method": "POST", "path": "/v1/default/banks/p1-docs/documents/delete", "json": {"id_prefix": "notes_", "dry_run": true}}
+{"id": "bulkdel-dry-prefix-like", "method": "POST", "path": "/v1/default/banks/p1-docs/documents/delete", "json": {"id_prefix": "%", "dry_run": true}}
+{"id": "bulkdel-dry-tags", "method": "POST", "path": "/v1/default/banks/p1-docs/documents/delete", "json": {"tags": ["family"], "dry_run": true}}
+{"id": "bulkdel-dry-tags-all", "method": "POST", "path": "/v1/default/banks/p1-docs/documents/delete", "json": {"tags": ["travel", "family"], "tags_match": "all", "dry_run": true}}
+{"id": "bulkdel-dry-tags-exact-prefix", "method": "POST", "path": "/v1/default/banks/p1-docs/documents/delete", "json": {"id_prefix": "j", "tags_match": "exact", "dry_run": true}}
+{"id": "bulkdel-dry-metadata", "method": "POST", "path": "/v1/default/banks/p1-docs/documents/delete", "json": {"metadata": {"source": "nope"}, "dry_run": true}}
+{"id": "bulkdel-dry-empty-ids", "method": "POST", "path": "/v1/default/banks/p1-docs/documents/delete", "json": {"document_ids": [], "dry_run": true}}
+{"id": "bulkdel-dry-missing-bank", "method": "POST", "path": "/v1/default/banks/p1-missing/documents/delete", "json": {"document_ids": ["batch-a"], "dry_run": true}}
+{"id": "bulkdel-422-empty", "method": "POST", "path": "/v1/default/banks/p1-docs/documents/delete", "json": {"dry_run": true}}
+{"id": "bulkdel-422-empty-lists", "method": "POST", "path": "/v1/default/banks/p1-docs/documents/delete", "json": {"tags": [], "metadata": {}}}
+{"id": "bulkdel-422-nulls", "method": "POST", "path": "/v1/default/banks/p1-docs/documents/delete", "json": {"document_ids": null, "id_prefix": null}}
+{"id": "bulkdel-422-prefix-empty", "method": "POST", "path": "/v1/default/banks/p1-docs/documents/delete", "json": {"id_prefix": ""}}
+{"id": "bulkdel-422-tags-match", "method": "POST", "path": "/v1/default/banks/p1-docs/documents/delete", "json": {"tags": ["x"], "tags_match": "some"}}
+{"id": "bulkdel-422-metadata-int", "method": "POST", "path": "/v1/default/banks/p1-docs/documents/delete", "json": {"metadata": {"a": 1}}}
+{"id": "bulkdel-422-no-body", "method": "POST", "path": "/v1/default/banks/p1-docs/documents/delete"}
+{"id": "bulkdel-missing-bank", "method": "POST", "path": "/v1/default/banks/p1-missing/documents/delete", "json": {"document_ids": ["batch-a"]}}
+{"id": "bulkdel-run", "method": "POST", "path": "/v1/default/banks/p1-docs/documents/delete", "json": {"document_ids": ["batch-a", "batch-b"]}, "save": {"bulk_op": "operation_id"}}
+{"id": "bulkdel-run-op", "method": "GET", "path": "/v1/default/banks/p1-docs/operations/${bulk_op}?include_payload=true"}
+{"id": "bulkdel-run-ops-list", "method": "GET", "path": "/v1/default/banks/p1-docs/operations?type=delete_documents"}
+{"id": "bulkinv-400-bad-id", "method": "POST", "path": "/v1/default/banks/p1-docs/memories/invalidate", "json": {"memory_ids": ["86d57380-542a-4416-9018-5d64f67ac60d", "not-a-uuid"]}}
+{"id": "bulkinv-400-bad-id-missing-bank", "method": "POST", "path": "/v1/default/banks/p1-missing/memories/invalidate", "json": {"memory_ids": ["nope"]}}
+{"id": "bulkinv-422-empty", "method": "POST", "path": "/v1/default/banks/p1-docs/memories/invalidate", "json": {"memory_ids": []}}
+{"id": "bulkinv-422-missing", "method": "POST", "path": "/v1/default/banks/p1-docs/memories/invalidate", "json": {"reason": "x"}}
+{"id": "bulkinv-422-not-list", "method": "POST", "path": "/v1/default/banks/p1-docs/memories/invalidate", "json": {"memory_ids": "86d57380-542a-4416-9018-5d64f67ac60d"}}
+{"id": "bulkinv-missing-bank", "method": "POST", "path": "/v1/default/banks/p1-missing/memories/invalidate", "json": {"memory_ids": ["86d57380-542a-4416-9018-5d64f67ac60d"]}}
+{"id": "bulkinv-mixed", "method": "POST", "path": "/v1/default/banks/p1-docs/memories/invalidate", "json": {"memory_ids": ["86d57380-542a-4416-9018-5d64f67ac60d", "00000000-0000-4000-8000-000000000001", "7C1C11A9-B01B-4CCD-A88C-2D4B372E886C", "057aa2d0-fe15-47b8-ba05-01ef5cd3b051", "86d57380-542a-4416-9018-5d64f67ac60d", "03b23924-20f5-443e-b3d5-d902b7c60100"], "reason": "bulk cleanup"}}
+{"id": "bulkinv-again", "method": "POST", "path": "/v1/default/banks/p1-docs/memories/invalidate", "json": {"memory_ids": ["86d57380-542a-4416-9018-5d64f67ac60d"]}}
+{"id": "bulkinv-get-archived", "method": "GET", "path": "/v1/default/banks/p1-docs/memories/86d57380-542a-4416-9018-5d64f67ac60d"}
+{"id": "bulkinv-ops", "method": "GET", "path": "/v1/default/banks/p1-docs/operations"}

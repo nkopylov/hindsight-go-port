@@ -322,3 +322,62 @@ func TestConsolidationRefreshScopeUpstream(t *testing.T) {
 		})
 	}
 }
+
+// TestNullTagGroupsModelNotACandidateForUntaggedRun ports
+// test_null_tag_groups_model_not_a_candidate_for_untagged_run (9ea72760e): "tag_groups": null
+// means no groups, so a tagged model does not even reach the staleness check.
+func TestNullTagGroupsModelNotACandidateForUntaggedRun(t *testing.T) {
+	f := newFixture(t)
+	f.model(t, "nullgroups", []string{"alpha"}, `{"refresh_after_consolidation": true, "tag_groups": null}`)
+	f.model(t, "groups", []string{"alpha"}, `{"refresh_after_consolidation": true, "tag_groups": []}`)
+	f.memory(t, nil)
+	c, err := f.e.Pool.Acquire(f.ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Release()
+	var ids []string
+	rows, err := c.Query(f.ctx, `SELECT id FROM `+f.e.Names.Table(f.ctx, "mental_models")+` WHERE bank_id = $1 AND `+scopeReachesUntagged+` ORDER BY id`, f.bank)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			t.Fatal(err)
+		}
+		ids = append(ids, id)
+	}
+	if err := rows.Err(); err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(ids, []string{"groups"}) {
+		t.Fatalf("candidates %v, want [groups]", ids)
+	}
+}
+
+// Upstream test_consolidation_hook_refreshes_a_tagged_page_whose_grounding_is_gone (85f5e34be):
+// an untagged run's tag prefilter skips a tagged page, which is still refreshed when a memory it
+// cites is gone; a tagged page whose grounding is intact is not.
+func TestConsolidationHookRefreshesATaggedPageWhoseGroundingIsGone(t *testing.T) {
+	f := newFixture(t)
+	gone, kept := ids.NewUUID().String(), ids.NewUUID().String()
+	for _, id := range []string{gone, kept} {
+		f.exec(t, `INSERT INTO memory_units (id, bank_id, text, fact_type, updated_at) VALUES ($1, $2, 'fact', 'world', now() - interval '2 hours')`, id, f.bank)
+	}
+	page := func(id, cited string) {
+		f.model(t, id, []string{"person:ananya"}, `{"mode": "delta", "refresh_after_consolidation": true}`)
+		f.exec(t, `UPDATE mental_models SET reflect_response = $3::jsonb WHERE bank_id = $1 AND id = $2`, f.bank, id,
+			`{"based_on": {"world": [{"id": "`+cited+`", "text": "fact"}]}}`)
+	}
+	page("retracted", gone)
+	page("intact", kept)
+	f.exec(t, `DELETE FROM memory_units WHERE bank_id = $1 AND id = $2`, f.bank, gone)
+	n, err := New(f.e).Run(f.ctx, &engine.RequestContext{Internal: true}, f.bank, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := f.queued(t); !slices.Equal(got, []string{"retracted"}) || n != 1 {
+		t.Fatalf("queued %v (n=%d), want [retracted]", got, n)
+	}
+}

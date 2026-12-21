@@ -7,11 +7,12 @@ import (
 	"testing"
 )
 
-// The 30 tables of 1.3.0 and their policies (14 §8.1).
+// The 33 tables of 1.3.3 and their policies (14 §8.1).
 var wantPolicies = map[Policy][]string{
 	Exact: {"alembic_version", "async_operations", "bank_aliases", "banks", "chunks", "directives", "documents",
 		"entities", "entity_cooccurrences", "invalidated_memory_units", "knowledge_pages", "memory_links",
-		"memory_units", "mental_model_history", "mental_models", "observation_history", "unit_entities", "webhooks"},
+		"memory_units", "mental_model_history", "mental_models", "observation_history", "session_moments", "session_turns",
+		"sessions", "unit_entities", "webhooks"},
 	DrainedEmpty: {"entity_maintenance_queue", "graph_maintenance_queue"},
 	Multiset:     {"llm_requests"},
 	Excluded: {"attachments", "audit_log", "bank_stats_cache", "file_storage", "kb_documents", "kb_passage_vectors",
@@ -23,8 +24,8 @@ func TestPolicyRepoConfig(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(cfg.Tables) != 30 {
-		t.Errorf("%d tables, want 30", len(cfg.Tables))
+	if len(cfg.Tables) != 33 {
+		t.Errorf("%d tables, want 33", len(cfg.Tables))
 	}
 	got := map[Policy][]string{}
 	for _, name := range slices.Sorted(maps.Keys(cfg.Tables)) {

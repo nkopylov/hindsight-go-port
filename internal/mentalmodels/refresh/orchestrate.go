@@ -139,11 +139,11 @@ func (s *Service) Refresh(ctx context.Context, rc *engine.RequestContext, bankID
 			reason = refreshtypes.FailureRetrievalFailed
 		}
 		detail := typeAndMessage(err)
-		s.RecordFailure(ctx, bankID, id, refreshtypes.OutcomeRefreshFailedError, reason, detail, !llm.IsTransientRemoteError(err))
+		s.RecordFailure(ctx, bankID, id, refreshtypes.OutcomeRefreshFailedError, reason, detail)
 		return nil, &tasks.MentalModelRefreshError{
 			Msg: fmt.Sprintf("Refresh failed for mental_model_id=%s: %s Previous content preserved in DB; recorded in the model's history for audit.",
 				id, detail),
-			Outcome: string(refreshtypes.OutcomeRefreshFailedError), Reason: string(reason), Retryable: true}
+			Outcome: string(refreshtypes.OutcomeRefreshFailedError), Reason: string(reason), Retryable: true, Err: err}
 	}
 	if err != nil || run == nil {
 		return nil, err
@@ -163,6 +163,7 @@ func (s *Service) Refresh(ctx context.Context, rc *engine.RequestContext, bankID
 	}
 	sourceQuery := run.SourceQuery
 	full := run.EffectiveMode == refreshtypes.ModeFull
+	baseline := run.CurrentContent
 
 	if run.Outcome == refreshtypes.OutcomeContentPreservedNoNewFacts {
 		slog.InfoContext(ctx, fmt.Sprintf("[MENTAL_MODELS] Refresh for %s (%s): no new facts found, preserving content", id, run.EffectiveMode))
@@ -171,7 +172,7 @@ func (s *Service) Refresh(ctx context.Context, rc *engine.RequestContext, bankID
 		}
 		return s.Models.Update(ctx, rc, bankID, id, mentalmodels.Update{ReflectResponse: payload,
 			LastRefreshedSourceQuery: &sourceQuery, RefreshWatermark: run.ProcessedWatermark, RefreshCompleted: true,
-			FullRefreshCompleted: full})
+			FullRefreshCompleted: full, RefreshBaseline: &baseline})
 	}
 
 	preserveAndFail := func(reason refreshtypes.RefreshFailureReason, outcome refreshtypes.RefreshOutcome, detail string) error {
@@ -186,10 +187,10 @@ func (s *Service) Refresh(ctx context.Context, rc *engine.RequestContext, bankID
 		} else {
 			payload.Set("based_on", pyjson.NewOrderedMap())
 		}
-		if _, err := s.Models.Update(ctx, rc, bankID, id, mentalmodels.Update{ReflectResponse: payload}); err != nil {
+		if _, err := s.Models.Update(ctx, rc, bankID, id, mentalmodels.Update{ReflectResponse: payload, RefreshBaseline: &baseline}); err != nil {
 			return err
 		}
-		s.RecordFailure(ctx, bankID, id, outcome, reason, detail, true)
+		s.RecordFailure(ctx, bankID, id, outcome, reason, detail)
 		return &tasks.MentalModelRefreshError{
 			Msg: fmt.Sprintf("Refresh failed for mental_model_id=%s: %s Previous content preserved in DB; reflect_response.refresh_skipped == '%s' for audit.",
 				id, detail, reason),
@@ -207,10 +208,10 @@ func (s *Service) Refresh(ctx context.Context, rc *engine.RequestContext, bankID
 				"If this keeps happening, set the model's refresh mode to full.")
 	}
 
-	if pyval.Truthy(responseSchema) {
+	if pyval.Truthy(responseSchema) && pyfmt.Strip(run.FinalContent) != "" {
 		so := reflect.StructuredOutput{}
 		schema, _ := responseSchema.(*pyjson.OrderedMap)
-		if schema == nil || pyfmt.Strip(run.FinalContent) == "" || s.StructuredOutput == nil {
+		if schema == nil || s.StructuredOutput == nil {
 			msg := "no response_schema, or the content was empty"
 			so.Error = &msg
 		} else {
@@ -232,7 +233,7 @@ func (s *Service) Refresh(ctx context.Context, rc *engine.RequestContext, bankID
 
 	content := run.FinalContent
 	u := mentalmodels.Update{Content: &content, ReflectResponse: payload, LastRefreshedSourceQuery: &sourceQuery,
-		RefreshWatermark: run.ProcessedWatermark, RefreshCompleted: true, FullRefreshCompleted: full}
+		RefreshWatermark: run.ProcessedWatermark, RefreshCompleted: true, FullRefreshCompleted: full, RefreshBaseline: &baseline}
 	if run.FinalStructured != nil {
 		u.StructuredContent = run.FinalStructured.ModelDump()
 	}
@@ -272,11 +273,14 @@ func (s *Service) DryRun(ctx context.Context, rc *engine.RequestContext, bankID,
 		Trace: run.ToTrace(s.Engine.Clock.Now().UTC(), true), Usage: run.Usage, DurationMs: run.DurationMs, Warnings: run.Warnings}, nil
 }
 
-// RecordFailure stamps last_refresh_failed_at when pause, then adds a failure row to the model's
-// history trimmed to the configured cap. Best-effort: a failed write is logged.
+// RecordFailure adds a failure row to the model's history trimmed to the configured cap. Pausing
+// automatic refresh is the worker's, once no retry is left. Best-effort: a failed write is logged.
 func (s *Service) RecordFailure(ctx context.Context, bankID, id string, outcome refreshtypes.RefreshOutcome,
-	reason refreshtypes.RefreshFailureReason, msg string, pause bool) {
+	reason refreshtypes.RefreshFailureReason, msg string) {
 	st := &s.Engine.Config.Static
+	if !st.EnableMentalModelHistory {
+		return
+	}
 	content := pyjson.NewOrderedMap()
 	content.Set("kind", mentalmodels.HistoryKindFailure)
 	content.Set("outcome", string(outcome))
@@ -292,15 +296,6 @@ func (s *Service) RecordFailure(ctx context.Context, bankID, id string, outcome 
 			return err
 		}
 		defer c.Release()
-		if pause {
-			if _, err := c.Exec(ctx, "UPDATE "+s.Engine.Names.Table(ctx, "mental_models")+" SET last_refresh_failed_at = now() "+
-				"WHERE bank_id = $1 AND id = $2", bankID, id); err != nil {
-				return err
-			}
-		}
-		if !st.EnableMentalModelHistory {
-			return nil
-		}
 		return s.Models.InsertHistoryRow(ctx, c.Conn, bankID, id, text, st.MentalModelHistoryMaxEntries, true)
 	}()
 	if err != nil {

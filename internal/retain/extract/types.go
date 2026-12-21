@@ -34,8 +34,14 @@ type Content struct {
 	Metadata          *pyjson.OrderedMap
 	Tags              []string
 	ObservationScopes any
-	// AgentName primes a narrator; retain never sets it, the dry run's deprecated field does.
+	// AgentName primes a narrator; neither retain nor the dry run sets it.
 	AgentName string
+	// ContextBefore and ContextAfter are the neighbouring chunks of the same document, shown as
+	// read-only context and trimmed to ChunkContextTokens.
+	ContextBefore, ContextAfter string
+	// DocumentChunkIndex is the item's place in its document when it is one chunk already cut from
+	// a longer one; DocumentChunkCount is nil when that document's count is unknown.
+	DocumentChunkIndex, DocumentChunkCount *int
 }
 
 // ChunkMetadata describes one extracted chunk; ChunkIndex is global across the contents.

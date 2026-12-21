@@ -172,4 +172,22 @@ func TestConsolidationSubmitAtomicDedup(t *testing.T) {
 			t.Fatalf("pending = %d, want 2", n)
 		}
 	})
+
+	t.Run("APendingRowWithoutATaskDoesNotSwallowTheNextSubmit", func(t *testing.T) {
+		bankID := bank(t)
+		shell := ids.NewUUID().String()
+		exec(`INSERT INTO `+atomicSchema+`.async_operations (operation_id, bank_id, operation_type, status, task_payload)
+            VALUES ($1, $2, 'consolidation', 'pending', NULL)`, shell, bankID)
+		r := unscoped(t, bankID)
+		if r.Deduplicated || r.OperationID == shell {
+			t.Fatalf("submit deduplicated into the payload-less row: %+v", r)
+		}
+		c := conn()
+		defer c.Release()
+		var runnable bool
+		if err := c.QueryRow(ctx, `SELECT task_payload IS NOT NULL FROM `+atomicSchema+`.async_operations WHERE operation_id = $1`,
+			r.OperationID).Scan(&runnable); err != nil || !runnable {
+			t.Fatalf("runnable %v, err %v", runnable, err)
+		}
+	})
 }

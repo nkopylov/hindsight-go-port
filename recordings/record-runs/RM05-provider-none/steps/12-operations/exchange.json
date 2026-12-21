@@ -9,9 +9,9 @@
     "offset": 0,
     "operations": [
       {
-        "id": "b82515f0-3923-4111-a599-cec25465e563",
+        "id": "9eef7ad4-2ef6-45b3-a277-9ca3fa142f1e",
         "task_type": "consolidation",
-        "operation_id": "b82515f0-3923-4111-a599-cec25465e563",
+        "operation_id": "9eef7ad4-2ef6-45b3-a277-9ca3fa142f1e",
         "operation_type": "consolidation",
         "items_count": 0,
         "document_id": null,
@@ -20,6 +20,8 @@
         "details": null,
         "created_at": "2026-03-01T09:01:00+00:00",
         "updated_at": "2026-03-01T09:01:00+00:00",
+        "started_at": "2026-03-01T09:01:00+00:00",
+        "completed_at": "2026-03-01T09:01:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -27,9 +29,9 @@
         "progress": null
       },
       {
-        "id": "4540d29b-8186-4f71-b916-fe79d41219e2",
+        "id": "0c2f01f3-70a4-4f95-84ad-fa82d4a40e60",
         "task_type": "retain",
-        "operation_id": "4540d29b-8186-4f71-b916-fe79d41219e2",
+        "operation_id": "0c2f01f3-70a4-4f95-84ad-fa82d4a40e60",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "nest",
@@ -38,6 +40,8 @@
         "details": null,
         "created_at": "2026-03-01T09:01:00+00:00",
         "updated_at": "2026-03-01T09:01:00+00:00",
+        "started_at": "2026-03-01T09:01:00+00:00",
+        "completed_at": "2026-03-01T09:01:00+00:00",
         "status": "failed",
         "error_message": "RuntimeError: Fact extraction failed: 1/1 chunks failed. First failures: chunk 0: LLMNotAvailableError: LLM provider is set to 'none'. This operation requires an LLM. Set HINDSIGHT_API_LLM_PROVIDER to a real provider (e.g., openai, anthropic, gemini).",
         "retry_count": 0,
@@ -45,9 +49,9 @@
         "progress": null
       },
       {
-        "id": "a3210153-f613-4be7-81de-148ae09e5485",
+        "id": "d296bd4d-76f3-48bb-b046-001c509ceda2",
         "task_type": "batch_retain",
-        "operation_id": "a3210153-f613-4be7-81de-148ae09e5485",
+        "operation_id": "d296bd4d-76f3-48bb-b046-001c509ceda2",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "nest",
@@ -56,6 +60,8 @@
         "details": null,
         "created_at": "2026-03-01T09:01:00+00:00",
         "updated_at": "2026-03-01T09:01:00+00:00",
+        "started_at": null,
+        "completed_at": null,
         "status": "failed",
         "error_message": "RuntimeError: Fact extraction failed: 1/1 chunks failed. First failures: chunk 0: LLMNotAvailableError: LLM provider is set to 'none'. This operation requires an LLM. Set HINDSIGHT_API_LLM_PROVIDER to a real provider (e.g., openai, anthropic, gemini).",
         "retry_count": 0,
@@ -63,9 +69,9 @@
         "progress": null
       },
       {
-        "id": "74f9a617-4d93-40a1-ba42-b215c0c6a065",
+        "id": "b11dd554-0dd1-4d7e-9760-0bdd721014db",
         "task_type": "consolidation",
-        "operation_id": "74f9a617-4d93-40a1-ba42-b215c0c6a065",
+        "operation_id": "b11dd554-0dd1-4d7e-9760-0bdd721014db",
         "operation_type": "consolidation",
         "items_count": 0,
         "document_id": null,
@@ -74,6 +80,8 @@
         "details": null,
         "created_at": "2026-03-01T09:01:00+00:00",
         "updated_at": "2026-03-01T09:01:00+00:00",
+        "started_at": "2026-03-01T09:01:00+00:00",
+        "completed_at": "2026-03-01T09:01:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -81,9 +89,9 @@
         "progress": null
       },
       {
-        "id": "10325c21-e11a-489c-9310-d6670e471379",
+        "id": "59504025-d0c7-452b-940f-cc89340eb03f",
         "task_type": "batch_retain",
-        "operation_id": "10325c21-e11a-489c-9310-d6670e471379",
+        "operation_id": "59504025-d0c7-452b-940f-cc89340eb03f",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "bell",
@@ -92,6 +100,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -99,9 +109,9 @@
         "progress": null
       },
       {
-        "id": "5d4e319f-56a9-4b1e-9bdd-6949fa83baaf",
+        "id": "fd734eb3-dbf7-422d-8d0b-645e24e547df",
         "task_type": "retain",
-        "operation_id": "5d4e319f-56a9-4b1e-9bdd-6949fa83baaf",
+        "operation_id": "fd734eb3-dbf7-422d-8d0b-645e24e547df",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "bell",
@@ -110,6 +120,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": "2026-03-01T09:00:00+00:00",
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -125,9 +137,9 @@
         }
       },
       {
-        "id": "94a3b936-03aa-472e-bd3f-1670544b811c",
+        "id": "02dfb20a-e36f-4edb-aaef-fc2fc2b457c0",
         "task_type": "consolidation",
-        "operation_id": "94a3b936-03aa-472e-bd3f-1670544b811c",
+        "operation_id": "02dfb20a-e36f-4edb-aaef-fc2fc2b457c0",
         "operation_type": "consolidation",
         "items_count": 0,
         "document_id": null,
@@ -136,6 +148,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": "2026-03-01T09:00:00+00:00",
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -150,6 +164,7 @@
     "offset": 0,
     "operations": [
       {
+        "completed_at": "T0+60.000000",
         "created_at": "T0+60.000000",
         "details": null,
         "document_id": null,
@@ -163,11 +178,13 @@
         "operation_type": "consolidation",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+60.000000",
         "status": "completed",
         "task_type": "consolidation",
         "updated_at": "T0+60.000000"
       },
       {
+        "completed_at": "T0+60.000000",
         "created_at": "T0+60.000000",
         "details": null,
         "document_id": "nest",
@@ -181,11 +198,13 @@
         "operation_type": "retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+60.000000",
         "status": "failed",
         "task_type": "retain",
         "updated_at": "T0+60.000000"
       },
       {
+        "completed_at": null,
         "created_at": "T0+60.000000",
         "details": null,
         "document_id": "nest",
@@ -199,11 +218,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "failed",
         "task_type": "batch_retain",
         "updated_at": "T0+60.000000"
       },
       {
+        "completed_at": "T0+60.000000",
         "created_at": "T0+60.000000",
         "details": null,
         "document_id": null,
@@ -217,11 +238,13 @@
         "operation_type": "consolidation",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+60.000000",
         "status": "completed",
         "task_type": "consolidation",
         "updated_at": "T0+60.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "bell",
@@ -235,11 +258,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+0.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "bell",
@@ -261,11 +286,13 @@
           "total": 1
         },
         "retry_count": 0,
+        "started_at": "T0+0.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+0.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": null,
@@ -279,6 +306,7 @@
         "operation_type": "consolidation",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+0.000000",
         "status": "completed",
         "task_type": "consolidation",
         "updated_at": "T0+0.000000"

@@ -7,6 +7,83 @@ import (
 	"strconv"
 )
 
+type AssistantTurn struct {
+	Seq       int          `json:"seq"`
+	ID        string       `json:"id"`
+	At        PydanticTime `json:"at"`
+	Content   string       `json:"content"`
+	Role      string       `json:"role"`
+	ToolCalls []ToolCall   `json:"tool_calls"`
+	ModelCall *ModelCall   `json:"model_call"`
+}
+
+func (x AssistantTurn) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"seq\":"...)
+	b = strconv.AppendInt(b, int64(x.Seq), 10)
+	b = append(b, ",\"id\":"...)
+	if b, err = appendString(b, x.ID); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"at\":"...)
+	if b, err = x.At.AppendJSON(b); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"content\":"...)
+	if b, err = appendString(b, x.Content); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"role\":"...)
+	if b, err = appendString(b, x.Role); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"tool_calls\":"...)
+	b = append(b, '[')
+	for i0, e0 := range x.ToolCalls {
+		if i0 > 0 {
+			b = append(b, ',')
+		}
+		if b, err = e0.AppendJSON(b); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ']')
+	b = append(b, ",\"model_call\":"...)
+	if x.ModelCall == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = x.ModelCall.AppendJSON(b); err != nil {
+			return nil, err
+		}
+	}
+	return append(b, '}'), nil
+}
+
+func (x AssistantTurn) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *AssistantTurn) UnmarshalJSON(data []byte) error {
+	*x = AssistantTurn{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "seq":
+			return json.Unmarshal(raw, &x.Seq)
+		case "id":
+			return json.Unmarshal(raw, &x.ID)
+		case "at":
+			return json.Unmarshal(raw, &x.At)
+		case "content":
+			return json.Unmarshal(raw, &x.Content)
+		case "role":
+			return json.Unmarshal(raw, &x.Role)
+		case "tool_calls":
+			return json.Unmarshal(raw, &x.ToolCalls)
+		case "model_call":
+			return json.Unmarshal(raw, &x.ModelCall)
+		}
+		return unknownKey("AssistantTurn", k)
+	})
+}
+
 type AsyncOperationSubmitResponse struct {
 	OperationID string `json:"operation_id"`
 	Status      string `json:"status"`
@@ -960,6 +1037,7 @@ type BankTemplateConfig struct {
 	ReflectMission                                  *string                      `json:"reflect_mission"`
 	RetainMission                                   *string                      `json:"retain_mission"`
 	RetainExtractionMode                            *string                      `json:"retain_extraction_mode"`
+	RetainChunking                                  *string                      `json:"retain_chunking"`
 	RetainCustomInstructions                        *string                      `json:"retain_custom_instructions"`
 	RetainChunkSize                                 *int                         `json:"retain_chunk_size"`
 	RetainStructuredChunkSize                       *int                         `json:"retain_structured_chunk_size"`
@@ -1009,6 +1087,10 @@ type BankTemplateConfig struct {
 	RecallBudgetMin                                 *int                         `json:"recall_budget_min"`
 	RecallBudgetMax                                 *int                         `json:"recall_budget_max"`
 	AuditLogEnabled                                 *bool                        `json:"audit_log_enabled"`
+	SessionDocument                                 *bool                        `json:"session_document"`
+	SessionThoughts                                 *bool                        `json:"session_thoughts"`
+	SessionDropSavedTurns                           *bool                        `json:"session_drop_saved_turns"`
+	SessionIndexToolOutput                          *bool                        `json:"session_index_tool_output"`
 	StoreDocumentText                               *bool                        `json:"store_document_text"`
 	DefaultTimezone                                 *string                      `json:"default_timezone"`
 	EnableAutoConsolidation                         *bool                        `json:"enable_auto_consolidation"`
@@ -1047,6 +1129,14 @@ func (x BankTemplateConfig) AppendJSON(b []byte) ([]byte, error) {
 		b = append(b, "null"...)
 	} else {
 		if b, err = appendString(b, (*x.RetainExtractionMode)); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"retain_chunking\":"...)
+	if x.RetainChunking == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = appendString(b, (*x.RetainChunking)); err != nil {
 			return nil, err
 		}
 	}
@@ -1423,6 +1513,30 @@ func (x BankTemplateConfig) AppendJSON(b []byte) ([]byte, error) {
 	} else {
 		b = strconv.AppendBool(b, (*x.AuditLogEnabled))
 	}
+	b = append(b, ",\"session_document\":"...)
+	if x.SessionDocument == nil {
+		b = append(b, "null"...)
+	} else {
+		b = strconv.AppendBool(b, (*x.SessionDocument))
+	}
+	b = append(b, ",\"session_thoughts\":"...)
+	if x.SessionThoughts == nil {
+		b = append(b, "null"...)
+	} else {
+		b = strconv.AppendBool(b, (*x.SessionThoughts))
+	}
+	b = append(b, ",\"session_drop_saved_turns\":"...)
+	if x.SessionDropSavedTurns == nil {
+		b = append(b, "null"...)
+	} else {
+		b = strconv.AppendBool(b, (*x.SessionDropSavedTurns))
+	}
+	b = append(b, ",\"session_index_tool_output\":"...)
+	if x.SessionIndexToolOutput == nil {
+		b = append(b, "null"...)
+	} else {
+		b = strconv.AppendBool(b, (*x.SessionIndexToolOutput))
+	}
 	b = append(b, ",\"store_document_text\":"...)
 	if x.StoreDocumentText == nil {
 		b = append(b, "null"...)
@@ -1520,6 +1634,8 @@ func (x *BankTemplateConfig) UnmarshalJSON(data []byte) error {
 			return json.Unmarshal(raw, &x.RetainMission)
 		case "retain_extraction_mode":
 			return json.Unmarshal(raw, &x.RetainExtractionMode)
+		case "retain_chunking":
+			return json.Unmarshal(raw, &x.RetainChunking)
 		case "retain_custom_instructions":
 			return json.Unmarshal(raw, &x.RetainCustomInstructions)
 		case "retain_chunk_size":
@@ -1618,6 +1734,14 @@ func (x *BankTemplateConfig) UnmarshalJSON(data []byte) error {
 			return json.Unmarshal(raw, &x.RecallBudgetMax)
 		case "audit_log_enabled":
 			return json.Unmarshal(raw, &x.AuditLogEnabled)
+		case "session_document":
+			return json.Unmarshal(raw, &x.SessionDocument)
+		case "session_thoughts":
+			return json.Unmarshal(raw, &x.SessionThoughts)
+		case "session_drop_saved_turns":
+			return json.Unmarshal(raw, &x.SessionDropSavedTurns)
+		case "session_index_tool_output":
+			return json.Unmarshal(raw, &x.SessionIndexToolOutput)
 		case "store_document_text":
 			return json.Unmarshal(raw, &x.StoreDocumentText)
 		case "default_timezone":
@@ -2686,6 +2810,52 @@ func (x *DeleteDocumentResponse) UnmarshalJSON(data []byte) error {
 	})
 }
 
+type DeleteDocumentsResponse struct {
+	DryRun      bool                  `json:"dry_run"`
+	Counts      *DocumentDeleteCounts `json:"counts"`
+	OperationID *string               `json:"operation_id"`
+}
+
+func (x DeleteDocumentsResponse) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"dry_run\":"...)
+	b = strconv.AppendBool(b, x.DryRun)
+	b = append(b, ",\"counts\":"...)
+	if x.Counts == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = x.Counts.AppendJSON(b); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"operation_id\":"...)
+	if x.OperationID == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = appendString(b, (*x.OperationID)); err != nil {
+			return nil, err
+		}
+	}
+	return append(b, '}'), nil
+}
+
+func (x DeleteDocumentsResponse) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *DeleteDocumentsResponse) UnmarshalJSON(data []byte) error {
+	*x = DeleteDocumentsResponse{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "dry_run":
+			return json.Unmarshal(raw, &x.DryRun)
+		case "counts":
+			return json.Unmarshal(raw, &x.Counts)
+		case "operation_id":
+			return json.Unmarshal(raw, &x.OperationID)
+		}
+		return unknownKey("DeleteDocumentsResponse", k)
+	})
+}
+
 type DeleteOperationResponse struct {
 	Success     bool   `json:"success"`
 	Message     string `json:"message"`
@@ -2939,6 +3109,44 @@ func (x *DispositionTraits) UnmarshalJSON(data []byte) error {
 			return json.Unmarshal(raw, &x.Empathy)
 		}
 		return unknownKey("DispositionTraits", k)
+	})
+}
+
+type DocumentDeleteCounts struct {
+	Documents       int `json:"documents"`
+	MemoryUnits     int `json:"memory_units"`
+	Observations    int `json:"observations"`
+	SourcesRequeued int `json:"sources_requeued"`
+}
+
+func (x DocumentDeleteCounts) AppendJSON(b []byte) ([]byte, error) {
+	b = append(b, "{\"documents\":"...)
+	b = strconv.AppendInt(b, int64(x.Documents), 10)
+	b = append(b, ",\"memory_units\":"...)
+	b = strconv.AppendInt(b, int64(x.MemoryUnits), 10)
+	b = append(b, ",\"observations\":"...)
+	b = strconv.AppendInt(b, int64(x.Observations), 10)
+	b = append(b, ",\"sources_requeued\":"...)
+	b = strconv.AppendInt(b, int64(x.SourcesRequeued), 10)
+	return append(b, '}'), nil
+}
+
+func (x DocumentDeleteCounts) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *DocumentDeleteCounts) UnmarshalJSON(data []byte) error {
+	*x = DocumentDeleteCounts{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "documents":
+			return json.Unmarshal(raw, &x.Documents)
+		case "memory_units":
+			return json.Unmarshal(raw, &x.MemoryUnits)
+		case "observations":
+			return json.Unmarshal(raw, &x.Observations)
+		case "sources_requeued":
+			return json.Unmarshal(raw, &x.SourcesRequeued)
+		}
+		return unknownKey("DocumentDeleteCounts", k)
 	})
 }
 
@@ -4241,6 +4449,7 @@ type FeaturesInfo struct {
 	DocumentExportAPI bool `json:"document_export_api"`
 	DocumentImportAPI bool `json:"document_import_api"`
 	KnowledgeBanks    bool `json:"knowledge_banks"`
+	Sessions          bool `json:"sessions"`
 	AuditLog          bool `json:"audit_log"`
 	LLMTrace          bool `json:"llm_trace"`
 	StoreDocumentText bool `json:"store_document_text"`
@@ -4265,6 +4474,8 @@ func (x FeaturesInfo) AppendJSON(b []byte) ([]byte, error) {
 	b = strconv.AppendBool(b, x.DocumentImportAPI)
 	b = append(b, ",\"knowledge_banks\":"...)
 	b = strconv.AppendBool(b, x.KnowledgeBanks)
+	b = append(b, ",\"sessions\":"...)
+	b = strconv.AppendBool(b, x.Sessions)
 	b = append(b, ",\"audit_log\":"...)
 	b = strconv.AppendBool(b, x.AuditLog)
 	b = append(b, ",\"llm_trace\":"...)
@@ -4298,6 +4509,8 @@ func (x *FeaturesInfo) UnmarshalJSON(data []byte) error {
 			return json.Unmarshal(raw, &x.DocumentImportAPI)
 		case "knowledge_banks":
 			return json.Unmarshal(raw, &x.KnowledgeBanks)
+		case "sessions":
+			return json.Unmarshal(raw, &x.Sessions)
 		case "audit_log":
 			return json.Unmarshal(raw, &x.AuditLog)
 		case "llm_trace":
@@ -4306,6 +4519,42 @@ func (x *FeaturesInfo) UnmarshalJSON(data []byte) error {
 			return json.Unmarshal(raw, &x.StoreDocumentText)
 		}
 		return unknownKey("FeaturesInfo", k)
+	})
+}
+
+type FileChange struct {
+	Path    string `json:"path"`
+	Added   int    `json:"added"`
+	Removed int    `json:"removed"`
+}
+
+func (x FileChange) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"path\":"...)
+	if b, err = appendString(b, x.Path); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"added\":"...)
+	b = strconv.AppendInt(b, int64(x.Added), 10)
+	b = append(b, ",\"removed\":"...)
+	b = strconv.AppendInt(b, int64(x.Removed), 10)
+	return append(b, '}'), nil
+}
+
+func (x FileChange) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *FileChange) UnmarshalJSON(data []byte) error {
+	*x = FileChange{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "path":
+			return json.Unmarshal(raw, &x.Path)
+		case "added":
+			return json.Unmarshal(raw, &x.Added)
+		case "removed":
+			return json.Unmarshal(raw, &x.Removed)
+		}
+		return unknownKey("FileChange", k)
 	})
 }
 
@@ -4339,6 +4588,46 @@ func (x *FileRetainResponse) UnmarshalJSON(data []byte) error {
 			return json.Unmarshal(raw, &x.OperationIDs)
 		}
 		return unknownKey("FileRetainResponse", k)
+	})
+}
+
+type GetMemoryUnitsResponse struct {
+	Items   Map[MemoryUnitResponse] `json:"items"`
+	Missing []string                `json:"missing"`
+}
+
+func (x GetMemoryUnitsResponse) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"items\":"...)
+	if b, err = x.Items.AppendJSON(b); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"missing\":"...)
+	b = append(b, '[')
+	for i0, e0 := range x.Missing {
+		if i0 > 0 {
+			b = append(b, ',')
+		}
+		if b, err = appendString(b, e0); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ']')
+	return append(b, '}'), nil
+}
+
+func (x GetMemoryUnitsResponse) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *GetMemoryUnitsResponse) UnmarshalJSON(data []byte) error {
+	*x = GetMemoryUnitsResponse{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "items":
+			return json.Unmarshal(raw, &x.Items)
+		case "missing":
+			return json.Unmarshal(raw, &x.Missing)
+		}
+		return unknownKey("GetMemoryUnitsResponse", k)
 	})
 }
 
@@ -4410,6 +4699,39 @@ func (x *GraphDataResponse) UnmarshalJSON(data []byte) error {
 			return json.Unmarshal(raw, &x.Limit)
 		}
 		return unknownKey("GraphDataResponse", k)
+	})
+}
+
+type InvalidateMemoriesResponse struct {
+	Results []MemoryInvalidateResult `json:"results"`
+}
+
+func (x InvalidateMemoriesResponse) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"results\":"...)
+	b = append(b, '[')
+	for i0, e0 := range x.Results {
+		if i0 > 0 {
+			b = append(b, ',')
+		}
+		if b, err = e0.AppendJSON(b); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ']')
+	return append(b, '}'), nil
+}
+
+func (x InvalidateMemoriesResponse) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *InvalidateMemoriesResponse) UnmarshalJSON(data []byte) error {
+	*x = InvalidateMemoriesResponse{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "results":
+			return json.Unmarshal(raw, &x.Results)
+		}
+		return unknownKey("InvalidateMemoriesResponse", k)
 	})
 }
 
@@ -5187,6 +5509,7 @@ type KnowledgePassageResponse struct {
 	StartMs    *int    `json:"start_ms"`
 	EndMs      *int    `json:"end_ms"`
 	PassageURL *string `json:"passage_url"`
+	ViewOf     *string `json:"view_of"`
 }
 
 func (x KnowledgePassageResponse) AppendJSON(b []byte) ([]byte, error) {
@@ -5231,6 +5554,14 @@ func (x KnowledgePassageResponse) AppendJSON(b []byte) ([]byte, error) {
 			return nil, err
 		}
 	}
+	b = append(b, ",\"view_of\":"...)
+	if x.ViewOf == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = appendString(b, (*x.ViewOf)); err != nil {
+			return nil, err
+		}
+	}
 	return append(b, '}'), nil
 }
 
@@ -5254,6 +5585,8 @@ func (x *KnowledgePassageResponse) UnmarshalJSON(data []byte) error {
 			return json.Unmarshal(raw, &x.EndMs)
 		case "passage_url":
 			return json.Unmarshal(raw, &x.PassageURL)
+		case "view_of":
+			return json.Unmarshal(raw, &x.ViewOf)
 		}
 		return unknownKey("KnowledgePassageResponse", k)
 	})
@@ -5311,6 +5644,7 @@ type KnowledgeSearchResult struct {
 	StartMs     *int     `json:"start_ms"`
 	EndMs       *int     `json:"end_ms"`
 	PassageURL  *string  `json:"passage_url"`
+	ViewOf      *string  `json:"view_of"`
 	DocumentID  string   `json:"document_id"`
 	Filename    *string  `json:"filename"`
 	Tags        []string `json:"tags"`
@@ -5356,6 +5690,14 @@ func (x KnowledgeSearchResult) AppendJSON(b []byte) ([]byte, error) {
 		b = append(b, "null"...)
 	} else {
 		if b, err = appendString(b, (*x.PassageURL)); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"view_of\":"...)
+	if x.ViewOf == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = appendString(b, (*x.ViewOf)); err != nil {
 			return nil, err
 		}
 	}
@@ -5409,6 +5751,8 @@ func (x *KnowledgeSearchResult) UnmarshalJSON(data []byte) error {
 			return json.Unmarshal(raw, &x.EndMs)
 		case "passage_url":
 			return json.Unmarshal(raw, &x.PassageURL)
+		case "view_of":
+			return json.Unmarshal(raw, &x.ViewOf)
 		case "document_id":
 			return json.Unmarshal(raw, &x.DocumentID)
 		case "filename":
@@ -6341,8 +6685,10 @@ func (x *LLMRequestListResponse) UnmarshalJSON(data []byte) error {
 }
 
 type LLMRequestSeriesSums struct {
-	Calls  int `json:"calls"`
-	Tokens int `json:"tokens"`
+	Calls      int  `json:"calls"`
+	Tokens     int  `json:"tokens"`
+	Errors     *int `json:"errors"`
+	DurationMs *int `json:"duration_ms"`
 }
 
 func (x LLMRequestSeriesSums) AppendJSON(b []byte) ([]byte, error) {
@@ -6350,6 +6696,18 @@ func (x LLMRequestSeriesSums) AppendJSON(b []byte) ([]byte, error) {
 	b = strconv.AppendInt(b, int64(x.Calls), 10)
 	b = append(b, ",\"tokens\":"...)
 	b = strconv.AppendInt(b, int64(x.Tokens), 10)
+	b = append(b, ",\"errors\":"...)
+	if x.Errors == nil {
+		b = append(b, "null"...)
+	} else {
+		b = strconv.AppendInt(b, int64((*x.Errors)), 10)
+	}
+	b = append(b, ",\"duration_ms\":"...)
+	if x.DurationMs == nil {
+		b = append(b, "null"...)
+	} else {
+		b = strconv.AppendInt(b, int64((*x.DurationMs)), 10)
+	}
 	return append(b, '}'), nil
 }
 
@@ -6363,17 +6721,22 @@ func (x *LLMRequestSeriesSums) UnmarshalJSON(data []byte) error {
 			return json.Unmarshal(raw, &x.Calls)
 		case "tokens":
 			return json.Unmarshal(raw, &x.Tokens)
+		case "errors":
+			return json.Unmarshal(raw, &x.Errors)
+		case "duration_ms":
+			return json.Unmarshal(raw, &x.DurationMs)
 		}
 		return unknownKey("LLMRequestSeriesSums", k)
 	})
 }
 
 type LLMRequestStatsBucket struct {
-	Time     string                     `json:"time"`
-	Statuses Map[int]                   `json:"statuses"`
-	Total    int                        `json:"total"`
-	Tokens   LLMRequestTokenSums        `json:"tokens"`
-	Series   *Map[LLMRequestSeriesSums] `json:"series"`
+	Time       string                     `json:"time"`
+	Statuses   Map[int]                   `json:"statuses"`
+	Total      int                        `json:"total"`
+	Tokens     LLMRequestTokenSums        `json:"tokens"`
+	DurationMs *int                       `json:"duration_ms"`
+	Series     *Map[LLMRequestSeriesSums] `json:"series"`
 }
 
 func (x LLMRequestStatsBucket) AppendJSON(b []byte) ([]byte, error) {
@@ -6391,6 +6754,12 @@ func (x LLMRequestStatsBucket) AppendJSON(b []byte) ([]byte, error) {
 	b = append(b, ",\"tokens\":"...)
 	if b, err = x.Tokens.AppendJSON(b); err != nil {
 		return nil, err
+	}
+	b = append(b, ",\"duration_ms\":"...)
+	if x.DurationMs == nil {
+		b = append(b, "null"...)
+	} else {
+		b = strconv.AppendInt(b, int64((*x.DurationMs)), 10)
 	}
 	b = append(b, ",\"series\":"...)
 	if x.Series == nil {
@@ -6417,6 +6786,8 @@ func (x *LLMRequestStatsBucket) UnmarshalJSON(data []byte) error {
 			return json.Unmarshal(raw, &x.Total)
 		case "tokens":
 			return json.Unmarshal(raw, &x.Tokens)
+		case "duration_ms":
+			return json.Unmarshal(raw, &x.DurationMs)
 		case "series":
 			return json.Unmarshal(raw, &x.Series)
 		}
@@ -6699,6 +7070,7 @@ type ListDocumentsResponse struct {
 	Limit           int                `json:"limit"`
 	Offset          int                `json:"offset"`
 	TotalIsEstimate bool               `json:"total_is_estimate"`
+	NextCursor      *string            `json:"next_cursor"`
 }
 
 func (x ListDocumentsResponse) AppendJSON(b []byte) ([]byte, error) {
@@ -6722,6 +7094,14 @@ func (x ListDocumentsResponse) AppendJSON(b []byte) ([]byte, error) {
 	b = strconv.AppendInt(b, int64(x.Offset), 10)
 	b = append(b, ",\"total_is_estimate\":"...)
 	b = strconv.AppendBool(b, x.TotalIsEstimate)
+	b = append(b, ",\"next_cursor\":"...)
+	if x.NextCursor == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = appendString(b, (*x.NextCursor)); err != nil {
+			return nil, err
+		}
+	}
 	return append(b, '}'), nil
 }
 
@@ -6741,6 +7121,8 @@ func (x *ListDocumentsResponse) UnmarshalJSON(data []byte) error {
 			return json.Unmarshal(raw, &x.Offset)
 		case "total_is_estimate":
 			return json.Unmarshal(raw, &x.TotalIsEstimate)
+		case "next_cursor":
+			return json.Unmarshal(raw, &x.NextCursor)
 		}
 		return unknownKey("ListDocumentsResponse", k)
 	})
@@ -7450,6 +7832,39 @@ func (x *MemoryGraphTableRow) UnmarshalJSON(data []byte) error {
 	})
 }
 
+type MemoryInvalidateResult struct {
+	MemoryID string `json:"memory_id"`
+	Status   string `json:"status"`
+}
+
+func (x MemoryInvalidateResult) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"memory_id\":"...)
+	if b, err = appendString(b, x.MemoryID); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"status\":"...)
+	if b, err = appendString(b, x.Status); err != nil {
+		return nil, err
+	}
+	return append(b, '}'), nil
+}
+
+func (x MemoryInvalidateResult) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *MemoryInvalidateResult) UnmarshalJSON(data []byte) error {
+	*x = MemoryInvalidateResult{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "memory_id":
+			return json.Unmarshal(raw, &x.MemoryID)
+		case "status":
+			return json.Unmarshal(raw, &x.Status)
+		}
+		return unknownKey("MemoryInvalidateResult", k)
+	})
+}
+
 type MemoryTimeseriesBucket struct {
 	Time        string `json:"time"`
 	World       int    `json:"world"`
@@ -7732,6 +8147,397 @@ func (x *MemoryUnitListItem) UnmarshalJSON(data []byte) error {
 		return nil
 	})
 }
+
+type MemoryUnitResponse struct {
+	ID                    string                    `json:"id"`
+	Text                  string                    `json:"text"`
+	Context               string                    `json:"context"`
+	Date                  string                    `json:"date"`
+	Type                  *string                   `json:"type"`
+	MentionedAt           *string                   `json:"mentioned_at"`
+	OccurredStart         *string                   `json:"occurred_start"`
+	OccurredEnd           *string                   `json:"occurred_end"`
+	Entities              []string                  `json:"entities"`
+	DocumentID            *string                   `json:"document_id"`
+	ChunkID               *string                   `json:"chunk_id"`
+	Tags                  []string                  `json:"tags"`
+	Metadata              Object                    `json:"metadata"`
+	ObservationScopes     Any                       `json:"observation_scopes"`
+	State                 MemoryUnitState           `json:"state"`
+	InvalidationReason    *string                   `json:"invalidation_reason"`
+	InvalidatedAt         *string                   `json:"invalidated_at"`
+	EditedAt              *string                   `json:"edited_at"`
+	ConsolidatedAt        *string                   `json:"consolidated_at"`
+	ConsolidationFailedAt *string                   `json:"consolidation_failed_at"`
+	History               *[]Any                    `json:"history"`
+	SourceMemoryIDs       *[]string                 `json:"source_memory_ids"`
+	SourceMemories        *[]MemoryUnitSourceMemory `json:"source_memories"`
+	Attachments           *[]ChunkAttachment        `json:"attachments"`
+	Extra                 Object                    `json:"-"`
+}
+
+func (x MemoryUnitResponse) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"id\":"...)
+	if b, err = appendString(b, x.ID); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"text\":"...)
+	if b, err = appendString(b, x.Text); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"context\":"...)
+	if b, err = appendString(b, x.Context); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"date\":"...)
+	if b, err = appendString(b, x.Date); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"type\":"...)
+	if x.Type == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = appendString(b, (*x.Type)); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"mentioned_at\":"...)
+	if x.MentionedAt == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = appendString(b, (*x.MentionedAt)); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"occurred_start\":"...)
+	if x.OccurredStart == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = appendString(b, (*x.OccurredStart)); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"occurred_end\":"...)
+	if x.OccurredEnd == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = appendString(b, (*x.OccurredEnd)); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"entities\":"...)
+	b = append(b, '[')
+	for i0, e0 := range x.Entities {
+		if i0 > 0 {
+			b = append(b, ',')
+		}
+		if b, err = appendString(b, e0); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ']')
+	b = append(b, ",\"document_id\":"...)
+	if x.DocumentID == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = appendString(b, (*x.DocumentID)); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"chunk_id\":"...)
+	if x.ChunkID == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = appendString(b, (*x.ChunkID)); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"tags\":"...)
+	b = append(b, '[')
+	for i0, e0 := range x.Tags {
+		if i0 > 0 {
+			b = append(b, ',')
+		}
+		if b, err = appendString(b, e0); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ']')
+	b = append(b, ",\"metadata\":"...)
+	if b, err = x.Metadata.AppendJSON(b); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"observation_scopes\":"...)
+	if b, err = x.ObservationScopes.AppendJSON(b); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"state\":"...)
+	if b, err = appendString(b, string(x.State)); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"invalidation_reason\":"...)
+	if x.InvalidationReason == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = appendString(b, (*x.InvalidationReason)); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"invalidated_at\":"...)
+	if x.InvalidatedAt == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = appendString(b, (*x.InvalidatedAt)); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"edited_at\":"...)
+	if x.EditedAt == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = appendString(b, (*x.EditedAt)); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"consolidated_at\":"...)
+	if x.ConsolidatedAt == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = appendString(b, (*x.ConsolidatedAt)); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"consolidation_failed_at\":"...)
+	if x.ConsolidationFailedAt == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = appendString(b, (*x.ConsolidationFailedAt)); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"history\":"...)
+	if x.History == nil {
+		b = append(b, "null"...)
+	} else {
+		b = append(b, '[')
+		for i0, e0 := range *x.History {
+			if i0 > 0 {
+				b = append(b, ',')
+			}
+			if b, err = e0.AppendJSON(b); err != nil {
+				return nil, err
+			}
+		}
+		b = append(b, ']')
+	}
+	b = append(b, ",\"source_memory_ids\":"...)
+	if x.SourceMemoryIDs == nil {
+		b = append(b, "null"...)
+	} else {
+		b = append(b, '[')
+		for i0, e0 := range *x.SourceMemoryIDs {
+			if i0 > 0 {
+				b = append(b, ',')
+			}
+			if b, err = appendString(b, e0); err != nil {
+				return nil, err
+			}
+		}
+		b = append(b, ']')
+	}
+	b = append(b, ",\"source_memories\":"...)
+	if x.SourceMemories == nil {
+		b = append(b, "null"...)
+	} else {
+		b = append(b, '[')
+		for i0, e0 := range *x.SourceMemories {
+			if i0 > 0 {
+				b = append(b, ',')
+			}
+			if b, err = e0.AppendJSON(b); err != nil {
+				return nil, err
+			}
+		}
+		b = append(b, ']')
+	}
+	b = append(b, ",\"attachments\":"...)
+	if x.Attachments == nil {
+		b = append(b, "null"...)
+	} else {
+		b = append(b, '[')
+		for i0, e0 := range *x.Attachments {
+			if i0 > 0 {
+				b = append(b, ',')
+			}
+			if b, err = e0.AppendJSON(b); err != nil {
+				return nil, err
+			}
+		}
+		b = append(b, ']')
+	}
+	if b, err = x.Extra.appendMembers(b, true); err != nil {
+		return nil, err
+	}
+	return append(b, '}'), nil
+}
+
+func (x MemoryUnitResponse) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *MemoryUnitResponse) UnmarshalJSON(data []byte) error {
+	*x = MemoryUnitResponse{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "id":
+			return json.Unmarshal(raw, &x.ID)
+		case "text":
+			return json.Unmarshal(raw, &x.Text)
+		case "context":
+			return json.Unmarshal(raw, &x.Context)
+		case "date":
+			return json.Unmarshal(raw, &x.Date)
+		case "type":
+			return json.Unmarshal(raw, &x.Type)
+		case "mentioned_at":
+			return json.Unmarshal(raw, &x.MentionedAt)
+		case "occurred_start":
+			return json.Unmarshal(raw, &x.OccurredStart)
+		case "occurred_end":
+			return json.Unmarshal(raw, &x.OccurredEnd)
+		case "entities":
+			return json.Unmarshal(raw, &x.Entities)
+		case "document_id":
+			return json.Unmarshal(raw, &x.DocumentID)
+		case "chunk_id":
+			return json.Unmarshal(raw, &x.ChunkID)
+		case "tags":
+			return json.Unmarshal(raw, &x.Tags)
+		case "metadata":
+			return json.Unmarshal(raw, &x.Metadata)
+		case "observation_scopes":
+			return json.Unmarshal(raw, &x.ObservationScopes)
+		case "state":
+			return json.Unmarshal(raw, &x.State)
+		case "invalidation_reason":
+			return json.Unmarshal(raw, &x.InvalidationReason)
+		case "invalidated_at":
+			return json.Unmarshal(raw, &x.InvalidatedAt)
+		case "edited_at":
+			return json.Unmarshal(raw, &x.EditedAt)
+		case "consolidated_at":
+			return json.Unmarshal(raw, &x.ConsolidatedAt)
+		case "consolidation_failed_at":
+			return json.Unmarshal(raw, &x.ConsolidationFailedAt)
+		case "history":
+			return json.Unmarshal(raw, &x.History)
+		case "source_memory_ids":
+			return json.Unmarshal(raw, &x.SourceMemoryIDs)
+		case "source_memories":
+			return json.Unmarshal(raw, &x.SourceMemories)
+		case "attachments":
+			return json.Unmarshal(raw, &x.Attachments)
+		}
+		var v Any
+		if err := json.Unmarshal(raw, &v); err != nil {
+			return err
+		}
+		x.Extra.Set(k, v)
+		return nil
+	})
+}
+
+type MemoryUnitSourceMemory struct {
+	ID            string  `json:"id"`
+	Text          string  `json:"text"`
+	Type          *string `json:"type"`
+	Context       *string `json:"context"`
+	OccurredStart *string `json:"occurred_start"`
+	MentionedAt   *string `json:"mentioned_at"`
+	Extra         Object  `json:"-"`
+}
+
+func (x MemoryUnitSourceMemory) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"id\":"...)
+	if b, err = appendString(b, x.ID); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"text\":"...)
+	if b, err = appendString(b, x.Text); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"type\":"...)
+	if x.Type == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = appendString(b, (*x.Type)); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"context\":"...)
+	if x.Context == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = appendString(b, (*x.Context)); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"occurred_start\":"...)
+	if x.OccurredStart == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = appendString(b, (*x.OccurredStart)); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"mentioned_at\":"...)
+	if x.MentionedAt == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = appendString(b, (*x.MentionedAt)); err != nil {
+			return nil, err
+		}
+	}
+	if b, err = x.Extra.appendMembers(b, true); err != nil {
+		return nil, err
+	}
+	return append(b, '}'), nil
+}
+
+func (x MemoryUnitSourceMemory) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *MemoryUnitSourceMemory) UnmarshalJSON(data []byte) error {
+	*x = MemoryUnitSourceMemory{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "id":
+			return json.Unmarshal(raw, &x.ID)
+		case "text":
+			return json.Unmarshal(raw, &x.Text)
+		case "type":
+			return json.Unmarshal(raw, &x.Type)
+		case "context":
+			return json.Unmarshal(raw, &x.Context)
+		case "occurred_start":
+			return json.Unmarshal(raw, &x.OccurredStart)
+		case "mentioned_at":
+			return json.Unmarshal(raw, &x.MentionedAt)
+		}
+		var v Any
+		if err := json.Unmarshal(raw, &v); err != nil {
+			return err
+		}
+		x.Extra.Set(k, v)
+		return nil
+	})
+}
+
+type MemoryUnitState string
+
+const (
+	MemoryUnitStateValid       MemoryUnitState = "valid"
+	MemoryUnitStateInvalidated MemoryUnitState = "invalidated"
+)
 
 type MentalModelDeltaOperations struct {
 	Applied []Object `json:"applied"`
@@ -8576,6 +9382,113 @@ func (x *MentalModelRetraction) UnmarshalJSON(data []byte) error {
 	})
 }
 
+type MentalModelSearchResponse struct {
+	Results []MentalModelSearchResult `json:"results"`
+	Total   int                       `json:"total"`
+}
+
+func (x MentalModelSearchResponse) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"results\":"...)
+	b = append(b, '[')
+	for i0, e0 := range x.Results {
+		if i0 > 0 {
+			b = append(b, ',')
+		}
+		if b, err = e0.AppendJSON(b); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ']')
+	b = append(b, ",\"total\":"...)
+	b = strconv.AppendInt(b, int64(x.Total), 10)
+	return append(b, '}'), nil
+}
+
+func (x MentalModelSearchResponse) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *MentalModelSearchResponse) UnmarshalJSON(data []byte) error {
+	*x = MentalModelSearchResponse{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "results":
+			return json.Unmarshal(raw, &x.Results)
+		case "total":
+			return json.Unmarshal(raw, &x.Total)
+		}
+		return unknownKey("MentalModelSearchResponse", k)
+	})
+}
+
+type MentalModelSearchResult struct {
+	ID          string           `json:"id"`
+	Name        string           `json:"name"`
+	SourceQuery *string          `json:"source_query"`
+	Snippet     string           `json:"snippet"`
+	Scores      PageSearchScores `json:"scores"`
+	UpdatedAt   *string          `json:"updated_at"`
+}
+
+func (x MentalModelSearchResult) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"id\":"...)
+	if b, err = appendString(b, x.ID); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"name\":"...)
+	if b, err = appendString(b, x.Name); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"source_query\":"...)
+	if x.SourceQuery == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = appendString(b, (*x.SourceQuery)); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"snippet\":"...)
+	if b, err = appendString(b, x.Snippet); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"scores\":"...)
+	if b, err = x.Scores.AppendJSON(b); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"updated_at\":"...)
+	if x.UpdatedAt == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = appendString(b, (*x.UpdatedAt)); err != nil {
+			return nil, err
+		}
+	}
+	return append(b, '}'), nil
+}
+
+func (x MentalModelSearchResult) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *MentalModelSearchResult) UnmarshalJSON(data []byte) error {
+	*x = MentalModelSearchResult{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "id":
+			return json.Unmarshal(raw, &x.ID)
+		case "name":
+			return json.Unmarshal(raw, &x.Name)
+		case "source_query":
+			return json.Unmarshal(raw, &x.SourceQuery)
+		case "snippet":
+			return json.Unmarshal(raw, &x.Snippet)
+		case "scores":
+			return json.Unmarshal(raw, &x.Scores)
+		case "updated_at":
+			return json.Unmarshal(raw, &x.UpdatedAt)
+		}
+		return unknownKey("MentalModelSearchResult", k)
+	})
+}
+
 type MentalModelTraceToolCall struct {
 	Tool        string        `json:"tool"`
 	Reason      *string       `json:"reason"`
@@ -8867,6 +9780,223 @@ func (x *MentalModelTrigger) UnmarshalJSON(data []byte) error {
 			return json.Unmarshal(raw, &x.KeepTrace)
 		}
 		return unknownKey("MentalModelTrigger-Output", k)
+	})
+}
+
+type ModelCall struct {
+	ID               *string `json:"id"`
+	Model            *string `json:"model"`
+	InputTokens      int     `json:"input_tokens"`
+	OutputTokens     int     `json:"output_tokens"`
+	CacheReadTokens  int     `json:"cache_read_tokens"`
+	CacheWriteTokens int     `json:"cache_write_tokens"`
+}
+
+func (x ModelCall) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"id\":"...)
+	if x.ID == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = appendString(b, (*x.ID)); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"model\":"...)
+	if x.Model == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = appendString(b, (*x.Model)); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"input_tokens\":"...)
+	b = strconv.AppendInt(b, int64(x.InputTokens), 10)
+	b = append(b, ",\"output_tokens\":"...)
+	b = strconv.AppendInt(b, int64(x.OutputTokens), 10)
+	b = append(b, ",\"cache_read_tokens\":"...)
+	b = strconv.AppendInt(b, int64(x.CacheReadTokens), 10)
+	b = append(b, ",\"cache_write_tokens\":"...)
+	b = strconv.AppendInt(b, int64(x.CacheWriteTokens), 10)
+	return append(b, '}'), nil
+}
+
+func (x ModelCall) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *ModelCall) UnmarshalJSON(data []byte) error {
+	*x = ModelCall{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "id":
+			return json.Unmarshal(raw, &x.ID)
+		case "model":
+			return json.Unmarshal(raw, &x.Model)
+		case "input_tokens":
+			return json.Unmarshal(raw, &x.InputTokens)
+		case "output_tokens":
+			return json.Unmarshal(raw, &x.OutputTokens)
+		case "cache_read_tokens":
+			return json.Unmarshal(raw, &x.CacheReadTokens)
+		case "cache_write_tokens":
+			return json.Unmarshal(raw, &x.CacheWriteTokens)
+		}
+		return unknownKey("ModelCall", k)
+	})
+}
+
+type MomentRecord struct {
+	At            PydanticTime  `json:"at"`
+	SeenAt        *PydanticTime `json:"seen_at"`
+	StartedAt     *PydanticTime `json:"started_at"`
+	Trigger       string        `json:"trigger"`
+	Moment        string        `json:"moment"`
+	TurnSeq       *int          `json:"turn_seq"`
+	FromSeq       *int          `json:"from_seq"`
+	Outcome       string        `json:"outcome"`
+	Ms            *int          `json:"ms"`
+	ThoughtNumber *int          `json:"thought_number"`
+	RepeatReason  *string       `json:"repeat_reason"`
+	RepeatOf      *int          `json:"repeat_of"`
+	Thought       *string       `json:"thought"`
+	Trace         *ThoughtTrace `json:"trace"`
+	Steps         *int          `json:"steps"`
+}
+
+func (x MomentRecord) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"at\":"...)
+	if b, err = x.At.AppendJSON(b); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"seen_at\":"...)
+	if x.SeenAt == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = x.SeenAt.AppendJSON(b); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"started_at\":"...)
+	if x.StartedAt == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = x.StartedAt.AppendJSON(b); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"trigger\":"...)
+	if b, err = appendString(b, x.Trigger); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"moment\":"...)
+	if b, err = appendString(b, x.Moment); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"turn_seq\":"...)
+	if x.TurnSeq == nil {
+		b = append(b, "null"...)
+	} else {
+		b = strconv.AppendInt(b, int64((*x.TurnSeq)), 10)
+	}
+	b = append(b, ",\"from_seq\":"...)
+	if x.FromSeq == nil {
+		b = append(b, "null"...)
+	} else {
+		b = strconv.AppendInt(b, int64((*x.FromSeq)), 10)
+	}
+	b = append(b, ",\"outcome\":"...)
+	if b, err = appendString(b, x.Outcome); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"ms\":"...)
+	if x.Ms == nil {
+		b = append(b, "null"...)
+	} else {
+		b = strconv.AppendInt(b, int64((*x.Ms)), 10)
+	}
+	b = append(b, ",\"thought_number\":"...)
+	if x.ThoughtNumber == nil {
+		b = append(b, "null"...)
+	} else {
+		b = strconv.AppendInt(b, int64((*x.ThoughtNumber)), 10)
+	}
+	b = append(b, ",\"repeat_reason\":"...)
+	if x.RepeatReason == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = appendString(b, (*x.RepeatReason)); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"repeat_of\":"...)
+	if x.RepeatOf == nil {
+		b = append(b, "null"...)
+	} else {
+		b = strconv.AppendInt(b, int64((*x.RepeatOf)), 10)
+	}
+	b = append(b, ",\"thought\":"...)
+	if x.Thought == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = appendString(b, (*x.Thought)); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"trace\":"...)
+	if x.Trace == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = x.Trace.AppendJSON(b); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"steps\":"...)
+	if x.Steps == nil {
+		b = append(b, "null"...)
+	} else {
+		b = strconv.AppendInt(b, int64((*x.Steps)), 10)
+	}
+	return append(b, '}'), nil
+}
+
+func (x MomentRecord) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *MomentRecord) UnmarshalJSON(data []byte) error {
+	*x = MomentRecord{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "at":
+			return json.Unmarshal(raw, &x.At)
+		case "seen_at":
+			return json.Unmarshal(raw, &x.SeenAt)
+		case "started_at":
+			return json.Unmarshal(raw, &x.StartedAt)
+		case "trigger":
+			return json.Unmarshal(raw, &x.Trigger)
+		case "moment":
+			return json.Unmarshal(raw, &x.Moment)
+		case "turn_seq":
+			return json.Unmarshal(raw, &x.TurnSeq)
+		case "from_seq":
+			return json.Unmarshal(raw, &x.FromSeq)
+		case "outcome":
+			return json.Unmarshal(raw, &x.Outcome)
+		case "ms":
+			return json.Unmarshal(raw, &x.Ms)
+		case "thought_number":
+			return json.Unmarshal(raw, &x.ThoughtNumber)
+		case "repeat_reason":
+			return json.Unmarshal(raw, &x.RepeatReason)
+		case "repeat_of":
+			return json.Unmarshal(raw, &x.RepeatOf)
+		case "thought":
+			return json.Unmarshal(raw, &x.Thought)
+		case "trace":
+			return json.Unmarshal(raw, &x.Trace)
+		case "steps":
+			return json.Unmarshal(raw, &x.Steps)
+		}
+		return unknownKey("MomentRecord", k)
 	})
 }
 
@@ -9345,6 +10475,8 @@ type OperationResponse struct {
 	Details       *RefreshMentalModelOperationDetails `json:"details"`
 	CreatedAt     string                              `json:"created_at"`
 	UpdatedAt     *string                             `json:"updated_at"`
+	StartedAt     *string                             `json:"started_at"`
+	CompletedAt   *string                             `json:"completed_at"`
 	Status        string                              `json:"status"`
 	ErrorMessage  *string                             `json:"error_message"`
 	RetryCount    *int                                `json:"retry_count"`
@@ -9424,6 +10556,22 @@ func (x OperationResponse) AppendJSON(b []byte) ([]byte, error) {
 			return nil, err
 		}
 	}
+	b = append(b, ",\"started_at\":"...)
+	if x.StartedAt == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = appendString(b, (*x.StartedAt)); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"completed_at\":"...)
+	if x.CompletedAt == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = appendString(b, (*x.CompletedAt)); err != nil {
+			return nil, err
+		}
+	}
 	b = append(b, ",\"status\":"...)
 	if b, err = appendString(b, x.Status); err != nil {
 		return nil, err
@@ -9489,6 +10637,10 @@ func (x *OperationResponse) UnmarshalJSON(data []byte) error {
 			return json.Unmarshal(raw, &x.CreatedAt)
 		case "updated_at":
 			return json.Unmarshal(raw, &x.UpdatedAt)
+		case "started_at":
+			return json.Unmarshal(raw, &x.StartedAt)
+		case "completed_at":
+			return json.Unmarshal(raw, &x.CompletedAt)
 		case "status":
 			return json.Unmarshal(raw, &x.Status)
 		case "error_message":
@@ -9513,6 +10665,7 @@ type OperationStatusResponse struct {
 	MentalModelID   *string                             `json:"mental_model_id"`
 	CreatedAt       *string                             `json:"created_at"`
 	UpdatedAt       *string                             `json:"updated_at"`
+	StartedAt       *string                             `json:"started_at"`
 	CompletedAt     *string                             `json:"completed_at"`
 	ErrorMessage    *string                             `json:"error_message"`
 	RetryCount      *int                                `json:"retry_count"`
@@ -9579,6 +10732,14 @@ func (x OperationStatusResponse) AppendJSON(b []byte) ([]byte, error) {
 		b = append(b, "null"...)
 	} else {
 		if b, err = appendString(b, (*x.UpdatedAt)); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"started_at\":"...)
+	if x.StartedAt == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = appendString(b, (*x.StartedAt)); err != nil {
 			return nil, err
 		}
 	}
@@ -9684,6 +10845,8 @@ func (x *OperationStatusResponse) UnmarshalJSON(data []byte) error {
 			return json.Unmarshal(raw, &x.CreatedAt)
 		case "updated_at":
 			return json.Unmarshal(raw, &x.UpdatedAt)
+		case "started_at":
+			return json.Unmarshal(raw, &x.StartedAt)
 		case "completed_at":
 			return json.Unmarshal(raw, &x.CompletedAt)
 		case "error_message":
@@ -10109,13 +11272,13 @@ func (x *PageSearchResponse) UnmarshalJSON(data []byte) error {
 }
 
 type PageSearchResult struct {
-	ID            string  `json:"id"`
-	Name          string  `json:"name"`
-	MentalModelID *string `json:"mental_model_id"`
-	SourceQuery   *string `json:"source_query"`
-	Snippet       string  `json:"snippet"`
-	Score         Float   `json:"score"`
-	UpdatedAt     *string `json:"updated_at"`
+	ID            string           `json:"id"`
+	Name          string           `json:"name"`
+	MentalModelID *string          `json:"mental_model_id"`
+	SourceQuery   *string          `json:"source_query"`
+	Snippet       string           `json:"snippet"`
+	Scores        PageSearchScores `json:"scores"`
+	UpdatedAt     *string          `json:"updated_at"`
 }
 
 func (x PageSearchResult) AppendJSON(b []byte) ([]byte, error) {
@@ -10148,8 +11311,10 @@ func (x PageSearchResult) AppendJSON(b []byte) ([]byte, error) {
 	if b, err = appendString(b, x.Snippet); err != nil {
 		return nil, err
 	}
-	b = append(b, ",\"score\":"...)
-	b = appendFloat(b, float64(x.Score))
+	b = append(b, ",\"scores\":"...)
+	if b, err = x.Scores.AppendJSON(b); err != nil {
+		return nil, err
+	}
 	b = append(b, ",\"updated_at\":"...)
 	if x.UpdatedAt == nil {
 		b = append(b, "null"...)
@@ -10177,12 +11342,53 @@ func (x *PageSearchResult) UnmarshalJSON(data []byte) error {
 			return json.Unmarshal(raw, &x.SourceQuery)
 		case "snippet":
 			return json.Unmarshal(raw, &x.Snippet)
-		case "score":
-			return json.Unmarshal(raw, &x.Score)
+		case "scores":
+			return json.Unmarshal(raw, &x.Scores)
 		case "updated_at":
 			return json.Unmarshal(raw, &x.UpdatedAt)
 		}
 		return unknownKey("PageSearchResult", k)
+	})
+}
+
+type PageSearchScores struct {
+	Final    Float  `json:"final"`
+	Semantic *Float `json:"semantic"`
+	Keyword  *Float `json:"keyword"`
+}
+
+func (x PageSearchScores) AppendJSON(b []byte) ([]byte, error) {
+	b = append(b, "{\"final\":"...)
+	b = appendFloat(b, float64(x.Final))
+	b = append(b, ",\"semantic\":"...)
+	if x.Semantic == nil {
+		b = append(b, "null"...)
+	} else {
+		b = appendFloat(b, float64((*x.Semantic)))
+	}
+	b = append(b, ",\"keyword\":"...)
+	if x.Keyword == nil {
+		b = append(b, "null"...)
+	} else {
+		b = appendFloat(b, float64((*x.Keyword)))
+	}
+	return append(b, '}'), nil
+}
+
+func (x PageSearchScores) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *PageSearchScores) UnmarshalJSON(data []byte) error {
+	*x = PageSearchScores{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "final":
+			return json.Unmarshal(raw, &x.Final)
+		case "semantic":
+			return json.Unmarshal(raw, &x.Semantic)
+		case "keyword":
+			return json.Unmarshal(raw, &x.Keyword)
+		}
+		return unknownKey("PageSearchScores", k)
 	})
 }
 
@@ -10553,6 +11759,7 @@ type RecallResult struct {
 	ChunkID       *string            `json:"chunk_id"`
 	Tags          *[]string          `json:"tags"`
 	SourceFactIDs *[]string          `json:"source_fact_ids"`
+	ProofCount    *int               `json:"proof_count"`
 	Scores        *RecallScores      `json:"scores"`
 	Attachments   *[]ChunkAttachment `json:"attachments"`
 }
@@ -10676,6 +11883,12 @@ func (x RecallResult) AppendJSON(b []byte) ([]byte, error) {
 		}
 		b = append(b, ']')
 	}
+	b = append(b, ",\"proof_count\":"...)
+	if x.ProofCount == nil {
+		b = append(b, "null"...)
+	} else {
+		b = strconv.AppendInt(b, int64((*x.ProofCount)), 10)
+	}
 	b = append(b, ",\"scores\":"...)
 	if x.Scores == nil {
 		b = append(b, "null"...)
@@ -10734,6 +11947,8 @@ func (x *RecallResult) UnmarshalJSON(data []byte) error {
 			return json.Unmarshal(raw, &x.Tags)
 		case "source_fact_ids":
 			return json.Unmarshal(raw, &x.SourceFactIDs)
+		case "proof_count":
+			return json.Unmarshal(raw, &x.ProofCount)
 		case "scores":
 			return json.Unmarshal(raw, &x.Scores)
 		case "attachments":
@@ -11160,6 +12375,7 @@ func (x *ReflectMentalModel) UnmarshalJSON(data []byte) error {
 
 type ReflectResponse struct {
 	Text                  string          `json:"text"`
+	Abstained             bool            `json:"abstained"`
 	BasedOn               *ReflectBasedOn `json:"based_on"`
 	StructuredOutput      *Object         `json:"structured_output"`
 	StructuredOutputError *string         `json:"structured_output_error"`
@@ -11173,6 +12389,8 @@ func (x ReflectResponse) AppendJSON(b []byte) ([]byte, error) {
 	if b, err = appendString(b, x.Text); err != nil {
 		return nil, err
 	}
+	b = append(b, ",\"abstained\":"...)
+	b = strconv.AppendBool(b, x.Abstained)
 	b = append(b, ",\"based_on\":"...)
 	if x.BasedOn == nil {
 		b = append(b, "null"...)
@@ -11224,6 +12442,8 @@ func (x *ReflectResponse) UnmarshalJSON(data []byte) error {
 		switch k {
 		case "text":
 			return json.Unmarshal(raw, &x.Text)
+		case "abstained":
+			return json.Unmarshal(raw, &x.Abstained)
 		case "based_on":
 			return json.Unmarshal(raw, &x.BasedOn)
 		case "structured_output":
@@ -11593,6 +12813,856 @@ func (x *RunSettingModel) UnmarshalJSON(data []byte) error {
 	})
 }
 
+type SessionAppendResponse struct {
+	Thoughts []SessionThought `json:"thoughts"`
+	Checking bool             `json:"checking"`
+}
+
+func (x SessionAppendResponse) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"thoughts\":"...)
+	b = append(b, '[')
+	for i0, e0 := range x.Thoughts {
+		if i0 > 0 {
+			b = append(b, ',')
+		}
+		if b, err = e0.AppendJSON(b); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ']')
+	b = append(b, ",\"checking\":"...)
+	b = strconv.AppendBool(b, x.Checking)
+	return append(b, '}'), nil
+}
+
+func (x SessionAppendResponse) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *SessionAppendResponse) UnmarshalJSON(data []byte) error {
+	*x = SessionAppendResponse{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "thoughts":
+			return json.Unmarshal(raw, &x.Thoughts)
+		case "checking":
+			return json.Unmarshal(raw, &x.Checking)
+		}
+		return unknownKey("SessionAppendResponse", k)
+	})
+}
+
+type SessionDetail struct {
+	SessionID        string          `json:"session_id"`
+	DocumentID       string          `json:"document_id"`
+	Settings         SessionSettings `json:"settings"`
+	MessageCount     int             `json:"message_count"`
+	CheckedCount     int             `json:"checked_count"`
+	ThoughtCount     int             `json:"thought_count"`
+	Verdicts         Map[int]        `json:"verdicts"`
+	TurnCount        int             `json:"turn_count"`
+	SavedTurnCount   int             `json:"saved_turn_count"`
+	UnsavedTurnCount int             `json:"unsaved_turn_count"`
+	AckedThought     int             `json:"acked_thought"`
+	Checking         bool            `json:"checking"`
+	CreatedAt        PydanticTime    `json:"created_at"`
+	LastEventAt      *PydanticTime   `json:"last_event_at"`
+	Metadata         Object          `json:"metadata"`
+	Request          string          `json:"request"`
+	TurnOpen         bool            `json:"turn_open"`
+	Files            []FileChange    `json:"files"`
+	Outcomes         Map[int]        `json:"outcomes"`
+	Thoughts         []ThoughtLog    `json:"thoughts"`
+	RecentMoments    []MomentRecord  `json:"recent_moments"`
+	TurnsSinceSave   int             `json:"turns_since_save"`
+	SaveEveryTurns   int             `json:"save_every_turns"`
+}
+
+func (x SessionDetail) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"session_id\":"...)
+	if b, err = appendString(b, x.SessionID); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"document_id\":"...)
+	if b, err = appendString(b, x.DocumentID); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"settings\":"...)
+	if b, err = x.Settings.AppendJSON(b); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"message_count\":"...)
+	b = strconv.AppendInt(b, int64(x.MessageCount), 10)
+	b = append(b, ",\"checked_count\":"...)
+	b = strconv.AppendInt(b, int64(x.CheckedCount), 10)
+	b = append(b, ",\"thought_count\":"...)
+	b = strconv.AppendInt(b, int64(x.ThoughtCount), 10)
+	b = append(b, ",\"verdicts\":"...)
+	if b, err = x.Verdicts.AppendJSON(b); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"turn_count\":"...)
+	b = strconv.AppendInt(b, int64(x.TurnCount), 10)
+	b = append(b, ",\"saved_turn_count\":"...)
+	b = strconv.AppendInt(b, int64(x.SavedTurnCount), 10)
+	b = append(b, ",\"unsaved_turn_count\":"...)
+	b = strconv.AppendInt(b, int64(x.UnsavedTurnCount), 10)
+	b = append(b, ",\"acked_thought\":"...)
+	b = strconv.AppendInt(b, int64(x.AckedThought), 10)
+	b = append(b, ",\"checking\":"...)
+	b = strconv.AppendBool(b, x.Checking)
+	b = append(b, ",\"created_at\":"...)
+	if b, err = x.CreatedAt.AppendJSON(b); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"last_event_at\":"...)
+	if x.LastEventAt == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = x.LastEventAt.AppendJSON(b); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"metadata\":"...)
+	if b, err = x.Metadata.AppendJSON(b); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"request\":"...)
+	if b, err = appendString(b, x.Request); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"turn_open\":"...)
+	b = strconv.AppendBool(b, x.TurnOpen)
+	b = append(b, ",\"files\":"...)
+	b = append(b, '[')
+	for i0, e0 := range x.Files {
+		if i0 > 0 {
+			b = append(b, ',')
+		}
+		if b, err = e0.AppendJSON(b); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ']')
+	b = append(b, ",\"outcomes\":"...)
+	if b, err = x.Outcomes.AppendJSON(b); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"thoughts\":"...)
+	b = append(b, '[')
+	for i0, e0 := range x.Thoughts {
+		if i0 > 0 {
+			b = append(b, ',')
+		}
+		if b, err = e0.AppendJSON(b); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ']')
+	b = append(b, ",\"recent_moments\":"...)
+	b = append(b, '[')
+	for i0, e0 := range x.RecentMoments {
+		if i0 > 0 {
+			b = append(b, ',')
+		}
+		if b, err = e0.AppendJSON(b); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ']')
+	b = append(b, ",\"turns_since_save\":"...)
+	b = strconv.AppendInt(b, int64(x.TurnsSinceSave), 10)
+	b = append(b, ",\"save_every_turns\":"...)
+	b = strconv.AppendInt(b, int64(x.SaveEveryTurns), 10)
+	return append(b, '}'), nil
+}
+
+func (x SessionDetail) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *SessionDetail) UnmarshalJSON(data []byte) error {
+	*x = SessionDetail{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "session_id":
+			return json.Unmarshal(raw, &x.SessionID)
+		case "document_id":
+			return json.Unmarshal(raw, &x.DocumentID)
+		case "settings":
+			return json.Unmarshal(raw, &x.Settings)
+		case "message_count":
+			return json.Unmarshal(raw, &x.MessageCount)
+		case "checked_count":
+			return json.Unmarshal(raw, &x.CheckedCount)
+		case "thought_count":
+			return json.Unmarshal(raw, &x.ThoughtCount)
+		case "verdicts":
+			return json.Unmarshal(raw, &x.Verdicts)
+		case "turn_count":
+			return json.Unmarshal(raw, &x.TurnCount)
+		case "saved_turn_count":
+			return json.Unmarshal(raw, &x.SavedTurnCount)
+		case "unsaved_turn_count":
+			return json.Unmarshal(raw, &x.UnsavedTurnCount)
+		case "acked_thought":
+			return json.Unmarshal(raw, &x.AckedThought)
+		case "checking":
+			return json.Unmarshal(raw, &x.Checking)
+		case "created_at":
+			return json.Unmarshal(raw, &x.CreatedAt)
+		case "last_event_at":
+			return json.Unmarshal(raw, &x.LastEventAt)
+		case "metadata":
+			return json.Unmarshal(raw, &x.Metadata)
+		case "request":
+			return json.Unmarshal(raw, &x.Request)
+		case "turn_open":
+			return json.Unmarshal(raw, &x.TurnOpen)
+		case "files":
+			return json.Unmarshal(raw, &x.Files)
+		case "outcomes":
+			return json.Unmarshal(raw, &x.Outcomes)
+		case "thoughts":
+			return json.Unmarshal(raw, &x.Thoughts)
+		case "recent_moments":
+			return json.Unmarshal(raw, &x.RecentMoments)
+		case "turns_since_save":
+			return json.Unmarshal(raw, &x.TurnsSinceSave)
+		case "save_every_turns":
+			return json.Unmarshal(raw, &x.SaveEveryTurns)
+		}
+		return unknownKey("SessionDetail", k)
+	})
+}
+
+type SessionListResponse struct {
+	Items  []SessionSummary `json:"items"`
+	Total  int              `json:"total"`
+	Limit  int              `json:"limit"`
+	Offset int              `json:"offset"`
+	Totals SessionTotals    `json:"totals"`
+}
+
+func (x SessionListResponse) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"items\":"...)
+	b = append(b, '[')
+	for i0, e0 := range x.Items {
+		if i0 > 0 {
+			b = append(b, ',')
+		}
+		if b, err = e0.AppendJSON(b); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ']')
+	b = append(b, ",\"total\":"...)
+	b = strconv.AppendInt(b, int64(x.Total), 10)
+	b = append(b, ",\"limit\":"...)
+	b = strconv.AppendInt(b, int64(x.Limit), 10)
+	b = append(b, ",\"offset\":"...)
+	b = strconv.AppendInt(b, int64(x.Offset), 10)
+	b = append(b, ",\"totals\":"...)
+	if b, err = x.Totals.AppendJSON(b); err != nil {
+		return nil, err
+	}
+	return append(b, '}'), nil
+}
+
+func (x SessionListResponse) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *SessionListResponse) UnmarshalJSON(data []byte) error {
+	*x = SessionListResponse{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "items":
+			return json.Unmarshal(raw, &x.Items)
+		case "total":
+			return json.Unmarshal(raw, &x.Total)
+		case "limit":
+			return json.Unmarshal(raw, &x.Limit)
+		case "offset":
+			return json.Unmarshal(raw, &x.Offset)
+		case "totals":
+			return json.Unmarshal(raw, &x.Totals)
+		}
+		return unknownKey("SessionListResponse", k)
+	})
+}
+
+type SessionSearchHit struct {
+	SessionID string       `json:"session_id"`
+	Seq       int          `json:"seq"`
+	Role      string       `json:"role"`
+	At        PydanticTime `json:"at"`
+	Snippet   string       `json:"snippet"`
+	Score     Float        `json:"score"`
+}
+
+func (x SessionSearchHit) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"session_id\":"...)
+	if b, err = appendString(b, x.SessionID); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"seq\":"...)
+	b = strconv.AppendInt(b, int64(x.Seq), 10)
+	b = append(b, ",\"role\":"...)
+	if b, err = appendString(b, x.Role); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"at\":"...)
+	if b, err = x.At.AppendJSON(b); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"snippet\":"...)
+	if b, err = appendString(b, x.Snippet); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"score\":"...)
+	b = appendFloat(b, float64(x.Score))
+	return append(b, '}'), nil
+}
+
+func (x SessionSearchHit) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *SessionSearchHit) UnmarshalJSON(data []byte) error {
+	*x = SessionSearchHit{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "session_id":
+			return json.Unmarshal(raw, &x.SessionID)
+		case "seq":
+			return json.Unmarshal(raw, &x.Seq)
+		case "role":
+			return json.Unmarshal(raw, &x.Role)
+		case "at":
+			return json.Unmarshal(raw, &x.At)
+		case "snippet":
+			return json.Unmarshal(raw, &x.Snippet)
+		case "score":
+			return json.Unmarshal(raw, &x.Score)
+		}
+		return unknownKey("SessionSearchHit", k)
+	})
+}
+
+type SessionSearchResponse struct {
+	Hits []SessionSearchHit `json:"hits"`
+	More bool               `json:"more"`
+}
+
+func (x SessionSearchResponse) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"hits\":"...)
+	b = append(b, '[')
+	for i0, e0 := range x.Hits {
+		if i0 > 0 {
+			b = append(b, ',')
+		}
+		if b, err = e0.AppendJSON(b); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ']')
+	b = append(b, ",\"more\":"...)
+	b = strconv.AppendBool(b, x.More)
+	return append(b, '}'), nil
+}
+
+func (x SessionSearchResponse) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *SessionSearchResponse) UnmarshalJSON(data []byte) error {
+	*x = SessionSearchResponse{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "hits":
+			return json.Unmarshal(raw, &x.Hits)
+		case "more":
+			return json.Unmarshal(raw, &x.More)
+		}
+		return unknownKey("SessionSearchResponse", k)
+	})
+}
+
+type SessionSettings struct {
+	Document          bool      `json:"document"`
+	Thoughts          bool      `json:"thoughts"`
+	DropSavedTurns    bool      `json:"drop_saved_turns"`
+	IndexToolOutput   bool      `json:"index_tool_output"`
+	Tags              *[]string `json:"tags"`
+	Context           *string   `json:"context"`
+	Strategy          *string   `json:"strategy"`
+	ObservationScopes Any       `json:"observation_scopes"`
+}
+
+func (x SessionSettings) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"document\":"...)
+	b = strconv.AppendBool(b, x.Document)
+	b = append(b, ",\"thoughts\":"...)
+	b = strconv.AppendBool(b, x.Thoughts)
+	b = append(b, ",\"drop_saved_turns\":"...)
+	b = strconv.AppendBool(b, x.DropSavedTurns)
+	b = append(b, ",\"index_tool_output\":"...)
+	b = strconv.AppendBool(b, x.IndexToolOutput)
+	b = append(b, ",\"tags\":"...)
+	if x.Tags == nil {
+		b = append(b, "null"...)
+	} else {
+		b = append(b, '[')
+		for i0, e0 := range *x.Tags {
+			if i0 > 0 {
+				b = append(b, ',')
+			}
+			if b, err = appendString(b, e0); err != nil {
+				return nil, err
+			}
+		}
+		b = append(b, ']')
+	}
+	b = append(b, ",\"context\":"...)
+	if x.Context == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = appendString(b, (*x.Context)); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"strategy\":"...)
+	if x.Strategy == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = appendString(b, (*x.Strategy)); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"observation_scopes\":"...)
+	if b, err = x.ObservationScopes.AppendJSON(b); err != nil {
+		return nil, err
+	}
+	return append(b, '}'), nil
+}
+
+func (x SessionSettings) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *SessionSettings) UnmarshalJSON(data []byte) error {
+	*x = SessionSettings{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "document":
+			return json.Unmarshal(raw, &x.Document)
+		case "thoughts":
+			return json.Unmarshal(raw, &x.Thoughts)
+		case "drop_saved_turns":
+			return json.Unmarshal(raw, &x.DropSavedTurns)
+		case "index_tool_output":
+			return json.Unmarshal(raw, &x.IndexToolOutput)
+		case "tags":
+			return json.Unmarshal(raw, &x.Tags)
+		case "context":
+			return json.Unmarshal(raw, &x.Context)
+		case "strategy":
+			return json.Unmarshal(raw, &x.Strategy)
+		case "observation_scopes":
+			return json.Unmarshal(raw, &x.ObservationScopes)
+		}
+		return unknownKey("SessionSettings", k)
+	})
+}
+
+type SessionSummary struct {
+	SessionID        string          `json:"session_id"`
+	DocumentID       string          `json:"document_id"`
+	Settings         SessionSettings `json:"settings"`
+	MessageCount     int             `json:"message_count"`
+	CheckedCount     int             `json:"checked_count"`
+	ThoughtCount     int             `json:"thought_count"`
+	Verdicts         Map[int]        `json:"verdicts"`
+	TurnCount        int             `json:"turn_count"`
+	SavedTurnCount   int             `json:"saved_turn_count"`
+	UnsavedTurnCount int             `json:"unsaved_turn_count"`
+	AckedThought     int             `json:"acked_thought"`
+	Checking         bool            `json:"checking"`
+	CreatedAt        PydanticTime    `json:"created_at"`
+	LastEventAt      *PydanticTime   `json:"last_event_at"`
+	Metadata         Object          `json:"metadata"`
+}
+
+func (x SessionSummary) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"session_id\":"...)
+	if b, err = appendString(b, x.SessionID); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"document_id\":"...)
+	if b, err = appendString(b, x.DocumentID); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"settings\":"...)
+	if b, err = x.Settings.AppendJSON(b); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"message_count\":"...)
+	b = strconv.AppendInt(b, int64(x.MessageCount), 10)
+	b = append(b, ",\"checked_count\":"...)
+	b = strconv.AppendInt(b, int64(x.CheckedCount), 10)
+	b = append(b, ",\"thought_count\":"...)
+	b = strconv.AppendInt(b, int64(x.ThoughtCount), 10)
+	b = append(b, ",\"verdicts\":"...)
+	if b, err = x.Verdicts.AppendJSON(b); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"turn_count\":"...)
+	b = strconv.AppendInt(b, int64(x.TurnCount), 10)
+	b = append(b, ",\"saved_turn_count\":"...)
+	b = strconv.AppendInt(b, int64(x.SavedTurnCount), 10)
+	b = append(b, ",\"unsaved_turn_count\":"...)
+	b = strconv.AppendInt(b, int64(x.UnsavedTurnCount), 10)
+	b = append(b, ",\"acked_thought\":"...)
+	b = strconv.AppendInt(b, int64(x.AckedThought), 10)
+	b = append(b, ",\"checking\":"...)
+	b = strconv.AppendBool(b, x.Checking)
+	b = append(b, ",\"created_at\":"...)
+	if b, err = x.CreatedAt.AppendJSON(b); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"last_event_at\":"...)
+	if x.LastEventAt == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = x.LastEventAt.AppendJSON(b); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"metadata\":"...)
+	if b, err = x.Metadata.AppendJSON(b); err != nil {
+		return nil, err
+	}
+	return append(b, '}'), nil
+}
+
+func (x SessionSummary) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *SessionSummary) UnmarshalJSON(data []byte) error {
+	*x = SessionSummary{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "session_id":
+			return json.Unmarshal(raw, &x.SessionID)
+		case "document_id":
+			return json.Unmarshal(raw, &x.DocumentID)
+		case "settings":
+			return json.Unmarshal(raw, &x.Settings)
+		case "message_count":
+			return json.Unmarshal(raw, &x.MessageCount)
+		case "checked_count":
+			return json.Unmarshal(raw, &x.CheckedCount)
+		case "thought_count":
+			return json.Unmarshal(raw, &x.ThoughtCount)
+		case "verdicts":
+			return json.Unmarshal(raw, &x.Verdicts)
+		case "turn_count":
+			return json.Unmarshal(raw, &x.TurnCount)
+		case "saved_turn_count":
+			return json.Unmarshal(raw, &x.SavedTurnCount)
+		case "unsaved_turn_count":
+			return json.Unmarshal(raw, &x.UnsavedTurnCount)
+		case "acked_thought":
+			return json.Unmarshal(raw, &x.AckedThought)
+		case "checking":
+			return json.Unmarshal(raw, &x.Checking)
+		case "created_at":
+			return json.Unmarshal(raw, &x.CreatedAt)
+		case "last_event_at":
+			return json.Unmarshal(raw, &x.LastEventAt)
+		case "metadata":
+			return json.Unmarshal(raw, &x.Metadata)
+		}
+		return unknownKey("SessionSummary", k)
+	})
+}
+
+type SessionThought struct {
+	Seq    int                   `json:"seq"`
+	Number int                   `json:"number"`
+	Text   string                `json:"text"`
+	Source *SessionThoughtSource `json:"source"`
+}
+
+func (x SessionThought) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"seq\":"...)
+	b = strconv.AppendInt(b, int64(x.Seq), 10)
+	b = append(b, ",\"number\":"...)
+	b = strconv.AppendInt(b, int64(x.Number), 10)
+	b = append(b, ",\"text\":"...)
+	if b, err = appendString(b, x.Text); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"source\":"...)
+	if x.Source == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = x.Source.AppendJSON(b); err != nil {
+			return nil, err
+		}
+	}
+	return append(b, '}'), nil
+}
+
+func (x SessionThought) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *SessionThought) UnmarshalJSON(data []byte) error {
+	*x = SessionThought{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "seq":
+			return json.Unmarshal(raw, &x.Seq)
+		case "number":
+			return json.Unmarshal(raw, &x.Number)
+		case "text":
+			return json.Unmarshal(raw, &x.Text)
+		case "source":
+			return json.Unmarshal(raw, &x.Source)
+		}
+		return unknownKey("SessionThought", k)
+	})
+}
+
+type SessionThoughtSource struct {
+	DocumentID  string        `json:"document_id"`
+	Quote       string        `json:"quote"`
+	MentionedAt *PydanticTime `json:"mentioned_at"`
+}
+
+func (x SessionThoughtSource) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"document_id\":"...)
+	if b, err = appendString(b, x.DocumentID); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"quote\":"...)
+	if b, err = appendString(b, x.Quote); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"mentioned_at\":"...)
+	if x.MentionedAt == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = x.MentionedAt.AppendJSON(b); err != nil {
+			return nil, err
+		}
+	}
+	return append(b, '}'), nil
+}
+
+func (x SessionThoughtSource) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *SessionThoughtSource) UnmarshalJSON(data []byte) error {
+	*x = SessionThoughtSource{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "document_id":
+			return json.Unmarshal(raw, &x.DocumentID)
+		case "quote":
+			return json.Unmarshal(raw, &x.Quote)
+		case "mentioned_at":
+			return json.Unmarshal(raw, &x.MentionedAt)
+		}
+		return unknownKey("SessionThoughtSource", k)
+	})
+}
+
+type SessionTotals struct {
+	ThoughtCount int      `json:"thought_count"`
+	Verdicts     Map[int] `json:"verdicts"`
+}
+
+func (x SessionTotals) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"thought_count\":"...)
+	b = strconv.AppendInt(b, int64(x.ThoughtCount), 10)
+	b = append(b, ",\"verdicts\":"...)
+	if b, err = x.Verdicts.AppendJSON(b); err != nil {
+		return nil, err
+	}
+	return append(b, '}'), nil
+}
+
+func (x SessionTotals) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *SessionTotals) UnmarshalJSON(data []byte) error {
+	*x = SessionTotals{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "thought_count":
+			return json.Unmarshal(raw, &x.ThoughtCount)
+		case "verdicts":
+			return json.Unmarshal(raw, &x.Verdicts)
+		}
+		return unknownKey("SessionTotals", k)
+	})
+}
+
+type SessionTurnsResponse struct {
+	Items []Any `json:"items"`
+	More  bool  `json:"more"`
+}
+
+func (x SessionTurnsResponse) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"items\":"...)
+	b = append(b, '[')
+	for i0, e0 := range x.Items {
+		if i0 > 0 {
+			b = append(b, ',')
+		}
+		if b, err = e0.AppendJSON(b); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ']')
+	b = append(b, ",\"more\":"...)
+	b = strconv.AppendBool(b, x.More)
+	return append(b, '}'), nil
+}
+
+func (x SessionTurnsResponse) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *SessionTurnsResponse) UnmarshalJSON(data []byte) error {
+	*x = SessionTurnsResponse{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "items":
+			return json.Unmarshal(raw, &x.Items)
+		case "more":
+			return json.Unmarshal(raw, &x.More)
+		}
+		return unknownKey("SessionTurnsResponse", k)
+	})
+}
+
+type StatsSummaryResponse struct {
+	BankID               string                   `json:"bank_id"`
+	StartDate            string                   `json:"start_date"`
+	EndDate              string                   `json:"end_date"`
+	Hours                []MemoryTimeseriesBucket `json:"hours"`
+	Documents            *int                     `json:"documents"`
+	Harnesses            *[]SummaryCount          `json:"harnesses"`
+	Entities             *[]SummaryCount          `json:"entities"`
+	StrongestObservation *SummaryMemory           `json:"strongest_observation"`
+	FirstMemory          *SummaryMemory           `json:"first_memory"`
+}
+
+func (x StatsSummaryResponse) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"bank_id\":"...)
+	if b, err = appendString(b, x.BankID); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"start_date\":"...)
+	if b, err = appendString(b, x.StartDate); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"end_date\":"...)
+	if b, err = appendString(b, x.EndDate); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"hours\":"...)
+	b = append(b, '[')
+	for i0, e0 := range x.Hours {
+		if i0 > 0 {
+			b = append(b, ',')
+		}
+		if b, err = e0.AppendJSON(b); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ']')
+	b = append(b, ",\"documents\":"...)
+	if x.Documents == nil {
+		b = append(b, "null"...)
+	} else {
+		b = strconv.AppendInt(b, int64((*x.Documents)), 10)
+	}
+	b = append(b, ",\"harnesses\":"...)
+	if x.Harnesses == nil {
+		b = append(b, "null"...)
+	} else {
+		b = append(b, '[')
+		for i0, e0 := range *x.Harnesses {
+			if i0 > 0 {
+				b = append(b, ',')
+			}
+			if b, err = e0.AppendJSON(b); err != nil {
+				return nil, err
+			}
+		}
+		b = append(b, ']')
+	}
+	b = append(b, ",\"entities\":"...)
+	if x.Entities == nil {
+		b = append(b, "null"...)
+	} else {
+		b = append(b, '[')
+		for i0, e0 := range *x.Entities {
+			if i0 > 0 {
+				b = append(b, ',')
+			}
+			if b, err = e0.AppendJSON(b); err != nil {
+				return nil, err
+			}
+		}
+		b = append(b, ']')
+	}
+	b = append(b, ",\"strongest_observation\":"...)
+	if x.StrongestObservation == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = x.StrongestObservation.AppendJSON(b); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"first_memory\":"...)
+	if x.FirstMemory == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = x.FirstMemory.AppendJSON(b); err != nil {
+			return nil, err
+		}
+	}
+	return append(b, '}'), nil
+}
+
+func (x StatsSummaryResponse) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *StatsSummaryResponse) UnmarshalJSON(data []byte) error {
+	*x = StatsSummaryResponse{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "bank_id":
+			return json.Unmarshal(raw, &x.BankID)
+		case "start_date":
+			return json.Unmarshal(raw, &x.StartDate)
+		case "end_date":
+			return json.Unmarshal(raw, &x.EndDate)
+		case "hours":
+			return json.Unmarshal(raw, &x.Hours)
+		case "documents":
+			return json.Unmarshal(raw, &x.Documents)
+		case "harnesses":
+			return json.Unmarshal(raw, &x.Harnesses)
+		case "entities":
+			return json.Unmarshal(raw, &x.Entities)
+		case "strongest_observation":
+			return json.Unmarshal(raw, &x.StrongestObservation)
+		case "first_memory":
+			return json.Unmarshal(raw, &x.FirstMemory)
+		}
+		return unknownKey("StatsSummaryResponse", k)
+	})
+}
+
 type StrategyPreview struct {
 	Active       bool                  `json:"active"`
 	ClaimedCount int                   `json:"claimed_count"`
@@ -11728,6 +13798,79 @@ func (x *StrategyScopePreview) UnmarshalJSON(data []byte) error {
 			return json.Unmarshal(raw, &x.HandledBy)
 		}
 		return unknownKey("StrategyScopePreview", k)
+	})
+}
+
+type SummaryCount struct {
+	Name  string `json:"name"`
+	Count int    `json:"count"`
+}
+
+func (x SummaryCount) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"name\":"...)
+	if b, err = appendString(b, x.Name); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"count\":"...)
+	b = strconv.AppendInt(b, int64(x.Count), 10)
+	return append(b, '}'), nil
+}
+
+func (x SummaryCount) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *SummaryCount) UnmarshalJSON(data []byte) error {
+	*x = SummaryCount{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "name":
+			return json.Unmarshal(raw, &x.Name)
+		case "count":
+			return json.Unmarshal(raw, &x.Count)
+		}
+		return unknownKey("SummaryCount", k)
+	})
+}
+
+type SummaryMemory struct {
+	Text       string       `json:"text"`
+	Time       PydanticTime `json:"time"`
+	ProofCount *int         `json:"proof_count"`
+}
+
+func (x SummaryMemory) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"text\":"...)
+	if b, err = appendString(b, x.Text); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"time\":"...)
+	if b, err = x.Time.AppendJSON(b); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"proof_count\":"...)
+	if x.ProofCount == nil {
+		b = append(b, "null"...)
+	} else {
+		b = strconv.AppendInt(b, int64((*x.ProofCount)), 10)
+	}
+	return append(b, '}'), nil
+}
+
+func (x SummaryMemory) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *SummaryMemory) UnmarshalJSON(data []byte) error {
+	*x = SummaryMemory{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "text":
+			return json.Unmarshal(raw, &x.Text)
+		case "time":
+			return json.Unmarshal(raw, &x.Time)
+		case "proof_count":
+			return json.Unmarshal(raw, &x.ProofCount)
+		}
+		return unknownKey("SummaryMemory", k)
 	})
 }
 
@@ -11901,6 +14044,254 @@ func (x *TagItem) UnmarshalJSON(data []byte) error {
 	})
 }
 
+type ThoughtFeedback struct {
+	Verdict string `json:"verdict"`
+	Reason  string `json:"reason"`
+}
+
+func (x ThoughtFeedback) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"verdict\":"...)
+	if b, err = appendString(b, x.Verdict); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"reason\":"...)
+	if b, err = appendString(b, x.Reason); err != nil {
+		return nil, err
+	}
+	return append(b, '}'), nil
+}
+
+func (x ThoughtFeedback) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *ThoughtFeedback) UnmarshalJSON(data []byte) error {
+	*x = ThoughtFeedback{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "verdict":
+			return json.Unmarshal(raw, &x.Verdict)
+		case "reason":
+			return json.Unmarshal(raw, &x.Reason)
+		}
+		return unknownKey("ThoughtFeedback", k)
+	})
+}
+
+type ThoughtLog struct {
+	Seq         int                   `json:"seq"`
+	Number      int                   `json:"number"`
+	Text        string                `json:"text"`
+	Trigger     string                `json:"trigger"`
+	Moment      string                `json:"moment"`
+	TurnSeq     *int                  `json:"turn_seq"`
+	FromSeq     *int                  `json:"from_seq"`
+	MemoryIDs   []string              `json:"memory_ids"`
+	Source      *SessionThoughtSource `json:"source"`
+	Trace       *ThoughtTrace         `json:"trace"`
+	CreatedAt   PydanticTime          `json:"created_at"`
+	DeliveredAt *PydanticTime         `json:"delivered_at"`
+	Feedback    *ThoughtFeedback      `json:"feedback"`
+}
+
+func (x ThoughtLog) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"seq\":"...)
+	b = strconv.AppendInt(b, int64(x.Seq), 10)
+	b = append(b, ",\"number\":"...)
+	b = strconv.AppendInt(b, int64(x.Number), 10)
+	b = append(b, ",\"text\":"...)
+	if b, err = appendString(b, x.Text); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"trigger\":"...)
+	if b, err = appendString(b, x.Trigger); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"moment\":"...)
+	if b, err = appendString(b, x.Moment); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"turn_seq\":"...)
+	if x.TurnSeq == nil {
+		b = append(b, "null"...)
+	} else {
+		b = strconv.AppendInt(b, int64((*x.TurnSeq)), 10)
+	}
+	b = append(b, ",\"from_seq\":"...)
+	if x.FromSeq == nil {
+		b = append(b, "null"...)
+	} else {
+		b = strconv.AppendInt(b, int64((*x.FromSeq)), 10)
+	}
+	b = append(b, ",\"memory_ids\":"...)
+	b = append(b, '[')
+	for i0, e0 := range x.MemoryIDs {
+		if i0 > 0 {
+			b = append(b, ',')
+		}
+		if b, err = appendString(b, e0); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ']')
+	b = append(b, ",\"source\":"...)
+	if x.Source == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = x.Source.AppendJSON(b); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"trace\":"...)
+	if x.Trace == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = x.Trace.AppendJSON(b); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"created_at\":"...)
+	if b, err = x.CreatedAt.AppendJSON(b); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"delivered_at\":"...)
+	if x.DeliveredAt == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = x.DeliveredAt.AppendJSON(b); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"feedback\":"...)
+	if x.Feedback == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = x.Feedback.AppendJSON(b); err != nil {
+			return nil, err
+		}
+	}
+	return append(b, '}'), nil
+}
+
+func (x ThoughtLog) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *ThoughtLog) UnmarshalJSON(data []byte) error {
+	*x = ThoughtLog{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "seq":
+			return json.Unmarshal(raw, &x.Seq)
+		case "number":
+			return json.Unmarshal(raw, &x.Number)
+		case "text":
+			return json.Unmarshal(raw, &x.Text)
+		case "trigger":
+			return json.Unmarshal(raw, &x.Trigger)
+		case "moment":
+			return json.Unmarshal(raw, &x.Moment)
+		case "turn_seq":
+			return json.Unmarshal(raw, &x.TurnSeq)
+		case "from_seq":
+			return json.Unmarshal(raw, &x.FromSeq)
+		case "memory_ids":
+			return json.Unmarshal(raw, &x.MemoryIDs)
+		case "source":
+			return json.Unmarshal(raw, &x.Source)
+		case "trace":
+			return json.Unmarshal(raw, &x.Trace)
+		case "created_at":
+			return json.Unmarshal(raw, &x.CreatedAt)
+		case "delivered_at":
+			return json.Unmarshal(raw, &x.DeliveredAt)
+		case "feedback":
+			return json.Unmarshal(raw, &x.Feedback)
+		}
+		return unknownKey("ThoughtLog", k)
+	})
+}
+
+type ThoughtTrace struct {
+	Question   string        `json:"question"`
+	Context    string        `json:"context"`
+	Steps      []TraceStep   `json:"steps"`
+	Memories   []TraceMemory `json:"memories"`
+	Answer     string        `json:"answer"`
+	QuoteScore *Float        `json:"quote_score"`
+	ReflectMs  int           `json:"reflect_ms"`
+}
+
+func (x ThoughtTrace) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"question\":"...)
+	if b, err = appendString(b, x.Question); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"context\":"...)
+	if b, err = appendString(b, x.Context); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"steps\":"...)
+	b = append(b, '[')
+	for i0, e0 := range x.Steps {
+		if i0 > 0 {
+			b = append(b, ',')
+		}
+		if b, err = e0.AppendJSON(b); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ']')
+	b = append(b, ",\"memories\":"...)
+	b = append(b, '[')
+	for i0, e0 := range x.Memories {
+		if i0 > 0 {
+			b = append(b, ',')
+		}
+		if b, err = e0.AppendJSON(b); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ']')
+	b = append(b, ",\"answer\":"...)
+	if b, err = appendString(b, x.Answer); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"quote_score\":"...)
+	if x.QuoteScore == nil {
+		b = append(b, "null"...)
+	} else {
+		b = appendFloat(b, float64((*x.QuoteScore)))
+	}
+	b = append(b, ",\"reflect_ms\":"...)
+	b = strconv.AppendInt(b, int64(x.ReflectMs), 10)
+	return append(b, '}'), nil
+}
+
+func (x ThoughtTrace) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *ThoughtTrace) UnmarshalJSON(data []byte) error {
+	*x = ThoughtTrace{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "question":
+			return json.Unmarshal(raw, &x.Question)
+		case "context":
+			return json.Unmarshal(raw, &x.Context)
+		case "steps":
+			return json.Unmarshal(raw, &x.Steps)
+		case "memories":
+			return json.Unmarshal(raw, &x.Memories)
+		case "answer":
+			return json.Unmarshal(raw, &x.Answer)
+		case "quote_score":
+			return json.Unmarshal(raw, &x.QuoteScore)
+		case "reflect_ms":
+			return json.Unmarshal(raw, &x.ReflectMs)
+		}
+		return unknownKey("ThoughtTrace", k)
+	})
+}
+
 type TokenUsage struct {
 	InputTokens    int `json:"input_tokens"`
 	OutputTokens   int `json:"output_tokens"`
@@ -11944,6 +14335,214 @@ func (x *TokenUsage) UnmarshalJSON(data []byte) error {
 	})
 }
 
+type ToolCall struct {
+	ID       string           `json:"id"`
+	Type     string           `json:"type"`
+	Function ToolCallFunction `json:"function"`
+}
+
+func (x ToolCall) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"id\":"...)
+	if b, err = appendString(b, x.ID); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"type\":"...)
+	if b, err = appendString(b, x.Type); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"function\":"...)
+	if b, err = x.Function.AppendJSON(b); err != nil {
+		return nil, err
+	}
+	return append(b, '}'), nil
+}
+
+func (x ToolCall) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *ToolCall) UnmarshalJSON(data []byte) error {
+	*x = ToolCall{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "id":
+			return json.Unmarshal(raw, &x.ID)
+		case "type":
+			return json.Unmarshal(raw, &x.Type)
+		case "function":
+			return json.Unmarshal(raw, &x.Function)
+		}
+		return unknownKey("ToolCall", k)
+	})
+}
+
+type ToolCallFunction struct {
+	Name      string `json:"name"`
+	Arguments Any    `json:"arguments"`
+}
+
+func (x ToolCallFunction) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"name\":"...)
+	if b, err = appendString(b, x.Name); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"arguments\":"...)
+	if b, err = x.Arguments.AppendJSON(b); err != nil {
+		return nil, err
+	}
+	return append(b, '}'), nil
+}
+
+func (x ToolCallFunction) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *ToolCallFunction) UnmarshalJSON(data []byte) error {
+	*x = ToolCallFunction{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "name":
+			return json.Unmarshal(raw, &x.Name)
+		case "arguments":
+			return json.Unmarshal(raw, &x.Arguments)
+		}
+		return unknownKey("ToolCallFunction", k)
+	})
+}
+
+type ToolTurn struct {
+	Seq        int          `json:"seq"`
+	ID         string       `json:"id"`
+	At         PydanticTime `json:"at"`
+	Content    string       `json:"content"`
+	Role       string       `json:"role"`
+	ToolCallID string       `json:"tool_call_id"`
+	IsError    bool         `json:"is_error"`
+}
+
+func (x ToolTurn) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"seq\":"...)
+	b = strconv.AppendInt(b, int64(x.Seq), 10)
+	b = append(b, ",\"id\":"...)
+	if b, err = appendString(b, x.ID); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"at\":"...)
+	if b, err = x.At.AppendJSON(b); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"content\":"...)
+	if b, err = appendString(b, x.Content); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"role\":"...)
+	if b, err = appendString(b, x.Role); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"tool_call_id\":"...)
+	if b, err = appendString(b, x.ToolCallID); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"is_error\":"...)
+	b = strconv.AppendBool(b, x.IsError)
+	return append(b, '}'), nil
+}
+
+func (x ToolTurn) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *ToolTurn) UnmarshalJSON(data []byte) error {
+	*x = ToolTurn{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "seq":
+			return json.Unmarshal(raw, &x.Seq)
+		case "id":
+			return json.Unmarshal(raw, &x.ID)
+		case "at":
+			return json.Unmarshal(raw, &x.At)
+		case "content":
+			return json.Unmarshal(raw, &x.Content)
+		case "role":
+			return json.Unmarshal(raw, &x.Role)
+		case "tool_call_id":
+			return json.Unmarshal(raw, &x.ToolCallID)
+		case "is_error":
+			return json.Unmarshal(raw, &x.IsError)
+		}
+		return unknownKey("ToolTurn", k)
+	})
+}
+
+type TraceMemory struct {
+	ID   string `json:"id"`
+	Text string `json:"text"`
+}
+
+func (x TraceMemory) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"id\":"...)
+	if b, err = appendString(b, x.ID); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"text\":"...)
+	if b, err = appendString(b, x.Text); err != nil {
+		return nil, err
+	}
+	return append(b, '}'), nil
+}
+
+func (x TraceMemory) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *TraceMemory) UnmarshalJSON(data []byte) error {
+	*x = TraceMemory{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "id":
+			return json.Unmarshal(raw, &x.ID)
+		case "text":
+			return json.Unmarshal(raw, &x.Text)
+		}
+		return unknownKey("TraceMemory", k)
+	})
+}
+
+type TraceStep struct {
+	Kind   string `json:"kind"`
+	Ms     int    `json:"ms"`
+	Detail string `json:"detail"`
+}
+
+func (x TraceStep) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"kind\":"...)
+	if b, err = appendString(b, x.Kind); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"ms\":"...)
+	b = strconv.AppendInt(b, int64(x.Ms), 10)
+	b = append(b, ",\"detail\":"...)
+	if b, err = appendString(b, x.Detail); err != nil {
+		return nil, err
+	}
+	return append(b, '}'), nil
+}
+
+func (x TraceStep) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *TraceStep) UnmarshalJSON(data []byte) error {
+	*x = TraceStep{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "kind":
+			return json.Unmarshal(raw, &x.Kind)
+		case "ms":
+			return json.Unmarshal(raw, &x.Ms)
+		case "detail":
+			return json.Unmarshal(raw, &x.Detail)
+		}
+		return unknownKey("TraceStep", k)
+	})
+}
+
 type UpdateDocumentResponse struct {
 	Success bool `json:"success"`
 }
@@ -11964,6 +14563,58 @@ func (x *UpdateDocumentResponse) UnmarshalJSON(data []byte) error {
 			return json.Unmarshal(raw, &x.Success)
 		}
 		return unknownKey("UpdateDocumentResponse", k)
+	})
+}
+
+type UserTurn struct {
+	Seq     int          `json:"seq"`
+	ID      string       `json:"id"`
+	At      PydanticTime `json:"at"`
+	Content string       `json:"content"`
+	Role    string       `json:"role"`
+}
+
+func (x UserTurn) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"seq\":"...)
+	b = strconv.AppendInt(b, int64(x.Seq), 10)
+	b = append(b, ",\"id\":"...)
+	if b, err = appendString(b, x.ID); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"at\":"...)
+	if b, err = x.At.AppendJSON(b); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"content\":"...)
+	if b, err = appendString(b, x.Content); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"role\":"...)
+	if b, err = appendString(b, x.Role); err != nil {
+		return nil, err
+	}
+	return append(b, '}'), nil
+}
+
+func (x UserTurn) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *UserTurn) UnmarshalJSON(data []byte) error {
+	*x = UserTurn{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "seq":
+			return json.Unmarshal(raw, &x.Seq)
+		case "id":
+			return json.Unmarshal(raw, &x.ID)
+		case "at":
+			return json.Unmarshal(raw, &x.At)
+		case "content":
+			return json.Unmarshal(raw, &x.Content)
+		case "role":
+			return json.Unmarshal(raw, &x.Role)
+		}
+		return unknownKey("UserTurn", k)
 	})
 }
 
@@ -12390,6 +15041,7 @@ func (x *WebhookResponse) UnmarshalJSON(data []byte) error {
 }
 
 var models = map[string]func() Model{
+	"AssistantTurn":                      func() Model { return new(AssistantTurn) },
 	"AsyncOperationSubmitResponse":       func() Model { return new(AsyncOperationSubmitResponse) },
 	"AuditLogEntry":                      func() Model { return new(AuditLogEntry) },
 	"AuditLogListResponse":               func() Model { return new(AuditLogListResponse) },
@@ -12425,11 +15077,13 @@ var models = map[string]func() Model{
 	"CreatePageResponse":                 func() Model { return new(CreatePageResponse) },
 	"DefaultScopesPreview":               func() Model { return new(DefaultScopesPreview) },
 	"DeleteDocumentResponse":             func() Model { return new(DeleteDocumentResponse) },
+	"DeleteDocumentsResponse":            func() Model { return new(DeleteDocumentsResponse) },
 	"DeleteOperationResponse":            func() Model { return new(DeleteOperationResponse) },
 	"DeleteResponse":                     func() Model { return new(DeleteResponse) },
 	"DirectiveListResponse":              func() Model { return new(DirectiveListResponse) },
 	"DirectiveResponse":                  func() Model { return new(DirectiveResponse) },
 	"DispositionTraits":                  func() Model { return new(DispositionTraits) },
+	"DocumentDeleteCounts":               func() Model { return new(DocumentDeleteCounts) },
 	"DocumentEvent":                      func() Model { return new(DocumentEvent) },
 	"DocumentExportSubmitResponse":       func() Model { return new(DocumentExportSubmitResponse) },
 	"DocumentHistoryResponse":            func() Model { return new(DocumentHistoryResponse) },
@@ -12451,8 +15105,11 @@ var models = map[string]func() Model{
 	"ExtractedFactAttachment":            func() Model { return new(ExtractedFactAttachment) },
 	"ExtractionChunk":                    func() Model { return new(ExtractionChunk) },
 	"FeaturesInfo":                       func() Model { return new(FeaturesInfo) },
+	"FileChange":                         func() Model { return new(FileChange) },
 	"FileRetainResponse":                 func() Model { return new(FileRetainResponse) },
+	"GetMemoryUnitsResponse":             func() Model { return new(GetMemoryUnitsResponse) },
 	"GraphDataResponse":                  func() Model { return new(GraphDataResponse) },
+	"InvalidateMemoriesResponse":         func() Model { return new(InvalidateMemoriesResponse) },
 	"KnowledgeBankConfigResponse":        func() Model { return new(KnowledgeBankConfigResponse) },
 	"KnowledgeBankListResponse":          func() Model { return new(KnowledgeBankListResponse) },
 	"KnowledgeBankOverrides":             func() Model { return new(KnowledgeBankOverrides) },
@@ -12497,8 +15154,11 @@ var models = map[string]func() Model{
 	"MemoryGraphNode":                    func() Model { return new(MemoryGraphNode) },
 	"MemoryGraphNodeData":                func() Model { return new(MemoryGraphNodeData) },
 	"MemoryGraphTableRow":                func() Model { return new(MemoryGraphTableRow) },
+	"MemoryInvalidateResult":             func() Model { return new(MemoryInvalidateResult) },
 	"MemoryTimeseriesBucket":             func() Model { return new(MemoryTimeseriesBucket) },
 	"MemoryUnitListItem":                 func() Model { return new(MemoryUnitListItem) },
+	"MemoryUnitResponse":                 func() Model { return new(MemoryUnitResponse) },
+	"MemoryUnitSourceMemory":             func() Model { return new(MemoryUnitSourceMemory) },
 	"MentalModelDeltaOperations":         func() Model { return new(MentalModelDeltaOperations) },
 	"MentalModelDryRunRefreshResult":     func() Model { return new(MentalModelDryRunRefreshResult) },
 	"MentalModelFactCounts":              func() Model { return new(MentalModelFactCounts) },
@@ -12508,8 +15168,12 @@ var models = map[string]func() Model{
 	"MentalModelRefreshWindow":           func() Model { return new(MentalModelRefreshWindow) },
 	"MentalModelResponse":                func() Model { return new(MentalModelResponse) },
 	"MentalModelRetraction":              func() Model { return new(MentalModelRetraction) },
+	"MentalModelSearchResponse":          func() Model { return new(MentalModelSearchResponse) },
+	"MentalModelSearchResult":            func() Model { return new(MentalModelSearchResult) },
 	"MentalModelTraceToolCall":           func() Model { return new(MentalModelTraceToolCall) },
 	"MentalModelTrigger-Output":          func() Model { return new(MentalModelTrigger) },
+	"ModelCall":                          func() Model { return new(ModelCall) },
+	"MomentRecord":                       func() Model { return new(MomentRecord) },
 	"ObservationIdSample":                func() Model { return new(ObservationIdSample) },
 	"ObservationScope":                   func() Model { return new(ObservationScope) },
 	"ObservationScopesResponse":          func() Model { return new(ObservationScopesResponse) },
@@ -12526,6 +15190,7 @@ var models = map[string]func() Model{
 	"PageResponse":                       func() Model { return new(PageResponse) },
 	"PageSearchResponse":                 func() Model { return new(PageSearchResponse) },
 	"PageSearchResult":                   func() Model { return new(PageSearchResult) },
+	"PageSearchScores":                   func() Model { return new(PageSearchScores) },
 	"PageTreeResponse":                   func() Model { return new(PageTreeResponse) },
 	"PromptBlockModel":                   func() Model { return new(PromptBlockModel) },
 	"PromptMessageModel":                 func() Model { return new(PromptMessageModel) },
@@ -12547,16 +15212,39 @@ var models = map[string]func() Model{
 	"RetainResponse":                     func() Model { return new(RetainResponse) },
 	"RetryOperationResponse":             func() Model { return new(RetryOperationResponse) },
 	"RunSettingModel":                    func() Model { return new(RunSettingModel) },
+	"SessionAppendResponse":              func() Model { return new(SessionAppendResponse) },
+	"SessionDetail":                      func() Model { return new(SessionDetail) },
+	"SessionListResponse":                func() Model { return new(SessionListResponse) },
+	"SessionSearchHit":                   func() Model { return new(SessionSearchHit) },
+	"SessionSearchResponse":              func() Model { return new(SessionSearchResponse) },
+	"SessionSettings":                    func() Model { return new(SessionSettings) },
+	"SessionSummary":                     func() Model { return new(SessionSummary) },
+	"SessionThought":                     func() Model { return new(SessionThought) },
+	"SessionThoughtSource":               func() Model { return new(SessionThoughtSource) },
+	"SessionTotals":                      func() Model { return new(SessionTotals) },
+	"SessionTurnsResponse":               func() Model { return new(SessionTurnsResponse) },
+	"StatsSummaryResponse":               func() Model { return new(StatsSummaryResponse) },
 	"StrategyPreview":                    func() Model { return new(StrategyPreview) },
 	"StrategyRulePreview":                func() Model { return new(StrategyRulePreview) },
 	"StrategyScopePreview":               func() Model { return new(StrategyScopePreview) },
+	"SummaryCount":                       func() Model { return new(SummaryCount) },
+	"SummaryMemory":                      func() Model { return new(SummaryMemory) },
 	"TagGroupAnd-Output":                 func() Model { return new(TagGroupAnd) },
 	"TagGroupLeaf":                       func() Model { return new(TagGroupLeaf) },
 	"TagGroupNot-Output":                 func() Model { return new(TagGroupNot) },
 	"TagGroupOr-Output":                  func() Model { return new(TagGroupOr) },
 	"TagItem":                            func() Model { return new(TagItem) },
+	"ThoughtFeedback":                    func() Model { return new(ThoughtFeedback) },
+	"ThoughtLog":                         func() Model { return new(ThoughtLog) },
+	"ThoughtTrace":                       func() Model { return new(ThoughtTrace) },
 	"TokenUsage":                         func() Model { return new(TokenUsage) },
+	"ToolCall":                           func() Model { return new(ToolCall) },
+	"ToolCallFunction":                   func() Model { return new(ToolCallFunction) },
+	"ToolTurn":                           func() Model { return new(ToolTurn) },
+	"TraceMemory":                        func() Model { return new(TraceMemory) },
+	"TraceStep":                          func() Model { return new(TraceStep) },
 	"UpdateDocumentResponse":             func() Model { return new(UpdateDocumentResponse) },
+	"UserTurn":                           func() Model { return new(UserTurn) },
 	"VersionResponse":                    func() Model { return new(VersionResponse) },
 	"WebhookDeliveryListResponse":        func() Model { return new(WebhookDeliveryListResponse) },
 	"WebhookDeliveryResponse":            func() Model { return new(WebhookDeliveryResponse) },

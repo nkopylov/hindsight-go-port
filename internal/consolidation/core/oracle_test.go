@@ -309,16 +309,11 @@ func pairSet(ps [][]string) func(f, o string) bool {
 	}
 }
 
-func genTimes(r *rand.Rand) []any {
-	out := make([]any, r.IntN(5))
-	for i := range out {
-		if r.IntN(4) == 0 {
-			out[i] = nil
-		} else {
-			out[i] = pick(r, isoVocab)
-		}
+func genTime(r *rand.Rand) any {
+	if r.IntN(4) == 0 {
+		return nil
 	}
-	return out
+	return pick(r, isoVocab)
 }
 
 func genISO(r *rand.Rand) any {
@@ -423,11 +418,11 @@ var targets = map[string]func(r *rand.Rand) oracletest.Case{
 		return oracletest.Case{Fn: "consolidation.norm_obs_text", Args: map[string]any{"text": text},
 			Want: func() any { return NormObsText(text) }}
 	},
-	"latest_time": func(r *rand.Rand) oracletest.Case {
-		values := genTimes(r)
-		return oracletest.Case{Fn: "consolidation.latest_time", Args: map[string]any{"values": values},
+	"stated_at": func(r *rand.Rand) oracletest.Case {
+		v := genTime(r)
+		return oracletest.Case{Fn: "consolidation.stated_at", Args: map[string]any{"mentioned_at": v},
 			Want: func() any {
-				d, err := LatestTime(values...)
+				d, err := StatedAt(v)
 				if err != nil {
 					return raised(err)
 				}
@@ -463,10 +458,11 @@ var targets = map[string]func(r *rand.Rand) oracletest.Case{
 		for _, id := range slices.Sorted(maps.Keys(states)) {
 			notes = append(notes, FactNote{id, states[id]})
 		}
-		after, marked := genPairs(r), genPairs(r)
+		after, withNotes := genPairs(r), r.IntN(3) != 0
 		return oracletest.Case{Fn: "consolidation.to_actions",
-			Args: map[string]any{"response": resp, "pool_text": pool, "earlier_states": states, "stated_after": after, "marked": marked},
-			Want: func() any { return orRaise(clone(resp).ToActions(pool, notes, pairSet(after), pairSet(marked))) }}
+			Args: map[string]any{"response": resp, "pool_text": pool, "earlier_states": states, "stated_after": after,
+				"earlier_state_notes": withNotes},
+			Want: func() any { return orRaise(clone(resp).ToActions(pool, notes, pairSet(after), withNotes)) }}
 	},
 	"aggregate_source_fields": func(r *rand.Rand) oracletest.Case {
 		var sources []SourceFields

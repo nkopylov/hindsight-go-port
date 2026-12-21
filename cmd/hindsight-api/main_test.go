@@ -74,11 +74,11 @@ func TestClaimFilterSkipTypes(t *testing.T) {
 		skip string
 		want []string
 	}{
-		{"", []string{"retain", "graph_maintenance", "consolidation", "refresh_mental_model", "webhook_delivery"}},
-		{" , ", []string{"retain", "graph_maintenance", "consolidation", "refresh_mental_model", "webhook_delivery"}},
-		{"refresh_mental_model,webhook_delivery", []string{"retain", "graph_maintenance", "consolidation"}},
-		{" consolidation , graph_maintenance ", []string{"retain", "refresh_mental_model", "webhook_delivery"}},
-		{"retain,graph_maintenance,consolidation,refresh_mental_model,webhook_delivery", []string{}},
+		{"", []string{"retain", "graph_maintenance", "consolidation", "refresh_mental_model", "webhook_delivery", "session_sync", "delete_documents"}},
+		{" , ", []string{"retain", "graph_maintenance", "consolidation", "refresh_mental_model", "webhook_delivery", "session_sync", "delete_documents"}},
+		{"refresh_mental_model,webhook_delivery", []string{"retain", "graph_maintenance", "consolidation", "session_sync", "delete_documents"}},
+		{" consolidation , graph_maintenance ", []string{"retain", "refresh_mental_model", "webhook_delivery", "session_sync", "delete_documents"}},
+		{"retain,graph_maintenance,consolidation,refresh_mental_model,webhook_delivery,session_sync,delete_documents", []string{}},
 	} {
 		env := []string{on, id, envSkipTypes + "=" + c.skip}
 		cfg := loadCfg(t, env...)

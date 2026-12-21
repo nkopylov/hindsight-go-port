@@ -3,10 +3,14 @@
 package delta
 
 import (
+	"fmt"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
+	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
+	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 	"github.com/nkopylov/hindsight-go-port/prompts"
 )
@@ -107,11 +111,66 @@ func pyFloorDiv(a, b int) int {
 }
 
 // Fact is one fact line of a prompt. ID and Type are the str() of the reference's values, "" when
-// the key is absent.
+// the key is absent. The dates are the raw values of occurred_start, occurred_end and mentioned_at,
+// nil when absent.
 type Fact struct {
 	ID   string
 	Type string
 	Text string
+
+	OccurredStart, OccurredEnd, MentionedAt any
+}
+
+func pyStr(v any) string {
+	if s, ok := v.(string); ok {
+		return s
+	}
+	return pyval.Repr(v)
+}
+
+// shortDate is a date as a model reads it: the day in tz, plus HH:MM unless the time is a day's
+// edge; a value fromisoformat rejects comes back as its str(). ok is false for a falsy value.
+func shortDate(v any, tz *time.Location) (string, bool) {
+	if !pyval.Truthy(v) {
+		return "", false
+	}
+	d, err := pyiso.FromISOFormat(pyStr(v))
+	if err != nil {
+		return pyStr(v), true
+	}
+	y, mo, day, h, mi := d.Year, d.Month, d.Day, d.Hour, d.Minute
+	if d.Aware {
+		t := d.Time().In(tz)
+		y, mo, day, h, mi = t.Year(), int(t.Month()), t.Day(), t.Hour(), t.Minute()
+	}
+	date := fmt.Sprintf("%04d-%02d-%02d", y, mo, day)
+	if (h == 0 && mi == 0) || (h == 23 && mi == 59) {
+		return date, true
+	}
+	return fmt.Sprintf("%s %02d:%02d", date, h, mi), true
+}
+
+// FactDates is a fact's dates as a model reads them, e.g. "occurred 2025-06-01; mentioned
+// 2025-06-03", or "". A nil tz is UTC.
+func FactDates(f Fact, tz *time.Location) string {
+	if tz == nil {
+		tz = time.UTC
+	}
+	start, hasStart := shortDate(f.OccurredStart, tz)
+	end, hasEnd := shortDate(f.OccurredEnd, tz)
+	said, hasSaid := shortDate(f.MentionedAt, tz)
+	var dates []string
+	if hasStart {
+		occurred := "occurred " + start
+		if hasEnd && end != start {
+			occurred += " to " + end
+		}
+		dates = append(dates, occurred)
+	}
+	if hasSaid {
+		dates = append(dates, "mentioned "+said)
+	}
+	return strings.Join(dates, "; ")
 }
 
 func factText(f Fact) string {
@@ -127,13 +186,19 @@ type DeltaPrompt struct {
 	MaxInputTokens      *int
 	DocumentTokens      *int
 	DocumentBudget      *int
+	// TZ is the zone fact dates are shown in; nil is UTC.
+	TZ *time.Location
 }
 
 // StructuredDeltaPrompt renders M.DELTA_USER.
 func StructuredDeltaPrompt(enc *tokenizer.Encoding, p DeltaPrompt) string {
 	lines := make([]string, 0, len(p.SupportingFacts))
 	for _, f := range p.SupportingFacts {
-		lines = append(lines, "- ["+f.Type+":"+f.ID+"] "+factText(f))
+		line := "- [" + f.Type + ":" + f.ID + "] "
+		if dates := FactDates(f, p.TZ); dates != "" {
+			line += "(" + dates + ") "
+		}
+		lines = append(lines, line+factText(f))
 	}
 	factsBlock := "(no supporting facts retrieved)"
 	if len(lines) > 0 {

@@ -187,7 +187,15 @@ func contentJSON(c Content) any {
 	return om("content", c.Content, "context", c.Context, "event_date", dtOut(c.EventDate), "metadata", c.Metadata,
 		"entities", c.Entities, "resolve_entities", c.ResolveEntities, "tags", tags,
 		"attachment_filenames", c.AttachmentFilenames, "observation_scopes", c.ObservationScopes,
-		"event_date_defaulted", c.EventDateDefaulted)
+		"event_date_defaulted", c.EventDateDefaulted, "context_before", c.ContextBefore, "context_after", c.ContextAfter,
+		"document_chunk_index", optInt(c.DocumentChunkIndex), "document_chunk_count", optInt(c.DocumentChunkCount))
+}
+
+func optInt(p *int) any {
+	if p == nil {
+		return nil
+	}
+	return int64(*p)
 }
 
 func nowOf(a *pyjson.OrderedMap) time.Time {
@@ -669,16 +677,29 @@ var targets = []target{
 			for _, c := range listOf(arg(a, "chunks")) {
 				chunks = append(chunks, c.(string))
 			}
-			out, m := BuildDeltaContents(contents, chunks, intsOf(arg(a, "to_process")))
+			out, m := BuildDeltaContents(contents, chunks, intsOf(arg(a, "to_process")), nil)
 			items := []any{}
 			for _, c := range out {
-				items = append(items, []any{c.Content, c.Context})
+				items = append(items, []any{c.Content, c.Context, c.ContextBefore, c.ContextAfter,
+					int64(*c.DocumentChunkIndex), int64(*c.DocumentChunkCount)})
 			}
 			pairs := []any{}
 			for i := range len(out) {
 				pairs = append(pairs, []any{int64(i), int64(m[i])})
 			}
 			return []any{items, pairs}
+		},
+	},
+	{
+		fn:  "retain.chunk_ends_body",
+		gen: genChunkEndsBody,
+		local: func(a *pyjson.OrderedMap) any {
+			var prev *string
+			if v, ok := a.Get("previous"); ok && v != nil {
+				s := v.(string)
+				prev = &s
+			}
+			return ChunkEndsBody(arg(a, "body").(string), arg(a, "chunk").(string), prev)
 		},
 	},
 	{
@@ -876,4 +897,49 @@ func hashMap(v any) map[int]*string {
 		out[int(pair[0].(int64))] = h
 	}
 	return out
+}
+
+func genChunkEndsBody(r *rand.Rand) *pyjson.OrderedMap {
+	words := []string{"continue", "hi", "Grüße", "日本", "ok", "the end", "x"}
+	n := 1 + r.IntN(5)
+	entries := make([]any, n)
+	for i := range entries {
+		text := ""
+		for range 1 + r.IntN(4) {
+			text += words[r.IntN(len(words))] + " "
+		}
+		entries[i] = om("role", []string{"user", "assistant"}[i%2], "content", text)
+	}
+	dump := func(v []any) string {
+		if r.IntN(3) == 0 {
+			lines := []string{}
+			for _, e := range v {
+				s, _ := pyjson.Dumps(e, pyjson.Options{})
+				lines = append(lines, s)
+			}
+			return strings.Join(lines, "\n")
+		}
+		s, _ := pyjson.Dumps(v, pyjson.Options{EnsureASCII: r.IntN(2) == 0})
+		return s
+	}
+	body := dump(entries)
+	if r.IntN(5) == 0 {
+		body = "prose " + strings.Repeat(words[r.IntN(len(words))]+" ", 1+r.IntN(6))
+	}
+	lo := r.IntN(n)
+	hi := lo + 1 + r.IntN(n-lo)
+	chunk := dump(entries[lo:hi])
+	switch r.IntN(5) {
+	case 0:
+		rs := []rune(body)
+		chunk = string(rs[r.IntN(len(rs)):])
+	case 1:
+		cut := om("role", "user", "content", "cut "+words[r.IntN(len(words))])
+		chunk = dump([]any{cut})
+	}
+	a := om("body", body, "chunk", chunk)
+	if lo > 0 && r.IntN(2) == 0 {
+		a.Set("previous", dump(entries[r.IntN(lo):lo]))
+	}
+	return a
 }

@@ -2,70 +2,52 @@
 {"bank_id":"s21g-prefix","canonical_name":"Bastian Fenwright","entity_kind":"regular","first_seen":"T0-12477599.970000","id":"E2","last_seen":"T0-12477599.970000","mention_count":1,"metadata":{}}
 {"bank_id":"s21g-prefix","canonical_name":"Bastian Sallow","entity_kind":"regular","first_seen":"T0-21635999.970000","id":"E3","last_seen":"T0-21635999.960000","mention_count":1,"metadata":{}}
 {"bank_id":"s21g-prefix","canonical_name":"Casimir Okonkwo-Hart","entity_kind":"regular","first_seen":"T0-18179999.960000","id":"E4","last_seen":"T0-18179999.960000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"Chapel of Saint Odo","entity_kind":"regular","first_seen":"T0-18784800.000000","id":"E5","last_seen":"T0-18784800.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"Corvin Ambry","entity_kind":"regular","first_seen":"T0-15242399.990000","id":"E6","last_seen":"T0-15242399.990000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"Corvin Vey","entity_kind":"regular","first_seen":"T0-24487199.990000","id":"E7","last_seen":"T0-24487199.980000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"Dorian Quint","entity_kind":"regular","first_seen":"T0-18784800.000000","id":"E8","last_seen":"T0-18784800.000000","mention_count":2,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"Edric Ambry","entity_kind":"regular","first_seen":"T0-24573600.000000","id":"E9","last_seen":"T0-21463199.940000","mention_count":2,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"Fenna Lowe","entity_kind":"regular","first_seen":"T0-18698399.990000","id":"E10","last_seen":"T0-18698399.990000","mention_count":2,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"Greta Hale","entity_kind":"regular","first_seen":"T0-24487199.990000","id":"E11","last_seen":"T0-24487199.980000","mention_count":3,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"Hollis Pellingham","entity_kind":"regular","first_seen":"T0-21031199.980000","id":"E12","last_seen":"T0-21031199.980000","mention_count":2,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"Ilse Merriweather","entity_kind":"regular","first_seen":"T0-15155999.980000","id":"E13","last_seen":"T0-15155999.980000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"Ilse Okonkwo-Hart","entity_kind":"regular","first_seen":"T0-24400799.980000","id":"E14","last_seen":"T0-24400799.970000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"Leopold Brennick","entity_kind":"regular","first_seen":"T0-21549599.960000","id":"E15","last_seen":"T0-21549599.950000","mention_count":2,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"Lorcan Quell","entity_kind":"regular","first_seen":"T0-21549599.960000","id":"E16","last_seen":"T0-21549599.950000","mention_count":3,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"Marit Tarr","entity_kind":"regular","first_seen":"T0-21463199.950000","id":"E17","last_seen":"T0-21463199.940000","mention_count":2,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"Mirlwick chronicle","entity_kind":"regular","first_seen":"T0-24573599.990000","id":"E18","last_seen":"T0-24573599.990000","mention_count":7,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"Mirlwick","entity_kind":"regular","first_seen":"T0-15328800.000000","id":"E19","last_seen":"T0-15328800.000000","mention_count":3,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"Nadia Marrow","entity_kind":"regular","first_seen":"T0-21549599.960000","id":"E20","last_seen":"T0-21549599.950000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"Orla Sallow","entity_kind":"regular","first_seen":"T0-18093599.950000","id":"E21","last_seen":"T0-18093599.950000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"Pim Fenwright","entity_kind":"regular","first_seen":"T0-24400799.980000","id":"E22","last_seen":"T0-24400799.970000","mention_count":2,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"Rosalind Merriweather","entity_kind":"regular","first_seen":"T0-24487199.990000","id":"E23","last_seen":"T0-24487199.980000","mention_count":2,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"Saskia Thistlewood","entity_kind":"regular","first_seen":"T0-21463199.950000","id":"E24","last_seen":"T0-21463199.940000","mention_count":2,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"Tamsin Marrow","entity_kind":"regular","first_seen":"T0-15328800.000000","id":"E25","last_seen":"T0-15328800.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"Tamsin Pellingham","entity_kind":"regular","first_seen":"T0-24573600.000000","id":"E26","last_seen":"T0-24573599.990000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"Tobiah Delacorte","entity_kind":"regular","first_seen":"T0-24400799.980000","id":"E27","last_seen":"T0-24400799.970000","mention_count":3,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"Wenna Ivers","entity_kind":"regular","first_seen":"T0-21635999.970000","id":"E28","last_seen":"T0-21635999.960000","mention_count":3,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"Wren Lane","entity_kind":"regular","first_seen":"T0-24573600.000000","id":"E29","last_seen":"T0-24573599.990000","mention_count":2,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"Ysolde Carrow","entity_kind":"regular","first_seen":"T0-349200.000000","id":"E30","last_seen":"T0-349200.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"Ysolde Vey","entity_kind":"regular","first_seen":"T0-18266399.970000","id":"E31","last_seen":"T0-18266399.970000","mention_count":2,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"Yusra Carrow","entity_kind":"regular","first_seen":"T0-21635999.970000","id":"E32","last_seen":"T0-21635999.960000","mention_count":2,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"bakery by the east gate","entity_kind":"regular","first_seen":"T0-21549599.960000","id":"E33","last_seen":"T0-21549599.950000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"bakery oven","entity_kind":"regular","first_seen":"T0-21635999.970000","id":"E34","last_seen":"T0-21635999.960000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"bridge fund","entity_kind":"regular","first_seen":"T0-21549599.960000","id":"E35","last_seen":"T0-21549599.950000","mention_count":2,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"broken loom","entity_kind":"regular","first_seen":"T0-24487199.980000","id":"E36","last_seen":"T0-24487199.980000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"bronze bell","entity_kind":"regular","first_seen":"T0-24573600.000000","id":"E37","last_seen":"T0-24573599.990000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"campana de bronce","entity_kind":"regular","first_seen":"T0-12477599.970000","id":"E38","last_seen":"T0-12477599.970000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"chapel fund","entity_kind":"regular","first_seen":"T0-18784800.000000","id":"E39","last_seen":"T0-18784800.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"cider press","entity_kind":"regular","first_seen":"T0-18266399.970000","id":"E40","last_seen":"T0-18266399.970000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"clockmaker's yard","entity_kind":"regular","first_seen":"T0-18698399.990000","id":"E41","last_seen":"T0-18698399.990000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"fallen fence","entity_kind":"regular","first_seen":"T0-24400799.970000","id":"E42","last_seen":"T0-24400799.970000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"ferry landing","entity_kind":"regular","first_seen":"T0-24487199.990000","id":"E43","last_seen":"T0-24487199.980000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"ferry winch","entity_kind":"regular","first_seen":"T0-21463199.950000","id":"E44","last_seen":"T0-21463199.940000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"festival fund","entity_kind":"regular","first_seen":"T0-21635999.970000","id":"E45","last_seen":"T0-21635999.960000","mention_count":2,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"fishing net","entity_kind":"regular","first_seen":"T0-18698399.990000","id":"E46","last_seen":"T0-18698399.990000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"fondo de la capilla","entity_kind":"regular","first_seen":"T0-15242399.990000","id":"E47","last_seen":"T0-15242399.990000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"fondo del mercado","entity_kind":"regular","first_seen":"T0-15155999.980000","id":"E48","last_seen":"T0-15155999.980000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"fondo del puerto","entity_kind":"regular","first_seen":"T0-12477599.970000","id":"E49","last_seen":"T0-12477599.970000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"fondo escolar","entity_kind":"regular","first_seen":"T0-15328800.000000","id":"E50","last_seen":"T0-15328800.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"granero","entity_kind":"regular","first_seen":"T0-15328800.000000","id":"E51","last_seen":"T0-15328800.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"harbour fund","entity_kind":"regular","first_seen":"T0-24487199.990000","id":"E52","last_seen":"T0-24487199.980000","mention_count":2,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"harvest fund","entity_kind":"regular","first_seen":"T0-24400799.980000","id":"E53","last_seen":"T0-24400799.970000","mention_count":2,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"lantern market","entity_kind":"regular","first_seen":"T0-21635999.970000","id":"E54","last_seen":"T0-21635999.970000","mention_count":2,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"ledger","entity_kind":"regular","first_seen":"T0-349200.000000","id":"E55","last_seen":"T0-349200.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"market fund","entity_kind":"regular","first_seen":"T0-24573600.000000","id":"E56","last_seen":"T0-24573599.990000","mention_count":2,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"old granary","entity_kind":"regular","first_seen":"T0-24573600.000000","id":"E57","last_seen":"T0-24400799.970000","mention_count":2,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"orchard behind the inn","entity_kind":"regular","first_seen":"T0-24400799.980000","id":"E58","last_seen":"T0-24400799.980000","mention_count":2,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"reed beds below the weir","entity_kind":"regular","first_seen":"T0-24487199.990000","id":"E59","last_seen":"T0-21463199.940000","mention_count":3,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"rope walk","entity_kind":"regular","first_seen":"T0-18179999.960000","id":"E60","last_seen":"T0-18179999.960000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"rowboat","entity_kind":"regular","first_seen":"T0-21031199.980000","id":"E61","last_seen":"T0-21031199.980000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"rueda hidráulica","entity_kind":"regular","first_seen":"T0-15155999.980000","id":"E62","last_seen":"T0-15155999.980000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"school fund","entity_kind":"regular","first_seen":"T0-21463199.950000","id":"E63","last_seen":"T0-21463199.940000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"schoolhouse on Copper Hill","entity_kind":"regular","first_seen":"T0-21635999.970000","id":"E64","last_seen":"T0-21635999.960000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"signal lantern","entity_kind":"regular","first_seen":"T0-18179999.960000","id":"E65","last_seen":"T0-18179999.960000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"stone bridge over the Lisse","entity_kind":"regular","first_seen":"T0-18266399.970000","id":"E66","last_seen":"T0-18266399.970000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"town clock","entity_kind":"regular","first_seen":"T0-21549599.960000","id":"E67","last_seen":"T0-21549599.950000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"watch tower","entity_kind":"regular","first_seen":"T0-21549599.960000","id":"E68","last_seen":"T0-21549599.960000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"weather vane","entity_kind":"regular","first_seen":"T0-18093599.950000","id":"E69","last_seen":"T0-18093599.950000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"well pump","entity_kind":"regular","first_seen":"T0-18784800.000000","id":"E70","last_seen":"T0-18784800.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s21g-prefix","canonical_name":"órgano de la capilla","entity_kind":"regular","first_seen":"T0-15242399.990000","id":"E71","last_seen":"T0-15242399.990000","mention_count":1,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"Corvin Ambry","entity_kind":"regular","first_seen":"T0-15242399.990000","id":"E5","last_seen":"T0-15242399.990000","mention_count":1,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"Corvin Vey","entity_kind":"regular","first_seen":"T0-24487199.990000","id":"E6","last_seen":"T0-24487199.980000","mention_count":1,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"Dorian Quint","entity_kind":"regular","first_seen":"T0-18784800.000000","id":"E7","last_seen":"T0-18784800.000000","mention_count":2,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"Edric Ambry","entity_kind":"regular","first_seen":"T0-24573600.000000","id":"E8","last_seen":"T0-21463199.940000","mention_count":2,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"Fenna Lowe","entity_kind":"regular","first_seen":"T0-18698399.990000","id":"E9","last_seen":"T0-18698399.990000","mention_count":2,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"Greta Hale","entity_kind":"regular","first_seen":"T0-24487199.990000","id":"E10","last_seen":"T0-24487199.980000","mention_count":3,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"Hollis Pellingham","entity_kind":"regular","first_seen":"T0-21031199.980000","id":"E11","last_seen":"T0-21031199.980000","mention_count":2,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"Ilse Merriweather","entity_kind":"regular","first_seen":"T0-15155999.980000","id":"E12","last_seen":"T0-15155999.980000","mention_count":1,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"Ilse Okonkwo-Hart","entity_kind":"regular","first_seen":"T0-24400799.980000","id":"E13","last_seen":"T0-24400799.970000","mention_count":1,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"Leopold Brennick","entity_kind":"regular","first_seen":"T0-21549599.960000","id":"E14","last_seen":"T0-21549599.950000","mention_count":2,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"Lorcan Quell","entity_kind":"regular","first_seen":"T0-21549599.960000","id":"E15","last_seen":"T0-21549599.950000","mention_count":3,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"Marit Tarr","entity_kind":"regular","first_seen":"T0-21463199.950000","id":"E16","last_seen":"T0-21463199.940000","mention_count":2,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"Mirlwick chronicle","entity_kind":"regular","first_seen":"T0-24573600.000000","id":"E17","last_seen":"T0-349200.000000","mention_count":17,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"Nadia Marrow","entity_kind":"regular","first_seen":"T0-21549599.960000","id":"E18","last_seen":"T0-21549599.950000","mention_count":1,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"Orla Sallow","entity_kind":"regular","first_seen":"T0-18093599.950000","id":"E19","last_seen":"T0-18093599.950000","mention_count":1,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"Pim Fenwright","entity_kind":"regular","first_seen":"T0-24400799.980000","id":"E20","last_seen":"T0-24400799.970000","mention_count":2,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"Rosalind Merriweather","entity_kind":"regular","first_seen":"T0-24487199.990000","id":"E21","last_seen":"T0-24487199.980000","mention_count":2,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"Saskia Thistlewood","entity_kind":"regular","first_seen":"T0-21463199.950000","id":"E22","last_seen":"T0-21463199.940000","mention_count":2,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"Tamsin Marrow","entity_kind":"regular","first_seen":"T0-15328800.000000","id":"E23","last_seen":"T0-15328800.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"Tamsin Pellingham","entity_kind":"regular","first_seen":"T0-24573600.000000","id":"E24","last_seen":"T0-24573599.990000","mention_count":1,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"Tobiah Delacorte","entity_kind":"regular","first_seen":"T0-24400799.980000","id":"E25","last_seen":"T0-24400799.970000","mention_count":3,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"Wenna Ivers","entity_kind":"regular","first_seen":"T0-21635999.970000","id":"E26","last_seen":"T0-21635999.960000","mention_count":3,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"Ysolde Carrow","entity_kind":"regular","first_seen":"T0-349200.000000","id":"E27","last_seen":"T0-349200.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"Ysolde Vey","entity_kind":"regular","first_seen":"T0-18266399.970000","id":"E28","last_seen":"T0-18266399.970000","mention_count":2,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"Yusra Carrow","entity_kind":"regular","first_seen":"T0-21635999.970000","id":"E29","last_seen":"T0-21635999.960000","mention_count":2,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"bakery by the east gate","entity_kind":"regular","first_seen":"T0-21549599.960000","id":"E30","last_seen":"T0-21549599.950000","mention_count":1,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"bronze bell","entity_kind":"regular","first_seen":"T0-24573600.000000","id":"E31","last_seen":"T0-24573600.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"chapel of Saint Odo","entity_kind":"regular","first_seen":"T0-18784800.000000","id":"E32","last_seen":"T0-18784800.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"chapel organ","entity_kind":"regular","first_seen":"T0-15242399.990000","id":"E33","last_seen":"T0-15242399.990000","mention_count":1,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"cider press","entity_kind":"regular","first_seen":"T0-18266399.970000","id":"E34","last_seen":"T0-18266399.970000","mention_count":1,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"clockmaker's yard","entity_kind":"regular","first_seen":"T0-18698399.990000","id":"E35","last_seen":"T0-18698399.990000","mention_count":1,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"dye works","entity_kind":"regular","first_seen":"T0-15328800.000000","id":"E36","last_seen":"T0-15328800.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"ferry landing","entity_kind":"regular","first_seen":"T0-24487199.990000","id":"E37","last_seen":"T0-24487199.980000","mention_count":1,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"fishing net","entity_kind":"regular","first_seen":"T0-18698399.990000","id":"E38","last_seen":"T0-18698399.990000","mention_count":1,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"granary roof","entity_kind":"regular","first_seen":"T0-15328800.000000","id":"E39","last_seen":"T0-15328800.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"lantern market","entity_kind":"regular","first_seen":"T0-21635999.970000","id":"E40","last_seen":"T0-21635999.970000","mention_count":2,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"lower meadow","entity_kind":"regular","first_seen":"T0-15242399.990000","id":"E41","last_seen":"T0-15242399.990000","mention_count":1,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"mill on Wren Lane","entity_kind":"regular","first_seen":"T0-24573600.000000","id":"E42","last_seen":"T0-24573599.990000","mention_count":2,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"old granary","entity_kind":"regular","first_seen":"T0-24573600.000000","id":"E43","last_seen":"T0-24400799.970000","mention_count":1,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"reed beds below the weir","entity_kind":"regular","first_seen":"T0-24487199.990000","id":"E44","last_seen":"T0-21463199.940000","mention_count":1,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"rope walk","entity_kind":"regular","first_seen":"T0-18179999.960000","id":"E45","last_seen":"T0-18179999.960000","mention_count":1,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"rowboat","entity_kind":"regular","first_seen":"T0-21031199.980000","id":"E46","last_seen":"T0-21031199.980000","mention_count":1,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"schoolhouse on Copper Hill","entity_kind":"regular","first_seen":"T0-21635999.970000","id":"E47","last_seen":"T0-21635999.960000","mention_count":1,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"signal lantern","entity_kind":"regular","first_seen":"T0-18179999.960000","id":"E48","last_seen":"T0-18179999.960000","mention_count":1,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"stone bridge over the Lisse","entity_kind":"regular","first_seen":"T0-18266399.970000","id":"E49","last_seen":"T0-18266399.970000","mention_count":1,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"watch tower","entity_kind":"regular","first_seen":"T0-21549599.960000","id":"E50","last_seen":"T0-21549599.960000","mention_count":1,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"water wheel","entity_kind":"regular","first_seen":"T0-15155999.980000","id":"E51","last_seen":"T0-15155999.980000","mention_count":1,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"weather vane","entity_kind":"regular","first_seen":"T0-18093599.950000","id":"E52","last_seen":"T0-18093599.950000","mention_count":1,"metadata":{}}
+{"bank_id":"s21g-prefix","canonical_name":"well pump","entity_kind":"regular","first_seen":"T0-18784800.000000","id":"E53","last_seen":"T0-18784800.000000","mention_count":1,"metadata":{}}

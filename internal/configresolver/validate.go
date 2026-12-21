@@ -94,6 +94,9 @@ func (r *Resolver) Validate(ctx context.Context, bankID string, updates, project
 	if err := validateValueTypes(norm); err != nil {
 		return nil, err
 	}
+	if err := validateRetainChunking(norm); err != nil {
+		return nil, err
+	}
 	if v, _ := norm.Get("entity_labels"); v != nil {
 		if err := parseEntityLabels(v); err != nil {
 			return nil, pyval.ValueError("Invalid entity_labels format: " + err.Error())
@@ -256,6 +259,9 @@ func validateRetainStrategies(strategies *pyjson.OrderedMap) error {
 		}
 		norm := normalizeDict(m)
 		err := validateValueTypes(norm)
+		if err == nil {
+			err = validateRetainChunking(norm)
+		}
 		if v, _ := norm.Get("default_observation_scopes"); err == nil && v != nil {
 			err = validateObservationScopes(v, "default_observation_scopes")
 		}
@@ -264,6 +270,14 @@ func validateRetainStrategies(strategies *pyjson.OrderedMap) error {
 		}
 	}
 	return nil
+}
+
+func validateRetainChunking(m *pyjson.OrderedMap) error {
+	v, _ := m.Get("retain_chunking")
+	if v == nil || v == "fixed" || v == "scan" {
+		return nil
+	}
+	return pyval.ValueError("Invalid retain_chunking " + pyval.Repr(v) + ": must be one of ('fixed', 'scan')")
 }
 
 func validateConsolidationStrategies(value any) error {
@@ -534,7 +548,8 @@ func (r *Resolver) validateCompletionBudget(chunkSize any) error {
 	s := r.static
 	maxTokens := big.NewInt(int64(s.RetainMaxCompletionTokens))
 	size, _ := pyval.BigInt(chunkSize)
-	if s.LLMProvider == "none" || maxTokens.Cmp(size) > 0 {
+	tokens := new(big.Int).Neg(new(big.Int).Div(new(big.Int).Neg(size), big.NewInt(4)))
+	if s.LLMProvider == "none" || maxTokens.Cmp(tokens) > 0 {
 		return nil
 	}
 	model, provider := s.LLMModel, s.LLMProvider
@@ -544,10 +559,10 @@ func (r *Resolver) validateCompletionBudget(chunkSize any) error {
 	if s.RetainLLMProvider != nil && *s.RetainLLMProvider != "" {
 		provider = *s.RetainLLMProvider
 	}
-	n, c := s.RetainMaxCompletionTokens, size.String()
-	return valueErrorf("Invalid configuration: retain_max_completion_tokens (%d) must be greater than retain_chunk_size (%s). "+
+	n, c, t := s.RetainMaxCompletionTokens, size.String(), tokens.String()
+	return valueErrorf("Invalid configuration: retain_max_completion_tokens (%d) must be greater than retain_chunk_size (%s chars ≈ %s tokens). "+
 		"\n\nYou have two options to fix this:"+
 		"\n  1. Increase retain_max_completion_tokens to a value > %s"+
 		"\n  2. Use a model that supports at least %d output tokens"+
-		"\n     (current model: %s, provider: %s)", n, c, c, n, model, provider)
+		"\n     (current model: %s, provider: %s)", n, c, t, t, n, model, provider)
 }

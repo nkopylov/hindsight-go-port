@@ -38,6 +38,16 @@ func retainItems(contents []args.ContentDict) []pipeline.Item {
 				m.Set(f.key, *f.v)
 			}
 		}
+		switch sc := d.ObservationScopes.(type) {
+		case string:
+			m.Set("observation_scopes", sc)
+		case [][]string:
+			l := make([]any, len(sc))
+			for i, s := range sc {
+				l[i] = list(s)
+			}
+			m.Set("observation_scopes", l)
+		}
 		out[i] = m
 	}
 	return out
@@ -60,6 +70,15 @@ func (b *Engine) RetainBatch(ctx context.Context, rc *engine.RequestContext, ban
 		return nil, opErr(err)
 	}
 	return res.MemoryIDs, nil
+}
+
+func (b *Engine) BankTimezone(ctx context.Context, _ *engine.RequestContext, bankID string) (string, error) {
+	res, err := b.E.Resolver.Resolve(ctx, bankID, true)
+	if err != nil {
+		return "", opErr(err)
+	}
+	name, _ := res.Get("default_timezone").(string)
+	return name, nil
 }
 
 func metadata(m *pyjson.OrderedMap) any {
@@ -85,7 +104,7 @@ func memoryFact(f *recallpipe.Fact, scores any) *pyjson.OrderedMap {
 	return om("id", r.ID, "text", r.Text, "fact_type", r.FactType, "entities", optList(f.Entities), "context", opt(r.Context),
 		"occurred_start", iso(r.OccurredStart), "occurred_end", iso(r.OccurredEnd), "mentioned_at", iso(r.MentionedAt),
 		"document_id", opt(r.DocumentID), "metadata", metadata(r.Metadata), "chunk_id", opt(r.ChunkID), "tags", optList(r.Tags),
-		"source_fact_ids", optList(f.SourceFactIDs), "scores", scores)
+		"source_fact_ids", optList(f.SourceFactIDs), "proof_count", opt(r.ObservationProofCount()), "scores", scores)
 }
 
 func (b *Engine) Recall(ctx context.Context, rc *engine.RequestContext, p *tools.RecallParams) (any, error) {
@@ -157,7 +176,7 @@ func reflectFacts(l []reflect.Fact) []any {
 		out[i] = om("id", f.ID, "text", f.Text, "fact_type", f.FactType, "entities", nil, "context", opt(f.Context),
 			"occurred_start", opt(f.OccurredStart), "occurred_end", opt(f.OccurredEnd), "mentioned_at", opt(f.MentionedAt),
 			"document_id", opt(f.DocumentID), "metadata", object(f.Metadata), "chunk_id", opt(f.ChunkID), "tags", optList(f.Tags),
-			"source_fact_ids", nil, "scores", nil)
+			"source_fact_ids", nil, "proof_count", nil, "scores", nil)
 	}
 	return out
 }
@@ -190,7 +209,7 @@ func (b *Engine) Reflect(ctx context.Context, rc *engine.RequestContext, p *tool
 		llmTrace[i] = om("scope", c.Scope, "duration_ms", c.DurationMS, "started_at_ms", c.StartedAtMS)
 	}
 	u := res.Usage
-	dump := om("text", res.Text,
+	dump := om("text", res.Text, "abstained", res.Abstained,
 		"based_on", om("world", reflectFacts(res.BasedOn.World), "experience", reflectFacts(res.BasedOn.Experience),
 			"opinion", reflectFacts(res.BasedOn.Opinion), "observation", reflectFacts(res.BasedOn.Observation),
 			"mental-models", reflectFacts(res.BasedOn.MentalModels), "directives", directiveRefs(res.BasedOn.Directives)),

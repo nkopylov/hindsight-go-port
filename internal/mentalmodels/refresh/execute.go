@@ -78,6 +78,9 @@ type Store interface {
 	RefreshCutoff(ctx context.Context, bankID, id string) (*time.Time, error)
 	// CurrentMemorySeenAt is COALESCE(last_memory_seen_at, last_refreshed_at) of the row.
 	CurrentMemorySeenAt(ctx context.Context, bankID, id string) (*time.Time, error)
+	// OpenWritesFloor is a time every memory write not yet visible is stamped at or after, nil when
+	// it cannot tell. It is read before NewestMemoryUpdatedAt.
+	OpenWritesFloor(ctx context.Context) *time.Time
 	NewestMemoryUpdatedAt(ctx context.Context, bankID string, q NewestQuery) (*time.Time, error)
 	// CountSiblingDocuments counts the other refreshed models in scope, excluding
 	// scope.ExcludeMentalModelIDs.
@@ -92,13 +95,16 @@ type Reflector interface {
 // BankConfig is the part of a bank's resolved config a refresh reads.
 type BankConfig struct {
 	EnableObservations bool
+	// Timezone is default_timezone, the zone the delta prompt shows fact dates in; "" is UTC.
+	Timezone string
 }
 
 // Deps are the ports a refresh runs over.
 type Deps struct {
 	Store   Store
 	Reflect Reflector
-	// BankConfig resolves the bank's config; called only when the stored document cites facts.
+	// BankConfig resolves the bank's config; called only when the stored document cites facts or a
+	// delta edit is asked for.
 	BankConfig func(ctx context.Context, bankID string) (BankConfig, error)
 	// OpLLM is the LLM of the delta and retraction calls, asked for at most once per run.
 	OpLLM func(ctx context.Context) (doc.Caller, error)
@@ -271,16 +277,25 @@ func parseTrigger(trig *pyjson.OrderedMap, forced refreshtypes.RefreshMode) (tri
 // serializeBasedOn is the reflect result's evidence as the stored based_on payload: per fact type,
 // {id, text, type, context} entries, every type the result reports.
 func serializeBasedOn(b reflect.BasedOn) *pyjson.OrderedMap {
+	opt := func(s *string) any {
+		if s == nil {
+			return nil
+		}
+		return *s
+	}
 	entry := func(id, text, factType string, context *string) *pyjson.OrderedMap {
 		m := pyjson.NewOrderedMap()
 		m.Set("id", id)
 		m.Set("text", text)
 		m.Set("type", factType)
-		if context == nil {
-			m.Set("context", nil)
-		} else {
-			m.Set("context", *context)
-		}
+		m.Set("context", opt(context))
+		return m
+	}
+	factEntry := func(f reflect.Fact, factType string) *pyjson.OrderedMap {
+		m := entry(f.ID, f.Text, factType, f.Context)
+		m.Set("occurred_start", opt(f.OccurredStart))
+		m.Set("occurred_end", opt(f.OccurredEnd))
+		m.Set("mentioned_at", opt(f.MentionedAt))
 		return m
 	}
 	out := pyjson.NewOrderedMap()
@@ -291,7 +306,7 @@ func serializeBasedOn(b reflect.BasedOn) *pyjson.OrderedMap {
 		{"mental-models", b.MentalModels}} {
 		list := make([]any, 0, len(kv.facts))
 		for _, f := range kv.facts {
-			list = append(list, entry(f.ID, f.Text, kv.key, f.Context))
+			list = append(list, factEntry(f, kv.key))
 		}
 		out.Set(kv.key, list)
 	}
@@ -355,7 +370,8 @@ func promptFact(f any) delta.Fact {
 		return pyStr(v)
 	}
 	text, _ := get(m, "text").(string)
-	return delta.Fact{ID: field("id"), Type: field("type"), Text: text}
+	return delta.Fact{ID: field("id"), Type: field("type"), Text: text, OccurredStart: get(m, "occurred_start"),
+		OccurredEnd: get(m, "occurred_end"), MentionedAt: get(m, "mentioned_at")}
 }
 
 func promptFacts(facts []any) []delta.Fact {
@@ -447,7 +463,7 @@ func ExecuteRefresh(ctx context.Context, deps Deps, mm Model, p Params) (*Run, e
 	retractionHandled := false
 	var retractionOps *refreshtypes.DeltaOperations
 	var storedBasedOn *pyjson.OrderedMap
-	if useDelta {
+	if hasDeltaBaseline {
 		storedBasedOn, _ = get(mm.ReflectResponse, "based_on").(*pyjson.OrderedMap)
 		if cited := doc.BasedOnFactIDs(storedBasedOn); len(cited) > 0 {
 			cfg, err := deps.BankConfig(ctx, p.BankID)
@@ -459,7 +475,7 @@ func ExecuteRefresh(ctx context.Context, deps Deps, mm Model, p Params) (*Run, e
 				return nil, err
 			}
 			retracted = doc.PartitionRetracted(storedBasedOn, live)
-			if retracted.Any() {
+			if retracted.Any() && (useDelta || retracted.Unresolvable()) {
 				pending, err := deps.Store.PendingConsolidation(ctx, p.BankID)
 				if err != nil {
 					return nil, err
@@ -474,9 +490,13 @@ func ExecuteRefresh(ctx context.Context, deps Deps, mm Model, p Params) (*Run, e
 
 	goneCitations := 0
 	if retracted.Unresolvable() && deferredReason == nil {
-		useDelta = false
-		modeFallback = fallbackPtr(refreshtypes.FallbackGroundingGone)
+		if useDelta {
+			useDelta = false
+			modeFallback = fallbackPtr(refreshtypes.FallbackGroundingGone)
+		}
 		goneCitations = retracted.CitedCount
+		retracted = doc.RetractedGrounding{}
+	} else if !useDelta {
 		retracted = doc.RetractedGrounding{}
 	}
 
@@ -526,12 +546,13 @@ func ExecuteRefresh(ctx context.Context, deps Deps, mm Model, p Params) (*Run, e
 	if err != nil {
 		return nil, err
 	}
+	floor := deps.Store.OpenWritesFloor(ctx)
 	newest, err := deps.Store.NewestMemoryUpdatedAt(ctx, p.BankID, NewestQuery{Until: *cutoff, Since: createdAfter,
 		FactTypes: opts.factTypes, Tags: tf.Tags, TagsMatch: tags.Match(tf.TagsMatch), TagGroups: tf.TagGroups})
 	if err != nil {
 		return nil, err
 	}
-	newestInScope, watermark := Watermark(newest, current)
+	newestInScope, watermark := Watermark(newest, current, floor)
 
 	contextText := reflectp.MentalModelRefreshContext(name, createdAfter != nil)
 	if p.RejectionFeedback != "" {
@@ -725,9 +746,19 @@ func ExecuteRefresh(ctx context.Context, deps Deps, mm Model, p Params) (*Run, e
 
 		deltaMax := opBudget(docMax)
 		documentTokens := deps.Encoding.Count(currentContent)
+		cfg, err := deps.BankConfig(ctx, p.BankID)
+		if err != nil {
+			return nil, err
+		}
+		tz := time.UTC
+		if cfg.Timezone != "" {
+			if tz, err = time.LoadLocation(cfg.Timezone); err != nil {
+				return nil, err
+			}
+		}
 		prompt := delta.StructuredDeltaPrompt(deps.Encoding, delta.DeltaPrompt{
 			CurrentDocumentJSON: currentDoc.ModelDumpJSON(), SupportingFacts: supportingFacts, SourceQuery: mm.SourceQuery,
-			MaxOutputTokens: &deltaMax, DocumentTokens: &documentTokens, DocumentBudget: &docMax})
+			MaxOutputTokens: &deltaMax, DocumentTokens: &documentTokens, DocumentBudget: &docMax, TZ: tz})
 		c, err := getOpLLM()
 		if err != nil {
 			return nil, err
@@ -803,6 +834,11 @@ func ExecuteRefresh(ctx context.Context, deps Deps, mm Model, p Params) (*Run, e
 	}
 	writeEmpty := goneCitations > 0 && !hasSources
 	if !hasSources && !deltaApplied && !writeEmpty {
+		if prev := get(mm.ReflectResponse, "based_on"); pyval.Truthy(prev) {
+			payload.Set("based_on", prev)
+		} else {
+			payload.Set("based_on", pyjson.NewOrderedMap())
+		}
 		return finish(effective, modeFallback, currentContent, nil, deltaOps, refreshtypes.OutcomeContentPreservedNoNewFacts), nil
 	}
 	if pyfmt.Strip(finalContent) == "" && !writeEmpty {

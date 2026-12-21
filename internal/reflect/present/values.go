@@ -31,6 +31,8 @@ func pyStr(v any) string {
 		return x.String()
 	case float64:
 		return pyfmt.FloatRepr(x)
+	case []any, *pyjson.OrderedMap:
+		return pyval.Repr(x)
 	}
 	return fmt.Sprint(v)
 }

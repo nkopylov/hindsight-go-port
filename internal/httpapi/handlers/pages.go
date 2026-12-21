@@ -4,8 +4,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgconn"
@@ -20,6 +22,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pages/markdown"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/tags"
 )
 
@@ -72,12 +75,12 @@ func (s *Server) registerPages() error {
 			{http.MethodPatch, prefix + "/nodes/{node_id}", p.update},
 			{http.MethodDelete, prefix + "/nodes/{node_id}", p.delete},
 		} {
-			if err := s.handleWith(r.method, r.path, refuseBadTagGroups, r.h); err != nil {
+			if err := s.handleWith(r.method, r.path, RefuseBadPageQuery, r.h); err != nil {
 				return err
 			}
 		}
 	}
-	return nil
+	return s.handleWith(http.MethodGet, "/v1/default/banks/{bank_id}/mental-models/search", RefuseBadPageQuery, p.searchMentalModels)
 }
 
 func writeRawStatus(w http.ResponseWriter, status int, v any) {
@@ -195,15 +198,94 @@ func pageNode(r *pages.Row, stale map[string]bool) (*pyjson.OrderedMap, error) {
 	return out, nil
 }
 
-const pageTagFilter = "hindsight_api.api.http._page_tag_filter"
+const (
+	pageTagFilter = "hindsight_api.api.http._page_tag_filter"
+	pageMinScores = "hindsight_api.api.http._page_min_scores"
+)
 
-// refuseBadTagGroups answers an invalid tag_groups before the route's own parameters are checked.
-func refuseBadTagGroups(call string, values map[string]any) error {
-	if call != pageTagFilter {
-		return nil
+// RefuseBadPageQuery answers an invalid tag_groups or min_scores before the route's own parameters
+// are checked.
+func RefuseBadPageQuery(call string, values map[string]any) error {
+	switch call {
+	case pageTagFilter:
+		_, err := TagGroupsQuery(values["tag_groups"], nil)
+		return err
+	case pageMinScores:
+		_, err := pageMinScoresQuery(values["min_scores"])
+		return err
 	}
-	_, err := TagGroupsQuery(values["tag_groups"], nil)
-	return err
+	return nil
+}
+
+// pageMinScoresQuery is MinScores.model_validate_json of the min_scores query parameter; absent or
+// blank is no floor.
+func pageMinScoresQuery(raw any) (*pages.MinScores, error) {
+	s, ok := raw.(string)
+	if !ok || pyfmt.Strip(s) == "" {
+		return nil, nil
+	}
+	if msg := pyjson.JiterError(s); msg != "" {
+		c := pyjson.NewOrderedMap()
+		c.Set("error", msg)
+		return nil, errmap.New(http.StatusBadRequest, "Invalid min_scores: "+jsonErrorsRepr([]binding.ErrorDetail{
+			{Type: "json_invalid", Loc: []any{}, Msg: "Invalid JSON: " + msg, Input: s, Ctx: c}}))
+	}
+	v, err := pyjson.LoadsString(s)
+	if err != nil {
+		return nil, err
+	}
+	out, err := binding.BodyField("/v1/default/banks/{bank_id}/memories/recall", "min_scores", v)
+	var ve *binding.ValidationError
+	if errors.As(err, &ve) {
+		return nil, errmap.New(http.StatusBadRequest, "Invalid min_scores: "+jsonErrorsRepr(ve.Errors))
+	}
+	if err != nil {
+		return nil, err
+	}
+	m, ok := out.(*binding.Model)
+	if !ok {
+		return nil, fmt.Errorf("min_scores: validated to %T", out)
+	}
+	return &pages.MinScores{Semantic: modelFloat(m, "semantic"), Keyword: modelFloat(m, "keyword"),
+		Reranker: modelFloat(m, "reranker"), Final: modelFloat(m, "final")}, nil
+}
+
+func modelFloat(m *binding.Model, k string) *float64 {
+	v, _ := m.Fields.Get(k)
+	switch x := v.(type) {
+	case float64:
+		return &x
+	case int64:
+		f := float64(x)
+		return &f
+	}
+	return nil
+}
+
+// jsonErrorsRepr is repr(ValidationError.errors(include_url=False)) of a model_validate_json.
+func jsonErrorsRepr(errs []binding.ErrorDetail) string {
+	parts := make([]string, len(errs))
+	for i, e := range errs {
+		loc := make([]string, len(e.Loc))
+		for j, l := range e.Loc {
+			loc[j] = pyval.Repr(l)
+		}
+		tuple := "(" + strings.Join(loc, ", ") + ")"
+		if len(loc) == 1 {
+			tuple = "(" + loc[0] + ",)"
+		}
+		msg := e.Msg
+		if e.Type == "model_type" {
+			msg = "Input should be an object"
+		}
+		d := "{'type': " + pyval.Repr(e.Type) + ", 'loc': " + tuple + ", 'msg': " + pyval.Repr(msg) +
+			", 'input': " + pyval.Repr(e.Input)
+		if e.Ctx != nil {
+			d += ", 'ctx': " + pyval.Repr(e.Ctx)
+		}
+		parts[i] = d + "}"
+	}
+	return "[" + strings.Join(parts, ", ") + "]"
 }
 
 // pageFilter is the tag filter of the page tree and search; tags and tag_groups may be combined.
@@ -226,7 +308,7 @@ func (p pageRoutes) tree(w http.ResponseWriter, r *http.Request, b *binding.Boun
 		writePageError(w, err, where)
 		return
 	}
-	rows, stale, err := p.pages.List(r.Context(), RequestContext(r), bankID, true, f)
+	rows, stale, err := p.pages.List(r.Context(), RequestContext(r), bankID, b.Values["detail"] != "basic", f)
 	if err != nil {
 		writeCaughtError(w, err, where)
 		return
@@ -416,8 +498,18 @@ func (p pageRoutes) search(w http.ResponseWriter, r *http.Request, b *binding.Bo
 	if !limit.IsInt64() {
 		limit.SetInt64(50)
 	}
-	hits, err := p.pages.Search(r.Context(), RequestContext(r), bankID, q, limit.Int64(), f)
+	ms, err := pageMinScoresQuery(b.Deps[pageMinScores]["min_scores"])
 	if err != nil {
+		writePageError(w, err, where)
+		return
+	}
+	hits, err := p.pages.Search(r.Context(), RequestContext(r), bankID, q, limit.Int64(), f, ms)
+	if err != nil {
+		if r.Context().Err() != nil {
+			slog.Info("[SEARCH_PAGES CANCELLED] bank=" + bankID + " reason=client disconnected")
+			errmap.Write(w, errmap.New(499, "client disconnected"))
+			return
+		}
 		writeCaughtError(w, err, where)
 		return
 	}
@@ -429,7 +521,52 @@ func (p pageRoutes) search(w http.ResponseWriter, r *http.Request, b *binding.Bo
 		m.Set("mental_model_id", strPtrAny(h.MentalModelID))
 		m.Set("source_query", strPtrAny(h.SourceQuery))
 		m.Set("snippet", h.Snippet)
-		m.Set("score", h.Score)
+		m.Set("scores", h.Scores.Dump())
+		m.Set("updated_at", pageISO(h.UpdatedAt))
+		results[i] = m
+	}
+	out := pyjson.NewOrderedMap()
+	out.Set("results", results)
+	out.Set("total", int64(len(results)))
+	writeRaw(w, out)
+}
+
+func (p pageRoutes) searchMentalModels(w http.ResponseWriter, r *http.Request, b *binding.Bound) {
+	bankID, _ := b.Values["bank_id"].(string)
+	where := "GET /v1/default/banks/" + bankID + "/mental-models/search"
+	f, err := pageFilter(b)
+	if err != nil {
+		writePageError(w, err, where)
+		return
+	}
+	q, _ := b.Values["q"].(string)
+	limit := intArg(b.Values["limit"], 10)
+	if !limit.IsInt64() {
+		limit.SetInt64(50)
+	}
+	ms, err := pageMinScoresQuery(b.Deps[pageMinScores]["min_scores"])
+	if err != nil {
+		writePageError(w, err, where)
+		return
+	}
+	hits, err := p.pages.SearchMentalModels(r.Context(), RequestContext(r), bankID, q, limit.Int64(), f, ms)
+	if err != nil {
+		if r.Context().Err() != nil {
+			slog.Info("[SEARCH_MENTAL_MODELS CANCELLED] bank=" + bankID + " reason=client disconnected")
+			errmap.Write(w, errmap.New(499, "client disconnected"))
+			return
+		}
+		writeCaughtError(w, err, where)
+		return
+	}
+	results := make([]any, len(hits))
+	for i, h := range hits {
+		m := pyjson.NewOrderedMap()
+		m.Set("id", h.ID)
+		m.Set("name", h.Name)
+		m.Set("source_query", strPtrAny(h.SourceQuery))
+		m.Set("snippet", h.Snippet)
+		m.Set("scores", h.Scores.Dump())
 		m.Set("updated_at", pageISO(h.UpdatedAt))
 		results[i] = m
 	}

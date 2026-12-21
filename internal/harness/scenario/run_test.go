@@ -17,6 +17,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
+	"github.com/nkopylov/hindsight-go-port/internal/db/schema"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/dump"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/invariants"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/pgctl"
@@ -60,7 +61,7 @@ func runMain(m *testing.M) int {
 	return m.Run()
 }
 
-// newDB creates a database with the 1.3.0 schema of research note 03.
+// newDB creates a database with the 1.3.0 schema of research note 03, migrated with the port's chain.
 func newDB(t *testing.T) *pgx.Conn {
 	t.Helper()
 	if pg == nil {
@@ -77,7 +78,7 @@ func newDB(t *testing.T) *pgx.Conn {
 	if _, err := admin.Exec(ctx, "CREATE DATABASE "+name); err != nil {
 		t.Fatal(err)
 	}
-	schema, err := os.ReadFile(schemaFile)
+	ddl, err := os.ReadFile(schemaFile)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -85,10 +86,13 @@ func newDB(t *testing.T) *pgx.Conn {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := conn.Exec(ctx, string(schema)); err != nil {
+	if _, err := conn.Exec(ctx, string(ddl)+";\nINSERT INTO public.alembic_version VALUES ('kbtok1a2b3c4')"); err != nil {
 		t.Fatal(err)
 	}
 	_ = conn.Close(ctx)
+	if _, err := schema.Startup(ctx, pg.URL(name), schema.Options{Schemas: []string{"public"}, Configured: "public", Dim: 1536, RunMigrations: true}); err != nil {
+		t.Fatal(err)
+	}
 	if conn, err = pgx.Connect(ctx, pg.URL(name)); err != nil {
 		t.Fatal(err)
 	}
@@ -456,6 +460,48 @@ steps:
 	}
 	if rep.Identical {
 		t.Error("identical despite differences")
+	}
+}
+
+// TestCompareAcceptedStep: a step listed in accepted_steps is reported as accepted; other steps still differ.
+func TestCompareAcceptedStep(t *testing.T) {
+	doc := `
+name: tie
+steps:
+  - name: get
+    http: {method: GET, path: /v}
+  - name: other
+    http: {method: GET, path: /w}
+`
+	run := func(v, w string) string {
+		dir, err := runFake(t, doc, func(*pgx.Conn, *Receiver, string) http.Handler {
+			return http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
+				if r.URL.Path == "/w" {
+					v = w
+				}
+				_, _ = fmt.Fprintf(rw, `{"v": %q}`, v)
+			})
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return dir
+	}
+	cfg := repoDumpConfig(t)
+	cfg.AcceptedSteps = []dump.AcceptedStep{{Scenario: "tie", Step: "01-get", What: "response", Reason: "test"}}
+	rep, err := Compare(run("x", "same"), run("y", "same"), cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !rep.Identical || len(rep.Accepted) != 1 || rep.Accepted[0].Step != "01-get" {
+		t.Errorf("identical %v, diffs %+v, accepted %+v", rep.Identical, rep.Diffs, rep.Accepted)
+	}
+	rep, err = Compare(run("x", "w1"), run("y", "w2"), cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rep.Identical || len(rep.Diffs) != 1 || rep.Diffs[0].Step != "02-other" {
+		t.Errorf("identical %v, diffs %+v", rep.Identical, rep.Diffs)
 	}
 }
 

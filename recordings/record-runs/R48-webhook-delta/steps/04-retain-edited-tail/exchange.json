@@ -20,9 +20,9 @@
     "operation_id": null,
     "operation_ids": null,
     "usage": {
-      "input_tokens": 3222,
+      "input_tokens": 3617,
       "output_tokens": 998,
-      "total_tokens": 4220,
+      "total_tokens": 4615,
       "cached_tokens": 0,
       "thoughts_tokens": 0
     }
@@ -46,10 +46,10 @@
     "success": true,
     "usage": {
       "cached_tokens": 0,
-      "input_tokens": 3222,
+      "input_tokens": 3617,
       "output_tokens": 998,
       "thoughts_tokens": 0,
-      "total_tokens": 4220
+      "total_tokens": 4615
     }
   }
 }

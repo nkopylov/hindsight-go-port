@@ -51,6 +51,9 @@ func (r *recEffects) ConsolidationFailed(_ context.Context, msg string) {
 func (r *recEffects) RefreshFailed(_ context.Context, _ error, msg string) {
 	r.calls = append(r.calls, []any{"webhook", "mental_model.refreshed", "failed", msg})
 }
+func (r *recEffects) PauseAutomaticRefresh(context.Context) {
+	r.calls = append(r.calls, []any{"pause_automatic_refresh"})
+}
 func (r *recEffects) OtherPendingConsolidation(context.Context) string {
 	r.calls = append(r.calls, []any{"find_other_pending"})
 	return r.other
@@ -201,7 +204,7 @@ func matrixCells() []Cell {
 			Cell{TaskType: "batch_retain", Error: spec("ConcurrentAppendConflict", "moved"), RetryCount: 3, HasOperation: true,
 				Uniform: 1.3, DeferCounts: map[string]int{AppendConflictDefersKey: n}},
 			Cell{TaskType: "knowledge_ingest", Error: &errspec.Spec{Cls: "RateLimitError", Status: 429, Msg: "Error code: 429"},
-				HasOperation: true, Uniform: 0.6180339887, DeferCounts: map[string]int{RateLimitDefersKey: n}})
+				HasOperation: true, Uniform: 0.6180339887, DeferCounts: map[string]int{"rate_limit_defers": n}})
 	}
 	for _, rc := range []int{0, 1, 5, 8, 9, 10, 40} {
 		cells = append(cells, Cell{TaskType: "consolidation", Error: spec("RuntimeError", "LLM down"), RetryCount: rc,

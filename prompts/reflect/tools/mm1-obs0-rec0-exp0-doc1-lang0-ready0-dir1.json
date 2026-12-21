@@ -3,7 +3,7 @@
   "type": "function",
   "function": {
    "name": "search_mental_models",
-   "description": "Search user-curated mental models (stored reflect responses). These are high-quality, manually created summaries about specific topics. Use FIRST when the question might be covered by an existing mental model. Returns the best-matching pages IN FULL (`content`) as far as a token budget allows, and only a SNIPPET (`snippet`, the page opening) of each other hit with its size and last refresh time — call read_mental_models to read in full any of those that look like they answer the question.",
+   "description": "Search user-curated mental models (stored reflect responses). These are high-quality, manually created summaries about specific topics. Use FIRST when the question might be covered by an existing mental model. Returns the best-matching pages IN FULL (`content`) as far as a token budget allows, and only a SNIPPET (`snippet`, the page opening) of each other hit with its size and last refresh time — call read_mental_models to read in full any of those that look like they answer the question. Hits come best first; `relevance` is where a page ranked, not how well it matches, so judge a page by its text.",
    "parameters": {
     "type": "object",
     "properties": {
@@ -62,7 +62,7 @@
   "type": "function",
   "function": {
    "name": "done",
-   "description": "Signal completion with your final answer, as a markdown document. Use this when you have gathered enough information to answer the question. You have NOT gathered enough while the levels you searched do not STATE the answer: a result that only shares the question's topic is not an answer, so search the next level (search_observations, then recall) instead of answering around it. Never call done to report that nothing is known unless recall has already run on the question's key terms.",
+   "description": "Signal completion with your final answer, as a markdown document. Use this when you have gathered enough information to answer the question. You have NOT gathered enough while the levels you searched do not STATE the answer: a result that only shares the question's topic is not an answer.",
    "parameters": {
     "type": "object",
     "properties": {

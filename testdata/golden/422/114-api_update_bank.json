@@ -1,0 +1,3169 @@
+{
+ "route": 114,
+ "name": "api_update_bank",
+ "methods": [
+  "PATCH"
+ ],
+ "path": "/v1/default/banks/{bank_id}",
+ "cases": [
+  {
+   "name": "valid",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "unknown-query",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "query": "zz_unknown=1\u0026zz_unknown=2\u0026zz_other",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json",
+     "x-ignored-params": "zz_unknown, zz_other"
+    }
+   }
+  },
+  {
+   "name": "body:unknown-key",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"zz_unknown\": 1}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json",
+     "x-ignored-params": "zz_unknown"
+    }
+   }
+  },
+  {
+   "name": "body:malformed",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"a\": ",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"json_invalid\",\"loc\":[\"body\",6],\"msg\":\"JSON decode error\",\"input\":{},\"ctx\":{\"error\":\"Expecting value\"}}]}"
+   }
+  },
+  {
+   "name": "body:trailing-data",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{} x",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"json_invalid\",\"loc\":[\"body\",3],\"msg\":\"JSON decode error\",\"input\":{},\"ctx\":{\"error\":\"Extra data\"}}]}"
+   }
+  },
+  {
+   "name": "body:empty",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
+   }
+  },
+  {
+   "name": "body:no-content-type",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "body": "{}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":\"{}\"}]}"
+   }
+  },
+  {
+   "name": "body:text-plain",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "text/plain"
+    ]
+   ],
+   "body": "{}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":\"{}\"}]}"
+   }
+  },
+  {
+   "name": "body:vnd-json",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/vnd.api+json"
+    ]
+   ],
+   "body": "{}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:json-charset",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=utf-8"
+    ]
+   ],
+   "body": "{}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:array",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "[]",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":[]}]}"
+   }
+  },
+  {
+   "name": "body:string",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "\"x\"",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":\"x\"}]}"
+   }
+  },
+  {
+   "name": "body:null",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "null",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":null}]}"
+   }
+  },
+  {
+   "name": "body:number",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "5",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":5}]}"
+   }
+  },
+  {
+   "name": "body:invalid-utf8",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body_b64": "eyJhIjogIv8ifQ==",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"There was an error parsing the body\"}"
+   }
+  },
+  {
+   "name": "body:name=int",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"name\": 5}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"name\"],\"msg\":\"Input should be a valid string\",\"input\":5}]}"
+   }
+  },
+  {
+   "name": "body:name=bool",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"name\": true}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"name\"],\"msg\":\"Input should be a valid string\",\"input\":true}]}"
+   }
+  },
+  {
+   "name": "body:name=list",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"name\": [\"a\"]}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"name\"],\"msg\":\"Input should be a valid string\",\"input\":[\"a\"]}]}"
+   }
+  },
+  {
+   "name": "body:name=empty",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"name\": \"\"}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:disposition=string",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": \"x\"}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\",\"disposition\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":\"x\"}]}"
+   }
+  },
+  {
+   "name": "body:disposition=list",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": []}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\",\"disposition\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":[]}]}"
+   }
+  },
+  {
+   "name": "body:disposition=empty-object",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": {}}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"disposition\",\"skepticism\"],\"msg\":\"Field required\",\"input\":{}},{\"type\":\"missing\",\"loc\":[\"body\",\"disposition\",\"literalism\"],\"msg\":\"Field required\",\"input\":{}},{\"type\":\"missing\",\"loc\":[\"body\",\"disposition\",\"empathy\"],\"msg\":\"Field required\",\"input\":{}}]}"
+   }
+  },
+  {
+   "name": "body:disposition=skepticism=null",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": {\"skepticism\": null, \"literalism\": 1, \"empathy\": 1}}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_type\",\"loc\":[\"body\",\"disposition\",\"skepticism\"],\"msg\":\"Input should be a valid integer\",\"input\":null}]}"
+   }
+  },
+  {
+   "name": "body:disposition=skepticism=numeric-string",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": {\"skepticism\": \"5\", \"literalism\": 1, \"empathy\": 1}}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:disposition=skepticism=float",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": {\"skepticism\": 5.5, \"literalism\": 1, \"empathy\": 1}}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_from_float\",\"loc\":[\"body\",\"disposition\",\"skepticism\"],\"msg\":\"Input should be a valid integer, got a number with a fractional part\",\"input\":5.5}]}"
+   }
+  },
+  {
+   "name": "body:disposition=skepticism=float-zero",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": {\"skepticism\": 3.0, \"literalism\": 1, \"empathy\": 1}}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:disposition=skepticism=bool",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": {\"skepticism\": true, \"literalism\": 1, \"empathy\": 1}}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:disposition=skepticism=not-int",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": {\"skepticism\": \"abc\", \"literalism\": 1, \"empathy\": 1}}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"body\",\"disposition\",\"skepticism\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"}]}"
+   }
+  },
+  {
+   "name": "body:disposition=skepticism=exp-string",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": {\"skepticism\": \"1e0\", \"literalism\": 1, \"empathy\": 1}}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"body\",\"disposition\",\"skepticism\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"1e0\"}]}"
+   }
+  },
+  {
+   "name": "body:disposition=skepticism=list",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": {\"skepticism\": [], \"literalism\": 1, \"empathy\": 1}}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_type\",\"loc\":[\"body\",\"disposition\",\"skepticism\"],\"msg\":\"Input should be a valid integer\",\"input\":[]}]}"
+   }
+  },
+  {
+   "name": "body:disposition=skepticism=below-ge",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": {\"skepticism\": 0, \"literalism\": 1, \"empathy\": 1}}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"body\",\"disposition\",\"skepticism\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":0,\"ctx\":{\"ge\":1}}]}"
+   }
+  },
+  {
+   "name": "body:disposition=skepticism=above-le",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": {\"skepticism\": 6, \"literalism\": 1, \"empathy\": 1}}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"body\",\"disposition\",\"skepticism\"],\"msg\":\"Input should be less than or equal to 5\",\"input\":6,\"ctx\":{\"le\":5}}]}"
+   }
+  },
+  {
+   "name": "body:disposition=skepticism=above-le-string",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": {\"skepticism\": \"6\", \"literalism\": 1, \"empathy\": 1}}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"body\",\"disposition\",\"skepticism\"],\"msg\":\"Input should be less than or equal to 5\",\"input\":\"6\",\"ctx\":{\"le\":5}}]}"
+   }
+  },
+  {
+   "name": "body:disposition=literalism=null",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": {\"skepticism\": 1, \"literalism\": null, \"empathy\": 1}}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_type\",\"loc\":[\"body\",\"disposition\",\"literalism\"],\"msg\":\"Input should be a valid integer\",\"input\":null}]}"
+   }
+  },
+  {
+   "name": "body:disposition=literalism=numeric-string",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": {\"skepticism\": 1, \"literalism\": \"5\", \"empathy\": 1}}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:disposition=literalism=float",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": {\"skepticism\": 1, \"literalism\": 5.5, \"empathy\": 1}}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_from_float\",\"loc\":[\"body\",\"disposition\",\"literalism\"],\"msg\":\"Input should be a valid integer, got a number with a fractional part\",\"input\":5.5}]}"
+   }
+  },
+  {
+   "name": "body:disposition=literalism=float-zero",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": {\"skepticism\": 1, \"literalism\": 3.0, \"empathy\": 1}}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:disposition=literalism=bool",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": {\"skepticism\": 1, \"literalism\": true, \"empathy\": 1}}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:disposition=literalism=not-int",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": {\"skepticism\": 1, \"literalism\": \"abc\", \"empathy\": 1}}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"body\",\"disposition\",\"literalism\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"}]}"
+   }
+  },
+  {
+   "name": "body:disposition=literalism=exp-string",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": {\"skepticism\": 1, \"literalism\": \"1e0\", \"empathy\": 1}}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"body\",\"disposition\",\"literalism\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"1e0\"}]}"
+   }
+  },
+  {
+   "name": "body:disposition=literalism=list",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": {\"skepticism\": 1, \"literalism\": [], \"empathy\": 1}}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_type\",\"loc\":[\"body\",\"disposition\",\"literalism\"],\"msg\":\"Input should be a valid integer\",\"input\":[]}]}"
+   }
+  },
+  {
+   "name": "body:disposition=literalism=below-ge",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": {\"skepticism\": 1, \"literalism\": 0, \"empathy\": 1}}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"body\",\"disposition\",\"literalism\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":0,\"ctx\":{\"ge\":1}}]}"
+   }
+  },
+  {
+   "name": "body:disposition=literalism=above-le",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": {\"skepticism\": 1, \"literalism\": 6, \"empathy\": 1}}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"body\",\"disposition\",\"literalism\"],\"msg\":\"Input should be less than or equal to 5\",\"input\":6,\"ctx\":{\"le\":5}}]}"
+   }
+  },
+  {
+   "name": "body:disposition=literalism=above-le-string",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": {\"skepticism\": 1, \"literalism\": \"6\", \"empathy\": 1}}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"body\",\"disposition\",\"literalism\"],\"msg\":\"Input should be less than or equal to 5\",\"input\":\"6\",\"ctx\":{\"le\":5}}]}"
+   }
+  },
+  {
+   "name": "body:disposition=empathy=null",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": {\"skepticism\": 1, \"literalism\": 1, \"empathy\": null}}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_type\",\"loc\":[\"body\",\"disposition\",\"empathy\"],\"msg\":\"Input should be a valid integer\",\"input\":null}]}"
+   }
+  },
+  {
+   "name": "body:disposition=empathy=numeric-string",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": {\"skepticism\": 1, \"literalism\": 1, \"empathy\": \"5\"}}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:disposition=empathy=float",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": {\"skepticism\": 1, \"literalism\": 1, \"empathy\": 5.5}}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_from_float\",\"loc\":[\"body\",\"disposition\",\"empathy\"],\"msg\":\"Input should be a valid integer, got a number with a fractional part\",\"input\":5.5}]}"
+   }
+  },
+  {
+   "name": "body:disposition=empathy=float-zero",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": {\"skepticism\": 1, \"literalism\": 1, \"empathy\": 3.0}}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:disposition=empathy=bool",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": {\"skepticism\": 1, \"literalism\": 1, \"empathy\": true}}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:disposition=empathy=not-int",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": {\"skepticism\": 1, \"literalism\": 1, \"empathy\": \"abc\"}}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"body\",\"disposition\",\"empathy\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"}]}"
+   }
+  },
+  {
+   "name": "body:disposition=empathy=exp-string",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": {\"skepticism\": 1, \"literalism\": 1, \"empathy\": \"1e0\"}}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"body\",\"disposition\",\"empathy\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"1e0\"}]}"
+   }
+  },
+  {
+   "name": "body:disposition=empathy=list",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": {\"skepticism\": 1, \"literalism\": 1, \"empathy\": []}}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_type\",\"loc\":[\"body\",\"disposition\",\"empathy\"],\"msg\":\"Input should be a valid integer\",\"input\":[]}]}"
+   }
+  },
+  {
+   "name": "body:disposition=empathy=below-ge",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": {\"skepticism\": 1, \"literalism\": 1, \"empathy\": 0}}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"body\",\"disposition\",\"empathy\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":0,\"ctx\":{\"ge\":1}}]}"
+   }
+  },
+  {
+   "name": "body:disposition=empathy=above-le",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": {\"skepticism\": 1, \"literalism\": 1, \"empathy\": 6}}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"body\",\"disposition\",\"empathy\"],\"msg\":\"Input should be less than or equal to 5\",\"input\":6,\"ctx\":{\"le\":5}}]}"
+   }
+  },
+  {
+   "name": "body:disposition=empathy=above-le-string",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition\": {\"skepticism\": 1, \"literalism\": 1, \"empathy\": \"6\"}}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"body\",\"disposition\",\"empathy\"],\"msg\":\"Input should be less than or equal to 5\",\"input\":\"6\",\"ctx\":{\"le\":5}}]}"
+   }
+  },
+  {
+   "name": "body:disposition_skepticism=numeric-string",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition_skepticism\": \"5\"}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:disposition_skepticism=float",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition_skepticism\": 5.5}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_from_float\",\"loc\":[\"body\",\"disposition_skepticism\"],\"msg\":\"Input should be a valid integer, got a number with a fractional part\",\"input\":5.5}]}"
+   }
+  },
+  {
+   "name": "body:disposition_skepticism=float-zero",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition_skepticism\": 3.0}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:disposition_skepticism=bool",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition_skepticism\": true}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:disposition_skepticism=not-int",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition_skepticism\": \"abc\"}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"body\",\"disposition_skepticism\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"}]}"
+   }
+  },
+  {
+   "name": "body:disposition_skepticism=exp-string",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition_skepticism\": \"1e0\"}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"body\",\"disposition_skepticism\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"1e0\"}]}"
+   }
+  },
+  {
+   "name": "body:disposition_skepticism=list",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition_skepticism\": []}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_type\",\"loc\":[\"body\",\"disposition_skepticism\"],\"msg\":\"Input should be a valid integer\",\"input\":[]}]}"
+   }
+  },
+  {
+   "name": "body:disposition_skepticism=below-ge",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition_skepticism\": 0}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"body\",\"disposition_skepticism\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":0,\"ctx\":{\"ge\":1}}]}"
+   }
+  },
+  {
+   "name": "body:disposition_skepticism=above-le",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition_skepticism\": 6}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"body\",\"disposition_skepticism\"],\"msg\":\"Input should be less than or equal to 5\",\"input\":6,\"ctx\":{\"le\":5}}]}"
+   }
+  },
+  {
+   "name": "body:disposition_skepticism=above-le-string",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition_skepticism\": \"6\"}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"body\",\"disposition_skepticism\"],\"msg\":\"Input should be less than or equal to 5\",\"input\":\"6\",\"ctx\":{\"le\":5}}]}"
+   }
+  },
+  {
+   "name": "body:disposition_literalism=numeric-string",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition_literalism\": \"5\"}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:disposition_literalism=float",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition_literalism\": 5.5}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_from_float\",\"loc\":[\"body\",\"disposition_literalism\"],\"msg\":\"Input should be a valid integer, got a number with a fractional part\",\"input\":5.5}]}"
+   }
+  },
+  {
+   "name": "body:disposition_literalism=float-zero",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition_literalism\": 3.0}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:disposition_literalism=bool",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition_literalism\": true}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:disposition_literalism=not-int",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition_literalism\": \"abc\"}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"body\",\"disposition_literalism\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"}]}"
+   }
+  },
+  {
+   "name": "body:disposition_literalism=exp-string",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition_literalism\": \"1e0\"}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"body\",\"disposition_literalism\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"1e0\"}]}"
+   }
+  },
+  {
+   "name": "body:disposition_literalism=list",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition_literalism\": []}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_type\",\"loc\":[\"body\",\"disposition_literalism\"],\"msg\":\"Input should be a valid integer\",\"input\":[]}]}"
+   }
+  },
+  {
+   "name": "body:disposition_literalism=below-ge",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition_literalism\": 0}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"body\",\"disposition_literalism\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":0,\"ctx\":{\"ge\":1}}]}"
+   }
+  },
+  {
+   "name": "body:disposition_literalism=above-le",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition_literalism\": 6}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"body\",\"disposition_literalism\"],\"msg\":\"Input should be less than or equal to 5\",\"input\":6,\"ctx\":{\"le\":5}}]}"
+   }
+  },
+  {
+   "name": "body:disposition_literalism=above-le-string",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition_literalism\": \"6\"}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"body\",\"disposition_literalism\"],\"msg\":\"Input should be less than or equal to 5\",\"input\":\"6\",\"ctx\":{\"le\":5}}]}"
+   }
+  },
+  {
+   "name": "body:disposition_empathy=numeric-string",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition_empathy\": \"5\"}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:disposition_empathy=float",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition_empathy\": 5.5}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_from_float\",\"loc\":[\"body\",\"disposition_empathy\"],\"msg\":\"Input should be a valid integer, got a number with a fractional part\",\"input\":5.5}]}"
+   }
+  },
+  {
+   "name": "body:disposition_empathy=float-zero",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition_empathy\": 3.0}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:disposition_empathy=bool",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition_empathy\": true}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:disposition_empathy=not-int",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition_empathy\": \"abc\"}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"body\",\"disposition_empathy\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"}]}"
+   }
+  },
+  {
+   "name": "body:disposition_empathy=exp-string",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition_empathy\": \"1e0\"}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"body\",\"disposition_empathy\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"1e0\"}]}"
+   }
+  },
+  {
+   "name": "body:disposition_empathy=list",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition_empathy\": []}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_type\",\"loc\":[\"body\",\"disposition_empathy\"],\"msg\":\"Input should be a valid integer\",\"input\":[]}]}"
+   }
+  },
+  {
+   "name": "body:disposition_empathy=below-ge",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition_empathy\": 0}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"body\",\"disposition_empathy\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":0,\"ctx\":{\"ge\":1}}]}"
+   }
+  },
+  {
+   "name": "body:disposition_empathy=above-le",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition_empathy\": 6}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"body\",\"disposition_empathy\"],\"msg\":\"Input should be less than or equal to 5\",\"input\":6,\"ctx\":{\"le\":5}}]}"
+   }
+  },
+  {
+   "name": "body:disposition_empathy=above-le-string",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"disposition_empathy\": \"6\"}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"body\",\"disposition_empathy\"],\"msg\":\"Input should be less than or equal to 5\",\"input\":\"6\",\"ctx\":{\"le\":5}}]}"
+   }
+  },
+  {
+   "name": "body:mission=int",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"mission\": 5}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"mission\"],\"msg\":\"Input should be a valid string\",\"input\":5}]}"
+   }
+  },
+  {
+   "name": "body:mission=bool",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"mission\": true}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"mission\"],\"msg\":\"Input should be a valid string\",\"input\":true}]}"
+   }
+  },
+  {
+   "name": "body:mission=list",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"mission\": [\"a\"]}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"mission\"],\"msg\":\"Input should be a valid string\",\"input\":[\"a\"]}]}"
+   }
+  },
+  {
+   "name": "body:mission=empty",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"mission\": \"\"}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:background=int",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"background\": 5}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"background\"],\"msg\":\"Input should be a valid string\",\"input\":5}]}"
+   }
+  },
+  {
+   "name": "body:background=bool",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"background\": true}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"background\"],\"msg\":\"Input should be a valid string\",\"input\":true}]}"
+   }
+  },
+  {
+   "name": "body:background=list",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"background\": [\"a\"]}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"background\"],\"msg\":\"Input should be a valid string\",\"input\":[\"a\"]}]}"
+   }
+  },
+  {
+   "name": "body:background=empty",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"background\": \"\"}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:reflect_mission=int",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"reflect_mission\": 5}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"reflect_mission\"],\"msg\":\"Input should be a valid string\",\"input\":5}]}"
+   }
+  },
+  {
+   "name": "body:reflect_mission=bool",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"reflect_mission\": true}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"reflect_mission\"],\"msg\":\"Input should be a valid string\",\"input\":true}]}"
+   }
+  },
+  {
+   "name": "body:reflect_mission=list",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"reflect_mission\": [\"a\"]}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"reflect_mission\"],\"msg\":\"Input should be a valid string\",\"input\":[\"a\"]}]}"
+   }
+  },
+  {
+   "name": "body:reflect_mission=empty",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"reflect_mission\": \"\"}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:retain_mission=int",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"retain_mission\": 5}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"retain_mission\"],\"msg\":\"Input should be a valid string\",\"input\":5}]}"
+   }
+  },
+  {
+   "name": "body:retain_mission=bool",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"retain_mission\": true}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"retain_mission\"],\"msg\":\"Input should be a valid string\",\"input\":true}]}"
+   }
+  },
+  {
+   "name": "body:retain_mission=list",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"retain_mission\": [\"a\"]}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"retain_mission\"],\"msg\":\"Input should be a valid string\",\"input\":[\"a\"]}]}"
+   }
+  },
+  {
+   "name": "body:retain_mission=empty",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"retain_mission\": \"\"}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:retain_extraction_mode=int",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"retain_extraction_mode\": 5}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"retain_extraction_mode\"],\"msg\":\"Input should be a valid string\",\"input\":5}]}"
+   }
+  },
+  {
+   "name": "body:retain_extraction_mode=bool",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"retain_extraction_mode\": true}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"retain_extraction_mode\"],\"msg\":\"Input should be a valid string\",\"input\":true}]}"
+   }
+  },
+  {
+   "name": "body:retain_extraction_mode=list",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"retain_extraction_mode\": [\"a\"]}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"retain_extraction_mode\"],\"msg\":\"Input should be a valid string\",\"input\":[\"a\"]}]}"
+   }
+  },
+  {
+   "name": "body:retain_extraction_mode=empty",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"retain_extraction_mode\": \"\"}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:retain_custom_instructions=int",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"retain_custom_instructions\": 5}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"retain_custom_instructions\"],\"msg\":\"Input should be a valid string\",\"input\":5}]}"
+   }
+  },
+  {
+   "name": "body:retain_custom_instructions=bool",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"retain_custom_instructions\": true}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"retain_custom_instructions\"],\"msg\":\"Input should be a valid string\",\"input\":true}]}"
+   }
+  },
+  {
+   "name": "body:retain_custom_instructions=list",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"retain_custom_instructions\": [\"a\"]}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"retain_custom_instructions\"],\"msg\":\"Input should be a valid string\",\"input\":[\"a\"]}]}"
+   }
+  },
+  {
+   "name": "body:retain_custom_instructions=empty",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"retain_custom_instructions\": \"\"}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:retain_chunk_size=numeric-string",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"retain_chunk_size\": \"5\"}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:retain_chunk_size=float",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"retain_chunk_size\": 5.5}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_from_float\",\"loc\":[\"body\",\"retain_chunk_size\"],\"msg\":\"Input should be a valid integer, got a number with a fractional part\",\"input\":5.5}]}"
+   }
+  },
+  {
+   "name": "body:retain_chunk_size=float-zero",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"retain_chunk_size\": 3.0}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:retain_chunk_size=bool",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"retain_chunk_size\": true}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:retain_chunk_size=not-int",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"retain_chunk_size\": \"abc\"}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"body\",\"retain_chunk_size\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"}]}"
+   }
+  },
+  {
+   "name": "body:retain_chunk_size=exp-string",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"retain_chunk_size\": \"1e0\"}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"body\",\"retain_chunk_size\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"1e0\"}]}"
+   }
+  },
+  {
+   "name": "body:retain_chunk_size=list",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"retain_chunk_size\": []}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_type\",\"loc\":[\"body\",\"retain_chunk_size\"],\"msg\":\"Input should be a valid integer\",\"input\":[]}]}"
+   }
+  },
+  {
+   "name": "body:retain_structured_chunk_size=numeric-string",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"retain_structured_chunk_size\": \"5\"}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:retain_structured_chunk_size=float",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"retain_structured_chunk_size\": 5.5}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_from_float\",\"loc\":[\"body\",\"retain_structured_chunk_size\"],\"msg\":\"Input should be a valid integer, got a number with a fractional part\",\"input\":5.5}]}"
+   }
+  },
+  {
+   "name": "body:retain_structured_chunk_size=float-zero",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"retain_structured_chunk_size\": 3.0}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:retain_structured_chunk_size=bool",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"retain_structured_chunk_size\": true}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:retain_structured_chunk_size=not-int",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"retain_structured_chunk_size\": \"abc\"}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"body\",\"retain_structured_chunk_size\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"}]}"
+   }
+  },
+  {
+   "name": "body:retain_structured_chunk_size=exp-string",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"retain_structured_chunk_size\": \"1e0\"}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"body\",\"retain_structured_chunk_size\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"1e0\"}]}"
+   }
+  },
+  {
+   "name": "body:retain_structured_chunk_size=list",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"retain_structured_chunk_size\": []}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_type\",\"loc\":[\"body\",\"retain_structured_chunk_size\"],\"msg\":\"Input should be a valid integer\",\"input\":[]}]}"
+   }
+  },
+  {
+   "name": "body:retain_max_attachments_per_chunk=numeric-string",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"retain_max_attachments_per_chunk\": \"5\"}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:retain_max_attachments_per_chunk=float",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"retain_max_attachments_per_chunk\": 5.5}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_from_float\",\"loc\":[\"body\",\"retain_max_attachments_per_chunk\"],\"msg\":\"Input should be a valid integer, got a number with a fractional part\",\"input\":5.5}]}"
+   }
+  },
+  {
+   "name": "body:retain_max_attachments_per_chunk=float-zero",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"retain_max_attachments_per_chunk\": 3.0}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:retain_max_attachments_per_chunk=bool",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"retain_max_attachments_per_chunk\": true}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:retain_max_attachments_per_chunk=not-int",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"retain_max_attachments_per_chunk\": \"abc\"}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"body\",\"retain_max_attachments_per_chunk\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"}]}"
+   }
+  },
+  {
+   "name": "body:retain_max_attachments_per_chunk=exp-string",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"retain_max_attachments_per_chunk\": \"1e0\"}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"body\",\"retain_max_attachments_per_chunk\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"1e0\"}]}"
+   }
+  },
+  {
+   "name": "body:retain_max_attachments_per_chunk=list",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"retain_max_attachments_per_chunk\": []}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_type\",\"loc\":[\"body\",\"retain_max_attachments_per_chunk\"],\"msg\":\"Input should be a valid integer\",\"input\":[]}]}"
+   }
+  },
+  {
+   "name": "body:enable_observations=string-yes",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"enable_observations\": \"yes\"}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:enable_observations=string-bad",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"enable_observations\": \"maybe\"}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_parsing\",\"loc\":[\"body\",\"enable_observations\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"maybe\"}]}"
+   }
+  },
+  {
+   "name": "body:enable_observations=int-one",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"enable_observations\": 1}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:enable_observations=int-two",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"enable_observations\": 2}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_parsing\",\"loc\":[\"body\",\"enable_observations\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":2}]}"
+   }
+  },
+  {
+   "name": "body:enable_observations=float-half",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"enable_observations\": 0.5}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_type\",\"loc\":[\"body\",\"enable_observations\"],\"msg\":\"Input should be a valid boolean\",\"input\":0.5}]}"
+   }
+  },
+  {
+   "name": "body:enable_observations=dict",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"enable_observations\": {}}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_type\",\"loc\":[\"body\",\"enable_observations\"],\"msg\":\"Input should be a valid boolean\",\"input\":{}}]}"
+   }
+  },
+  {
+   "name": "body:observations_mission=int",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"observations_mission\": 5}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"observations_mission\"],\"msg\":\"Input should be a valid string\",\"input\":5}]}"
+   }
+  },
+  {
+   "name": "body:observations_mission=bool",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"observations_mission\": true}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"observations_mission\"],\"msg\":\"Input should be a valid string\",\"input\":true}]}"
+   }
+  },
+  {
+   "name": "body:observations_mission=list",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"observations_mission\": [\"a\"]}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"observations_mission\"],\"msg\":\"Input should be a valid string\",\"input\":[\"a\"]}]}"
+   }
+  },
+  {
+   "name": "body:observations_mission=empty",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"observations_mission\": \"\"}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:enable_text_search=string-yes",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"enable_text_search\": \"yes\"}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:enable_text_search=string-bad",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"enable_text_search\": \"maybe\"}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_parsing\",\"loc\":[\"body\",\"enable_text_search\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"maybe\"}]}"
+   }
+  },
+  {
+   "name": "body:enable_text_search=int-one",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"enable_text_search\": 1}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:enable_text_search=int-two",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"enable_text_search\": 2}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_parsing\",\"loc\":[\"body\",\"enable_text_search\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":2}]}"
+   }
+  },
+  {
+   "name": "body:enable_text_search=float-half",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"enable_text_search\": 0.5}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_type\",\"loc\":[\"body\",\"enable_text_search\"],\"msg\":\"Input should be a valid boolean\",\"input\":0.5}]}"
+   }
+  },
+  {
+   "name": "body:enable_text_search=dict",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"enable_text_search\": {}}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_type\",\"loc\":[\"body\",\"enable_text_search\"],\"msg\":\"Input should be a valid boolean\",\"input\":{}}]}"
+   }
+  },
+  {
+   "name": "body:enable_temporal_retrieval=string-yes",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"enable_temporal_retrieval\": \"yes\"}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:enable_temporal_retrieval=string-bad",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"enable_temporal_retrieval\": \"maybe\"}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_parsing\",\"loc\":[\"body\",\"enable_temporal_retrieval\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"maybe\"}]}"
+   }
+  },
+  {
+   "name": "body:enable_temporal_retrieval=int-one",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"enable_temporal_retrieval\": 1}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:enable_temporal_retrieval=int-two",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"enable_temporal_retrieval\": 2}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_parsing\",\"loc\":[\"body\",\"enable_temporal_retrieval\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":2}]}"
+   }
+  },
+  {
+   "name": "body:enable_temporal_retrieval=float-half",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"enable_temporal_retrieval\": 0.5}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_type\",\"loc\":[\"body\",\"enable_temporal_retrieval\"],\"msg\":\"Input should be a valid boolean\",\"input\":0.5}]}"
+   }
+  },
+  {
+   "name": "body:enable_temporal_retrieval=dict",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"enable_temporal_retrieval\": {}}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_type\",\"loc\":[\"body\",\"enable_temporal_retrieval\"],\"msg\":\"Input should be a valid boolean\",\"input\":{}}]}"
+   }
+  },
+  {
+   "name": "body:enable_graph_retrieval=string-yes",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"enable_graph_retrieval\": \"yes\"}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:enable_graph_retrieval=string-bad",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"enable_graph_retrieval\": \"maybe\"}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_parsing\",\"loc\":[\"body\",\"enable_graph_retrieval\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"maybe\"}]}"
+   }
+  },
+  {
+   "name": "body:enable_graph_retrieval=int-one",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"enable_graph_retrieval\": 1}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:enable_graph_retrieval=int-two",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"enable_graph_retrieval\": 2}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_parsing\",\"loc\":[\"body\",\"enable_graph_retrieval\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":2}]}"
+   }
+  },
+  {
+   "name": "body:enable_graph_retrieval=float-half",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"enable_graph_retrieval\": 0.5}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_type\",\"loc\":[\"body\",\"enable_graph_retrieval\"],\"msg\":\"Input should be a valid boolean\",\"input\":0.5}]}"
+   }
+  },
+  {
+   "name": "body:enable_graph_retrieval=dict",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"enable_graph_retrieval\": {}}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_type\",\"loc\":[\"body\",\"enable_graph_retrieval\"],\"msg\":\"Input should be a valid boolean\",\"input\":{}}]}"
+   }
+  },
+  {
+   "name": "body:enable_reranking=string-yes",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"enable_reranking\": \"yes\"}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:enable_reranking=string-bad",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"enable_reranking\": \"maybe\"}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_parsing\",\"loc\":[\"body\",\"enable_reranking\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"maybe\"}]}"
+   }
+  },
+  {
+   "name": "body:enable_reranking=int-one",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"enable_reranking\": 1}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:enable_reranking=int-two",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"enable_reranking\": 2}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_parsing\",\"loc\":[\"body\",\"enable_reranking\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":2}]}"
+   }
+  },
+  {
+   "name": "body:enable_reranking=float-half",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"enable_reranking\": 0.5}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_type\",\"loc\":[\"body\",\"enable_reranking\"],\"msg\":\"Input should be a valid boolean\",\"input\":0.5}]}"
+   }
+  },
+  {
+   "name": "body:enable_reranking=dict",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"enable_reranking\": {}}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_type\",\"loc\":[\"body\",\"enable_reranking\"],\"msg\":\"Input should be a valid boolean\",\"input\":{}}]}"
+   }
+  },
+  {
+   "name": "body:all-invalid",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"name\": 5, \"disposition\": \"x\", \"disposition_skepticism\": \"5\", \"disposition_literalism\": \"5\", \"disposition_empathy\": \"5\", \"mission\": 5, \"background\": 5, \"reflect_mission\": 5, \"retain_mission\": 5, \"retain_extraction_mode\": 5, \"retain_custom_instructions\": 5, \"retain_chunk_size\": \"5\", \"retain_structured_chunk_size\": \"5\", \"retain_max_attachments_per_chunk\": \"5\", \"enable_observations\": \"yes\", \"observations_mission\": 5, \"enable_text_search\": \"yes\", \"enable_temporal_retrieval\": \"yes\", \"enable_graph_retrieval\": \"yes\", \"enable_reranking\": \"yes\"}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"name\"],\"msg\":\"Input should be a valid string\",\"input\":5},{\"type\":\"model_attributes_type\",\"loc\":[\"body\",\"disposition\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":\"x\"},{\"type\":\"string_type\",\"loc\":[\"body\",\"mission\"],\"msg\":\"Input should be a valid string\",\"input\":5},{\"type\":\"string_type\",\"loc\":[\"body\",\"background\"],\"msg\":\"Input should be a valid string\",\"input\":5},{\"type\":\"string_type\",\"loc\":[\"body\",\"reflect_mission\"],\"msg\":\"Input should be a valid string\",\"input\":5},{\"type\":\"string_type\",\"loc\":[\"body\",\"retain_mission\"],\"msg\":\"Input should be a valid string\",\"input\":5},{\"type\":\"string_type\",\"loc\":[\"body\",\"retain_extraction_mode\"],\"msg\":\"Input should be a valid string\",\"input\":5},{\"type\":\"string_type\",\"loc\":[\"body\",\"retain_custom_instructions\"],\"msg\":\"Input should be a valid string\",\"input\":5},{\"type\":\"string_type\",\"loc\":[\"body\",\"observations_mission\"],\"msg\":\"Input should be a valid string\",\"input\":5}]}"
+   }
+  },
+  {
+   "name": "path:bank_id=missing-bank",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4-missing",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "path:bank_id=encoded-slash",
+   "method": "PATCH",
+   "path": "/v1/default/banks/a%2Fb",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{}",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Not Found\"}"
+   }
+  },
+  {
+   "name": "routing:trailing-slash",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{}",
+   "routing": true,
+   "response": {
+    "status": 307,
+    "headers": {
+     "location": "http://testserver/v1/default/banks/g4bank"
+    },
+    "body": ""
+   }
+  },
+  {
+   "name": "routing:wrong-method",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{}",
+   "routing": true,
+   "response": {
+    "status": 405,
+    "headers": {
+     "allow": "PUT",
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Method Not Allowed\"}"
+   }
+  }
+ ]
+}

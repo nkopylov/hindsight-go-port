@@ -59,6 +59,7 @@ var snapshots = []struct{ scenario, bank string }{
 	{"R02-mid-fresh-pages", "p5-r02"},
 	{"R03-high-expand-read", "p5-r03"},
 	{"R17-tags", "p5-r17"},
+	{"R05-absent-before-recall", "p5-r05"},
 }
 
 // restore loads a pg_dump archive into a new database on the server behind admin and returns its URL.
@@ -236,7 +237,7 @@ func newHarness(t *testing.T, ctx context.Context, dsn string, environ []string,
 	embedDocs := func(ctx context.Context, texts []string) ([][]float64, error) {
 		return emb.Embed(ctx, texts, embeddings.Document)
 	}
-	h.tools = &tools.Tools{Names: e.Names, Store: store, MentalModels: mentalmodels.New(e, b, embedDocs), Recaller: svc, Encoding: enc}
+	h.tools = &tools.Tools{Names: e.Names, Store: store, MentalModels: mentalmodels.New(e, b, embedDocs), Recaller: svc, Encoding: enc, Static: st}
 	return h
 }
 
@@ -509,9 +510,12 @@ func (g *gen) memoryIDVariant() string {
 func (g *gen) cases(n int) []map[string]any {
 	var out []map[string]any
 	models := append(slices.Clone(g.d.modelIDs), "mm-missing")
-	for range n {
+	for i := range n {
 		c := map[string]any{"tool": "search_mental_models", "query": g.query(), "max_results": 1 + g.r.IntN(8),
 			"full_pages_max_tokens": g.oneOf(1, 5, 12, 40, 200, 400, 1000, 16000, g.r.IntN(900))}
+		if i%4 == 3 {
+			c["enable_text_search"] = false
+		}
 		g.filter(c, false)
 		if g.r.IntN(3) == 0 {
 			c["exclude_ids"] = g.idsFor(models, 3)
@@ -558,7 +562,7 @@ func (g *gen) cases(n int) []map[string]any {
 		if len(ids) > 1 && g.r.IntN(4) == 0 {
 			ids = append(ids, ids[0])
 		}
-		c := map[string]any{"tool": "expand", "memory_ids": ids, "depth": g.pick([]string{"chunk", "document", "document", "other"})}
+		c := map[string]any{"tool": "expand", "memory_ids": ids}
 		g.filter(c, false)
 		out = append(out, c)
 	}
@@ -634,7 +638,7 @@ func (h *harness) run(t *testing.T, ctx context.Context, bank string, c map[stri
 		return h.tools.SearchMentalModels(ctx, conn.Conn, bank, q, h.vecs[q], tools.MentalModelsOptions{
 			MaxResults: c["max_results"].(int), FullPagesMaxTokens: c["full_pages_max_tokens"].(int),
 			Tags: filter.Tags, TagsMatch: filter.TagsMatch, TagGroups: filter.TagGroups, ExcludeIDs: strs(c["exclude_ids"]),
-			LastMemoryWriteAt: optTime(t, c["watermark"])})
+			LastMemoryWriteAt: optTime(t, c["watermark"]), NoTextSearch: c["enable_text_search"] == false})
 	case "read_mental_models":
 		return h.tools.ReadMentalModels(ctx, conn.Conn, bank, strs(c["ids"]), c["max_tokens"].(int), parseGroups(t, c["tag_scope"]))
 	case "search_observations":
@@ -646,7 +650,7 @@ func (h *harness) run(t *testing.T, ctx context.Context, bank string, c map[stri
 			MaxTokens: c["max_tokens"].(int), ConnectionBudget: c["connection_budget"].(int),
 			MaxChunkTokens: c["max_chunk_tokens"].(int), FactTypes: strs(c["fact_types"]), IncludeChunks: c["include_chunks"].(bool)})
 	case "expand":
-		return h.tools.Expand(ctx, conn.Conn, bank, strs(c["memory_ids"]), c["depth"].(string), filter.Tags, filter.TagsMatch, filter.TagGroups)
+		return h.tools.Expand(ctx, conn.Conn, bank, strs(c["memory_ids"]), filter.Tags, filter.TagsMatch, filter.TagGroups)
 	}
 	t.Fatalf("unknown tool %v", c["tool"])
 	return nil, nil

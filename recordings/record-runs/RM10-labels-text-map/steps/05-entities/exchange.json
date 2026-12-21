@@ -5,23 +5,7 @@
   "body": {
     "items": [
       {
-        "id": "01c65292-65e4-4e04-8464-b01964c253dc",
-        "canonical_name": "people:Philippa Dunmore",
-        "mention_count": 2,
-        "first_seen": "2026-02-05T23:00:00+00:00",
-        "last_seen": "2026-02-05T23:00:00+00:00",
-        "metadata": {}
-      },
-      {
-        "id": "2e0fa75e-1b96-4b24-96ed-d8e38ca4c905",
-        "canonical_name": "Philippa Dunmore",
-        "mention_count": 2,
-        "first_seen": "2026-02-05T23:00:00+00:00",
-        "last_seen": "2026-02-05T23:00:00+00:00",
-        "metadata": {}
-      },
-      {
-        "id": "7962f535-ec3e-4e17-9fb3-17b40a9ea157",
+        "id": "562f24b5-1d4c-41e1-b816-23ee438a77ac",
         "canonical_name": "Visit:companions:Philippa Dunmore",
         "mention_count": 2,
         "first_seen": "2026-02-05T23:00:00+00:00",
@@ -29,39 +13,23 @@
         "metadata": {}
       },
       {
-        "id": "6a6f6682-39d8-47b9-949b-5d343178abb9",
-        "canonical_name": "Casimir",
-        "mention_count": 1,
-        "first_seen": "2026-02-07T09:00:00.010000+00:00",
-        "last_seen": "2026-02-07T09:00:00.010000+00:00",
+        "id": "cc1780b2-c6df-4635-958b-89eea0c39079",
+        "canonical_name": "Philippa Dunmore",
+        "mention_count": 2,
+        "first_seen": "2026-02-05T23:00:00+00:00",
+        "last_seen": "2026-02-05T23:00:00+00:00",
         "metadata": {}
       },
       {
-        "id": "9c5a63f8-beff-4cce-aa96-174621b1805d",
-        "canonical_name": "Visit:guest:Philippa Dunmore",
-        "mention_count": 1,
-        "first_seen": "2026-02-07T09:00:00.010000+00:00",
-        "last_seen": "2026-02-07T09:00:00.010000+00:00",
+        "id": "daa1c676-a404-4298-b759-7b7ace20d060",
+        "canonical_name": "people:Philippa Dunmore",
+        "mention_count": 2,
+        "first_seen": "2026-02-05T23:00:00+00:00",
+        "last_seen": "2026-02-05T23:00:00+00:00",
         "metadata": {}
       },
       {
-        "id": "d51ec1ba-9c22-4dfa-9292-011014051624",
-        "canonical_name": "Visit:companions:Casimir",
-        "mention_count": 1,
-        "first_seen": "2026-02-07T09:00:00.010000+00:00",
-        "last_seen": "2026-02-07T09:00:00.010000+00:00",
-        "metadata": {}
-      },
-      {
-        "id": "efa474c6-3530-46d0-9329-92966871cdcb",
-        "canonical_name": "people:Casimir",
-        "mention_count": 1,
-        "first_seen": "2026-02-07T09:00:00.010000+00:00",
-        "last_seen": "2026-02-07T09:00:00.010000+00:00",
-        "metadata": {}
-      },
-      {
-        "id": "fbde409d-0c40-4ba9-81f4-854f863cfa25",
+        "id": "192095a0-8174-4e07-91b4-d7f07c7e6cbe",
         "canonical_name": "Visit:place:city:Philippa Dunmore",
         "mention_count": 1,
         "first_seen": "2026-02-07T09:00:00.010000+00:00",
@@ -69,7 +37,31 @@
         "metadata": {}
       },
       {
-        "id": "fc8e4f20-f0db-4df9-b9c8-6bbabd57384f",
+        "id": "28037cf0-97d1-435c-847b-cbb5cb2261c9",
+        "canonical_name": "Visit:guest:Philippa Dunmore",
+        "mention_count": 1,
+        "first_seen": "2026-02-07T09:00:00.010000+00:00",
+        "last_seen": "2026-02-07T09:00:00.010000+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "700dbb00-b358-4e0f-ae88-8dd155b2885b",
+        "canonical_name": "people:Casimir",
+        "mention_count": 1,
+        "first_seen": "2026-02-07T09:00:00.010000+00:00",
+        "last_seen": "2026-02-07T09:00:00.010000+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "77ed5e2b-0436-4931-9772-d58b3c2e4b78",
+        "canonical_name": "Casimir",
+        "mention_count": 1,
+        "first_seen": "2026-02-07T09:00:00.010000+00:00",
+        "last_seen": "2026-02-07T09:00:00.010000+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "924a0794-5e49-4ac4-9693-4c11bb3b86fc",
         "canonical_name": "note:Philippa Dunmore",
         "mention_count": 1,
         "first_seen": "2026-02-07T09:00:00.010000+00:00",
@@ -77,39 +69,15 @@
         "metadata": {}
       },
       {
-        "id": "233bec7a-c917-4908-b23b-1f63b0797f45",
-        "canonical_name": "people:Bruges",
+        "id": "f04a6def-eb8a-457b-aae5-00f2a32f358d",
+        "canonical_name": "Visit:companions:Casimir",
         "mention_count": 1,
-        "first_seen": "2026-02-07T09:00:00+00:00",
-        "last_seen": "2026-02-07T09:00:00+00:00",
+        "first_seen": "2026-02-07T09:00:00.010000+00:00",
+        "last_seen": "2026-02-07T09:00:00.010000+00:00",
         "metadata": {}
       },
       {
-        "id": "25bcfd34-abf7-46d8-b9f5-97c78d0e607b",
-        "canonical_name": "Visit:companions:Bruges",
-        "mention_count": 1,
-        "first_seen": "2026-02-07T09:00:00+00:00",
-        "last_seen": "2026-02-07T09:00:00+00:00",
-        "metadata": {}
-      },
-      {
-        "id": "8b31d87a-4ade-4b92-881a-2d33f1515950",
-        "canonical_name": "Visit:place:kind:gallery",
-        "mention_count": 1,
-        "first_seen": "2026-02-07T09:00:00+00:00",
-        "last_seen": "2026-02-07T09:00:00+00:00",
-        "metadata": {}
-      },
-      {
-        "id": "9a3e05b4-fc06-4f1b-a353-5983b1024dcd",
-        "canonical_name": "note:Bruges",
-        "mention_count": 1,
-        "first_seen": "2026-02-07T09:00:00+00:00",
-        "last_seen": "2026-02-07T09:00:00+00:00",
-        "metadata": {}
-      },
-      {
-        "id": "adc4bf41-14e2-49b6-8846-bfea987e38d1",
+        "id": "39b387cb-a14b-46f3-a5cb-43bccc00f1f9",
         "canonical_name": "Visit:status:planned",
         "mention_count": 1,
         "first_seen": "2026-02-07T09:00:00+00:00",
@@ -117,7 +85,7 @@
         "metadata": {}
       },
       {
-        "id": "bc73d151-aa9a-4eae-970c-b2d175f8861e",
+        "id": "470cee1b-090e-450d-a722-82f7830cb411",
         "canonical_name": "Visit:place:city:Bruges",
         "mention_count": 1,
         "first_seen": "2026-02-07T09:00:00+00:00",
@@ -125,7 +93,39 @@
         "metadata": {}
       },
       {
-        "id": "c12c981e-8f47-45f4-bfb2-0103ccc77314",
+        "id": "4fe31202-a4fb-42a9-8141-e37938144938",
+        "canonical_name": "note:Bruges",
+        "mention_count": 1,
+        "first_seen": "2026-02-07T09:00:00+00:00",
+        "last_seen": "2026-02-07T09:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "63c4acf8-91d3-420b-82c1-ad21dbfc692c",
+        "canonical_name": "Visit:place:kind:gallery",
+        "mention_count": 1,
+        "first_seen": "2026-02-07T09:00:00+00:00",
+        "last_seen": "2026-02-07T09:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "73cc39e5-8137-4da6-978d-022a7e09c299",
+        "canonical_name": "people:Bruges",
+        "mention_count": 1,
+        "first_seen": "2026-02-07T09:00:00+00:00",
+        "last_seen": "2026-02-07T09:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "bbe38292-2369-4267-878c-530a0f213306",
+        "canonical_name": "Visit:companions:Bruges",
+        "mention_count": 1,
+        "first_seen": "2026-02-07T09:00:00+00:00",
+        "last_seen": "2026-02-07T09:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "d2a32910-1ed4-4503-b58c-f4f857e91ad2",
         "canonical_name": "Visit:guest:Bruges",
         "mention_count": 1,
         "first_seen": "2026-02-07T09:00:00+00:00",
@@ -133,7 +133,7 @@
         "metadata": {}
       },
       {
-        "id": "c4a8280d-81dc-44e8-93f8-cfc9bfc08679",
+        "id": "dccaeea5-e0e4-48f5-8742-69620e48c5de",
         "canonical_name": "Bruges",
         "mention_count": 1,
         "first_seen": "2026-02-07T09:00:00+00:00",
@@ -141,39 +141,7 @@
         "metadata": {}
       },
       {
-        "id": "180c2c00-fdb2-4a5a-a01b-c01d08e085d9",
-        "canonical_name": "Visit:place:city:Isidore Quillfeather",
-        "mention_count": 1,
-        "first_seen": "2026-02-05T23:00:00+00:00",
-        "last_seen": "2026-02-05T23:00:00+00:00",
-        "metadata": {}
-      },
-      {
-        "id": "22ba80e3-7788-4410-a864-4aff2d0018c8",
-        "canonical_name": "Visit:companions:Isidore Quillfeather",
-        "mention_count": 1,
-        "first_seen": "2026-02-05T23:00:00+00:00",
-        "last_seen": "2026-02-05T23:00:00+00:00",
-        "metadata": {}
-      },
-      {
-        "id": "2e9d0b51-4bec-4382-811b-c535eb63202e",
-        "canonical_name": "Visit:companions:Ghent",
-        "mention_count": 1,
-        "first_seen": "2026-02-05T23:00:00+00:00",
-        "last_seen": "2026-02-05T23:00:00+00:00",
-        "metadata": {}
-      },
-      {
-        "id": "4b513ce3-2d7e-4e04-bcfe-bdccb5b99ec1",
-        "canonical_name": "Visit:halls:armour",
-        "mention_count": 1,
-        "first_seen": "2026-02-05T23:00:00+00:00",
-        "last_seen": "2026-02-05T23:00:00+00:00",
-        "metadata": {}
-      },
-      {
-        "id": "56a80d0b-8573-4480-a13c-47db6de346e0",
+        "id": "015587f8-699d-4d74-ae69-4ddfc1a08236",
         "canonical_name": "note:Isidore Quillfeather",
         "mention_count": 1,
         "first_seen": "2026-02-05T23:00:00+00:00",
@@ -181,47 +149,23 @@
         "metadata": {}
       },
       {
-        "id": "5dd86bb2-3e78-43fe-9671-24dccde6ae5f",
-        "canonical_name": "Visit:halls:clocks",
+        "id": "17fde125-e9d6-4840-b836-38699bb1214b",
+        "canonical_name": "Visit:companions:Isidore Quillfeather",
         "mention_count": 1,
         "first_seen": "2026-02-05T23:00:00+00:00",
         "last_seen": "2026-02-05T23:00:00+00:00",
         "metadata": {}
       },
       {
-        "id": "6014a7d9-c3ad-4ab4-be07-3c9e7a5106b7",
-        "canonical_name": "people:Ghent",
+        "id": "3f3060eb-995a-4874-9e8d-af1b6678ee86",
+        "canonical_name": "Visit:halls:armour",
         "mention_count": 1,
         "first_seen": "2026-02-05T23:00:00+00:00",
         "last_seen": "2026-02-05T23:00:00+00:00",
         "metadata": {}
       },
       {
-        "id": "60f6785c-2cc0-4fe2-b82a-e7e6cadade00",
-        "canonical_name": "Isidore Quillfeather",
-        "mention_count": 1,
-        "first_seen": "2026-02-05T23:00:00+00:00",
-        "last_seen": "2026-02-05T23:00:00+00:00",
-        "metadata": {}
-      },
-      {
-        "id": "8fb5d0c5-ec62-489b-9701-8b34ebca0dcb",
-        "canonical_name": "Visit:place:kind:museum",
-        "mention_count": 1,
-        "first_seen": "2026-02-05T23:00:00+00:00",
-        "last_seen": "2026-02-05T23:00:00+00:00",
-        "metadata": {}
-      },
-      {
-        "id": "c3f3e79f-b8a1-4c85-85fe-44bb563d01f7",
-        "canonical_name": "Ghent",
-        "mention_count": 1,
-        "first_seen": "2026-02-05T23:00:00+00:00",
-        "last_seen": "2026-02-05T23:00:00+00:00",
-        "metadata": {}
-      },
-      {
-        "id": "de0af265-1838-4d5d-87d1-a2886c60a9b6",
+        "id": "3ff40d1d-20c7-4cf1-a142-25c3dcefcde0",
         "canonical_name": "people:Isidore Quillfeather",
         "mention_count": 1,
         "first_seen": "2026-02-05T23:00:00+00:00",
@@ -229,8 +173,64 @@
         "metadata": {}
       },
       {
-        "id": "fceb2a9e-49f8-477c-a2a5-5fcbee66aeb8",
+        "id": "6480ed21-fa79-4931-a7a3-e99c57e23a90",
         "canonical_name": "Visit:guest:Isidore Quillfeather",
+        "mention_count": 1,
+        "first_seen": "2026-02-05T23:00:00+00:00",
+        "last_seen": "2026-02-05T23:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "6ac59a8b-049d-4ef3-a14b-e440c015bf2d",
+        "canonical_name": "Visit:place:city:Isidore Quillfeather",
+        "mention_count": 1,
+        "first_seen": "2026-02-05T23:00:00+00:00",
+        "last_seen": "2026-02-05T23:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "83e3f1d6-5cdf-486b-a451-4bc39969a331",
+        "canonical_name": "Ghent",
+        "mention_count": 1,
+        "first_seen": "2026-02-05T23:00:00+00:00",
+        "last_seen": "2026-02-05T23:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "8d496685-459f-49e9-84b0-308877b81701",
+        "canonical_name": "people:Ghent",
+        "mention_count": 1,
+        "first_seen": "2026-02-05T23:00:00+00:00",
+        "last_seen": "2026-02-05T23:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "9d318752-088a-4f34-986a-cbb2c40c20a3",
+        "canonical_name": "Visit:companions:Ghent",
+        "mention_count": 1,
+        "first_seen": "2026-02-05T23:00:00+00:00",
+        "last_seen": "2026-02-05T23:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "ad28087f-c214-4932-929d-e27af9eadaf1",
+        "canonical_name": "Visit:halls:clocks",
+        "mention_count": 1,
+        "first_seen": "2026-02-05T23:00:00+00:00",
+        "last_seen": "2026-02-05T23:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "c820dbc9-0b4f-45f5-9446-8421654e017b",
+        "canonical_name": "Visit:place:kind:museum",
+        "mention_count": 1,
+        "first_seen": "2026-02-05T23:00:00+00:00",
+        "last_seen": "2026-02-05T23:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "d31e18b7-b6c8-4bba-ad32-815849211664",
+        "canonical_name": "Isidore Quillfeather",
         "mention_count": 1,
         "first_seen": "2026-02-05T23:00:00+00:00",
         "last_seen": "2026-02-05T23:00:00+00:00",
@@ -244,9 +244,9 @@
   "normalized_body": {
     "items": [
       {
-        "canonical_name": "people:Philippa Dunmore",
+        "canonical_name": "Visit:companions:Philippa Dunmore",
         "first_seen": "T0-2023200.000000",
-        "id": "E29",
+        "id": "E10",
         "last_seen": "T0-2023200.000000",
         "mention_count": 2,
         "metadata": {}
@@ -260,17 +260,17 @@
         "metadata": {}
       },
       {
-        "canonical_name": "Visit:companions:Philippa Dunmore",
+        "canonical_name": "people:Philippa Dunmore",
         "first_seen": "T0-2023200.000000",
-        "id": "E10",
+        "id": "E29",
         "last_seen": "T0-2023200.000000",
         "mention_count": 2,
         "metadata": {}
       },
       {
-        "canonical_name": "Casimir",
+        "canonical_name": "Visit:place:city:Philippa Dunmore",
         "first_seen": "T0-1900799.990000",
-        "id": "E2",
+        "id": "E18",
         "last_seen": "T0-1900799.990000",
         "mention_count": 1,
         "metadata": {}
@@ -284,14 +284,6 @@
         "metadata": {}
       },
       {
-        "canonical_name": "Visit:companions:Casimir",
-        "first_seen": "T0-1900799.990000",
-        "id": "E7",
-        "last_seen": "T0-1900799.990000",
-        "mention_count": 1,
-        "metadata": {}
-      },
-      {
         "canonical_name": "people:Casimir",
         "first_seen": "T0-1900799.990000",
         "id": "E26",
@@ -300,9 +292,9 @@
         "metadata": {}
       },
       {
-        "canonical_name": "Visit:place:city:Philippa Dunmore",
+        "canonical_name": "Casimir",
         "first_seen": "T0-1900799.990000",
-        "id": "E18",
+        "id": "E2",
         "last_seen": "T0-1900799.990000",
         "mention_count": 1,
         "metadata": {}
@@ -316,34 +308,10 @@
         "metadata": {}
       },
       {
-        "canonical_name": "people:Bruges",
-        "first_seen": "T0-1900800.000000",
-        "id": "E25",
-        "last_seen": "T0-1900800.000000",
-        "mention_count": 1,
-        "metadata": {}
-      },
-      {
-        "canonical_name": "Visit:companions:Bruges",
-        "first_seen": "T0-1900800.000000",
-        "id": "E6",
-        "last_seen": "T0-1900800.000000",
-        "mention_count": 1,
-        "metadata": {}
-      },
-      {
-        "canonical_name": "Visit:place:kind:gallery",
-        "first_seen": "T0-1900800.000000",
-        "id": "E19",
-        "last_seen": "T0-1900800.000000",
-        "mention_count": 1,
-        "metadata": {}
-      },
-      {
-        "canonical_name": "note:Bruges",
-        "first_seen": "T0-1900800.000000",
-        "id": "E22",
-        "last_seen": "T0-1900800.000000",
+        "canonical_name": "Visit:companions:Casimir",
+        "first_seen": "T0-1900799.990000",
+        "id": "E7",
+        "last_seen": "T0-1900799.990000",
         "mention_count": 1,
         "metadata": {}
       },
@@ -359,6 +327,38 @@
         "canonical_name": "Visit:place:city:Bruges",
         "first_seen": "T0-1900800.000000",
         "id": "E16",
+        "last_seen": "T0-1900800.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "note:Bruges",
+        "first_seen": "T0-1900800.000000",
+        "id": "E22",
+        "last_seen": "T0-1900800.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "Visit:place:kind:gallery",
+        "first_seen": "T0-1900800.000000",
+        "id": "E19",
+        "last_seen": "T0-1900800.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "people:Bruges",
+        "first_seen": "T0-1900800.000000",
+        "id": "E25",
+        "last_seen": "T0-1900800.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "Visit:companions:Bruges",
+        "first_seen": "T0-1900800.000000",
+        "id": "E6",
         "last_seen": "T0-1900800.000000",
         "mention_count": 1,
         "metadata": {}
@@ -380,9 +380,9 @@
         "metadata": {}
       },
       {
-        "canonical_name": "Visit:place:city:Isidore Quillfeather",
+        "canonical_name": "note:Isidore Quillfeather",
         "first_seen": "T0-2023200.000000",
-        "id": "E17",
+        "id": "E23",
         "last_seen": "T0-2023200.000000",
         "mention_count": 1,
         "metadata": {}
@@ -396,65 +396,9 @@
         "metadata": {}
       },
       {
-        "canonical_name": "Visit:companions:Ghent",
-        "first_seen": "T0-2023200.000000",
-        "id": "E8",
-        "last_seen": "T0-2023200.000000",
-        "mention_count": 1,
-        "metadata": {}
-      },
-      {
         "canonical_name": "Visit:halls:armour",
         "first_seen": "T0-2023200.000000",
         "id": "E14",
-        "last_seen": "T0-2023200.000000",
-        "mention_count": 1,
-        "metadata": {}
-      },
-      {
-        "canonical_name": "note:Isidore Quillfeather",
-        "first_seen": "T0-2023200.000000",
-        "id": "E23",
-        "last_seen": "T0-2023200.000000",
-        "mention_count": 1,
-        "metadata": {}
-      },
-      {
-        "canonical_name": "Visit:halls:clocks",
-        "first_seen": "T0-2023200.000000",
-        "id": "E15",
-        "last_seen": "T0-2023200.000000",
-        "mention_count": 1,
-        "metadata": {}
-      },
-      {
-        "canonical_name": "people:Ghent",
-        "first_seen": "T0-2023200.000000",
-        "id": "E27",
-        "last_seen": "T0-2023200.000000",
-        "mention_count": 1,
-        "metadata": {}
-      },
-      {
-        "canonical_name": "Isidore Quillfeather",
-        "first_seen": "T0-2023200.000000",
-        "id": "E4",
-        "last_seen": "T0-2023200.000000",
-        "mention_count": 1,
-        "metadata": {}
-      },
-      {
-        "canonical_name": "Visit:place:kind:museum",
-        "first_seen": "T0-2023200.000000",
-        "id": "E20",
-        "last_seen": "T0-2023200.000000",
-        "mention_count": 1,
-        "metadata": {}
-      },
-      {
-        "canonical_name": "Ghent",
-        "first_seen": "T0-2023200.000000",
-        "id": "E3",
         "last_seen": "T0-2023200.000000",
         "mention_count": 1,
         "metadata": {}
@@ -471,6 +415,62 @@
         "canonical_name": "Visit:guest:Isidore Quillfeather",
         "first_seen": "T0-2023200.000000",
         "id": "E12",
+        "last_seen": "T0-2023200.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "Visit:place:city:Isidore Quillfeather",
+        "first_seen": "T0-2023200.000000",
+        "id": "E17",
+        "last_seen": "T0-2023200.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "Ghent",
+        "first_seen": "T0-2023200.000000",
+        "id": "E3",
+        "last_seen": "T0-2023200.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "people:Ghent",
+        "first_seen": "T0-2023200.000000",
+        "id": "E27",
+        "last_seen": "T0-2023200.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "Visit:companions:Ghent",
+        "first_seen": "T0-2023200.000000",
+        "id": "E8",
+        "last_seen": "T0-2023200.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "Visit:halls:clocks",
+        "first_seen": "T0-2023200.000000",
+        "id": "E15",
+        "last_seen": "T0-2023200.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "Visit:place:kind:museum",
+        "first_seen": "T0-2023200.000000",
+        "id": "E20",
+        "last_seen": "T0-2023200.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "Isidore Quillfeather",
+        "first_seen": "T0-2023200.000000",
+        "id": "E4",
         "last_seen": "T0-2023200.000000",
         "mention_count": 1,
         "metadata": {}

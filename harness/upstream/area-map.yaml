@@ -172,6 +172,11 @@ areas:
     prod: false
     scope: port
     notes: "16; /metrics is served but not scraped (17 F7)"
+  sessions:
+    go: []
+    prod: false
+    scope: port
+    notes: "1.3.3 sessions (D-2), lane L6; go is empty until internal/sessions exists (the test stats every go path)"
   python-runtime:
     go: []
     prod: false
@@ -243,6 +248,8 @@ files:
   - {path: "engine/multi_llm.py", area: multi-llm}
   - {path: "engine/jina_mlx_reranker.py", area: local-models}
   - {path: "engine/local_device.py", area: local-models}
+  - {path: "engine/shared_models.py", area: local-models}
+  - {path: "engine/azure_entra.py", area: multi-llm}
 
   # LLM providers
   - {path: "engine/providers/__init__.py", area: llm}
@@ -323,6 +330,7 @@ files:
   - {path: "engine/graph_maintenance.py", area: graph-maintenance}
   - {path: "engine/maintenance.py", area: maintenance}
   - {path: "worker/**", area: worker}
+  - {path: "engine/sessions/**", area: sessions}
   - {path: "engine/mental_model_refresh.py", area: mental-models}
   - {path: "engine/page_markdown.py", area: mental-models}
   - {path: "engine/directives/**", area: mental-models}

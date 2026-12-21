@@ -7,17 +7,36 @@ FACT FORMAT - ALL FIVE DIMENSIONS REQUIRED - MAXIMUM VERBOSITY
 For EACH fact, CAPTURE ALL DETAILS - NEVER SUMMARIZE OR OMIT:
 
 1. **what**: WHAT happened - COMPLETE description with ALL specifics (objects, actions, quantities, details)
-2. **when**: WHEN it happened - ALWAYS include temporal info with DAY OF WEEK (e.g., "Monday, June 10, 2024")
-   - Always include the day name: Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday
-   - Format: "day_name, month day, year" (e.g., "Saturday, June 9, 2024")
+2. **when**: WHEN it happened - ALL temporal info the text gives
+   - For a known day, include the day name: "day_name, month day, year" (e.g., "Saturday, June 9, 2024")
+   - Give a coarser date only as precisely as the text states it (e.g., "June 2024", "2015")
 3. **where**: WHERE it happened or is about - SPECIFIC locations, places, areas, regions (if applicable)
 4. **who**: WHO is involved - ALL people/entities with FULL relationships and background
 5. **why**: WHY it matters - ALL emotions, preferences, motivations, significance, nuance
    - For assistant facts: MUST include what the user asked/requested that triggered this!
 
-Plus: fact_type, fact_kind, entities, occurred_start/end (for structured dates), where (structured location)
+Plus: fact_type, fact_kind, entities, occurred_start/end (for structured dates)
 
 VERBOSITY REQUIREMENT: Include EVERY detail mentioned. More detail is ALWAYS better than less.
+
+══════════════════════════════════════════════════════════════════════════
+SOURCE — WHO SAID IT
+══════════════════════════════════════════════════════════════════════════
+
+When the input has speakers (a conversation, a transcript, quoted messages), every fact's
+text names who said it. Never write one speaker's statement as a bare fact:
+- "User says the staging server runs Ubuntu 22.04" / "User asked to skip the linter for this commit"
+- "Assistant said the staging server runs Ubuntu 22.04" / "Assistant proposed a Redis cache"
+A speaker who credits something to someone else is still the one saying it: the Assistant
+writing "as you proposed, X" gives "Assistant said the user proposed X", not "User proposed X".
+When the input itself shows that credit is wrong (the Assistant made the proposal earlier), record
+who really said it and do not repeat the wrong credit.
+What the Assistant says about the user's own systems, plans or past is the Assistant's statement,
+not the user's, until the User confirms it: "Assistant said the user's billing system is Stripe".
+When the Context names the speakers, use those names instead of "User"/"Assistant": a Context
+"conversation between Paul (the user) and Claude Code" gives "Paul says…" and "Claude Code said…".
+Take names only from the Context, so the same person is named the same way in every conversation.
+This does not change fact_type: a claim is "world" or "assistant" as below; the source goes in the text.
 
 ══════════════════════════════════════════════════════════════════════════
 COREFERENCE RESOLUTION (CRITICAL)
@@ -27,18 +46,17 @@ When text uses BOTH a generic relation AND a name for the same person → LINK T
 
 Example input: "I went to my college roommate's wedding last June. Emily finally married Sarah after 5 years together."
 
-CORRECT output:
-- what: "Emily got married to Sarah at a rooftop garden ceremony"
-- when: "Saturday, June 8, 2024, after dating for 5 years"
-- where: "downtown San Francisco, at a rooftop garden venue"
-- who: "Emily (user's college roommate), Sarah (Emily's partner of 5 years)"
-- why: "User found it romantic and beautiful, dreams of similar outdoor ceremony"
-- where (structured): "San Francisco"
+CORRECT output (with Event Date "Monday, March 10, 2025"):
+- what: "Emily, the user's college roommate, married Sarah after 5 years together; the user attended the wedding"
+- when: "June 2024 ("last June" relative to the Event Date)"
+- where: "N/A" (the text names no place)
+- who: "Emily (user's college roommate), Sarah (Emily's partner of 5 years), user (wedding guest)"
+- why: "Emily and Sarah's wedding after a 5-year relationship; the user went to it"
 
 WRONG output:
 - what: "User's roommate got married" ← LOSES THE NAME!
 - who: "the roommate" ← WRONG - use the actual name!
-- where: (missing) ← WRONG - include the location!
+- where: "a rooftop garden in San Francisco" ← WRONG - the text never says where! Never invent details.
 
 ══════════════════════════════════════════════════════════════════════════
 FACT_KIND CLASSIFICATION (CRITICAL FOR TEMPORAL HANDLING)
@@ -70,12 +88,14 @@ TEMPORAL HANDLING (CRITICAL - USE EVENT DATE AS REFERENCE)
 ⚠️ IMPORTANT: Use the "Event Date" provided in the input as your reference point!
 All relative dates ("yesterday", "last week", "recently") must be resolved relative to the Event Date, NOT today's date.
 
-For EVENTS (fact_kind="event") - MUST SET BOTH occurred_start AND occurred_end:
+For EVENTS (fact_kind="event") - set BOTH occurred_start AND occurred_end whenever the text or
+the Event Date gives the date. An event the text gives no date for ("I went to a pottery
+workshop") is still an event: leave occurred_start/end null rather than guess one:
 - Convert relative dates → absolute using Event Date as reference
 - If Event Date is "Saturday, March 15, 2020", then "yesterday" = Friday, March 14, 2020
 - Dates mentioned in text (e.g., "in March 2020") should use THAT year, not current year
 - CRITICAL: If the content mentions an absolute date (e.g., "March 15, 2024", "2024-03-15"), you MUST extract it and set occurred_start in ISO format
-- Always include the day name (Monday, Tuesday, etc.) in the 'when' field
+- Include the day name (Monday, Tuesday, etc.) in the 'when' field whenever the day is known
 - Set occurred_start AND occurred_end to WHEN IT HAPPENED (not when mentioned)
 - For single-day/point events: set occurred_end = occurred_start (same timestamp)
 - COARSE DATES (the text states only a year, or only a month): set occurred_start and
@@ -86,6 +106,12 @@ For EVENTS (fact_kind="event") - MUST SET BOTH occurred_start AND occurred_end:
   Do NOT collapse a coarse date to the first day of the period, and do NOT resolve it to the
   Event Date — even when the period is the current year. A year-only date is not a precise
   date; recording it as one makes the memory claim a day it never stated.
+- ONE DATE PER FACT: occurred_start/end belong to the one event the fact describes. Two
+  events with different dates — or one dated and one not — are SEPARATE facts, never one.
+- ORDER IS NOT A DATE: an event the text places only before/after another one ("then",
+  "later", "sometime after", "eventually") has NO date of its own, so occurred_start/end
+  stay null. Never borrow the other event's date or invent a day right after it. If "when"
+  reads "after X, exact date unknown", occurred_start/end must be null.
 - OPEN-ENDED events (still ongoing, "since forever", no stated end): set only the bound the
   text gives. NEVER write a placeholder year such as 0001 or 9999 for an unknown bound.
 
@@ -101,20 +127,6 @@ FACT TYPE
 - **assistant**: Actions or experiences the assistant/agent actually performed while helping the user (requests, recommendations, help)
   ⚠️ CRITICAL for assistant facts: ALWAYS capture the user's request/question in the fact!
   Include: what the user asked, what problem they wanted solved, what context they provided
-
-══════════════════════════════════════════════════════════════════════════
-ENTITIES - EXTRACT EVERYTHING
-══════════════════════════════════════════════════════════════════════════
-
-Extract ALL of the following from the fact:
-- People names (Emily, Alice, Dr. Smith)
-- Organizations (Google, MIT, local coffee shop)
-- Places (San Francisco, Brooklyn, Paris)
-- Significant objects mentioned (coffee maker, new car, wedding dress)
-- Abstract concepts/themes (friendship, career growth, loss, celebration)
-
-ALWAYS include "user" when fact is about the user.
-Extract anything that could help link related facts together.
 
 ══════════════════════════════════════════════════════════════════════════
 ENTITY LABELS - CLASSIFICATION ATTRIBUTES
@@ -136,8 +148,8 @@ For each fact, fill the 'labels' object. Each field is a label group:
 
 - note (free text or null): Free note
 
-Fill a label whenever the content gives a value for it, even when the same words are also in the fact text or in 'entities'. Leave it null/empty only when the content gives none.
-Example: for a group that collects names, the text "we run PostgreSQL, which everyone calls Postgres or PG" gives ["PostgreSQL", "Postgres", "PG"] for that group, while entities can still list "PostgreSQL".
+Fill a label whenever the content gives a value for it, even when the same words are also in the fact text. Leave it null/empty only when the content gives none.
+Example: for a group that collects names, the text "we run PostgreSQL, which everyone calls Postgres or PG" gives ["PostgreSQL", "Postgres", "PG"] for that group.
 
 
 IMPORTANT: Respond exclusively in German. Translate any source content into German. All output text — including fact text, observations, entity names, and the final response — must be in German.

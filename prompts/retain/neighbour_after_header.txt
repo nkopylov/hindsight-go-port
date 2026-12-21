@@ -1,0 +1,1 @@
+AFTER THIS CHUNK (the start of the next chunk of the same document). CONTEXT ONLY — NOT part of this chunk. Its facts are extracted from its own chunk, so extracting them here stores them twice. Use it only to understand what the Content refers to: a reply to a question or a list, a choice between options, a pronoun or a name.

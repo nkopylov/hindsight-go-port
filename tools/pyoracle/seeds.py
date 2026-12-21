@@ -122,7 +122,6 @@ def seeds():
     add("pyfmt", "pyfmt.format", {"template": "{0}-{1}", "args": ["a", "b"]})
     add("pyfmt", "pyfmt.format", {"template": "{now:%Y-%m-%d %H:%M}", "kwargs": {"now": {"$datetime": DATES[0]}}})
     for s in STRINGS:
-        add("pyfmt", "pyfmt.escape_for_prompt", {"text": s})
         add("pyfmt", "pyfmt.repr", {"value": s})
         add("pyfmt", "pyfmt.strip", {"text": s})
         add("pyfmt", "pyfmt.isspace", {"text": s})
@@ -132,6 +131,7 @@ def seeds():
         add("pyfmt", "pyfmt.slice", {"text": s, "stop": 5})
         add("pyfmt", "pyfmt.len", {"text": s})
         add("pyfmt", "pyfmt.title", {"text": s})
+        add("pyfmt", "pyfmt.capitalize", {"text": s})
         add("pyfmt", "pyfmt.format", {"template": s.replace("{", "{{").replace("}", "}}") + "{v}", "kwargs": {"v": s}})
     for side in ("left", "right"):
         add("pyfmt", "pyfmt.strip", {"text": " \x1c\x85x\u3000 ", "side": side})
@@ -253,11 +253,10 @@ def seeds():
     now = {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4, "tz": "utc"}
     disp = {"skepticism": 3, "literalism": 3, "empathy": 3}
     for s in STRINGS[:8] + STRINGS[13:21]:
-        add("render", "render.call", {"builder": "consolidation.build_consolidation_system_prompt", "args": [s or None]},
-            "KeyError" if "{" in s else "ok")
+        add("render", "render.call", {"builder": "consolidation.build_consolidation_system_prompt", "args": [s or None]})
         add("render", "render.call", {"builder": "consolidation.build_mission_section", "args": [s]})
-        add("render", "render.call", {"builder": "reflect.build_final_system_prompt", "args": [s, None, None]})
-        add("render", "render.call", {"builder": "reflect.build_agent_user_prompt", "args": [s, None, s]})
+        add("render", "render.call", {"builder": "reflect.build_final_system_prompt", "args": [s, None, None], "now": now})
+        add("render", "render.call", {"builder": "reflect.build_agent_user_prompt", "args": [s, None, s], "now": now})
         add("render", "render.call", {"builder": "reflect.build_done_request_prompt", "args": [s, None, None]})
         add("render", "render.call", {"builder": "prompt_utils.output_language_directive", "args": [s]})
         prof = {"name": s, "mission": s, "disposition": disp}
@@ -290,7 +289,7 @@ def seeds():
     add("mock", "mock.compliant_tool_call", {"tools": tools, "tool_choice": {"mode": "named"}, "messages": []}, "ValueError")
 
     for mod in oracle_fns.NAMESPACE_MODULES:
-        for f, args, expect in mod.seeds():
+        for f, args, expect in getattr(mod, "seeds", list)():
             add(f.split(".")[0], f, args, expect)
 
     # control

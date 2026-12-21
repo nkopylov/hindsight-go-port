@@ -12,13 +12,14 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/nkopylov/hindsight-go-port/internal/db/schema/ddl"
+	"github.com/nkopylov/hindsight-go-port/internal/db/schema"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/pgctl"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/schemadump"
 )
 
-// Schemas built from the embedded templates dump exactly like the reference-migrated ones in
-// testdata/schema (public alone, then public + tenant_a).
+// Schemas bootstrapped from the embedded templates and taken through the embedded migration chain
+// dump exactly like the reference-migrated ones in testdata/schema (public alone, then public +
+// tenant_a).
 func TestTemplatesBuildReferenceSchemas(t *testing.T) {
 	admin := os.Getenv("HS_PG_URL")
 	if admin == "" {
@@ -50,10 +51,20 @@ func TestTemplatesBuildReferenceSchemas(t *testing.T) {
 				t.Fatal(err)
 			}
 			u.Path = "/" + db
-			first, all, err := schemadump.Build(ctx, pgBin, u.String(), dim, []string{"public", "tenant_a"}, ddl.Objects, ddl.Routines)
-			if err != nil {
-				t.Fatal(err)
+			dumps := make([][]byte, 2)
+			for i, s := range []string{"public", "tenant_a"} {
+				if _, err := schema.Startup(ctx, u.String(), schema.Options{Schemas: []string{s}, Configured: "public", Dim: dim, RunMigrations: true}); err != nil {
+					t.Fatal(err)
+				}
+				raw, err := schemadump.Run(ctx, pgBin, u.String())
+				if err == nil {
+					dumps[i], err = schemadump.Canonical(raw, nil)
+				}
+				if err != nil {
+					t.Fatal(err)
+				}
 			}
+			first, all := dumps[0], dumps[1]
 			for name, got := range map[string][]byte{fmt.Sprintf("py-%d", dim): first, fmt.Sprintf("py-%d-tenant_a", dim): all} {
 				want, err := os.ReadFile(filepath.Join("..", "..", "..", "..", "testdata", "schema", name+".canon.sql"))
 				if err != nil {

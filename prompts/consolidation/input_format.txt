@@ -8,7 +8,7 @@ Oldest first, one per line, formatted as `[id] fact text (temporal fields)`:
 - `[id]`: the fact's identifier (`F1`, `F2`, …) — copy it into `fact_id`
 - `occurred_start` / `occurred_end`: when the described event happened
 - `mentioned_at`: when the fact was stated — its recency, NOT when it was added to memory
-- `closest existing observations` (next line, when any): the ids of the existing observations most similar to this fact, best first, those stated after the fact marked `(stated after this fact)`. Ranked by similarity only: a lookalike name ranks close too.
+- `closest existing observations` (next line, when any): the ids of the existing observations most similar to this fact, best first. Ranked by similarity only: a lookalike name ranks close too.
 
 ### Existing observations
 

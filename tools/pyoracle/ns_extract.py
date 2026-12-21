@@ -54,14 +54,15 @@ def _lenient():
     if len(loops) != 1:
         raise RuntimeError(f"expected one raw_facts loop, found {len(loops)}")
     wrapper = ast.parse(
-        "def _lenient_parse(raw_facts, extraction_mode, extract_causal_links, event_date, config, logger):\n"
+        "def _lenient_parse(raw_facts, extraction_mode, extract_causal_links, event_date, config, logger, expected_fact_keys):\n"
         "    chunk_facts = []\n"
         "    has_malformed_facts = False\n"
         "    drifted_keys = set()\n"
-        "    return chunk_facts, has_malformed_facts, drifted_keys\n"
+        "    unreadable_facts = 0\n"
+        "    return chunk_facts, has_malformed_facts, drifted_keys, unreadable_facts\n"
     )
     body = wrapper.body[0].body
-    body.insert(3, loops[0])
+    body.insert(4, loops[0])
     ast.fix_missing_locations(wrapper)
     g = dict(vars(fx))
     exec(compile(wrapper, inspect.getsourcefile(fx), "exec"), g)
@@ -86,15 +87,17 @@ def _parse_facts(a):
     raw = json.loads(_arg(a, "raw_facts_json", str))
     if not isinstance(raw, list):
         raise OracleArgError("raw_facts_json must be a list")
-    facts, malformed, drifted = _lenient()(
+    facts, malformed, drifted, unreadable = _lenient()(
         raw,
         _arg(a, "mode", str, "concise"),
         _arg(a, "causal", bool, True),
         _opt_dt(_arg(a, "event_date", None, None)),
         _labels_config(a),
         _QUIET,
+        _arg(a, "expected_keys", list, []),
     )
-    return {"facts": [f.model_dump() for f in facts], "malformed": malformed, "drifted": sorted(drifted)}
+    return {"facts": [f.model_dump() for f in facts], "malformed": malformed, "drifted": sorted(drifted),
+            "unreadable": unreadable}
 
 
 def _content(c):
@@ -145,6 +148,7 @@ def _assemble_config(a):
     return types.SimpleNamespace(
         retain_extraction_mode=_arg(a, "mode", str, "concise"),
         retain_batch_enabled=False,
+        retain_chunking="fixed",
         entity_labels=_arg(a, "entity_labels", None, None),
         default_observation_scopes=_arg(a, "default_observation_scopes", None, None),
         default_timezone=_arg(a, "default_timezone", str, None),
@@ -188,6 +192,13 @@ def _extract_chunks(a):
     cfg.retain_extraction_mode = "chunks"
     contents = [_content(c) for c in _arg(a, "contents", list)]
     return _result(asyncio.run(_fx().extract_facts_from_contents(contents, None, cfg)))
+
+
+@fn("extract.chunk_neighbours")
+def _chunk_neighbours(a):
+    """_chunk_neighbours under o200k_base: [before, after] per chunk."""
+    out = _fx()._chunk_neighbours(_arg(a, "limit", int), _arg(a, "chunks", list), _arg(a, "before", str), _arg(a, "after", str))
+    return [[n.before, n.after] for n in out]
 
 
 @fn("extract.attachment_ids_for")
@@ -262,4 +273,7 @@ def seeds():
     add("extract.extract_chunks", {"contents": contents + [{"content": "x " * 40 + "⟦hs-att:0123456789ab⟧ y", "event_date": ed}], "chunk_size": 30})
     for nums in ([1, 2, 3], [2, 2, 0, -1, True], []):
         add("extract.attachment_ids_for", {"from_attachments": nums, "chunk_text": "⟦hs-att:0123456789ab⟧ ⟦hs-att:ba9876543210⟧"})
+    chunks = ["Alice moved to Berlin last year.", "She works at a bakery.", "Bob visited in May."]
+    add("extract.chunk_neighbours", {"limit": 3, "chunks": chunks, "before": "Earlier text.", "after": ""})
+    add("extract.chunk_neighbours", {"limit": 0, "chunks": chunks[:1], "before": "", "after": "Later."})
     return out

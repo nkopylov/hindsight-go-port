@@ -13,8 +13,8 @@
   "body": {
     "results": [
       {
-        "id": "9539b51d-efc6-42f9-bfd5-90fe01eadf86",
-        "text": "Six coils were sold to the harbour office; invoice 2026-017. | When: February 25, 2026 | Recorded on the second page of the rope walk inventory.",
+        "id": "a67989d4-38b8-456a-9107-c01166553581",
+        "text": "Six coils of rope were sold to the harbour office, recorded on the second page of the rope walk inventory under invoice 2026-017 | When: On or before February 25, 2026",
         "type": "world",
         "entities": [
           "harbour office",
@@ -22,7 +22,7 @@
           "rope walk"
         ],
         "context": "",
-        "occurred_start": "2026-02-24T23:00:00+00:00",
+        "occurred_start": null,
         "occurred_end": "2026-02-24T23:00:00+00:00",
         "mentioned_at": "2026-02-25T08:05:00+00:00",
         "document_id": "ropewalk",
@@ -30,22 +30,22 @@
         "chunk_id": "s21d-mixed_ropewalk_1",
         "tags": [],
         "source_fact_ids": null,
+        "proof_count": null,
         "scores": {
-          "final": 1.0975799086757991,
+          "final": 1.097787290715373,
           "reranker": null,
-          "semantic": 0.7306570658965438,
+          "semantic": 0.5220167481298245,
           "keyword": null
         },
         "attachments": null
       },
       {
-        "id": "dcd0f730-209a-4a4c-8aab-1b42e923352e",
-        "text": "Rope walk inventory includes forty coils of hemp rope, twelve of them tarred for the ferry. | Where: Rope walk | Twelve coils are tarred for the ferry.",
+        "id": "8a67786c-df8a-4fac-8488-33394037dcda",
+        "text": "Rope walk inventory: forty coils of hemp rope, twelve of them tarred for the ferry",
         "type": "world",
         "entities": [
           "ferry",
-          "hemp rope",
-          "rope walk"
+          "hemp rope"
         ],
         "context": "",
         "occurred_start": null,
@@ -56,10 +56,11 @@
         "chunk_id": "s21d-mixed_ropewalk_0",
         "tags": [],
         "source_fact_ids": null,
+        "proof_count": null,
         "scores": {
           "final": 0.10977853881278536,
           "reranker": null,
-          "semantic": 0.6159105279096756,
+          "semantic": 0.36788359593304376,
           "keyword": null
         },
         "attachments": null
@@ -68,27 +69,27 @@
     "trace": null,
     "entities": {
       "harbour office": {
-        "entity_id": "e7135287-dbc5-486d-a77e-386437250812",
+        "entity_id": "258df783-b5cf-4d67-a656-4821f2217e13",
         "canonical_name": "harbour office",
         "observations": []
       },
       "invoice 2026-017": {
-        "entity_id": "caa650c5-ba8b-460f-bc28-32212f1346d0",
+        "entity_id": "8bf26c17-3260-44da-828c-f8fcd07ae53f",
         "canonical_name": "invoice 2026-017",
         "observations": []
       },
       "rope walk": {
-        "entity_id": "43b9a246-344a-4a8c-b089-c27d90c7b25a",
+        "entity_id": "7929c004-261a-4fd9-98b3-a78076fb921a",
         "canonical_name": "rope walk",
         "observations": []
       },
       "ferry": {
-        "entity_id": "bca74f9c-477b-4e1e-ab92-c8f62bbc6559",
+        "entity_id": "414e8bae-1675-457d-a0ba-204bbe7a0dcf",
         "canonical_name": "ferry",
         "observations": []
       },
       "hemp rope": {
-        "entity_id": "e3fda55e-4274-4600-9e2d-05327291a50c",
+        "entity_id": "3314664f-ef6b-43f6-bbaa-301735889841",
         "canonical_name": "hemp rope",
         "observations": []
       }
@@ -125,7 +126,7 @@
       },
       "invoice 2026-017": {
         "canonical_name": "invoice 2026-017",
-        "entity_id": "E7",
+        "entity_id": "E6",
         "observations": []
       },
       "rope walk": {
@@ -149,16 +150,17 @@
         "mentioned_at": "T0-348900.000000",
         "metadata": {},
         "occurred_end": "T0-381600.000000",
-        "occurred_start": "T0-381600.000000",
+        "occurred_start": null,
+        "proof_count": null,
         "scores": {
-          "final": 1.0975799086757991,
+          "final": 1.097787290715373,
           "keyword": null,
           "reranker": null,
-          "semantic": 0.7306570658965438
+          "semantic": 0.5220167481298245
         },
         "source_fact_ids": null,
         "tags": [],
-        "text": "Six coils were sold to the harbour office; invoice 2026-017. | When: February 25, 2026 | Recorded on the second page of the rope walk inventory.",
+        "text": "Six coils of rope were sold to the harbour office, recorded on the second page of the rope walk inventory under invoice 2026-017 | When: On or before February 25, 2026",
         "type": "world"
       },
       {
@@ -168,23 +170,23 @@
         "document_id": "ropewalk",
         "entities": [
           "ferry",
-          "hemp rope",
-          "rope walk"
+          "hemp rope"
         ],
         "id": "MU2",
         "mentioned_at": "T0-349200.000000",
         "metadata": {},
         "occurred_end": null,
         "occurred_start": null,
+        "proof_count": null,
         "scores": {
           "final": 0.10977853881278536,
           "keyword": null,
           "reranker": null,
-          "semantic": 0.6159105279096756
+          "semantic": 0.36788359593304376
         },
         "source_fact_ids": null,
         "tags": [],
-        "text": "Rope walk inventory includes forty coils of hemp rope, twelve of them tarred for the ferry. | Where: Rope walk | Twelve coils are tarred for the ferry.",
+        "text": "Rope walk inventory: forty coils of hemp rope, twelve of them tarred for the ferry",
         "type": "world"
       }
     ],

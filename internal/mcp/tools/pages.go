@@ -16,6 +16,7 @@ const PageRootParent = "root"
 func init() {
 	register("get_page_tree", getPageTreeTool)
 	register("search_pages", searchPagesTool)
+	register("search_mental_models", searchMentalModelsTool)
 	register("get_page", getPageTool)
 	register("create_page_folder", createPageFolderTool)
 	register("create_page", createPageTool)
@@ -119,15 +120,34 @@ func getPageTreeTool(ctx context.Context, x *call, a *catalog.GetPageTreeArgs) (
 
 func searchPagesTool(ctx context.Context, x *call, a *catalog.SearchPagesArgs) (*server.Result, error) {
 	return x.run(ctx, spec{bankID: a.BankID, action: "searching pages"}, func(bank string) (any, error) {
-		results, err := x.Engine.SearchPages(ctx, x.rc(), bank, a.Query, max(1, min(a.Limit, 50)))
-		if err != nil {
-			return nil, err
-		}
-		if results == nil {
-			results = []any{}
-		}
-		return om("results", results, "total", len(results)), nil
+		return searchResults(a.MinScores, func(ms *MinScores) ([]any, error) {
+			return x.Engine.SearchPages(ctx, x.rc(), bank, a.Query, max(1, min(a.Limit, 50)), ms)
+		})
 	})
+}
+
+func searchMentalModelsTool(ctx context.Context, x *call, a *catalog.SearchMentalModelsArgs) (*server.Result, error) {
+	return x.run(ctx, spec{bankID: a.BankID, action: "searching mental models"}, func(bank string) (any, error) {
+		return searchResults(a.MinScores, func(ms *MinScores) ([]any, error) {
+			return x.Engine.SearchMentalModels(ctx, x.rc(), bank, a.Query, max(1, min(a.Limit, 50)), ms)
+		})
+	})
+}
+
+// searchResults is {"results", "total"} of a page or mental-model search with its min_scores.
+func searchResults(in *pyjson.OrderedMap, search func(*MinScores) ([]any, error)) (any, error) {
+	ms, err := minScores(in)
+	if err != nil {
+		return nil, err
+	}
+	results, err := search(ms)
+	if err != nil {
+		return nil, err
+	}
+	if results == nil {
+		results = []any{}
+	}
+	return om("results", results, "total", len(results)), nil
 }
 
 func strPtr(v any) *string {

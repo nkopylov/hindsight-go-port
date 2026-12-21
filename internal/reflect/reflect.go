@@ -59,6 +59,10 @@ type Request struct {
 
 	CreatedAfter, CreatedBefore *time.Time
 	AnswerAsDocument            bool
+	// Abstain allows an empty answer: retrieval that does not answer the query gives Abstained.
+	Abstain bool
+	// EvidenceTextOnly shows the model each retrieved memory as its text and dates only.
+	EvidenceTextOnly bool
 	// OperationLabel is "reflect" (empty) or a mental-model refresh label.
 	OperationLabel string
 }
@@ -85,7 +89,9 @@ func (b *BasedOn) Memories() []Fact {
 
 // ReflectResult is a finished reflect.
 type ReflectResult struct {
-	Text                  string
+	Text string
+	// Abstained is an Abstain request whose retrieval did not answer it: Text is empty.
+	Abstained             bool
 	Document              *doc.Document
 	BasedOn               BasedOn
 	StructuredOutput      *pyjson.OrderedMap
@@ -184,6 +190,8 @@ func (s *Service) acquire(ctx context.Context) (*pool.Conn, error) {
 // Reflect answers req with the agent loop over the bank's tools, then builds the evidence the
 // answer cites.
 func (s *Service) Reflect(ctx context.Context, req Request) (*ReflectResult, error) {
+	timeline := []timelineMark{{"entry", clock.MonoNow()}}
+	mark := func(step string) { timeline = append(timeline, timelineMark{step, clock.MonoNow()}) }
 	e := s.Engine
 	st := &e.Config.Static
 	query := llm.SanitizeText(req.Query)
@@ -230,16 +238,20 @@ func (s *Service) Reflect(ctx context.Context, req Request) (*ReflectResult, err
 	if len(req.Tags) > 0 {
 		tagsInfo = fmt.Sprintf(", tags=%s (%s)", pyval.ReprStrings(req.Tags), string(matchOr(req.TagsMatch)))
 	}
-	slog.Info(fmt.Sprintf("[REFLECT %s] Starting agentic reflect for query: %s...%s", reflectID, pyfmt.Slice(query, 0, 50), tagsInfo))
+	slog.Info(fmt.Sprintf("[REFLECT %s] Starting agentic reflect, query_length=%d%s", reflectID, pyfmt.Len(query), tagsInfo))
+	slog.Debug(fmt.Sprintf("[REFLECT %s] query preview: %s", reflectID, pyval.Repr(pyfmt.Slice(query, 0, 50))))
 
+	mark("validate")
 	profile, err := s.Banks.EnsureProfile(ctx, req.RC, bankID)
 	if err != nil {
 		return nil, err
 	}
+	mark("profile")
 	resolved, err := e.Resolver.Resolve(ctx, bankID, true)
 	if err != nil {
 		return nil, err
 	}
+	mark("config")
 	budget := req.Budget
 	if budget == "" {
 		budget = "low"
@@ -260,6 +272,7 @@ func (s *Service) Reflect(ctx context.Context, req Request) (*ReflectResult, err
 	if err != nil {
 		return nil, err
 	}
+	mark("freshness")
 
 	cfg, err := e.Resolver.BankConfig(ctx, bankID, true)
 	if err != nil {
@@ -307,7 +320,7 @@ func (s *Service) Reflect(ctx context.Context, req Request) (*ReflectResult, err
 	filter := tools.Filter{Tags: req.Tags, TagsMatch: req.TagsMatch, TagGroups: tagGroups,
 		CreatedAfter: req.CreatedAfter, CreatedBefore: req.CreatedBefore}
 	funcs := s.toolFuncs(req, bankID, filter, requestedTagGroups, recallFactTypes, includeChunks, mmSearchMaxTokens,
-		sourceFactsMaxTokens, obsEntities, fresh)
+		sourceFactsMaxTokens, obsEntities, fresh, resolved.Get("enable_text_search") == false)
 
 	dopts := directives.ListOptions{ActiveOnly: true}
 	if !req.ApplyAllDirectives {
@@ -344,6 +357,7 @@ func (s *Service) Reflect(ctx context.Context, req Request) (*ReflectResult, err
 			slog.Info(fmt.Sprintf("[REFLECT %s] Bank has %d mental models", reflectID, n))
 		}
 	}
+	mark("directives_and_pages")
 
 	var lang string
 	if v, ok := resolved.Get("llm_output_language").(string); ok {
@@ -367,6 +381,7 @@ func (s *Service) Reflect(ctx context.Context, req Request) (*ReflectResult, err
 		Directives: dirs, HasMentalModels: hasMentalModels, IncludeObservations: includeObservations,
 		IncludeRecall: len(recallFactTypes) > 0, Budget: budget, MaxContextTokens: st.ReflectMaxContextTokens,
 		OutputLanguage: lang, StoreDocumentText: storeText, AnswerAsDocument: req.AnswerAsDocument,
+		ObservationsShowSourceFacts: sourceFactsMaxTokens != -1, Abstain: req.Abstain, EvidenceTextOnly: req.EvidenceTextOnly,
 		ToolLimits: &limits, ReflectID: reflectID, TZ: tz, Clock: clk, Encoding: s.Encoding,
 		Temperature: st.LLMTemperatureReflect, StrictToolTurns: st.LLMStrictSchemaReflectToolTurns,
 		StrictStructured: st.LLMStrictSchemaReflect, MaxCompletionTokens: st.ReflectMaxCompletionTokens,
@@ -383,8 +398,9 @@ func (s *Service) Reflect(ctx context.Context, req Request) (*ReflectResult, err
 		func(ctx context.Context) (*Result, error) { return Run(ctx, p) })
 	if err != nil {
 		if timedOut {
-			slog.Error(fmt.Sprintf("[REFLECT %s] Wall-clock timeout after %.1fs (limit: %ds) for query: %s...", reflectID,
-				clock.Since(start).Seconds(), wallTimeout, pyfmt.Slice(query, 0, 50)))
+			mark("agent")
+			slog.Error(fmt.Sprintf("[REFLECT %s] Wall-clock timeout after %.1fs (limit: %ds) | %s | query_length=%d", reflectID,
+				clock.Since(start).Seconds(), wallTimeout, stepTimings(timeline), pyfmt.Len(query)))
 			return nil, &TimeoutError{Msg: fmt.Sprintf("Reflect operation timed out after %d seconds. "+
 				"Consider reducing the budget or simplifying the query.", wallTimeout)}
 		}
@@ -393,7 +409,7 @@ func (s *Service) Reflect(ctx context.Context, req Request) (*ReflectResult, err
 		}
 		return nil, err
 	}
-	out := &ReflectResult{Text: res.Text, Document: res.Document, StructuredOutput: res.StructuredOutput,
+	out := &ReflectResult{Text: res.Text, Abstained: res.Abstained, Document: res.Document, StructuredOutput: res.StructuredOutput,
 		StructuredOutputError: res.StructuredOutputError, Usage: res.Usage, ToolTrace: res.ToolTrace, LLMTrace: res.LLMTrace,
 		DirectivesApplied: res.DirectivesApplied}
 	if out.BasedOn, err = s.basedOn(ctx, bankID, res, dirs); err != nil {
@@ -413,7 +429,7 @@ func matchOr(m tags.Match) tags.Match {
 
 func (s *Service) toolFuncs(req Request, bankID string, filter tools.Filter, requestedTagGroups []tags.Group,
 	recallFactTypes []string, includeChunks bool, mmSearchMaxTokens, sourceFactsMaxTokens int, obsEntities bool,
-	fresh pgstore.Freshness) ToolFuncs {
+	fresh pgstore.Freshness, noTextSearch bool) ToolFuncs {
 	withConn := func(ctx context.Context, f func(c *pool.Conn) (*pyjson.OrderedMap, error)) (*pyjson.OrderedMap, error) {
 		c, err := s.acquire(ctx)
 		if err != nil {
@@ -448,7 +464,8 @@ func (s *Service) toolFuncs(req Request, bankID string, filter tools.Filter, req
 			return withConn(ctx, func(c *pool.Conn) (*pyjson.OrderedMap, error) {
 				return s.Tools.SearchMentalModels(ctx, c.Conn, bankID, pyStr(q), vec, tools.MentalModelsOptions{
 					MaxResults: n, FullPagesMaxTokens: mmSearchMaxTokens, Tags: filter.Tags, TagsMatch: filter.TagsMatch,
-					TagGroups: filter.TagGroups, ExcludeIDs: req.ExcludeMentalModelIDs, LastMemoryWriteAt: fresh.LastMemoryWriteAt})
+					TagGroups: filter.TagGroups, ExcludeIDs: req.ExcludeMentalModelIDs, LastMemoryWriteAt: fresh.LastMemoryWriteAt,
+					NoTextSearch: noTextSearch})
 			})
 		},
 		ReadMentalModels: func(ctx context.Context, idList []any, n int) (*pyjson.OrderedMap, error) {
@@ -471,10 +488,24 @@ func (s *Service) toolFuncs(req Request, bankID string, filter tools.Filter, req
 			return s.Tools.Recall(ctx, req.RC, bankID, pyStr(q), tools.RecallOptions{Filter: recallFilter, MaxTokens: n,
 				ConnectionBudget: 1, MaxChunkTokens: chunks, FactTypes: recallTypes, IncludeChunks: includeChunks})
 		},
-		Expand: func(ctx context.Context, idList []any, depth any) (*pyjson.OrderedMap, error) {
+		Expand: func(ctx context.Context, idList []any) (*pyjson.OrderedMap, error) {
 			return withConn(ctx, func(c *pool.Conn) (*pyjson.OrderedMap, error) {
-				return s.Tools.Expand(ctx, c.Conn, bankID, strIDs(idList), pyStr(depth), filter.Tags, filter.TagsMatch, filter.TagGroups)
+				return s.Tools.Expand(ctx, c.Conn, bankID, strIDs(idList), filter.Tags, filter.TagsMatch, filter.TagGroups)
 			})
 		},
 	}
+}
+
+type timelineMark struct {
+	step string
+	at   time.Time
+}
+
+// stepTimings is "step=Nms" per step, each the time since the mark before it.
+func stepTimings(marks []timelineMark) string {
+	parts := make([]string, 0, len(marks))
+	for i := 1; i < len(marks); i++ {
+		parts = append(parts, fmt.Sprintf("%s=%dms", marks[i].step, marks[i].at.Sub(marks[i-1].at).Milliseconds()))
+	}
+	return strings.Join(parts, " ")
 }

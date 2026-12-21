@@ -20,6 +20,10 @@
   "description": "List mental models (pinned reflections) for this memory bank.\n\nReturns metadata only (id, name, tags, staleness). To read a model's\nsynthesized content, call get_mental_model with the id from this list.\n\nMental models are living documents that stay current by periodically re-running\na source query through reflect. Use them to maintain up-to-date summaries,\npreferences, or synthesized knowledge."
  },
  {
+  "name": "search_mental_models",
+  "description": "Find mental models by relevance (hybrid keyword + semantic search).\n\nSearches the names and content of every mental model in the bank, including\nthe ones behind pages, returning ranked models with a short snippet each.\nRead a hit in full with get_mental_model. Use recall to search raw memories."
+ },
+ {
   "name": "get_mental_model",
   "description": "Get a specific mental model by ID.\n\nReturns the mental model with the requested detail level. Use list_mental_models\nfirst to discover available model IDs."
  },
@@ -78,6 +82,10 @@
  {
   "name": "get_document",
   "description": "Get a specific document by ID.\n\nReturns document metadata and associated memory information."
+ },
+ {
+  "name": "update_document",
+  "description": "Change a document's tags or observation scopes without re-processing its content.\n\nGive at least one field; any field left out stays as it is. The new tags reach every\nmemory of the document, and memories whose observation scopes change are re-consolidated."
  },
  {
   "name": "delete_document",
@@ -142,5 +150,17 @@
  {
   "name": "delete_page_node",
   "description": "Delete a folder or page and everything under it.\n\nDeleting a folder also deletes its whole subtree, and each deleted page\ntakes its backing mental model with it. This cannot be undone."
+ },
+ {
+  "name": "list_sessions",
+  "description": "List the bank's sessions (conversations an agent streamed in), most recently active first."
+ },
+ {
+  "name": "search_sessions",
+  "description": "Search what was said in the bank's sessions: the turns whose words match, best first, each with\nthe words around the match. Read the turns around a hit with get_session (its `seq`)."
+ },
+ {
+  "name": "get_session",
+  "description": "Read a session's turns in order: what the user said, what the assistant said and the tools it\ncalled, and each tool's output. At most 32768 characters of text per call: a long turn is cut\n(`truncated`); read on from the last `seq` + 1 while `more` is true."
  }
 ]

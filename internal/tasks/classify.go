@@ -33,16 +33,18 @@ func (e *DeferOperation) PyClass() string { return "DeferOperation" }
 func (e *DeferOperation) Unwrap() error   { return e.Err }
 
 // MentalModelRefreshError is a refresh that could not produce content; Retryable false means a
-// validator rejected the document for good.
+// validator rejected the document for good. Err is the reflect error it was raised from, if any.
 type MentalModelRefreshError struct {
 	Msg       string
 	Outcome   string
 	Reason    string
 	Retryable bool
+	Err       error
 }
 
 func (e *MentalModelRefreshError) Error() string   { return e.Msg }
 func (e *MentalModelRefreshError) PyClass() string { return "MentalModelRefreshError" }
+func (e *MentalModelRefreshError) Unwrap() error   { return e.Err }
 
 const (
 	embeddingsDownDefer      = 60 * time.Second
@@ -51,18 +53,6 @@ const (
 	consolidationBackoffMax  = 1800
 	reembedGuardSQLState     = "HS503"
 )
-
-// RateLimitDeferredTasks are the task types whose upstream 429 the worker defers instead of failing.
-var RateLimitDeferredTasks = []string{"knowledge_ingest"}
-
-func rateLimitDeferred(taskType string) bool {
-	for _, t := range RateLimitDeferredTasks {
-		if t == taskType {
-			return true
-		}
-	}
-	return false
-}
 
 // ConsolidationRetryBackoff is the delay before the retry-th consolidation retry: 5 s doubling to 1800 s.
 func ConsolidationRetryBackoff(retryCount int) int {
@@ -96,14 +86,6 @@ func IsAppendConflict(err error) bool {
 	return pyerrors.Walk(err, func(link error) bool {
 		c := pyerrors.ClassOf(link)
 		return c != "" && (pyerrors.IsInstanceClass(c, "ConcurrentAppendConflict") || pyerrors.IsInstanceClass(c, "StoreWriteConflict"))
-	})
-}
-
-// IsUpstreamRateLimit reports an upstream 429 anywhere in the chain.
-func IsUpstreamRateLimit(err error) bool {
-	return pyerrors.Walk(err, func(link error) bool {
-		c, ok := pyerrors.LinkStatusCode(link)
-		return ok && c == 429
 	})
 }
 
@@ -154,6 +136,8 @@ type Effects interface {
 	ConsolidationFailed(ctx context.Context, errorMessage string)
 	// RefreshFailed fires mental_model.refreshed with status failed.
 	RefreshFailed(ctx context.Context, err error, errorMessage string)
+	// PauseAutomaticRefresh stamps the model's last_refresh_failed_at.
+	PauseAutomaticRefresh(ctx context.Context)
 	// OtherPendingConsolidation is another pending consolidation of the bank, or "".
 	OtherPendingConsolidation(ctx context.Context) string
 	MarkSuperseded(ctx context.Context, supersededBy, errorMessage string)
@@ -189,7 +173,7 @@ func Classify(ctx context.Context, t Task, err error, fx Effects) error {
 		return nil
 	case IsEmbeddingModelMismatch(err):
 		return &DeferOperation{At: t.Now.Add(modelMismatchDefer), Reason: pyerrors.Str(err), Err: err}
-	case rateLimitDeferred(t.Type) && IsUpstreamRateLimit(err), IsStoreBackpressure(err):
+	case IsStoreBackpressure(err):
 		return err
 	}
 	msg := pyerrors.FormatTaskError(err)
@@ -200,9 +184,7 @@ func Classify(ctx context.Context, t Task, err error, fx Effects) error {
 		return nil
 	}
 	if IsNonRetryable(err) {
-		if t.Type == "refresh_mental_model" && t.HasOperation {
-			fx.RefreshFailed(ctx, err, msg)
-		}
+		refreshFinalFailure(ctx, t, err, msg, fx)
 		if t.Type == "consolidation" && t.HasOperation {
 			fx.ConsolidationFailed(ctx, msg)
 		}
@@ -224,8 +206,49 @@ func Classify(ctx context.Context, t Task, err error, fx Effects) error {
 	if t.RetryCount < t.MaxRetries {
 		return &RetryTaskAt{At: t.Now.Add(t.RetryBackoff), Msg: msg}
 	}
-	if t.Type == "refresh_mental_model" && t.HasOperation {
+	refreshFinalFailure(ctx, t, err, msg, fx)
+	return err
+}
+
+// refreshFinalFailure is a refresh that failed with no retry left: it pauses automatic refresh
+// unless the failure was temporary, then fires the failed webhook.
+func refreshFinalFailure(ctx context.Context, t Task, err error, msg string, fx Effects) {
+	if t.Type != "refresh_mental_model" {
+		return
+	}
+	if !transientRemote(err) {
+		fx.PauseAutomaticRefresh(ctx)
+	}
+	if t.HasOperation {
 		fx.RefreshFailed(ctx, err, msg)
 	}
-	return err
+}
+
+var transientNames = map[string]bool{"APIConnectionError": true, "APIError": true, "APITimeoutError": true,
+	"ConnectionError": true, "InternalServerError": true, "RateLimitError": true, "ServiceUnavailableError": true,
+	"Timeout": true, "TimeoutError": true}
+
+// transientRemote is is_transient_remote_error: Go's own errors by llm.IsTransientRemoteError, and
+// a chain of Python classes (a reflect timeout is a TimeoutError) by the reference's names.
+func transientRemote(err error) bool {
+	if llm.IsTransientRemoteError(err) {
+		return true
+	}
+	verdict := false
+	pyerrors.Walk(err, func(link error) bool {
+		class := pyerrors.ClassOf(link)
+		if pyerrors.IsInstanceClass(class, "ProviderAuthError") || pyerrors.IsInstanceClass(class, "ProviderContentPolicyError") {
+			return true
+		}
+		if c, ok := pyerrors.LinkStatusCode(link); ok {
+			verdict = c >= 500 || c == 408 || c == 409 || c == 425 || c == 429
+			return true
+		}
+		if transientNames[class] || pyerrors.IsInstanceClass(class, "TimeoutError") || pyerrors.IsInstanceClass(class, "ConnectionError") {
+			verdict = true
+			return true
+		}
+		return false
+	})
+	return verdict
 }

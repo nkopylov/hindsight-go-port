@@ -19,6 +19,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/graphmaint"
+	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/operations"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
@@ -33,7 +34,7 @@ import (
 )
 
 var tasksBoundToBank = []string{"batch_retain", "file_convert_retain", "import_documents", "consolidation",
-	"graph_maintenance", "refresh_mental_model"}
+	"graph_maintenance", "refresh_mental_model", "delete_documents"}
 
 type portedTask struct {
 	operationType string
@@ -52,6 +53,8 @@ var ported = []portedTask{
 	{operationType: "consolidation", taskType: "consolidation", run: (*Executor).runConsolidation, completes: true},
 	{operationType: "refresh_mental_model", taskType: "refresh_mental_model", run: (*Executor).runRefresh, completes: true},
 	{operationType: "webhook_delivery", taskType: "webhook_delivery", run: (*Executor).webhookDelivery},
+	{operationType: "session_sync", taskType: "session_sync", run: (*Executor).sessionSync},
+	{operationType: "delete_documents", taskType: "delete_documents", run: (*Executor).deleteDocuments},
 }
 
 // PortedOnly is the claim of a worker that shares the queue with one running every task type:
@@ -97,6 +100,8 @@ type Executor struct {
 	Webhooks *webhooks.Client
 	// Audit writes one "system" audit_log row per dispatched task; nil writes none.
 	Audit *audit.Logger
+	// SessionSync runs session_sync tasks for (bank, session); nil fails them as not ported.
+	SessionSync func(ctx context.Context, bankID, sessionID string) error
 }
 
 func (x *Executor) acquire(ctx context.Context) (*pool.Conn, error) {
@@ -125,9 +130,13 @@ func (x *Executor) Execute(ctx context.Context, t *Task) error {
 			slog.ErrorContext(ctx, fmt.Sprintf("Failed to check operation status %s: %v", opID, err))
 		case !alive:
 			slog.InfoContext(ctx, "Skipping cancelled operation: "+opID)
+			if len(foldMemberIDs(t)) > 1 {
+				return &tasks.DeferOperation{At: x.Engine.Clock.Now().UTC(), Reason: "a folded retain was cancelled"}
+			}
 			return nil
 		}
 	}
+	ctx = llm.WithBackgroundOperation(ctx, opID)
 	bankID := payloadString(t, "bank_id")
 	if bankID != "" && slices.Contains(tasksBoundToBank, taskType) {
 		bound, err := x.Banks.BindJobBank(ctx, bankID)
@@ -304,6 +313,10 @@ func (f *effects) RefreshFailed(ctx context.Context, err error, msg string) {
 	f.fire(ctx, outbox.EventMentalModelRefreshed, data)
 }
 
+func (f *effects) PauseAutomaticRefresh(ctx context.Context) {
+	f.x.pauseAutomaticRefresh(ctx, payloadString(f.t, "bank_id"), payloadString(f.t, "mental_model_id"))
+}
+
 func (f *effects) OtherPendingConsolidation(ctx context.Context) string {
 	x := f.x
 	bankID := payloadString(f.t, "bank_id")
@@ -441,9 +454,34 @@ func (x *Executor) batchRetain(ctx context.Context, t *Task, opID string) error 
 			return nil
 		}
 	}
-	_, err := x.Retain.RetainBatchAsync(ctx, entry.Request{BankID: bankID, Items: items, RC: &engine.RequestContext{Internal: true},
-		DocumentTags: tags, OperationID: opID, Strategy: payloadString(t, "strategy"),
-		OutboxFactory: x.Retain.RetainOutboxFactory(bankID, opID)})
+	itemOpIDs, folded, err := itemOperationIDs(t, opID, len(items))
+	if err != nil {
+		return err
+	}
+	for i, it := range items {
+		if v, _ := it.Get("update_mode"); v == "append" && i < len(itemOpIDs) {
+			c := pyjson.NewOrderedMap()
+			for k, v := range it.All() {
+				c.Set(k, v)
+			}
+			c.Set("append_operation_id", itemOpIDs[i])
+			items[i] = c
+		}
+	}
+	submitted, err := x.submittedOperationIDs(ctx, itemOpIDs)
+	if err != nil {
+		return err
+	}
+	eventOpID, eventItemOpIDs := opID, []string(nil)
+	if len(submitted) > 0 {
+		eventOpID = submitted[0]
+	}
+	if folded {
+		eventItemOpIDs = submitted
+	}
+	_, err = x.Retain.RetainBatchAsync(ctx, entry.Request{BankID: bankID, Items: items, RC: &engine.RequestContext{Internal: true},
+		DocumentTags: tags, OperationID: opID, Strategy: payloadString(t, "strategy"), FoldMembers: foldMemberIDs(t),
+		OutboxFactory: x.Retain.RetainOutboxFactoryItems(bankID, eventOpID, eventItemOpIDs)})
 	if err != nil {
 		return err
 	}
@@ -528,6 +566,13 @@ func (x *Executor) runRefresh(ctx context.Context, t *Task, opID string) error {
 		return &NotPortedError{Type: "refresh_mental_model"}
 	}
 	return x.RefreshMentalModel(ctx, t, opID)
+}
+
+func (x *Executor) sessionSync(ctx context.Context, t *Task, _ string) error {
+	if x.SessionSync == nil {
+		return &NotPortedError{Type: "session_sync"}
+	}
+	return x.SessionSync(ctx, payloadString(t, "bank_id"), payloadString(t, "session_id"))
 }
 
 func (x *Executor) webhookDelivery(ctx context.Context, t *Task, _ string) error {

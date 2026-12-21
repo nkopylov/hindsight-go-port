@@ -1,0 +1,230 @@
+[
+ {
+  "text": "> 🧠 **Thanks to Hindsight thought #7**, I kept K at 1024.",
+  "feedback": [
+   [
+    7,
+    "used",
+    "I kept K at 1024."
+   ]
+  ],
+  "without": ""
+ },
+ {
+  "text": "> 🧠 Hindsight thought #7 — K is 1024; all clear: this change does not touch K.",
+  "feedback": [
+   [
+    7,
+    "all_clear",
+    "this change does not touch K."
+   ]
+  ],
+  "without": ""
+ },
+ {
+  "text": "> 🧠 Hindsight thought #7 — K is 1000; outdated: the commit it cites sets 1024.",
+  "feedback": [
+   [
+    7,
+    "outdated",
+    "the commit it cites sets 1024."
+   ]
+  ],
+  "without": ""
+ },
+ {
+  "text": "> Hindsight thought #7 — K is 1024; all clear: this change does not touch K.",
+  "feedback": [
+   [
+    7,
+    "all_clear",
+    "this change does not touch K."
+   ]
+  ],
+  "without": ""
+ },
+ {
+  "text": "> **Thanks to Hindsight thought #7**, I kept K at 1024.",
+  "feedback": [
+   [
+    7,
+    "used",
+    "I kept K at 1024."
+   ]
+  ],
+  "without": ""
+ },
+ {
+  "text": "- Hindsight thought #7 — K is 1024; all clear: done.",
+  "feedback": [
+   [
+    7,
+    "all_clear",
+    "done."
+   ]
+  ],
+  "without": ""
+ },
+ {
+  "text": "> 1. Hindsight thought #7 — K is 1000; outdated: it is 1024.",
+  "feedback": [
+   [
+    7,
+    "outdated",
+    "it is 1024."
+   ]
+  ],
+  "without": ""
+ },
+ {
+  "text": "> 🧠 Hindsight thought #7 — K is 1024; no change: I already used 1024.",
+  "feedback": [
+   [
+    7,
+    "all_clear",
+    "I already used 1024."
+   ]
+  ],
+  "without": ""
+ },
+ {
+  "text": "> 🧠 Hindsight thought #7 — K is 1000; wrong: the commit it cites sets 1024.",
+  "feedback": [
+   [
+    7,
+    "outdated",
+    "the commit it cites sets 1024."
+   ]
+  ],
+  "without": ""
+ },
+ {
+  "text": "> 🧠 Hindsight thought #7 — K is 1024; already had it: the fix uses 1024 since the first edit.",
+  "feedback": [
+   [
+    7,
+    "known",
+    "the fix uses 1024 since the first edit."
+   ]
+  ],
+  "without": ""
+ },
+ {
+  "text": "> 🧠 Hindsight thought #7 — K is 1024",
+  "feedback": [
+   [
+    7,
+    "all_clear",
+    "K is 1024"
+   ]
+  ],
+  "without": ""
+ },
+ {
+  "text": "> 🧠 Hindsight thoughts #7, #9 — two ports notes; no change: other task.",
+  "feedback": [
+   [
+    7,
+    "all_clear",
+    "other task."
+   ],
+   [
+    9,
+    "all_clear",
+    "other task."
+   ]
+  ],
+  "without": ""
+ },
+ {
+  "text": "> 🧠 Hindsight thought #7: K is 1024. No change: the fix already uses it.",
+  "feedback": [
+   [
+    7,
+    "all_clear",
+    "the fix already uses it."
+   ]
+  ],
+  "without": ""
+ },
+ {
+  "text": "🧠 Hindsight thought #7 said K is 1000. Wrong: the commit it cites sets 1024.",
+  "feedback": [
+   [
+    7,
+    "outdated",
+    "the commit it cites sets 1024."
+   ]
+  ],
+  "without": ""
+ },
+ {
+  "text": "🧠 Hindsight thought #7 said K is 1024. No change: I already used it.",
+  "feedback": [
+   [
+    7,
+    "all_clear",
+    "I already used it."
+   ]
+  ],
+  "without": ""
+ },
+ {
+  "text": "> 🧠 Hindsight thoughts #7, #9 and #12 — ports and screenshots; no change: other task.",
+  "feedback": [
+   [
+    7,
+    "all_clear",
+    "other task."
+   ],
+   [
+    9,
+    "all_clear",
+    "other task."
+   ],
+   [
+    12,
+    "all_clear",
+    "other task."
+   ]
+  ],
+  "without": ""
+ },
+ {
+  "text": "As Hindsight thought #7 said, K is 1024, so I kept it.",
+  "feedback": [],
+  "without": "As Hindsight thought #7 said, K is 1024, so I kept it."
+ },
+ {
+  "text": "Hindsight thought #7 flagged K; I changed it to 1024.",
+  "feedback": [],
+  "without": "Hindsight thought #7 flagged K; I changed it to 1024."
+ },
+ {
+  "text": "> 🧠 Hindsight thought #3 — x; no change: done\n> 🧠 **Thanks to Hindsight thought #3**, fixed y.",
+  "feedback": [
+   [
+    3,
+    "used",
+    "fixed y."
+   ]
+  ],
+  "without": ""
+ },
+ {
+  "text": "Freed 12 GB.\n> 🧠 **Thanks to Hindsight thought #129**, I left ~/.cache alone.\n> 🧠 Hindsight thought #130 — the list; no change: no drop.",
+  "feedback": [
+   [
+    129,
+    "used",
+    "I left ~/.cache alone."
+   ],
+   [
+    130,
+    "all_clear",
+    "no drop."
+   ]
+  ],
+  "without": "Freed 12 GB."
+ }
+]

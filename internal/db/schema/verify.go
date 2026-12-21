@@ -17,13 +17,22 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/schema/catalog"
 )
 
-// ExpectedFile is the catalog fingerprint of a 1.3.0 schema, written by tools/schemasnap.
-const ExpectedFile = "expected.fingerprint"
+// ExpectedFile is the catalog fingerprint of a schema at the head of the embedded chain and
+// BaseFile that of one at the bootstrap revision; tools/schemasnap writes both.
+const (
+	ExpectedFile = "expected.fingerprint"
+	BaseFile     = "base.fingerprint"
+)
 
-//go:embed expected.fingerprint
-var expectedText string
+var (
+	//go:embed expected.fingerprint
+	expectedText string
+	//go:embed base.fingerprint
+	baseText string
+)
 
 const (
+	sectionRevision = "# revision "
 	sectionRequired = "# required"
 	sectionOptional = "# optional"
 	sectionRoutines = "# routines"
@@ -32,9 +41,9 @@ const (
 var (
 	vectorTypmodRe = regexp.MustCompile(`\bvector\(\d+\)`)
 	// Lines a schema at head may lack: the FK only the first migrated schema gets (DV-03), the
-	// mental_models vector index under either of its names, and the two text-search indexes;
+	// mental_models vector index under either of its names, and the three text-search indexes;
 	// the reconcile steps rebuild the missing indexes.
-	optionalRe = regexp.MustCompile(`^(constraint\tinvalidated_memory_units\tinvalidated_mu_document_fkey|index\tidx_mental_models_embedding(_hnsw)?|index\tidx_(memory_units|mental_models)_text_search)\t`)
+	optionalRe = regexp.MustCompile(`^(constraint\tinvalidated_memory_units\tinvalidated_mu_document_fkey|index\tidx_mental_models_embedding(_hnsw)?|index\tidx_(memory_units|mental_models|session_turns)_text_search)\t`)
 )
 
 // A schema restored from pg_dump differs from the migrated one in two harmless ways: varchar
@@ -65,6 +74,7 @@ func foldRestored(line string) string {
 
 // expected is a parsed expected fingerprint.
 type expected struct {
+	revision string
 	required []string
 	optional map[string]bool
 	routines []string
@@ -89,10 +99,10 @@ func split(fp string) (required, optional, routines []string) {
 	return required, optional, routines
 }
 
-// ExpectedFingerprint builds the expected-fingerprint file from the fingerprints of reference
-// schemas (catalog.Fingerprint text, keyed by a label for errors): they must agree on every
-// required line, and the routines of those that have any must agree.
-func ExpectedFingerprint(fps map[string]string) (string, error) {
+// ExpectedFingerprint builds the expected-fingerprint file of revision from the fingerprints of
+// reference schemas (catalog.Fingerprint text, keyed by a label for errors): they must agree on
+// every required line, and the routines of those that have any must agree.
+func ExpectedFingerprint(revision string, fps map[string]string) (string, error) {
 	labels := make([]string, 0, len(fps))
 	for l := range fps {
 		labels = append(labels, l)
@@ -126,6 +136,7 @@ func ExpectedFingerprint(fps map[string]string) (string, error) {
 	}
 	slices.Sort(optional)
 	var b strings.Builder
+	b.WriteString(sectionRevision + revision + "\n")
 	for _, sec := range []struct {
 		name  string
 		lines []string
@@ -142,6 +153,10 @@ func parseExpected(text string) (expected, error) {
 	e := expected{optional: map[string]bool{}}
 	var sec string
 	for _, line := range strings.Split(strings.TrimRight(text, "\n"), "\n") {
+		if rev, ok := strings.CutPrefix(line, sectionRevision); ok {
+			e.revision = rev
+			continue
+		}
 		if strings.HasPrefix(line, "# ") {
 			sec = line
 			continue
@@ -157,16 +172,27 @@ func parseExpected(text string) (expected, error) {
 			return e, fmt.Errorf("schema: %s: line outside a section", ExpectedFile)
 		}
 	}
-	if len(e.required) == 0 || len(e.routines) == 0 {
+	if e.revision == "" || len(e.required) == 0 || len(e.routines) == 0 {
 		return e, fmt.Errorf("schema: %s is incomplete", ExpectedFile)
 	}
 	return e, nil
 }
 
-// VerifyError is a schema at the head revision whose catalog is not the 1.3.0 one.
+// expectedAt is the expected fingerprint of a schema at head: the chain head's, else the
+// bootstrap revision's (a chain whose files leave the catalog as it is, in tests and rehearsals).
+func expectedAt(head string) (expected, error) {
+	e, err := parseExpected(expectedText)
+	if err != nil || e.revision == head {
+		return e, err
+	}
+	return parseExpected(baseText)
+}
+
+// VerifyError is a schema at a revision whose catalog is not the expected one.
 type VerifyError struct {
-	Schema string
-	Diff   []string // "-expected" / "+actual" lines
+	Schema   string
+	Revision string
+	Diff     []string // "-expected" / "+actual" lines
 }
 
 func (e *VerifyError) Error() string {
@@ -177,8 +203,8 @@ func (e *VerifyError) Error() string {
 		more = fmt.Sprintf(" (and %d more)", len(d)-show)
 		d = d[:show]
 	}
-	return fmt.Sprintf("schema %q is at revision %s but its catalog differs from hindsight-api 1.3.0 in %d line(s)%s:\n%s",
-		e.Schema, headRevision, len(e.Diff), more, strings.Join(d, "\n"))
+	return fmt.Sprintf("schema %q is at revision %s but its catalog differs from the expected one in %d line(s)%s:\n%s",
+		e.Schema, e.Revision, len(e.Diff), more, strings.Join(d, "\n"))
 }
 
 // diffFingerprint compares a schema's fingerprint with the expected one: apart from optional
@@ -248,8 +274,8 @@ func readCatalog(ctx context.Context, read func() (string, error)) (string, erro
 	}
 }
 
-func verify(ctx context.Context, conn *pgx.Conn, schema string) error {
-	e, err := parseExpected(expectedText)
+func verify(ctx context.Context, conn *pgx.Conn, schema, head string) error {
+	e, err := expectedAt(head)
 	if err != nil {
 		return err
 	}
@@ -261,7 +287,7 @@ func verify(ctx context.Context, conn *pgx.Conn, schema string) error {
 		return err
 	}
 	if diff := diffFingerprint(e, fp); len(diff) > 0 {
-		return &VerifyError{Schema: schema, Diff: diff}
+		return &VerifyError{Schema: schema, Revision: head, Diff: diff}
 	}
 	return nil
 }

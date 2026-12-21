@@ -5,7 +5,7 @@ policy is triage, not full parity: once a month, classify the upstream range and
 server needs. The user decides on a full sync to a release (Q8).
 
 The pin is the upstream commit the port matches: the `reference` submodule and `prompts/manifest.lock.json`
-(`package.version`, now `1.3.0`, tag `v1.3.0`). Every decision goes into `docs/catchup-log.md`.
+(`package.version`, now `1.3.3`, tag `v1.3.3`). Every decision goes into `docs/catchup-log.md`.
 
 ## 1. Classify the range
 
@@ -13,7 +13,7 @@ Use a separate branch and session, because this is the only step that changes `r
 
 ```sh
 git -C reference fetch --tags origin
-go run ./tools/upstreamdiff --from v1.3.0 --to <release> --out out/p6/upstream
+go run ./tools/upstreamdiff --from v1.3.3 --to <release> --out out/p6/upstream
 ```
 
 `tools/upstreamdiff` only reads git. It writes `out/p6/upstream/upstream-<from>-<to>.md` (the triage table) and a
@@ -101,18 +101,28 @@ revision's PostgreSQL statements verbatim and in order, including steps whose ef
   `-- hs:no-transaction`. Such a file commits the work before it and runs statement by statement in autocommit,
   so it must be safe to run again (`IF [NOT] EXISTS`).
 - The bootstrap templates and `ddl.Head` stay at `kbtok1a2b3c4`, the base of the chain. After the chain Go
-  verifies the catalog against `internal/db/schema/expected.fingerprint`, which today describes `kbtok1a2b3c4`.
-  With the first real migration it must describe the chain head: regenerate it from schemas the new reference
-  migrated. `tools/schemasnap` accepts only `kbtok1a2b3c4` today, so extend it in that cycle to write the
-  fingerprint alone for the chain head.
-- Checks: the overlay rehearsal for the new range (see `go run ./tools/schemagate -rehearse-overlay
-  v1.2.1..v1.3.0`, whose files are in `testdata/schema/rehearsal-1.2.1/`): it migrates a database with the old
-  reference, applies the files, and compares the canonical dump with a database the new reference migrated,
-  both dumped by the same `pg_dump`. Then run the G1.3 matrix against Python of the new version. Python must
-  start on the database Go migrated with 0 `Running upgrade`.
+  verifies the catalog against `internal/db/schema/expected.fingerprint`, which describes the chain head (its
+  first line, `# revision <head>`). `base.fingerprint` describes `kbtok1a2b3c4`; Go uses it only for a chain
+  whose head is not the embedded one (tests, the 1.2.1 rehearsal). With the reference at the new release:
+  - `go run ./tools/schemasnap -head` migrates fresh databases to the reference's head, which must be the last
+    file's revision, and writes `testdata/schema/py-*.canon.sql` and `expected.fingerprint`;
+  - `go run ./tools/schemasnap` migrates them to `kbtok1a2b3c4` with the new reference's revisions and writes
+    the templates and `base.fingerprint`. Run it when the range edits a revision at or below the base.
+- An edit to a revision at or below `kbtok1a2b3c4` (already released) gets no overlay file. alembic never runs
+  a revision again on a schema past it, so the edit only changes fresh schemas: it goes into the bootstrap
+  templates (`tools/schemasnap`), and schemas that ran the old text stay as they are. If upstream adds a repair
+  for them, that is a new revision and gets its file. Write the decision into the catch-up log
+  (`c9a1b2d3e4f5` in v1.3.0..v1.3.3 is the first case).
+- Checks: the overlay rehearsal for the new range, `go run ./tools/schemagate -rehearse-overlay FROM..TO`. Its
+  directory `testdata/schema/rehearsal-<FROM>/` holds the FROM snapshot and, for a range that is not the
+  embedded chain, the files in `migrations/` (as `rehearsal-1.2.1/`); without `migrations/` it rehearses the
+  embedded chain (`rehearsal-1.3.0/`). It migrates a database with the old reference, applies the files, and
+  compares the canonical dump with a database the new reference migrated, both dumped by the same
+  `pg_dump`. Then run the G1.3 matrix against Python of the new version. Python must start on the database Go
+  migrated with 0 `Running upgrade`.
 
 After the first migration Go accepts, Python 1.3.0 can no longer be the rollback target (phase-6 Appendix A p.10,
-DV6-10).
+DV6-10). Since v1.3.0..v1.3.3 the rollback is the pre-deploy dump plus the previous Go release (D-3).
 
 ## 6. Gates
 

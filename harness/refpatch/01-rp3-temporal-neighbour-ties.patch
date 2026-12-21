@@ -4,7 +4,7 @@ Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, 
 
 --- a/hindsight_api/engine/db/ops_postgresql.py
 +++ b/hindsight_api/engine/db/ops_postgresql.py
-@@ -1004,6 +1004,7 @@
+@@ -1017,6 +1017,7 @@
                      WHERE input.unit_id ~ '^[0-9a-f]{{8}}-[0-9a-f]{{4}}-[0-9a-f]{{4}}-[0-9a-f]{{4}}-[0-9a-f]{{12}}$'
                  )
              )
@@ -12,7 +12,7 @@ Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, 
              """,
              unit_ids,
          )
-@@ -1030,33 +1031,37 @@
+@@ -1043,33 +1044,37 @@
                      SELECT src.unit_id::text AS from_id, combined.*,
                             ROW_NUMBER() OVER (
                                 PARTITION BY src.unit_id

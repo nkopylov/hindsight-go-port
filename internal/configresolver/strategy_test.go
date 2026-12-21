@@ -16,7 +16,7 @@ func TestApplyStrategy(t *testing.T) {
 	}
 	r := New(cfg, nil, fq.Names{})
 	strategies, err := pyjson.LoadsString(`{"deep": {"retain_extraction_mode": "verbose", "retain_chunk_size": 1200, "HINDSIGHT_API_X": 1, "llm_provider": "x"},
-		"inert": {"llm_provider": "x"}, "odd": 3, "huge": {"retain_chunk_size": 6000}, "zero": {"retain_chunk_size": 0}}`)
+		"inert": {"llm_provider": "x"}, "odd": 3, "huge": {"retain_chunk_size": 20000}, "fits": {"retain_chunk_size": 19996}, "edge": {"retain_chunk_size": 19997}, "zero": {"retain_chunk_size": 0}}`)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -42,8 +42,14 @@ func TestApplyStrategy(t *testing.T) {
 			t.Fatalf("%q: want base unchanged, got %v %v", name, same, err)
 		}
 	}
-	if _, err := r.ApplyStrategy(base, "huge"); err == nil || !strings.HasPrefix(err.Error(), "Invalid configuration: retain_max_completion_tokens (5000) must be greater than retain_chunk_size (6000).") {
+	if _, err := r.ApplyStrategy(base, "huge"); err == nil || !strings.HasPrefix(err.Error(), "Invalid configuration: retain_max_completion_tokens (5000) must be greater than retain_chunk_size (20000 chars ≈ 5000 tokens).") {
 		t.Fatalf("huge: %v", err)
+	}
+	if _, err := r.ApplyStrategy(base, "fits"); err != nil {
+		t.Fatalf("fits: %v", err)
+	}
+	if _, err := r.ApplyStrategy(base, "edge"); err == nil || !strings.Contains(err.Error(), "(19997 chars ≈ 5000 tokens)") {
+		t.Fatalf("edge: %v", err)
 	}
 	if _, err := r.ApplyStrategy(base, "zero"); err == nil || err.Error() != "retain_chunk_size must be >= 1, got 0" {
 		t.Fatalf("zero: %v", err)

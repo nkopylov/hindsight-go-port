@@ -40,11 +40,13 @@ type Options struct {
 	ConnectTimeout float64
 	ExtraBody      *pyjson.OrderedMap
 	DefaultHeaders [][2]string
+	// OpencodeDomains are the hosts besides opencode.ai that get the x-opencode-session header.
+	OpencodeDomains []string
 }
 
 // OptionsFromConfig reads the process-wide LLM settings.
 func OptionsFromConfig(c *config.StaticConfig) (Options, error) {
-	o := Options{Model: c.LLMModel, Timeout: c.LLMTimeout, ConnectTimeout: c.LLMConnectTimeout}
+	o := Options{Model: c.LLMModel, Timeout: c.LLMTimeout, ConnectTimeout: c.LLMConnectTimeout, OpencodeDomains: c.LLMOpencodeDomains}
 	if c.LLMAPIKey != nil {
 		o.APIKey = *c.LLMAPIKey
 	}

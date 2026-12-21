@@ -65,11 +65,7 @@ func (s *Server) reflectService() (*reflect.Service, error) {
 	if err != nil {
 		return nil, err
 	}
-	langs := defaultAnalyzerLanguages
-	if st.QueryAnalyzerLanguages != nil {
-		langs = *st.QueryAnalyzerLanguages
-	}
-	an, err := temporal.NewAnalyzer(langs, dateparse.Searcher{})
+	an, err := temporal.NewQueryAnalyzer(st.QueryAnalyzer, st.QueryAnalyzerLanguages, dateparse.Searcher{})
 	if err != nil {
 		return nil, err
 	}
@@ -105,7 +101,7 @@ func (s *Server) reflectService() (*reflect.Service, error) {
 	s.reflectSvc = &reflect.Service{
 		Engine: e, Banks: s.banks, Directives: directives.New(e, s.banks), Store: store,
 		Tools: &tools.Tools{Names: e.Names, Store: store, MentalModels: mentalmodels.New(e, s.banks, embedDocs),
-			Recaller: recaller, Encoding: enc},
+			Recaller: recaller, Encoding: enc, Static: st},
 		ResolveTagGroups: ents.ResolveFuzzyTagGroups, EmbedQuery: embedQuery, LLM: provider, Encoding: enc,
 	}
 	return s.reflectSvc, nil
@@ -150,7 +146,10 @@ func (rf *reflecter) reflect(w http.ResponseWriter, r *http.Request, b *binding.
 
 	req := reflect.Request{RC: RequestContext(r), BankID: bankID, TagsMatch: tags.Any, MaxTokens: 4096}
 	query, _ := get("query").(string)
-	if c, _ := get("context").(string); c != "" {
+	req.Abstain, _ = get("abstain").(bool)
+	if c, _ := get("context").(string); c != "" && req.Abstain {
+		req.Context = &c
+	} else if c != "" {
 		query = query + "\n\nAdditional context: " + c
 	}
 	req.Query = query
@@ -198,7 +197,7 @@ func (rf *reflecter) reflect(w http.ResponseWriter, r *http.Request, b *binding.
 		writeReflectError(w, r, bankID, err)
 		return
 	}
-	resp := apiresp.ReflectResponse{Text: res.Text, StructuredOutputError: res.StructuredOutputError}
+	resp := apiresp.ReflectResponse{Text: res.Text, Abstained: res.Abstained, StructuredOutputError: res.StructuredOutputError}
 	if res.StructuredOutput != nil {
 		o := object(res.StructuredOutput)
 		resp.StructuredOutput = &o

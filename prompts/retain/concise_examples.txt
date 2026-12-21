@@ -22,6 +22,13 @@ Output: ONLY 2 facts (skip coffee preference - too trivial):
 1. what="Alice has 5 years Kubernetes experience, CKA certified", who="Alice", entities=["Alice", "Kubernetes", "CKA"]
 2. what="Alice leads infrastructure team since March", who="Alice", entities=["Alice", "infrastructure"]
 
+Example 3 - Conversation, every fact names who said it:
+Input: [{{"role": "user", "content": "User: Invoices go out on the 1st, always."}}, {{"role": "assistant", "content": "Assistant: Got it. Your billing system is Stripe, so I'll schedule them there."}}]
+
+Output: 2 facts:
+1. what="User's rule: invoices always go out on the 1st", fact_type="world", who="user", entities=["user", "invoices"]
+2. what="Assistant said the user's billing system is Stripe", fact_type="world", who="assistant", entities=["Stripe"]
+
 ══════════════════════════════════════════════════════════════════════════
 QUALITY OVER QUANTITY
 ══════════════════════════════════════════════════════════════════════════

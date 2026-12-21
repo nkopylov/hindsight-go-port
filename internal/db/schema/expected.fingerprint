@@ -1,3 +1,4 @@
+# revision 987888d4c7fa
 # required
 column	alembic_version	version_num	character varying(32)	not null	default=	generated= identity=
 column	async_operations	operation_id	uuid	not null	default=gen_random_uuid()	generated= identity=
@@ -127,6 +128,8 @@ column	invalidated_memory_units	invalidated_at	timestamp with time zone	null	def
 column	invalidated_memory_units	entity_ids	uuid[]	null	default=	generated= identity=
 column	invalidated_memory_units	causal_links	jsonb	not null	default='[]'::jsonb	generated= identity=
 column	invalidated_memory_units	attachment_ids	text[]	not null	default='{}'::text[]	generated= identity=
+column	invalidated_memory_units	consolidation_outage_failures	integer	null	default=	generated= identity=
+column	invalidated_memory_units	consolidation_outage_at	timestamp with time zone	null	default=	generated= identity=
 column	kb_documents	bank_id	text	not null	default=	generated= identity=
 column	kb_documents	document_id	text	not null	default=	generated= identity=
 column	kb_documents	filename	text	null	default=	generated= identity=
@@ -160,6 +163,7 @@ column	kb_passages	end_ms	integer	null	default=	generated= identity=
 column	kb_passages	media_key	text	null	default=	generated= identity=
 column	kb_passages	embedding	vector	not null	default=	generated= identity=
 column	kb_passages	search_vector	tsvector	null	default=	generated= identity=
+column	kb_passages	view_of	text	null	default=	generated= identity=
 column	kb_staged_passage_vectors	bank_id	text	not null	default=	generated= identity=
 column	kb_staged_passage_vectors	document_id	text	not null	default=	generated= identity=
 column	kb_staged_passage_vectors	idx	integer	not null	default=	generated= identity=
@@ -176,6 +180,7 @@ column	kb_staged_passages	start_ms	integer	null	default=	generated= identity=
 column	kb_staged_passages	end_ms	integer	null	default=	generated= identity=
 column	kb_staged_passages	media_key	text	null	default=	generated= identity=
 column	kb_staged_passages	embedding	vector	not null	default=	generated= identity=
+column	kb_staged_passages	view_of	text	null	default=	generated= identity=
 column	knowledge_pages	id	character varying(64)	not null	default=	generated= identity=
 column	knowledge_pages	bank_id	text	not null	default=	generated= identity=
 column	knowledge_pages	parent_id	character varying(64)	null	default=	generated= identity=
@@ -241,6 +246,8 @@ column	memory_units	search_vector	tsvector	null	default=	generated= identity=
 column	memory_units	consolidation_failed_at	timestamp with time zone	null	default=	generated= identity=
 column	memory_units	edited_at	timestamp with time zone	null	default=	generated= identity=
 column	memory_units	attachment_ids	text[]	not null	default='{}'::text[]	generated= identity=
+column	memory_units	consolidation_outage_failures	integer	null	default=	generated= identity=
+column	memory_units	consolidation_outage_at	timestamp with time zone	null	default=	generated= identity=
 column	mental_model_history	id	bigint	not null	default=	generated= identity=d
 column	mental_model_history	mental_model_id	text	not null	default=	generated= identity=
 column	mental_model_history	bank_id	text	not null	default=	generated= identity=
@@ -275,6 +282,46 @@ column	observation_history	observation_id	uuid	not null	default=	generated= iden
 column	observation_history	bank_id	text	not null	default=	generated= identity=
 column	observation_history	content	jsonb	not null	default=	generated= identity=
 column	observation_history	changed_at	timestamp with time zone	not null	default=now()	generated= identity=
+column	session_moments	bank_id	text	not null	default=	generated= identity=
+column	session_moments	session_id	text	not null	default=	generated= identity=
+column	session_moments	seq	bigint	not null	default=	generated= identity=
+column	session_moments	at	timestamp with time zone	not null	default=now()	generated= identity=
+column	session_moments	thought_seq	integer	null	default=	generated= identity=
+column	session_moments	thought_number	integer	null	default=	generated= identity=
+column	session_moments	record	jsonb	not null	default=	generated= identity=
+column	session_moments	thought	jsonb	null	default=	generated= identity=
+column	session_turns	bank_id	text	not null	default=	generated= identity=
+column	session_turns	session_id	text	not null	default=	generated= identity=
+column	session_turns	seq	bigint	not null	default=	generated= identity=
+column	session_turns	role	text	not null	default=	generated= identity=
+column	session_turns	created_at	timestamp with time zone	not null	default=now()	generated= identity=
+column	session_turns	text	text	null	default=	generated= identity=
+column	session_turns	data	jsonb	not null	default='{}'::jsonb	generated= identity=
+column	session_turns	search_vector	tsvector	null	default=	generated= identity=
+column	session_turns	message_id	text	not null	default=	generated= identity=
+column	sessions	bank_id	text	not null	default=	generated= identity=
+column	sessions	session_id	text	not null	default=	generated= identity=
+column	sessions	document_id	text	not null	default=	generated= identity=
+column	sessions	settings	jsonb	not null	default='{}'::jsonb	generated= identity=
+column	sessions	metadata	jsonb	not null	default='{}'::jsonb	generated= identity=
+column	sessions	watch_state	jsonb	not null	default='{}'::jsonb	generated= identity=
+column	sessions	request_file	text	null	default=	generated= identity=
+column	sessions	outcomes	jsonb	not null	default='{}'::jsonb	generated= identity=
+column	sessions	message_count	integer	not null	default=0	generated= identity=
+column	sessions	last_seq	bigint	not null	default=0	generated= identity=
+column	sessions	saved_seq	bigint	not null	default=0	generated= identity=
+column	sessions	turns_since_save	integer	not null	default=0	generated= identity=
+column	sessions	last_turn_end	text	null	default=	generated= identity=
+column	sessions	acked_thought	integer	not null	default=0	generated= identity=
+column	sessions	last_thought_number	integer	not null	default=0	generated= identity=
+column	sessions	thought_count	integer	not null	default=0	generated= identity=
+column	sessions	verdicts	jsonb	not null	default='{}'::jsonb	generated= identity=
+column	sessions	checking_since	timestamp with time zone	null	default=	generated= identity=
+column	sessions	pending_since	timestamp with time zone	null	default=	generated= identity=
+column	sessions	last_event_at	timestamp with time zone	null	default=	generated= identity=
+column	sessions	save_plan	jsonb	null	default=	generated= identity=
+column	sessions	created_at	timestamp with time zone	not null	default=now()	generated= identity=
+column	sessions	updated_at	timestamp with time zone	not null	default=now()	generated= identity=
 column	unit_entities	unit_id	uuid	not null	default=	generated= identity=
 column	unit_entities	entity_id	uuid	not null	default=	generated= identity=
 column	webhooks	id	uuid	not null	default=gen_random_uuid()	generated= identity=
@@ -509,6 +556,41 @@ constraint	observation_history	observation_history_content_not_null	NOT NULL con
 constraint	observation_history	observation_history_id_not_null	NOT NULL id
 constraint	observation_history	observation_history_observation_id_not_null	NOT NULL observation_id
 constraint	observation_history	observation_history_pkey	PRIMARY KEY (id)
+constraint	session_moments	session_moments_at_not_null	NOT NULL at
+constraint	session_moments	session_moments_bank_id_fkey	FOREIGN KEY (bank_id) REFERENCES banks(bank_id) ON DELETE CASCADE
+constraint	session_moments	session_moments_bank_id_not_null	NOT NULL bank_id
+constraint	session_moments	session_moments_pkey	PRIMARY KEY (bank_id, session_id, seq)
+constraint	session_moments	session_moments_record_not_null	NOT NULL record
+constraint	session_moments	session_moments_seq_not_null	NOT NULL seq
+constraint	session_moments	session_moments_session_id_not_null	NOT NULL session_id
+constraint	session_turns	session_turns_bank_id_fkey	FOREIGN KEY (bank_id) REFERENCES banks(bank_id) ON DELETE CASCADE
+constraint	session_turns	session_turns_bank_id_not_null	NOT NULL bank_id
+constraint	session_turns	session_turns_created_at_not_null	NOT NULL created_at
+constraint	session_turns	session_turns_data_not_null	NOT NULL data
+constraint	session_turns	session_turns_message_id_not_null	NOT NULL message_id
+constraint	session_turns	session_turns_pkey	PRIMARY KEY (bank_id, session_id, seq)
+constraint	session_turns	session_turns_role_not_null	NOT NULL role
+constraint	session_turns	session_turns_seq_not_null	NOT NULL seq
+constraint	session_turns	session_turns_session_id_not_null	NOT NULL session_id
+constraint	sessions	sessions_acked_thought_not_null	NOT NULL acked_thought
+constraint	sessions	sessions_bank_id_fkey	FOREIGN KEY (bank_id) REFERENCES banks(bank_id) ON DELETE CASCADE
+constraint	sessions	sessions_bank_id_not_null	NOT NULL bank_id
+constraint	sessions	sessions_created_at_not_null	NOT NULL created_at
+constraint	sessions	sessions_document_id_not_null	NOT NULL document_id
+constraint	sessions	sessions_last_seq_not_null	NOT NULL last_seq
+constraint	sessions	sessions_last_thought_number_not_null	NOT NULL last_thought_number
+constraint	sessions	sessions_message_count_not_null	NOT NULL message_count
+constraint	sessions	sessions_metadata_not_null	NOT NULL metadata
+constraint	sessions	sessions_outcomes_not_null	NOT NULL outcomes
+constraint	sessions	sessions_pkey	PRIMARY KEY (bank_id, session_id)
+constraint	sessions	sessions_saved_seq_not_null	NOT NULL saved_seq
+constraint	sessions	sessions_session_id_not_null	NOT NULL session_id
+constraint	sessions	sessions_settings_not_null	NOT NULL settings
+constraint	sessions	sessions_thought_count_not_null	NOT NULL thought_count
+constraint	sessions	sessions_turns_since_save_not_null	NOT NULL turns_since_save
+constraint	sessions	sessions_updated_at_not_null	NOT NULL updated_at
+constraint	sessions	sessions_verdicts_not_null	NOT NULL verdicts
+constraint	sessions	sessions_watch_state_not_null	NOT NULL watch_state
 constraint	unit_entities	fk_unit_entities_entity_id_entities	FOREIGN KEY (entity_id) REFERENCES entities(id) ON DELETE CASCADE
 constraint	unit_entities	fk_unit_entities_unit_id_memory_units	FOREIGN KEY (unit_id) REFERENCES memory_units(id) ON DELETE CASCADE
 constraint	unit_entities	pk_unit_entities	PRIMARY KEY (unit_id, entity_id)
@@ -604,6 +686,11 @@ index	idx_mental_models_subtype	CREATE INDEX idx_mental_models_subtype ON mental
 index	idx_mental_models_tags	CREATE INDEX idx_mental_models_tags ON mental_models USING gin (tags)
 index	idx_mm_history_model	CREATE INDEX idx_mm_history_model ON mental_model_history USING btree (bank_id, mental_model_id, changed_at DESC, id DESC)
 index	idx_observation_history_obs	CREATE INDEX idx_observation_history_obs ON observation_history USING btree (observation_id, changed_at DESC, id DESC)
+index	idx_session_moments_at	CREATE INDEX idx_session_moments_at ON session_moments USING btree (at)
+index	idx_session_moments_thought_number	CREATE INDEX idx_session_moments_thought_number ON session_moments USING btree (bank_id, thought_number) WHERE (thought_number IS NOT NULL)
+index	idx_session_turns_created	CREATE INDEX idx_session_turns_created ON session_turns USING btree (created_at)
+index	idx_session_turns_message	CREATE UNIQUE INDEX idx_session_turns_message ON session_turns USING btree (bank_id, session_id, message_id)
+index	idx_sessions_bank_updated	CREATE INDEX idx_sessions_bank_updated ON sessions USING btree (bank_id, updated_at DESC)
 index	idx_unit_entities_entity_unit	CREATE INDEX idx_unit_entities_entity_unit ON unit_entities USING btree (entity_id, unit_id)
 index	idx_unit_entities_unit	CREATE INDEX idx_unit_entities_unit ON unit_entities USING btree (unit_id)
 index	idx_webhooks_bank_id	CREATE INDEX idx_webhooks_bank_id ON webhooks USING btree (bank_id)
@@ -626,6 +713,9 @@ index	pk_entity_cooccurrences	CREATE UNIQUE INDEX pk_entity_cooccurrences ON ent
 index	pk_knowledge_pages	CREATE UNIQUE INDEX pk_knowledge_pages ON knowledge_pages USING btree (id)
 index	pk_memory_units	CREATE UNIQUE INDEX pk_memory_units ON memory_units USING btree (id)
 index	pk_unit_entities	CREATE UNIQUE INDEX pk_unit_entities ON unit_entities USING btree (unit_id, entity_id)
+index	session_moments_pkey	CREATE UNIQUE INDEX session_moments_pkey ON session_moments USING btree (bank_id, session_id, seq)
+index	session_turns_pkey	CREATE UNIQUE INDEX session_turns_pkey ON session_turns USING btree (bank_id, session_id, seq)
+index	sessions_pkey	CREATE UNIQUE INDEX sessions_pkey ON sessions USING btree (bank_id, session_id)
 index	uq_attachments_short_id	CREATE UNIQUE INDEX uq_attachments_short_id ON attachments USING btree (bank_id, document_id, short_id)
 index	uq_kp_folder_pagename	CREATE UNIQUE INDEX uq_kp_folder_pagename ON knowledge_pages USING btree (bank_id, COALESCE(parent_id, ''::character varying), lower(name)) WHERE ((kind)::text = 'page'::text)
 index	webhooks_pkey	CREATE UNIQUE INDEX webhooks_pkey ON webhooks USING btree (id)
@@ -635,6 +725,7 @@ index	idx_memory_units_text_search	CREATE INDEX idx_memory_units_text_search ON 
 index	idx_mental_models_embedding	CREATE INDEX idx_mental_models_embedding ON mental_models USING hnsw (embedding vector_cosine_ops)
 index	idx_mental_models_embedding_hnsw	CREATE INDEX idx_mental_models_embedding_hnsw ON mental_models USING hnsw (embedding vector_cosine_ops)
 index	idx_mental_models_text_search	CREATE INDEX idx_mental_models_text_search ON mental_models USING gin (search_vector)
+index	idx_session_turns_text_search	CREATE INDEX idx_session_turns_text_search ON session_turns USING gin (bank_id, search_vector) WITH (fastupdate=off)
 # routines
 routine	banks_needing_consolidation()	05e81a93cb56124ec001a2e800d67ba5
 routine	banks_with_attachments_in_window(p_after timestamp with time zone, p_before timestamp with time zone)	cef47515f8f64ab359ea3a7e506d2af1

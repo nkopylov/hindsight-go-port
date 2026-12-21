@@ -97,10 +97,14 @@ func TestGolden(t *testing.T) {
 				}
 			case e.ID == "consolidation/dedup":
 				s = ConsolidationDedup()
+			case strings.HasPrefix(e.ID, "consolidation/facts-strict-"):
+				s = ConsolidationFactsStrict(e.IDs)
 			case strings.HasPrefix(e.ID, "consolidation/facts-"):
 				s = ConsolidationFacts(e.IDs)
 			case e.ID == "delta/operations":
 				s = DeltaOperations()
+			case e.ID == "scan/split":
+				s = ScanSplit()
 			case laterTasks[group] != "":
 				v, err := pyjson.LoadsString(wantProvider)
 				if err != nil {

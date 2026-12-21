@@ -8,8 +8,10 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/consolidation/core"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 )
 
 // Times are the stored times of a row; each is what core.AsDT accepts (nil, an ISO string,
@@ -69,10 +71,11 @@ type Batch struct {
 	FactIDs []string
 	// RealID maps an alias back to its id.
 	RealID map[string]string
-	// FactTime and ObsTime are each row's latest known time, nil when it has none.
-	FactTime, ObsTime map[string]*pyiso.DateTime
-	// NewestFact is the latest FactTime, nil when no fact has one.
-	NewestFact *pyiso.DateTime
+	// FactTime is each fact's mentioned_at at full precision, nil when unknown: the order of
+	// the F aliases and the date of its earlier-state note.
+	FactTime map[string]*pyiso.DateTime
+	// FactSaid and ObsSaid are each row's mentioned_at to the minute, what "stated after" compares.
+	FactSaid, ObsSaid map[string]*pyiso.DateTime
 }
 
 // Messages is the request's [system, user] message pair.
@@ -84,20 +87,54 @@ func after(a, b *pyiso.DateTime) bool {
 	return a != nil && b != nil && a.Time().After(b.Time())
 }
 
+// StatedAfter says the observation was stated after the fact; ids are real ones.
+func (b *Batch) StatedAfter(factID, obsID string) bool {
+	return after(b.ObsSaid[obsID], b.FactSaid[factID])
+}
+
+// BlankCorrections lists each change or end of a pool observation, by a fact not older than it,
+// that has no new text; the answer still carries the short ids.
+func (b *Batch) BlankCorrections(answer *core.FactBatchResponse) []string {
+	real := func(id string) string {
+		if v, ok := b.RealID[pyfmt.Strip(id)]; ok {
+			return v
+		}
+		return id
+	}
+	var out []string
+	for _, f := range answer.Facts {
+		if f.Kind == "momentary" {
+			continue
+		}
+		for _, c := range f.Existing {
+			if c.Effect != "changes" && c.Effect != "ends" || pyfmt.Strip(c.Text) != "" {
+				continue
+			}
+			oid := real(c.ObservationID)
+			if _, ok := b.ObsSaid[oid]; !ok || b.StatedAfter(real(f.FactID), oid) {
+				continue
+			}
+			fid := f.FactID
+			if fid == "" {
+				fid = "(no fact_id)"
+			}
+			out = append(out, "- fact "+fid+", observation "+c.ObservationID+": effect is "+pyval.Repr(c.Effect)+
+				" but text is empty; write the observation's full new text")
+		}
+	}
+	return out
+}
+
 // BuildBatch builds the consolidation request of a batch.
 func BuildBatch(in BatchInput) (*Batch, error) {
 	tz, err := BankTimezone(in.Config.DefaultTimezone)
 	if err != nil {
 		return nil, err
 	}
-	b := &Batch{FactTime: map[string]*pyiso.DateTime{}, ObsTime: map[string]*pyiso.DateTime{}, RealID: map[string]string{}}
-	for _, o := range in.Observations {
-		if b.ObsTime[o.ID], err = core.LatestTime(o.all()...); err != nil {
-			return nil, err
-		}
-	}
+	b := &Batch{FactTime: map[string]*pyiso.DateTime{}, FactSaid: map[string]*pyiso.DateTime{},
+		ObsSaid: map[string]*pyiso.DateTime{}, RealID: map[string]string{}}
 	for _, m := range in.Memories {
-		if b.FactTime[m.ID], err = core.LatestTime(m.all()...); err != nil {
+		if b.FactTime[m.ID], err = core.AsDT(m.MentionedAt); err != nil {
 			return nil, err
 		}
 	}
@@ -114,9 +151,14 @@ func BuildBatch(in BatchInput) (*Batch, error) {
 		}
 		return tx.Time().Compare(ty.Time())
 	})
+	for _, o := range in.Observations {
+		if b.ObsSaid[o.ID], err = core.StatedAt(o.MentionedAt); err != nil {
+			return nil, err
+		}
+	}
 	for _, m := range in.Memories {
-		if t := b.FactTime[m.ID]; t != nil && (b.NewestFact == nil || after(t, b.NewestFact)) {
-			b.NewestFact = t
+		if b.FactSaid[m.ID], err = core.StatedAt(m.MentionedAt); err != nil {
+			return nil, err
 		}
 	}
 	alias := map[string]string{}
@@ -138,15 +180,7 @@ func BuildBatch(in BatchInput) (*Batch, error) {
 
 	observationsText := "[]"
 	if len(in.Observations) > 0 {
-		var all []any
-		for _, m := range in.Memories {
-			all = append(all, m.all()...)
-		}
-		newestInput, err := core.LatestTime(all...)
-		if err != nil {
-			return nil, err
-		}
-		list, err := ObservationsForLLM(in.Observations, in.SourceFacts, newestInput, tz)
+		list, err := ObservationsForLLM(in.Observations, in.SourceFacts, tz)
 		if err != nil {
 			return nil, err
 		}
@@ -178,13 +212,9 @@ func BuildBatch(in BatchInput) (*Batch, error) {
 			line += " (" + strings.Join(parts, ", ") + ")"
 		}
 		if ids := in.Closest[m.ID]; len(ids) > 0 {
-			ft := b.FactTime[m.ID]
 			shown := make([]string, len(ids))
 			for k, oid := range ids {
 				shown[k] = short(oid)
-				if after(b.ObsTime[oid], ft) {
-					shown[k] += " (stated after this fact)"
-				}
 			}
 			line += "\n  closest existing observations: " + strings.Join(shown, ", ")
 		}
@@ -224,10 +254,8 @@ func CapacityNote(remaining *int, maxObservations, batchSize int) string {
 }
 
 // ObservationsForLLM is the pooled observations as the prompt shows them, ids not yet aliased:
-// id, text, proof_count, the known times, newer_than_input_facts when the observation is newer
-// than every input fact, and its known source facts.
-func ObservationsForLLM(obs []Observation, sources map[string]SourceFact, newestInputFact *pyiso.DateTime,
-	tz *time.Location) ([]*pyjson.OrderedMap, error) {
+// id, text, proof_count, the known times and its known source facts.
+func ObservationsForLLM(obs []Observation, sources map[string]SourceFact, tz *time.Location) ([]*pyjson.OrderedMap, error) {
 	out := make([]*pyjson.OrderedMap, 0, len(obs))
 	for _, o := range obs {
 		var unique []string
@@ -242,13 +270,6 @@ func ObservationsForLLM(obs []Observation, sources map[string]SourceFact, newest
 		d.Set("proof_count", int64(max(len(unique), 1)))
 		if err := setTimes(d, o.Times, tz); err != nil {
 			return nil, err
-		}
-		obsTime, err := core.LatestTime(o.all()...)
-		if err != nil {
-			return nil, err
-		}
-		if after(obsTime, newestInputFact) {
-			d.Set("newer_than_input_facts", true)
 		}
 		var mems []any
 		for _, sid := range unique {

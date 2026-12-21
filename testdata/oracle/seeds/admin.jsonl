@@ -1,5 +1,5 @@
-{"fn": "admin.strip_binary_copy_fields", "args": {"data_hex": "5047434f50590aff0d0a00000000000000000000020000000141ffffffffffff", "dropped": [0], "source_field_count": 2}, "expect": "ok"}
-{"fn": "admin.strip_binary_copy_fields", "args": {"data_hex": "5047434f50590aff0d0a00000000000000000000020000000141ffffffffffff", "dropped": [], "source_field_count": 9}, "expect": "ok"}
-{"fn": "admin.strip_binary_copy_fields", "args": {"data_hex": "005047434f50590aff0d0a000000000000000000", "dropped": [1], "source_field_count": 2}, "expect": "ValueError"}
-{"fn": "admin.strip_binary_copy_fields", "args": {"data_hex": "5047434f50590aff0d0a00000000000000000000020000000141ffffffffffff", "dropped": [1], "source_field_count": 3}, "expect": "ValueError"}
-{"fn": "admin.strip_binary_copy_fields", "args": {"data_hex": "5047434f50590aff0d0a0000000000000000000002", "dropped": [1], "source_field_count": 2}, "expect": "error"}
+{"fn": "admin.iter_stripped_copy", "args": {"data_hex": "5047434f50590aff0d0a00000000000000000000020000000141ffffffffffff", "dropped": [0], "source_field_count": 2, "chunk_size": 1048576}, "expect": "ok"}
+{"fn": "admin.iter_stripped_copy", "args": {"data_hex": "5047434f50590aff0d0a00000000000000000000020000000141ffffffff00020000000141ffffffffffff", "dropped": [1], "source_field_count": 2, "chunk_size": 1}, "expect": "ok"}
+{"fn": "admin.iter_stripped_copy", "args": {"data_hex": "005047434f50590aff0d0a000000000000000000", "dropped": [1], "source_field_count": 2, "chunk_size": 1048576}, "expect": "ValueError"}
+{"fn": "admin.iter_stripped_copy", "args": {"data_hex": "5047434f50590aff0d0a00000000000000000000020000000141ffffffffffff", "dropped": [1], "source_field_count": 3, "chunk_size": 1048576}, "expect": "ValueError"}
+{"fn": "admin.iter_stripped_copy", "args": {"data_hex": "5047434f50590aff0d0a0000000000000000000002", "dropped": [1], "source_field_count": 2, "chunk_size": 1048576}, "expect": "ValueError"}

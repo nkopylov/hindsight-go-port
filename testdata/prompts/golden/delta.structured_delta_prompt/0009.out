@@ -271,12 +271,11 @@ Where does Anna work?
 - [experience:f261] Fact number 261 about the project timeline and owners.
 - [experience:f262] Fact number 262 about the project timeline and owners.
 - [experience:f263] Fact number 263 about the project timeline and owners.
-- [experience:f264] Fact number 264 about the project timeline and owners.
-- [experience:f
+- [experience:f264] Fact number 264 about the project timeline
 
 *Note: Document or facts were truncated to fit the model context window. Prefer minimal, high-leverage operations.*
 
 ## Task
 Output a JSON object matching the operations schema. Integrate the new supporting facts into CURRENT DOCUMENT. Add, update, or remove content as needed. Preserve unchanged sections and blocks by not mentioning them.
-Then re-read CURRENT DOCUMENT from its FIRST block to its last — the untitled opening summary (section id 'preamble'), every 'Sources' / 'Dated changes' / 'Information gaps' block, and every table. The opening summary restates the page's key values, so it is almost always affected when a value changes. For each block that still presents an old value as current (or as the only value), or says a change has not happened / no change was recorded / an old source is the only one, emit a replace_block that corrects just that part and keeps the rest. Dated history stays.
+Then re-read CURRENT DOCUMENT from its FIRST block to its last — the opening summary (section 'preamble' if there is one, else the first section), every 'Sources' / 'Dated changes' / 'Information gaps' block, and every table. The opening summary restates the page's key values, so it is almost always affected when a value changes. For each block that still presents an old value as current (or as the only value), or says a change has not happened / no change was recorded / an old source is the only one, emit a replace_block that corrects just that part and keeps the rest. Dated history stays.
 Facts arrive out of date order. Before changing what the document says is current (an owner, version, status or count), put the dated events from the document and the new facts on one timeline: the latest-dated event is the current state, wherever it came from. A new fact dated earlier than the document's current state only adds history.

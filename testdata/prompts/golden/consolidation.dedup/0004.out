@@ -7,10 +7,10 @@ line2
 Respond with ONLY one valid JSON object matching one of these shapes:
 
 For duplicate facts:
-{"action": "merge", "text": "...", "reason": "..."}
+{"action": "merge", "reason": "...", "text": "..."}
 
 For distinct facts:
-{"action": "keep", "text": "", "reason": "..."}
+{"action": "keep", "reason": "...", "text": ""}
 
 Do NOT use key=value lines, markdown fences, or any text outside the JSON object.
 

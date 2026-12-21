@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/nkopylov/hindsight-go-port/internal/pyre"
 	"log/slog"
 	"math"
 	"slices"
@@ -133,7 +134,7 @@ type Result struct {
 	SourceFactsTruncated bool
 	// Trace is the search trace, nil unless it was asked for.
 	Trace *pyjson.OrderedMap
-	// NoTypes is a recall that ran nothing: no fact type was left to search.
+	// NoTypes is a recall that ran nothing: no fact type was left to search, or the query has no words.
 	NoTypes bool
 }
 
@@ -155,7 +156,7 @@ type Deps struct {
 	Memories   recall.Memories
 	Graph      recall.GraphRetriever
 	EmbedQuery func(ctx context.Context, query string) ([]float64, error)
-	Analyzer   *temporal.Analyzer
+	Analyzer   temporal.QueryAnalyzer
 	Reranker   *rerank.CrossEncoder
 	Encoding   *tokenizer.Encoding
 	Enrich     Enrichment
@@ -342,6 +343,9 @@ func (s *Service) Recall(ctx context.Context, req Request) (*Result, error) {
 	if err := s.d.Banks.RequireBankExists(ctx, req.BankID); err != nil {
 		return nil, err
 	}
+	if len(pyre.TokenizeQuery(req.Query)) == 0 {
+		return &Result{NoTypes: true}, nil
+	}
 	if s.d.ResolveTagGroups != nil {
 		if req.TagGroups, err = s.d.ResolveTagGroups(ctx, req.BankID, req.TagGroups); err != nil {
 			return nil, err
@@ -372,6 +376,7 @@ func (s *Service) Recall(ctx context.Context, req Request) (*Result, error) {
 	ctx = rerank.WithRecallID(ctx, st.recallID)
 	if !req.Quiet {
 		slog.InfoContext(ctx, trace.StartLine(st.recallID, req.Query, req.Tags, string(req.TagsMatch)))
+		slog.DebugContext(ctx, trace.QueryPreviewLine(st.recallID, req.Query))
 	}
 
 	semStart := clock.MonoNow()

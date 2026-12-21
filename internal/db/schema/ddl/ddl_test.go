@@ -17,13 +17,7 @@ func render(t *testing.T, f func(Params) (string, error), p Params) string {
 func TestQuotedSchemaAndVariants(t *testing.T) {
 	p := Params{Schema: `"Tenant B"`, Dim: 768}
 	obj := render(t, Objects, p)
-	if strings.Contains(obj, "invalidated_mu_document_fkey") {
-		t.Error("DocFK=false still adds the FK")
-	}
-	if !strings.Contains(render(t, Objects, Params{Schema: "s", Dim: 768, DocFK: true}), "invalidated_mu_document_fkey") {
-		t.Error("DocFK=true lacks the FK")
-	}
-	for _, s := range []string{`"Tenant B".memory_units`, "public.vector(768)", "idx_mental_models_embedding_hnsw ON"} {
+	for _, s := range []string{`"Tenant B".memory_units`, "public.vector(768)", "idx_mental_models_embedding_hnsw ON", `REFERENCES "Tenant B".documents(id, bank_id) ON DELETE CASCADE`} {
 		if !strings.Contains(obj, s) {
 			t.Errorf("missing %q", s)
 		}

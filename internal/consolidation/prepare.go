@@ -18,6 +18,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/recall"
 	"github.com/nkopylov/hindsight-go-port/internal/recall/pipeline"
+	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors"
 )
 
 const (
@@ -54,8 +55,13 @@ func timeAny(t *time.Time) any {
 // PrepareStore is the store surface of the prepare phase.
 type PrepareStore interface {
 	CountObservationsWithTags(ctx context.Context, c *tx.Conn, bankID string, tags []string) (int64, error)
-	LockLiveMemoryIDs(ctx context.Context, c *tx.Conn, bankID string, unitIDs []string) (map[string]bool, error)
+	LiveSourceIDs(ctx context.Context, c *tx.Conn, bankID string, unitIDs []string) (map[string]bool, error)
+	RecordConsolidationOutage(ctx context.Context, c *tx.Conn, bankID, unitID string, now time.Time, minInterval time.Duration) (int, error)
 }
+
+// outageCountInterval is the operation retry's backoff cap (tasks.ConsolidationRetryBackoff): a
+// fact's outage count goes up at most once per this long.
+const outageCountInterval = 1800 * time.Second
 
 // Pass is what one batch's prepare phase runs on.
 type Pass struct {
@@ -302,6 +308,11 @@ func (p *Pass) Prepare(ctx context.Context, memories []Memory, obsTagsOverride [
 		}
 		p.Perf.since("llm", llmStart)
 		p.Perf.llmCall(out.LLM)
+		if out.LLM.Outage != nil {
+			if err := p.recordOutage(ctx, cfg, memories[0].ID, out.LLM.Outage); err != nil {
+				return nil, err
+			}
+		}
 	} else {
 		out.LLM = &BatchLLMResult{Creates: []*core.CreateAction{}, Updates: []*core.UpdateAction{}, Deletes: []core.DeleteAction{}, Skips: []core.SkipAction{}}
 	}
@@ -343,7 +354,7 @@ func (p *Pass) Prepare(ctx context.Context, memories []Memory, obsTagsOverride [
 	live := map[string]bool{}
 	if len(ids) > 0 {
 		if err := p.withConn(ctx, func(c *tx.Conn) error {
-			live, err = p.Store.LockLiveMemoryIDs(ctx, c, p.BankID, ids)
+			live, err = p.Store.LiveSourceIDs(ctx, c, p.BankID, ids)
 			return err
 		}); err != nil {
 			return nil, err
@@ -564,4 +575,26 @@ func stringsAny(xs []string) []any {
 		out[i] = x
 	}
 	return out
+}
+
+// recordOutage counts a provider outage against the batch's single fact and returns the outage
+// while the fact is under the bound, so the operation is retried later; past it the fact fails.
+func (p *Pass) recordOutage(ctx context.Context, cfg *Config, factID string, outage error) error {
+	c, release, err := p.Acquire(ctx)
+	if err != nil {
+		return err
+	}
+	outages, err := p.Store.RecordConsolidationOutage(ctx, c, p.BankID, factID, p.now(), outageCountInterval)
+	release()
+	if err != nil {
+		return err
+	}
+	if outages < cfg.MaxOutageRetries {
+		slog.ErrorContext(ctx, fmt.Sprintf("[CONSOLIDATION] bank=%s fact %s failed on a provider outage (%d/%d); retrying the operation "+
+			"later instead of marking it failed. Last error: %s", p.BankID, factID, outages, cfg.MaxOutageRetries, pyerrors.Str(outage)))
+		return outage
+	}
+	slog.ErrorContext(ctx, fmt.Sprintf("[CONSOLIDATION] bank=%s fact %s failed on a provider outage in %d runs; marking it failed so "+
+		"the rest of the bank can move on. Last error: %s", p.BankID, factID, outages, pyerrors.Str(outage)))
+	return nil
 }

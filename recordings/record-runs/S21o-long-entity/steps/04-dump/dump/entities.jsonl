@@ -1,6 +1,7 @@
 {"bank_id":"s21o-long-entity","canonical_name":"Rosalind Fenwright","entity_kind":"regular","first_seen":"T0-640800.000000","id":"E1","last_seen":"T0-554400.000000","mention_count":2,"metadata":{}}
 {"bank_id":"s21o-long-entity","canonical_name":"chapel","entity_kind":"regular","first_seen":"T0-640800.000000","id":"E2","last_seen":"T0-640800.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s21o-long-entity","canonical_name":"guild members","entity_kind":"regular","first_seen":"T0-554400.000000","id":"E3","last_seen":"T0-554400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s21o-long-entity","canonical_name":"guild","entity_kind":"regular","first_seen":"T0-554400.000000","id":"E3","last_seen":"T0-554400.000000","mention_count":1,"metadata":{}}
 {"bank_id":"s21o-long-entity","canonical_name":"lantern makers' guild","entity_kind":"regular","first_seen":"T0-640800.000000","id":"E4","last_seen":"T0-640800.000000","mention_count":1,"metadata":{}}
 {"bank_id":"s21o-long-entity","canonical_name":"lantern","entity_kind":"regular","first_seen":"T0-554400.000000","id":"E5","last_seen":"T0-554400.000000","mention_count":1,"metadata":{}}
 {"bank_id":"s21o-long-entity","canonical_name":"spring festival","entity_kind":"regular","first_seen":"T0-554400.000000","id":"E6","last_seen":"T0-554400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s21o-long-entity","canonical_name":"warden","entity_kind":"regular","first_seen":"T0-554400.000000","id":"E7","last_seen":"T0-554400.000000","mention_count":1,"metadata":{}}

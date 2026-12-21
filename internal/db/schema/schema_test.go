@@ -108,13 +108,15 @@ func TestRevisionErrorTexts(t *testing.T) {
 	for _, c := range []struct {
 		versions []string
 		older    bool
+		pending  bool
 		want     string
 	}{
-		{[]string{"b6d2f8a4c1e7"}, true, "run hindsight-api 1.3.0 once"},
-		{[]string{"ffff00001111"}, false, "does not know"},
-		{[]string{"a", "b"}, false, "has 2 rows"},
+		{[]string{"b6d2f8a4c1e7"}, true, false, "older than hindsight-api 1.3.0 (kbtok1a2b3c4); run hindsight-api 1.3.0 once"},
+		{[]string{"kbtok1a2b3c4"}, false, true, "below the head 987888d4c7fa"},
+		{[]string{"ffff00001111"}, false, false, "does not know"},
+		{[]string{"a", "b"}, false, false, "has 2 rows"},
 	} {
-		e := &RevisionError{Schema: "public", Versions: c.versions}
+		e := &RevisionError{Schema: "public", Versions: c.versions, Head: "987888d4c7fa", Pending: c.pending}
 		if e.Older() != c.older || !strings.Contains(e.Error(), c.want) {
 			t.Errorf("%v: older=%v %q", c.versions, e.Older(), e.Error())
 		}

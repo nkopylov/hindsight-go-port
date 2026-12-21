@@ -3,8 +3,8 @@
 # Each part runs its steps to the end and fails if one step failed.
 #   scripts/harness/linux-platform.sh http|recall|replay-p5a|replay-p5b|replay-p4|fleet-oracle [--out DIR]
 #   http          phase-1 httpdiff corpora (make gate-http gate-spec gate-http-hs gate-auth); G5.5 and G5.8
-#   recall        public-noindex snapshot built on this platform; the G3-A oracles at small N; scripts/p3/gate.sh
-#                 public G3-D-E1 and G3-E (Python vs Go recall on that snapshot)
+#   recall        the Mac build of public-noindex restored and checked against the lock (H-74); the G3-A oracles at
+#                 small N; scripts/p3/gate.sh public G3-D-E1 and G3-E (Python vs Go recall on that snapshot)
 #   replay-p5a    G5.3: R01..R21 S20 N02, R10 recorded again on linux (phase5a.platform.tsv)
 #   replay-p5b    G5.4: M01..M16 N03, M05 recorded again on linux (phase5a.platform.tsv)
 #   replay-p4     G4.5: the queue, consolidation and plus-consolidation replay sets, C07 recorded again on linux
@@ -69,20 +69,14 @@ step() {
 	[ $st -eq 0 ] || tail -40 "$out/$name.log"
 }
 
-# The recall snapshot is not in git (P3.7): build public-noindex here. Its rows, scenarios and vector indexes must
-# equal the lock; its hashes may not: pg_dump writes a timestamp, and semantic link weights carry pgvector's float32
-# last bits (H-31). The working tree's lock takes the new hashes for this run.
+# The recall snapshot is the Mac build in testdata/recall/fixtures, restored and checked against the lock, as the Linux
+# container gates use it (scripts/p3/gate-linux.sh). It is not built here: Python 1.3.3's consolidation prompts follow
+# near-tied recall scores, which pgvector's float32 last bits reorder on linux/amd64, so the Mac recordings miss (H-74).
 snapshot() {
-	local lock=testdata/recall/fixtures/snapshots.lock
 	bin=$(scripts/harness/build.sh) || return 1
-	"$bin/hsrun" snapshot build --name public-noindex --out "$out/snapshot" || return 1
-	if ! diff <(git show "HEAD:$lock" | jq -S '.snapshots["public-noindex"] | del(.dump_sha256, .bytes, .hsdump_sha256)') \
-		<(jq -S '.snapshots["public-noindex"] | del(.dump_sha256, .bytes, .hsdump_sha256)' "$lock"); then
-		echo "public-noindex built on $(uname -sm) differs from $lock in rows, scenarios or indexes"
-		return 1
-	fi
-	/bin/rm -rf "${out:?}/snapshot"
-	echo "public-noindex: $(jq -r '.snapshots["public-noindex"].rows.memory_units' "$lock") memory units, rows as in the lock"
+	mkdir -p runs/cache/snapshots
+	cp testdata/recall/fixtures/public-noindex.dump runs/cache/snapshots/ || return 1
+	"$bin/hsrun" snapshot restore --name public-noindex
 }
 
 # The Mac gates' reference hashes str with siphash13; uv's aarch64 build uses fnv (H-67).

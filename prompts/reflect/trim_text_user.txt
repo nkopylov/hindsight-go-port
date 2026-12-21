@@ -1,4 +1,7 @@
 Target budget: {max_tokens} tokens.
 
+Question:
+{question}
+
 Text to rewrite:
 {answer}

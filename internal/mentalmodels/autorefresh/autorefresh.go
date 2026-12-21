@@ -20,7 +20,7 @@ import (
 )
 
 // scopeReachesUntagged is the predicate "an untagged write can make this model stale".
-const scopeReachesUntagged = "((tags IS NULL OR tags = '{}') OR trigger ? 'tag_groups')"
+const scopeReachesUntagged = "((tags IS NULL OR tags = '{}') OR jsonb_typeof(trigger->'tag_groups') = 'array')"
 
 // SubmitFunc queues one refresh; submit.RefreshMentalModel by default.
 type SubmitFunc func(ctx context.Context, e *engine.Engine, rc *engine.RequestContext, bankID, mentalModelID string, o submit.RefreshOptions) (*submit.Result, error)
@@ -37,7 +37,8 @@ func New(e *engine.Engine) *Trigger { return &Trigger{Engine: e} }
 var _ consolidation.MentalModelRefreshTrigger = (*Trigger)(nil).Run
 
 // Run reads the models whose refresh scope can contain what was consolidated (consolidatedTags
-// nil: only untagged facts), keeps the stale ones and queues one automatic refresh each, skipping
+// nil: only untagged facts), keeps the stale ones, adds any other refresh_after_consolidation
+// model whose grounding cites a memory that is gone, and queues one automatic refresh each, skipping
 // a model with a refresh in flight. A failed submit is logged and the others still go; it returns
 // how many it queued.
 func (t *Trigger) Run(ctx context.Context, rc *engine.RequestContext, bankID string, consolidatedTags []string) (int, error) {
@@ -129,12 +130,48 @@ func (t *Trigger) staleCandidates(ctx context.Context, c *tx.Conn, bankID string
 	}
 	mm := mentalmodels.New(t.Engine, nil, nil)
 	var stale []*mentalmodels.Row
+	checked := map[string]bool{}
 	for _, r := range all {
+		checked[r.ID] = true
 		ok, err := isStale(ctx, mm, c, table, bankID, r)
 		if err != nil {
 			return nil, err
 		}
 		if ok {
+			stale = append(stale, r)
+		}
+	}
+	// A delete while consolidation was pending leaves its retraction check to this hook, so the
+	// pages the tag prefilter skipped are asked whether their grounding cites a memory that is gone.
+	q, err = c.Query(ctx, `
+            SELECT id, name FROM `+table+`
+            WHERE bank_id = $1 AND (trigger->>'refresh_after_consolidation')::boolean = true
+            `, bankID)
+	if err != nil {
+		return nil, err
+	}
+	var pages []*mentalmodels.Row
+	for q.Next() {
+		r := &mentalmodels.Row{BankID: bankID}
+		if err := q.Scan(&r.ID, &r.Name); err != nil {
+			q.Close()
+			return nil, err
+		}
+		pages = append(pages, r)
+	}
+	q.Close()
+	if err := q.Err(); err != nil {
+		return nil, err
+	}
+	for _, r := range pages {
+		if checked[r.ID] {
+			continue
+		}
+		gone, err := submit.HasRetractedGrounding(ctx, t.Engine, c, bankID, r.ID)
+		if err != nil {
+			return nil, err
+		}
+		if gone {
 			stale = append(stale, r)
 		}
 	}

@@ -395,6 +395,11 @@ func (r *run) write(ctx context.Context) (bool, error) {
 	defer c.Release()
 	found := false
 	err = c.Transaction(ctx, func(ctx context.Context) error {
+		if r.invalidate {
+			if _, err := c.Exec(ctx, "SELECT bank_id FROM "+s.e.Names.Table(ctx, "banks")+" WHERE bank_id = $1 FOR NO KEY UPDATE", r.bankID); err != nil {
+				return err
+			}
+		}
 		live, archived, err := s.load(ctx, c.Conn, r.bankID, r.id.String())
 		if err != nil || live == nil && archived == nil {
 			return err
