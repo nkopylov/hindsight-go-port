@@ -28,11 +28,16 @@ func isoOrEmpty(t *time.Time) string {
 // CompareTieKey orders results by the RP-3c content key: text, fact type, occurred_start,
 // mentioned_at, sorted tags, chunk id, id.
 func CompareTieKey(a, b *RetrievalResult) int {
+	if c := cmp.Or(strings.Compare(a.Text, b.Text), strings.Compare(a.FactType, b.FactType)); c != 0 {
+		return c
+	}
+	if c := strings.Compare(isoOrEmpty(a.OccurredStart), isoOrEmpty(b.OccurredStart)); c != 0 {
+		return c
+	}
+	if c := strings.Compare(isoOrEmpty(a.MentionedAt), isoOrEmpty(b.MentionedAt)); c != 0 {
+		return c
+	}
 	return cmp.Or(
-		strings.Compare(a.Text, b.Text),
-		strings.Compare(a.FactType, b.FactType),
-		strings.Compare(isoOrEmpty(a.OccurredStart), isoOrEmpty(b.OccurredStart)),
-		strings.Compare(isoOrEmpty(a.MentionedAt), isoOrEmpty(b.MentionedAt)),
 		slices.Compare(slices.Sorted(slices.Values(a.Tags)), slices.Sorted(slices.Values(b.Tags))),
 		strings.Compare(deref(a.ChunkID), deref(b.ChunkID)),
 		strings.Compare(a.ID, b.ID),
