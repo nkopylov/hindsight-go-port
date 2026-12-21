@@ -40,6 +40,10 @@ const (
 
 var (
 	vectorTypmodRe = regexp.MustCompile(`\bvector\(\d+\)`)
+	// What Hindsight changes at run time once a knowledge bank exists: the size of the passage
+	// vectors, and two vector indexes per knowledge bank.
+	kbVectorRe    = regexp.MustCompile(`^(column\tkb_passage(?:s|_vectors)\tembedding\tvector)\(N\)`)
+	kbBankIndexRe = regexp.MustCompile(`^index\tidx_kb[pv]_emb_[0-9a-f]{16}\t`)
 	// Lines a schema at head may lack: the FK only the first migrated schema gets (DV-03), the
 	// mental_models vector index under either of its names, and the three text-search indexes;
 	// the reconcile steps rebuild the missing indexes.
@@ -84,11 +88,12 @@ type expected struct {
 func split(fp string) (required, optional, routines []string) {
 	for _, line := range strings.Split(strings.TrimRight(fp, "\n"), "\n") {
 		switch {
-		case line == "" || strings.HasPrefix(line, "sha256\t"):
+		case line == "" || strings.HasPrefix(line, "sha256\t") || kbBankIndexRe.MatchString(line):
 		case strings.HasPrefix(line, "routine\t"):
 			routines = append(routines, line)
 		default:
 			line = foldRestored(vectorTypmodRe.ReplaceAllString(line, "vector(N)"))
+			line = kbVectorRe.ReplaceAllString(line, "$1")
 			if optionalRe.MatchString(line) {
 				optional = append(optional, line)
 			} else {
