@@ -40,13 +40,13 @@ done here before, low means a dependency or a quality question is open.
 |---|---|---|---|---|
 | **`local` embeddings and reranker** | ≈2,200 / 10 / 117 | the upstream default; refused at startup | 4–7 for the two default models | medium |
 | **Web UI and all-in-one image** | ≈60,900 lines of TypeScript | no UI, no database in the image | 2–4 to *run* upstream's UI beside the port | medium |
-| **Ollama native API** | ≈300 / 4 / 14 | `num_ctx` is not sent, no images | 1.5–2.5 | high |
+| Ollama native API | ≈300 / 4 / 14 | done, except images (they come with the attachments row) | – | – |
 | Other embeddings and rerankers | ≈100–265 each | embeddings: Cohere, Gemini, ZeroEntropy, NVIDIA, Requesty, Hindsight, Codex; rerankers: Alibaba, NVIDIA, Google, Hindsight, Typesafe | 3–5 together | high |
 | Export, import, clone | ≈6,500 / 9 / 115 | 5 routes, 5 task types, 2 admin commands | 14–18 | medium |
 | Attachments and images to the model | ≈2,300 / 30 / 262 (with conversion) | attachment route, image blocks in retain and reflect | 8–12 | medium |
 | File upload and conversion | ≈1,900 (tests above) | `files/retain`, `files/download`, `file_convert_retain` | 5–9 | low |
 | S3, GCS, Azure file storage | in the two rows above | the default store is Postgres | 2–3 | medium |
-| LLM failover chains | 402 / 4 / 99 | several models per operation; ignored without a warning | 5–8 | medium |
+| LLM failover chains | 402 / 4 / 99 | several models per operation; ignored with a warning | 5–8 | medium |
 | Missing LLM providers | see below | 15 names and `module:Class` | 18–30 | mixed |
 | Metrics | 1,424 / 7 / 75 | only the HTTP series exist; upstream's dashboards stay partly empty | 3–5 | high |
 | OpenTelemetry tracing | 737 / 7 / 61 | everything; off by default | 3–5 | medium |
@@ -149,11 +149,11 @@ by a handful.
 
 | Row | What | Effort, ad |
 |---|---|---|
-| DV-50 | warn about settings the port ignores | 0.5 |
-| DV-18 | read `.env` | 0.25 |
-| DV-56, P2-DV-23, P2-DV-33 | variables the OpenAI and Anthropic SDKs read (`OPENAI_BASE_URL`, `ANTHROPIC_BASE_URL`, …) | 0.5 |
-| P5-DV-21 | one recall limit for HTTP, reflect and MCP | 0.25–0.5 |
-| DV-33, DV-57 | proxy headers, `--daemon`, `hindsight-local-mcp` | 0.6 |
+| DV-50 | warn about settings the port ignores | done |
+| DV-18 | read `.env` | done |
+| DV-56, P2-DV-23, P2-DV-33 | variables the OpenAI and Anthropic SDKs read (`OPENAI_BASE_URL`, `ANTHROPIC_BASE_URL`, …) | done; the embeddings client still sends no organization, project or custom headers |
+| P5-DV-21 | one recall limit for HTTP, reflect and MCP | done |
+| DV-33, DV-57 | proxy headers, `--daemon`, `hindsight-local-mcp` | done |
 | P5-DV-8, DV-48, P3-D18, DV4-38 | log lines | 1–1.5 |
 | DV-22 | three more tokenizer vocabularies | 0.5–1 |
 | P2-DV-4 | entity lookup `full` | 1–2 |

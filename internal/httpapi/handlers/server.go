@@ -28,6 +28,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/mentalmodels/refresh"
 	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	"github.com/nkopylov/hindsight-go-port/internal/operations"
+	"github.com/nkopylov/hindsight-go-port/internal/recall/pipeline"
 	"github.com/nkopylov/hindsight-go-port/internal/reflect"
 	"github.com/nkopylov/hindsight-go-port/internal/rerank"
 )
@@ -60,8 +61,9 @@ type Server struct {
 	drains []func()
 	trace  *llmtrace.Recorder
 	retain *retainer
-	// reranker, reflectSvc and refresh are built on first use.
+	// reranker, recallSvc, reflectSvc and refresh are built on first use.
 	reranker   *rerank.CrossEncoder
+	recallSvc  *pipeline.Service
 	reflectSvc *reflect.Service
 	refresh    *refresh.Service
 }

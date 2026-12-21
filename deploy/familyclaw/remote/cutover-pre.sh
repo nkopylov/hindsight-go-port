@@ -39,6 +39,7 @@ else
 	fail "no pg0 binary at $GO_PG0 or $PY_PG0"
 fi
 ! grep -q '^HINDSIGHT_API_DATABASE_URL=' "$PY_ENV" || fail "$PY_ENV sets HINDSIGHT_API_DATABASE_URL; Go would not start pg0"
+[ -z "$(stray_dotenv)" ] || fail "$(stray_dotenv) would override the env files of the unit; move its keys there"
 if out=$("$GO_HOME/current/hindsight-api" check-config --env-file "$PY_ENV" --env-file "$KIT/env/go-only.env" \
 	--working-dir "$GO_HOME" 2>&1); then
 	fact check_config "$out"

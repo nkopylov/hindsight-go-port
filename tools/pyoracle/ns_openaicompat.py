@@ -8,6 +8,7 @@ cap applies only to an attempt scripted to hang (0.5 s), so a loaded host cannot
 """
 
 import asyncio
+import contextlib
 import json
 import types
 from datetime import UTC, datetime
@@ -35,6 +36,7 @@ def _completion(r):
 
 
 async def _run(a):
+    import aiohttp
     import httpx2
 
     ocl = _hs("engine.providers.openai_compatible_llm")
@@ -42,7 +44,8 @@ async def _run(a):
     replies = _arg(a, "replies", list)
     if not replies:
         raise OracleArgError("replies must not be empty")
-    requests, sleeps = [], []
+    tracing = _hs("tracing")
+    requests, sleeps, spans = [], [], []
 
     async def send(self, request, **kwargs):
         raw = request.content
@@ -58,6 +61,37 @@ async def _run(a):
         headers = {"content-type": "application/json", **r.get("headers", {})}
         return httpx2.Response(status or 200, headers=headers, content=(body or "").encode(), request=request)
 
+    class _OllamaReply:
+        def __init__(self, url, reply):
+            self.url, self.status, self.headers = url, reply["status"], reply.get("headers", {})
+            self._body = reply.get("body") or ""
+
+        async def text(self):
+            return self._body
+
+    class _OllamaSession:
+        """The aiohttp session of the native /api/chat calls."""
+
+        @contextlib.asynccontextmanager
+        async def post(self, url, json, headers):
+            requests.append(json)
+            r = replies[min(len(requests) - 1, len(replies) - 1)]
+            if r.get("fail") == "timeout":
+                raise TimeoutError
+            if r.get("fail") == "conn":
+                raise aiohttp.ServerDisconnectedError
+            yield _OllamaReply(url, r)
+
+    def record_llm_call(**kw):
+        err, finish = kw.get("error"), kw.get("finish_reason")
+        spans.append({
+            "error": None if err is None else f"{type(err).__name__}: {err}",
+            "content": kw.get("response_content") or "",
+            "usage": [kw.get("input_tokens", 0), kw.get("output_tokens", 0), kw.get("cached_tokens", 0) or 0],
+            "finish_reason": finish if isinstance(finish, str) else "",
+            "messages": kw["messages"],
+        })
+
     async def fake_sleep(d):
         sleeps.append(d)
 
@@ -70,10 +104,13 @@ async def _run(a):
         def now(cls, tz=None):
             return _NOW if tz is not None else _NOW.replace(tzinfo=None)
 
-    saved = (httpx2.AsyncClient.send, ocl.asyncio, ocl.datetime, rr.random)
+    saved = (httpx2.AsyncClient.send, ocl.asyncio, ocl.datetime, rr.random, tracing.get_span_recorder)
     httpx2.AsyncClient.send = send
-    ocl.asyncio = types.SimpleNamespace(sleep=fake_sleep, wait_for=wait_for)
+    ocl.asyncio = types.SimpleNamespace(
+        sleep=fake_sleep, wait_for=wait_for, timeout=asyncio.timeout, TimeoutError=asyncio.TimeoutError
+    )
     ocl.datetime = _FixedDT
+    tracing.get_span_recorder = lambda: types.SimpleNamespace(record_llm_call=record_llm_call)
     rr.random = types.SimpleNamespace(uniform=lambda lo, hi: lo + (hi - lo) * 0.5)
     try:
         llm = ocl.OpenAICompatibleLLM(
@@ -85,7 +122,9 @@ async def _run(a):
             timeout=120.0,
             groq_service_tier=_arg(a, "groq_service_tier", str, None),
             extra_body=_arg(a, "extra_body", dict, None),
+            ollama_num_ctx=_arg(a, "ollama_num_ctx", int, None),
         )
+        llm._ollama_http = types.SimpleNamespace(get=_OllamaSession)
         out = {"content": None, "error": None}
         try:
             res = await llm.call(
@@ -105,9 +144,10 @@ async def _run(a):
             out["error"] = {"class": type(e).__name__, "message": str(e)}
         out["requests"] = requests
         out["sleeps"] = sleeps
+        out["spans"] = spans
         return out
     finally:
-        httpx2.AsyncClient.send, ocl.asyncio, ocl.datetime, rr.random = saved
+        httpx2.AsyncClient.send, ocl.asyncio, ocl.datetime, rr.random, tracing.get_span_recorder = saved
 
 
 @fn("openaicompat.call")
@@ -118,6 +158,49 @@ def _call(a):
     against the scripted "replies". Returns the request bodies, the backoff sleeps, and the
     content and usage or the error's class and str()."""
     return asyncio.run(_run(a))
+
+
+@fn("openaicompat.sdk_env")
+def _sdk_env(a):
+    """One call of the provider ("openai", "anthropic", ...) with "env" added to the environment, over the real
+    HTTP client: the caller's stub sees the request. Returns the error's text or None."""
+    import os
+
+    provider, env = _arg(a, "provider", str), _arg(a, "env", dict)
+    kwargs = {
+        "provider": provider,
+        "api_key": _arg(a, "api_key", str, "k"),
+        "base_url": _arg(a, "base_url", str, ""),
+        "model": "m",
+        "timeout": 20.0,
+        "extra_body": _arg(a, "extra_body", dict, None),
+        "ollama_num_ctx": _arg(a, "ollama_num_ctx", int, None),
+        "default_headers": _arg(a, "default_headers", dict, None),
+    }
+    if provider == "anthropic":
+        cls = _hs("engine.providers.anthropic_llm").AnthropicLLM
+    else:
+        cls = _hs("engine.providers.openai_compatible_llm").OpenAICompatibleLLM
+
+    async def run():
+        await cls(**kwargs).call(
+            messages=[{"role": "user", "content": _arg(a, "content", str, "hi")}],
+            response_format=_Format if _arg(a, "response_format", bool, False) else None,
+            max_retries=0,
+            scope="memory",
+            skip_validation=True,
+        )
+
+    before = dict(os.environ)
+    os.environ.update(env)
+    try:
+        asyncio.run(run())
+    except Exception as e:  # noqa: BLE001 - reported to the caller
+        return str(e)
+    finally:
+        os.environ.clear()
+        os.environ.update(before)
+    return None
 
 
 @fn("openaicompat.strip_reasoning_tags")
@@ -150,6 +233,8 @@ def seeds():
     add("openaicompat.call", {**base, "response_format": True, "replies": [{"content": "{\"a\": [1, 2"}]})
     add("openaicompat.call", {**base, "replies": [{"fail": "conn"}, {"content": "ok"}]})
     add("openaicompat.call", {**base, "replies": []}, "OracleArgError")
+    add("openaicompat.call", {**base, "provider": "ollama", "ollama_num_ctx": 8192, "replies": [
+        {"status": 200, "body": '{"message": {"content": "ok"}, "done_reason": "stop", "eval_count": 1}'}]})
     add("openaicompat.strip_reasoning_tags", {"text": "<think>a</think>b"})
     add("openaicompat.strip_code_fences", {"text": "```json\n{}\n```"})
     add("openaicompat.visible_token_usage", {"usage": {"prompt_tokens": 5, "completion_tokens": 9, "total_tokens": 14,

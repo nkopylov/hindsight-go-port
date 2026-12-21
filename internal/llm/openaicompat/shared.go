@@ -3,6 +3,9 @@ package openaicompat
 import (
 	"context"
 	"errors"
+	"os"
+	"slices"
+	"strings"
 
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
@@ -30,6 +33,29 @@ func Classed(err error) error { return classed(err) }
 
 // JSONObject decodes a configured JSON object; nil when unset.
 func JSONObject(raw config.JSON) (*pyjson.OrderedMap, error) { return jsonObject(raw) }
+
+// EnvHeaders are the headers of a variable the OpenAI and Anthropic SDKs read: one "Name: value" per line.
+func EnvHeaders(name string) (out [][2]string) {
+	for line := range strings.SplitSeq(os.Getenv(name), "\n") {
+		if k, v, ok := strings.Cut(line, ":"); ok {
+			out = append(out, [2]string{strings.TrimSpace(k), strings.TrimSpace(v)})
+		}
+	}
+	return out
+}
+
+// withSDKHeaders adds what the OpenAI SDK takes from the environment; the configured headers win. The SDK's merge
+// lets a configured organization or project win only in the SDK's own spelling.
+func withSDKHeaders(configured [][2]string) [][2]string {
+	out := append(EnvHeaders("OPENAI_CUSTOM_HEADERS"), configured...)
+	for _, h := range [][2]string{{"OpenAI-Organization", "OPENAI_ORG_ID"}, {"OpenAI-Project", "OPENAI_PROJECT_ID"}} {
+		same := func(c [2]string) bool { return c[0] == h[0] }
+		if v, ok := os.LookupEnv(h[1]); ok && !slices.ContainsFunc(out, same) {
+			out = append(out, [2]string{h[0], v})
+		}
+	}
+	return out
+}
 
 // HeaderList is a configured JSON object of headers as name-value pairs.
 func HeaderList(raw config.JSON) ([][2]string, error) { return headerList(raw) }
