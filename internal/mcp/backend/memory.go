@@ -206,7 +206,8 @@ func (b *Engine) Reflect(ctx context.Context, rc *engine.RequestContext, p *tool
 	}
 	llmTrace := make([]any, len(res.LLMTrace))
 	for i, c := range res.LLMTrace {
-		llmTrace[i] = om("scope", c.Scope, "duration_ms", c.DurationMS, "started_at_ms", c.StartedAtMS)
+		llmTrace[i] = om("scope", c.Scope, "duration_ms", c.DurationMS, "started_at_ms", c.StartedAtMS,
+			"input_tokens", c.InputTokens, "output_tokens", c.OutputTokens)
 	}
 	u := res.Usage
 	dump := om("text", res.Text, "abstained", res.Abstained,
