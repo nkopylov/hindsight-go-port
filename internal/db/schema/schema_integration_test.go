@@ -224,6 +224,35 @@ func TestVerifyRebuildsIndexes(t *testing.T) {
 	}
 }
 
+// A schema that ran k7b1c2d3e4f5 before it made the staged-passage tables has neither of them;
+// 987888d4c7fa creates them (upstream test_migration_kb_view_of_staged_tables.py).
+func TestViewOfMigrationCreatesMissingStagedTables(t *testing.T) {
+	f := newFixture(t, false)
+	u := f.db("schema_view_of_staged")
+	if _, err := goStart(u, 1536); err != nil {
+		t.Fatal(err)
+	}
+	want := f.canonical(u)
+	const back = `ALTER TABLE public.kb_passages DROP COLUMN view_of; UPDATE public.alembic_version SET version_num = 'd8f3b1a6c2e9';`
+	for name, sql := range map[string]string{
+		"tables present": "ALTER TABLE public.kb_staged_passages DROP COLUMN view_of",
+		"tables missing": "DROP TABLE public.kb_staged_passage_vectors; DROP TABLE public.kb_staged_passages",
+	} {
+		t.Run(name, func(t *testing.T) {
+			f.exec(u, back+sql)
+			if a, err := goStart(u, 1536); err != nil || fmt.Sprint(a) != "[upgrade]" {
+				t.Fatalf("%v %v", a, err)
+			}
+			if f.canonical(u) != want {
+				t.Error("the upgraded schema differs from the bootstrap one")
+			}
+			if a, err := goStart(u, 1536); err != nil || fmt.Sprint(a) != "[verify]" {
+				t.Errorf("at the head: %v %v", a, err)
+			}
+		})
+	}
+}
+
 var updateFamilyclaw = flag.Bool("update-familyclaw", false, "rewrite testdata/schema/familyclaw.fingerprint from the 03 dump migrated by the port")
 
 // familyclawIndexes are the per-bank indexes of the production schema (03 §3.4).
