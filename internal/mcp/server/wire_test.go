@@ -26,6 +26,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/mcp/catalog"
+	"github.com/nkopylov/hindsight-go-port/internal/version"
 )
 
 const edgeDir = "../../../testdata/mcp/kb-off/edge-cases"
@@ -223,9 +224,8 @@ func (a *recAudit) Log(_ context.Context, r *audit.Record) {
 	a.mu.Unlock()
 }
 
-// The edge cases were recorded on 1.3.3: switch to version.API once it reports 1.3.3.
 func optionsFor(server string, b *echoBackend, a Auditor) Options {
-	o := Options{Version: "1.3.3", Backend: b, Tools: b.tool, Audit: a,
+	o := Options{Version: version.API, Backend: b, Tools: b.tool, Audit: a,
 		Next: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusNotFound)

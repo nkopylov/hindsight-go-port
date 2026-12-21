@@ -105,6 +105,8 @@ func TestGolden(t *testing.T) {
 				s = DeltaOperations()
 			case e.ID == "scan/split":
 				s = ScanSplit()
+			case e.ID == "scan/related":
+				s = ScanRelate()
 			case laterTasks[group] != "":
 				v, err := pyjson.LoadsString(wantProvider)
 				if err != nil {

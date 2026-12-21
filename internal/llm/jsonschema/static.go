@@ -17,6 +17,8 @@ import (
 //go:generate cp ../../../testdata/schemas/delta/operations/strict.json ../../../testdata/schemas/delta/operations/provider.json static/delta/operations/
 //go:generate mkdir -p static/scan/split
 //go:generate cp ../../../testdata/schemas/scan/split/strict.json ../../../testdata/schemas/scan/split/provider.json static/scan/split/
+//go:generate mkdir -p static/scan/related
+//go:generate cp ../../../testdata/schemas/scan/related/strict.json ../../../testdata/schemas/scan/related/provider.json static/scan/related/
 
 //go:embed static
 var staticFS embed.FS
@@ -49,6 +51,9 @@ func DeltaOperations() *Schema { return golden("DeltaOperationList", "delta/oper
 
 // ScanSplit is the scan chunking split call's model.
 func ScanSplit() *Schema { return golden("Split", "scan/split") }
+
+// ScanRelate is the scan append relate call's model.
+func ScanRelate() *Schema { return golden("Related", "scan/related") }
 
 // ConsolidationFacts is the per-batch consolidation model with the batch's fact ids pinned as
 // the enum of fact_id, in the given order.
