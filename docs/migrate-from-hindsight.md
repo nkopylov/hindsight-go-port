@@ -52,21 +52,25 @@ psql "$HINDSIGHT_API_DATABASE_URL" -c "SELECT format_type(atttypid, atttypmod) F
 
 | Hindsight setting | This port |
 |---|---|
-| unset or `local` (the default: `BAAI/bge-small-en-v1.5`, 384 dimensions) | `tei` with the same model in [Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference); the compose `local` profile runs it |
-| `local` with another `HINDSIGHT_API_EMBEDDINGS_LOCAL_MODEL` | `tei` with TEI serving that model |
+| unset or `local` (the default: `BAAI/bge-small-en-v1.5`, 384 dimensions) | the same; nothing to set. This repo's compose file sets `openai` instead and has no volume for models: use its `local` profile (`tei` with the same model) there |
+| `local` with another `HINDSIGHT_API_EMBEDDINGS_LOCAL_MODEL` | the same for BERT models that use the first token, such as `BAAI/bge-base-en-v1.5`. Other models are refused at startup: use `tei` with [Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference) serving that model |
 | `openai`, `openrouter`, `tei` | the same, with the same model |
 | any other provider (`cohere`, `google`, `litellm`, ...) | not supported; stay on Hindsight |
 
-TEI's vectors for the default model are not byte-equal to the ones Hindsight computes in its process, but very
-close: on 7 test texts the largest difference was 1.7e-7, and in one test the port with TEI recalled from a
-database filled by Hindsight 1.3.0 in the same order for 6 of 6 queries
-([report](reports/tei-providers.md)).
+The port computes the default model's vectors itself. They differ from Hindsight's by at most 4e-7, and a database
+moves in both directions: in a test with 306 memories and 67 recalls, both servers gave the same results on one
+database, in the same order but for two pairs with nearly equal scores ([report](reports/local-models.md)). The models come from the same Hugging Face cache, so keep `HF_HOME`
+and the volume it is on, and nothing is downloaded again.
+
+TEI's vectors for the default model are very close to Hindsight's too: on 7 test texts the largest difference was
+1.7e-7, and in one test the port with TEI recalled from a database filled by Hindsight 1.3.0 in the same order for
+6 of 6 queries ([report](reports/tei-providers.md)).
 
 ### Reranker and LLM
 
-- **Reranker.** The default, `local` (`hindsight-ai/hs-rerank-1`), is refused. Use `tei` with the same model,
-  or `rrf` (no model; a different ranking). `cohere`, `siliconflow`, `openrouter` and `zeroentropy` work as in
-  Hindsight. Any other reranker is accepted only with `HINDSIGHT_API_ENABLE_RERANKING=false`.
+- **Reranker.** The default, `local` (`hindsight-ai/hs-rerank-1`), works, on the CPU. Another local reranker is refused
+  at startup unless it is built the same way; use `tei` for it. `rrf` (no model; a different ranking), `cohere`,
+  `siliconflow`, `openrouter` and `zeroentropy` work as in Hindsight. Any other reranker is accepted only with `HINDSIGHT_API_ENABLE_RERANKING=false`.
 - **LLM provider.** These work: `openai`, `anthropic`, `gemini`, `openrouter`, `groq`, `ollama`, `ollama-cloud`,
   `lmstudio`, `deepseek`, `minimax`, `volcano`, `requesty`, `zai`, `opencode-go`, `atlas`, `meta`, and `none` (no
   LLM) and `mock`. Write them in lower case. These are refused at startup: `openai-responses`, `fireworks`,
@@ -280,7 +284,8 @@ If you run upstream's `external-pg` Compose file, change the `hindsight` service
 ```
 
 and add the `tei-embed` and `tei-rerank` services from this repo's [`docker-compose.yml`](../docker-compose.yml)
-(or use `openai` embeddings and `rrf` if that is what you ran).
+(or use `openai` embeddings and `rrf` if that is what you ran). To run the default models in the server instead,
+leave the four `tei` lines out and set `HF_HOME` to a volume that user 10001 can write.
 
 From the all-in-one image (embedded pg0), dump the database inside the container and restore it into a Postgres
 with pgvector, for example the `db` service of this repo's Compose file. Put your settings in `.env` next to

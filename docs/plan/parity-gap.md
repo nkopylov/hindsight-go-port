@@ -38,7 +38,7 @@ done here before, low means a dependency or a quality question is open.
 
 | Feature | Size | What is missing in the port | Effort, ad | Confidence |
 |---|---|---|---|---|
-| **`local` embeddings and reranker** | ≈2,200 / 10 / 117 | the upstream default; refused at startup | 4–7 for the two default models | medium |
+| **`local` embeddings and reranker** | ≈2,200 / 10 / 117 | the upstream default; done on 2026-12-21 for the two default models ([report](../reports/local-models.md)) | 4–7 for the two default models | medium |
 | **Web UI and all-in-one image** | ≈60,900 lines of TypeScript | no UI, no database in the image | 2–4 to *run* upstream's UI beside the port | medium |
 | **Ollama native API** | ≈300 / 4 / 14 | `num_ctx` is not sent, no images | 1.5–2.5 | high |
 | Other embeddings and rerankers | ≈100–265 each | embeddings: Cohere, Gemini, ZeroEntropy, NVIDIA, Requesty, Hindsight, Codex; rerankers: Alibaba, NVIDIA, Google, Hindsight, Typesafe | 3–5 together | high |
