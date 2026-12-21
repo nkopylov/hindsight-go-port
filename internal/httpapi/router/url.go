@@ -98,7 +98,7 @@ var hostRE = regexp.MustCompile(`(?i)^(?P<host>[a-z0-9._~%!$&'()*+,;=-]+|\[(?:(?
 
 // netloc is the authority of the redirect URL: the Host header if
 // it parses, else the listening address; ok is false when neither is known.
-func netloc(host, server string) (string, bool) {
+func netloc(scheme, host, server string) (string, bool) {
 	if m := hostRE.FindStringSubmatch(host); m != nil && validV6(m[2]) && validPort(m[3]) {
 		if m[3] == "" {
 			return m[1], true
@@ -112,7 +112,7 @@ func netloc(host, server string) (string, bool) {
 	if strings.Contains(sh, ":") && !strings.HasPrefix(sh, "[") {
 		sh = "[" + sh + "]"
 	}
-	if sp == "80" {
+	if sp == "80" && (scheme == "http" || scheme == "ws") || sp == "443" && (scheme == "https" || scheme == "wss") {
 		return sh, true
 	}
 	return sh + ":" + sp, true
@@ -136,11 +136,11 @@ func validPort(port string) bool {
 }
 
 // location is the Location header of the trailing-slash redirect to path.
-func location(path, rawQuery, host, server string) string {
+func location(path, rawQuery, scheme, host, server string) string {
 	p := strings.NewReplacer("?", "%3F", "#", "%23", `\`, "%5C").Replace(path)
 	var u string
-	if nl, ok := netloc(host, server); ok {
-		u = "http://" + nl + p
+	if nl, ok := netloc(scheme, host, server); ok {
+		u = scheme + "://" + nl + p
 		if rawQuery != "" {
 			u += "?" + rawQuery
 		}

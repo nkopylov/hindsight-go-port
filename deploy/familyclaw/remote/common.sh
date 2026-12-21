@@ -59,6 +59,19 @@ mcp_side() {
 	echo none
 }
 
+# stray_dotenv: the .env a server started in $GO_HOME would read (there or above; it wins over the unit's EnvironmentFile=), or nothing.
+stray_dotenv() {
+	d=$GO_HOME
+	while :; do
+		[ ! -e "${d%/}/.env" ] || {
+			echo "${d%/}/.env"
+			return
+		}
+		[ "$d" != / ] || return 0
+		d=$(dirname "$d")
+	done
+}
+
 # unit_exists UNIT
 unit_exists() { systemctl cat "$1" >/dev/null 2>&1; }
 

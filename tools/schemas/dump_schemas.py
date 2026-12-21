@@ -475,7 +475,7 @@ facts use wrong keys (the `_shape_repair_message` re-ask), then `{"facts": []}`.
 
 Cases: `prod` is 17 §1 (openrouter, `openai/gpt-6-luna`, soft schema); `harness` is `harness/profiles/exact.env`
 (base URL `http://127.0.0.1:18080/v1` stands for `${HSRUN_PROXY_URL}/v1`). Ollama with a response format goes to
-the native `/api/chat` (out of the port's scope, P2-DV-11); its probe goes to `/v1`.
+the native `/api/chat`; its probe goes to `/v1`.
 """
 
 FAKE_BASE = "http://127.0.0.1:18080/v1"

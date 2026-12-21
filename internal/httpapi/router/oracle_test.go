@@ -27,6 +27,7 @@ type routingCase struct {
 	Raw    string `json:"raw_path"`
 	Root   string `json:"root_path"`
 	Host   string `json:"host"`
+	Scheme string `json:"scheme"`
 	kind   string
 }
 
@@ -135,11 +136,14 @@ func genCases(r *rand.Rand, routes []httpapi.Route, root string, hostile int) []
 		out = append(out, routingCase{Method: methods[r.IntN(len(methods))], Raw: prefix() + raw, Root: root,
 			Host: hosts[r.IntN(len(hosts))], kind: kind})
 	}
+	for i := range out {
+		out[i].Scheme = []string{"http", "http", "https", "wss"}[r.IntN(4)]
+	}
 	return out
 }
 
 func goResult(rt *Router, c routingCase) routingResult {
-	req := &http.Request{Method: c.Method, RequestURI: c.Raw, URL: &url.URL{}, Host: c.Host, Header: http.Header{}}
+	req := &http.Request{Method: c.Method, RequestURI: c.Raw, URL: &url.URL{Scheme: c.Scheme}, Host: c.Host, Header: http.Header{}}
 	addr := &net.TCPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 8888}
 	req = req.WithContext(context.WithValue(context.Background(), http.LocalAddrContextKey, addr))
 	rec := httptest.NewRecorder()

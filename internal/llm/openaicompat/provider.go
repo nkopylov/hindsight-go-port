@@ -1,5 +1,5 @@
 // Package openaicompat is the provider for OpenAI-compatible chat completion APIs (OpenRouter,
-// OpenAI, Groq, Ollama's /v1 and the other base-URL aliases): the request body, headers, the
+// OpenAI, Groq, Ollama and the other base-URL aliases): the request body, headers, the
 // per-attempt retry loop, rate-limit deferral, reasoning-tag and fence stripping, and the
 // startup probe.
 package openaicompat
@@ -217,6 +217,7 @@ func New(o Options) (*LLM, error) {
 	if !slices.ContainsFunc(l.headers, func(h [2]string) bool { return strings.EqualFold(h[0], "user-agent") }) {
 		l.headers = append(l.headers, [2]string{"User-Agent", "hindsight/openai-compatible/" + version.API})
 	}
+	l.headers = withSDKHeaders(l.headers)
 	return l, nil
 }
 

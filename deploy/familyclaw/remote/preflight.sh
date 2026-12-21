@@ -13,6 +13,7 @@ if grep -q '^HINDSIGHT_API_DATABASE_URL=' "$PY_ENV"; then
 	fail "$PY_ENV sets HINDSIGHT_API_DATABASE_URL; the kit assumes Python starts pg0"
 fi
 [ -x "$PG_BIN/pg_dump" ] && [ -x "$PG_BIN/pg_restore" ] && [ -x "$PG_BIN/psql" ] || fail "no pg_dump/pg_restore/psql in $PG_BIN"
+[ -z "$(stray_dotenv)" ] || fail "$(stray_dotenv) would override the env files of the unit; move its keys there"
 command -v curl >/dev/null || fail "curl is missing"
 id openclaw >/dev/null 2>&1 || fail "user openclaw is missing"
 prev=$(readlink "$GO_HOME/current" 2>/dev/null || true)

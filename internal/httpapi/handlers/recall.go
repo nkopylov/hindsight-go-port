@@ -43,27 +43,41 @@ func (s *Server) registerRecall() error {
 	if s.banks == nil {
 		return nil
 	}
+	svc, err := s.recallPipeline()
+	if err != nil {
+		return err
+	}
+	e := s.d.Engine
+	rc := &recaller{s: s, svc: svc, store: pg.New(e.Names), admission: admission.FromConfig(&e.Config.Static)}
+	return s.Handle(http.MethodPost, recallPath, rc.recall)
+}
+
+// recallPipeline is the process's recall service, built on first use: its one limit of
+// HINDSIGHT_API_RECALL_MAX_CONCURRENT covers the recalls of HTTP, reflect and MCP.
+func (s *Server) recallPipeline() (*pipeline.Service, error) {
+	if s.recallSvc != nil {
+		return s.recallSvc, nil
+	}
 	e := s.d.Engine
 	st := &e.Config.Static
 	ce, err := s.crossEncoder()
 	if err != nil {
-		return err
+		return nil, err
 	}
 	emb, err := s.embeddings()
 	if err != nil {
-		return err
+		return nil, err
 	}
 	an, err := temporal.NewQueryAnalyzer(st.QueryAnalyzer, st.QueryAnalyzerLanguages, dateparse.Searcher{})
 	if err != nil {
-		return err
+		return nil, err
 	}
 	enc, err := tokenizer.Get(st.TokenizerEncoding)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	store := pg.New(e.Names)
-	rc := &recaller{s: s, store: store, admission: admission.FromConfig(st)}
-	rc.svc = pipeline.New(pipeline.Deps{
+	s.recallSvc = pipeline.New(pipeline.Deps{
 		Static: st, Clock: e.Clock, Authenticate: e.Authenticate, Banks: s.banks,
 		BankConfig: func(ctx context.Context, bankID string) (*pyjson.OrderedMap, error) {
 			return e.Resolver.BankConfig(ctx, bankID, true)
@@ -79,7 +93,7 @@ func (s *Server) registerRecall() error {
 		Analyzer: an, Reranker: ce, Encoding: enc, Enrich: store,
 		ResolveTagGroups: entities.New(e, s.banks).ResolveFuzzyTagGroups,
 	})
-	return s.Handle(http.MethodPost, recallPath, rc.recall)
+	return s.recallSvc, nil
 }
 
 func floatField(m *binding.Model, key string) *float64 {

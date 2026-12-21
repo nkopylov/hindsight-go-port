@@ -85,9 +85,34 @@ func genReply(r *rand.Rand) map[string]any {
 	return map[string]any{"fail": "timeout"}
 }
 
+var ollamaBodies = []string{
+	`{"error": "model requires more system memory"}`, `not json`, `[1]`, `{}`, `{"message": null}`, `{"message": {}, "done_reason": "load"}`,
+	`{"message": {"content": null, "thinking": "hm"}, "done_reason": "length", "prompt_eval_count": 9, "eval_count": 4}`,
+	`{"message": {"content": "", "tool_calls": [{"function": {"name": "f", "arguments": {"a": 1}}}]}, "done_reason": "stop"}`,
+	`{"message": {"content": "{\"a\": 1}"}, "done_reason": 5, "prompt_eval_count": null, "eval_count": 3}`,
+}
+
+func genOllamaReply(r *rand.Rand) map[string]any {
+	switch k := r.IntN(20); {
+	case k < 9:
+		b := map[string]any{"message": map[string]any{"role": "assistant", "content": contents[r.IntN(len(contents))]}, "prompt_eval_count": 11, "eval_count": 5}
+		if f := finishes[r.IntN(len(finishes))]; f != "-" {
+			b["done_reason"] = f
+		}
+		text, _ := json.Marshal(b)
+		return map[string]any{"status": 200, "body": string(text)}
+	case k < 14:
+		return map[string]any{"status": append(statuses, 408)[r.IntN(len(statuses)+1)], "body": []string{bodies[r.IntN(len(bodies))], strings.Repeat("я", 600)}[r.IntN(2)]}
+	case k < 17:
+		return map[string]any{"status": 200, "body": ollamaBodies[r.IntN(len(ollamaBodies))]}
+	case k < 19:
+		return map[string]any{"fail": "conn"}
+	}
+	return map[string]any{"fail": "timeout"}
+}
+
 func genCall(r *rand.Rand) map[string]any {
 	m := models[r.IntN(len(models))]
-	// Structured ollama calls are outside the port (P2-DV-11).
 	msgs := []any{}
 	if r.IntN(3) > 0 {
 		msgs = append(msgs, map[string]any{"role": "system", "content": "You extract facts."})
@@ -98,12 +123,22 @@ func genCall(r *rand.Rand) map[string]any {
 	}
 	args := map[string]any{
 		"provider": m.provider, "model": m.model, "messages": msgs, "max_retries": r.IntN(4),
-		"response_format": r.IntN(2) == 0 && m.provider != "ollama", "scope": []string{"memory", "retain_extract_facts", "reflect"}[r.IntN(3)],
+		"response_format": r.IntN(2) == 0, "scope": []string{"memory", "retain_extract_facts", "reflect"}[r.IntN(3)],
 		"max_backoff": []float64{60, 2.5, 100000}[r.IntN(3)],
 	}
 	replies := make([]any, 1+r.IntN(5))
 	for i := range replies {
 		replies[i] = genReply(r)
+	}
+	if m.provider == "ollama" {
+		if r.IntN(2) == 0 {
+			args["ollama_num_ctx"] = []int{1, 8192}[r.IntN(2)]
+		}
+		if args["response_format"] == true || args["ollama_num_ctx"] != nil {
+			for i := range replies {
+				replies[i] = genOllamaReply(r)
+			}
+		}
 	}
 	args["replies"] = replies
 	if r.IntN(2) == 0 {
@@ -120,9 +155,15 @@ func genCall(r *rand.Rand) map[string]any {
 	}
 	if r.IntN(4) == 0 {
 		args["extra_body"] = map[string]any{"provider": map[string]any{"order": []any{"openai"}}, "top_k": 5}
+		if m.provider == "ollama" {
+			args["extra_body"] = []map[string]any{
+				{"think": "low", "keep_alive": "5m", "options": map[string]any{"num_ctx": 4096, "seed": 1, "temperature": 0.7}},
+				{"options": map[string]any{}}, {"format": "json", "model": "other"},
+			}[r.IntN(3)]
+		}
 	}
 	if r.IntN(5) == 0 {
-		args["base_url"] = []string{"http://127.0.0.1:18080/v1", "https://openrouter.ai/api/v1", "http://box:11434"}[r.IntN(3)]
+		args["base_url"] = []string{"http://127.0.0.1:18080/v1/", "http://127.0.0.1:18080/v1", "https://openrouter.ai/api/v1", "http://box:11434"}[r.IntN(4)]
 	}
 	return args
 }
@@ -144,6 +185,9 @@ func (s *replayed) RoundTrip(req *http.Request) (*http.Response, error) {
 		<-req.Context().Done()
 		return nil, req.Context().Err()
 	case "conn":
+		if strings.HasSuffix(req.URL.Path, "/api/chat") {
+			return nil, io.EOF
+		}
 		return nil, fmt.Errorf("dial tcp: connection refused")
 	}
 	status, _ := r["status"].(float64)
@@ -175,6 +219,15 @@ type callOut struct {
 	Error    *struct{ Class, Message string } `json:"error"`
 	Requests []json.RawMessage                `json:"requests"`
 	Sleeps   []float64                        `json:"sleeps"`
+	Spans    []span                           `json:"spans"`
+}
+
+type span struct {
+	Error        *string       `json:"error"`
+	Content      string        `json:"content"`
+	Usage        [3]int64      `json:"usage"`
+	FinishReason string        `json:"finish_reason"`
+	Messages     []llm.Message `json:"messages"`
 }
 
 func canon(t *testing.T, raw json.RawMessage) string {
@@ -204,6 +257,10 @@ func summary(t *testing.T, o callOut) string {
 	} else {
 		fmt.Fprintf(&b, "content %s usage %+v\n", canon(t, o.Content), *o.Usage)
 	}
+	for _, sp := range o.Spans {
+		j, _ := json.Marshal(sp)
+		b.WriteString("span " + string(j) + "\n")
+	}
 	return b.String()
 }
 
@@ -212,6 +269,7 @@ func runGo(t *testing.T, args map[string]any) callOut {
 	var a struct {
 		Provider, Model, BaseURL, Scope  string
 		ReasoningEffort, GroqServiceTier *string
+		OllamaNumCtx                     *int
 		ExtraBody                        json.RawMessage
 		Messages                         []llm.Message
 		MaxRetries                       int
@@ -222,13 +280,13 @@ func runGo(t *testing.T, args map[string]any) callOut {
 		Replies                          []map[string]any
 	}
 	dec := json.NewDecoder(strings.NewReader(strings.NewReplacer(`"base_url"`, `"BaseURL"`, `"reasoning_effort"`, `"ReasoningEffort"`,
-		`"groq_service_tier"`, `"GroqServiceTier"`, `"extra_body"`, `"ExtraBody"`, `"max_retries"`, `"MaxRetries"`,
+		`"groq_service_tier"`, `"GroqServiceTier"`, `"extra_body"`, `"ExtraBody"`, `"ollama_num_ctx"`, `"OllamaNumCtx"`, `"max_retries"`, `"MaxRetries"`,
 		`"response_format"`, `"ResponseFormat"`, `"max_completion_tokens"`, `"MaxCompletionTokens"`, `"max_backoff"`, `"MaxBackoff"`).Replace(string(raw))))
 	if err := dec.Decode(&a); err != nil {
 		t.Fatal(err)
 	}
 	o := Options{Provider: a.Provider, Model: a.Model, BaseURL: a.BaseURL, APIKey: "k", ReasoningEffort: a.ReasoningEffort,
-		GroqServiceTier: a.GroqServiceTier, Timeout: 0.05}
+		GroqServiceTier: a.GroqServiceTier, Timeout: 0.05, OllamaNumCtx: a.OllamaNumCtx}
 	if len(a.ExtraBody) > 0 {
 		v, _ := pyjson.Loads(a.ExtraBody)
 		o.ExtraBody = v.(*pyjson.OrderedMap)
@@ -244,6 +302,8 @@ func runGo(t *testing.T, args map[string]any) callOut {
 		out.Sleeps = append(out.Sleeps, d.Seconds())
 		return nil
 	}
+	rec := &traced{}
+	l.Recorder = rec
 	l.Rand = func() float64 { return 0.5 }
 	l.Clock = clock.NewFixed(time.Date(2026, 12, 7, 12, 0, 0, 0, time.UTC))
 	p := llm.CallParams{Messages: a.Messages, MaxCompletionTokens: a.MaxCompletionTokens, Temperature: a.Temperature,
@@ -260,6 +320,16 @@ func runGo(t *testing.T, args map[string]any) callOut {
 		out.Usage = &res.Usage
 	}
 	out.Requests = s.bodies
+	for _, r := range rec.records {
+		content, _ := r.ResponseContent.(string)
+		sp := span{Content: content, Usage: [3]int64{r.Usage.InputTokens, r.Usage.OutputTokens, r.Usage.CachedTokens},
+			FinishReason: r.FinishReason, Messages: r.Messages}
+		if r.Err != nil {
+			e := llm.PyClassOf(r.Err) + ": " + r.Err.Error()
+			sp.Error = &e
+		}
+		out.Spans = append(out.Spans, sp)
+	}
 	if out.Sleeps == nil {
 		out.Sleeps = []float64{}
 	}
