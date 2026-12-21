@@ -304,6 +304,26 @@ Bank: 1664 facts and 1120 observations. CPUs of the server: 0,1; of Postgres, th
 
 Failed requests: map[go:0 python:0 python-2-workers:0]. No sample is dropped except the warm-up requests and the first start of each server; all are in `raw.json`.
 
+## The release v0.3.0
+
+v0.3.0 is **slower than Python** at recall and reflect. The same benchmark, with the port built from the tag `v0.3.0`
+(2026-12-21, AMD EPYC 7763; [tables](benchmarks/v0.3.0/tables.md), [samples](benchmarks/v0.3.0/raw.json)):
+
+| | Hindsight (Python) 1.3.3 | Port v0.3.0 | Port against Python |
+|---|---|---|---|
+| Recall, no date, p50 | 81.1 ms | 102 ms | 26% slower |
+| Recall, with a date, p50 | 92.8 ms | 122 ms | 31% slower |
+| Reflect, p50 | 190 ms | 284 ms | 50% slower |
+| Retain, p50 | 81.8 ms | 60.4 ms | 26% faster |
+| CPU time per recall, no date / with a date | 43.0 / 47.7 ms | 67.4 / 80.0 ms | 1.6 / 1.7 times as much |
+| CPU time per reflect | 115 ms | 232 ms | 2.0 times as much |
+| CPU time per retain | 32.9 ms | 16.6 ms | half |
+| Memory, idle after start | 360 MB | 141 MB | 2.6× better |
+| Start, database ready | 4.48 s | 1.96 s | 2.3× better |
+
+This machine is slower than the one under Results, so compare the columns of one table, not the two tables. The
+[catch-up log](catchup-log.md#l3-text2date) lists what was changed since.
+
 ## Not measured
 
 - Machines other than the one named under Results; long runs of hours; banks much larger than a few thousand memories.

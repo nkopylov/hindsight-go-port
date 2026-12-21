@@ -38,8 +38,9 @@ Both servers at version 1.3.3, with the same database, settings and limits (2 CP
 | LongMemEval, 50 questions ([report](docs/reports/quality-1.3.3.md)) | 42/50 | 43/50 |
 
 What these numbers mean:
-- **v0.3.0 is slower than this.** The numbers are for the current code. The release v0.3.0 uses more CPU for recall and
-  reflect than this table shows; the next release has the changes.
+- **The release v0.3.0 is not this fast.** The table is for the code after v0.3.0. v0.3.0 itself is slower than Python: 26%
+  to 31% at recall and 50% at reflect, with up to twice the CPU time. Memory, start and retain are better there too
+  ([numbers](docs/benchmarks.md#the-release-v030)).
 - **Speed with a real model.** A real model takes seconds for retain and reflect, and both servers wait for it equally.
   What you save is the server's own part, tens of milliseconds per request.
 - **Under load** the gain in requests per second is smaller, 1.1 to 1.6 times, because Postgres does most of the work of a
