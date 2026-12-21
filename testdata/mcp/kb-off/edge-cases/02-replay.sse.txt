@@ -1,6 +1,6 @@
 ### multi initialize
 event: message
-data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true}},"serverInfo":{"name":"hindsight-mcp-server","version":"1.3.3"}}}
+data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true}},"serverInfo":{"name":"hindsight-mcp-server","version":"1.4.0"}}}
 
 
 ### multi get_memory {'memory_id': 'x'} -> 200
@@ -55,7 +55,7 @@ data: {"jsonrpc":"2.0","id":19,"result":{"content":[{"text":"{\"error\": \"objec
 
 ### single initialize
 event: message
-data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true}},"serverInfo":{"name":"hindsight-mcp-server","version":"1.3.3"}}}
+data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true}},"serverInfo":{"name":"hindsight-mcp-server","version":"1.4.0"}}}
 
 
 ### single get_memory {'memory_id': 'x'} -> 200
@@ -110,7 +110,7 @@ data: {"jsonrpc":"2.0","id":19,"result":{"content":[{"text":"{\"error\":\"object
 
 ### instr initialize
 event: message
-data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true}},"serverInfo":{"name":"hindsight-mcp-server","version":"1.3.3"},"instructions":"Bank instr for withinstr"}}
+data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true}},"serverInfo":{"name":"hindsight-mcp-server","version":"1.4.0"},"instructions":"Bank instr for withinstr"}}
 
 
 ### GET probe -> 200 {'content-type': 'application/json'}
@@ -119,6 +119,6 @@ data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabili
 {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Bad Request: Missing session ID"}}
 ### POST /mcp no slash, unknown protocol -> 200 {'cache-control': 'no-cache, no-transform', 'connection': 'keep-alive', 'content-type': 'text/event-stream', 'mcp-session-id': '<sid-2>', 'x-accel-buffering': 'no'}
 event: message
-data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-11-25","capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true}},"serverInfo":{"name":"hindsight-mcp-server","version":"1.3.3"}}}
+data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-11-25","capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true}},"serverInfo":{"name":"hindsight-mcp-server","version":"1.4.0"}}}
 
 

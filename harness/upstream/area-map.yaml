@@ -173,10 +173,10 @@ areas:
     scope: port
     notes: "16; /metrics is served but not scraped (17 F7)"
   sessions:
-    go: []
+    go: [internal/sessions]
     prod: false
     scope: port
-    notes: "1.3.3 sessions (D-2), lane L6; go is empty until internal/sessions exists (the test stats every go path)"
+    notes: "live sessions and their thoughts, since 1.3.3 (D-2, L6)"
   python-runtime:
     go: []
     prod: false

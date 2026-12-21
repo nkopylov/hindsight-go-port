@@ -66,7 +66,7 @@ func isValueError(err error) bool {
 // HINDSIGHT_API_* names; only configurable, non-credential fields are accepted. projected, when
 // non-nil, replaces the bank's stored overrides as the base of the cross-field checks.
 func (r *Resolver) Validate(ctx context.Context, bankID string, updates, projected *pyjson.OrderedMap) (*Validated, error) {
-	norm := normalizeDict(updates)
+	norm := NormalizeDict(updates)
 	keys := norm.Keys()
 
 	var creds, invalid, static []string
@@ -136,6 +136,11 @@ func (r *Resolver) Validate(ctx context.Context, bankID string, updates, project
 	}
 	if err := validateRecallBudgetUpdates(norm); err != nil {
 		return nil, err
+	}
+	if v, _ := norm.Get("session_retention_days"); v != nil {
+		if n, ok := pyval.BigInt(v); !ok || n.Sign() < 0 {
+			return nil, valueErrorf("session_retention_days (%s) must be an integer >= 0 (0 keeps sessions forever)", pyval.Repr(v))
+		}
 	}
 	if v, ok := norm.Get("mcp_server_instructions"); ok {
 		if s, isStr := v.(string); isStr && pyfmt.Len(s) > mcpServerInstructionsMaxChars {
@@ -262,7 +267,7 @@ func validateRetainStrategies(strategies *pyjson.OrderedMap) error {
 		if !ok {
 			return pyval.ValueError("Invalid retain strategy " + pyval.Repr(name) + ": must be an object")
 		}
-		norm := normalizeDict(m)
+		norm := NormalizeDict(m)
 		err := validateValueTypes(norm)
 		if err == nil {
 			err = validateRetainChunking(norm)

@@ -106,8 +106,8 @@ func eqHash(a, b *string) bool {
 // BuildDeltaContents turns the chunks to process (in index order, empty chunks skipped) into
 // contents carrying the first content's context, date, metadata, entities, tags and scopes, the
 // neighbouring chunks and the chunk's place in the document, and maps each delta content's
-// position to its document chunk index.
-func BuildDeltaContents(contents []Content, chunks []string, toProcess []int, dates map[int]*pyiso.Zoned) ([]Content, map[int]int) {
+// position to its document chunk index. earlier is the stored body an append on a scan bank adds to.
+func BuildDeltaContents(contents []Content, chunks []string, toProcess []int, dates map[int]*pyiso.Zoned, earlier string) ([]Content, map[int]int) {
 	out := []Content{}
 	m := map[int]int{}
 	if len(toProcess) == 0 || len(contents) == 0 {
@@ -126,7 +126,8 @@ func BuildDeltaContents(contents []Content, chunks []string, toProcess []int, da
 			date = z
 		}
 		c := Content{Content: chunks[i], Context: t.Context, EventDate: date, Metadata: t.Metadata,
-			Entities: t.Entities, ResolveEntities: t.ResolveEntities, Tags: t.Tags, ObservationScopes: t.ObservationScopes}
+			Entities: t.Entities, ResolveEntities: t.ResolveEntities, Tags: t.Tags, ObservationScopes: t.ObservationScopes,
+			EarlierText: earlier}
 		if i > 0 {
 			c.ContextBefore = chunks[i-1]
 		}
@@ -267,7 +268,11 @@ func (p *Pipeline) tryDelta(ctx context.Context, req Request, prep *Prep, change
 	if len(toProcess) == 0 && len(d.diff.Removed) == 0 {
 		return p.deltaMetadataOnly(ctx, d, d.hashAt, d.tagsAt)
 	}
-	deltaContents, chunkMap := BuildDeltaContents(prep.Contents, d.chunks, toProcess, d.dates)
+	earlier := ""
+	if prep.AppendSplit != nil && readsWhole(x, prep.AppendSplit.StoredBody) {
+		earlier = prep.AppendSplit.StoredBody
+	}
+	deltaContents, chunkMap := BuildDeltaContents(prep.Contents, d.chunks, toProcess, d.dates, earlier)
 	if len(deltaContents) == 0 && len(d.diff.Removed) == 0 {
 		return p.deltaMetadataOnly(ctx, d, d.hashAt, d.tagsAt)
 	}
@@ -306,7 +311,7 @@ func (p *Pipeline) tryDelta(ctx context.Context, req Request, prep *Prep, change
 	for g, group := range groups {
 		isFinal := g == len(groups)-1
 		if len(groups) > 1 {
-			deltaContents, chunkMap = BuildDeltaContents(prep.Contents, d.chunks, group, d.dates)
+			deltaContents, chunkMap = BuildDeltaContents(prep.Contents, d.chunks, group, d.dates, earlier)
 		}
 		meta := pyjson.NewOrderedMap()
 		meta.Set("document_id", prep.DocumentID)

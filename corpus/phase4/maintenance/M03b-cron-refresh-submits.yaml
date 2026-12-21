@@ -18,7 +18,7 @@ steps:
             document_id: bread
         async: true
   - advance_clock: {by: 10m}
-  - restart_server: {env: {HINDSIGHT_API_WORKER_ENABLED: "false"}}
+  - restart_server: {env: {HINDSIGHT_API_ENABLE_SESSIONS: "false", HINDSIGHT_API_WORKER_ENABLED: "false"}}
   - sql: |
       INSERT INTO public.mental_models (id, bank_id, name, source_query, content, trigger, last_refreshed_at,
                                         last_full_refreshed_at, last_refresh_failed_at, created_at)
@@ -50,6 +50,7 @@ steps:
   - advance_clock: {by: 1h}
   - restart_server:
       env:
+        HINDSIGHT_API_ENABLE_SESSIONS: "false"
         HINDSIGHT_API_MENTAL_MODEL_REFRESH_TICK_SECONDS: "60"
         HINDSIGHT_API_WORKER_ENABLED: "false"
   - name: refreshes-queued

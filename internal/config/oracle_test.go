@@ -241,7 +241,7 @@ func TestOracleProfiles(t *testing.T) {
 		}
 	}
 	slices.Sort(conf)
-	if !slices.Equal(conf, first.Configurable) || len(conf) != 69 {
+	if !slices.Equal(conf, first.Configurable) || len(conf) != 70 {
 		t.Errorf("configurable fields: go %d %v, py %d %v", len(conf), conf, len(first.Configurable), first.Configurable)
 	}
 	if !slices.Equal(CredentialFields, first.Credential) {

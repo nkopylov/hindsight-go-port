@@ -1,5 +1,6 @@
 # A live session with thoughts on (L6, 1.3.3 sessions): a recorded rule, then an agent's request and an edit
-# against it. Each settled moment is one reflect; the thoughts come back on a later append.
+# against it. Each settled moment is one reflect; the thoughts come back on a later append. The two closing answers
+# are the local model's of 1.3.3, given to the requests of 1.4.0 (a check stops at 3 model calls).
 name: S40-session-thoughts
 corpus: synthetic
 tags: [sync]

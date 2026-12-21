@@ -1496,6 +1496,21 @@
         "type": "model-field"
        },
        {
+        "name": "session_retention_days",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "ge": 0,
+           "type": "int"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
         "name": "store_document_text",
         "schema": {
          "default": null,
@@ -2947,6 +2962,21 @@
                "schema": {
                 "schema": {
                  "type": "bool"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "session_retention_days",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "ge": 0,
+                 "type": "int"
                 },
                 "type": "nullable"
                },

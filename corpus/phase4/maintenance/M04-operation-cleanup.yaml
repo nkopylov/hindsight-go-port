@@ -39,12 +39,14 @@ steps:
         async: true
   - restart_server:
       env:
+        HINDSIGHT_API_ENABLE_SESSIONS: "false"
         HINDSIGHT_API_OPERATION_RETENTION_DAYS: "1"
         HINDSIGHT_API_OPERATION_CLEANUP_INTERVAL_SECONDS: "900"
   - name: after-first-pass
     http: {method: GET, path: /v1/default/banks/m04-cleanup/operations}
   - restart_server:
       env:
+        HINDSIGHT_API_ENABLE_SESSIONS: "false"
         HINDSIGHT_API_OPERATION_RETENTION_DAYS: "1"
         HINDSIGHT_API_OPERATION_CLEANUP_INTERVAL_SECONDS: "900"
   - name: operations

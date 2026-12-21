@@ -62,7 +62,7 @@ func pyLen(v any) (int, error) {
 // generateStructuredOutput extracts the caller's response schema from the answer with one
 // structured call. Only a cancelled context is returned as an error; every other failure is the
 // result's Error.
-func generateStructuredOutput(ctx context.Context, provider *llm.Provider, answer string, schema *pyjson.OrderedMap,
+func generateStructuredOutput(ctx context.Context, provider caller, answer string, schema *pyjson.OrderedMap,
 	reflectID string, maxTokens *int, temperature *float64, strict bool) (StructuredOutput, error) {
 	props, _ := schema.Get("properties")
 	var format *jsonschema.Schema

@@ -147,6 +147,60 @@ type target struct {
 
 func get(a *pyjson.OrderedMap, k string) any { v, _ := a.Get(k); return v }
 
+// genConversation is mostly a conversation of valid turns, long enough at times to pass
+// RelateWindowTurns and RelatedContextChars.
+func genConversation(t testing.TB, r *rand.Rand) string {
+	if r.IntN(8) == 0 {
+		return genContent(t, r)
+	}
+	n := 1 + r.IntN(8)
+	if r.IntN(4) == 0 {
+		n = 75 + r.IntN(20)
+	}
+	lines := make([]string, n)
+	for i := range lines {
+		m := genTurn(r)
+		if _, ok := m.Get("content"); !ok || r.IntN(3) == 0 {
+			m.Set("content", strings.Repeat(genText(r)+"é", 1+r.IntN(400)))
+		}
+		lines[i] = dumps(t, m)
+	}
+	return strings.Join(lines, "\n")
+}
+
+func validateTarget(fn, field string, format func() Format) target {
+	return target{fn, func(_ testing.TB, r *rand.Rand) *pyjson.OrderedMap {
+		var v any
+		switch r.IntN(5) {
+		case 0:
+			v = pick[any](r, nil, "x", []any{}, int64(1))
+		case 1:
+			v = om("other", []any{})
+		default:
+			l := []any{}
+			for range r.IntN(5) {
+				l = append(l, pick[any](r, int64(3), " 7 ", "1_000", "2.0", "x", 4.0, 4.5, true, nil, "+5", "-1", []any{}))
+			}
+			v = om(field, pick[any](r, l, l, l, "[1]", int64(1)))
+		}
+		return om("value", v)
+	}, func(_ testing.TB, a *pyjson.OrderedMap) any {
+		got, err := format().Validate(get(a, "value"))
+		if err != nil {
+			errs := []any{}
+			for _, e := range err.(*pyerrors.ValidationError).Errors {
+				errs = append(errs, []any{e.Type, e.Loc})
+			}
+			return om("errors", errs)
+		}
+		out := []any{}
+		for _, n := range got.([]int) {
+			out = append(out, n)
+		}
+		return om(field, out)
+	}}
+}
+
 var targets = []target{
 	{"retain.scan_turn_lines", func(t testing.TB, r *rand.Rand) *pyjson.OrderedMap { return om("content", genContent(t, r)) },
 		func(t testing.TB, a *pyjson.OrderedMap) any {
@@ -199,35 +253,25 @@ var targets = []target{
 		}
 		return p
 	}},
-	{"retain.scan_split_validate", func(t testing.TB, r *rand.Rand) *pyjson.OrderedMap {
-		var v any
-		switch r.IntN(5) {
-		case 0:
-			v = pick[any](r, nil, "x", []any{}, int64(1))
-		case 1:
-			v = om("other", []any{})
-		default:
-			l := []any{}
-			for range r.IntN(5) {
-				l = append(l, pick[any](r, int64(3), " 7 ", "1_000", "2.0", "x", 4.0, 4.5, true, nil, "+5", "-1", []any{}))
-			}
-			v = om("starts", pick[any](r, l, l, l, "[1]", int64(1)))
+	validateTarget("retain.scan_split_validate", "starts", SplitFormat),
+	validateTarget("retain.scan_related_validate", "turns", RelateFormat),
+	{"retain.scan_related_context", func(t testing.TB, r *rand.Rand) *pyjson.OrderedMap {
+		earlier, content := genConversation(t, r), genConversation(t, r)
+		if r.IntN(4) == 0 {
+			content = earlier[strings.LastIndex(earlier, "\n")+1:]
 		}
-		return om("value", v)
+		return om("earlier", earlier, "content", content, "turns", genStarts(r, len(TurnLines(earlier))))
 	}, func(t testing.TB, a *pyjson.OrderedMap) any {
-		got, err := SplitFormat().Validate(get(a, "value"))
+		prompts := []any{}
+		got, err := RelatedContext(context.Background(), get(a, "earlier").(string), get(a, "content").(string),
+			func(_ context.Context, p string, f Format) ([]int, error) {
+				prompts = append(prompts, []any{f.Scope, f.FormatName(), p})
+				return ints(get(a, "turns")), nil
+			})
 		if err != nil {
-			errs := []any{}
-			for _, e := range err.(*pyerrors.ValidationError).Errors {
-				errs = append(errs, []any{e.Type, e.Loc})
-			}
-			return om("errors", errs)
+			t.Fatal(err)
 		}
-		out := []any{}
-		for _, n := range got.([]int) {
-			out = append(out, n)
-		}
-		return om("starts", out)
+		return om("context", got, "prompts", prompts)
 	}},
 	{"retain.scan_split_pieces", func(t testing.TB, r *rand.Rand) *pyjson.OrderedMap {
 		turns := genTurns(t, r)
@@ -236,7 +280,7 @@ var targets = []target{
 		answers := get(a, "starts").([]any)
 		var prompts []any
 		calls := 0
-		pieces, err := SplitPieces(context.Background(), toTurns(get(a, "turns")), func(_ context.Context, p string) ([]int, error) {
+		pieces, err := SplitPieces(context.Background(), toTurns(get(a, "turns")), func(_ context.Context, p string, _ Format) ([]int, error) {
 			prompts = append(prompts, p)
 			calls++
 			if calls <= len(answers) {

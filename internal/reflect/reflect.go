@@ -65,6 +65,8 @@ type Request struct {
 	EvidenceTextOnly bool
 	// OperationLabel is "reflect" (empty) or a mental-model refresh label.
 	OperationLabel string
+	// MaxLLMCalls caps the run's LLM calls (Params.MaxLLMCalls); nil is no cap.
+	MaxLLMCalls *int
 }
 
 // Fact is a memory or mental model the answer is based on. Tags and Metadata nil are None.
@@ -384,7 +386,7 @@ func (s *Service) Reflect(ctx context.Context, req Request) (*ReflectResult, err
 		ObservationsShowSourceFacts: sourceFactsMaxTokens != -1, Abstain: req.Abstain, EvidenceTextOnly: req.EvidenceTextOnly,
 		ToolLimits: &limits, ReflectID: reflectID, TZ: tz, Clock: clk, Encoding: s.Encoding,
 		Temperature: st.LLMTemperatureReflect, StrictToolTurns: st.LLMStrictSchemaReflectToolTurns,
-		StrictStructured: st.LLMStrictSchemaReflect, MaxCompletionTokens: st.ReflectMaxCompletionTokens,
+		StrictStructured: st.LLMStrictSchemaReflect, MaxCompletionTokens: st.ReflectMaxCompletionTokens, MaxLLMCalls: req.MaxLLMCalls,
 	}
 
 	op := label

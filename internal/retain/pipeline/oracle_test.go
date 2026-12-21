@@ -187,7 +187,7 @@ func contentJSON(c Content) any {
 	return om("content", c.Content, "context", c.Context, "event_date", dtOut(c.EventDate), "metadata", c.Metadata,
 		"entities", c.Entities, "resolve_entities", c.ResolveEntities, "tags", tags,
 		"attachment_filenames", c.AttachmentFilenames, "observation_scopes", c.ObservationScopes,
-		"event_date_defaulted", c.EventDateDefaulted, "context_before", c.ContextBefore, "context_after", c.ContextAfter,
+		"event_date_defaulted", c.EventDateDefaulted, "context_before", c.ContextBefore, "context_after", c.ContextAfter, "earlier_text", c.EarlierText,
 		"document_chunk_index", optInt(c.DocumentChunkIndex), "document_chunk_count", optInt(c.DocumentChunkCount))
 }
 
@@ -677,7 +677,7 @@ var targets = []target{
 			for _, c := range listOf(arg(a, "chunks")) {
 				chunks = append(chunks, c.(string))
 			}
-			out, m := BuildDeltaContents(contents, chunks, intsOf(arg(a, "to_process")), nil)
+			out, m := BuildDeltaContents(contents, chunks, intsOf(arg(a, "to_process")), nil, "")
 			items := []any{}
 			for _, c := range out {
 				items = append(items, []any{c.Content, c.Context, c.ContextBefore, c.ContextAfter,

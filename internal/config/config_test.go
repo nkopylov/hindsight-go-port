@@ -105,8 +105,8 @@ func TestFieldTables(t *testing.T) {
 			t.Errorf("%s has no struct field", f.Name)
 		}
 	}
-	if conf != 69 {
-		t.Errorf("%d configurable fields, want 69", conf)
+	if conf != 70 {
+		t.Errorf("%d configurable fields, want 70", conf)
 	}
 	for _, name := range ForcedOff {
 		if _, ok := (&Config{}).Lookup(name); !ok {

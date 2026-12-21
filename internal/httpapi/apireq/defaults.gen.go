@@ -370,6 +370,12 @@ func (r *LLMCallTrace) ApplyDefaults() {
 	if r.StartedAtMs == nil {
 		setDefault(&r.StartedAtMs, "0")
 	}
+	if r.InputTokens == nil {
+		setDefault(&r.InputTokens, "0")
+	}
+	if r.OutputTokens == nil {
+		setDefault(&r.OutputTokens, "0")
+	}
 }
 
 // ApplyDefaults sets the schema defaults of LabelGroup-Input on the fields the request left out.

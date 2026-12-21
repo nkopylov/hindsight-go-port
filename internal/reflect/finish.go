@@ -50,13 +50,14 @@ func (a *agent) askForDone(ctx context.Context, feedback []llm.Message) (*llm.To
 	msgs = append(msgs, feedback...)
 	strict := a.p.StrictToolTurns
 	start := clock.MonoNow()
-	res, err := a.p.LLM.CallWithTools(ctx, llm.ToolCallParams{
+	res, err := a.llm.CallWithTools(ctx, llm.ToolCallParams{
 		Messages: msgs, Tools: limitedTools, DeclaredTools: a.llmTools, Scope: "reflect",
 		ToolChoice:  llm.ToolChoice{Mode: llm.ToolChoiceNamed, FunctionName: "done"},
 		Temperature: a.p.Temperature, StrictSchema: &strict, MaxCompletionTokens: a.p.MaxCompletionTokens,
 	})
 	if err != nil {
-		if cancelled(ctx, err) {
+		var limit *LLMCallLimitError
+		if cancelled(ctx, err) || errors.As(err, &limit) {
 			return nil, err
 		}
 		a.logf(slog.LevelWarn, "closing done call failed, using the standalone prompt: %s", err.Error())
@@ -103,7 +104,7 @@ func (a *agent) finish(ctx context.Context, iterations int) (*Result, error) {
 			a.closing = reply
 		}
 		closing := closingDone(reply)
-		if closing != nil && emptyAnswers < maxEmptyAnswerReasks {
+		if closing != nil && emptyAnswers < maxEmptyAnswerReasks && !a.cap.spent() {
 			missing, err := missingDoneAnswer(*closing, reply.FinishReason, a.p.AnswerAsDocument)
 			if err != nil {
 				return nil, err
@@ -291,7 +292,7 @@ func (a *agent) processDoneTool(ctx context.Context, argv any, iterations int, f
 	res.UsedMemoryIDs = citedIDs(get(args, "memory_ids"), a.availableMemoryIDs)
 	res.UsedMentalModelIDs = citedIDs(get(args, "mental_model_ids"), a.availableMentalModelIDs)
 	res.UsedObservationIDs = citedIDs(get(args, "observation_ids"), a.availableObservationIDs)
-	if a.hasResponseSchema() && a.p.LLM != nil && answer != "" {
+	if a.hasResponseSchema() && a.llm != nil && answer != "" {
 		if err := a.structuredOutput(ctx, res, answer); err != nil {
 			return nil, err
 		}
@@ -311,7 +312,7 @@ func isString(v any) bool {
 }
 
 func (a *agent) structuredOutput(ctx context.Context, res *Result, answer string) error {
-	so, err := generateStructuredOutput(ctx, a.p.LLM, answer, a.p.ResponseSchema, a.p.ReflectID, a.p.MaxTokens,
+	so, err := generateStructuredOutput(ctx, a.llm, answer, a.p.ResponseSchema, a.p.ReflectID, a.p.MaxTokens,
 		a.deterministicTemperature(), a.p.StrictStructured)
 	if err != nil {
 		return err
@@ -379,14 +380,14 @@ func documentFromRewrite(rewritten string) (doc.Canonical, error) {
 // it: as text, or for a document as sections (re-asked once, else the document stands).
 func (a *agent) rewriteToLengthBudget(ctx context.Context, answer string, document *doc.Document) (lengthRewrite, error) {
 	budget := a.p.MaxTokens
-	if a.p.LLM == nil || budget == nil || a.p.Encoding.Count(answer) <= *budget {
+	if a.llm == nil || budget == nil || a.p.Encoding.Count(answer) <= *budget {
 		return lengthRewrite{markdown: answer, structure: document}, nil
 	}
 	start := clock.MonoNow()
 	msgs := reflectp.LengthRewriteMessages(answer, a.p.Query, document != nil, *budget)
 	var usage llm.TokenUsage
 	call := func() (string, error) {
-		r, err := a.p.LLM.Call(ctx, llm.Request{Messages: msgs, Scope: "reflect", Temperature: a.p.Temperature,
+		r, err := a.llm.Call(ctx, llm.Request{Messages: msgs, Scope: "reflect", Temperature: a.p.Temperature,
 			MaxCompletionTokens: a.p.MaxCompletionTokens})
 		if err != nil {
 			return "", err
@@ -400,10 +401,17 @@ func (a *agent) rewriteToLengthBudget(ctx context.Context, answer string, docume
 		u.TotalTokens = u.InputTokens + u.OutputTokens
 		return lengthRewrite{applied: true, markdown: markdown, structure: structure, duration: clock.Since(start), usage: u}
 	}
+	var limit *LLMCallLimitError
 	if document != nil {
 		rejections := 0
 		for {
 			rewritten, err := call()
+			if errors.As(err, &limit) {
+				if rejections > 0 {
+					return done(answer, document), nil
+				}
+				return lengthRewrite{markdown: answer, structure: document}, nil
+			}
 			if err != nil {
 				return lengthRewrite{}, err
 			}
@@ -425,6 +433,9 @@ func (a *agent) rewriteToLengthBudget(ctx context.Context, answer string, docume
 		}
 	}
 	rewritten, err := call()
+	if errors.As(err, &limit) {
+		return lengthRewrite{markdown: answer}, nil
+	}
 	if err != nil {
 		return lengthRewrite{}, err
 	}
@@ -440,7 +451,7 @@ func (a *agent) trackedCall(ctx context.Context, prompt, scope, system string, t
 		temperature = a.p.Temperature
 	}
 	start := clock.MonoNow()
-	r, err := a.p.LLM.Call(ctx, llm.Request{
+	r, err := a.llm.Call(ctx, llm.Request{
 		Messages: []llm.Message{{Role: "system", Content: system}, {Role: "user", Content: prompt}},
 		Scope:    "reflect", Temperature: temperature, MaxCompletionTokens: a.p.MaxCompletionTokens,
 	})

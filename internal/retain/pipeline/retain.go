@@ -193,10 +193,15 @@ func chunkOptions(x *extract.Extractor) chunking.Options {
 // wholeDocumentChars is the chunk size of a conversation scan chunking cuts itself.
 const wholeDocumentChars = 2_000_000
 
+// readsWhole reports whether text is a conversation on a bank scan chunking applies to.
+func readsWhole(x *extract.Extractor, text string) bool {
+	return scan.ReadsWholeDocument(scan.Applies(x.Settings.Chunking, x.Settings.Mode, x.Settings.BatchEnabled), text)
+}
+
 // contentChunking is the chunk size and limits for text: whole for a conversation on a scan bank.
 func contentChunking(x *extract.Extractor, text string) (int, chunking.Options) {
 	size, opt := x.Settings.ChunkSize, chunkOptions(x)
-	if scan.ReadsWholeDocument(scan.Applies(x.Settings.Chunking, x.Settings.Mode, x.Settings.BatchEnabled), text) {
+	if readsWhole(x, text) {
 		whole := wholeDocumentChars
 		size, opt.StructuredChunkSize = whole, &whole
 	}

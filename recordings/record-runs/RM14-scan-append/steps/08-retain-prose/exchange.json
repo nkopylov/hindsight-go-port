@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rm14-scan/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Onno Janssen repaired the fence by the canal. He used larch boards from the mill in Aurich. The fence is eighty metres long. Femke Ubben painted it green in April.",
+        "timestamp": "2026-02-13T11:00:00+00:00",
+        "document_id": "fence"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rm14-scan",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "d749f7ed-626e-4505-99b9-30bc01f55eac",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Onno Janssen repaired the fence by the canal. He used larch boards from the mill in Aurich. The fence is eighty metres long. Femke Ubben painted it green in April.",
+        "document_id": "fence",
+        "timestamp": "T0-1375200.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "rm14-scan",
+    "items_count": 1,
+    "operation_id": "OP8",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

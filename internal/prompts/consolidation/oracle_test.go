@@ -90,6 +90,17 @@ func list(r *rand.Rand, n int, item func(*rand.Rand) any) any {
 	return out
 }
 
+func texts(r *rand.Rand) any {
+	if r.IntN(10) == 0 {
+		return scalar(r)
+	}
+	out := make([]any, r.IntN(4))
+	for i := range out {
+		out[i] = textField(r)
+	}
+	return out
+}
+
 func genChange(r *rand.Rand) any {
 	return object(r, map[string]func(*rand.Rand) any{
 		"observation_id": strField, "observation_about": strField, "effect": strField, "observation_text": strField,
@@ -101,7 +112,7 @@ func genFact(r *rand.Rand) any {
 	return object(r, map[string]func(*rand.Rand) any{
 		"fact_id": strField, "about": strField, "kind": strField, "adds": strField,
 		"existing":     func(r *rand.Rand) any { return list(r, 3, genChange) },
-		"new":          func(r *rand.Rand) any { return list(r, 3, textField) },
+		"new":          texts,
 		"same_as_fact": func(r *rand.Rand) any { return pick(r, []any{nil, strField(r)}) },
 	}, []string{"fact_id", "about", "kind", "existing", "adds", "new", "same_as_fact"})
 }

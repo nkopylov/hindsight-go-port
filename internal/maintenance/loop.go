@@ -251,7 +251,7 @@ func (l *Loop) anyJobEnabled() bool {
 	sweepOn := s.RetentionSweepIntervalSeconds > 0
 	auditOn := sweepOn && s.AuditLogRetentionDays > 0
 	llmOn := sweepOn && s.LLMTraceEnabled && s.LLMTraceRetentionDays > 0
-	sessionsOn := sweepOn && s.EnableSessions && s.SessionRetentionDays > 0
+	sessionsOn := sweepOn && s.EnableSessions
 	mmRefreshOn := s.MentalModelRefreshTickSeconds > 0
 	opCleanupOn := s.OperationCleanupIntervalSeconds > 0 && s.OperationRetentionDays > 0
 	attachmentSweepOn := s.AttachmentSweepIntervalSeconds > 0

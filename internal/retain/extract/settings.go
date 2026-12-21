@@ -57,8 +57,9 @@ func SettingsFrom(s *config.StaticConfig, get func(name string) any) (Settings, 
 	if s.LLMOutputLanguage != nil {
 		outputLanguage = *s.LLMOutputLanguage
 	}
+	chunkingMode := resolvedStr(get, "retain_chunking")
 	var enc *tokenizer.Encoding
-	if s.RetainChunkContextTokens > 0 {
+	if s.RetainChunkContextTokens > 0 || chunkingMode == "scan" {
 		if enc, err = tokenizer.Get(s.TokenizerEncoding); err != nil {
 			return Settings{}, err
 		}
@@ -97,7 +98,7 @@ func SettingsFrom(s *config.StaticConfig, get func(name string) any) (Settings, 
 		StrictSchema:           s.LLMStrictSchemaRetain,
 		MaxCompletionTokens:    s.RetainMaxCompletionTokens,
 		BatchEnabled:           s.RetainBatchEnabled,
-		Chunking:               resolvedStr(get, "retain_chunking"),
+		Chunking:               chunkingMode,
 		ChunkContextTokens:     s.RetainChunkContextTokens,
 		Tokens:                 enc,
 	}, nil

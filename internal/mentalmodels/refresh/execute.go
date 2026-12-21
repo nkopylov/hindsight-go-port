@@ -650,7 +650,8 @@ func ExecuteRefresh(ctx context.Context, deps Deps, mm Model, p Params) (*Run, e
 		}
 		llmCalls := make([]refreshtypes.LLMCallTrace, len(result.LLMTrace))
 		for i, c := range result.LLMTrace {
-			llmCalls[i] = refreshtypes.LLMCallTrace{Scope: c.Scope, DurationMs: c.DurationMS, StartedAtMs: c.StartedAtMS}
+			llmCalls[i] = refreshtypes.LLMCallTrace{Scope: c.Scope, DurationMs: c.DurationMS, StartedAtMs: c.StartedAtMS,
+				InputTokens: c.InputTokens, OutputTokens: c.OutputTokens}
 		}
 		return &Run{MentalModelID: mm.ID, Name: name, RequestedMode: opts.requestedMode, EffectiveMode: effective,
 			ModeFallbackReason: fallback, Scope: scope, Window: window, Facts: facts, CurrentContent: currentContent,

@@ -53,8 +53,8 @@ them; they are defined here.
 
 For the first port, the `reference/` submodule pinned upstream commit `47831d5` (1.3.0), because the research
 notes cite its line numbers. The behaviour reference was different: the PyPI wheel `hindsight-api-slim==1.3.0`,
-installed from the production `pip freeze` ([plan](plan/README.md) §1 and §3). Since v0.3.0 both are 1.3.3 (tag
-`v1.3.3`, `b4d4232`), see [Following upstream](#5-following-upstream).
+installed from the production `pip freeze` ([plan](plan/README.md) §1 and §3). For v0.3.0 both were 1.3.3 (tag
+`v1.3.3`, `b4d4232`), now they are 1.4.0 (`v1.4.0`, `cdeaebc5`), see [Following upstream](#5-following-upstream).
 
 This mattered at once. Production was not running the `uv.lock` pins: FastAPI 0.165.0 instead of 0.136.3, and
 fastmcp 4.2.6 instead of 3.4.11 ([17-prod-facts](research/17-prod-facts.md) F1). Goldens built from the lock

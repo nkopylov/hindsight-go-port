@@ -47,19 +47,27 @@ func collapse(s string) string { return strings.TrimSpace(spaces.ReplaceAllStrin
 func TestGoldenSQLMaintenance(t *testing.T) {
 	names := fq.Names{Configured: "public"}
 	table := fq.TableExplicit("async_operations", "public")
+	moments, turns := fq.Quote("public")+".session_moments", fq.Quote("public")+".session_turns"
+	own, _ := bankFilter{only: []string{"bank-a"}}.sql()
+	others, _ := bankFilter{exclude: []string{"bank-a"}}.sql()
 	cases := []struct {
 		golden string
 		index  int
 		got    string
 	}{
 		{"retention_audit_log", 0, retentionDiscoverySQL(names)},
-		{"retention_audit_log", 1, retentionChunkSQL(fq.Quote("public")+".audit_log", "started_at")},
+		{"retention_audit_log", 1, retentionChunkSQL(fq.Quote("public")+".audit_log", "started_at", "")},
 		{"retention_llm_requests", 0, retentionDiscoverySQL(names)},
-		{"retention_llm_requests", 1, retentionChunkSQL(fq.Quote("public")+".llm_requests", "started_at")},
+		{"retention_llm_requests", 1, retentionChunkSQL(fq.Quote("public")+".llm_requests", "started_at", "")},
 		{"retention_session_moments", 0, retentionDiscoverySQL(names)},
-		{"retention_session_moments", 1, retentionChunkSQL(fq.Quote("public")+".session_moments", "at")},
+		{"retention_session_moments", 1, bankSessionRetentionSQL("public")},
+		{"retention_session_moments", 2, retentionChunkSQL(moments, "at", others)},
+		{"retention_session_moments", 3, retentionChunkSQL(moments, "at", own)},
 		{"retention_session_turns", 0, retentionDiscoverySQL(names)},
-		{"retention_session_turns", 1, retentionChunkSQL(fq.Quote("public")+".session_turns", "created_at")},
+		{"retention_session_turns", 1, bankSessionRetentionSQL("public")},
+		{"retention_session_turns", 2, retentionChunkSQL(turns, "created_at", others)},
+		{"retention_session_turns", 3, retentionChunkSQL(turns, "created_at", own)},
+		{"retention_session_turns_server_window", 2, retentionChunkSQL(turns, "created_at", "")},
 		{"consolidation_reconcile_discovery", 0, reconcileDiscoverySQL(names)},
 		{"operation_cleanup", 0, operationCleanupDiscoverySQL(names)},
 		{"operation_cleanup", 1, exportArchivesSQL(table)},

@@ -87,7 +87,7 @@ func TestPieceTextsKeepTheDocumentsOwnLines(t *testing.T) {
 		lines = append(lines, fmt.Sprintf(`{"role": %q, "content": "turn %d", "timestamp": "t%d"}`, role, i, i))
 	}
 	content := strings.Join(lines, "\n")
-	ask := func(context.Context, string) ([]int, error) { return []int{0, 6}, nil }
+	ask := func(context.Context, string, Format) ([]int, error) { return []int{0, 6}, nil }
 	pieces, err := PieceTexts(context.Background(), content, ask)
 	if err != nil {
 		t.Fatal(err)
@@ -131,7 +131,7 @@ func TestALongSessionIsSplitInBoundedWindowsWithGlobalTurnIDs(t *testing.T) {
 	turns := mustTurns(t, session(n))
 	var mu sync.Mutex
 	var prompts []string
-	ask := func(_ context.Context, prompt string) ([]int, error) {
+	ask := func(_ context.Context, prompt string, _ Format) ([]int, error) {
 		mu.Lock()
 		prompts = append(prompts, prompt)
 		mu.Unlock()
@@ -166,7 +166,7 @@ func TestASessionTooShortToSplitStillKeepsPiecesUnderTheCap(t *testing.T) {
 	big := strings.Repeat("x", PieceCharCap/2+1)
 	line := fmt.Sprintf(`{"role": "user", "content": %q}`, big)
 	content := strings.Join([]string{line, line, line, line}, "\n")
-	ask := func(context.Context, string) ([]int, error) {
+	ask := func(context.Context, string, Format) ([]int, error) {
 		t.Fatal("a session this short is not sent to the split call")
 		return nil, nil
 	}
@@ -176,5 +176,61 @@ func TestASessionTooShortToSplitStillKeepsPiecesUnderTheCap(t *testing.T) {
 	}
 	if want := [][]int{{0}, {1}, {2}, {3}}; !reflect.DeepEqual(pieces, want) {
 		t.Fatalf("got %v", pieces)
+	}
+}
+
+func jsonTurns(turns ...[2]string) string {
+	var out []string
+	for _, t := range turns {
+		out = append(out, fmt.Sprintf(`{"role": %q, "content": %q}`, t[0], t[1]))
+	}
+	return "[" + strings.Join(out, ", ") + "]"
+}
+
+func TestAnAppendIsShownTheEarlierTurnsItGoesBackToEvenWhenNotContiguous(t *testing.T) {
+	earlier := [][2]string{{"user", "test_login_redirect is flaky in CI."}, {"assistant", "Freeze the clock with freezegun."}}
+	for i := range 6 {
+		earlier = append(earlier, [2]string{"user", fmt.Sprintf("migration detail %d", i)})
+	}
+	tail := [2]string{"user", "btw the earlier thing still fails with the clock frozen."}
+	var seen []string
+	ask := func(_ context.Context, prompt string, f Format) ([]int, error) {
+		if f.Scope != "retain_scan_relate" || f.FormatName() != "Related" {
+			t.Errorf("asked %s with %s", f.Scope, f.FormatName())
+		}
+		seen = append(seen, prompt)
+		return []int{1, 0, 1, 99}, nil
+	}
+	got, err := RelatedContext(context.Background(), jsonTurns(append(earlier, tail)...), jsonTurns(tail), ask)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := relatedHeader + "\n#0 user: test_login_redirect is flaky in CI.\n#1 assistant: Freeze the clock with freezegun."
+	if got != want {
+		t.Fatalf("got %q", got)
+	}
+	before, after, _ := strings.Cut(seen[0], "NEW TURNS:")
+	if !strings.Contains(after, "btw the earlier thing") || strings.Contains(before, "btw the earlier thing") {
+		t.Fatalf("prompt %q", seen[0])
+	}
+}
+
+func TestRelatedContextIsCappedAndEmptyWhenNothingIsPicked(t *testing.T) {
+	earlier := jsonTurns([2]string{"user", strings.Repeat("x", 40)}, [2]string{"user", strings.Repeat("y", 40)})
+	next := jsonTurns([2]string{"user", "and then?"})
+	for _, c := range []struct {
+		earlier string
+		picks   []int
+		want    string
+	}{
+		{earlier, []int{1, 0}, relatedHeader + "\n#1 user: " + strings.Repeat("y", 40)},
+		{earlier, nil, ""},
+		{"plain prose", []int{1, 0}, ""},
+	} {
+		got, err := relatedContext(context.Background(), c.earlier, next, 50,
+			func(context.Context, string, Format) ([]int, error) { return c.picks, nil })
+		if err != nil || got != c.want {
+			t.Errorf("%v: got %q, %v", c.picks, got, err)
+		}
 	}
 }

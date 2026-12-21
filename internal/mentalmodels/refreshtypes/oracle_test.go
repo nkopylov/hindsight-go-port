@@ -201,7 +201,8 @@ func genTrace(r *rand.Rand) Trace {
 		t.ToolCalls = append(t.ToolCalls, genToolCall(r))
 	}
 	for range r.IntN(3) {
-		t.LLMCalls = append(t.LLMCalls, LLMCallTrace{Scope: text(r, 2), DurationMs: int64(r.IntN(9999)), StartedAtMs: r.Int64N(1 << 42)})
+		t.LLMCalls = append(t.LLMCalls, LLMCallTrace{Scope: text(r, 2), DurationMs: int64(r.IntN(9999)), StartedAtMs: r.Int64N(1 << 42),
+			InputTokens: r.Int64N(1 << 40), OutputTokens: r.Int64N(1 << 40)})
 	}
 	if r.IntN(2) == 0 {
 		u := genUsage(r)

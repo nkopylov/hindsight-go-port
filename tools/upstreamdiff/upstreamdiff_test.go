@@ -62,7 +62,7 @@ func repoAreaMap(t *testing.T) *AreaMap {
 // names exists.
 func TestAreaMapCoversReleases(t *testing.T) {
 	m := repoAreaMap(t)
-	refs := []string{"v1.2.1", "v1.3.0", "47831d5", "v1.3.1", "v1.3.2", "v1.3.3"}
+	refs := []string{"v1.2.1", "v1.3.0", "47831d5", "v1.3.1", "v1.3.2", "v1.3.3", "v1.4.0"}
 	g := refRepo(t, refs...)
 	for _, ref := range refs {
 		files, err := g.ListTree(ref, m.ServerRoot)

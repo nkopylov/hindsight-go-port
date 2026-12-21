@@ -458,6 +458,8 @@ func domainValue(rnd *rand.Rand, field string) (any, bool) {
 		return policies[rnd.IntN(len(policies))], true
 	case "recall_budget_fixed_low", "recall_budget_fixed_mid", "recall_budget_fixed_high", "recall_budget_min", "recall_budget_max":
 		return pick(rnd, int64(1), int64(10), int64(500), int64(0), int64(-2), nil, true, 2.0), true
+	case "session_retention_days":
+		return pick(rnd, int64(0), int64(45), int64(-1), nil, true, 2.0, "7"), true
 	case "recall_budget_adaptive_low", "recall_budget_adaptive_mid", "recall_budget_adaptive_high":
 		return pick(rnd, 0.5, int64(2), 0.0, int64(-1), nil, true, "1"), true
 	case "retain_chunk_size", "retain_structured_chunk_size", "retain_max_attachments_per_chunk":

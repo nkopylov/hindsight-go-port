@@ -74,6 +74,8 @@ const (
 	kindExtract     kind = "retain_extract"
 	kindConsolidate kind = "consolidation"
 	kindDedup       kind = "consolidation_dedup"
+	kindSplit       kind = "retain_scan_split"
+	kindRelate      kind = "retain_scan_relate"
 	kindSchema      kind = "schema_minimal"
 	kindJSON        kind = "json_object"
 	kindText        kind = "text"
@@ -97,6 +99,10 @@ func classify(r *chatRequest) (kind, schema) {
 		return kindExtract, s
 	case s.prop("action").node != nil && s.prop("action").fits("merge"):
 		return kindDedup, s
+	case s.prop("starts").node != nil:
+		return kindSplit, s
+	case s.prop("turns").node != nil:
+		return kindRelate, s
 	}
 	return kindSchema, s
 }

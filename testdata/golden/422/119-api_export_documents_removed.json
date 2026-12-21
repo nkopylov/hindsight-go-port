@@ -1,0 +1,87 @@
+{
+ "route": 119,
+ "name": "api_export_documents_removed",
+ "methods": [
+  "GET"
+ ],
+ "path": "/v1/default/banks/{bank_id}/document-transfer",
+ "cases": [
+  {
+   "name": "valid",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/document-transfer",
+   "response": {
+    "status": 410,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Synchronous document export has been removed because it could take down the shared API on large banks. Submit an async export via POST /v1/default/banks/g4bank/document-transfer/export, poll GET /v1/default/banks/g4bank/operations/{operation_id}, then download the archive from the download_url in the operation's result_metadata.\"}"
+   }
+  },
+  {
+   "name": "unknown-query",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/document-transfer",
+   "query": "zz_unknown=1\u0026zz_unknown=2\u0026zz_other",
+   "response": {
+    "status": 410,
+    "headers": {
+     "content-type": "application/json",
+     "x-ignored-params": "zz_unknown, zz_other"
+    },
+    "body": "{\"detail\":\"Synchronous document export has been removed because it could take down the shared API on large banks. Submit an async export via POST /v1/default/banks/g4bank/document-transfer/export, poll GET /v1/default/banks/g4bank/operations/{operation_id}, then download the archive from the download_url in the operation's result_metadata.\"}"
+   }
+  },
+  {
+   "name": "path:bank_id=missing-bank",
+   "method": "GET",
+   "path": "/v1/default/banks/g4-missing/document-transfer",
+   "response": {
+    "status": 410,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Synchronous document export has been removed because it could take down the shared API on large banks. Submit an async export via POST /v1/default/banks/g4-missing/document-transfer/export, poll GET /v1/default/banks/g4-missing/operations/{operation_id}, then download the archive from the download_url in the operation's result_metadata.\"}"
+   }
+  },
+  {
+   "name": "path:bank_id=encoded-slash",
+   "method": "GET",
+   "path": "/v1/default/banks/a%2Fb/document-transfer",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Not Found\"}"
+   }
+  },
+  {
+   "name": "routing:trailing-slash",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/document-transfer/",
+   "routing": true,
+   "response": {
+    "status": 307,
+    "headers": {
+     "location": "http://testserver/v1/default/banks/g4bank/document-transfer"
+    },
+    "body": ""
+   }
+  },
+  {
+   "name": "routing:wrong-method",
+   "method": "PUT",
+   "path": "/v1/default/banks/g4bank/document-transfer",
+   "routing": true,
+   "response": {
+    "status": 405,
+    "headers": {
+     "allow": "GET",
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Method Not Allowed\"}"
+   }
+  }
+ ]
+}
