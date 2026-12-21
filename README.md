@@ -25,7 +25,7 @@ Measured with the same data and settings on both servers:
 
 | | Hindsight (Python) | This port | Source |
 |---|---|---|---|
-| Server memory in production (RSS, same host, same bank) | 429–484 MB | 59–83 MB | [report](docs/reports/phase-6/P6.0.md) |
+| Server memory in production (RSS, same host, same bank) | 429–459 MB | 83 MB | [report](docs/reports/phase-6/P6.0.md) |
 | On disk | 1.6 GB virtualenv | one static binary, 50 MB (v0.3.0, linux/amd64) | [report](docs/reports/phase-6/P6.0.md), [release](https://github.com/nkopylov/hindsight-go-port/releases/tag/v0.3.0) |
 | Retain, synchronous (median of 30, stub LLM) | 113 ms | 69 ms | [report](docs/reports/phase-5/P5.36.md) |
 | Reflect (median of 30, stub LLM) | 296 ms | 207 ms | [report](docs/reports/phase-5/P5.36.md) |
