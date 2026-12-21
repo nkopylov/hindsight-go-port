@@ -66,11 +66,18 @@ database filled by Hindsight 1.3.0 in the same order for 6 of 6 queries
 
 - **Reranker.** The default, `local` (`hindsight-ai/hs-rerank-1`), is refused. Use `tei` with the same model,
   or `rrf` (no model; a different ranking). `cohere`, `siliconflow`, `openrouter` and `zeroentropy` work as in
-  Hindsight. Other in-process rerankers are accepted only with `HINDSIGHT_API_ENABLE_RERANKING=false`.
-- **LLM provider.** `openai`, `anthropic`, `gemini`, `openrouter`, `groq`, `ollama`, `lmstudio`, `deepseek` and the
-  other OpenAI-compatible names work. `litellm`, `bedrock`, `vertexai`, `llamacpp` (a model in the process) and
-  the subscription providers (`claude-code`, `openai-codex`, ...) are refused at startup. For a llama.cpp server,
-  use `openai` with its URL.
+  Hindsight. Any other reranker is accepted only with `HINDSIGHT_API_ENABLE_RERANKING=false`.
+- **LLM provider.** These work: `openai`, `anthropic`, `gemini`, `openrouter`, `groq`, `ollama`, `ollama-cloud`,
+  `lmstudio`, `deepseek`, `minimax`, `volcano`, `requesty`, `zai`, `opencode-go`, `atlas`, `meta`, and `none` (no
+  LLM) and `mock`. Write them in lower case. These are refused at startup: `openai-responses`, `fireworks`,
+  `litellm`, `litellmrouter`, `bedrock`, `vertexai`, `llamacpp` (a model in the process), the subscription
+  providers (`claude-code`, `openai-codex`, `chatgpt`, `github-copilot`, `cursor`, `antigravity`, `nous`,
+  `xai-oauth`) and a provider class of your own (`package.module:ClassName`). For a llama.cpp server, or another
+  server with an OpenAI-compatible chat API, use `openai` with its URL.
+- **A separate LLM for one operation** (`HINDSIGHT_API_RETAIN_LLM_PROVIDER`, `..._REFLECT_...`,
+  `..._MENTAL_MODEL_REFRESH_...`, `..._CONSOLIDATION_...`) takes the same names. A provider that does not work here
+  stops the startup, except for consolidation: the server then starts with a `Consolidation is not available`
+  warning (only when its worker is on), and consolidation tasks fail. Look for that line in the log.
 
 ### Features
 
@@ -78,8 +85,16 @@ These are not ported; their routes answer 404, or what Hindsight answers with th
 knowledge banks; file upload, conversion and attachments; document and bank export, import and clone; LLM chains
 (failover between models); the decision model; Azure Entra sign-in; the Batch API; custom extensions (only the
 built-in API-key tenant, `ApiKeyTenantExtension`); Postgres extensions other than pgvector (`VECTOR_EXTENSION`,
-`TEXT_SEARCH_EXTENSION` other than the defaults). The full list is in [`deviations.md`](deviations.md), and each
-route's status in [`routes.tsv`](routes.tsv).
+`TEXT_SEARCH_EXTENSION` other than the defaults); OpenTelemetry tracing; a read replica for recall; Oracle.
+The full list is in [`deviations.md`](deviations.md), and each route's status in [`routes.tsv`](routes.tsv).
+
+Some of these are refused at startup, and [others are ignored without a warning](#settings-that-are-ignored).
+
+`hindsight-admin` has `backup`, `restore`, `worker-status`, `decommission-worker` and `decommission-workers`. For
+`rename-bank`, `repair-bank`, `reembed`, `export-bank`, `import-bank` and the others, use the one of Hindsight
+1.3.3.
+`/metrics` has the HTTP request series only: dashboards and alerts on operations, LLM calls and tokens, the
+database pool or the process find no data.
 
 The worker runs 7 of Hindsight's 15 task types: `retain` (`batch_retain`), `graph_maintenance`, `consolidation`,
 `refresh_mental_model`, `webhook_delivery`, `session_sync` and `delete_documents`. A queued task of another type
@@ -108,10 +123,44 @@ hindsight-api check-config --env-file .env
 ```
 
 `check-config` uses only the variables in the file (`KEY=VALUE` lines; a line that starts with `export` is
-skipped) and prints `ok` or the first setting it refuses. Other
-changes:
+skipped) and prints `ok` or the first setting it refuses. **`ok` does not mean that every setting has an effect.**
+It does not check:
+- the LLM providers of single operations, and `HINDSIGHT_API_TOKENIZER_ENCODING` (only `o200k_base` and
+  `cl100k_base` work). The server refuses these when it starts, after it has migrated the database, so make the
+  first start on [a copy](#2-test-side-by-side-on-a-copy);
+- `HINDSIGHT_API_RETAIN_BATCH_ENABLED=true` and `HINDSIGHT_API_RETAIN_ENTITY_LOOKUP=full`. The server starts with
+  them, and then retains fail. Remove them;
+- the settings in the next section.
+
+#### Settings that are ignored
+
+The port starts with these settings, does nothing with them and logs no warning. Search your configuration for
+them (all start with `HINDSIGHT_API_`):
+
+| Setting | What you lose |
+|---|---|
+| `LLM_1_...`, `LLM_2_...`, `LLM_STRATEGY`, and the same for one operation (`RETAIN_LLM_1_...`) | failover and load balancing: only the main LLM is called, and when it is down, calls fail |
+| `DECISION_MODEL_...`, `RECALL_DECISION_MODEL_...` and the other operations | the decision model is never called |
+| `READ_DATABASE_URL`, `READ_DB_POOL_...` | recall reads from the main database |
+| `DATABASE_CONNECT_HOOK` | no rotating database password (IAM, Entra): the password in the URL is used |
+| `DATABASE_BACKEND=oracle` | the server uses Postgres, without the duplicate check of consolidation and without the LLM request log. Remove it |
+| `OTEL_...` | no traces |
+| `METRICS_...`, `RECALL_DIAGNOSTIC_PHASES`, `LOOP_LAG_...`, `LOOP_WATCHDOG_...`, `PROFILE` | no such metrics or diagnostics |
+| `LOG_FORMAT=json`, `LOG_JSON_FIELDS` | logs stay text (`time=... level=... msg=...`), on stderr |
+| `RETAIN_MAX_CONCURRENT` | Hindsight lets 4 retains write at once by default; the port has no such limit |
+| `ENABLE_KB`, `KB_...`, `ENABLE_FILE_UPLOAD_API`, `FILE_...`, `VLM_...`, `ENABLE_DOCUMENT_EXPORT_API`, `ENABLE_DOCUMENT_IMPORT_API` | the features stay off |
+| `EXTENSION_PASSTHROUGH_HEADERS`, `MIGRATION_ISOLATION`, `MIGRATION_CONCURRENCY` | nothing in the port uses them |
+
+Three more: an API key set to `azure-entra` is sent as it is, not exchanged for a token; `OPENAI_ORG_ID` and
+`OPENAI_PROJECT_ID` are not sent (use `HINDSIGHT_API_LLM_DEFAULT_HEADERS`); of the proxy variables, only
+`HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY` are read.
+
+#### Commands and options
+
 - `hindsight-worker` (a separate worker process) is `hindsight-api worker`, with the same options.
 - `--workers N` is ignored: one process serves all requests. `--daemon` is refused; run it under a supervisor.
+- `--proxy-headers`, `--forwarded-allow-ips` and `--reload` are ignored with a warning.
+- `hindsight-local-mcp` is `hindsight-api` with `HINDSIGHT_API_DATABASE_URL=pg0://hindsight-mcp`.
 
 ### Where your data lives
 
