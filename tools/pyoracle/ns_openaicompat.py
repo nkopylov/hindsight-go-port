@@ -120,6 +120,41 @@ def _call(a):
     return asyncio.run(_run(a))
 
 
+@fn("openaicompat.sdk_env")
+def _sdk_env(a):
+    """One "hi" call of the provider ("openai", "anthropic", ...) with "env" added to the environment, over the
+    real SDK transport: the caller's stub sees the request. Returns the error's text or None."""
+    import os
+
+    provider, env = _arg(a, "provider", str), _arg(a, "env", dict)
+    kwargs = {
+        "provider": provider,
+        "api_key": "k",
+        "base_url": _arg(a, "base_url", str, ""),
+        "model": "m",
+        "timeout": 20.0,
+        "default_headers": _arg(a, "default_headers", dict, None),
+    }
+    if provider == "anthropic":
+        cls = _hs("engine.providers.anthropic_llm").AnthropicLLM
+    else:
+        cls = _hs("engine.providers.openai_compatible_llm").OpenAICompatibleLLM
+
+    async def run():
+        await cls(**kwargs).call(messages=[{"role": "user", "content": "hi"}], max_retries=0, scope="memory")
+
+    before = dict(os.environ)
+    os.environ.update(env)
+    try:
+        asyncio.run(run())
+    except Exception as e:  # noqa: BLE001 - reported to the caller
+        return str(e)
+    finally:
+        os.environ.clear()
+        os.environ.update(before)
+    return None
+
+
 @fn("openaicompat.strip_reasoning_tags")
 def _strip_reasoning_tags(a):
     return _hs("engine.providers.openai_compatible_llm")._strip_reasoning_tags(_arg(a, "text", str))

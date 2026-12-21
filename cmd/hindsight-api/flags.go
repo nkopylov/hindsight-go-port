@@ -1,7 +1,6 @@
 package main
 
 import (
-	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -10,7 +9,11 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 )
 
-const defaultHost = "0.0.0.0"
+const (
+	defaultHost       = "0.0.0.0"
+	defaultDaemonPort = 8888
+	defaultProxies    = "127.0.0.1,::1"
+)
 
 var logLevels = []string{"critical", "error", "warning", "info", "debug", "trace"}
 
@@ -22,12 +25,14 @@ type options struct {
 	accessLog   bool
 	sslKeyfile  string
 	sslCertfile string
+	daemon      bool
+	proxies     string // whose X-Forwarded-* headers count; "" for nobody
 }
 
 // parseFlags reads the command line over the configured defaults. Flags that only make sense
-// for a multi-process or self-daemonizing server are accepted and ignored with a warning, except
-// --daemon, which is refused.
-func parseFlags(args []string, cfg *config.Config, stderr io.Writer) (options, error) {
+// for a multi-process server are accepted and ignored with a warning. A daemon listens on 127.0.0.1:8888 unless
+// the address was chosen; HINDSIGHT_API_PORT does not count as chosen, as in the original.
+func parseFlags(args, environ []string, cfg *config.Config, stderr io.Writer) (options, error) {
 	s := &cfg.Static
 	o := options{host: defaultHost, port: s.Port, logLevel: s.LogLevel, workers: s.Workers, accessLog: s.AccessLog}
 	if s.Host != nil {
@@ -42,11 +47,11 @@ func parseFlags(args []string, cfg *config.Config, stderr io.Writer) (options, e
 	fs.IntVar(&o.workers, "workers", o.workers, "Accepted and ignored: one process serves all requests (env: HINDSIGHT_API_WORKERS)")
 	fs.BoolFunc("access-log", "Enable access log (env: HINDSIGHT_API_ACCESS_LOG)", func(string) error { o.accessLog = true; return nil })
 	fs.BoolFunc("no-access-log", "Disable access log (overrides env and default)", func(string) error { o.accessLog = false; return nil })
-	proxyHeaders := fs.Bool("proxy-headers", false, "Accepted and ignored")
-	forwarded := fs.String("forwarded-allow-ips", "", "Accepted and ignored")
+	proxyHeaders := fs.Bool("proxy-headers", false, "Take the client address and scheme from X-Forwarded-For and X-Forwarded-Proto")
+	forwarded := fs.String("forwarded-allow-ips", "", "Comma-separated addresses and networks trusted with proxy headers, or * (default "+defaultProxies+", env: FORWARDED_ALLOW_IPS)")
 	fs.StringVar(&o.sslKeyfile, "ssl-keyfile", "", "SSL key file")
 	fs.StringVar(&o.sslCertfile, "ssl-certfile", "", "SSL certificate file")
-	daemon := fs.Bool("daemon", false, "Not supported: run under a supervisor")
+	fs.BoolVar(&o.daemon, "daemon", false, fmt.Sprintf("Run in the background on port %d; output goes to HINDSIGHT_API_DAEMON_LOG (default ~/.hindsight/daemon.log)", defaultDaemonPort))
 	idle := fs.Int("idle-timeout", 0, "Deprecated and ignored")
 	if err := fs.Parse(args); err != nil {
 		return o, err
@@ -57,8 +62,15 @@ func parseFlags(args []string, cfg *config.Config, stderr io.Writer) (options, e
 	if !slices.Contains(logLevels, o.logLevel) {
 		return o, fmt.Errorf("argument --log-level: invalid choice: '%s' (choose from %v)", o.logLevel, logLevels)
 	}
-	if *daemon {
-		return o, errors.New("--daemon is not supported: run hindsight-api under a supervisor (systemd)")
+	if o.daemon || lastValue(environ, envDaemonChild) == "1" {
+		explicit := map[string]bool{}
+		fs.Visit(func(f *flag.Flag) { explicit[f.Name] = true })
+		if !explicit["port"] {
+			o.port = defaultDaemonPort
+		}
+		if !explicit["host"] && s.Host == nil {
+			o.host = "127.0.0.1"
+		}
 	}
 	if *idle != 0 {
 		_, _ = fmt.Fprintf(stderr, "--idle-timeout %d is ignored: the daemon no longer auto-exits when idle.\n", *idle)
@@ -69,8 +81,16 @@ func parseFlags(args []string, cfg *config.Config, stderr io.Writer) (options, e
 	if *reload {
 		_, _ = fmt.Fprintln(stderr, "--reload is ignored")
 	}
-	if *proxyHeaders || *forwarded != "" {
-		_, _ = fmt.Fprintln(stderr, "--proxy-headers and --forwarded-allow-ips are ignored: X-Forwarded-* headers are not applied")
+	switch {
+	case *proxyHeaders && *forwarded != "":
+		o.proxies = *forwarded
+	case *proxyHeaders:
+		o.proxies = defaultProxies
+		if v, ok := lookup(environ, "FORWARDED_ALLOW_IPS"); ok {
+			o.proxies = v
+		}
+	case *forwarded != "":
+		_, _ = fmt.Fprintln(stderr, "--forwarded-allow-ips has no effect without --proxy-headers")
 	}
 	return o, nil
 }

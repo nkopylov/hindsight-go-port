@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
-	"path/filepath"
 	"slices"
 	"strings"
 	"syscall"
@@ -180,14 +179,14 @@ func TestDeferJitter(t *testing.T) {
 }
 
 func TestParseFlagsDefaults(t *testing.T) {
-	o, err := parseFlags(nil, loadCfg(t, "HINDSIGHT_API_PORT=9001", "HINDSIGHT_API_WORKERS=3"), io.Discard)
+	o, err := parseFlags(nil, nil, loadCfg(t, "HINDSIGHT_API_PORT=9001", "HINDSIGHT_API_WORKERS=3"), io.Discard)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if o.host != "0.0.0.0" || o.port != 9001 || o.workers != 3 || o.logLevel != "info" || o.accessLog {
 		t.Fatalf("%+v", o)
 	}
-	o, _ = parseFlags(nil, loadCfg(t, "HINDSIGHT_API_HOST=127.0.0.1", "HINDSIGHT_API_ACCESS_LOG=true", "HINDSIGHT_API_LOG_LEVEL=debug"), io.Discard)
+	o, _ = parseFlags(nil, nil, loadCfg(t, "HINDSIGHT_API_HOST=127.0.0.1", "HINDSIGHT_API_ACCESS_LOG=true", "HINDSIGHT_API_LOG_LEVEL=debug"), io.Discard)
 	if o.host != "127.0.0.1" || !o.accessLog || o.logLevel != "debug" {
 		t.Fatalf("%+v", o)
 	}
@@ -196,13 +195,16 @@ func TestParseFlagsDefaults(t *testing.T) {
 func TestParseFlagsOverrides(t *testing.T) {
 	var stderr strings.Builder
 	o, err := parseFlags([]string{"--host", "::1", "--port=9", "--workers", "4", "--access-log", "--no-access-log",
-		"--log-level", "trace", "--idle-timeout", "5", "--proxy-headers", "--forwarded-allow-ips", "*", "--reload"},
+		"--log-level", "trace", "--idle-timeout", "5", "--proxy-headers", "--forwarded-allow-ips", "*", "--reload"}, nil,
 		loadCfg(t, "HINDSIGHT_API_ACCESS_LOG=true"), &stderr)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if o.host != "::1" || o.port != 9 || o.workers != 4 || o.accessLog || o.logLevel != "trace" {
 		t.Fatalf("%+v", o)
+	}
+	if o.proxies != "*" || o.daemon {
+		t.Errorf("%+v", o)
 	}
 	for _, want := range []string{
 		"--idle-timeout 5 is ignored: the daemon no longer auto-exits when idle.",
@@ -214,15 +216,62 @@ func TestParseFlagsOverrides(t *testing.T) {
 	}
 }
 
+func TestParseFlagsDaemon(t *testing.T) {
+	child := []string{envDaemonChild + "=1"}
+	for _, c := range []struct {
+		args, environ []string
+		cfg           string
+		host          string
+		port          int
+	}{
+		{[]string{"--daemon"}, nil, "HINDSIGHT_API_PORT=9001", "127.0.0.1", 8888},
+		{nil, child, "HINDSIGHT_API_PORT=9001", "127.0.0.1", 8888},
+		{[]string{"--daemon", "--port", "9002", "--host", "0.0.0.0"}, nil, "HINDSIGHT_API_PORT=9001", "0.0.0.0", 9002},
+		{[]string{"--daemon"}, nil, "HINDSIGHT_API_HOST=::1", "::1", 8888},
+	} {
+		if o, err := parseFlags(c.args, c.environ, loadCfg(t, c.cfg), io.Discard); err != nil || o.host != c.host || o.port != c.port {
+			t.Errorf("%v %v: %+v, %v", c.args, c.environ, o, err)
+		}
+	}
+}
+
+func TestParseFlagsProxies(t *testing.T) {
+	for _, c := range []struct {
+		args, environ []string
+		want          string
+	}{
+		{nil, []string{"FORWARDED_ALLOW_IPS=*"}, ""},
+		{[]string{"--proxy-headers"}, nil, "127.0.0.1,::1"},
+		{[]string{"--proxy-headers"}, []string{"FORWARDED_ALLOW_IPS=10.0.0.1"}, "10.0.0.1"},
+		{[]string{"--proxy-headers", "--forwarded-allow-ips", "10.0.0.2"}, []string{"FORWARDED_ALLOW_IPS=10.0.0.1"}, "10.0.0.2"},
+	} {
+		if o, err := parseFlags(c.args, c.environ, loadCfg(t), io.Discard); err != nil || o.proxies != c.want {
+			t.Errorf("%v %v: %q, %v", c.args, c.environ, o.proxies, err)
+		}
+	}
+}
+
+func TestFollowAllProxy(t *testing.T) {
+	t.Setenv("HTTP_PROXY", "")
+	t.Setenv("HTTPS_PROXY", "")
+	got, err := followAllProxy([]string{"ALL_PROXY=socks5://p:1", "https_proxy=http://q:2"})
+	if err != nil || !slices.Equal(got, []string{"ALL_PROXY=socks5://p:1", "https_proxy=http://q:2", "HTTP_PROXY=socks5://p:1"}) ||
+		os.Getenv("HTTP_PROXY") != "socks5://p:1" || os.Getenv("HTTPS_PROXY") != "" {
+		t.Errorf("%q, %v", got, err)
+	}
+	if got, err := followAllProxy([]string{"A=1"}); err != nil || len(got) != 1 {
+		t.Errorf("%q, %v", got, err)
+	}
+}
+
 func TestParseFlagsErrors(t *testing.T) {
 	for _, args := range [][]string{
 		{"--log-level", "verbose"},
 		{"--port", "abc"},
 		{"--workers", "1.5"},
-		{"--daemon"},
 		{"--bogus"},
 	} {
-		if _, err := parseFlags(args, loadCfg(t), io.Discard); err == nil {
+		if _, err := parseFlags(args, nil, loadCfg(t), io.Discard); err == nil {
 			t.Errorf("%v accepted", args)
 		}
 	}
@@ -263,21 +312,6 @@ func TestReleasedPortIsWaitedFor(t *testing.T) {
 	}()
 	if err := waitForPort("127.0.0.1", port, 3*time.Second, 50*time.Millisecond); err != nil {
 		t.Fatalf("port released during the grace period: %v", err)
-	}
-}
-
-func TestDotEnvIsNotRead(t *testing.T) {
-	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, ".env"), []byte("HINDSIGHT_API_PORT=1234\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	t.Chdir(dir)
-	cfg, err := loadConfig([]string{"HINDSIGHT_API_LOG_LEVEL=info"})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if cfg.Static.Port != 8888 {
-		t.Fatalf("port %d: .env was read", cfg.Static.Port)
 	}
 }
 

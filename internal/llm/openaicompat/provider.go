@@ -217,6 +217,7 @@ func New(o Options) (*LLM, error) {
 	if !slices.ContainsFunc(l.headers, func(h [2]string) bool { return strings.EqualFold(h[0], "user-agent") }) {
 		l.headers = append(l.headers, [2]string{"User-Agent", "hindsight/openai-compatible/" + version.API})
 	}
+	l.headers = withSDKHeaders(l.headers)
 	return l, nil
 }
 

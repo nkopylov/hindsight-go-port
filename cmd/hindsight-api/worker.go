@@ -265,6 +265,7 @@ func runWorker(args, environ []string, stdout, stderr io.Writer) int {
 		return 2
 	}
 	slog.SetDefault(slog.New(slog.NewTextHandler(stderr, &slog.HandlerOptions{Level: slogLevel(cfg.Static.LogLevel)})))
+	warnIgnored(environ)
 	filterCfg := cfg.Static
 	filterCfg.WorkerEnabled = true
 	filterCfg.WorkerID = &o.workerID

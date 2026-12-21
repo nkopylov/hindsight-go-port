@@ -22,8 +22,9 @@ upstream does), retries for about a minute, and exits if `pg0` is not installed.
 
 ## Configure the models
 
-The server reads the original's `HINDSIGHT_API_*` variables from the process environment. It does not read a
-`.env` file itself; `docker compose` does. The main ones:
+The server reads the original's `HINDSIGHT_API_*` variables from the environment and from a `.env` file in the
+directory it starts in, or the nearest directory above. The file wins over the environment, and the log says which
+file was read. The main ones:
 
 | Variable | What | Values |
 |---|---|---|
@@ -42,13 +43,14 @@ Pick the embedding model before you store anything. The first start fixes the ve
 (1536 for `text-embedding-3-small`, 768 for `nomic-embed-text`). A later start with a model of another
 dimension is refused while memories exist. Changing the model also means starting from an empty database.
 
-`hindsight-api check-config --env-file FILE` checks a configuration without starting the server. A wrong chat
-key does not stop the server: it logs `LLM connection verification failed` and starts, and retain fails later.
+`hindsight-api check-config` checks the configuration without starting the server: the environment and the `.env` of
+the current directory, or only a file with `--env-file FILE`. It warns about settings that have no effect.
+A wrong chat key does not stop the server: it logs `LLM connection verification failed` and starts, and retain fails later.
 Look for that line in the log after the first start.
 
-The examples below are `.env` files for the compose setup. For the binary, `export` the same variables and
-use `localhost` instead of `host.docker.internal`. With compose, always set both base URLs: the compose file
-points them at the demo's fake LLM when they are unset.
+The examples below are `.env` files for the compose setup. The binary reads them too when it starts in the same
+directory; then use `localhost` instead of `host.docker.internal`. With compose, always set both base URLs: the
+compose file points them at the demo's fake LLM when they are unset.
 
 **Everything on your machine, with [Ollama](https://ollama.com).** Run `ollama pull qwen3:1.7b` and
 `ollama pull nomic-embed-text` first. This example was run end to end: retain, recall and reflect. Retain of

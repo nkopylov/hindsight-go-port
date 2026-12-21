@@ -10,6 +10,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/jackc/pgx/v5"
@@ -19,10 +20,34 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/db/dburl"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pg0"
+	"github.com/nkopylov/hindsight-go-port/internal/dotenv"
 )
 
 func main() {
-	os.Exit(run(os.Args[1:], os.Environ(), os.Stdin, os.Stdout, os.Stderr))
+	environ, err := loadDotenv(os.Environ(), os.Stderr)
+	if err != nil {
+		_, _ = fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+	os.Exit(run(os.Args[1:], environ, os.Stdin, os.Stdout, os.Stderr))
+}
+
+// loadDotenv applies the .env of the working directory or above it, which wins over the environment.
+func loadDotenv(environ []string, stderr io.Writer) ([]string, error) {
+	environ, f, err := dotenv.Apply(".", environ)
+	if err != nil || f == nil {
+		return environ, err
+	}
+	for _, kv := range environ { // the PG* and PG0_* variables are read by libraries
+		k, v, _ := strings.Cut(kv, "=")
+		if slices.Contains(f.Names, k) {
+			if err := os.Setenv(k, v); err != nil {
+				return nil, err
+			}
+		}
+	}
+	_, _ = fmt.Fprintf(stderr, "Read %s\n", f)
+	return environ, nil
 }
 
 type cli struct {

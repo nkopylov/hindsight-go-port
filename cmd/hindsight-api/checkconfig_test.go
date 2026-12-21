@@ -92,16 +92,43 @@ func TestCheckConfigDotenv(t *testing.T) {
 	writeFile(t, filepath.Join(root, "srv", ".env"),
 		"# comment\nexport HINDSIGHT_API_LLM_MODEL=secret-model-value\nHINDSIGHT_API_PORT = 9999\n\nnot a pair\n")
 	code, out := checkConfig(t, "--env-file", prod, "--working-dir", wd)
-	if code == 0 {
-		t.Fatalf(".env in a parent: exit 0\n%s", out)
+	if code != 0 {
+		t.Fatalf(".env in a parent: exit %d\n%s", code, out)
 	}
-	for _, want := range []string{filepath.Join(root, "srv", ".env"), "HINDSIGHT_API_LLM_MODEL", "HINDSIGHT_API_PORT"} {
+	for _, want := range []string{filepath.Join("srv", ".env"), "HINDSIGHT_API_LLM_MODEL", "HINDSIGHT_API_PORT"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("output lacks %q:\n%s", want, out)
 		}
 	}
 	if strings.Contains(out, "secret-model-value") || strings.Contains(out, "9999") {
 		t.Errorf("output shows a .env value:\n%s", out)
+	}
+}
+
+// Without arguments the check sees what a start in the same directory would.
+func TestCheckConfigReadsDotenvLikeStart(t *testing.T) {
+	dir := t.TempDir()
+	writeFile(t, filepath.Join(dir, ".env"), "HINDSIGHT_API_LLM_PROVIDER=nope\n")
+	t.Chdir(dir)
+	var out bytes.Buffer
+	if code := run([]string{"check-config"}, []string{"HINDSIGHT_API_LLM_PROVIDER=mock"}, &out); code == 0 || !strings.Contains(out.String(), "Invalid LLM provider: nope") {
+		t.Errorf("exit %d\n%s", code, out.String())
+	}
+	prod, err := filepath.Abs(writeFile(t, filepath.Join(dir, "service.env"), "HINDSIGHT_API_LLM_PROVIDER=mock\nHINDSIGHT_API_ENABLE_RERANKING=false\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if code, out := checkConfig(t, "--env-file", prod); code == 0 && strings.Contains(out, "reads") {
+		t.Errorf("--env-file alone read the .env:\n%s", out)
+	}
+}
+
+func TestCheckConfigNamesIgnoredSettings(t *testing.T) {
+	prod := filepath.Join("..", "..", "testdata", "prod.env")
+	extra := writeFile(t, filepath.Join(t.TempDir(), "x.env"), "HINDSIGHT_API_OTEL_EXPORTER_OTLP_HEADERS=secret-header\n")
+	code, out := checkConfig(t, "--env-file", prod, "--env-file", extra)
+	if code != 0 || !strings.Contains(out, "warning: HINDSIGHT_API_OTEL_EXPORTER_OTLP_HEADERS set without effect") || strings.Contains(out, "secret-header") {
+		t.Errorf("exit %d\n%s", code, out)
 	}
 }
 

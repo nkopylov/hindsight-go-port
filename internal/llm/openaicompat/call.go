@@ -2,6 +2,7 @@ package openaicompat
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -10,6 +11,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"os"
 	"slices"
 	"strings"
 	"time"
@@ -69,10 +71,7 @@ func exponential(attempt int, initial, maxBackoff float64) float64 {
 }
 
 func (l *LLM) endpoint() string {
-	base := l.baseURL
-	if base == "" {
-		base = "https://api.openai.com/v1"
-	}
+	base := cmp.Or(l.baseURL, os.Getenv("OPENAI_BASE_URL"), "https://api.openai.com/v1")
 	if !strings.HasSuffix(base, "/") {
 		base += "/"
 	}

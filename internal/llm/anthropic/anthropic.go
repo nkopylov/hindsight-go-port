@@ -3,12 +3,14 @@
 package anthropic
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"log/slog"
 	"math/rand/v2"
 	"net"
 	"net/http"
+	"os"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -94,14 +96,12 @@ func New(o Options) *LLM {
 		d := &net.Dialer{Timeout: seconds(min(o.ConnectTimeout, o.Timeout)), KeepAlive: 30 * time.Second}
 		tr.DialContext = d.DialContext
 	}
+	o.DefaultHeaders = append(openaicompat.EnvHeaders("ANTHROPIC_CUSTOM_HEADERS"), o.DefaultHeaders...)
 	return &LLM{opts: o, client: &http.Client{Transport: tr}}
 }
 
 func (l *LLM) endpoint() string {
-	base := l.opts.BaseURL
-	if base == "" {
-		base = defaultBaseURL
-	}
+	base := cmp.Or(l.opts.BaseURL, os.Getenv("ANTHROPIC_BASE_URL"), defaultBaseURL)
 	if !strings.HasSuffix(base, "/") {
 		base += "/"
 	}
