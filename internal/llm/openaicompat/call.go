@@ -2,6 +2,7 @@ package openaicompat
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -10,6 +11,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"os"
 	"slices"
 	"strings"
 	"time"
@@ -69,10 +71,7 @@ func exponential(attempt int, initial, maxBackoff float64) float64 {
 }
 
 func (l *LLM) endpoint() string {
-	base := l.baseURL
-	if base == "" {
-		base = "https://api.openai.com/v1"
-	}
+	base := cmp.Or(l.baseURL, os.Getenv("OPENAI_BASE_URL"), "https://api.openai.com/v1")
 	if !strings.HasSuffix(base, "/") {
 		base += "/"
 	}
@@ -87,13 +86,13 @@ func (l *LLM) endpoint() string {
 	return u
 }
 
-// post sends one attempt, holding the attempt permits and the wall-clock cap for its duration. An
+// attempt runs one exchange, holding the attempt permits and the wall-clock cap for its duration. An
 // attempt that fails with its permits held leaves the task's stage marked ".backoff".
-func (l *LLM) post(ctx context.Context, p llm.CallParams, req request, payload []byte, attempt int) (_ any, err error) {
+func (l *LLM) attempt(ctx context.Context, p llm.CallParams, name string, attempt int, exchange func(context.Context) error) (err error) {
 	if p.AttemptPermits != nil {
 		release, aerr := p.AttemptPermits(ctx)
 		if aerr != nil {
-			return nil, aerr
+			return aerr
 		}
 		defer func() {
 			if s, ok := stage.Get(ctx); err != nil && ok && !strings.HasSuffix(s, ".backoff") {
@@ -102,14 +101,27 @@ func (l *LLM) post(ctx context.Context, p llm.CallParams, req request, payload [
 			release()
 		}()
 	}
-	stage.Set(ctx, fmt.Sprintf("llm.%s.%s.attempt=%d/%d", l.opts.Provider, p.Scope, attempt+1, p.MaxRetries+1))
+	stage.Set(ctx, fmt.Sprintf("llm.%s.%s.attempt=%d/%d", name, p.Scope, attempt+1, p.MaxRetries+1))
 	actx := ctx
 	if l.opts.Timeout > 0 {
 		var cancel context.CancelFunc
 		actx, cancel = context.WithTimeout(ctx, seconds(l.opts.Timeout))
 		defer cancel()
 	}
-	hr, err := http.NewRequestWithContext(actx, http.MethodPost, l.endpoint(), bytes.NewReader(payload))
+	err = exchange(actx)
+	if te := (*llm.TransportError)(nil); errors.As(err, &te) {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		if errors.Is(actx.Err(), context.DeadlineExceeded) {
+			return &llm.TransportError{Class: "TimeoutError", Err: err}
+		}
+	}
+	return err
+}
+
+func (l *LLM) post(ctx context.Context, req request, payload []byte) (any, error) {
+	hr, err := http.NewRequestWithContext(ctx, http.MethodPost, l.endpoint(), bytes.NewReader(payload))
 	if err != nil {
 		return nil, err
 	}
@@ -129,12 +141,6 @@ func (l *LLM) post(ctx context.Context, p llm.CallParams, req request, payload [
 		_ = resp.Body.Close()
 	}
 	if err != nil {
-		if ctx.Err() != nil {
-			return nil, ctx.Err()
-		}
-		if errors.Is(actx.Err(), context.DeadlineExceeded) {
-			return nil, &llm.TransportError{Class: "TimeoutError", Err: err}
-		}
 		var ne net.Error
 		if errors.As(err, &ne) && ne.Timeout() {
 			return nil, &llm.TransportError{Class: "APITimeoutError", Msg: "Request timed out.", Err: err}
@@ -157,6 +163,9 @@ func (l *LLM) post(ctx context.Context, p llm.CallParams, req request, payload [
 // reset defers); a structured reply is repaired locally after a completed generation, and one
 // that stays unparsable is re-requested.
 func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
+	if l.ollamaNative(p) {
+		return l.callOllama(ctx, p)
+	}
 	start := clock.MonoNow()
 	req := l.buildRequest(ctx, p)
 	text, err := pyjson.Dumps(req.body, pyjson.Options{Separators: &[2]string{",", ":"}})
@@ -169,7 +178,11 @@ func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 	for attempt := 0; attempt <= p.MaxRetries; attempt++ {
 		attemptStart := clock.MonoNow()
 		last := attempt >= p.MaxRetries
-		resp, err := l.post(ctx, p, req, payload, attempt)
+		var resp any
+		err := l.attempt(ctx, p, l.opts.Provider, attempt, func(ctx context.Context) (err error) {
+			resp, err = l.post(ctx, req, payload)
+			return err
+		})
 		if err != nil {
 			var te *llm.TransportError
 			var sf *statusFailure

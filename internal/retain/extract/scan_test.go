@@ -85,3 +85,38 @@ func TestScanExtractionReadsEachPieceWholeAndMapsItsFactsBack(t *testing.T) {
 		t.Fatalf("usage %d", got)
 	}
 }
+
+// An append's piece shows extraction the earlier turns the relate call picked, also with neighbour
+// context off (upstream #7771).
+func TestScanAppendShowsTheEarlierTurnsItGoesBackTo(t *testing.T) {
+	fake := &relateLLM{turns: []any{int64(0)}}
+	x := &Extractor{LLM: fake, Provider: "fake", Model: "fake-model",
+		Settings: settingsForEnv(t, map[string]string{"HINDSIGHT_API_RETAIN_CHUNKING": "scan", "HINDSIGHT_API_RETAIN_CHUNK_CONTEXT_TOKENS": "0"})}
+	earlier := `{"role": "user", "content": "The oven light is broken."}` + "\n" + `{"role": "user", "content": "Also buy rice."}`
+	res, err := x.FromContents(context.Background(), []Content{
+		{Content: `{"role": "user", "content": "I fixed the first thing."}`, EarlierText: earlier}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(fake.extracted) != 1 || !strings.Contains(fake.extracted[0], "#0 user: The oven light is broken.") ||
+		strings.Contains(fake.extracted[0], "buy rice") {
+		t.Fatalf("extraction read %q", fake.extracted)
+	}
+	if got := res.Usage.TotalTokens; got != 101+11 {
+		t.Fatalf("usage %d", got)
+	}
+}
+
+type relateLLM struct {
+	turns     []any
+	extracted []string
+}
+
+func (l *relateLLM) Call(_ context.Context, r llm.Request) (llm.Result, error) {
+	if r.Scope == scan.RelateScope {
+		v, err := r.ResponseFormat.(llm.ReplyModel).Validate(omap("turns", l.turns))
+		return llm.Result{Content: v, Usage: llm.TokenUsage{InputTokens: 10, OutputTokens: 1, TotalTokens: 11}}, err
+	}
+	l.extracted = append(l.extracted, r.Messages[len(r.Messages)-1].Content)
+	return factsReply(100, "fact")()
+}

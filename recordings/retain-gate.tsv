@@ -111,3 +111,4 @@ RM10-labels-text-map	retain-modes	hsfakellm	exact-fake	exact-retain	recordings/r
 RM11-labels-only	retain-modes	hsfakellm	exact-fake	exact-retain	recordings/retain-modes/RM11-labels-only	recordings/record-runs/RM11-labels-only	3	4
 RM12-no-document-text	retain-modes	hsfakellm	exact-fake	exact-retain	recordings/retain-modes/RM12-no-document-text	recordings/record-runs/RM12-no-document-text	4	8
 RM13-strategies	retain-modes	hsfakellm	exact-fake	exact-retain	recordings/retain-modes/RM13-strategies	recordings/record-runs/RM13-strategies	3	6
+RM14-scan-append	retain-modes	hsfakellm	exact-fake	exact-retain	recordings/retain-modes/RM14-scan-append	recordings/record-runs/RM14-scan-append	9	37

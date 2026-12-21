@@ -1,0 +1,14 @@
+{
+  "properties": {
+    "turns": {
+      "description": "ids of the earlier turns the NEW turns need, most needed first",
+      "items": {
+        "type": "integer"
+      },
+      "title": "Turns",
+      "type": "array"
+    }
+  },
+  "title": "Related",
+  "type": "object"
+}

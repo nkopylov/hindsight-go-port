@@ -79,11 +79,11 @@ a re-ask succeeds; an identical provider retry is not a re-ask, hence `prose:1` 
 come from `inject_error` (RF08): hsreplay's record mode retries those itself, so a fake 429 never reaches
 the server.
 
-`retain-modes/` RM01–RM13 (P2.34) run retain outside the production configuration, recorded by Python against
+`retain-modes/` RM01–RM13 (P2.34) and RM14 (1.4.0) run retain outside the production configuration, recorded by Python against
 `hsfakellm` (`exact-fake`) into `recordings/retain-modes/` and replayed under `exact-retain`: the verbose,
 verbatim, custom (instructions with braces) and chunks modes, provider `none`, strict schema with and without
 the string pattern, causal links off, optional dimensions, entity labels (value, multi-values, text,
-multi-text, nested map, tag projection, labels-only, legacy keys), `store_document_text=false` and named retain
+multi-text, nested map, tag projection, labels-only, legacy keys), `store_document_text=false`, scan chunking with appends and named retain
 strategies. Server-wide switches are set by `restart_server` env, bank settings by `PATCH .../config`. The fake
 fills a `labels` object from the fact: the allowed values its text names, its entities for free text, one map
 object when it has entities. 1.3.0 has no neighbour-chunk context (`retain_chunk_context_tokens` came later),

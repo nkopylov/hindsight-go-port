@@ -55,6 +55,22 @@ def _routing_app():
     return _STATE["app"], _STATE["loop"]
 
 
+@fn("routing.proxy_headers")
+def _proxy_headers(a):
+    """uvicorn's ProxyHeadersMiddleware: the client and the scheme the application sees."""
+    from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
+
+    seen = {}
+
+    async def app(scope, receive, send):
+        seen.update(client=list(scope["client"]), scheme=scope["scheme"])
+
+    headers = [(k.lower().encode(), v.encode()) for k, v in _arg(a, "headers", list)]
+    scope = {"type": "http", "client": (_arg(a, "peer", str), 5000), "scheme": "http", "headers": headers}
+    asyncio.run(ProxyHeadersMiddleware(app, _arg(a, "allow", str))(scope, None, None))
+    return seen
+
+
 @fn("routing.match")
 def _match(a):
     """One request through the reference router: method, raw (still percent-encoded, ASCII) path,
@@ -70,7 +86,7 @@ def _match(a):
         "asgi": {"version": "3.0", "spec_version": "2.4"},
         "http_version": "1.1",
         "method": method,
-        "scheme": "http",
+        "scheme": _arg(a, "scheme", str, "http"),
         "path": path,
         "raw_path": raw.encode("ascii"),
         "root_path": "",

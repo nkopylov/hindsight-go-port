@@ -85,7 +85,8 @@ steps:
     http: {method: GET, path: /version}
   - dump:
   - advance_clock: {by: "1h"}
-  - restart_server: {}
+  # Python 1.4.0 ends the first maintenance tick, and with it the reconcile, when sessions are on (DV-S5).
+  - restart_server: {env: {HINDSIGHT_API_ENABLE_SESSIONS: "false"}}
   - name: config-no-consolidation
     http:
       method: PATCH

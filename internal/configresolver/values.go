@@ -71,9 +71,9 @@ func normalizeKey(k string) string {
 	return k
 }
 
-// normalizeDict is normalize_config_dict: keys normalized, a later duplicate replaces the value
+// NormalizeDict is normalize_config_dict: keys normalized, a later duplicate replaces the value
 // in the position of the first.
-func normalizeDict(m *pyjson.OrderedMap) *pyjson.OrderedMap {
+func NormalizeDict(m *pyjson.OrderedMap) *pyjson.OrderedMap {
 	out := pyjson.NewOrderedMap()
 	for k, v := range m.All() {
 		out.Set(normalizeKey(k), v)

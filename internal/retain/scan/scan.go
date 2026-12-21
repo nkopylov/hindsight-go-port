@@ -27,11 +27,23 @@ const (
 	RepeatedLineTurns  = 5
 	MinPieceTurns      = 3
 	OutlineWindowTurns = 1000
-	// Scope is the split call's LLM scope.
-	Scope = "retain_scan_split"
+	// AppendChunkChars bounds what an append re-reads: past it the new turns start a chunk of their own.
+	AppendChunkChars = 4_000
+	// RelatedContextChars bounds the earlier turns an append shows extraction.
+	RelatedContextChars = 8_000
+	// RelateWindowTurns is how many earlier turns the relate call sees the outline of.
+	RelateWindowTurns = 80
+	RelateNewChars    = 12_000
+	// Scope is the split call's LLM scope, RelateScope the relate call's.
+	Scope         = "retain_scan_split"
+	RelateScope   = "retain_scan_relate"
+	relatedHeader = "(Earlier turns of this conversation that the Content goes back to; not contiguous, by turn id.)"
 )
 
-var splitPrompt = prompts.Text("retain/scan_split")
+var (
+	splitPrompt  = prompts.Text("retain/scan_split")
+	relatePrompt = prompts.Text("retain/scan_relate")
+)
 
 // Turn is one turn of a conversation: its role, its text and its timestamp ("" when absent).
 type Turn struct {
@@ -233,8 +245,8 @@ func Applies(chunking, mode string, batchEnabled bool) bool {
 // on a bank that scan chunking applies to.
 func ReadsWholeDocument(applies bool, content string) bool { return applies && IsConversation(content) }
 
-// Ask is one split call: the prompt in, the start turns out.
-type Ask func(ctx context.Context, prompt string) ([]int, error)
+// Ask is one split or relate call: the prompt in, the turn ids of the reply out.
+type Ask func(ctx context.Context, prompt string, format Format) ([]int, error)
 
 // SplitPieces asks where each piece of work starts, one call per window of OutlineWindowTurns
 // turns (global turn ids), and turns the answers into pieces.
@@ -258,7 +270,7 @@ func SplitPieces(ctx context.Context, turns []Turn, ask Ask) ([][]int, error) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			splits[k], errs[k] = ask(ctx, prompt)
+			splits[k], errs[k] = ask(ctx, prompt, SplitFormat())
 		}()
 	}
 	wg.Wait()
@@ -299,39 +311,121 @@ func PieceTexts(ctx context.Context, content string, ask Ask) ([]string, error) 
 	return out, nil
 }
 
-// Format is the Split response model: starts, a list of ints (Pydantic lax).
-type Format struct{ *jsonschema.Schema }
+// RelatedContext are the earlier turns that content's turns continue, in full and in order, up to
+// RelatedContextChars: one call picks them from the outline of the earlier turns; "" when there is
+// nothing to pick from.
+func RelatedContext(ctx context.Context, earlier, content string, ask Ask) (string, error) {
+	return relatedContext(ctx, earlier, content, RelatedContextChars, ask)
+}
 
-// SplitFormat is the split call's response format.
-func SplitFormat() Format { return Format{jsonschema.ScanSplit()} }
+func relatedContext(ctx context.Context, earlier, content string, limit int, ask Ask) (string, error) {
+	earlierLines, newLines := TurnLines(earlier), TurnLines(content)
+	if len(earlierLines) == 0 || len(newLines) == 0 {
+		return "", nil
+	}
+	repeated := map[string]bool{}
+	for _, ln := range newLines {
+		repeated[ln] = true
+	}
+	turns, err := ParseTurns(slices.DeleteFunc(earlierLines, func(ln string) bool { return repeated[ln] }))
+	if err != nil || len(turns) == 0 {
+		return "", err
+	}
+	newTurns, err := ParseTurns(newLines)
+	if err != nil {
+		return "", err
+	}
+	texts := make([]string, len(newTurns))
+	for i, t := range newTurns {
+		texts[i] = t.Role + ": " + t.Text
+	}
+	first := max(0, len(turns)-RelateWindowTurns)
+	prompt, err := pyfmt.Format(relatePrompt, nil, map[string]any{"n": len(turns) - first,
+		"outline": Outline(turns[first:], first), "new": pyfmt.Slice(strings.Join(texts, "\n"), 0, RelateNewChars)})
+	if err != nil {
+		return "", err
+	}
+	picked, err := ask(ctx, prompt, RelateFormat())
+	if err != nil {
+		return "", err
+	}
+	var chosen []int
+	seen, size := map[int]bool{}, 0
+	for _, i := range picked {
+		if seen[i] || i < first || i >= len(turns) {
+			continue
+		}
+		seen[i] = true
+		if n := pyfmt.Len(turns[i].Text); size+n <= limit {
+			chosen = append(chosen, i)
+			size += n
+		}
+	}
+	if len(chosen) == 0 {
+		return "", nil
+	}
+	slices.Sort(chosen)
+	out := []string{relatedHeader}
+	for _, i := range chosen {
+		t := turns[i]
+		at := ""
+		if t.At != "" {
+			at = " " + pyfmt.Slice(t.At, 0, 16)
+		}
+		out = append(out, fmt.Sprintf("#%d %s%s: %s", i, t.Role, at, t.Text))
+	}
+	return strings.Join(out, "\n"), nil
+}
+
+// Format is a response model with one list of turn ids (Pydantic lax ints).
+type Format struct {
+	*jsonschema.Schema
+	Scope    string
+	field    string
+	optional bool
+}
+
+// SplitFormat is Split: where each piece starts.
+func SplitFormat() Format {
+	return Format{Schema: jsonschema.ScanSplit(), Scope: Scope, field: "starts"}
+}
+
+// RelateFormat is Related: the earlier turns the new ones need; a reply without the list picks none.
+func RelateFormat() Format {
+	return Format{Schema: jsonschema.ScanRelate(), Scope: RelateScope, field: "turns", optional: true}
+}
 
 var intString = regexp.MustCompile(`^[+-]?[0-9]+(?:_[0-9]+)*(?:\.0*)?$`)
 
-// Validate is Split.model_validate: the start turns as []int (a value past int64 is -1, which no
-// piece bound takes).
-func (Format) Validate(v any) (any, error) {
+// Validate is the model's model_validate: the turn ids as []int (a value past int64 is -1, which
+// names no turn).
+func (f Format) Validate(v any) (any, error) {
+	name := f.FormatName()
 	fail := func(e pyerrors.LineError) error {
-		return &pyerrors.ValidationError{Title: "Split", Errors: []pyerrors.LineError{e}}
+		return &pyerrors.ValidationError{Title: name, Errors: []pyerrors.LineError{e}}
 	}
 	m, ok := v.(*pyjson.OrderedMap)
 	if !ok {
 		return nil, fail(pyerrors.LineError{Type: "model_type", Input: v,
-			Msg: "Input should be a valid dictionary or instance of Split"})
+			Msg: "Input should be a valid dictionary or instance of " + name})
 	}
-	raw, has := m.Get("starts")
+	raw, has := m.Get(f.field)
+	if !has && f.optional {
+		return []int{}, nil
+	}
 	if !has {
-		return nil, fail(pyerrors.LineError{Type: "missing", Loc: []any{"starts"}, Input: m, Msg: "Field required"})
+		return nil, fail(pyerrors.LineError{Type: "missing", Loc: []any{f.field}, Input: m, Msg: "Field required"})
 	}
 	l, ok := raw.([]any)
 	if !ok {
-		return nil, fail(pyerrors.LineError{Type: "list_type", Loc: []any{"starts"}, Input: raw, Msg: "Input should be a valid list"})
+		return nil, fail(pyerrors.LineError{Type: "list_type", Loc: []any{f.field}, Input: raw, Msg: "Input should be a valid list"})
 	}
 	out := make([]int, len(l))
 	var errs []pyerrors.LineError
 	for i, x := range l {
 		n, e := laxInt(x)
 		if e != nil {
-			e.Loc = []any{"starts", i}
+			e.Loc = []any{f.field, i}
 			errs = append(errs, *e)
 			continue
 		}
@@ -341,7 +435,7 @@ func (Format) Validate(v any) (any, error) {
 		}
 	}
 	if errs != nil {
-		return nil, &pyerrors.ValidationError{Title: "Split", Errors: errs}
+		return nil, &pyerrors.ValidationError{Title: name, Errors: errs}
 	}
 	return out, nil
 }

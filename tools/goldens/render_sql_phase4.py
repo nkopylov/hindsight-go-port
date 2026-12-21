@@ -546,14 +546,24 @@ async def _(c, b):
     await _maint(b)._purge_expired("llm_requests", "started_at", 1)
 
 
-@case("retention_session_moments", f"{MAINT}._purge_expired", [("schemas_with_expired_rows", _rows({"s": "public"})), ("WITH expired", 0)])
-async def _(c, b):
-    await _maint(b)._purge_expired("session_moments", "at", 7)
+# Session retention is per bank (1.4.0): one read of the banks with their own window, then one purge per window.
+_OWN = [("schemas_with_expired_rows", _rows({"s": "public"})), ("WITH expired", 0),
+        ("ILIKE '%session_retention_days%'", _rows({"bank_id": BANK, "config": {"session_retention_days": 3}}))]
 
 
-@case("retention_session_turns", f"{MAINT}._purge_expired", [("schemas_with_expired_rows", _rows({"s": "public"})), ("WITH expired", 0)])
+@case("retention_session_moments", f"{MAINT}._purge_expired_sessions", _OWN)
 async def _(c, b):
-    await _maint(b)._purge_expired("session_turns", "created_at", 7)
+    await _maint(b)._purge_expired_sessions("session_moments", "at", 7)
+
+
+@case("retention_session_turns", f"{MAINT}._purge_expired_sessions", _OWN)
+async def _(c, b):
+    await _maint(b)._purge_expired_sessions("session_turns", "created_at", 7)
+
+
+@case("retention_session_turns_server_window", f"{MAINT}._purge_expired_sessions", _OWN[:2])
+async def _(c, b):
+    await _maint(b)._purge_expired_sessions("session_turns", "created_at", 7)
 
 
 @case("operation_cleanup", f"{MAINT}._run_operation_cleanup", [("schemas_with_expired_operations", _rows({"s": "public"}))])

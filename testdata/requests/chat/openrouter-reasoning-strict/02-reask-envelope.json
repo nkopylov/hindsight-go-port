@@ -6,7 +6,7 @@
   "authorization": "Bearer <key>",
   "content-type": "application/json",
   "http-referer": "https://github.com/vectorize-io/hindsight",
-  "user-agent": "hindsight/openai-compatible/1.3.3",
+  "user-agent": "hindsight/openai-compatible/1.4.0",
   "x-openrouter-title": "Hindsight"
  },
  "body": {

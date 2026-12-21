@@ -367,6 +367,18 @@ func TestRetainCompletedWebhookUpstream(t *testing.T) {
 		w.wantDeliveries(1)
 	})
 
+	t.Run("a changed document sends one event over several delta batches", func(t *testing.T) {
+		w := openRetainWebhookEnv(t, "wh-delta", "HINDSIGHT_API_RETAIN_CHUNK_BATCH_SIZE=1", "HINDSIGHT_API_RETAIN_CHUNK_SIZE=200")
+		kept := strings.Repeat("Alice works at Google. ", 8)
+		body := func(name string) string {
+			return kept + "\n\n" + strings.Repeat(name+" works at Amazon. ", 8) + "\n\n" + strings.Repeat(name+" lives in Paris. ", 8)
+		}
+		w.retain([]pipeline.Item{docItem(body("Bob"), "doc-delta")}, "op-delta-1", false)
+		w.wantDeliveries(1)
+		w.retain([]pipeline.Item{docItem(body("Eve"), "doc-delta")}, "op-delta-2", false)
+		w.wantDeliveries(2)
+	})
+
 	t.Run("test_retain_fires_outbox_once_across_packed_sub_batches", func(t *testing.T) {
 		w := openRetainWebhookEnv(t, "wh-packed", "HINDSIGHT_API_RETAIN_BATCH_TOKENS=12")
 		var items []pipeline.Item

@@ -61,6 +61,7 @@ func (r *recorder) RoundTrip(req *http.Request) (*http.Response, error) {
 		k = strings.ToLower(k)
 		switch {
 		case slices.Contains(dropHeaders, k), strings.HasPrefix(k, "x-stainless-"):
+		case strings.HasSuffix(req.URL.Path, "/api/chat") && k != "authorization": // those goldens hold no session headers
 		case k == "authorization":
 			h[k] = "Bearer <key>"
 		default:
@@ -78,6 +79,9 @@ func (r *recorder) RoundTrip(req *http.Request) (*http.Response, error) {
 	out := `{"id":"chatcmpl-golden","object":"chat.completion","created":0,"model":"m","choices":[{"index":0,` +
 		`"message":{"role":"assistant","content":` + string(content) + `},"finish_reason":"stop"}],` +
 		`"usage":{"prompt_tokens":1,"completion_tokens":1,"total_tokens":2}}`
+	if strings.HasSuffix(req.URL.Path, "/api/chat") {
+		out = `{"message":{"role":"assistant","content":` + string(content) + `},"done_reason":"stop","prompt_eval_count":1,"eval_count":1}`
+	}
 	return &http.Response{StatusCode: 200, Header: http.Header{"Content-Type": {"application/json"}},
 		Body: io.NopCloser(strings.NewReader(out)), Request: req}, nil
 }
@@ -193,15 +197,11 @@ func retainSchema(t *testing.T) *jsonschema.Schema {
 // the retain schema, retain_max_completion_tokens and the retain temperature) produce the
 // requests of the P2.4 goldens for every openai-compatible case: soft and strict, reasoning and
 // not, json mode on and off, enforce-schema, OpenRouter routing, groq seed/tier, prompt_cache_key.
-// Ollama's structured calls go to /v1 instead of the native /api/chat (P2-DV-11).
 func TestRequestGolden(t *testing.T) {
 	schema := retainSchema(t)
 	for _, gc := range chatCases(t) {
 		t.Run(gc.Case, func(t *testing.T) {
 			l, cfg, rec := newGoldenLLM(t, gc)
-			if gc.Env["HINDSIGHT_API_LLM_PROVIDER"] == "ollama" {
-				t.Skip("structured ollama calls use /v1, not the native /api/chat (P2-DV-11)")
-			}
 			ctx := llm.WithTraceContext(context.Background(), &llm.TraceContext{TraceID: goldenTraceID})
 			for _, step := range extractSteps {
 				in := messagesOf(t, readGolden(t, inputsCase, step))

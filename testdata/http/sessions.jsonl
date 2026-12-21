@@ -44,6 +44,24 @@
 {"id": "ses-search-bad-role", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/search?q=x&role=tool"}
 {"id": "ses-search-window", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/search?q=rounding&start_date=2000-01-01T00:00:00&end_date=2001-01-01T00:00:00Z"}
 {"id": "ses-search-limit", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/search?q=rounding%20ledger&limit=1"}
+{"id": "ses-activity-missing-bank", "method": "GET", "path": "/v1/default/banks/l6-none/sessions/activity"}
+{"id": "ses-activity", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/activity"}
+{"id": "ses-activity-any", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/activity?role=any&bucket_minutes=60"}
+{"id": "ses-activity-session", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/activity?session_id=s1&role=assistant"}
+{"id": "ses-activity-tool", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/activity?role=tool&bucket_minutes=1"}
+{"id": "ses-activity-missing-session", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/activity?session_id=s0"}
+{"id": "ses-activity-window", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/activity?start_date=2000-01-01T00:00:00&end_date=2001-01-01T00:00:00Z"}
+{"id": "ses-activity-from", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/activity?start_date=2000-01-01"}
+{"id": "ses-activity-bad-bucket", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/activity?bucket_minutes=0"}
+{"id": "ses-activity-bad-bucket-high", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/activity?bucket_minutes=61"}
+{"id": "ses-activity-bad-role", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/activity?role=robot"}
+{"id": "ses-activity-bad-start", "method": "GET", "path": "/v1/default/banks/l6-ses/sessions/activity?start_date=nope"}
+{"id": "ses-retention-set", "method": "PATCH", "path": "/v1/default/banks/l6-ses/config", "json": {"updates": {"session_retention_days": 45}}}
+{"id": "ses-retention-zero", "method": "PATCH", "path": "/v1/default/banks/l6-ses/config", "json": {"updates": {"session_retention_days": 0}}}
+{"id": "ses-retention-negative", "method": "PATCH", "path": "/v1/default/banks/l6-ses/config", "json": {"updates": {"session_retention_days": -1}}}
+{"id": "ses-retention-bad", "method": "PATCH", "path": "/v1/default/banks/l6-ses/config", "json": {"updates": {"session_retention_days": "soon"}}}
+{"id": "ses-retention-clear", "method": "PATCH", "path": "/v1/default/banks/l6-ses/config", "json": {"updates": {"session_retention_days": null}}}
+{"id": "ses-reserved-activity", "method": "POST", "path": "/v1/default/banks/l6-ses/sessions/activity", "json": {"messages": [{"id": "m1", "role": "user", "content": "hi"}]}}
 {"id": "ses-patch", "method": "PATCH", "path": "/v1/default/banks/l6-ses/sessions/s1", "json": {"document": false, "tags": ["x"], "drop_saved_turns": null}}
 {"id": "ses-patch-missing", "method": "PATCH", "path": "/v1/default/banks/l6-ses/sessions/s0", "json": {"document": true}}
 {"id": "ses-patch-bad", "method": "PATCH", "path": "/v1/default/banks/l6-ses/sessions/s1", "json": {"document": "maybe"}}

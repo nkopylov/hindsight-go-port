@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"strconv"
 
+	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
@@ -280,6 +281,20 @@ func (p *Pipeline) insertFactsAndLinks(ctx context.Context, c *tx.Conn, bankID s
 		}
 	}
 	return out, nil
+}
+
+// writeWithRetry runs one batch's database phase in a write slot. A deadlock victim rolled back only the write, so
+// that is what runs again, with the facts already extracted.
+func (p *Pipeline) writeWithRetry(ctx context.Context, write func(context.Context) error) error {
+	if p.WriteSlots != nil {
+		select {
+		case p.WriteSlots <- struct{}{}:
+			defer func() { <-p.WriteSlots }()
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	}
+	return pool.RetryIf(ctx, pool.DefaultMaxRetries, pool.IsDeadlock, write)
 }
 
 // writeBatch is one consumer batch: entity resolution, then the write transaction (document lock,

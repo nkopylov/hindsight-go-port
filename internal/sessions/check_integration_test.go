@@ -22,6 +22,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apiresp"
 	"github.com/nkopylov/hindsight-go-port/internal/ids"
+	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/reflect"
 	"github.com/nkopylov/hindsight-go-port/internal/tasks"
@@ -42,6 +43,7 @@ type fixture struct {
 	svc   *Service
 	rc    *engine.RequestContext
 	calls []reflect.Request
+	trace []string // the trace id bound around each reflect call
 }
 
 var itURL string
@@ -75,6 +77,8 @@ func TestChecks(t *testing.T) {
 		{"WrongVerdictMutesTheNoteAndALaterCreditWins", checkWrongVerdictMutesTheNoteAndALaterCreditWins},
 		{"NotesAreNumberedAcrossTheBankAndFoundByNumber", checkNotesAreNumberedAcrossTheBankAndFoundByNumber},
 		{"NoteKeepsEveryStepAndEachCheckLeavesAShortRecord", checkNoteKeepsEveryStepAndEachCheckLeavesAShortRecord},
+		{"NewSessionStillHearsWhatAnEarlierOneSetAside", checkNewSessionStillHearsWhatAnEarlierOneSetAside},
+		{"ActivityTimesThePromptsAndThoughts", checkActivityTimesThePromptsAndThoughts},
 		{"ThoughtsWorkWithoutADocument", checkThoughtsWorkWithoutADocument},
 		{"MomentSetAsideBeforeAnyCheckIsKeptWithWhy", checkMomentSetAsideBeforeAnyCheckIsKeptWithWhy},
 		{"ThoughtNumbersKeepCountingAfterOldRowsAreGone", checkThoughtNumbersKeepCountingAfterOldRowsAreGone},
@@ -107,11 +111,16 @@ func newFixture(t *testing.T) *fixture {
 func (f *fixture) answers(a ...answer) {
 	f.svc.Reflect = func(ctx context.Context, req reflect.Request) (*reflect.ReflectResult, error) {
 		f.calls = append(f.calls, req)
+		id := ""
+		if tc := llm.TraceContextFrom(ctx); tc != nil {
+			id = tc.TraceID
+		}
+		f.trace = append(f.trace, id)
 		next := answer{}
 		if len(a) > 0 {
 			next, a = a[0], a[1:]
 		}
-		r := &reflect.ReflectResult{Text: next.text, LLMTrace: []reflect.LLMCall{{Scope: "final", DurationMS: 5}}}
+		r := &reflect.ReflectResult{Text: next.text, LLMTrace: []reflect.LLMCall{{Scope: "final", DurationMS: 5, InputTokens: 100, OutputTokens: 10}}}
 		for _, id := range next.ids {
 			r.BasedOn.Observation = append(r.BasedOn.Observation, reflect.Fact{ID: id, Text: "rule", FactType: "observation"})
 		}
@@ -522,13 +531,13 @@ func checkWrongVerdictMutesTheNoteAndALaterCreditWins(t *testing.T) {
 	n := f.get(bank, "s1").Thoughts[0]
 	f.append(bank, "s1", AppendRequest{Messages: []Message{assistant("a", fmt.Sprintf("🧠 Hindsight thought #%d said K is 1000. Wrong: the commit sets 1024.", n.Number))}})
 	st := f.state(bank, "s1")
-	eq(t, "found wrong", sp(st.FoundWrong, st.SetAside), sp([]int{n.Number}, []int{n.Number}))
+	eq(t, "set aside", sp(st.SetAside), sp([]int{n.Number}))
 	f.append(bank, "s1", AppendRequest{Messages: []Message{assistant("b", fmt.Sprintf("> 🧠 **Thanks to Hindsight thought #%d**, I kept K after all.", n.Number))}})
 	d := f.get(bank, "s1")
 	eq(t, "verdicts", jsonOf(t, d.Verdicts), `{"used":1,"outdated":0}`)
 	eq(t, "verdict", d.Thoughts[0].Feedback.Verdict, "used")
 	st = f.state(bank, "s1")
-	eq(t, "cleared", len(st.FoundWrong)+len(st.SetAside), 0)
+	eq(t, "cleared", len(st.SetAside), 0)
 }
 
 func checkNotesAreNumberedAcrossTheBankAndFoundByNumber(t *testing.T) {
@@ -574,7 +583,13 @@ func checkNoteKeepsEveryStepAndEachCheckLeavesAShortRecord(t *testing.T) {
 	eq(t, "question/answer", sp(tr.Question == Question, tr.Answer), "true "+note)
 	eq(t, "context", strings.Contains(tr.Context, "Fix the half cent rounding"), true)
 	eq(t, "memories", sp(len(tr.Memories), tr.Memories[0].ID), "1 "+mid)
-	eq(t, "steps", sp(tr.Steps), sp([]apiresp.TraceStep{{Kind: "final", Ms: 5}}))
+	eq(t, "steps", len(tr.Steps), 1)
+	step := tr.Steps[0]
+	eq(t, "step", sp(step.Kind, step.Ms, *step.InputTokens, *step.OutputTokens), "final 5 100 10")
+	eq(t, "trace id", *tr.TraceID != "" && *tr.TraceID == f.trace[0], true)
+	for _, c := range f.calls {
+		eq(t, "call cap", *c.MaxLLMCalls, 3)
+	}
 	eq(t, "moments", len(d.RecentMoments), 2)
 	m0, m1 := d.RecentMoments[0], d.RecentMoments[1]
 	eq(t, "first", sp(m0.Trigger, m0.Outcome, *m0.ThoughtNumber), sp("request thought", sent.Number))
@@ -582,6 +597,78 @@ func checkNoteKeepsEveryStepAndEachCheckLeavesAShortRecord(t *testing.T) {
 	eq(t, "label", strings.HasPrefix(m1.Moment, "agent said: I changed p (2)"), true)
 	eq(t, "thought trace not on record", m0.Trace == nil, true)
 	eq(t, "silent trace", sp(m1.Trace.Question == Question, m1.Trace.Answer == "", strings.Contains(m1.Trace.Context, "agent said: I changed p (2)")), "true true true")
+	eq(t, "own trace", *m1.Trace.TraceID == f.trace[1] && f.trace[1] != f.trace[0], true)
+}
+
+func checkNewSessionStillHearsWhatAnEarlierOneSetAside(t *testing.T) {
+	f := newFixture(t)
+	note := "Before you touch runs/: they are outside the cleanup rules."
+	id := newID()
+	f.answers(answer{note, []string{id}}, answer{note, []string{id}})
+	bank := newBank()
+	job := AppendRequest{Messages: []Message{user("1", "You are running the scheduled job 'disk-guard'. Read JOB.md and do what it says. Write runs/1/summary.md.")},
+		Session: live(true, false)}
+	f.append(bank, "run1", job)
+	first := f.get(bank, "run1").Thoughts[0]
+	f.append(bank, "run1", AppendRequest{Messages: []Message{assistant("a", fmt.Sprintf("> 🧠 Hindsight thought #%d — runs/ rules; no change: other task.", first.Number))}})
+	eq(t, "set aside in run1", sp(f.state(bank, "run1").SetAside), sp([]int{first.Number}))
+	f.answers(answer{note, []string{id}})
+	f.calls = nil
+	f.append(bank, "run2", job)
+	th := f.get(bank, "run2").Thoughts
+	eq(t, "thoughts", len(th), 1)
+	eq(t, "text", th[0].Text, note)
+	eq(t, "not told", strings.Contains(*f.calls[0].Context, note), false)
+}
+
+func checkActivityTimesThePromptsAndThoughts(t *testing.T) {
+	f := newFixture(t)
+	f.answers(answer{"Before you change units.py: K is 1024.", []string{newID()}}, answer{"Email is never masked.", []string{newID()}})
+	bank := newBank()
+	f.append(bank, "s1", AppendRequest{Messages: []Message{user("u", "Fix the unit sizes in units.py")}, Session: live(true, false)})
+	f.append(bank, "s1", AppendRequest{Messages: edit("1", "mask(email)")})
+	th := f.get(bank, "s1").Thoughts
+	f.append(bank, "s1", AppendRequest{Messages: []Message{assistant("a", fmt.Sprintf(
+		"> 🧠 **Thanks to Hindsight thought #%d**, I kept K at 1024.\n> 🧠 Hindsight thought #%d — email masking; no change: no email here.", th[0].Number, th[1].Number))}})
+	f.append(bank, "s2", AppendRequest{Messages: []Message{user("u", "Deploy it")}, Session: live(false, false)})
+
+	activity := func(q ActivityQuery) (*apiresp.SessionActivity, int, map[string]int) {
+		a, err := f.svc.Activity(f.ctx, f.rc, bank, q)
+		if err != nil {
+			t.Fatal(err)
+		}
+		turns, verdicts := 0, map[string]int{}
+		for _, b := range a.Turns {
+			turns += b.Count
+			eq(t, "bucket boundary", b.At.Time.Minute()%q.BucketMinutes, 0)
+		}
+		for _, b := range a.Thoughts {
+			v := "none"
+			if b.Verdict != nil {
+				v = *b.Verdict
+			}
+			verdicts[v] += b.Count
+		}
+		return a, turns, verdicts
+	}
+	s1, s2 := "s1", "s2"
+	_, turns, verdicts := activity(ActivityQuery{Role: "user", BucketMinutes: 5})
+	eq(t, "bank", sp(turns, verdicts), "2 map[all_clear:1 used:1]")
+	all, _, err := f.svc.ReadTurns(f.ctx, f.rc, bank, "s1", 1, nil, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, turns, verdicts = activity(ActivityQuery{SessionID: &s1, BucketMinutes: 1})
+	eq(t, "s1", sp(turns, len(verdicts)), sp(len(all), 2))
+	a, turns, _ := activity(ActivityQuery{SessionID: &s2, Role: "user", BucketMinutes: 5})
+	eq(t, "s2", sp(turns, len(a.Thoughts)), "1 0")
+	later := time.Now().Add(time.Minute)
+	a, _, _ = activity(ActivityQuery{Role: "user", BucketMinutes: 5, Start: &later})
+	eq(t, "later", len(a.Turns)+len(a.Thoughts), 0)
+	nope := "nope"
+	if _, err := f.svc.Activity(f.ctx, f.rc, bank, ActivityQuery{SessionID: &nope, Role: "user", BucketMinutes: 5}); err == nil {
+		t.Fatal("a missing session is not an error")
+	}
 }
 
 func checkThoughtsWorkWithoutADocument(t *testing.T) {

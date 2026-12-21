@@ -24,6 +24,7 @@ type strInt struct {
 func ptr[T any](v T) *T { return &v }
 
 func (p *parser) env(name string) *string {
+	p.read[name] = true
 	if v, ok := p.vars[name]; ok {
 		return &v
 	}
@@ -31,8 +32,8 @@ func (p *parser) env(name string) *string {
 }
 
 func (p *parser) envOr(name, def string) string {
-	if v, ok := p.vars[name]; ok {
-		return v
+	if v := p.env(name); v != nil {
+		return *v
 	}
 	return def
 }

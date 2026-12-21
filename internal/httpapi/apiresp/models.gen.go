@@ -1091,6 +1091,7 @@ type BankTemplateConfig struct {
 	SessionThoughts                                 *bool                        `json:"session_thoughts"`
 	SessionDropSavedTurns                           *bool                        `json:"session_drop_saved_turns"`
 	SessionIndexToolOutput                          *bool                        `json:"session_index_tool_output"`
+	SessionRetentionDays                            *int                         `json:"session_retention_days"`
 	StoreDocumentText                               *bool                        `json:"store_document_text"`
 	DefaultTimezone                                 *string                      `json:"default_timezone"`
 	EnableAutoConsolidation                         *bool                        `json:"enable_auto_consolidation"`
@@ -1537,6 +1538,12 @@ func (x BankTemplateConfig) AppendJSON(b []byte) ([]byte, error) {
 	} else {
 		b = strconv.AppendBool(b, (*x.SessionIndexToolOutput))
 	}
+	b = append(b, ",\"session_retention_days\":"...)
+	if x.SessionRetentionDays == nil {
+		b = append(b, "null"...)
+	} else {
+		b = strconv.AppendInt(b, int64((*x.SessionRetentionDays)), 10)
+	}
 	b = append(b, ",\"store_document_text\":"...)
 	if x.StoreDocumentText == nil {
 		b = append(b, "null"...)
@@ -1742,6 +1749,8 @@ func (x *BankTemplateConfig) UnmarshalJSON(data []byte) error {
 			return json.Unmarshal(raw, &x.SessionDropSavedTurns)
 		case "session_index_tool_output":
 			return json.Unmarshal(raw, &x.SessionIndexToolOutput)
+		case "session_retention_days":
+			return json.Unmarshal(raw, &x.SessionRetentionDays)
 		case "store_document_text":
 			return json.Unmarshal(raw, &x.StoreDocumentText)
 		case "default_timezone":
@@ -6349,9 +6358,11 @@ func (x *KnowledgeTraceBudgetStep) UnmarshalJSON(data []byte) error {
 }
 
 type LLMCallTrace struct {
-	Scope       string `json:"scope"`
-	DurationMs  int    `json:"duration_ms"`
-	StartedAtMs int64  `json:"started_at_ms"`
+	Scope        string `json:"scope"`
+	DurationMs   int    `json:"duration_ms"`
+	StartedAtMs  int64  `json:"started_at_ms"`
+	InputTokens  int    `json:"input_tokens"`
+	OutputTokens int    `json:"output_tokens"`
 }
 
 func (x LLMCallTrace) AppendJSON(b []byte) ([]byte, error) {
@@ -6364,6 +6375,10 @@ func (x LLMCallTrace) AppendJSON(b []byte) ([]byte, error) {
 	b = strconv.AppendInt(b, int64(x.DurationMs), 10)
 	b = append(b, ",\"started_at_ms\":"...)
 	b = strconv.AppendInt(b, x.StartedAtMs, 10)
+	b = append(b, ",\"input_tokens\":"...)
+	b = strconv.AppendInt(b, int64(x.InputTokens), 10)
+	b = append(b, ",\"output_tokens\":"...)
+	b = strconv.AppendInt(b, int64(x.OutputTokens), 10)
 	return append(b, '}'), nil
 }
 
@@ -6379,6 +6394,10 @@ func (x *LLMCallTrace) UnmarshalJSON(data []byte) error {
 			return json.Unmarshal(raw, &x.DurationMs)
 		case "started_at_ms":
 			return json.Unmarshal(raw, &x.StartedAtMs)
+		case "input_tokens":
+			return json.Unmarshal(raw, &x.InputTokens)
+		case "output_tokens":
+			return json.Unmarshal(raw, &x.OutputTokens)
 		}
 		return unknownKey("LLMCallTrace", k)
 	})
@@ -12813,6 +12832,58 @@ func (x *RunSettingModel) UnmarshalJSON(data []byte) error {
 	})
 }
 
+type SessionActivity struct {
+	BucketMinutes int            `json:"bucket_minutes"`
+	Turns         []TurnCount    `json:"turns"`
+	Thoughts      []ThoughtCount `json:"thoughts"`
+}
+
+func (x SessionActivity) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"bucket_minutes\":"...)
+	b = strconv.AppendInt(b, int64(x.BucketMinutes), 10)
+	b = append(b, ",\"turns\":"...)
+	b = append(b, '[')
+	for i0, e0 := range x.Turns {
+		if i0 > 0 {
+			b = append(b, ',')
+		}
+		if b, err = e0.AppendJSON(b); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ']')
+	b = append(b, ",\"thoughts\":"...)
+	b = append(b, '[')
+	for i0, e0 := range x.Thoughts {
+		if i0 > 0 {
+			b = append(b, ',')
+		}
+		if b, err = e0.AppendJSON(b); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ']')
+	return append(b, '}'), nil
+}
+
+func (x SessionActivity) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *SessionActivity) UnmarshalJSON(data []byte) error {
+	*x = SessionActivity{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "bucket_minutes":
+			return json.Unmarshal(raw, &x.BucketMinutes)
+		case "turns":
+			return json.Unmarshal(raw, &x.Turns)
+		case "thoughts":
+			return json.Unmarshal(raw, &x.Thoughts)
+		}
+		return unknownKey("SessionActivity", k)
+	})
+}
+
 type SessionAppendResponse struct {
 	Thoughts []SessionThought `json:"thoughts"`
 	Checking bool             `json:"checking"`
@@ -14044,6 +14115,48 @@ func (x *TagItem) UnmarshalJSON(data []byte) error {
 	})
 }
 
+type ThoughtCount struct {
+	At      PydanticTime `json:"at"`
+	Verdict *string      `json:"verdict"`
+	Count   int          `json:"count"`
+}
+
+func (x ThoughtCount) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"at\":"...)
+	if b, err = x.At.AppendJSON(b); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"verdict\":"...)
+	if x.Verdict == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = appendString(b, (*x.Verdict)); err != nil {
+			return nil, err
+		}
+	}
+	b = append(b, ",\"count\":"...)
+	b = strconv.AppendInt(b, int64(x.Count), 10)
+	return append(b, '}'), nil
+}
+
+func (x ThoughtCount) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *ThoughtCount) UnmarshalJSON(data []byte) error {
+	*x = ThoughtCount{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "at":
+			return json.Unmarshal(raw, &x.At)
+		case "verdict":
+			return json.Unmarshal(raw, &x.Verdict)
+		case "count":
+			return json.Unmarshal(raw, &x.Count)
+		}
+		return unknownKey("ThoughtCount", k)
+	})
+}
+
 type ThoughtFeedback struct {
 	Verdict string `json:"verdict"`
 	Reason  string `json:"reason"`
@@ -14218,6 +14331,7 @@ type ThoughtTrace struct {
 	Answer     string        `json:"answer"`
 	QuoteScore *Float        `json:"quote_score"`
 	ReflectMs  int           `json:"reflect_ms"`
+	TraceID    *string       `json:"trace_id"`
 }
 
 func (x ThoughtTrace) AppendJSON(b []byte) ([]byte, error) {
@@ -14264,6 +14378,14 @@ func (x ThoughtTrace) AppendJSON(b []byte) ([]byte, error) {
 	}
 	b = append(b, ",\"reflect_ms\":"...)
 	b = strconv.AppendInt(b, int64(x.ReflectMs), 10)
+	b = append(b, ",\"trace_id\":"...)
+	if x.TraceID == nil {
+		b = append(b, "null"...)
+	} else {
+		if b, err = appendString(b, (*x.TraceID)); err != nil {
+			return nil, err
+		}
+	}
 	return append(b, '}'), nil
 }
 
@@ -14287,6 +14409,8 @@ func (x *ThoughtTrace) UnmarshalJSON(data []byte) error {
 			return json.Unmarshal(raw, &x.QuoteScore)
 		case "reflect_ms":
 			return json.Unmarshal(raw, &x.ReflectMs)
+		case "trace_id":
+			return json.Unmarshal(raw, &x.TraceID)
 		}
 		return unknownKey("ThoughtTrace", k)
 	})
@@ -14506,9 +14630,11 @@ func (x *TraceMemory) UnmarshalJSON(data []byte) error {
 }
 
 type TraceStep struct {
-	Kind   string `json:"kind"`
-	Ms     int    `json:"ms"`
-	Detail string `json:"detail"`
+	Kind         string `json:"kind"`
+	Ms           int    `json:"ms"`
+	Detail       string `json:"detail"`
+	InputTokens  *int   `json:"input_tokens"`
+	OutputTokens *int   `json:"output_tokens"`
 }
 
 func (x TraceStep) AppendJSON(b []byte) ([]byte, error) {
@@ -14522,6 +14648,18 @@ func (x TraceStep) AppendJSON(b []byte) ([]byte, error) {
 	b = append(b, ",\"detail\":"...)
 	if b, err = appendString(b, x.Detail); err != nil {
 		return nil, err
+	}
+	b = append(b, ",\"input_tokens\":"...)
+	if x.InputTokens == nil {
+		b = append(b, "null"...)
+	} else {
+		b = strconv.AppendInt(b, int64((*x.InputTokens)), 10)
+	}
+	b = append(b, ",\"output_tokens\":"...)
+	if x.OutputTokens == nil {
+		b = append(b, "null"...)
+	} else {
+		b = strconv.AppendInt(b, int64((*x.OutputTokens)), 10)
 	}
 	return append(b, '}'), nil
 }
@@ -14538,8 +14676,43 @@ func (x *TraceStep) UnmarshalJSON(data []byte) error {
 			return json.Unmarshal(raw, &x.Ms)
 		case "detail":
 			return json.Unmarshal(raw, &x.Detail)
+		case "input_tokens":
+			return json.Unmarshal(raw, &x.InputTokens)
+		case "output_tokens":
+			return json.Unmarshal(raw, &x.OutputTokens)
 		}
 		return unknownKey("TraceStep", k)
+	})
+}
+
+type TurnCount struct {
+	At    PydanticTime `json:"at"`
+	Count int          `json:"count"`
+}
+
+func (x TurnCount) AppendJSON(b []byte) ([]byte, error) {
+	var err error
+	b = append(b, "{\"at\":"...)
+	if b, err = x.At.AppendJSON(b); err != nil {
+		return nil, err
+	}
+	b = append(b, ",\"count\":"...)
+	b = strconv.AppendInt(b, int64(x.Count), 10)
+	return append(b, '}'), nil
+}
+
+func (x TurnCount) MarshalJSON() ([]byte, error) { return x.AppendJSON(nil) }
+
+func (x *TurnCount) UnmarshalJSON(data []byte) error {
+	*x = TurnCount{}
+	return decodeObject(data, func(k string, raw json.RawMessage) error {
+		switch k {
+		case "at":
+			return json.Unmarshal(raw, &x.At)
+		case "count":
+			return json.Unmarshal(raw, &x.Count)
+		}
+		return unknownKey("TurnCount", k)
 	})
 }
 
@@ -15212,6 +15385,7 @@ var models = map[string]func() Model{
 	"RetainResponse":                     func() Model { return new(RetainResponse) },
 	"RetryOperationResponse":             func() Model { return new(RetryOperationResponse) },
 	"RunSettingModel":                    func() Model { return new(RunSettingModel) },
+	"SessionActivity":                    func() Model { return new(SessionActivity) },
 	"SessionAppendResponse":              func() Model { return new(SessionAppendResponse) },
 	"SessionDetail":                      func() Model { return new(SessionDetail) },
 	"SessionListResponse":                func() Model { return new(SessionListResponse) },
@@ -15234,6 +15408,7 @@ var models = map[string]func() Model{
 	"TagGroupNot-Output":                 func() Model { return new(TagGroupNot) },
 	"TagGroupOr-Output":                  func() Model { return new(TagGroupOr) },
 	"TagItem":                            func() Model { return new(TagItem) },
+	"ThoughtCount":                       func() Model { return new(ThoughtCount) },
 	"ThoughtFeedback":                    func() Model { return new(ThoughtFeedback) },
 	"ThoughtLog":                         func() Model { return new(ThoughtLog) },
 	"ThoughtTrace":                       func() Model { return new(ThoughtTrace) },
@@ -15243,6 +15418,7 @@ var models = map[string]func() Model{
 	"ToolTurn":                           func() Model { return new(ToolTurn) },
 	"TraceMemory":                        func() Model { return new(TraceMemory) },
 	"TraceStep":                          func() Model { return new(TraceStep) },
+	"TurnCount":                          func() Model { return new(TurnCount) },
 	"UpdateDocumentResponse":             func() Model { return new(UpdateDocumentResponse) },
 	"UserTurn":                           func() Model { return new(UserTurn) },
 	"VersionResponse":                    func() Model { return new(VersionResponse) },

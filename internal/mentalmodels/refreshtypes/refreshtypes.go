@@ -251,9 +251,9 @@ func (c TraceToolCall) ModelDump() *pyjson.OrderedMap {
 
 // LLMCallTrace is one LLM call of a reflect run.
 type LLMCallTrace struct {
-	Scope       string
-	DurationMs  int64
-	StartedAtMs int64
+	Scope                     string
+	DurationMs, StartedAtMs   int64
+	InputTokens, OutputTokens int64
 }
 
 func (c LLMCallTrace) ModelDump() *pyjson.OrderedMap {
@@ -261,6 +261,8 @@ func (c LLMCallTrace) ModelDump() *pyjson.OrderedMap {
 	o.Set("scope", c.Scope)
 	o.Set("duration_ms", c.DurationMs)
 	o.Set("started_at_ms", c.StartedAtMs)
+	o.Set("input_tokens", c.InputTokens)
+	o.Set("output_tokens", c.OutputTokens)
 	return o
 }
 

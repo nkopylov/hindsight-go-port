@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"log/slog"
 	"slices"
-	"strconv"
 	"strings"
 	"time"
 
@@ -31,16 +30,15 @@ import (
 
 // The session service's limits (engine/sessions/service.py).
 const (
-	SyncTask            = "session_sync"
-	maxRounds           = 4
-	checkingStale       = 300 * time.Second
-	saveAtTurns         = 600
-	resendTurnsKept     = 200
-	saveMaxTurns        = 2000
-	recentChecks        = 200
-	inheritMinGoalChars = 40
-	defaultSaveContext  = "conversation between a user and an assistant: user turns are the user's words and decisions, assistant turns are the assistant's. When an assistant turn says something is done or works, record it as the assistant's claim, not as an established fact."
-	actionTargetCap     = 100
+	SyncTask           = "session_sync"
+	maxRounds          = 4
+	checkingStale      = 300 * time.Second
+	saveAtTurns        = 600
+	resendTurnsKept    = 200
+	saveMaxTurns       = 2000
+	recentChecks       = 200
+	defaultSaveContext = "conversation between a user and an assistant: user turns are the user's words and decisions, assistant turns are the assistant's. When an assistant turn says something is done or works, record it as the assistant's claim, not as an established fact."
+	actionTargetCap    = 100
 )
 
 // Verdicts are the Verdict literals, in their declared order.
@@ -362,23 +360,19 @@ func (s *Service) thoughts(ctx context.Context, c *tx.Conn, bankID, sessionID st
 	return scanThoughts(rows)
 }
 
-// thoughtsNumbered is _thoughts_numbered: thoughts by bank-wide number, one session's or (nil) the bank's.
-func (s *Service) thoughtsNumbered(ctx context.Context, c *tx.Conn, bankID string, numbers []int, sessionID *string) ([]*apiresp.ThoughtLog, error) {
+// thoughtsNumbered is _thoughts_numbered: the session's thoughts by bank-wide number.
+func (s *Service) thoughtsNumbered(ctx context.Context, c *tx.Conn, bankID, sessionID string, numbers []int) ([]*apiresp.ThoughtLog, error) {
 	if len(numbers) == 0 {
 		return nil, nil
 	}
 	marks := make([]string, len(numbers))
-	args := []any{bankID}
+	args := []any{bankID, sessionID}
 	for i, n := range numbers {
-		marks[i] = fmt.Sprintf("$%d", i+2)
+		marks[i] = fmt.Sprintf("$%d", i+3)
 		args = append(args, n)
 	}
-	where := fmt.Sprintf("bank_id = $1 AND thought_number IN (%s)", strings.Join(marks, ", "))
-	if sessionID != nil {
-		args = append(args, *sessionID)
-		where += fmt.Sprintf(" AND session_id = $%d", len(args))
-	}
-	rows, err := c.Query(ctx, fmt.Sprintf(`SELECT thought FROM %s WHERE %s`, s.table(ctx, "session_moments"), where), args...)
+	rows, err := c.Query(ctx, fmt.Sprintf(`SELECT thought FROM %s WHERE bank_id = $1 AND session_id = $2 AND thought_number IN (%s)`,
+		s.table(ctx, "session_moments"), strings.Join(marks, ", ")), args...)
 	if err != nil {
 		return nil, err
 	}
@@ -496,67 +490,12 @@ func applyFeedback(state *WatchState, verdicts *pyjson.OrderedMap, notes []*apir
 		verdicts.Set(fb.Verdict, int64(intOf(get(verdicts, fb.Verdict))+1))
 		if fb.Verdict == "used" {
 			state.SetAside = slices.DeleteFunc(state.SetAside, func(x int) bool { return x == note.Number })
-			state.FoundWrong = slices.DeleteFunc(state.FoundWrong, func(x int) bool { return x == note.Number })
 			continue
 		}
 		if before == nil {
 			state.SetAside = lastN(append(state.SetAside, note.Number), SetAsideKept)
 		}
-		if fb.Verdict == "outdated" && !slices.Contains(state.FoundWrong, note.Number) {
-			state.FoundWrong = lastN(append(state.FoundWrong, note.Number), SetAsideKept)
-		}
 	}
-}
-
-func uniqueInts(l []int) []int {
-	var out []int
-	for _, x := range l {
-		if !slices.Contains(out, x) {
-			out = append(out, x)
-		}
-	}
-	return out
-}
-
-// inherit is _inherit: what the last runs of the same request set aside.
-func (s *Service) inherit(ctx context.Context, c *tx.Conn, bankID, sessionID string, settings Settings, state *WatchState) error {
-	if !settings.Thoughts || state.Inherited || pyfmt.Len(state.Goal) < inheritMinGoalChars {
-		return nil
-	}
-	state.Inherited = true
-	rows, err := c.Query(ctx, `SELECT watch_state->'set_aside' AS set_aside, watch_state->'found_wrong' AS found_wrong,
-               verdicts->>'used' AS used
-            FROM `+s.table(ctx, "sessions")+`
-            WHERE bank_id = $1 AND session_id <> $2
-              AND regexp_replace(watch_state->>'goal', '[0-9]+', '#', 'g') = regexp_replace($3, '[0-9]+', '#', 'g')
-            ORDER BY updated_at DESC LIMIT 5`, bankID, sessionID, state.Goal)
-	if err != nil {
-		return err
-	}
-	defer rows.Close()
-	var taken, wrong []int
-	for rows.Next() {
-		var aside, found []byte
-		var used *string
-		if err := rows.Scan(&aside, &found, &used); err != nil {
-			return err
-		}
-		n := 0
-		if used != nil {
-			n, _ = strconv.Atoi(*used)
-		}
-		if n == 0 {
-			taken = append(taken, intsOf(parseJSON(aside))...)
-		}
-		wrong = append(wrong, intsOf(parseJSON(found))...)
-	}
-	if err := rows.Err(); err != nil {
-		return err
-	}
-	state.SetAside = lastN(uniqueInts(append(state.SetAside, taken...)), SetAsideKept)
-	state.FoundWrong = lastN(uniqueInts(append(state.FoundWrong, wrong...)), SetAsideKept)
-	state.SetAside = lastN(uniqueInts(append(state.SetAside, wrong...)), SetAsideKept)
-	return nil
 }
 
 type appended struct {
@@ -723,16 +662,13 @@ func (s *Service) write(ctx context.Context, c *tx.Conn, bankID, sessionID strin
 			}
 		}
 	}
-	judged, err := s.thoughtsNumbered(ctx, c, bankID, order, &sessionID)
+	judged, err := s.thoughtsNumbered(ctx, c, bankID, sessionID, order)
 	if err != nil {
 		return nil, err
 	}
 	verdicts := counts(verdictsRaw)
 	applyFeedback(state, verdicts, judged, feedback, order)
 	if err := s.saveThoughts(ctx, c, bankID, sessionID, judged); err != nil {
-		return nil, err
-	}
-	if err := s.inherit(ctx, c, bankID, sessionID, settings, state); err != nil {
 		return nil, err
 	}
 	if req.AckedThought != nil && *req.AckedThought > acked {
@@ -761,26 +697,30 @@ func (s *Service) write(ctx context.Context, c *tx.Conn, bankID, sessionID strin
 		return 0
 	}
 	stateJSON := state.JSON()
-	var newFile *string
-	if state.RequestFile != "" {
-		newFile = &state.RequestFile
-	}
 	metaJSON, _ := pyjson.Dumps(metadata, pyjson.Options{})
 	verdictsJSON, _ := pyjson.Dumps(verdicts, pyjson.Options{})
 	if _, err := c.Exec(ctx, `UPDATE `+sessions+`
             SET watch_state = CASE WHEN $7 = 1 THEN $3::jsonb ELSE watch_state END,
                 settings = $4::jsonb, metadata = $5::jsonb, last_seq = $6,
-                request_file = CASE WHEN $8 = 1 THEN $15 ELSE request_file END,
-                message_count = message_count + $9, acked_thought = $10,
-                verdicts = $11::jsonb, turns_since_save = $12, last_turn_end = $13,
-                last_event_at = CASE WHEN $9 > 0 THEN now() ELSE last_event_at END,
-                pending_since = CASE WHEN $14 = 1 THEN COALESCE(pending_since, now()) ELSE NULL END,
+                message_count = message_count + $8, acked_thought = $9,
+                verdicts = $10::jsonb, turns_since_save = $11, last_turn_end = $12,
+                last_event_at = CASE WHEN $8 > 0 THEN now() ELSE last_event_at END,
+                pending_since = CASE WHEN $13 = 1 THEN COALESCE(pending_since, now()) ELSE NULL END,
                 updated_at = now()
             WHERE bank_id = $1 AND session_id = $2`,
 		bankID, sessionID, stateJSON, settings.JSON(), metaJSON, lastSeq, b2i(stateJSON != loadedState),
-		b2i(state.RequestFile != loadedFile), len(fresh), acked, verdictsJSON, turnsSinceSave, lastTurnEnd,
-		b2i(state.Pending != nil), newFile); err != nil {
+		len(fresh), acked, verdictsJSON, turnsSinceSave, lastTurnEnd, b2i(state.Pending != nil)); err != nil {
 		return nil, err
+	}
+	if state.RequestFile != loadedFile {
+		var file *string
+		if state.RequestFile != "" {
+			file = &state.RequestFile
+		}
+		if _, err := c.Exec(ctx, `UPDATE `+sessions+` SET request_file = $3 WHERE bank_id = $1 AND session_id = $2`,
+			bankID, sessionID, file); err != nil {
+			return nil, err
+		}
 	}
 	if len(passed) > 0 {
 		records := make([]apiresp.MomentRecord, len(passed))

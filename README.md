@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/github/license/nkopylov/hindsight-go-port)](LICENSE)
 
 An unofficial Go port (fork) of [Hindsight](https://github.com/hindsightai/hindsight), the agent memory server by
-Hindsight AI. It is a drop-in replacement for Hindsight's API server (`hindsight-api-slim` 1.3.3): the same HTTP
+Hindsight AI. It is a drop-in replacement for Hindsight's API server (`hindsight-api-slim` 1.4.0): the same HTTP
 API, the same MCP tools and the same Postgres schema, in a smaller and faster server. It runs the same algorithms
 and the same prompts as the original.
 
@@ -56,26 +56,43 @@ What these numbers mean:
 The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/deviations.md).
 
 - **Not ported:** knowledge banks; file upload, conversion and attachments; document and bank export, import and
-  clone; models inside the server process (`local` embeddings and rerankers, the `llamacpp` provider); Oracle and
-  other non-Postgres backends, and Postgres extensions other than pgvector; LLM chains (failover between models);
+  clone; the `llamacpp` provider (a chat model inside the server process); Oracle and other non-Postgres backends,
+  and Postgres extensions other than pgvector; LLM chains (failover between models);
   the LLM providers LiteLLM, Bedrock, Vertex AI, Fireworks, `openai-responses` and the subscription ones; the
   decision model; Azure Entra sign-in; the Batch API; custom extensions (only the built-in API-key tenant). Their
   routes answer 404, or what Hindsight answers with the feature switched off ([`docs/routes.tsv`](docs/routes.tsv)).
-- **Embeddings and reranker.** Upstream's default, `local`, is refused at startup. Run the same models in
-  [Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference) and use the `tei`
-  providers, or use `openai`, `openrouter` or `rrf`.
-- **Configuration** comes from the process environment only; no `.env` file is read. Some settings of features that
-  are not ported are ignored **without a warning**: LLM failover, the decision model, a read replica, database
-  password rotation, OpenTelemetry, JSON logs. [The list](docs/migrate-from-hindsight.md#settings-that-are-ignored).
-- **Schema.** A database from Hindsight 1.3.0 to 1.3.2 is migrated to 1.3.3 on start, and the step is one-way. An
-  older one is refused (run Hindsight 1.3.0 once first), and so is one from a newer Hindsight.
+- **Embeddings and reranker.** Upstream's default, `local`, works: the same two models run inside the server, on the
+  CPU only, and are downloaded on the first start. Other local models must be of the same two kinds; serve the rest
+  with [Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference) and the `tei` providers.
+  `openai` and `openrouter` embeddings and the Cohere-compatible rerankers work too, the other providers do not.
+- **Configuration** is the original's, `.env` file included. Settings of features that are not ported have no effect:
+  LLM failover, the decision model, a read replica, database password rotation, OpenTelemetry, JSON logs. The server
+  and `check-config` name the ones you have set.
+  [The list](docs/migrate-from-hindsight.md#settings-that-are-ignored).
+- **Schema.** A database from Hindsight 1.3.0 to 1.3.2 is migrated on start to the schema of 1.3.3 and 1.4.0 (one
+  revision for both), and the step is one-way. An older one is refused (run Hindsight 1.3.0 once first), and so is
+  one from a newer Hindsight.
 - **Background tasks.** The worker runs 7 of the 15 task types; the others belong to the features above.
-- **No web UI.** Only the API server is ported; upstream's image also serves a UI on port 9999.
+- **Web UI.** Not ported: Hindsight's own runs beside the port, in the all-in-one image or as a Compose profile
+  ([how](docs/getting-started.md#web-ui)). It hides what the port does not have.
 - **Monitoring and errors.** `/metrics` has the HTTP series only, there is no OpenTelemetry tracing, log lines
   differ, and MCP error texts and SSE framing come from the Go MCP SDK.
+- **Fixed here, still open upstream.** Seven bugs of the original, two of which lose data without an error: long texts
+  queued without a `document_id` lose most of their facts, and a large synchronous retain of several documents loses
+  appended text or keeps outdated facts. [The list](docs/migrate-from-hindsight.md#bugs-of-hindsight-that-are-fixed-here).
 - **Platforms.** Linux and macOS, amd64 and arm64. No Windows build.
 
 ## Quick start
+
+With an OpenAI key, one container with the server, a Postgres and the web UI (from release 0.4.0 on;
+[details and other models](docs/getting-started.md#one-command)):
+
+```sh
+docker run -it --name hindsight --restart unless-stopped -p 8888:8888 -p 9999:9999 \
+  -e HINDSIGHT_API_LLM_API_KEY=$OPENAI_API_KEY \
+  -v hindsight-data:/home/hindsight/.pg0 \
+  ghcr.io/nkopylov/hindsight-go-port-allinone:latest
+```
 
 With Docker Compose (Postgres 18 with pgvector, and the server). The `demo` profile adds a deterministic fake
 LLM, so no API key is needed; its answers are mechanical, not a model's.
@@ -137,10 +154,11 @@ server next to yours on a copy of your database, how to switch, and how to roll 
 
 ## Status
 
-v0.3.1 (December 2026) follows Hindsight 1.3.3. Before each release the port is checked against the Python
-original: the same requests to both servers, the same scenarios with recorded model answers, and upstream's own
-system tests (446 of 446 required checks pass) and SDK test suites. One small production deployment, a personal
-assistant with one bank on a 4 GB host, has run on it alone since 2026-12-18. Expect rough edges at higher load.
+v0.4.0 (December 2026) follows Hindsight 1.4.0. Before each release the port is checked against the Python original:
+the same requests to both servers, the same scenarios with recorded model answers, and upstream's own system tests and
+SDK test suites (last run in full with the tests of 1.3.3: 446 of 446 required checks pass). One small production
+deployment, a personal assistant with one bank on a 4 GB host, has run on it alone since 2026-12-18. Expect rough
+edges at higher load.
 
 ## More
 

@@ -269,7 +269,8 @@ var inertExtensions = []string{"HINDSIGHT_API_VECTOR_EXTENSION", "HINDSIGHT_API_
 
 var sidePrefixes = []string{"HINDSIGHT_API_QUERY_EMBEDDINGS_", "HINDSIGHT_API_PASSAGE_EMBEDDINGS_", "HINDSIGHT_API_KB_TEXT_EMBEDDINGS_"}
 
-// checkSupported refuses settings that have no "off" equivalent the port can honour (DV-09, DV-19, P5-DV-22).
+// checkSupported refuses settings that have no "off" equivalent the port can honour (DV-09, DV-19, DV-54, DV-55,
+// P5-DV-22).
 func checkSupported(c *Config, environ []string) error {
 	s := &c.Static
 	if s.VectorExtension != "pgvector" {
@@ -280,6 +281,18 @@ func checkSupported(c *Config, environ []string) error {
 	}
 	if n := s.VectorIndexMinRows; n > 0 && n < vectorIndexLazyCeiling {
 		return &UnsupportedError{Msg: fmt.Sprintf("HINDSIGHT_API_VECTOR_INDEX_MIN_ROWS=%d (only 0 or >= %d)", n, vectorIndexLazyCeiling)}
+	}
+	if s.DatabaseBackend != "postgresql" {
+		return &UnsupportedError{Msg: fmt.Sprintf("HINDSIGHT_API_DATABASE_BACKEND=%s (only postgresql)", s.DatabaseBackend)}
+	}
+	if s.RetainBatchEnabled {
+		return &UnsupportedError{Msg: "HINDSIGHT_API_RETAIN_BATCH_ENABLED=true (no Batch API client)"}
+	}
+	if s.RetainEntityLookup != "trigram" {
+		return &UnsupportedError{Msg: fmt.Sprintf("HINDSIGHT_API_RETAIN_ENTITY_LOOKUP=%s (only trigram)", s.RetainEntityLookup)}
+	}
+	if n := s.RetainMaxConcurrent; n < 1 {
+		return &UnsupportedError{Msg: fmt.Sprintf("HINDSIGHT_API_RETAIN_MAX_CONCURRENT=%d (no retain could write; at least 1)", n)}
 	}
 	p := newParser(environ)
 	if s.LLMProvider == "anthropic" && (s.LLMAPIKey == nil || *s.LLMAPIKey == "") && p.vars["ANTHROPIC_FEDERATION_RULE_ID"] != "" {

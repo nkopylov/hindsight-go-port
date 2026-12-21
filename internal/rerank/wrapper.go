@@ -7,6 +7,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/reflect/present"
 	"log/slog"
 	"sync"
+	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
@@ -24,7 +25,13 @@ type Result struct {
 type Pruner interface{ PrunesCandidates() bool }
 
 // TimeoutError is a Model that ran out of time: Scores[i] is nil for each pair it did not score.
-type TimeoutError struct{ Scores []*float64 }
+type TimeoutError struct {
+	Scores  []*float64
+	Timeout time.Duration
+	Model   string
+}
+
+func (e *TimeoutError) PyClass() string { return "RerankTimeoutError" }
 
 func (e *TimeoutError) Error() string {
 	scored := 0
@@ -33,7 +40,7 @@ func (e *TimeoutError) Error() string {
 			scored++
 		}
 	}
-	return fmt.Sprintf("reranker ran out of time after scoring %d/%d candidates", scored, len(e.Scores))
+	return fmt.Sprintf("Reranker '%s' exhausted its %gs budget after scoring %d/%d candidates", e.Model, e.Timeout.Seconds(), scored, len(e.Scores))
 }
 
 type servedKey struct{}
@@ -64,7 +71,7 @@ func (c *CrossEncoder) SetRecorder(rec llm.ModelCallRecorder) {
 	}
 }
 
-// initializer is a model that checks its server at startup (tei).
+// initializer is a model that checks its server (tei) or loads its weights (local) at startup.
 type initializer interface {
 	Initialize(ctx context.Context) error
 }

@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/nkopylov/hindsight-go-port/internal/worker"
 )
 
 func checkConfig(t *testing.T, args ...string) (int, string) {
@@ -44,6 +46,13 @@ func TestCheckConfigProdEnv(t *testing.T) {
 	}
 }
 
+func TestCheckConfigNeedsOnlyAnLLMKey(t *testing.T) {
+	f := writeFile(t, filepath.Join(t.TempDir(), "key.env"), "HINDSIGHT_API_LLM_API_KEY=placeholder\n")
+	if code, out := checkConfig(t, "--env-file", f); code != 0 {
+		t.Errorf("exit %d\n%s", code, out)
+	}
+}
+
 func TestCheckConfigRefusals(t *testing.T) {
 	dir := t.TempDir()
 	base := "HINDSIGHT_API_LLM_PROVIDER=openrouter\nHINDSIGHT_API_LLM_API_KEY=placeholder\n" +
@@ -54,11 +63,15 @@ func TestCheckConfigRefusals(t *testing.T) {
 		want string
 	}{
 		"flashrank enabled": {base + "HINDSIGHT_API_RERANKER_PROVIDER=flashrank\nHINDSIGHT_API_ENABLE_RERANKING=true\n", "flashrank"},
-		"local reranker":    {"HINDSIGHT_API_LLM_PROVIDER=openrouter\nHINDSIGHT_API_LLM_API_KEY=placeholder\n", "local"},
 		"unknown llm":       {"HINDSIGHT_API_LLM_PROVIDER=nope\n", "Invalid LLM provider: nope. Must be one of: openai, "},
 		"llm not ported":    {"HINDSIGHT_API_LLM_PROVIDER=fireworks\n", "LLM provider 'fireworks' is not available in this port. Use one of: openai, "},
 		"claim needs id":    {base + "HINDSIGHT_GO_WORKER_CLAIM_PORTED_ONLY=true\n", "HINDSIGHT_API_WORKER_ID"},
 		"serve mcp":         {base + "HINDSIGHT_GO_SERVE_MCP=maybe\n", "HINDSIGHT_GO_SERVE_MCP"},
+		"retain llm":        {base + "HINDSIGHT_API_RETAIN_LLM_PROVIDER=bedrock\n", "HINDSIGHT_API_RETAIN_LLM_PROVIDER: unsupported configuration: LLM provider 'bedrock'"},
+		"reflect llm":       {base + "HINDSIGHT_API_REFLECT_LLM_PROVIDER=nope\n", "HINDSIGHT_API_REFLECT_LLM_PROVIDER: Invalid LLM provider: nope."},
+		"consolidation llm": {base + "HINDSIGHT_API_CONSOLIDATION_LLM_PROVIDER=bedrock\n", "HINDSIGHT_API_CONSOLIDATION_LLM_PROVIDER: unsupported"},
+		"refresh llm":       {base + "HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_PROVIDER=bedrock\n", "HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_PROVIDER: unsupported"},
+		"tokenizer":         {base + "HINDSIGHT_API_TOKENIZER_ENCODING=qwen3.5\n", "HINDSIGHT_API_TOKENIZER_ENCODING: Unknown tokenizer encoding 'qwen3.5'"},
 		"bad port":          {base + "HINDSIGHT_API_PORT=x\n", "invalid literal for int()"},
 	} {
 		f := writeFile(t, filepath.Join(dir, strings.ReplaceAll(name, " ", "-")+".env"), c.env)
@@ -85,16 +98,43 @@ func TestCheckConfigDotenv(t *testing.T) {
 	writeFile(t, filepath.Join(root, "srv", ".env"),
 		"# comment\nexport HINDSIGHT_API_LLM_MODEL=secret-model-value\nHINDSIGHT_API_PORT = 9999\n\nnot a pair\n")
 	code, out := checkConfig(t, "--env-file", prod, "--working-dir", wd)
-	if code == 0 {
-		t.Fatalf(".env in a parent: exit 0\n%s", out)
+	if code != 0 {
+		t.Fatalf(".env in a parent: exit %d\n%s", code, out)
 	}
-	for _, want := range []string{filepath.Join(root, "srv", ".env"), "HINDSIGHT_API_LLM_MODEL", "HINDSIGHT_API_PORT"} {
+	for _, want := range []string{filepath.Join("srv", ".env"), "HINDSIGHT_API_LLM_MODEL", "HINDSIGHT_API_PORT"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("output lacks %q:\n%s", want, out)
 		}
 	}
 	if strings.Contains(out, "secret-model-value") || strings.Contains(out, "9999") {
 		t.Errorf("output shows a .env value:\n%s", out)
+	}
+}
+
+// Without arguments the check sees what a start in the same directory would.
+func TestCheckConfigReadsDotenvLikeStart(t *testing.T) {
+	dir := t.TempDir()
+	writeFile(t, filepath.Join(dir, ".env"), "HINDSIGHT_API_LLM_PROVIDER=nope\n")
+	t.Chdir(dir)
+	var out bytes.Buffer
+	if code := run([]string{"check-config"}, []string{"HINDSIGHT_API_LLM_PROVIDER=mock"}, &out); code == 0 || !strings.Contains(out.String(), "Invalid LLM provider: nope") {
+		t.Errorf("exit %d\n%s", code, out.String())
+	}
+	prod, err := filepath.Abs(writeFile(t, filepath.Join(dir, "service.env"), "HINDSIGHT_API_LLM_PROVIDER=mock\nHINDSIGHT_API_ENABLE_RERANKING=false\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if code, out := checkConfig(t, "--env-file", prod); code == 0 && strings.Contains(out, "reads") {
+		t.Errorf("--env-file alone read the .env:\n%s", out)
+	}
+}
+
+func TestCheckConfigNamesIgnoredSettings(t *testing.T) {
+	prod := filepath.Join("..", "..", "testdata", "prod.env")
+	extra := writeFile(t, filepath.Join(t.TempDir(), "x.env"), "HINDSIGHT_API_OTEL_EXPORTER_OTLP_HEADERS=secret-header\n")
+	code, out := checkConfig(t, "--env-file", prod, "--env-file", extra)
+	if code != 0 || !strings.Contains(out, "warning: HINDSIGHT_API_OTEL_EXPORTER_OTLP_HEADERS set without effect") || strings.Contains(out, "secret-header") {
+		t.Errorf("exit %d\n%s", code, out)
 	}
 }
 
@@ -106,5 +146,35 @@ func TestParseEnvFile(t *testing.T) {
 	want := []string{"A=1", "B=two words", "C=", "D=q", "E=x=y", "A=3"}
 	if strings.Join(got, "|") != strings.Join(want, "|") {
 		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
+// TestStartRefusesBeforeDatabase: a setting the server cannot work with stops it before the database is
+// opened, so nothing is migrated.
+func TestStartRefusesBeforeDatabase(t *testing.T) {
+	base := []string{"HINDSIGHT_API_LLM_PROVIDER=mock", "HINDSIGHT_API_ENABLE_RERANKING=false", "HINDSIGHT_API_PORT=0",
+		"HINDSIGHT_API_DATABASE_URL=postgresql://127.0.0.1:1/none"}
+	for _, extra := range []string{"HINDSIGHT_API_CONSOLIDATION_LLM_PROVIDER=bedrock", "HINDSIGHT_API_TOKENIZER_ENCODING=qwen3.5"} {
+		name, _, _ := strings.Cut(extra, "=")
+		for _, args := range [][]string{nil, {"worker"}} {
+			var out bytes.Buffer
+			if code := run(args, append(base[:len(base):len(base)], extra), &out); code != exitStartup || !strings.Contains(out.String(), "Error: "+name+": ") {
+				t.Errorf("%v %s: exit %d, want %d and the setting's name in\n%s", args, extra, code, exitStartup, out.String())
+			}
+		}
+	}
+}
+
+// A worker that shares its queue leaves consolidation to the other one when its own LLM cannot do it.
+func TestSharedQueueKeepsConsolidationWarning(t *testing.T) {
+	cfg, err := loadConfig([]string{"HINDSIGHT_API_LLM_PROVIDER=mock", "HINDSIGHT_API_CONSOLIDATION_LLM_PROVIDER=bedrock"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := checkModels(cfg, worker.PortedOnly()); err != nil {
+		t.Errorf("shared queue: %v", err)
+	}
+	if err := checkModels(cfg, nil); err == nil {
+		t.Error("own queue: no error")
 	}
 }

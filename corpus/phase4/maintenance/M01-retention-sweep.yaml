@@ -3,7 +3,7 @@
 name: M01-retention-sweep
 corpus: phase4/qmw
 steps:
-  - restart_server: {env: {HINDSIGHT_API_AUDIT_LOG_ENABLED: "true"}}
+  - restart_server: {env: {HINDSIGHT_API_ENABLE_SESSIONS: "false", HINDSIGHT_API_AUDIT_LOG_ENABLED: "true"}}
   - name: retain-old
     http:
       method: POST
@@ -27,6 +27,7 @@ steps:
         async: true
   - restart_server:
       env:
+        HINDSIGHT_API_ENABLE_SESSIONS: "false"
         HINDSIGHT_API_AUDIT_LOG_ENABLED: "true"
         HINDSIGHT_API_RETENTION_SWEEP_INTERVAL_SECONDS: "3600"
         HINDSIGHT_API_AUDIT_LOG_RETENTION_DAYS: "1"

@@ -22,7 +22,7 @@ func TestDecodeModelAppliesDefaults(t *testing.T) {
 		{`{"content": "x", "update_disposition": "off"}`, false},
 	} {
 		var got apireq.AddBackgroundRequest
-		h, err := binding.Handle(108, binding.Options{}, func(w http.ResponseWriter, _ *http.Request, b *binding.Bound) {
+		h, err := binding.Handle(109, binding.Options{}, func(w http.ResponseWriter, _ *http.Request, b *binding.Bound) {
 			if err := b.DecodeModel("request", &got); err != nil {
 				t.Fatal(err)
 			}

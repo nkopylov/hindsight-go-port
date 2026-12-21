@@ -27,12 +27,8 @@ func TestSessionRetention(t *testing.T) {
 	v.session(b, "saves", `{"document": true}`, 1, 1, 2)
 	v.session(b, "never-saves", `{"document": false}`, 0, 1)
 	l := v.loop()
-	if _, err := l.purgeExpired(v.ctx, "session_moments", "at", 7); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := l.purgeExpired(v.ctx, "session_turns", "created_at", 7); err != nil {
-		t.Fatal(err)
-	}
+	l.purgeExpiredSessions(v.ctx, "session_moments", "at", 7)
+	l.purgeExpiredSessions(v.ctx, "session_turns", "created_at", 7)
 	if got := v.strings(`SELECT session_id, seq FROM public.session_turns WHERE bank_id = $1 ORDER BY 1, 2`, b); len(got) != 1 || got[0] != "saves|2" {
 		t.Errorf("turns left %v, want only the unsaved one", got)
 	}
@@ -41,6 +37,45 @@ func TestSessionRetention(t *testing.T) {
 	}
 	if n := v.count(`SELECT count(*) FROM public.sessions WHERE bank_id = $1`, b); n != 2 {
 		t.Errorf("%d session rows, want 2", n)
+	}
+}
+
+// test_a_bank_keeps_its_sessions_for_its_own_retention and
+// test_bank_retention_applies_when_the_server_keeps_sessions_forever (test_sessions.py).
+func TestSessionRetentionPerBank(t *testing.T) {
+	for _, c := range []struct {
+		name   string
+		server int
+		want   map[string]bool
+	}{
+		{"server 7", 7, map[string]bool{"long": true, "forever": true, "short": false, "server": false, "huge": true, "fresh": true}},
+		{"server forever", 0, map[string]bool{"long": true, "forever": true, "short": false, "server": true, "huge": true, "fresh": true}},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			v := newEnv(t)
+			ids := map[string]string{}
+			for name, cfg := range map[string]string{
+				"long": `{"session_retention_days": 60}`, "forever": `{"session_retention_days": 0}`,
+				"short": `{"session_retention_days": 2}`, "server": "", "huge": `{"session_retention_days": 4000000000000}`,
+				"fresh": `{"session_retention_days": 3}`,
+			} {
+				ids[name] = v.bank("ret", cfg)
+				v.session(ids[name], "s1", `{"document": false}`, 0, 1)
+			}
+			for name, days := range map[string]int{"short": 3, "fresh": 2} {
+				v.exec(`UPDATE public.session_turns SET created_at = now() - make_interval(days => $2) WHERE bank_id = $1`, ids[name], days)
+				v.exec(`UPDATE public.session_moments SET at = now() - make_interval(days => $2) WHERE bank_id = $1`, ids[name], days)
+			}
+			l := v.loop()
+			for table, col := range map[string]string{"session_turns": "created_at", "session_moments": "at"} {
+				l.purgeExpiredSessions(v.ctx, table, col, c.server)
+				for name, want := range c.want {
+					if kept := v.count(`SELECT count(*) FROM public.`+table+` WHERE bank_id = $1`, ids[name]) == 1; kept != want {
+						t.Errorf("%s of %s: kept %v, want %v", table, name, kept, want)
+					}
+				}
+			}
+		})
 	}
 }
 

@@ -24,16 +24,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/harness/pgctl"
 )
 
-const runMainEnv = "HS_TEST_RUN_MAIN"
-
 var updateWorkerGolden = flag.Bool("update-worker-golden", false, "rewrite testdata/worker/live.python.json")
-
-func TestMain(m *testing.M) {
-	if os.Getenv(runMainEnv) == "1" {
-		os.Exit(run(os.Args[1:], os.Environ(), os.Stderr))
-	}
-	os.Exit(m.Run())
-}
 
 type workerProc struct {
 	cmd  *exec.Cmd

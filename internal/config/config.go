@@ -43,7 +43,7 @@ type UnsupportedError struct{ Msg string }
 
 func (e *UnsupportedError) Error() string { return "unsupported configuration: " + e.Msg }
 
-// FromOS loads the configuration from the process environment. The port never reads a .env file (DV-18).
+// FromOS loads the configuration from the process environment.
 func FromOS() (*Config, error) { return Load(os.Environ()) }
 
 // Load parses environ (KEY=value entries, the last duplicate wins), validates it, forces the
@@ -87,6 +87,7 @@ func (c *Config) forceOff() {
 
 type parser struct {
 	vars map[string]string
+	read map[string]bool // the names looked up
 	pre  prelude
 	err  error
 }
@@ -98,7 +99,7 @@ func newParser(environ []string) *parser {
 			vars[k] = v
 		}
 	}
-	return &parser{vars: vars}
+	return &parser{vars: vars, read: map[string]bool{}}
 }
 
 func (p *parser) fail(msg string) {

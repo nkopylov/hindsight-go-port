@@ -1820,24 +1820,48 @@ func (e TextContentBlockType) Valid() bool {
 	}
 }
 
+// Defines values for ThoughtCountVerdict.
+const (
+	ThoughtCountVerdictAllClear ThoughtCountVerdict = "all_clear"
+	ThoughtCountVerdictKnown    ThoughtCountVerdict = "known"
+	ThoughtCountVerdictOutdated ThoughtCountVerdict = "outdated"
+	ThoughtCountVerdictUsed     ThoughtCountVerdict = "used"
+)
+
+// Valid indicates whether the value is a known member of the ThoughtCountVerdict enum.
+func (e ThoughtCountVerdict) Valid() bool {
+	switch e {
+	case ThoughtCountVerdictAllClear:
+		return true
+	case ThoughtCountVerdictKnown:
+		return true
+	case ThoughtCountVerdictOutdated:
+		return true
+	case ThoughtCountVerdictUsed:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ThoughtFeedbackVerdict.
 const (
-	AllClear ThoughtFeedbackVerdict = "all_clear"
-	Known    ThoughtFeedbackVerdict = "known"
-	Outdated ThoughtFeedbackVerdict = "outdated"
-	Used     ThoughtFeedbackVerdict = "used"
+	ThoughtFeedbackVerdictAllClear ThoughtFeedbackVerdict = "all_clear"
+	ThoughtFeedbackVerdictKnown    ThoughtFeedbackVerdict = "known"
+	ThoughtFeedbackVerdictOutdated ThoughtFeedbackVerdict = "outdated"
+	ThoughtFeedbackVerdictUsed     ThoughtFeedbackVerdict = "used"
 )
 
 // Valid indicates whether the value is a known member of the ThoughtFeedbackVerdict enum.
 func (e ThoughtFeedbackVerdict) Valid() bool {
 	switch e {
-	case AllClear:
+	case ThoughtFeedbackVerdictAllClear:
 		return true
-	case Known:
+	case ThoughtFeedbackVerdictKnown:
 		return true
-	case Outdated:
+	case ThoughtFeedbackVerdictOutdated:
 		return true
-	case Used:
+	case ThoughtFeedbackVerdictUsed:
 		return true
 	default:
 		return false
@@ -2474,6 +2498,30 @@ func (e GetPageTreeParamsTagsMatch) Valid() bool {
 	}
 }
 
+// Defines values for GetSessionActivityParamsRole.
+const (
+	GetSessionActivityParamsRoleAny       GetSessionActivityParamsRole = "any"
+	GetSessionActivityParamsRoleAssistant GetSessionActivityParamsRole = "assistant"
+	GetSessionActivityParamsRoleTool      GetSessionActivityParamsRole = "tool"
+	GetSessionActivityParamsRoleUser      GetSessionActivityParamsRole = "user"
+)
+
+// Valid indicates whether the value is a known member of the GetSessionActivityParamsRole enum.
+func (e GetSessionActivityParamsRole) Valid() bool {
+	switch e {
+	case GetSessionActivityParamsRoleAny:
+		return true
+	case GetSessionActivityParamsRoleAssistant:
+		return true
+	case GetSessionActivityParamsRoleTool:
+		return true
+	case GetSessionActivityParamsRoleUser:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for SearchSessionsParamsRole.
 const (
 	SearchSessionsParamsRoleAssistant SearchSessionsParamsRole = "assistant"
@@ -3027,6 +3075,9 @@ type BankTemplateConfig struct {
 
 	// SessionIndexToolOutput New sessions make tool outputs searchable
 	SessionIndexToolOutput nullable.Nullable[bool] `json:"session_index_tool_output,omitempty"`
+
+	// SessionRetentionDays Days the bank's session turns and moments are kept (0 = forever)
+	SessionRetentionDays nullable.Nullable[int] `json:"session_retention_days,omitempty"`
 
 	// SessionThoughts New sessions get thoughts back
 	SessionThoughts nullable.Nullable[bool] `json:"session_thoughts,omitempty"`
@@ -4670,6 +4721,12 @@ type KnowledgeTraceBudgetStepAction string
 type LLMCallTrace struct {
 	// DurationMs Execution time in milliseconds
 	DurationMs int `json:"duration_ms"`
+
+	// InputTokens Input tokens the call billed (0 for a decision-model call)
+	InputTokens *int `json:"input_tokens,omitempty"`
+
+	// OutputTokens Output tokens the call billed (0 for a decision-model call)
+	OutputTokens *int `json:"output_tokens,omitempty"`
 
 	// Scope Call scope: agent_1, agent_2, final, etc.
 	Scope string `json:"scope"`
@@ -6792,6 +6849,19 @@ type RunSettingModel struct {
 // RunSettingModelKind Shape of the value, so a client can offer the right control.
 type RunSettingModelKind string
 
+// SessionActivity When things happened, counted per time bucket, for a chart of the bank's (or one session's) days.
+// Only buckets with something in them are listed, so the size follows the activity, not the range.
+type SessionActivity struct {
+	// BucketMinutes Each bucket's length.
+	BucketMinutes int `json:"bucket_minutes"`
+
+	// Thoughts Thoughts per bucket and verdict, oldest first.
+	Thoughts []ThoughtCount `json:"thoughts"`
+
+	// Turns Turns per bucket (only the asked role's, by default the user's prompts), oldest first.
+	Turns []TurnCount `json:"turns"`
+}
+
 // SessionAppendRequest defines model for SessionAppendRequest.
 type SessionAppendRequest struct {
 	// AckedThought The `seq` of the last thought this client delivered. The response carries the thoughts after it. Omit it to get every thought the session has not had acknowledged.
@@ -7332,6 +7402,21 @@ type TextContentBlock struct {
 // TextContentBlockType defines model for TextContentBlock.Type.
 type TextContentBlockType string
 
+// ThoughtCount defines model for ThoughtCount.
+type ThoughtCount struct {
+	// At The bucket's start (UTC).
+	At time.Time `json:"at"`
+
+	// Count Thoughts written in the bucket with this verdict.
+	Count int `json:"count"`
+
+	// Verdict What the agent said of these thoughts; null until it answers.
+	Verdict nullable.Nullable[ThoughtCountVerdict] `json:"verdict"`
+}
+
+// ThoughtCountVerdict defines model for ThoughtCount.Verdict.
+type ThoughtCountVerdict string
+
 // ThoughtFeedback What the agent said a thought did for its work, read from the line it writes about it.
 type ThoughtFeedback struct {
 	// Reason The agent's own words: what it did, or why not
@@ -7395,6 +7480,9 @@ type ThoughtTrace struct {
 
 	// Steps Reflect's searches and model calls, in order.
 	Steps []TraceStep `json:"steps"`
+
+	// TraceId The check's run: GET .../llm-requests?trace_id=<this> lists every model call it made (prompt, reply, tokens, duration), when the server records them (HINDSIGHT_API_LLM_TRACE_ENABLED). Kept for a check that failed or timed out too; null on traces written before it was kept.
+	TraceId nullable.Nullable[string] `json:"trace_id,omitempty"`
 }
 
 // TokenUsage Token usage metrics for LLM calls.
@@ -7490,9 +7578,24 @@ type TraceStep struct {
 	// Detail For a search: its query and how many memories it found.
 	Detail *string `json:"detail,omitempty"`
 
+	// InputTokens For an LLM call: the input tokens it billed. Null for a search, a decision-model call or a failed turn: their usage is on the check's llm_requests rows (trace_id).
+	InputTokens nullable.Nullable[int] `json:"input_tokens,omitempty"`
+
 	// Kind search, or the model call's scope (e.g. round_query, final).
 	Kind string `json:"kind"`
 	Ms   int    `json:"ms"`
+
+	// OutputTokens For an LLM call: the output tokens it billed. Null for a search, a decision-model call or a failed turn.
+	OutputTokens nullable.Nullable[int] `json:"output_tokens,omitempty"`
+}
+
+// TurnCount defines model for TurnCount.
+type TurnCount struct {
+	// At The bucket's start (UTC).
+	At time.Time `json:"at"`
+
+	// Count Turns said in the bucket.
+	Count int `json:"count"`
 }
 
 // UpdateDirectiveRequest Request model for updating a directive.
@@ -8695,6 +8798,28 @@ type ListSessionsParams struct {
 	EndDate       *string `form:"end_date,omitempty" json:"end_date,omitempty"`
 	Authorization *string `json:"authorization,omitempty"`
 }
+
+// GetSessionActivityParams defines parameters for GetSessionActivity.
+type GetSessionActivityParams struct {
+	// SessionId Only this session.
+	SessionId *string `form:"session_id,omitempty" json:"session_id,omitempty"`
+
+	// Role Whose turns to time: `user` (the prompts) or `any` for every turn.
+	Role *GetSessionActivityParamsRole `form:"role,omitempty" json:"role,omitempty"`
+
+	// StartDate From this time on (inclusive).
+	StartDate *time.Time `form:"start_date,omitempty" json:"start_date,omitempty"`
+
+	// EndDate Before this time.
+	EndDate *time.Time `form:"end_date,omitempty" json:"end_date,omitempty"`
+
+	// BucketMinutes Each bucket's length, in minutes.
+	BucketMinutes *int    `form:"bucket_minutes,omitempty" json:"bucket_minutes,omitempty"`
+	Authorization *string `json:"authorization,omitempty"`
+}
+
+// GetSessionActivityParamsRole defines parameters for GetSessionActivity.
+type GetSessionActivityParamsRole string
 
 // SearchSessionsParams defines parameters for SearchSessions.
 type SearchSessionsParams struct {

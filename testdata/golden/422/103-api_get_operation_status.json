@@ -1,0 +1,159 @@
+{
+ "route": 103,
+ "name": "api_get_operation_status",
+ "methods": [
+  "GET"
+ ],
+ "path": "/v1/default/banks/{bank_id}/operations/{operation_id}",
+ "cases": [
+  {
+   "name": "valid",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/operations/00000000-0000-4000-8000-000000000001",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "unknown-query",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/operations/00000000-0000-4000-8000-000000000001",
+   "query": "zz_unknown=1\u0026zz_unknown=2\u0026zz_other",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json",
+     "x-ignored-params": "zz_unknown, zz_other"
+    }
+   }
+  },
+  {
+   "name": "query:include_payload=not-bool",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/operations/00000000-0000-4000-8000-000000000001",
+   "query": "include_payload=maybe",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_parsing\",\"loc\":[\"query\",\"include_payload\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"maybe\"}]}"
+   }
+  },
+  {
+   "name": "query:include_payload=yes",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/operations/00000000-0000-4000-8000-000000000001",
+   "query": "include_payload=YES",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:include_payload=zero",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/operations/00000000-0000-4000-8000-000000000001",
+   "query": "include_payload=0",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:include_payload=two",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/operations/00000000-0000-4000-8000-000000000001",
+   "query": "include_payload=2",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_parsing\",\"loc\":[\"query\",\"include_payload\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"2\"}]}"
+   }
+  },
+  {
+   "name": "query:include_payload=empty",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/operations/00000000-0000-4000-8000-000000000001",
+   "query": "include_payload=",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_parsing\",\"loc\":[\"query\",\"include_payload\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"\"}]}"
+   }
+  },
+  {
+   "name": "path:bank_id=missing-bank",
+   "method": "GET",
+   "path": "/v1/default/banks/g4-missing/operations/00000000-0000-4000-8000-000000000001",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "path:bank_id=encoded-slash",
+   "method": "GET",
+   "path": "/v1/default/banks/a%2Fb/operations/00000000-0000-4000-8000-000000000001",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Not Found\"}"
+   }
+  },
+  {
+   "name": "path:operation_id=not-uuid",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/operations/not-a-uuid",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Invalid operation_id format: not-a-uuid\"}"
+   }
+  },
+  {
+   "name": "routing:trailing-slash",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/operations/00000000-0000-4000-8000-000000000001/",
+   "routing": true,
+   "response": {
+    "status": 307,
+    "headers": {
+     "location": "http://testserver/v1/default/banks/g4bank/operations/00000000-0000-4000-8000-000000000001"
+    },
+    "body": ""
+   }
+  },
+  {
+   "name": "routing:wrong-method",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/operations/00000000-0000-4000-8000-000000000001",
+   "routing": true,
+   "response": {
+    "status": 405,
+    "headers": {
+     "allow": "GET",
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Method Not Allowed\"}"
+   }
+  }
+ ]
+}

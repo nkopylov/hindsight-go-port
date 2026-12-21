@@ -105,8 +105,8 @@ func TestFieldTables(t *testing.T) {
 			t.Errorf("%s has no struct field", f.Name)
 		}
 	}
-	if conf != 69 {
-		t.Errorf("%d configurable fields, want 69", conf)
+	if conf != 70 {
+		t.Errorf("%d configurable fields, want 70", conf)
 	}
 	for _, name := range ForcedOff {
 		if _, ok := (&Config{}).Lookup(name); !ok {
@@ -144,6 +144,7 @@ func TestLoadRefusals(t *testing.T) {
 		{"HINDSIGHT_API_FILE_STORAGE_EXTENSION=x.y:Z"},
 		{"HINDSIGHT_API_OPERATION_VALIDATOR_EXTENSION="},
 		{"HINDSIGHT_API_EXTERNALLY_OWNED_ROUTINES= , "},
+		{"HINDSIGHT_API_DATABASE_BACKEND=PostgreSQL", "HINDSIGHT_API_RETAIN_BATCH_ENABLED=false", "HINDSIGHT_API_RETAIN_ENTITY_LOOKUP=trigram"},
 	}
 	for _, env := range accepted {
 		if _, err := Load(env); err != nil {
@@ -159,6 +160,10 @@ func TestLoadRefusals(t *testing.T) {
 		{"HINDSIGHT_API_PASSAGE_EMBEDDINGS_PROVIDER=openai"},
 		{`HINDSIGHT_API_LLM_EXTRA_BODY={"t": Infinity}`},
 		{"HINDSIGHT_API_LLM_PROVIDER=anthropic", "ANTHROPIC_FEDERATION_RULE_ID=fdrl_1"},
+		{"HINDSIGHT_API_DATABASE_BACKEND=Oracle"},
+		{"HINDSIGHT_API_RETAIN_BATCH_ENABLED=true"},
+		{"HINDSIGHT_API_RETAIN_ENTITY_LOOKUP=full"},
+		{"HINDSIGHT_API_RETAIN_MAX_CONCURRENT=0"},
 	}
 	for _, env := range refused {
 		var ue *UnsupportedError

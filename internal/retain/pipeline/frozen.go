@@ -10,6 +10,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/chunking"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/extract"
+	"github.com/nkopylov/hindsight-go-port/internal/retain/scan"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/split"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
 )
@@ -162,6 +163,7 @@ func chunkForDelta(x *extract.Extractor, texts ...string) []string {
 
 // frozenAppendChunks keeps the stored chunks and re-cuts only the last one with the new text; nil
 // re-cuts the whole body. Only the last two stored chunks are read.
+// On a scan bank the new turns join the last chunk only while it is small.
 func (p *Pipeline) frozenAppendChunks(ctx context.Context, bankID, docID string, existing []pg.ExistingChunk,
 	a *AppendSplit, x *extract.Extractor) (*frozenAppend, error) {
 	count := len(existing)
@@ -216,8 +218,18 @@ func (p *Pipeline) frozenAppendChunks(ctx context.Context, bankID, docID string,
 	if a.Tail == "" {
 		return f, nil
 	}
-	recut := chunkForDelta(x, split.JoinDocumentParts([]string{read[last], a.Tail}))
-	old := min(len(chunkForDelta(x, read[last])), len(recut))
+	var recut []string
+	old := 1
+	joined := split.JoinDocumentParts([]string{read[last], a.Tail})
+	switch {
+	case !readsWhole(x, a.StoredBody):
+		recut = chunkForDelta(x, joined)
+		old = min(len(chunkForDelta(x, read[last])), len(recut))
+	case pyfmt.Len(read[last])+pyfmt.Len(a.Tail) <= scan.AppendChunkChars:
+		recut = []string{joined}
+	default:
+		recut = []string{read[last], a.Tail}
+	}
 	f.hashes, f.texts = f.hashes[:last], f.texts[:last]
 	for _, piece := range recut {
 		f.texts = append(f.texts, piece)

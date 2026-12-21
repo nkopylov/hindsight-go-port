@@ -8,16 +8,20 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 
 	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
+	"github.com/nkopylov/hindsight-go-port/internal/config"
+	"github.com/nkopylov/hindsight-go-port/internal/dotenv"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/handlers"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/providers"
+	"github.com/nkopylov/hindsight-go-port/internal/queue"
 	"github.com/nkopylov/hindsight-go-port/internal/rerank"
+	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 )
 
 type stringList []string
@@ -26,15 +30,14 @@ func (l *stringList) String() string     { return strings.Join(*l, ",") }
 func (l *stringList) Set(v string) error { *l = append(*l, v); return nil }
 
 // runCheckConfig loads the configuration the way startup does, without a database or a network
-// call. With --env-file the environment is those files only, later files winning, as systemd's
-// EnvironmentFile= lines do. With --working-dir a .env in that directory or above is an error:
-// the Python server would read it, this one does not (DV-18).
+// call: with the .env of the working directory or above it. With --env-file the environment is those files only,
+// later files winning, as systemd's EnvironmentFile= lines do, and a .env counts only with --working-dir.
 func runCheckConfig(args, environ []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("hindsight-api check-config", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	var files stringList
 	fs.Var(&files, "env-file", "Environment file (KEY=VALUE lines), repeatable; replaces the process environment")
-	wd := fs.String("working-dir", "", "Service working directory: fail if a .env is found there or above")
+	wd := fs.String("working-dir", "", "Working directory of the server: its .env, there or in a directory above, overrides the environment")
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return 0
@@ -61,21 +64,26 @@ func runCheckConfig(args, environ []string, stdout, stderr io.Writer) int {
 			environ = append(environ, kv...)
 		}
 	}
+	if *wd == "" && len(files) == 0 {
+		*wd = "."
+	}
+	if *wd != "" {
+		var f *dotenv.File
+		var err error
+		if environ, f, err = dotenv.Apply(*wd, environ); err != nil {
+			_, _ = fmt.Fprintf(stderr, "check-config: %v\n", err)
+			return 1
+		}
+		if f != nil {
+			_, _ = fmt.Fprintf(stderr, "check-config: the server reads %s\n", f)
+		}
+	}
 	if err := checkEnviron(environ, stderr); err != nil {
 		_, _ = fmt.Fprintf(stderr, "check-config: %v\n", err)
 		return 1
 	}
-	if *wd != "" {
-		path, names, err := findDotenv(*wd)
-		if err != nil {
-			_, _ = fmt.Fprintf(stderr, "check-config: %v\n", err)
-			return 1
-		}
-		if path != "" {
-			_, _ = fmt.Fprintf(stderr, "check-config: %s would override the environment of the Python server and is not read by this one; "+
-				"move its keys into an EnvironmentFile=: %s\n", path, strings.Join(names, ", "))
-			return 1
-		}
+	for _, w := range config.Ignored(environ) {
+		_, _ = fmt.Fprintf(stderr, "check-config: warning: %s\n", w)
 	}
 	_, _ = fmt.Fprintf(stdout, "check-config: ok (%d variables)\n", len(environ))
 	return 0
@@ -92,13 +100,13 @@ func checkEnviron(environ []string, stderr io.Writer) error {
 	if _, err := deferJitter(environ); err != nil {
 		return err
 	}
-	if _, err := parseFlags(nil, cfg, stderr); err != nil {
+	if _, err := parseFlags(nil, environ, cfg, stderr); err != nil {
 		return err
 	}
 	if _, err := apikey.FromEnv(environ, cfg.Static.DatabaseSchema); err != nil {
 		return err
 	}
-	if _, _, _, err := providers.New(cfg, nil, clock.Real{}, nil); err != nil {
+	if err := checkModels(cfg, nil); err != nil {
 		return err
 	}
 	if _, err := embeddings.FromConfig(&cfg.Static, environ); err != nil {
@@ -115,14 +123,43 @@ func checkEnviron(environ []string, stderr io.Writer) error {
 	return nil
 }
 
-func lastValue(environ []string, key string) string {
-	v := ""
-	for _, kv := range environ {
-		if k, val, ok := strings.Cut(kv, "="); ok && k == key {
-			v = val
+// checkModels refuses LLM and tokenizer settings that would stop the server, or fail its tasks, only after the
+// schema was migrated. A worker with a narrowed claim (allow) leaves consolidation and refresh to the worker it
+// shares the queue with (wireConsolidation).
+func checkModels(cfg *config.Config, allow *queue.Allow) error {
+	if _, _, _, err := providers.New(cfg, nil, clock.Real{}, nil); err != nil {
+		return err
+	}
+	ops := []string{providers.Retain, providers.Reflect}
+	if allow == nil {
+		ops = append(ops, providers.Consolidation)
+		if providers.RefreshOverride(&cfg.Static) {
+			ops = append(ops, providers.MentalModelRefresh)
 		}
 	}
+	for _, op := range ops {
+		if _, _, _, err := providers.New(providers.ForOperation(cfg, op), nil, clock.Real{}, nil); err != nil {
+			return fmt.Errorf("HINDSIGHT_API_%s_LLM_PROVIDER: %w", strings.ToUpper(op), err)
+		}
+	}
+	if _, err := tokenizer.Get(cfg.Static.TokenizerEncoding); err != nil {
+		return fmt.Errorf("HINDSIGHT_API_TOKENIZER_ENCODING: %w", err)
+	}
+	return nil
+}
+
+func lastValue(environ []string, key string) string {
+	v, _ := lookup(environ, key)
 	return v
+}
+
+func lookup(environ []string, key string) (string, bool) {
+	for _, kv := range slices.Backward(environ) {
+		if k, v, ok := strings.Cut(kv, "="); ok && k == key {
+			return v, true
+		}
+	}
+	return "", false
 }
 
 // parseEnvFile reads KEY=VALUE lines; '#' and ';' start comment lines, lines without '=' are
@@ -146,37 +183,4 @@ func parseEnvFile(b []byte) ([]string, error) {
 		out = append(out, k+"="+v)
 	}
 	return out, sc.Err()
-}
-
-// findDotenv is the .env the Python server would load from cwd dir: the first one found walking
-// up to the root, with the names it sets.
-func findDotenv(dir string) (string, []string, error) {
-	dir, err := filepath.Abs(dir)
-	if err != nil {
-		return "", nil, err
-	}
-	for {
-		p := filepath.Join(dir, ".env")
-		if st, err := os.Stat(p); err == nil && !st.IsDir() {
-			b, err := os.ReadFile(p)
-			if err != nil {
-				return p, nil, err
-			}
-			kv, err := parseEnvFile(b)
-			if err != nil {
-				return p, nil, err
-			}
-			names := make([]string, 0, len(kv))
-			for _, e := range kv {
-				k, _, _ := strings.Cut(e, "=")
-				names = append(names, strings.TrimSpace(strings.TrimPrefix(k, "export ")))
-			}
-			return p, names, nil
-		}
-		parent := filepath.Dir(dir)
-		if parent == dir {
-			return "", nil, nil
-		}
-		dir = parent
-	}
 }

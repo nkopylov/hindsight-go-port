@@ -1,0 +1,45 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rm14-scan/memories",
+  "request": {
+    "items": [
+      {
+        "content": "{\"role\": \"user\", \"content\": \"The first thing is done: Imke Dorsten fixed the roof on Thursday.\"}",
+        "timestamp": "2026-02-13T09:00:00+00:00",
+        "document_id": "allotment",
+        "update_mode": "append"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rm14-scan",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "221c3e2c-9898-4f4d-a282-e29307e44ab8",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "{\"role\": \"user\", \"content\": \"The first thing is done: Imke Dorsten fixed the roof on Thursday.\"}",
+        "document_id": "allotment",
+        "timestamp": "T0-1382400.000000",
+        "update_mode": "append"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "rm14-scan",
+    "items_count": 1,
+    "operation_id": "OP4",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

@@ -106,8 +106,8 @@ func eqHash(a, b *string) bool {
 // BuildDeltaContents turns the chunks to process (in index order, empty chunks skipped) into
 // contents carrying the first content's context, date, metadata, entities, tags and scopes, the
 // neighbouring chunks and the chunk's place in the document, and maps each delta content's
-// position to its document chunk index.
-func BuildDeltaContents(contents []Content, chunks []string, toProcess []int, dates map[int]*pyiso.Zoned) ([]Content, map[int]int) {
+// position to its document chunk index. earlier is the stored body an append on a scan bank adds to.
+func BuildDeltaContents(contents []Content, chunks []string, toProcess []int, dates map[int]*pyiso.Zoned, earlier string) ([]Content, map[int]int) {
 	out := []Content{}
 	m := map[int]int{}
 	if len(toProcess) == 0 || len(contents) == 0 {
@@ -126,7 +126,8 @@ func BuildDeltaContents(contents []Content, chunks []string, toProcess []int, da
 			date = z
 		}
 		c := Content{Content: chunks[i], Context: t.Context, EventDate: date, Metadata: t.Metadata,
-			Entities: t.Entities, ResolveEntities: t.ResolveEntities, Tags: t.Tags, ObservationScopes: t.ObservationScopes}
+			Entities: t.Entities, ResolveEntities: t.ResolveEntities, Tags: t.Tags, ObservationScopes: t.ObservationScopes,
+			EarlierText: earlier}
 		if i > 0 {
 			c.ContextBefore = chunks[i-1]
 		}
@@ -267,7 +268,11 @@ func (p *Pipeline) tryDelta(ctx context.Context, req Request, prep *Prep, change
 	if len(toProcess) == 0 && len(d.diff.Removed) == 0 {
 		return p.deltaMetadataOnly(ctx, d, d.hashAt, d.tagsAt)
 	}
-	deltaContents, chunkMap := BuildDeltaContents(prep.Contents, d.chunks, toProcess, d.dates)
+	earlier := ""
+	if prep.AppendSplit != nil && readsWhole(x, prep.AppendSplit.StoredBody) {
+		earlier = prep.AppendSplit.StoredBody
+	}
+	deltaContents, chunkMap := BuildDeltaContents(prep.Contents, d.chunks, toProcess, d.dates, earlier)
 	if len(deltaContents) == 0 && len(d.diff.Removed) == 0 {
 		return p.deltaMetadataOnly(ctx, d, d.hashAt, d.tagsAt)
 	}
@@ -306,7 +311,7 @@ func (p *Pipeline) tryDelta(ctx context.Context, req Request, prep *Prep, change
 	for g, group := range groups {
 		isFinal := g == len(groups)-1
 		if len(groups) > 1 {
-			deltaContents, chunkMap = BuildDeltaContents(prep.Contents, d.chunks, group, d.dates)
+			deltaContents, chunkMap = BuildDeltaContents(prep.Contents, d.chunks, group, d.dates, earlier)
 		}
 		meta := pyjson.NewOrderedMap()
 		meta.Set("document_id", prep.DocumentID)
@@ -326,7 +331,7 @@ func (p *Pipeline) tryDelta(ctx context.Context, req Request, prep *Prep, change
 		}
 		var ids [][]string
 		var ok bool
-		err = pool.RetryIf(ctx, pool.DefaultMaxRetries, pool.IsDeadlock, func(ctx context.Context) (err error) {
+		err = p.writeWithRetry(ctx, func(ctx context.Context) (err error) {
 			ids, ok, err = p.deltaWrite(ctx, d, b, chunkMap, group, isFinal)
 			return err
 		})
@@ -354,7 +359,7 @@ func (p *Pipeline) tryDelta(ctx context.Context, req Request, prep *Prep, change
 // deltaWrite writes one delta batch: phase 1 (entities and the semantic ANN against the bank),
 // then the transaction that checks the document has not moved, drops chunks a concurrent retain
 // already stored, moves the document on the final batch, deletes the replaced chunks, relabels
-// the survivors (final batch), stores the new chunks, facts and links with the outbox. ok is
+// the survivors (final batch), stores the new chunks, facts and links, and the outbox (final batch). ok is
 // false when the document moved since the plan.
 func (p *Pipeline) deltaWrite(ctx context.Context, d *delta, b *batch, chunkMap map[int]int, group []int, isFinal bool) ([][]string, bool, error) {
 	req, prep := d.req, d.prep
@@ -481,7 +486,11 @@ func (p *Pipeline) deltaWrite(ctx context.Context, d *delta, b *batch, chunkMap 
 				b.processed[i].ChunkID = &id
 			}
 		}
-		if ids, err = p.insertFactsAndLinks(ctx, c, req.BankID, b, ph, stats, req.Outbox, true, set.SemanticThreshold); err != nil {
+		var outbox OutboxFunc
+		if isFinal {
+			outbox = req.Outbox
+		}
+		if ids, err = p.insertFactsAndLinks(ctx, c, req.BankID, b, ph, stats, outbox, true, set.SemanticThreshold); err != nil {
 			return err
 		}
 		ok = true

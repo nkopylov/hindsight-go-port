@@ -64,6 +64,20 @@ check "staged files include the invariants check, its script and its units" \
 	"grep -qF './bin/hsinvariants' '$i' && grep -qF './remote/invariants.sh' '$i' && [ \"\$(grep -c '^  | ./units/hindsight-invariants' '$i')\" = 3 ]"
 check "staged files include both binaries, units and the drop-in" \
 	"grep -qF './bin/hindsight-api' '$i' && grep -qF './bin/hsfront' '$i' && grep -qF './units/hindsight.service.d/hybrid-port.conf' '$i'"
+stray() { (
+	# shellcheck source=deploy/familyclaw/remote/common.sh
+	. "$kit/remote/common.sh"
+	# shellcheck disable=SC2034 # stray_dotenv reads it
+	GO_HOME=$work/home/openclaw/.hindsight-go
+	stray_dotenv
+); }
+mkdir -p "$work/home/openclaw/.hindsight-go"
+: >"$work/home/.env"
+check "a .env above the service directory is found" "[ \"\$(stray)\" = '$work/home/.env' ]"
+: >"$work/home/openclaw/.hindsight-go/.env"
+check "a .env in the service directory is found first" "[ \"\$(stray)\" = '$work/home/openclaw/.hindsight-go/.env' ]"
+/bin/rm -r "${work:?}/home"
+check "a deploy and the cutover stop on it before any change" "grep -q stray_dotenv '$kit/remote/preflight.sh' && grep -q stray_dotenv '$kit/remote/cutover-pre.sh'"
 r=$work/rollback.txt
 check "rollback: stop hsfront and Go before restarting Python" \
 	"before 'systemctl disable --now' 'systemctl restart hindsight.service' '$r' && before 'rm -f \"\$DROPIN/hybrid-port.conf\"' 'systemctl restart hindsight.service' '$r'"

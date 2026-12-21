@@ -21,7 +21,7 @@ Groups:
 * `consolidation/facts-N`: the per-batch model with N pinned fact ids `F1..FN`; `consolidation/facts-strict-N`: the
   same under strict schema (one entry shape per verdict); `consolidation/dedup`.
 * `delta/operations`: `DeltaOperationList` (delta and retraction passes).
-* `scan/split`: `Split` (the scan chunking split call, 1.3.3).
+* `scan/split`: `Split` (the scan chunking split call, 1.3.3); `scan/related`: `Related` (an append's relate call, 1.4.0).
 * `reflect/done-*`: the closing `done` turn: `get_reflect_tools(...)` with the cited-handle enums
   (`_with_cited_handles`, handles f/o/p) through `tools_via_schema.response_schema(..., named done)`;
   `reflect/next-call-default`: a loop turn (all tools but `done`, choice `required`).

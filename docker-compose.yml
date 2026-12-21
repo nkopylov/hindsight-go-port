@@ -3,6 +3,7 @@
 # Local models: `--profile local` starts Text Embeddings Inference with the original's default models;
 # select them with HINDSIGHT_API_EMBEDDINGS_PROVIDER=tei and HINDSIGHT_API_RERANKER_PROVIDER=tei
 # (docs/getting-started.md, "Local models (TEI)").
+# Web UI: `--profile ui` adds Hindsight's own on port 9999. Profiles combine: `--profile demo --profile ui`.
 name: hindsight-go-port
 
 services:
@@ -78,6 +79,37 @@ services:
     cap_drop: [ALL]
     security_opt:
       - no-new-privileges:true
+
+  ui:
+    profiles: [ui]
+    # Hindsight's web UI, unchanged. Its version is the Hindsight version the server answers as.
+    image: ghcr.io/vectorize-io/hindsight-control-plane:1.4.0@sha256:39ddcb8db37ac7c94028b421b6fd3ea07fdbbebdd18e0397d738e11da53444b5
+    command: ["node", "/app/control-plane/server.js"]
+    user: node
+    environment:
+      HOSTNAME: 0.0.0.0
+      PORT: "9999"
+      HINDSIGHT_CP_DATAPLANE_API_URL: http://hindsight:8888
+      # the server's API key, when it asks for one, and a password for the UI itself
+      HINDSIGHT_CP_DATAPLANE_API_KEY: ${HINDSIGHT_CP_DATAPLANE_API_KEY:-}
+      HINDSIGHT_CP_ACCESS_KEY: ${HINDSIGHT_CP_ACCESS_KEY:-}
+    ports:
+      - "${HINDSIGHT_UI_PORT:-9999}:9999"
+    depends_on:
+      hindsight:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:9999/api/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    read_only: true
+    tmpfs:
+      - /app/control-plane/.next/cache:uid=1000
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
 
   tei-embed: &tei
     profiles: [local]

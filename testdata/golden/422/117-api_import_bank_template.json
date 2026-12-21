@@ -1,0 +1,152 @@
+{
+ "route": 117,
+ "name": "api_import_bank_template",
+ "methods": [
+  "POST"
+ ],
+ "path": "/v1/default/banks/{bank_id}/import",
+ "cases": [
+  {
+   "name": "valid",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/import",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Expecting value: line 1 column 1 (char 0)\"}"
+   }
+  },
+  {
+   "name": "unknown-query",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/import",
+   "query": "zz_unknown=1\u0026zz_unknown=2\u0026zz_other",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json",
+     "x-ignored-params": "zz_unknown, zz_other"
+    },
+    "body": "{\"detail\":\"Expecting value: line 1 column 1 (char 0)\"}"
+   }
+  },
+  {
+   "name": "query:dry_run=not-bool",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/import",
+   "query": "dry_run=maybe",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_parsing\",\"loc\":[\"query\",\"dry_run\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"maybe\"}]}"
+   }
+  },
+  {
+   "name": "query:dry_run=yes",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/import",
+   "query": "dry_run=YES",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Expecting value: line 1 column 1 (char 0)\"}"
+   }
+  },
+  {
+   "name": "query:dry_run=zero",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/import",
+   "query": "dry_run=0",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Expecting value: line 1 column 1 (char 0)\"}"
+   }
+  },
+  {
+   "name": "query:dry_run=two",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/import",
+   "query": "dry_run=2",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_parsing\",\"loc\":[\"query\",\"dry_run\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"2\"}]}"
+   }
+  },
+  {
+   "name": "query:dry_run=empty",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/import",
+   "query": "dry_run=",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_parsing\",\"loc\":[\"query\",\"dry_run\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"\"}]}"
+   }
+  },
+  {
+   "name": "path:bank_id=missing-bank",
+   "method": "POST",
+   "path": "/v1/default/banks/g4-missing/import",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Expecting value: line 1 column 1 (char 0)\"}"
+   }
+  },
+  {
+   "name": "path:bank_id=encoded-slash",
+   "method": "POST",
+   "path": "/v1/default/banks/a%2Fb/import",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Not Found\"}"
+   }
+  },
+  {
+   "name": "routing:trailing-slash",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/import/",
+   "routing": true,
+   "response": {
+    "status": 307,
+    "headers": {
+     "location": "http://testserver/v1/default/banks/g4bank/import"
+    },
+    "body": ""
+   }
+  },
+  {
+   "name": "routing:wrong-method",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/import",
+   "routing": true,
+   "response": {
+    "status": 405,
+    "headers": {
+     "allow": "POST",
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Method Not Allowed\"}"
+   }
+  }
+ ]
+}

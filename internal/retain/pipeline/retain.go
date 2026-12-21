@@ -8,7 +8,6 @@ import (
 	"strings"
 
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
-	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/documents/history"
 	"github.com/nkopylov/hindsight-go-port/internal/entitylabels"
@@ -194,10 +193,15 @@ func chunkOptions(x *extract.Extractor) chunking.Options {
 // wholeDocumentChars is the chunk size of a conversation scan chunking cuts itself.
 const wholeDocumentChars = 2_000_000
 
+// readsWhole reports whether text is a conversation on a bank scan chunking applies to.
+func readsWhole(x *extract.Extractor, text string) bool {
+	return scan.ReadsWholeDocument(scan.Applies(x.Settings.Chunking, x.Settings.Mode, x.Settings.BatchEnabled), text)
+}
+
 // contentChunking is the chunk size and limits for text: whole for a conversation on a scan bank.
 func contentChunking(x *extract.Extractor, text string) (int, chunking.Options) {
 	size, opt := x.Settings.ChunkSize, chunkOptions(x)
-	if scan.ReadsWholeDocument(scan.Applies(x.Settings.Chunking, x.Settings.Mode, x.Settings.BatchEnabled), text) {
+	if readsWhole(x, text) {
 		whole := wholeDocumentChars
 		size, opt.StructuredChunkSize = whole, &whole
 	}
@@ -354,8 +358,7 @@ func (p *Pipeline) streamRetain(ctx context.Context, req Request, prep *Prep, ch
 				b, u := p.assemble(req, items)
 				usage = usage.Add(u)
 				s.batchesWritten++
-				// A deadlock victim rolled back only the write: run it again with the facts already extracted.
-				if err := pool.RetryIf(ctx, pool.DefaultMaxRetries, pool.IsDeadlock, func(ctx context.Context) error {
+				if err := p.writeWithRetry(ctx, func(ctx context.Context) error {
 					return p.writeBatch(ctx, s, b, isLast)
 				}); err != nil {
 					return err

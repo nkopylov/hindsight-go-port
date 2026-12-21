@@ -4,6 +4,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"flag"
@@ -14,6 +15,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -28,10 +30,12 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/pg0"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/db/schema"
+	"github.com/nkopylov/hindsight-go-port/internal/dotenv"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/graphmaint"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/handlers"
+	"github.com/nkopylov/hindsight-go-port/internal/httpapi/middleware"
 	"github.com/nkopylov/hindsight-go-port/internal/llmtrace"
 	"github.com/nkopylov/hindsight-go-port/internal/maintenance"
 	"github.com/nkopylov/hindsight-go-port/internal/mentalmodels/refresh"
@@ -50,6 +54,7 @@ const (
 	portInUseInterval  = 500 * time.Millisecond
 	keepAliveTimeout   = 30 * time.Second
 	shutdownTimeout    = 5 * time.Second
+	envDatabaseURL     = "HINDSIGHT_API_DATABASE_URL"
 	envModelInit       = "HINDSIGHT_API_MODEL_INIT_TIMEOUT"
 	envClaimPortedOnly = "HINDSIGHT_GO_WORKER_CLAIM_PORTED_ONLY"
 	envSkipTypes       = "HINDSIGHT_GO_WORKER_SKIP_TYPES"
@@ -60,10 +65,82 @@ const (
 )
 
 func main() {
-	os.Exit(run(os.Args[1:], os.Environ(), os.Stderr))
+	args := os.Args[1:]
+	switch filepath.Base(os.Args[0]) { // the original's other commands, when they are links to this binary
+	case "hindsight-local-mcp":
+		args = append([]string{"local-mcp"}, args...)
+	case "hindsight-worker":
+		args = append([]string{"worker"}, args...)
+	}
+	os.Exit(start(args, os.Environ(), os.Stderr))
 }
 
-// loadConfig reads the configuration from environ only; no .env file is consulted.
+// start applies the .env of the working directory or above it, which wins over the environment, then runs args.
+func start(args, environ []string, stderr io.Writer) int {
+	if len(args) > 0 && args[0] == "check-config" {
+		return run(args, environ, stderr)
+	}
+	if len(args) > 0 && args[0] == "local-mcp" {
+		args = args[1:]
+		if _, ok := lookup(environ, envDatabaseURL); !ok {
+			environ = append(environ, envDatabaseURL+"=pg0://hindsight-mcp")
+		}
+	}
+	slog.SetDefault(slog.New(slog.NewTextHandler(stderr, nil)))
+	environ, err := loadDotenv(environ)
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
+		return 1
+	}
+	if environ, err = followAllProxy(environ); err != nil {
+		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
+		return 1
+	}
+	return run(args, environ, stderr)
+}
+
+// followAllProxy makes ALL_PROXY the proxy of the schemes without one of their own: net/http does not read it.
+func followAllProxy(environ []string) ([]string, error) {
+	all := cmp.Or(lastValue(environ, "all_proxy"), lastValue(environ, "ALL_PROXY"))
+	if all == "" {
+		return environ, nil
+	}
+	for _, k := range []string{"HTTP_PROXY", "HTTPS_PROXY"} {
+		if cmp.Or(lastValue(environ, k), lastValue(environ, strings.ToLower(k))) != "" {
+			continue
+		}
+		if err := os.Setenv(k, all); err != nil {
+			return nil, err
+		}
+		environ = append(environ[:len(environ):len(environ)], k+"="+all)
+	}
+	return environ, nil
+}
+
+func loadDotenv(environ []string) ([]string, error) {
+	environ, f, err := dotenv.Apply(".", environ)
+	if err != nil || f == nil {
+		return environ, err
+	}
+	for _, k := range f.Names { // libraries read some variables themselves
+		if err := os.Setenv(k, lastValue(environ, k)); err != nil {
+			return nil, err
+		}
+	}
+	level := slog.LevelInfo
+	if len(f.Overrides) > 0 || len(f.BadLines) > 0 {
+		level = slog.LevelWarn
+	}
+	slog.Log(context.Background(), level, "Read "+f.String())
+	return environ, nil
+}
+
+func warnIgnored(environ []string) {
+	for _, w := range config.Ignored(environ) {
+		slog.Warn(w)
+	}
+}
+
 func loadConfig(environ []string) (*config.Config, error) { return config.Load(environ) }
 
 func run(args, environ []string, stderr io.Writer) int {
@@ -89,7 +166,7 @@ func run(args, environ []string, stderr io.Writer) int {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return 1
 	}
-	o, err := parseFlags(args, cfg, stderr)
+	o, err := parseFlags(args, environ, cfg, stderr)
 	if errors.Is(err, flag.ErrHelp) {
 		return 0
 	}
@@ -99,13 +176,7 @@ func run(args, environ []string, stderr io.Writer) int {
 	}
 	slog.SetDefault(slog.New(slog.NewTextHandler(stderr, &slog.HandlerOptions{Level: slogLevel(o.logLevel)})))
 	slog.Info(fmt.Sprintf("hindsight-go-port %s (Hindsight API %s)", version.Build, version.API))
-	_, stopDebug, err := startDebug(environ)
-	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "Error: %s: %v\n", envDebugAddr, err)
-		return 1
-	}
-	defer stopDebug()
-
+	warnIgnored(environ)
 	if err := waitForPort(o.host, o.port, portInUseGrace, portInUseInterval); err != nil {
 		_, _ = fmt.Fprintf(stderr, "Error: cannot bind %s:%d: %v\n", o.host, o.port, err)
 		return 1
@@ -120,6 +191,24 @@ func run(args, environ []string, stderr io.Writer) int {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return 1
 	}
+
+	if err := checkModels(cfg, allow); err != nil {
+		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
+		return exitStartup
+	}
+	if o.daemon && lastValue(environ, envDaemonChild) != "1" {
+		if err := daemonize(args, environ, &cfg.Static); err != nil {
+			_, _ = fmt.Fprintf(stderr, "Error: --daemon: %v\n", err)
+			return 1
+		}
+		return 0
+	}
+	_, stopDebug, err := startDebug(environ)
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "Error: %s: %v\n", envDebugAddr, err)
+		return 1
+	}
+	defer stopDebug()
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
@@ -162,6 +251,9 @@ func run(args, environ []string, stderr io.Writer) int {
 	maint.Start(ctx)
 	if o.accessLog {
 		h = accessLog(h)
+	}
+	if o.proxies != "" {
+		h = middleware.ProxyHeaders(o.proxies, h)
 	}
 	httpSrv := &http.Server{Handler: dateHeader(clk, h), IdleTimeout: keepAliveTimeout}
 	addr := net.JoinHostPort(o.host, strconv.Itoa(o.port))
