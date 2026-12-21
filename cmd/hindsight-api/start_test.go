@@ -31,6 +31,7 @@ func runMain(t *testing.T, dir, argv0 string, args []string, env ...string) (str
 	cmd.Args[0] = argv0
 	cmd.Dir = dir
 	cmd.Env = append([]string{runMainEnv + "=main", "HOME=" + dir, "PATH=" + os.Getenv("PATH"), "HINDSIGHT_API_LLM_PROVIDER=mock",
+		"HINDSIGHT_API_EMBEDDINGS_PROVIDER=openai", "HINDSIGHT_API_EMBEDDINGS_OPENAI_API_KEY=x",
 		"HINDSIGHT_API_ENABLE_RERANKING=false", "HINDSIGHT_API_PORT=0"}, env...)
 	out, err := cmd.CombinedOutput()
 	return string(out), err
