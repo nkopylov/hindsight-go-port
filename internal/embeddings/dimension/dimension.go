@@ -40,7 +40,7 @@ var modelDimensions = map[string]int{
 }
 
 // droppedProviders are the embeddings providers of 1.3.0 the port does not carry (DV-23).
-var droppedProviders = []string{"tei", "local", "onnx", "openai-codex", "requesty", "hindsight", "zeroentropy", "nvidia", "cohere", "litellm", "litellm-sdk", "google"}
+var droppedProviders = []string{"onnx", "openai-codex", "requesty", "hindsight", "zeroentropy", "nvidia", "cohere", "litellm", "litellm-sdk", "google"}
 
 // KnownDimension is the dimension of an OpenAI embedding model given by its exact name.
 func KnownDimension(model string) (int, bool) {
@@ -130,7 +130,7 @@ func FromConfig(s *config.StaticConfig, environ []string) (*Backend, error) {
 		b.APIKey, b.Model, baseURL = *s.EmbeddingsOpenrouterAPIKey, s.EmbeddingsOpenrouterModel, openRouterBaseURL
 	default:
 		if slices.Contains(droppedProviders, provider) {
-			return nil, &config.UnsupportedError{Msg: fmt.Sprintf("HINDSIGHT_API_EMBEDDINGS_PROVIDER=%s (only openai, openrouter, tei)", s.EmbeddingsProvider)}
+			return nil, &config.UnsupportedError{Msg: fmt.Sprintf("HINDSIGHT_API_EMBEDDINGS_PROVIDER=%s (only local, openai, openrouter, tei)", s.EmbeddingsProvider)}
 		}
 		return nil, &config.Error{Msg: fmt.Sprintf("Unknown embeddings provider: %s. Supported: 'local', 'onnx', 'tei', 'openai', 'openai-codex', 'openrouter', 'requesty', 'cohere', 'google', 'zeroentropy', 'hindsight', 'nvidia', 'litellm', 'litellm-sdk'", provider)}
 	}

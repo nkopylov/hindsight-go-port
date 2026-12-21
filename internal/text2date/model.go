@@ -4,8 +4,14 @@ import (
 	"fmt"
 	"math"
 
+	"github.com/nkopylov/hindsight-go-port/internal/nn"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 )
+
+type tensor struct {
+	shape []int
+	f32   []float32
+}
 
 // linear is a weight matrix and its bias.
 type linear struct {
@@ -35,26 +41,29 @@ type Parser struct {
 
 // NewParser loads a .safetensors model as runtime.Parser.__init__ does.
 func NewParser(raw []byte) (*Parser, error) {
-	z, err := loadSafetensors(raw)
+	z, err := nn.ParseSafetensors(raw)
 	if err != nil {
 		return nil, err
 	}
-	cfg, ok := z["config"]
-	if !ok || len(cfg.i64) < 3 {
+	var cfg []int64
+	if t, ok := z["config"]; ok && t.Dtype == "I64" {
+		cfg = t.Ints()
+	}
+	if len(cfg) < 3 {
 		return nil, fmt.Errorf("text2date: weights have no config")
 	}
-	p := &Parser{heads: int(cfg.i64[0]), stride: 2}
-	if len(cfg.i64) > 3 {
-		p.stride = int(cfg.i64[3])
+	p := &Parser{heads: int(cfg[0]), stride: 2}
+	if len(cfg) > 3 {
+		p.stride = int(cfg[3])
 	}
 	var missing []string
 	get := func(name string, dims int) tensor {
 		t, ok := z[name]
-		if !ok || len(t.shape) != dims || t.f32 == nil {
+		if !ok || len(t.Shape) != dims || t.Dtype == "I64" {
 			missing = append(missing, name)
 			return tensor{shape: make([]int, dims)}
 		}
-		return t
+		return tensor{shape: t.Shape, f32: t.Floats()}
 	}
 	lin := func(prefix string) linear {
 		w, b := get(prefix+".w", 2), get(prefix+".b", 1)
@@ -79,13 +88,13 @@ func NewParser(raw []byte) (*Parser, error) {
 	ln := func(name string) {
 		norms[name] = [2][]float32{get(name+".g", 1).f32, get(name+".b", 1).f32}
 	}
-	for i := range int(cfg.i64[1]) {
+	for i := range int(cfg[1]) {
 		pre := fmt.Sprintf("enc%d.", i)
 		p.enc = append(p.enc, encLayer{qkv: lin(pre + "qkv"), o: lin(pre + "o"), f1: lin(pre + "f1"), f2: lin(pre + "f2")})
 		ln(pre + "ln1")
 		ln(pre + "ln2")
 	}
-	for i := range int(cfg.i64[2]) {
+	for i := range int(cfg[2]) {
 		pre := fmt.Sprintf("dec%d.", i)
 		p.dec = append(p.dec, decLayer{qkv: lin(pre + "qkv"), o: lin(pre + "o"), q: lin(pre + "q"), o2: lin(pre + "o2"),
 			f1: lin(pre + "f1"), f2: lin(pre + "f2"), kv: lin(pre + "kv")})

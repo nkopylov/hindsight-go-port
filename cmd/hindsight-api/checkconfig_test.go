@@ -46,6 +46,13 @@ func TestCheckConfigProdEnv(t *testing.T) {
 	}
 }
 
+func TestCheckConfigNeedsOnlyAnLLMKey(t *testing.T) {
+	f := writeFile(t, filepath.Join(t.TempDir(), "key.env"), "HINDSIGHT_API_LLM_API_KEY=placeholder\n")
+	if code, out := checkConfig(t, "--env-file", f); code != 0 {
+		t.Errorf("exit %d\n%s", code, out)
+	}
+}
+
 func TestCheckConfigRefusals(t *testing.T) {
 	dir := t.TempDir()
 	base := "HINDSIGHT_API_LLM_PROVIDER=openrouter\nHINDSIGHT_API_LLM_API_KEY=placeholder\n" +
@@ -56,7 +63,6 @@ func TestCheckConfigRefusals(t *testing.T) {
 		want string
 	}{
 		"flashrank enabled": {base + "HINDSIGHT_API_RERANKER_PROVIDER=flashrank\nHINDSIGHT_API_ENABLE_RERANKING=true\n", "flashrank"},
-		"local reranker":    {"HINDSIGHT_API_LLM_PROVIDER=openrouter\nHINDSIGHT_API_LLM_API_KEY=placeholder\n", "local"},
 		"unknown llm":       {"HINDSIGHT_API_LLM_PROVIDER=nope\n", "Invalid LLM provider: nope. Must be one of: openai, "},
 		"llm not ported":    {"HINDSIGHT_API_LLM_PROVIDER=fireworks\n", "LLM provider 'fireworks' is not available in this port. Use one of: openai, "},
 		"claim needs id":    {base + "HINDSIGHT_GO_WORKER_CLAIM_PORTED_ONLY=true\n", "HINDSIGHT_API_WORKER_ID"},

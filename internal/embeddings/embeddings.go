@@ -1,5 +1,6 @@
 // Package embeddings embeds texts with the configured backend (providers openai and openrouter,
-// OpenAI-compatible, and tei, a Text Embeddings Inference server): input-token cap, provider-sized batches with bounded fan-out, base64 float32
+// OpenAI-compatible, tei, a Text Embeddings Inference server, and local, a model inside the
+// process): input-token cap, provider-sized batches with bounded fan-out, base64 float32
 // answers, validation of every vector, the trace of each call and the backend health note that
 // gates a retain before it spends LLM tokens.
 package embeddings
@@ -83,9 +84,10 @@ func (e *UnavailableError) PyClass() string { return "EmbeddingsUnavailableError
 
 // Client is the process-wide embeddings backend.
 type Client struct {
-	// Backend is the OpenAI-compatible endpoint; nil when TEI serves.
+	// Backend is the OpenAI-compatible endpoint; nil when TEI or Local serves.
 	Backend        *dimension.Backend
 	TEI            *TEIBackend
+	Local          *LocalBackend
 	BatchSize      int
 	MaxConcurrent  int
 	MaxInputTokens *int
@@ -109,8 +111,11 @@ type Client struct {
 // FromConfig builds the client of HINDSIGHT_API_EMBEDDINGS_PROVIDER; Initialize settles the
 // dimension before the first Embed.
 func FromConfig(s *config.StaticConfig, environ []string) (*Client, error) {
-	if pyfmt.Lower(s.EmbeddingsProvider) == "tei" {
+	switch pyfmt.Lower(s.EmbeddingsProvider) {
+	case "tei":
 		return teiFromConfig(s)
+	case "local":
+		return localFromConfig(s)
 	}
 	b, err := dimension.FromConfig(s, environ)
 	if err != nil {
@@ -176,9 +181,12 @@ func (c *Client) Initialize(ctx context.Context) error {
 	}
 	var d int
 	var err error
-	if c.TEI != nil {
+	switch {
+	case c.TEI != nil:
 		d, err = c.TEI.Dimension(ctx)
-	} else {
+	case c.Local != nil:
+		d, err = c.Local.Dimension(ctx)
+	default:
 		d, err = c.Backend.Dimension(ctx)
 	}
 	if err != nil {
@@ -191,10 +199,13 @@ func (c *Client) Initialize(ctx context.Context) error {
 	return nil
 }
 
-// ProviderName is the provider part of the model id: "openai" (openrouter too) or "tei".
+// ProviderName is the provider part of the model id: "openai" (openrouter too), "tei" or "local".
 func (c *Client) ProviderName() string {
 	if c.TEI != nil {
 		return "tei"
+	}
+	if c.Local != nil {
+		return "local"
 	}
 	return c.Backend.ProviderName()
 }
@@ -203,6 +214,9 @@ func (c *Client) ProviderName() string {
 func (c *Client) Model() string {
 	if c.TEI != nil {
 		return ""
+	}
+	if c.Local != nil {
+		return c.Local.ModelName
 	}
 	return c.Backend.Model
 }
@@ -440,6 +454,9 @@ func (c *Client) RequestBody(ctx context.Context, input []string) ([]byte, error
 func (c *Client) embedBatch(ctx context.Context, batch []string, tokens *atomic.Int64) ([][]float64, error) {
 	if c.TEI != nil {
 		return c.TEI.Embed(ctx, batch)
+	}
+	if c.Local != nil {
+		return c.Local.Embed(ctx, batch)
 	}
 	body, err := c.RequestBody(ctx, batch)
 	if err != nil {

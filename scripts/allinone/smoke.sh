@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Tests the all-in-one image with the fake model: start, retain, recall, reflect, web UI, stop, restart.
 #   scripts/allinone/smoke.sh [IMAGE]     without IMAGE it builds one from source
+# The first start downloads the embeddings and reranker models (400 MB).
 # ARCH=amd64|arm64 selects another platform than Docker's own.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -38,11 +39,10 @@ docker run -d --name "$name-llm" --platform "linux/$arch" --network "$name" --no
 	-v "$work/hsfakellm:/hsfakellm:ro" "$image" /hsfakellm -host 0.0.0.0 -port 18080 -reflect >/dev/null
 docker run -d --name "$name" --platform "linux/$arch" --network "$name" -p 127.0.0.1::8888 -p 127.0.0.1::9999 \
 	-v "$name:/home/hindsight/.pg0" -e HINDSIGHT_API_LLM_API_KEY=x \
-	-e "HINDSIGHT_API_LLM_BASE_URL=http://$name-llm:18080/v1" \
-	-e "HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL=http://$name-llm:18080/v1" "$image" >/dev/null
+	-e "HINDSIGHT_API_LLM_BASE_URL=http://$name-llm:18080/v1" "$image" >/dev/null
 
 wait_healthy() {
-	for _ in $(seq 120); do
+	for _ in $(seq 300); do
 		[ "$(docker inspect -f '{{.State.Health.Status}}' "$name")" != healthy ] || break
 		[ "$(docker inspect -f '{{.State.Running}}' "$name")" = true ] || fail "the container stopped"
 		sleep 1

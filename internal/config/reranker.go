@@ -12,6 +12,9 @@ type RerankMember struct {
 	Index                 int     `json:"index"`
 	Provider              string  `json:"provider"`
 	MaxTokensPerCandidate *int    `json:"max_tokens_per_candidate"`
+	LocalModel            string  `json:"local_model"`
+	LocalMaxConcurrent    int     `json:"local_max_concurrent"`
+	LocalTimeout          float64 `json:"local_timeout"`
 	TeiURL                *string `json:"tei_url"`
 	TeiBatchSize          int     `json:"tei_batch_size"`
 	TeiMaxConcurrent      int     `json:"tei_max_concurrent"`
@@ -48,6 +51,7 @@ func (m RerankMember) EnvName(suffix string) string {
 func (s *StaticConfig) RerankerChain() []RerankMember {
 	return append([]RerankMember{{
 		Provider: s.RerankerProvider, MaxTokensPerCandidate: s.RerankerMaxTokensPerCandidate,
+		LocalModel: s.RerankerLocalModel, LocalMaxConcurrent: s.RerankerLocalMaxConcurrent, LocalTimeout: s.RerankerLocalTimeout,
 		TeiURL: s.RerankerTeiURL, TeiBatchSize: s.RerankerTeiBatchSize, TeiMaxConcurrent: s.RerankerTeiMaxConcurrent,
 		TeiHTTPTimeout: s.RerankerTeiHTTPTimeout,
 		CohereAPIKey:   s.RerankerCohereAPIKey, CohereModel: s.RerankerCohereModel, CohereBaseURL: s.RerankerCohereBaseURL,
@@ -100,6 +104,9 @@ func (p *parser) customRerankerMembers() []RerankMember {
 		const timeout = 60.0
 		m.MaxTokensPerCandidate = p.memberOptInt(m.EnvName("MAX_TOKENS_PER_CANDIDATE"),
 			p.memberOptInt(m.EnvName("LITELLM_MAX_TOKENS_PER_DOC"), nil))
+		m.LocalModel = str("LOCAL_MODEL", "hindsight-ai/hs-rerank-1")
+		m.LocalMaxConcurrent = *p.memberOptInt(m.EnvName("LOCAL_MAX_CONCURRENT"), ptr(4))
+		m.LocalTimeout = p.memberFloat(m.EnvName("LOCAL_TIMEOUT"), 300.0)
 		m.TeiURL = env("TEI_URL")
 		m.TeiBatchSize = *p.memberOptInt(m.EnvName("TEI_BATCH_SIZE"), ptr(128))
 		m.TeiMaxConcurrent = *p.memberOptInt(m.EnvName("TEI_MAX_CONCURRENT"), ptr(8))

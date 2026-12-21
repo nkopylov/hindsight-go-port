@@ -8,7 +8,7 @@ from a running Hindsight server: [`migrate-from-hindsight.md`](migrate-from-hind
 ## One command
 
 With an OpenAI key, this starts everything in one container: the server, a Postgres and Hindsight's web UI. The
-image comes with releases from 0.4.0 on.
+image comes with releases from 0.4.0 on. The first start downloads two small models (400 MB) and takes longer.
 
 ```sh
 export OPENAI_API_KEY=sk-...
@@ -22,10 +22,10 @@ docker run -it --name hindsight --restart unless-stopped -p 8888:8888 -p 9999:99
 The API is on http://localhost:8888, the web UI on http://localhost:9999. This is the command of Hindsight's own
 README with another image name: the ports, the volume path and the variables are the same.
 
-- **Models.** The image uses OpenAI for chat and embeddings (`text-embedding-3-small`) with one key, and no
-  reranker model (`rrf`). For other models, pass the variables of [Configure the models](#configure-the-models)
-  with `-e` or `--env-file`. With a chat provider other than OpenAI, set the embeddings too: otherwise the
-  embeddings requests go to OpenAI with the key of the other provider.
+- **Models.** Only the chat model is remote, OpenAI's by default; for another provider pass the variables of
+  [Configure the models](#configure-the-models) with `-e` or `--env-file`. The embeddings and the reranker
+  [run inside the server](#models-inside-the-server), as in Hindsight's image, and are kept in the volume. Without a
+  volume they are downloaded again for every new container.
 - **Data** is in the volume `hindsight-data`. `docker rm` keeps it, `docker volume rm hindsight-data` deletes it. A
   host directory works too if it belongs to UID 1000.
 - **Stop** with `docker stop hindsight`; `docker start hindsight` starts it again. After Ctrl-C it keeps running in the
@@ -49,9 +49,10 @@ Compose and a separate Postgres, the better setup for a server that others depen
   `CREATE EXTENSION` for all three. If its database role may not do that, create them once as a superuser:
   `CREATE EXTENSION vector; CREATE EXTENSION pg_trgm; CREATE EXTENSION btree_gin;`
 - **A chat model** for fact extraction and reflect.
-- **An embeddings endpoint.** The port has no built-in embedding model. Upstream Hindsight's default
-  (`local`) is refused at startup. Use any OpenAI-compatible `/embeddings` endpoint: OpenAI, OpenRouter, or
-  a model on your own machine through Ollama or LM Studio.
+- **Embeddings and a reranker: nothing to set up.** As in the original, the server runs its own small models for both
+  and downloads them on the first start ([Models inside the server](#models-inside-the-server)). You can use an
+  OpenAI-compatible `/embeddings` endpoint instead: OpenAI, OpenRouter, or a model on your own machine through Ollama
+  or LM Studio.
 - **Linux or macOS**, amd64 or arm64. There is no Windows build, and Windows is not tested.
 
 The all-in-one image above has the first of these inside.
@@ -71,16 +72,17 @@ file was read. The main ones:
 | `HINDSIGHT_API_LLM_BASE_URL` | chat API base URL | for example `https://api.openai.com/v1`, `https://openrouter.ai/api/v1`, `https://api.anthropic.com` (no `/v1`), `http://localhost:11434/v1` |
 | `HINDSIGHT_API_LLM_API_KEY` | chat API key | not needed for `ollama` and `lmstudio` |
 | `HINDSIGHT_API_LLM_MODEL` | chat model | default per provider, `gpt-6-luna` for `openai` |
-| `HINDSIGHT_API_EMBEDDINGS_PROVIDER` | embeddings API | `openai` (any OpenAI-compatible endpoint), `openrouter` or `tei` |
+| `HINDSIGHT_API_EMBEDDINGS_PROVIDER` | embeddings | `local` (default, a model inside the server), `openai` (any OpenAI-compatible endpoint), `openrouter` or `tei` |
 | `HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL`, `_MODEL`, `_API_KEY` | for `openai` | default `https://api.openai.com/v1`, `text-embedding-3-small`; the key defaults to `HINDSIGHT_API_LLM_API_KEY` |
 | `HINDSIGHT_API_EMBEDDINGS_OPENROUTER_MODEL`, `_API_KEY` | for `openrouter` | the key defaults to `HINDSIGHT_API_LLM_API_KEY` |
 | `HINDSIGHT_API_EMBEDDINGS_TEI_URL` | for `tei` | the TEI server, for example `http://tei-embed` in compose |
-| `HINDSIGHT_API_RERANKER_PROVIDER` | reranker | `rrf` (no model), `tei`, `cohere`, `siliconflow`, `openrouter`, `zeroentropy`. The original's default (`local`) is refused |
+| `HINDSIGHT_API_RERANKER_PROVIDER` | reranker | `local` (default, a model inside the server), `rrf` (no model), `tei`, `cohere`, `siliconflow`, `openrouter`, `zeroentropy` |
 | `HINDSIGHT_API_RERANKER_TEI_URL` | for `tei` | the TEI server, for example `http://tei-rerank` in compose |
 
 Pick the embedding model before you store anything. The first start fixes the vector dimension in the schema
-(1536 for `text-embedding-3-small`, 768 for `nomic-embed-text`). A later start with a model of another
-dimension is refused while memories exist. Changing the model also means starting from an empty database.
+(384 for the `local` default, 1536 for `text-embedding-3-small`, 768 for `nomic-embed-text`). A later start with a
+model of another dimension is refused while memories exist. Changing the model also means starting from an empty
+database.
 
 `hindsight-api check-config` checks the configuration without starting the server: the environment and the `.env` of
 the current directory, or only a file with `--env-file FILE`. It warns about settings that have no effect.
@@ -158,9 +160,36 @@ For a llama.cpp server, use `HINDSIGHT_API_LLM_PROVIDER=openai` with its URL. Th
 loads a model into the server process in the original, is refused at startup, and so are `litellm`, `bedrock`,
 `vertexai` and the subscription providers.
 
+### Models inside the server
+
+Without any embeddings or reranker setting, the server runs the original's two default models itself, on the CPU:
+`BAAI/bge-small-en-v1.5` for embeddings (384 dimensions) and `hindsight-ai/hs-rerank-1` for reranking. An LLM and a
+database are all you have to configure.
+
+- **First start.** The server downloads about 400 MB from huggingface.co to the Hugging Face cache, by default
+  `~/.cache/huggingface`; set `HF_HOME` to put it elsewhere. An interrupted download goes on at the next start. The
+  start fails if it takes longer than `HINDSIGHT_API_MODEL_INIT_TIMEOUT` (300 s). In a container, put `HF_HOME` on a
+  volume that the server's user can write (10001 in this project's image). This
+  repo's compose file has no such volume and starts with other providers; use its TEI profile, below.
+- **A cache from the original** is used as it is.
+- **Without internet access.** Copy the cache of a computer that has the models and set `HF_HUB_OFFLINE=1`. Or put
+  the files of a model in a directory and name it in `HINDSIGHT_API_EMBEDDINGS_LOCAL_MODEL` or
+  `HINDSIGHT_API_RERANKER_LOCAL_MODEL`.
+- **Memory.** About 0.6 GB for both models.
+- **Speed.** A recall reranks up to 300 memories, which takes seconds on two CPU cores ([measurements](reports/local-models.md);
+  about as fast as the original on Linux, slower on macOS). If that is too slow, lower
+  `HINDSIGHT_API_RERANKER_MAX_CANDIDATES`, or set `HINDSIGHT_API_RERANKER_PROVIDER=rrf` to rank without a model.
+- **Other models.** `HINDSIGHT_API_EMBEDDINGS_LOCAL_MODEL` also takes models built like the default, for example
+  `BAAI/bge-base-en-v1.5`. The server refuses any other kind and says so; run it in TEI, below. Changing the
+  embedding model means starting from an empty database.
+
+`HINDSIGHT_API_EMBEDDINGS_LOCAL_MAX_CONCURRENT` (4), `HINDSIGHT_API_RERANKER_LOCAL_MAX_CONCURRENT` (4) and
+`HINDSIGHT_API_RERANKER_LOCAL_TIMEOUT` (300 s) work as in the original. The settings for a GPU, half precision and
+batches have no effect.
+
 ### Local models (TEI)
 
-The original runs its default models in the server process. The port does not; it calls them through
+The server can also call these and other models through
 [Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference) (TEI) with the original's
 `tei` providers. The compose `local` profile starts two TEI containers: `tei-embed` with `BAAI/bge-small-en-v1.5`
 (384 dimensions) and `tei-rerank` with `hindsight-ai/hs-rerank-1`, the original's default local models. The
@@ -392,8 +421,7 @@ README has [memory numbers](../README.md#why-use-it) in production.
 
 ## What is different from Hindsight
 
-The port serves the same API but leaves out some features: in-process embedding and reranker models (TEI serves
-them, see [Local models (TEI)](#local-models-tei)), file upload, knowledge banks, export and import, and
+The port serves the same API but leaves out some features: file upload, knowledge banks, export and import, and
 non-Postgres backends. The short list is in the README's
 [Differences from Hindsight](../README.md#differences-from-hindsight), and every behaviour difference is in
 [`deviations.md`](deviations.md). If you find a difference that is not listed there, open an issue with the
