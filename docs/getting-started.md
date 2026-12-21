@@ -403,7 +403,7 @@ Or use `hindsight-admin backup FILE.zip` and `hindsight-admin restore FILE.zip`,
 `HINDSIGHT_API_DATABASE_URL` set. Their files are interchangeable with the Python original's.
 
 **Upgrade.** The compose file runs the `latest` image unless `HINDSIGHT_VERSION` is set in `.env`. To control
-upgrades, pin a version (`HINDSIGHT_VERSION=0.3.1`). Then back up, change the version, and run
+upgrades, pin a version (`HINDSIGHT_VERSION=0.4.0`). Then back up, change the version, and run
 `docker compose pull && docker compose up -d --wait`. The server applies schema changes at startup. Release
 notes are on the [Releases](https://github.com/nkopylov/hindsight-go-port/releases) page.
 
