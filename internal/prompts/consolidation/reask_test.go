@@ -101,16 +101,31 @@ func TestReaskListsTenErrors(t *testing.T) {
 	}
 }
 
-func TestValidateReplyTypeError(t *testing.T) {
-	for reply, typ := range map[string]string{
-		`{"facts": [{"existing": [{"text": true}]}], "deletes": [{}]}`: "bool",
-		`{"facts": [{"fact_id": 1, "new": [[1]]}]}`:                    "list",
-		`{"facts": [{"existing": [{"text": 2}], "new": [{"a": 1}]}]}`:  "int",
+func TestValidateReplyDropsNonStringText(t *testing.T) {
+	for reply, want := range map[string]string{
+		`{"facts": [{"fact_id": "F1", "new": ["ok"]}, {"fact_id": "F2", "new": [{"text": "x"}]}]}`:                                                    "F1:ok:",
+		`{"facts": [{"fact_id": "F1", "new": ["ok", 5]}, {"fact_id": "F2", "new": ["fine", "", null]}]}`:                                              "F2:fine:",
+		`{"facts": [{"fact_id": "F1", "new": ["ok"], "existing": [{"observation_id": "O1", "text": ["a"]}, {"observation_id": "O2", "text": "b"}]}]}`: "F1:ok:O2",
 	} {
-		_, err := validate(t, reply)
-		var te *TypeError
-		if !errors.As(err, &te) || te.Msg != "expected string or bytes-like object, got '"+typ+"'" {
+		v, err := pyjson.LoadsString(reply)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := ValidateReply(v)
+		if err != nil {
 			t.Errorf("%s: %v", reply, err)
+			continue
+		}
+		var parts []string
+		for _, f := range got.Facts {
+			var changed []string
+			for _, c := range f.Existing {
+				changed = append(changed, c.ObservationID)
+			}
+			parts = append(parts, f.FactID+":"+strings.Join(f.New, ",")+":"+strings.Join(changed, ","))
+		}
+		if s := strings.Join(parts, " "); s != want {
+			t.Errorf("%s: kept %q, want %q", reply, s, want)
 		}
 	}
 }

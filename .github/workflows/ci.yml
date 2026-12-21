@@ -88,6 +88,17 @@ jobs:
     steps:
       - run: '[ "${{ needs.test-shard.result }}" = success ]'
 
+  allinone:
+    name: all-in-one image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: scripts/allinone/smoke.sh
+
   docs:
     runs-on: ubuntu-latest
     timeout-minutes: 15

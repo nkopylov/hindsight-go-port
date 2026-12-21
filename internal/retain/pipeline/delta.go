@@ -354,7 +354,7 @@ func (p *Pipeline) tryDelta(ctx context.Context, req Request, prep *Prep, change
 // deltaWrite writes one delta batch: phase 1 (entities and the semantic ANN against the bank),
 // then the transaction that checks the document has not moved, drops chunks a concurrent retain
 // already stored, moves the document on the final batch, deletes the replaced chunks, relabels
-// the survivors (final batch), stores the new chunks, facts and links with the outbox. ok is
+// the survivors (final batch), stores the new chunks, facts and links, and the outbox (final batch). ok is
 // false when the document moved since the plan.
 func (p *Pipeline) deltaWrite(ctx context.Context, d *delta, b *batch, chunkMap map[int]int, group []int, isFinal bool) ([][]string, bool, error) {
 	req, prep := d.req, d.prep
@@ -481,7 +481,11 @@ func (p *Pipeline) deltaWrite(ctx context.Context, d *delta, b *batch, chunkMap 
 				b.processed[i].ChunkID = &id
 			}
 		}
-		if ids, err = p.insertFactsAndLinks(ctx, c, req.BankID, b, ph, stats, req.Outbox, true, set.SemanticThreshold); err != nil {
+		var outbox OutboxFunc
+		if isFinal {
+			outbox = req.Outbox
+		}
+		if ids, err = p.insertFactsAndLinks(ctx, c, req.BankID, b, ph, stats, outbox, true, set.SemanticThreshold); err != nil {
 			return err
 		}
 		ok = true

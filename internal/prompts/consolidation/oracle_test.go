@@ -51,12 +51,10 @@ func strField(r *rand.Rand) any {
 	return pick(r, textVocab)
 }
 
-// textField is a value for a sanitized text field: a non-string truthy value raises TypeError.
+// textField is a value for a sanitized text field. Truthy non-strings differ on purpose: Python raises, see
+// TestValidateReplyDropsNonStringText.
 func textField(r *rand.Rand) any {
-	switch r.IntN(25) {
-	case 0:
-		return pick(r, []any{int64(3), true, []any{"a"}})
-	case 1, 2:
+	if r.IntN(12) == 0 {
 		return pick(r, falsyVocab)
 	}
 	return pick(r, textVocab)
@@ -148,7 +146,6 @@ func (replyModel) Validate(v any) (any, error) { return ValidateReply(v) }
 
 func reaskWant(reply any, incomplete []string) any {
 	v, err := llm.ValidateReply(replyModel{}, reply)
-	var te *TypeError
 	var ve *pyerrors.ValidationError
 	switch {
 	case err == nil && len(incomplete) > 0:
@@ -163,8 +160,6 @@ func reaskWant(reply any, incomplete []string) any {
 		return map[string]any{"outcome": "reask", "messages": messagesValue(msgs)}
 	case err == nil:
 		return map[string]any{"outcome": "accepted", "response": v}
-	case errors.As(err, &te):
-		return map[string]any{"outcome": "type_error", "message": te.Msg}
 	case errors.As(err, &ve):
 		msgs, err := ReaskMessages(baseMessages, reply, ve)
 		if err != nil {
