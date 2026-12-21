@@ -36,7 +36,7 @@ func checkProvider(name string) error {
 		return &config.UnsupportedError{Msg: fmt.Sprintf("LLM provider '%s' is not available in this port. Use one of: %s",
 			name, strings.Join(works, ", "))}
 	}
-	return fmt.Errorf("Invalid LLM provider: %s. Must be one of: %s", name, strings.Join(works, ", "))
+	return &config.Error{Msg: fmt.Sprintf("Invalid LLM provider: %s. Must be one of: %s", name, strings.Join(works, ", "))}
 }
 
 // New is the configured implementation with its provider and model names: timeout (seconds, nil:
