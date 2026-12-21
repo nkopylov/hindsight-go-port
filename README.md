@@ -70,12 +70,23 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
 - **Schema.** A database from Hindsight 1.3.0 to 1.3.2 is migrated to 1.3.3 on start, and the step is one-way. An
   older one is refused (run Hindsight 1.3.0 once first), and so is one from a newer Hindsight.
 - **Background tasks.** The worker runs 7 of the 15 task types; the others belong to the features above.
-- **No web UI.** Only the API server is ported; upstream's image also serves a UI on port 9999.
+- **Web UI.** Not ported: Hindsight's own runs beside the port, in the all-in-one image or as a Compose profile
+  ([how](docs/getting-started.md#web-ui)). It hides what the port does not have.
 - **Monitoring and errors.** `/metrics` has the HTTP series only, there is no OpenTelemetry tracing, log lines
   differ, and MCP error texts and SSE framing come from the Go MCP SDK.
 - **Platforms.** Linux and macOS, amd64 and arm64. No Windows build.
 
 ## Quick start
+
+With an OpenAI key, one container with the server, a Postgres and the web UI (from release 0.4.0 on;
+[details and other models](docs/getting-started.md#one-command)):
+
+```sh
+docker run -it --name hindsight --restart unless-stopped -p 8888:8888 -p 9999:9999 \
+  -e HINDSIGHT_API_LLM_API_KEY=$OPENAI_API_KEY \
+  -v hindsight-data:/home/hindsight/.pg0 \
+  ghcr.io/nkopylov/hindsight-go-port-allinone:latest
+```
 
 With Docker Compose (Postgres 18 with pgvector, and the server). The `demo` profile adds a deterministic fake
 LLM, so no API key is needed; its answers are mechanical, not a model's.

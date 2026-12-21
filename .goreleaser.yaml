@@ -28,7 +28,7 @@ builds:
     id: hsfront
     main: ./cmd/hsfront
     binary: hsfront
-  # Container images only: the fake LLM for `docker compose --profile demo`, the healthcheck for both.
+  # Container images only: the fake LLM for `docker compose --profile demo`, the healthcheck for all of them.
   - <<: *server
     id: hsfakellm
     main: ./cmd/hsfakellm
@@ -85,6 +85,36 @@ dockers_v2:
       org.opencontainers.image.created: "{{ .Date }}"
     annotations:
       org.opencontainers.image.description: Unofficial Go port of the Hindsight agent memory server (HTTP API and MCP)
+      org.opencontainers.image.source: https://github.com/nkopylov/hindsight-go-port
+      org.opencontainers.image.licenses: MIT
+  # The first-start image: the server, an embedded Postgres and upstream's web UI.
+  - id: allinone
+    dockerfile: allinone.Dockerfile
+    images:
+      - ghcr.io/nkopylov/hindsight-go-port-allinone
+    ids: [hindsight-api, hindsight-admin, hshealth]
+    extra_files:
+      - LICENSE
+      - NOTICE.md
+      - scripts/allinone/start.sh
+    tags:
+      - "{{ .Version }}"
+      - "{{ .Major }}.{{ .Minor }}"
+      - "{{ if not .Prerelease }}latest{{ end }}"
+    platforms:
+      - linux/amd64
+      - linux/arm64
+    labels:
+      org.opencontainers.image.title: hindsight-go-port-allinone
+      org.opencontainers.image.description: Hindsight Go port with an embedded Postgres and the Hindsight web UI in one container
+      org.opencontainers.image.source: https://github.com/nkopylov/hindsight-go-port
+      org.opencontainers.image.url: https://github.com/nkopylov/hindsight-go-port
+      org.opencontainers.image.licenses: MIT
+      org.opencontainers.image.version: "{{ .Version }}"
+      org.opencontainers.image.revision: "{{ .FullCommit }}"
+      org.opencontainers.image.created: "{{ .Date }}"
+    annotations:
+      org.opencontainers.image.description: Hindsight Go port with an embedded Postgres and the Hindsight web UI in one container
       org.opencontainers.image.source: https://github.com/nkopylov/hindsight-go-port
       org.opencontainers.image.licenses: MIT
   - id: fakellm
