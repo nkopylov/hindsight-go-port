@@ -167,6 +167,7 @@ func TestIgnored(t *testing.T) {
 		"HINDSIGHT_API_LOG_FORMAT=text", "HINDSIGHT_API_METRICS_INCLUDE_BANK_ID=False", "HINDSIGHT_API_ENABLE_KB=false", "HINDSIGHT_API_LOOP_WATCHDOG_ENABLED=true",
 		"HINDSIGHT_API_RECALL_DECISION_MODEL_PROVIDER=none", "HINDSIGHT_API_MIGRATION_CONCURRENCY=1", "HINDSIGHT_API_READ_DATABASE_URL=",
 		"HINDSIGHT_API_PORT=9", "HINDSIGHT_API_RERANKER_1_PROVIDER=rrf", "HINDSIGHT_API_LLM_MODEL=x", "HOME=/x", "HINDSIGHT_API_NOPE=1",
+		"HINDSIGHT_API_RERANKER_LOCAL_FP16=true", "HINDSIGHT_API_RERANKER_LOCAL_MODEL=x", "HINDSIGHT_API_EMBEDDINGS_LOCAL_MAX_CONCURRENT=2",
 	})
 	want := []string{
 		"HINDSIGHT_API_LLM_2_API_KEY, HINDSIGHT_API_RETAIN_LLM_1_PROVIDER, HINDSIGHT_API_RETAIN_LLM_STRATEGY set without effect: " +
@@ -174,6 +175,7 @@ func TestIgnored(t *testing.T) {
 		"HINDSIGHT_API_DECISION_MODEL_PROVIDER set without effect: decision models are not available",
 		"HINDSIGHT_API_OTEL_TRACES_ENABLED set without effect: there is no tracing",
 		"HINDSIGHT_API_KB_EMBEDDINGS_DIMENSIONS set without effect: knowledge banks are not available",
+		"HINDSIGHT_API_RERANKER_LOCAL_FP16 set without effect: local models always run on the CPU with the server's own code, without batches",
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("got\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))

@@ -41,16 +41,16 @@ ARG TARGETPLATFORM
 COPY $TARGETPLATFORM/hindsight-api $TARGETPLATFORM/hindsight-admin $TARGETPLATFORM/hshealth /usr/local/bin/
 
 # pg0 turns fsync off; fsync=on keeps the memories through a crash of the host.
+# The embeddings and reranker models are downloaded to the volume on the first start.
 # The drain time lets a stop finish within the 10 s of `docker stop`.
 ENV HINDSIGHT_API_DATABASE_URL=pg0?fsync=on \
-    HINDSIGHT_API_EMBEDDINGS_PROVIDER=openai \
-    HINDSIGHT_API_RERANKER_PROVIDER=rrf \
+    HF_HOME=/home/hindsight/.pg0/huggingface \
     HINDSIGHT_API_WORKER_ID=hindsight \
     HINDSIGHT_API_WORKER_SHUTDOWN_DRAIN_SECONDS=3 \
     NODE_ENV=production
 
 USER hindsight
 EXPOSE 8888 9999
-HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --start-interval=2s --retries=3 \
+HEALTHCHECK --interval=30s --timeout=10s --start-period=300s --start-interval=2s --retries=3 \
     CMD hshealth && hshealth "http://127.0.0.1:${HINDSIGHT_CP_PORT:-9999}/api/health"
 CMD ["start-all"]

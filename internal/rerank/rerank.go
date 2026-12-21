@@ -14,6 +14,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/localmodel"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/rerank/cohere"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
@@ -112,6 +113,15 @@ func newMember(s *config.StaticConfig, c config.RerankMember, enableReranking bo
 	case "rrf":
 		m.Model = RRF{}
 		return m, nil
+	case "local":
+		if !enableReranking {
+			m.Model = unloaded{p}
+			return m, nil
+		}
+		l := &local{modelName: cmp.Or(c.LocalModel, localmodel.DefaultCrossEncoder), envName: c.EnvName,
+			timeout: seconds(c.LocalTimeout), slots: make(chan struct{}, max(c.LocalMaxConcurrent, 1))}
+		m.Model, m.traced, m.ownRetries, m.modelName = l, true, true, l.modelName
+		return m, nil
 	case "tei":
 		if deref(c.TeiURL) == "" {
 			return nil, fmt.Errorf("%s is required when %s is 'tei'", c.EnvName("TEI_URL"), c.EnvName("PROVIDER"))
@@ -120,7 +130,7 @@ func newMember(s *config.StaticConfig, c config.RerankMember, enableReranking bo
 		if s.RerankerSendBankAsHeader {
 			t.bankID = bankFromTrace
 		}
-		m.Model, m.remote, m.ownRetries = t, true, true
+		m.Model, m.traced, m.ownRetries = t, true, true
 		return m, nil
 	case "cohere":
 		url := deref(c.CohereBaseURL)
@@ -169,7 +179,7 @@ func newMember(s *config.StaticConfig, c config.RerankMember, enableReranking bo
 			return nil, errors.New("Unknown reranker provider: " + p + ". Supported: " + strings.Join(quoted, ", "))
 		}
 		if enableReranking {
-			return nil, fmt.Errorf("reranker provider '%s' is not available in this build; set %s to rrf, tei, siliconflow, cohere, "+
+			return nil, fmt.Errorf("reranker provider '%s' is not available in this build; set %s to local, rrf, tei, siliconflow, cohere, "+
 				"openrouter or zeroentropy, or HINDSIGHT_API_ENABLE_RERANKING=false", p, c.EnvName("PROVIDER"))
 		}
 		m.Model = unloaded{p}
@@ -186,7 +196,7 @@ func newMember(s *config.StaticConfig, c config.RerankMember, enableReranking bo
 	if slots != 0 {
 		r.slots = make(chan struct{}, max(slots, 1))
 	}
-	m.Model, m.remote, m.modelName = r, true, cl.Model
+	m.Model, m.traced, m.modelName = r, true, cl.Model
 	m.retry = newRetry(s.RerankerMaxRetries, s.RerankerInitialBackoff, s.RerankerMaxBackoff, s.RerankerRetryBudget)
 	return m, nil
 }

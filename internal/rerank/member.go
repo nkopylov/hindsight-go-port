@@ -18,16 +18,16 @@ import (
 
 const traceScope = "rerank"
 
-// Member is a configured reranker: its model behind the per-candidate token cap and, for a remote
-// model, the trace row of each call and the retries.
+// Member is a configured reranker: its model behind the per-candidate token cap, the trace row of
+// each call to a model and, for a remote one, the retries.
 type Member struct {
 	Model
 	// MaxTokensPerCandidate cuts each document to that many tokens of Encoding; nil sends it whole.
 	MaxTokensPerCandidate *int
 	Encoding              *tokenizer.Encoding
 
-	remote bool
-	// ownRetries: the model retries by itself (tei), the member adds no retry policy.
+	traced bool
+	// ownRetries: the model retries by itself (tei) or never (local), the member adds no retry policy.
 	ownRetries bool
 	modelName  string
 	retry      retry
@@ -47,7 +47,7 @@ func (m *Member) Predict(ctx context.Context, pairs [][2]string) ([]float64, err
 		}
 		pairs = cut
 	}
-	if !m.remote {
+	if !m.traced {
 		return m.Model.Predict(ctx, pairs)
 	}
 	return llm.TraceModelCall(ctx, m.recorder, llm.ModelOwner{Provider: m.ProviderName(), Model: m.modelName}, traceScope,

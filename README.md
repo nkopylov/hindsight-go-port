@@ -56,14 +56,15 @@ What these numbers mean:
 The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/deviations.md).
 
 - **Not ported:** knowledge banks; file upload, conversion and attachments; document and bank export, import and
-  clone; models inside the server process (`local` embeddings and rerankers, the `llamacpp` provider); Oracle and
-  other non-Postgres backends, and Postgres extensions other than pgvector; LLM chains (failover between models);
+  clone; the `llamacpp` provider (a chat model inside the server process); Oracle and other non-Postgres backends,
+  and Postgres extensions other than pgvector; LLM chains (failover between models);
   the LLM providers LiteLLM, Bedrock, Vertex AI, Fireworks, `openai-responses` and the subscription ones; the
   decision model; Azure Entra sign-in; the Batch API; custom extensions (only the built-in API-key tenant). Their
   routes answer 404, or what Hindsight answers with the feature switched off ([`docs/routes.tsv`](docs/routes.tsv)).
-- **Embeddings and reranker.** Upstream's default, `local`, is refused at startup. Run the same models in
-  [Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference) and use the `tei`
-  providers, or use `openai`, `openrouter` or `rrf`.
+- **Embeddings and reranker.** Upstream's default, `local`, works: the same two models run inside the server, on the
+  CPU only, and are downloaded on the first start. Other local models must be of the same two kinds; serve the rest
+  with [Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference) and the `tei` providers.
+  `openai` and `openrouter` embeddings and the Cohere-compatible rerankers work too, the other providers do not.
 - **Configuration** is the original's, `.env` file included. Settings of features that are not ported have no effect:
   LLM failover, the decision model, a read replica, database password rotation, OpenTelemetry, JSON logs. The server
   and `check-config` name the ones you have set.

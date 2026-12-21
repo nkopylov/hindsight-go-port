@@ -56,21 +56,26 @@ psql "$HINDSIGHT_API_DATABASE_URL" -c "SELECT format_type(atttypid, atttypmod) F
 
 | Hindsight setting | This port |
 |---|---|
-| unset or `local` (the default: `BAAI/bge-small-en-v1.5`, 384 dimensions) | `tei` with the same model in [Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference); the compose `local` profile runs it |
-| `local` with another `HINDSIGHT_API_EMBEDDINGS_LOCAL_MODEL` | `tei` with TEI serving that model |
+| unset or `local` (the default: `BAAI/bge-small-en-v1.5`, 384 dimensions) | the same; nothing to set. This repo's compose file sets `openai` instead and has no volume for models: use its `local` profile (`tei` with the same model) there |
+| `local` with another `HINDSIGHT_API_EMBEDDINGS_LOCAL_MODEL` | the same for BERT models that use the first token, such as `BAAI/bge-base-en-v1.5`. Other models are refused at startup: use `tei` with [Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference) serving that model |
 | `openai`, `openrouter`, `tei` | the same, with the same model |
 | any other provider (`cohere`, `google`, `litellm`, ...) | not supported; stay on Hindsight |
 
-TEI's vectors for the default model are not byte-equal to the ones Hindsight computes in its process, but very
-close: on 7 test texts the largest difference was 1.7e-7, and in one test the port with TEI recalled from a
-database filled by Hindsight 1.3.0 in the same order for 6 of 6 queries
-([report](reports/tei-providers.md)).
+The port computes the default model's vectors itself. They differ from Hindsight's by at most 4e-7, and a database
+moves in both directions: in a test with 306 memories and 67 recalls, both servers gave the same results on one
+database, in the same order but for two pairs with nearly equal scores ([report](reports/local-models.md)). The models
+come from the same Hugging Face cache, so keep `HF_HOME` and the volume it is on, and nothing is downloaded again.
+
+TEI's vectors for the default model are very close to Hindsight's too: on 7 test texts the largest difference was
+1.7e-7, and in one test the port with TEI recalled from a database filled by Hindsight 1.3.0 in the same order for
+6 of 6 queries ([report](reports/tei-providers.md)).
 
 ### Reranker and LLM
 
-- **Reranker.** The default, `local` (`hindsight-ai/hs-rerank-1`), is refused. Use `tei` with the same model,
-  or `rrf` (no model; a different ranking). `cohere`, `siliconflow`, `openrouter` and `zeroentropy` work as in
-  Hindsight. Any other reranker is accepted only with `HINDSIGHT_API_ENABLE_RERANKING=false`.
+- **Reranker.** The default, `local` (`hindsight-ai/hs-rerank-1`), works, on the CPU. Another local reranker is refused
+  at startup unless it is built the same way; use `tei` for it. `rrf` (no model; a different ranking), `cohere`,
+  `siliconflow`, `openrouter` and `zeroentropy` work as in Hindsight. Any other reranker is accepted only with
+  `HINDSIGHT_API_ENABLE_RERANKING=false`.
 - **LLM provider.** These work: `openai`, `anthropic`, `gemini`, `openrouter`, `groq`, `ollama`, `ollama-cloud`,
   `lmstudio`, `deepseek`, `minimax`, `volcano`, `requesty`, `zai`, `opencode-go`, `atlas`, `meta`, and `none` (no
   LLM) and `mock`. Write them in lower case. These are refused at startup: `openai-responses`, `fireworks`,
@@ -164,6 +169,7 @@ have set, except those with their default value or switched off. All start with 
 | `METRICS_...`, `RECALL_DIAGNOSTIC_PHASES`, `LOOP_LAG_...`, `LOOP_WATCHDOG_...`, `PROFILE` | no such metrics or diagnostics |
 | `LOG_FORMAT=json`, `LOG_JSON_FIELDS` | logs stay text (`time=... level=... msg=...`), on stderr |
 | `ENABLE_KB`, `KB_...`, `ENABLE_FILE_UPLOAD_API`, `FILE_...`, `VLM_...`, `ENABLE_DOCUMENT_EXPORT_API`, `ENABLE_DOCUMENT_IMPORT_API` | the features stay off |
+| `EMBEDDINGS_LOCAL_FORCE_CPU`, `..._TRUST_REMOTE_CODE`, `RERANKER_LOCAL_FP16`, `..._BUCKET_BATCHING`, `..._BATCH_SIZE`, `LOCAL_MODELS_SHARED` | local models always run on the CPU with the server's own code, without batches |
 | `EXTENSION_PASSTHROUGH_HEADERS`, `MIGRATION_ISOLATION`, `MIGRATION_CONCURRENCY` | nothing in the port uses them |
 
 Two more, without a warning: an API key set to `azure-entra` is sent as it is, not exchanged for a token; and
@@ -315,7 +321,8 @@ If you run upstream's `external-pg` Compose file, change the `hindsight` service
 ```
 
 and add the `tei-embed` and `tei-rerank` services from this repo's [`docker-compose.yml`](../docker-compose.yml)
-(or use `openai` embeddings and `rrf` if that is what you ran).
+(or use `openai` embeddings and `rrf` if that is what you ran). To run the default models in the server instead,
+leave the four `tei` lines out and set `HF_HOME` to a volume that user 10001 can write.
 
 #### All-in-one image
 
@@ -333,9 +340,9 @@ docker run -d --name hindsight-go -p 8890:8888 -p 9990:9999 --env-file hindsight
 ```
 
 `hindsight.env` holds your Hindsight settings. The embedding model must be the one the memories were written with.
-If you never set one, that is Hindsight's `local` default: use the same model through
-[TEI](getting-started.md#local-models-tei). With another vector size the server does not start and leaves the data
-alone.
+If you never set one, that is the `local` default, here as in Hindsight; the first start downloads the models to the
+volume (400 MB). If you ran Hindsight's `-slim` image, `hindsight.env` names the embeddings provider already; keep it.
+With another vector size the server does not start and leaves the data alone.
 
 Never run both containers on one volume at the same time. To switch, stop Hindsight and start the port on the
 original volume. The way back is the same if the volume was at Hindsight 1.3.3: this was tested in both directions
