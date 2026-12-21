@@ -9,13 +9,52 @@ The short version: code written by agents is cheap, so most of the effort went i
 The Python original is the specification. Each claim of parity is a check that runs the original next to the
 port, and each check leaves a file that someone else can inspect.
 
+The user documentation ([README](../README.md), [getting started](getting-started.md),
+[migration guide](migrate-from-hindsight.md)) avoids the project's own terms. This document and the reports use
+them; they are defined here.
+
+## Terms
+
+- **Reference.** The Python original at the pinned upstream version: the `reference/` submodule (source) and
+  `.venv-ref` (the installed package the checks run). Every check runs against it.
+- **Phase, task, gate.** The [plan](plan/README.md) splits the port into phases 0–6, each into tasks. Task ids
+  read `P3.15` (phase 3, task 15); dogfooding tasks are `DF*`, infrastructure tasks `INF*`. A gate (ids such as
+  `G4.2`) is a script that closes a phase; it must pass twice in a row from a clean tree.
+- **Plan decisions.** `D1`–`D14` are the decisions recorded in the plan (for example D9: what is not ported,
+  D13: no paid LLM in tests). The 1.3.3 catch-up plan has its own, `D-1`–`D-5`.
+- **Deviation.** A row in [`deviations.md`](deviations.md): an accepted difference from the original, with the
+  test that pins it. `DV-*` and `P<n>-DV-*` are behaviour differences, `FC4-*` races of the original that the port
+  keeps on purpose, `H-*` differences that exist only in the test harness.
+- **Reference patch (refpatch).** A patch applied only to the installed reference copy to make it deterministic
+  (rows `RP-*`); `reference/` itself is never changed.
+- **Oracle.** A function of the original that Go tests call with generated inputs, through `tools/pyoracle`, to
+  compare results.
+- **Golden.** A file with the original's exact output (a prompt render, a JSON schema, a 422 body) that Go must
+  reproduce byte for byte.
+- **Recording, cassette.** Real LLM answers saved once and replayed (`recordings/`, `testdata/cassettes/`), so that
+  tests make no paid calls.
+- **HTTP diff.** One request corpus sent to both servers; the answers are compared.
+- **`hsrun`.** The harness command (`cmd/hsrun`) that starts both servers, runs scenarios and compares the
+  results. The other `cmd/hs*` commands are harness tools too.
+- **Hybrid, `hsfront`.** Go in front of Python on one database: `hsfront` sends each request to Go and replays it
+  to Python when Go answers 501 (not ported yet). Both workers share the queue.
+- **Dogfooding.** Running the port in the owner's own small production instead of shadowing production traffic.
+- **Evidence bundle.** The JSON record of one check run (command, commit, output, result files).
+- **H6.** The determinism check: the same scenarios run twice on the reference must give identical database dumps.
+- **Catch-up, drift map, stage, lane.** A catch-up follows a new upstream release. Its drift map is the list of
+  checks that fail when only the reference moves to the new release, each traced to the upstream commit that
+  caused it: the work list. The [catch-up plan](plan/catchup-1.3.3.md) runs in stages (0: triage, 1: schema,
+  1b: re-recording, 2: port, 3: integration, 4: release), and stage 2 in parallel lanes (L1 retain, L2
+  consolidation, L3 recall, L4 reflect, L5 API and platform, L6 sessions).
+
 ## 1. Setup
 
 ### Freeze the reference that production runs
 
-The `reference/` submodule pins upstream commit `47831d5`, because the research notes cite its line numbers. The
-behaviour reference is different: the PyPI wheel `hindsight-api-slim==1.3.0`, installed from the production
-`pip freeze` ([plan](plan/README.md) §1 and §3).
+For the first port, the `reference/` submodule pinned upstream commit `47831d5` (1.3.0), because the research
+notes cite its line numbers. The behaviour reference was different: the PyPI wheel `hindsight-api-slim==1.3.0`,
+installed from the production `pip freeze` ([plan](plan/README.md) §1 and §3). Since v0.3.0 both are 1.3.3 (tag
+`v1.3.3`, `b4d4232`), see [Following upstream](#5-following-upstream).
 
 This mattered at once. Production was not running the `uv.lock` pins: FastAPI 0.165.0 instead of 0.136.3, and
 fastmcp 4.2.6 instead of 3.4.11 ([17-prod-facts](research/17-prod-facts.md) F1). Goldens built from the lock
@@ -82,6 +121,29 @@ The spend ledger shows what this cost. Phase 0 spent $12.40 over 37,633 calls, m
 LongMemEval run on both servers added $0.44, for $12.94 in all ([P6.15b](reports/phase-6/P6.15b.md)).
 
 ## 2. Verification layers
+
+In short, for v0.3.0 against 1.3.3 ([final run](reports/catchup/stage3.md#final-run)):
+
+- **Function oracles.** `tools/pyoracle` exposes 378 functions of the original. The standard run is 100,000
+  generated cases per target, closing runs use 1,000,000, and every closing run had 0 mismatches.
+- **HTTP diffs.** Phase 1: 1,440 requests; MCP: 1,338 calls; 1,369 validation-error cases. Answers are compared
+  byte for byte after documented normalizations.
+- **Recorded LLM traffic.** Scenarios replay recorded answers or use the deterministic fake LLM
+  (`cmd/hsfakellm`); the resulting databases are dumped and compared row by row. The harness itself is
+  deterministic: 1,395 of 1,395 repeated runs gave identical dumps.
+- **Upstream tests.** 392 of the original's queue and consolidation tests and 338 of its MCP tests are ported to
+  Go. The upstream system tests at v1.3.3 pass against Go: 446 of 446 required checks. The Python, TypeScript and
+  Go SDK suites and one Rust test pass.
+- **Formal models.** The queue and consolidation protocols are modelled in TLA+ (`tla/`, 32 configurations, checked
+  with TLC).
+- **Mixed fleet.** Python and Go workers share one queue while workers are killed (`cmd/hsstress`): 34 of 34
+  handover runs, 60 of 60 hybrid-gate checks.
+- **Invariants.** 37 SQL invariants (queue states, links, observation sources) are checked nightly against the
+  production database (`cmd/hsinvariants`).
+
+CI runs lint (gofmt, vet, golangci-lint, govulncheck, shellcheck, actionlint), unit tests with the race detector
+and the documentation checks. The gates need the Python reference environment and run locally; see
+[`CONTRIBUTING.md`](../CONTRIBUTING.md).
 
 [`docs/process/validation.md`](process/validation.md) lists the layers. The main ones, with one measured result
 each:
@@ -197,7 +259,7 @@ mismatch is judged against a Python-vs-Python control in the same run, not again
 ## 4. Dogfooding (D14)
 
 The plan first had a production shadow of at least 14 days. The owner dropped it on 2026-12-09: the server is a
-family assistant with "two requests a week" in production (plan D14). The replacement:
+personal assistant with "two requests a week" in production (plan D14). The replacement:
 
 - **Synthetic parallel runs on every wave:** the phase gates, plus a hybrid gate that runs the same session
   through `hsfront` into Go with a Python fallback, and separately into Python alone; the dumps must match.
@@ -207,29 +269,49 @@ family assistant with "two requests a week" in production (plan D14). The replac
 - **Safety:** a daily `pg_dump` checked with `pg_restore --list`, a dump before each deploy, one-command
   rollback, and nightly invariants on the production database at 03:30 UTC (P6.9).
 
-The hybrid has run since 2026-12-09 ([README](../README.md)). Over 7 days before 2026-12-15, 47 of 49 requests
-went to Go; the other 2 were the deploy's own MCP check ([P6.0](reports/phase-6/P6.0.md)). Python is removed
-after 14 days in which no request falls back to it.
+The hybrid ran from 2026-12-09. Over 7 days before 2026-12-15, 47 of 49 requests went to Go; the other 2 were the
+deploy's own MCP check ([P6.0](reports/phase-6/P6.0.md)). From 2026-12-17 Go also ran every task type it
+supports. On 2026-12-18 Go took over alone and Python was removed from the host; the switch was rehearsed first on
+a copy of the production database: 1.4 s of downtime, 133 of 133 recall answers unchanged
+([P6.17a](reports/phase-6/P6.17a.md)). The upgrade to v0.3.0, which migrates the schema, and its rollback were
+rehearsed the same way ([upgrade drill](reports/catchup/upgrade-drill.md)). The deploy kit is in
+[`deploy/`](../deploy).
 
-## 5. Keeping parity
+## 5. Following upstream
 
-- One upstream release at a time; `reference/` pins it.
-- A monthly triage ([catchup](catchup.md)): `tools/upstreamdiff` lists the upstream commits and flags schema
-  migrations, prompts, the OpenAPI spec and configuration. Each commit gets port, defer or skip. A rehearsal on 23
-  real commits proposed 8 port, 14 defer, 1 skip ([catchup-log](catchup-log.md)).
-- New migrations go in an overlay, rehearsed with `tools/schemagate` ([P6.20](reports/phase-6/P6.20.md)).
-- A user-visible difference without a row in `deviations.md` is a bug.
+- The port follows one upstream release at a time; `reference/` pins it.
+- [`catchup.md`](catchup.md) is the monthly routine:
+  1. `go run ./tools/upstreamdiff` lists the upstream commits since the pin and flags changes to schema
+     migrations, prompts, the OpenAPI spec and configuration.
+  2. Each commit gets a decision: port, defer or skip, recorded in [`catchup-log.md`](catchup-log.md).
+  3. Ported changes come with their oracle cases, goldens and re-recorded cassettes.
+- New upstream migrations are hand-written SQL in an overlay (`internal/db/schema/migrations/`), rehearsed with
+  `tools/schemagate`: Go's migrated schema must dump equal to the one Python's alembic produces
+  ([P6.20](reports/phase-6/P6.20.md)).
+- A user-visible difference without a row in `deviations.md` is a bug. Use the "Differs from Hindsight" issue
+  template.
 
 The plan measured 233 upstream commits in 30 days. Full parity would cost about 10–20 agent-days a month; triage
 about 0.5–1 day (plan §1).
 
+**The first full sync, 1.3.0 → 1.3.3** ([plan](plan/catchup-1.3.3.md), [log](catchup-log.md),
+[reports](reports/catchup)). 199 upstream commits: `upstreamdiff` proposed 147 port, 41 defer, 11 skip, with 8 new
+migrations and 30 changed prompts. Stage 0 moved the reference to 1.3.3 with Go unchanged and wrote the drift map.
+Stage 1 ported the migrations; stage 1b re-recorded the LLM traffic with Python 1.3.3 on a local model. Six lanes
+ported the code in parallel, each closing when its drift-map rows were green. Stage 3 ran the full gate set on the
+integrated branch with no LLM calls ([final run](reports/catchup/stage3.md#final-run)), and v0.3.0 was released
+([notes](releases/v0.3.0.md)). The estimate was about 45 agent-days.
+
 ## 6. Honest limits
 
 - **Not ported (D9):** knowledge banks, file upload and attachments, export, import and clone, local models,
-  non-Postgres backends, per-operation LLM routing, the Batch API. Go runs 5 of 13 task types
-  ([README](../README.md)).
+  non-Postgres backends, LLM chains, the decision model, the Batch API. Go runs 7 of 15 task types
+  ([migration guide](migrate-from-hindsight.md#features)).
 - **Production is small.** One bank, 119 memory units, 27 queue operations, none in the 14 days before 2026-12-15
   (P6.0). Production use is a smoke test; the gates are the evidence.
+- **Some numbers are from 1.3.0.** Memory, disk and latency were measured against Python 1.3.0 with Go v0.1–v0.2
+  and not again for 1.3.3. The `text2date` date model of 1.3.3 is slower in Go: 5.0 ms against 1.1 ms per query on
+  an Apple M5 Pro, with a scalar float32 kernel ([log](catchup-log.md#l3-text2date)).
 - **The models are bounded.** One bank, 2 workers with 2 slots, bounded crashes and retries; graph maintenance,
   Batch-API recovery and row deletion are not modelled ([MAPPING](../tla/MAPPING.md)). TLC proves the model, and
   `MAPPING.md` is the argument that the model matches the code.
@@ -240,6 +322,45 @@ about 0.5–1 day (plan §1).
 - **Quality evidence is thin.** LongMemEval used 20 questions: Python 15, Go 13, with overlapping 95 % intervals and
   the same verdict on 18 (P6.15b). LoCoMo and the judged evals on Go are not run. The 19 recall cases pass 8 on
   both sides (P6.15a).
-- **Platforms.** The phase-5 gate closed on the Mac; its Linux run was not made then (phase-5). The Linux run of
-  the regression was still going at the release (regression).
-- **Not measured:** startup time and CPU per request (README).
+- **Platforms.** The phase-5 gate closed on the Mac; its Linux run was not made then (phase-5). For v0.3.0 the
+  Linux platform workflow, the live hybrid run and the gates on the private corpus were not run
+  ([stage 3](reports/catchup/stage3.md)).
+- **Not measured:** startup time, CPU per request, recall latency side by side, LoCoMo on Go.
+
+## 7. How it was built
+
+The port was written by AI coding agents (Claude Code, many agents working in parallel) under one human's
+direction. The first port took about three weeks, from 2026-11-27 to 2026-12-17: 525 commits, about 295,000
+lines of Go, of which 104,000 are tests. Agents wrote the code and the checks; independent agents verified each
+task before it was accepted. The plan, the decisions and every report are in the repository.
+
+The approach, in order:
+1. **Research** ([`docs/research/`](research)): maps of every subsystem of the original, with file and line
+   references.
+2. **Plan** ([`docs/plan/`](plan/README.md)): phases with tasks, acceptance checks and gates, and the decisions
+   D1–D14: what not to port, how to test without paying for an LLM, dogfooding instead of shadow traffic.
+3. **Phase 0, harness:** the pinned reference environment, a deterministic clock and ids, recording and replay of
+   LLM traffic, comparable database dumps, oracle bindings to the original's functions.
+4. **Phase 1, foundation:** configuration, schema, HTTP routing, error bodies, read APIs.
+5. **Phases 2–5, behaviour:** retain, recall, the queue with consolidation, and reflect with mental models, pages
+   and MCP. Each phase was proven against the original with oracles, HTTP diffs and recorded scenarios; the queue
+   and consolidation also with TLA+ models.
+6. **Phase 6 and dogfooding:** the production rollout behind `hsfront`, task types moved from Python to Go one at
+   a time, nightly invariants, and the tooling for the final switch.
+
+Every map from a Go symbol to its Python source (`file:line`) is in [`port-map.tsv`](port-map.tsv).
+
+## 8. Repository layout
+
+| Path | What |
+|---|---|
+| `cmd/hindsight-api` | the server |
+| `cmd/hsfront` | the front proxy for running next to Python |
+| `cmd/hindsight-admin` | backup, restore, worker administration |
+| `cmd/hs*`, `tools/` | the test harness: runners, diff tools, fake LLM, stress and invariant checks |
+| `internal/` | the port, one package per subsystem of the original |
+| `reference/` | the upstream source at the ported commit (git submodule) |
+| `corpus/`, `recordings/`, `testdata/` | scenarios, recorded LLM traffic, oracle cases |
+| `tla/` | TLA+ models of the queue and consolidation |
+| `docs/` | research, plan, deviations, reports |
+| `deploy/` | the deploy kit of the one production setup |
