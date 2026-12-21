@@ -202,8 +202,7 @@ func TestFromConfig(t *testing.T) {
 	}{
 		{[]string{"HINDSIGHT_API_EMBEDDINGS_PROVIDER=openai"}, false, "HINDSIGHT_API_EMBEDDINGS_OPENAI_API_KEY or HINDSIGHT_API_LLM_API_KEY is required when HINDSIGHT_API_EMBEDDINGS_PROVIDER is 'openai'"},
 		{[]string{"HINDSIGHT_API_EMBEDDINGS_PROVIDER=openrouter", "HINDSIGHT_API_EMBEDDINGS_OPENROUTER_API_KEY="}, false, "HINDSIGHT_API_EMBEDDINGS_OPENROUTER_API_KEY, HINDSIGHT_API_OPENROUTER_API_KEY, or HINDSIGHT_API_LLM_API_KEY is required when HINDSIGHT_API_EMBEDDINGS_PROVIDER is 'openrouter'"},
-		{[]string{"HINDSIGHT_API_EMBEDDINGS_PROVIDER=Onnx"}, true, "unsupported configuration: HINDSIGHT_API_EMBEDDINGS_PROVIDER=Onnx (only openai, openrouter, tei)"},
-		{[]string{}, true, "unsupported configuration: HINDSIGHT_API_EMBEDDINGS_PROVIDER=local (only openai, openrouter, tei)"},
+		{[]string{"HINDSIGHT_API_EMBEDDINGS_PROVIDER=Onnx"}, true, "unsupported configuration: HINDSIGHT_API_EMBEDDINGS_PROVIDER=Onnx (only local, openai, openrouter, tei)"},
 		{[]string{"HINDSIGHT_API_EMBEDDINGS_PROVIDER=Foo"}, false, "Unknown embeddings provider: foo. Supported: 'local', 'onnx', 'tei', 'openai', 'openai-codex', 'openrouter', 'requesty', 'cohere', 'google', 'zeroentropy', 'hindsight', 'nvidia', 'litellm', 'litellm-sdk'"},
 	} {
 		_, err := FromConfig(load(t, tc.env...), nil)
