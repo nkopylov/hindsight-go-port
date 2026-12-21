@@ -32,7 +32,7 @@ psql "$HINDSIGHT_API_DATABASE_URL" -c 'SELECT version_num FROM alembic_version'
 anyway, so do not point an older Hindsight at a migrated database. Port releases before v0.3.0 refuse it.
 
 **Coming from 1.4.0, check the retention of session turns.** Hindsight 1.4.0 never deletes them, because of a bug
-([DV-S5](deviations.md)). The port deletes turns older than `HINDSIGHT_API_SESSION_RETENTION_DAYS` (7 by default) soon
+([#7781](https://github.com/hindsightai/hindsight/issues/7781)). The port deletes turns older than `HINDSIGHT_API_SESSION_RETENTION_DAYS` (7 by default) soon
 after it starts, as 1.3.3 did. Set it to `0` first to keep them.
 
 The port reads one schema, `public` unless `HINDSIGHT_API_DATABASE_SCHEMA` says otherwise. Custom tenant
@@ -189,6 +189,7 @@ These are reported and were still open upstream at 1.4.0. The port behaves diffe
 | `retain.completed` is sent several times for one changed document, even if storing it then fails ([#7778](https://github.com/hindsightai/hindsight/issues/7778)) | sent once, when the document is stored |
 | Some `entity_labels` names (`_mood`, `model_config`) are accepted, and then every retain of the bank fails ([#7779](https://github.com/hindsightai/hindsight/issues/7779)) | the config update answers 400 and names the label |
 | One malformed entry in a consolidation reply rejects the whole reply and repeats the calls ([#7780](https://github.com/hindsightai/hindsight/issues/7780)) | only that entry is dropped |
+| 1.4.0 never deletes expired session turns, whatever `HINDSIGHT_API_SESSION_RETENTION_DAYS` says ([#7781](https://github.com/hindsightai/hindsight/issues/7781), reported by others) | they are deleted, as in 1.3.3 |
 
 Data that Hindsight already stored this way is not repaired. If you have sent long texts without a `document_id`,
 `POST /v1/default/banks/{bank_id}/documents/{document_id}/reprocess` extracts their facts again.
@@ -262,7 +263,8 @@ If something differs and is not listed in [`deviations.md`](deviations.md), plea
 
 ### Running both on one database
 
-Hindsight 1.3.3 and the port can also share one live database (not tested with 1.4.0): both run workers on the same queue and claim
+Hindsight 1.3.3 and the port can also share one live database (not tested with 1.4.0): both run workers on the same
+queue and claim
 tasks with `SKIP LOCKED`. Give the port `HINDSIGHT_GO_WORKER_CLAIM_PORTED_ONLY=true` and its own
 `HINDSIGHT_API_WORKER_ID`, so that it leaves the task types it does not run to Hindsight. `hsfront` (in the
 release archives) can sit in front of both: it sends each request to the port, and the routes you list with

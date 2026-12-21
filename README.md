@@ -76,7 +76,7 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
   ([how](docs/getting-started.md#web-ui)). It hides what the port does not have.
 - **Monitoring and errors.** `/metrics` has the HTTP series only, there is no OpenTelemetry tracing, log lines
   differ, and MCP error texts and SSE framing come from the Go MCP SDK.
-- **Fixed here, still open upstream.** Six bugs of the original, two of which lose data without an error: long texts
+- **Fixed here, still open upstream.** Seven bugs of the original, two of which lose data without an error: long texts
   queued without a `document_id` lose most of their facts, and a large synchronous retain of several documents loses
   appended text or keeps outdated facts. [The list](docs/migrate-from-hindsight.md#bugs-of-hindsight-that-are-fixed-here).
 - **Platforms.** Linux and macOS, amd64 and arm64. No Windows build.
@@ -155,7 +155,7 @@ server next to yours on a copy of your database, how to switch, and how to roll 
 
 v0.3.1 (December 2026) follows Hindsight 1.3.3; the code in this branch follows 1.4.0. Before each release the port is
 checked against the Python original: the same requests to both servers, the same scenarios with recorded model
-answers, and upstream's own system tests (446 of 446 required checks pass) and SDK test suites. One small production
+answers, and upstream's own system tests and SDK test suites (last run in full with the tests of 1.3.3: 446 of 446 required checks pass). One small production
 deployment, a personal assistant with one bank on a 4 GB host, has run on it alone since 2026-12-18. Expect rough
 edges at higher load.
 
