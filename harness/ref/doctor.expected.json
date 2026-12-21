@@ -1,11 +1,11 @@
 {
   "python": "3.12.3",
   "pip": "26.3",
-  "hindsight_api_slim": "1.3.3",
+  "hindsight_api_slim": "1.4.0",
   "postgres": "18.7",
   "vector": "0.8.7",
   "freeze_exceptions": [],
-  "pip_check_exceptions": [{"line": "hindsight-api-slim 1.3.3 has requirement fastmcp<4,>=3.2.0, but you have fastmcp 4.2.6.", "reason": "prod runs fastmcp 4.2.6 (17-prod-facts F1); upstream 1.3.3 caps fastmcp<4 (f964e8428)"}],
+  "pip_check_exceptions": [{"line": "hindsight-api-slim 1.4.0 has requirement fastmcp<4,>=3.2.0, but you have fastmcp 4.2.6.", "reason": "prod runs fastmcp 4.2.6 (17-prod-facts F1); upstream (1.3.3 and later) caps fastmcp<4 (f964e8428)"}],
   "refpatches": ["01-rp3-temporal-neighbour-ties.patch", "02-rp3-consolidation-candidate-ties.patch", "03-rp3-graph-arm-ties.patch", "04-rp3-temporal-spreading-ties.patch", "05-rp3-entity-name-order.patch", "06-rp3-semantic-arm-ties.patch", "07-rp3-observation-source-order.patch", "08-rp3-recall-sql-ties.patch", "09-rp5-entity-probe-ties.patch", "10-rp4-group-concurrency.patch"],
   "toolchains_min": {
     "go": "1.25",
