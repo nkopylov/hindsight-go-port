@@ -288,7 +288,11 @@ func (x *Extractor) withAutoSplit(ctx context.Context, p *prepared, text string,
 	var all []Fact
 	var total llm.TokenUsage
 	for _, h := range halves {
-		all = append(all, h.facts...)
+		start := len(all)
+		for _, f := range h.facts {
+			f.CausalRelations = ConvertCausalRelations(f.CausalRelations, start, len(h.facts))
+			all = append(all, f)
+		}
 		total = total.Add(h.usage)
 	}
 	return all, total, nil

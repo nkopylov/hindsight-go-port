@@ -5,6 +5,43 @@ to connect MCP clients and SDKs, and how to run the server. The examples were fi
 (arm64). The README's [quick start](../README.md#quick-start) has the shortest path to a running server. Moving
 from a running Hindsight server: [`migrate-from-hindsight.md`](migrate-from-hindsight.md).
 
+## One command
+
+With an OpenAI key, this starts everything in one container: the server, a Postgres and Hindsight's web UI. The
+image comes with releases from 0.4.0 on.
+
+```sh
+export OPENAI_API_KEY=sk-...
+
+docker run -it --name hindsight --restart unless-stopped -p 8888:8888 -p 9999:9999 \
+  -e HINDSIGHT_API_LLM_API_KEY=$OPENAI_API_KEY \
+  -v hindsight-data:/home/hindsight/.pg0 \
+  ghcr.io/nkopylov/hindsight-go-port-allinone:latest
+```
+
+The API is on http://localhost:8888, the web UI on http://localhost:9999. This is the command of Hindsight's own
+README with another image name: the ports, the volume path and the variables are the same.
+
+- **Models.** The image uses OpenAI for chat and embeddings (`text-embedding-3-small`) with one key, and no
+  reranker model (`rrf`). For other models, pass the variables of [Configure the models](#configure-the-models)
+  with `-e` or `--env-file`. With a chat provider other than OpenAI, set the embeddings too: otherwise the
+  embeddings requests go to OpenAI with the key of the other provider.
+- **Data** is in the volume `hindsight-data`. `docker rm` keeps it, `docker volume rm hindsight-data` deletes it. A
+  host directory works too if it belongs to UID 1000.
+- **Stop** with `docker stop hindsight`; `docker start hindsight` starts it again. After Ctrl-C it keeps running in the
+  background, because of `--restart unless-stopped`.
+- **Backup**: `docker exec hindsight hindsight-admin backup /tmp/b.zip`, then `docker cp hindsight:/tmp/b.zip .`.
+- **Upgrade**: back up, `docker stop hindsight && docker rm hindsight`, `docker pull` the new image, run the
+  command again.
+- **Security.** Anyone who reaches the ports can read and change the memories. On a shared network publish them on
+  your machine only (`-p 127.0.0.1:8888:8888 -p 127.0.0.1:9999:9999`), or
+  [require an API key](#require-an-api-key) and give the UI the key and a password:
+  `-e HINDSIGHT_CP_DATAPLANE_API_KEY=<the API key> -e HINDSIGHT_CP_ACCESS_KEY=<a password>`.
+- **Your own Postgres**: set `HINDSIGHT_API_DATABASE_URL`, and the one in the image is not started.
+
+The other image, `ghcr.io/nkopylov/hindsight-go-port`, is the server alone. The rest of this page uses it with
+Compose and a separate Postgres, the better setup for a server that others depend on.
+
 ## What you need
 
 - **Postgres 18 with pgvector 0.8**, plus the `pg_trgm` and `btree_gin` extensions. This is the tested
@@ -17,6 +54,8 @@ from a running Hindsight server: [`migrate-from-hindsight.md`](migrate-from-hind
   OpenAI-compatible `/embeddings` endpoint instead: OpenAI, OpenRouter, or a model on your own machine through Ollama
   or LM Studio.
 - **Linux or macOS**, amd64 or arm64. There is no Windows build, and Windows is not tested.
+
+The all-in-one image above has the first of these inside.
 
 Set `HINDSIGHT_API_DATABASE_URL`. Without it the server tries to start an embedded Postgres (`pg0`, as
 upstream does), retries for about a minute, and exits if `pg0` is not installed.
@@ -40,8 +79,9 @@ The server reads the original's `HINDSIGHT_API_*` variables from the process env
 | `HINDSIGHT_API_RERANKER_TEI_URL` | for `tei` | the TEI server, for example `http://tei-rerank` in compose |
 
 Pick the embedding model before you store anything. The first start fixes the vector dimension in the schema
-(384 for the `local` default, 1536 for `text-embedding-3-small`, 768 for `nomic-embed-text`). A later start with a model of another
-dimension is refused while memories exist. Changing the model also means starting from an empty database.
+(384 for the `local` default, 1536 for `text-embedding-3-small`, 768 for `nomic-embed-text`). A later start with a
+model of another dimension is refused while memories exist. Changing the model also means starting from an empty
+database.
 
 `hindsight-api check-config --env-file FILE` checks a configuration without starting the server. A wrong chat
 key does not stop the server: it logs `LLM connection verification failed` and starts, and retain fails later.
@@ -198,6 +238,23 @@ dimensions) works with `tei` and the same model: the dimension matches, so the s
 vectors are not byte-equal to the original's sentence-transformers ones. On 7 test texts the largest difference
 was 1.7e-7 and the lowest cosine similarity 0.99999998. In one test, the port with TEI recalled from such a
 database in the same order as 1.3.0 for 6 of 6 queries ([report](reports/tei-providers.md)).
+
+## Web UI
+
+The all-in-one image has it. With Compose, add the `ui` profile:
+
+```sh
+docker compose --profile ui up -d --wait                  # with your .env
+docker compose --profile demo --profile ui up -d --wait   # with the fake LLM
+```
+
+It is on http://localhost:9999 (`HINDSIGHT_UI_PORT` changes the port). If the server asks for an API key, set
+`HINDSIGHT_CP_DATAPLANE_API_KEY` in `.env`. `HINDSIGHT_CP_ACCESS_KEY` puts a password on the UI.
+
+This is Hindsight's own UI, unchanged, in the version that matches the server's API. Its pages and actions were
+compared on this server and on Hindsight 1.3.3 with the same data, and they show the same, except for the features
+the port does not have. The UI hides or disables those by itself: the knowledge banks pages, "Upload Files", export
+and import of documents, and "Clone Bank".
 
 ## Require an API key
 

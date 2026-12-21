@@ -83,6 +83,12 @@ func TestDiffFingerprint(t *testing.T) {
 		{"all optional, routines", headFingerprint(t, e, opts, true), 0},
 		{"no optional, no routines", headFingerprint(t, e, nil, false), 0},
 		{"other dimension", retyped, 0},
+		{"knowledge bank created by Hindsight", strings.NewReplacer(
+			"kb_passages\tembedding\tvector\t", "kb_passages\tembedding\tvector(768)\t",
+			"kb_passage_vectors\tembedding\tvector\t", "kb_passage_vectors\tembedding\tvector(768)\t",
+		).Replace(headFingerprint(t, e, nil, false)) +
+			"index\tidx_kbp_emb_d8249e4fbd47d9ab\tCREATE INDEX idx_kbp_emb_d8249e4fbd47d9ab ON kb_passages USING hnsw (embedding vector_cosine_ops) WHERE (bank_id = 'x'::text)\n" +
+			"index\tidx_kbv_emb_d8249e4fbd47d9ab\tCREATE INDEX idx_kbv_emb_d8249e4fbd47d9ab ON kb_passage_vectors USING hnsw (((embedding)::halfvec(3072)) halfvec_cosine_ops) WHERE (bank_id = 'x'::text)\n", 0},
 		{"one routine missing", headFingerprint(t, e, nil, false) + e.routines[0] + "\n", len(e.routines) - 1},
 		{"extra index", headFingerprint(t, e, nil, false) + "index\tx\tCREATE INDEX x ON banks USING btree (name)\n", 1},
 		{"missing constraint", strings.Replace(headFingerprint(t, e, nil, false), e.required[firstConstraint]+"\n", "", 1), 1},

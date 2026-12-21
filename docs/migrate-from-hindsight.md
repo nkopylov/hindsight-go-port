@@ -59,8 +59,8 @@ psql "$HINDSIGHT_API_DATABASE_URL" -c "SELECT format_type(atttypid, atttypmod) F
 
 The port computes the default model's vectors itself. They differ from Hindsight's by at most 4e-7, and a database
 moves in both directions: in a test with 306 memories and 67 recalls, both servers gave the same results on one
-database, in the same order but for two pairs with nearly equal scores ([report](reports/local-models.md)). The models come from the same Hugging Face cache, so keep `HF_HOME`
-and the volume it is on, and nothing is downloaded again.
+database, in the same order but for two pairs with nearly equal scores ([report](reports/local-models.md)). The models
+come from the same Hugging Face cache, so keep `HF_HOME` and the volume it is on, and nothing is downloaded again.
 
 TEI's vectors for the default model are very close to Hindsight's too: on 7 test texts the largest difference was
 1.7e-7, and in one test the port with TEI recalled from a database filled by Hindsight 1.3.0 in the same order for
@@ -70,7 +70,8 @@ TEI's vectors for the default model are very close to Hindsight's too: on 7 test
 
 - **Reranker.** The default, `local` (`hindsight-ai/hs-rerank-1`), works, on the CPU. Another local reranker is refused
   at startup unless it is built the same way; use `tei` for it. `rrf` (no model; a different ranking), `cohere`,
-  `siliconflow`, `openrouter` and `zeroentropy` work as in Hindsight. Any other reranker is accepted only with `HINDSIGHT_API_ENABLE_RERANKING=false`.
+  `siliconflow`, `openrouter` and `zeroentropy` work as in Hindsight. Any other reranker is accepted only with
+  `HINDSIGHT_API_ENABLE_RERANKING=false`.
 - **LLM provider.** These work: `openai`, `anthropic`, `gemini`, `openrouter`, `groq`, `ollama`, `ollama-cloud`,
   `lmstudio`, `deepseek`, `minimax`, `volcano`, `requesty`, `zai`, `opencode-go`, `atlas`, `meta`, and `none` (no
   LLM) and `mock`. Write them in lower case. These are refused at startup: `openai-responses`, `fireworks`,
@@ -113,7 +114,8 @@ WHERE status IN ('pending', 'processing')
 GROUP BY 1, 2;
 ```
 
-The port has no web UI; upstream's Docker image also serves one on port 9999.
+The web UI is Hindsight's own: it is in the port's all-in-one image, and a profile in its Compose file
+([Web UI](getting-started.md#web-ui)).
 
 ### Configuration
 
@@ -164,6 +166,22 @@ Three more: an API key set to `azure-entra` is sent as it is, not exchanged for 
 - `--proxy-headers`, `--forwarded-allow-ips` and `--reload` are ignored with a warning.
 - `hindsight-local-mcp` is `hindsight-api` with `HINDSIGHT_API_DATABASE_URL=pg0://hindsight-mcp`.
 
+### Bugs of Hindsight that are fixed here
+
+These are reported and were still open upstream at 1.4.0. The port behaves differently on purpose:
+
+| In Hindsight | Here |
+|---|---|
+| A text over `HINDSIGHT_API_RETAIN_BATCH_TOKENS` (10,000 tokens) sent with `async: true` and no `document_id` loses most of its facts, and the operation still completes. Sent synchronously, it is stored as several documents ([#7782](https://github.com/hindsightai/hindsight/issues/7782)) | one document with all its facts |
+| A synchronous request with several documents, together over the same limit: later documents lose the stored text on `append` and keep outdated facts on replace ([#7776](https://github.com/hindsightai/hindsight/issues/7776)) | every document is updated as if it were sent alone |
+| When a reply of the model is too long and the text is split, causal links point at the wrong facts ([#7777](https://github.com/hindsightai/hindsight/issues/7777)) | they point at the right ones |
+| `retain.completed` is sent several times for one changed document, even if storing it then fails ([#7778](https://github.com/hindsightai/hindsight/issues/7778)) | sent once, when the document is stored |
+| Some `entity_labels` names (`_mood`, `model_config`) are accepted, and then every retain of the bank fails ([#7779](https://github.com/hindsightai/hindsight/issues/7779)) | the config update answers 400 and names the label |
+| One malformed entry in a consolidation reply rejects the whole reply and repeats the calls ([#7780](https://github.com/hindsightai/hindsight/issues/7780)) | only that entry is dropped |
+
+Data that Hindsight already stored this way is not repaired. If you have sent long texts without a `document_id`,
+`POST /v1/default/banks/{bank_id}/documents/{document_id}/reprocess` extracts their facts again.
+
 ### Where your data lives
 
 - **External Postgres** (`HINDSIGHT_API_DATABASE_URL` is set, or upstream's `external-pg` Compose file): the
@@ -172,7 +190,8 @@ Three more: an API key set to `azure-entra` is sent as it is, not exchanged for 
 - **Embedded Postgres (`pg0`)**: `pip install hindsight-api` without a database URL, or upstream's all-in-one
   Docker image (data in the volume mounted at `/home/hindsight/.pg0`). The pg0 instance `hindsight` has user,
   password and database `hindsight`; `pg0 info --name hindsight -o json` prints its URL. The port's binary can
-  use the same instance (see [Binary](#binary)); the port's Docker image cannot, so dump it into a Postgres first.
+  use the same instance (see [Binary](#binary)), and the port's all-in-one image can use the same volume (see
+  [All-in-one image](#all-in-one-image)). For the small image, which has no Postgres, dump it into one first.
   pg0 ships `pg_dump` under `~/.pg0/installation/<version>/bin/`.
 
 ## 2. Test side by side on a copy
@@ -272,7 +291,7 @@ If you run upstream's `external-pg` Compose file, change the `hindsight` service
   hindsight:
     image: ghcr.io/nkopylov/hindsight-go-port:0.3.1
     ports:
-      - "8888:8888"          # no UI on 9999
+      - "8888:8888"          # for the UI on 9999, add the ui service of this repo's Compose file
     environment:
       - HINDSIGHT_API_LLM_API_KEY=${HINDSIGHT_API_LLM_API_KEY}
       - HINDSIGHT_API_DATABASE_URL=postgresql://${HINDSIGHT_DB_USER:-hindsight_user}:${HINDSIGHT_DB_PASSWORD}@db:5432/${HINDSIGHT_DB_NAME:-hindsight_db}
@@ -287,9 +306,37 @@ and add the `tei-embed` and `tei-rerank` services from this repo's [`docker-comp
 (or use `openai` embeddings and `rrf` if that is what you ran). To run the default models in the server instead,
 leave the four `tei` lines out and set `HF_HOME` to a volume that user 10001 can write.
 
-From the all-in-one image (embedded pg0), dump the database inside the container and restore it into a Postgres
-with pgvector, for example the `db` service of this repo's Compose file. Put your settings in `.env` next to
-that file first: without them, it points the server at the demo's fake LLM.
+#### All-in-one image
+
+The port's `ghcr.io/nkopylov/hindsight-go-port-allinone` (from release 0.4.0 on) reads the volume of Hindsight's
+all-in-one image as it is: same path, same user, same Postgres. Test it on a copy of the volume first:
+
+```sh
+docker stop -t 60 hindsight
+docker volume create hindsight-copy
+docker run --rm -v hindsight-data:/from:ro -v hindsight-copy:/to debian:trixie-slim cp -a /from/. /to/
+docker start hindsight
+
+docker run -d --name hindsight-go -p 8890:8888 -p 9990:9999 --env-file hindsight.env \
+  -v hindsight-copy:/home/hindsight/.pg0 ghcr.io/nkopylov/hindsight-go-port-allinone:latest
+```
+
+`hindsight.env` holds your Hindsight settings. The embedding model must be the one the memories were written with.
+If you never set one, that is Hindsight's `local` default. The port's image sets `openai` and `rrf` instead, so add
+`HINDSIGHT_API_EMBEDDINGS_PROVIDER=local` and `HINDSIGHT_API_RERANKER_PROVIDER=local` to `hindsight.env`. Add
+`HF_HOME=/home/hindsight/.pg0/huggingface` too, to keep the downloaded models on the volume. With another vector size
+the server does not start and leaves the data alone.
+
+Never run both containers on one volume at the same time. To switch, stop Hindsight and start the port on the
+original volume. The way back is the same if the volume was at Hindsight 1.3.3: this was tested in both directions
+with 1.3.3, with the memories and the recall results kept. An older volume is migrated first, and the way back is
+your copy.
+
+#### From the all-in-one image to Compose
+
+Dump the database inside the container and restore it into a Postgres with pgvector, for example the `db` service
+of this repo's Compose file. Put your settings in `.env` next to that file first: without them, it points the
+server at the demo's fake LLM.
 
 ```sh
 docker exec hindsight sh -c 'PGPASSWORD=hindsight /home/hindsight/.pg0/installation/*/bin/pg_dump \

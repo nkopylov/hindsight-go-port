@@ -11,8 +11,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
-  # the distroless base images are pinned by digest in Dockerfile and fakellm.Dockerfile
+  # the base images are pinned by digest in the Dockerfiles; upstream's UI follows the API version (internal/version)
   - package-ecosystem: docker
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: ghcr.io/vectorize-io/hindsight-control-plane
