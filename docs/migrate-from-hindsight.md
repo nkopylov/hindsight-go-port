@@ -199,7 +199,7 @@ Your production database is not touched.
    ```
 
    With Docker, the same with `docker run --rm -p 8890:8888 --env-file hindsight.env -e HINDSIGHT_API_DATABASE_URL=...
-   -e HINDSIGHT_API_WORKER_ENABLED=false ghcr.io/nkopylov/hindsight-go-port:0.3.0`. If your database is below
+   -e HINDSIGHT_API_WORKER_ENABLED=false ghcr.io/nkopylov/hindsight-go-port:0.3.1`. If your database is below
    1.3.3, the log shows `Running upgrade ...` lines: the copy is now at 1.3.3.
 
 3. **Compare recall.** Put queries your agents ask in `queries.txt`, one per line, and compare the ids that each
@@ -268,7 +268,7 @@ If you run upstream's `external-pg` Compose file, change the `hindsight` service
 
 ```yaml
   hindsight:
-    image: ghcr.io/nkopylov/hindsight-go-port:0.3.0
+    image: ghcr.io/nkopylov/hindsight-go-port:0.3.1
     ports:
       - "8888:8888"          # no UI on 9999
     environment:

@@ -38,8 +38,7 @@ Both servers at version 1.3.3, with the same database, settings and limits (2 CP
 | LongMemEval, 50 questions ([report](docs/reports/quality-1.3.3.md)) | 42/50 | 43/50 |
 
 What these numbers mean:
-- **The release v0.3.0 is not this fast.** The table is for the code after v0.3.0. v0.3.0 itself is slower than Python: 26%
-  to 31% at recall and 50% at reflect, with up to twice the CPU time. Memory, start and retain are better there too
+- **Use v0.3.1 or later.** v0.3.0 was slower than Python: 26% to 31% at recall and 50% at reflect
   ([numbers](docs/benchmarks.md#the-release-v030)).
 - **Speed with a real model.** A real model takes seconds for retain and reflect, and both servers wait for it equally.
   What you save is the server's own part, tens of milliseconds per request.
@@ -138,7 +137,7 @@ server next to yours on a copy of your database, how to switch, and how to roll 
 
 ## Status
 
-v0.3.0 (December 2026) follows Hindsight 1.3.3. Before each release the port is checked against the Python
+v0.3.1 (December 2026) follows Hindsight 1.3.3. Before each release the port is checked against the Python
 original: the same requests to both servers, the same scenarios with recorded model answers, and upstream's own
 system tests (446 of 446 required checks pass) and SDK test suites. One small production deployment, a personal
 assistant with one bank on a 4 GB host, has run on it alone since 2026-12-18. Expect rough edges at higher load.
