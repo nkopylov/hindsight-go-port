@@ -1,8 +1,9 @@
 # Getting started
 
 This page takes you from nothing to an agent with long-term memory. It covers the models to configure, how
-to connect MCP clients and SDKs, and how to run the server. The examples were run against v0.1.0 on macOS
-(arm64). The README's [quick start](../README.md#quick-start) has the shortest path to a running server.
+to connect MCP clients and SDKs, and how to run the server. The examples were first run against v0.1.0 on macOS
+(arm64). The README's [quick start](../README.md#quick-start) has the shortest path to a running server. Moving
+from a running Hindsight server: [`migrate-from-hindsight.md`](migrate-from-hindsight.md).
 
 ## What you need
 
@@ -77,7 +78,7 @@ placeholder key. No paid calls were made in testing.
 ```sh
 HINDSIGHT_API_LLM_PROVIDER=openrouter
 HINDSIGHT_API_LLM_BASE_URL=https://openrouter.ai/api/v1
-HINDSIGHT_API_LLM_API_KEY=sk-or-...
+HINDSIGHT_API_LLM_API_KEY=YOUR_OPENROUTER_KEY
 HINDSIGHT_API_LLM_MODEL=openai/gpt-4o-mini
 HINDSIGHT_API_EMBEDDINGS_PROVIDER=openrouter
 HINDSIGHT_API_EMBEDDINGS_OPENROUTER_MODEL=openai/text-embedding-3-small
@@ -102,8 +103,9 @@ HINDSIGHT_API_EMBEDDINGS_OPENAI_MODEL=text-embedding-3-small
 HINDSIGHT_API_RERANKER_PROVIDER=rrf
 ```
 
-For a llama.cpp server, use `HINDSIGHT_API_LLM_PROVIDER=openai` with its URL; the `llamacpp` provider name is
-refused in v0.1.0.
+For a llama.cpp server, use `HINDSIGHT_API_LLM_PROVIDER=openai` with its URL. The `llamacpp` provider, which
+loads a model into the server process in the original, is refused at startup, and so are `litellm`, `bedrock`,
+`vertexai` and the subscription providers.
 
 ### Local models (TEI)
 
@@ -255,7 +257,8 @@ The other tools manage banks, mental models, directives, documents and pages.
 ## Use the official SDKs
 
 The HTTP API is the original's, so the official clients work unchanged. The base URL is the server root,
-without `/v1`. These were run against v0.1.0: retain, recall and reflect, with and without an API key.
+without `/v1`. These were run against v0.1.0: retain, recall and reflect, with and without an API key. The
+Go client's test suite and one Rust test pass against the server too.
 
 Python, `pip install hindsight-client` (1.3.2 tested):
 
@@ -282,7 +285,7 @@ console.log((await client.reflect('my-agent', 'What does the user do?')).text);
 
 For everything else, see the [Hindsight documentation](https://github.com/hindsightai/hindsight). Routes
 the port does not serve are listed in [`routes.tsv`](routes.tsv) and in the README's
-[What is not ported](../README.md#what-is-not-ported).
+[Differences from Hindsight](../README.md#differences-from-hindsight).
 
 ## Run it
 
@@ -303,7 +306,7 @@ Or use `hindsight-admin backup FILE.zip` and `hindsight-admin restore FILE.zip`,
 `HINDSIGHT_API_DATABASE_URL` set. Their files are interchangeable with the Python original's.
 
 **Upgrade.** The compose file runs the `latest` image unless `HINDSIGHT_VERSION` is set in `.env`. To control
-upgrades, pin a version (`HINDSIGHT_VERSION=0.1.1`). Then back up, change the version, and run
+upgrades, pin a version (`HINDSIGHT_VERSION=0.3.0`). Then back up, change the version, and run
 `docker compose pull && docker compose up -d --wait`. The server applies schema changes at startup. Release
 notes are on the [Releases](https://github.com/nkopylov/hindsight-go-port/releases) page.
 
@@ -315,15 +318,15 @@ From 0.1.0 to 0.1.1, also download the new `docker-compose.yml`: the 0.1.1 image
 file's `wget` healthchecks fail, and the demo fake LLM moved to its own image.
 
 **Resources.** Measured idle in the compose setup: about 64 MB for the server and 46–60 MB for Postgres. The
-README has [memory numbers](../README.md#go-vs-python-at-a-glance) under load and in production.
+README has [memory numbers](../README.md#why-use-it) in production.
 
 **Health.** `GET /health` returns `{"status":"healthy","database":"connected",...}`.
 
 ## What is different from Hindsight
 
 The port serves the same API but leaves out some features: in-process embedding and reranker models (TEI serves
-them, see [Local models (TEI)](#local-models-tei)), file upload,
-knowledge banks, export and import, and non-Postgres backends. The list is in the README's
-[What is not ported](../README.md#what-is-not-ported), and every behaviour difference is in
+them, see [Local models (TEI)](#local-models-tei)), file upload, knowledge banks, export and import, and
+non-Postgres backends. The short list is in the README's
+[Differences from Hindsight](../README.md#differences-from-hindsight), and every behaviour difference is in
 [`deviations.md`](deviations.md). If you find a difference that is not listed there, open an issue with the
 "Differs from Hindsight" template.

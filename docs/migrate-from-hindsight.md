@@ -1,0 +1,278 @@
+# Migrate from Hindsight
+
+This guide moves a running Hindsight API server (Python, `hindsight-api` or `hindsight-api-slim`) to this port.
+The port serves the same HTTP API and MCP tools on the same Postgres schema, so your clients, SDKs and MCP configs
+keep working; only the server process changes. It is an unofficial Go port (fork) of Hindsight, not affiliated
+with Hindsight AI.
+
+The steps:
+1. [Check](#1-check-before-you-start) your version, your models and the features you use.
+2. [Test side by side](#2-test-side-by-side-on-a-copy) on a copy of your database.
+3. [Switch](#3-switch), and know [the way back](#4-roll-back).
+
+## 1. Check before you start
+
+### Version and schema
+
+Find the schema revision of your database:
+
+```sh
+psql "$HINDSIGHT_API_DATABASE_URL" -c 'SELECT version_num FROM alembic_version'
+```
+
+| Revision | Hindsight version | What this port does on start |
+|---|---|---|
+| `987888d4c7fa` | 1.3.3 | uses it as it is |
+| `d4f8b2e6a1c9` | 1.3.1, 1.3.2 | migrates it to 1.3.3 |
+| `kbtok1a2b3c4` | 1.3.0 | migrates it to 1.3.3 (8 upstream migrations in one transaction) |
+| older | before 1.3.0 | refuses to start: run Hindsight 1.3.0 or later once on it first |
+| any other | after 1.3.3 | refuses to start ("which this server does not know"): wait for a port release that follows that version |
+
+**The migration is one-way.** Hindsight below 1.3.3 only warns about a schema it does not know and runs on it
+anyway, so do not point an older Hindsight at a migrated database. Port releases before v0.3.0 refuse it.
+
+The port reads one schema, `public` unless `HINDSIGHT_API_DATABASE_SCHEMA` says otherwise. Custom tenant
+extensions that spread banks over several schemas are refused.
+
+### Embeddings model
+
+Your stored memories carry vectors made by your embeddings model. Recall compares the vector of each query with
+them, so the port must use **the same model**:
+- A model with another dimension is refused at startup while memories exist.
+- A different model with the same dimension starts, but recall quality drops without any error, because the two
+  models place texts differently.
+
+Check what you run (`HINDSIGHT_API_EMBEDDINGS_PROVIDER` and the model variable of that provider), and the
+dimension the database has:
+
+```sh
+psql "$HINDSIGHT_API_DATABASE_URL" -c "SELECT format_type(atttypid, atttypmod) FROM pg_attribute
+  WHERE attrelid = 'memory_units'::regclass AND attname = 'embedding'"
+```
+
+| Hindsight setting | This port |
+|---|---|
+| unset or `local` (the default: `BAAI/bge-small-en-v1.5`, 384 dimensions) | `tei` with the same model in [Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference); the compose `local` profile runs it |
+| `local` with another `HINDSIGHT_API_EMBEDDINGS_LOCAL_MODEL` | `tei` with TEI serving that model |
+| `openai`, `openrouter`, `tei` | the same, with the same model |
+| any other provider (`cohere`, `google`, `litellm`, ...) | not supported; stay on Hindsight |
+
+TEI's vectors for the default model are not byte-equal to the ones Hindsight computes in its process, but very
+close: on 7 test texts the largest difference was 1.7e-7, and in one test the port with TEI recalled from a
+database filled by Hindsight 1.3.0 in the same order for 6 of 6 queries
+([report](reports/tei-providers.md)).
+
+### Reranker and LLM
+
+- **Reranker.** The default, `local` (`hindsight-ai/hs-rerank-1`), is refused. Use `tei` with the same model,
+  or `rrf` (no model; a different ranking). `cohere`, `siliconflow`, `openrouter` and `zeroentropy` work as in
+  Hindsight. Other in-process rerankers are accepted only with `HINDSIGHT_API_ENABLE_RERANKING=false`.
+- **LLM provider.** `openai`, `anthropic`, `gemini`, `openrouter`, `groq`, `ollama`, `lmstudio`, `deepseek` and the
+  other OpenAI-compatible names work. `litellm`, `bedrock`, `vertexai`, `llamacpp` (a model in the process) and
+  the subscription providers (`claude-code`, `openai-codex`, ...) are refused at startup. For a llama.cpp server,
+  use `openai` with its URL.
+
+### Features
+
+These are not ported; their routes answer 404, or what Hindsight answers with the feature switched off:
+knowledge banks; file upload, conversion and attachments; document and bank export, import and clone; LLM chains
+(failover between models); the decision model; Azure Entra sign-in; the Batch API; custom extensions (only the
+built-in API-key tenant, `ApiKeyTenantExtension`); Postgres extensions other than pgvector (`VECTOR_EXTENSION`,
+`TEXT_SEARCH_EXTENSION` other than the defaults). The full list is in [`deviations.md`](deviations.md), and each
+route's status in [`routes.tsv`](routes.tsv).
+
+The worker runs 7 of Hindsight's 15 task types: `retain` (`batch_retain`), `graph_maintenance`, `consolidation`,
+`refresh_mental_model`, `webhook_delivery`, `session_sync` and `delete_documents`. A queued task of another type
+fails with `task type ... is not ported yet`. This query lists the ones waiting in your queue; it should return
+no row before you switch:
+
+```sql
+SELECT operation_type, status, count(*) FROM async_operations
+WHERE status IN ('pending', 'processing')
+  AND (operation_type NOT IN ('retain', 'graph_maintenance', 'consolidation', 'refresh_mental_model',
+                              'webhook_delivery', 'session_sync', 'delete_documents')
+       OR task_payload ? '_file_metadata')
+GROUP BY 1, 2;
+```
+
+The port has no web UI; upstream's Docker image also serves one on port 9999.
+
+### Configuration
+
+The port reads the same `HINDSIGHT_API_*` variables, but only from the process environment: **no `.env` file is
+read**. Export them, or use `env_file:` in Compose or `EnvironmentFile=` in systemd. Your Hindsight `.env` can be
+checked as it is, without starting anything:
+
+```sh
+hindsight-api check-config --env-file .env
+```
+
+`check-config` uses only the variables in the file (`KEY=VALUE` lines; a line that starts with `export` is
+skipped) and prints `ok` or the first setting it refuses. Other
+changes:
+- `hindsight-worker` (a separate worker process) is `hindsight-api worker`, with the same options.
+- `--workers N` is ignored: one process serves all requests. `--daemon` is refused; run it under a supervisor.
+
+### Where your data lives
+
+- **External Postgres** (`HINDSIGHT_API_DATABASE_URL` is set, or upstream's `external-pg` Compose file): the
+  port uses the same URL. It needs Postgres with `vector`, `pg_trgm` and `btree_gin`; Postgres 18 with pgvector
+  0.8 is the tested combination.
+- **Embedded Postgres (`pg0`)**: `pip install hindsight-api` without a database URL, or upstream's all-in-one
+  Docker image (data in the volume mounted at `/home/hindsight/.pg0`). The pg0 instance `hindsight` has user,
+  password and database `hindsight`; `pg0 info --name hindsight -o json` prints its URL. The port's binary can
+  use the same instance (see [Binary](#binary)); the port's Docker image cannot, so dump it into a Postgres first.
+  pg0 ships `pg_dump` under `~/.pg0/installation/<version>/bin/`.
+
+## 2. Test side by side on a copy
+
+Run the port on a copy of your database, on another port, and compare its answers with your Hindsight server.
+Your production database is not touched.
+
+1. **Copy the database.** `pg_dump` from the live database, `pg_restore` into a new one:
+
+   ```sh
+   pg_dump -Fc -d "$HINDSIGHT_API_DATABASE_URL" -f hindsight.dump
+   createdb -h localhost -U postgres hindsight_copy
+   pg_restore -h localhost -U postgres -d hindsight_copy --no-owner hindsight.dump
+   ```
+
+   Restore as a role that may create the three extensions, or create them in `hindsight_copy` first.
+
+2. **Start the port on the copy**, with your Hindsight settings, the [model mapping](#embeddings-model) above,
+   another port, and the worker off, so that tasks queued in the copy do not call your LLM:
+
+   ```sh
+   set -a; . ./hindsight.env; set +a     # your Hindsight settings
+   HINDSIGHT_API_DATABASE_URL=postgresql://postgres:secret@localhost:5432/hindsight_copy \
+   HINDSIGHT_API_PORT=8890 HINDSIGHT_API_WORKER_ENABLED=false \
+     ./hindsight-api
+   ```
+
+   With Docker, the same with `docker run --rm -p 8890:8888 --env-file hindsight.env -e HINDSIGHT_API_DATABASE_URL=...
+   -e HINDSIGHT_API_WORKER_ENABLED=false ghcr.io/nkopylov/hindsight-go-port:0.3.0`. If your database is below
+   1.3.3, the log shows `Running upgrade ...` lines: the copy is now at 1.3.3.
+
+3. **Compare recall.** Put queries your agents ask in `queries.txt`, one per line, and compare the ids that each
+   server returns (needs `curl` and `jq`):
+
+   ```sh
+   A=http://localhost:8888 B=http://localhost:8890 BANK=my-agent
+   while IFS= read -r q; do
+     body=$(jq -nc --arg q "$q" '{query: $q}')
+     a=$(curl -s "$A/v1/default/banks/$BANK/memories/recall" -H 'Content-Type: application/json' -d "$body" | jq -c '[.results[].id]')
+     b=$(curl -s "$B/v1/default/banks/$BANK/memories/recall" -H 'Content-Type: application/json' -d "$body" | jq -c '[.results[].id]')
+     if [ "$a" = "$b" ]; then echo "same  $q"; else echo "DIFF  $q"; fi
+   done < queries.txt
+   ```
+
+   Run it with `B=$A` first: Hindsight itself can order results with equal scores differently from one call to
+   the next, and a difference that also shows up there is not a port difference. Two other causes of expected
+   differences: Hindsight below 1.3.3 finds dates in queries with another method (recall of dated queries
+   changes, as it would on a Hindsight upgrade), and a different reranker. Memories written to your live server
+   after the dump are only on one side. With the SDKs, compare `client.recall(...).results` the same way.
+
+4. **Try your agent** against `http://localhost:8890`, including its MCP config (`/mcp/<bank>/`). Retain and
+   reflect call your LLM; set `HINDSIGHT_API_WORKER_ENABLED=true` (and a `HINDSIGHT_API_WORKER_ID` of its own) to
+   see background processing such as consolidation on the copy.
+
+If something differs and is not listed in [`deviations.md`](deviations.md), please open an issue with the
+"Differs from Hindsight" template.
+
+### Running both on one database
+
+Hindsight 1.3.3 and the port can also share one live database: both run workers on the same queue and claim
+tasks with `SKIP LOCKED`. Give the port `HINDSIGHT_GO_WORKER_CLAIM_PORTED_ONLY=true` and its own
+`HINDSIGHT_API_WORKER_ID`, so that it leaves the task types it does not run to Hindsight. `hsfront` (in the
+release archives) can sit in front of both: it sends each request to the port, and the routes you list with
+`-python-routes` straight to Hindsight. The one production deployment ran this way for nine days, with Hindsight 1.3.0 and
+earlier port releases, before it switched. Hindsight
+must be 1.3.3: an older version on the database the port migrated runs on a schema it was not written for.
+Hindsight caches bank settings for a while, so change them through one server or restart both.
+
+## 3. Switch
+
+1. **Check the queue** with the [query above](#features): no waiting task of a type the port does not run.
+2. **Back up** the database:
+
+   ```sh
+   pg_dump -Fc -d "$HINDSIGHT_API_DATABASE_URL" -f hindsight-before-switch.dump
+   ```
+
+   `hindsight-admin backup FILE.zip` (Hindsight's or the port's; their files are interchangeable) works too.
+3. **Stop Hindsight**: the API server and, if you run one, `hindsight-worker`.
+4. **Start the port** with the same database URL and your settings, changed as in [step 1](#1-check-before-you-start).
+5. **Verify:**
+   - `curl localhost:8888/health` answers `{"status":"healthy","database":"connected",...}`;
+   - `SELECT version_num FROM alembic_version` is `987888d4c7fa`;
+   - the recall comparison above, against your notes or the old answers, gives the same results;
+   - your MCP client connects (`claude mcp get hindsight` reports `Connected`);
+   - the log has no `LLM connection verification failed` line (a wrong LLM key does not stop the server).
+
+On a copy of the production database, the last step of its switch (from both servers on one database to the
+port alone) took 1.4 s of downtime, and 133 of 133 recall answers were the same before and after
+([report](reports/phase-6/P6.17a.md)).
+
+### Docker
+
+If you run upstream's `external-pg` Compose file, change the `hindsight` service:
+
+```yaml
+  hindsight:
+    image: ghcr.io/nkopylov/hindsight-go-port:0.3.0
+    ports:
+      - "8888:8888"          # no UI on 9999
+    environment:
+      - HINDSIGHT_API_LLM_API_KEY=${HINDSIGHT_API_LLM_API_KEY}
+      - HINDSIGHT_API_DATABASE_URL=postgresql://${HINDSIGHT_DB_USER:-hindsight_user}:${HINDSIGHT_DB_PASSWORD}@db:5432/${HINDSIGHT_DB_NAME:-hindsight_db}
+      - HINDSIGHT_API_WORKER_ID=hindsight
+      - HINDSIGHT_API_EMBEDDINGS_PROVIDER=tei
+      - HINDSIGHT_API_EMBEDDINGS_TEI_URL=http://tei-embed
+      - HINDSIGHT_API_RERANKER_PROVIDER=tei
+      - HINDSIGHT_API_RERANKER_TEI_URL=http://tei-rerank
+```
+
+and add the `tei-embed` and `tei-rerank` services from this repo's [`docker-compose.yml`](../docker-compose.yml)
+(or use `openai` embeddings and `rrf` if that is what you ran).
+
+From the all-in-one image (embedded pg0), dump the database inside the container and restore it into a Postgres
+with pgvector, for example the `db` service of this repo's Compose file. Put your settings in `.env` next to
+that file first: without them, it points the server at the demo's fake LLM.
+
+```sh
+docker exec hindsight sh -c 'PGPASSWORD=hindsight /home/hindsight/.pg0/installation/*/bin/pg_dump \
+  -Fc -h 127.0.0.1 -p 5432 -U hindsight -d hindsight' > hindsight.dump
+docker stop hindsight
+docker compose up -d --wait db
+docker compose exec -T db pg_restore -U hindsight -d hindsight --no-owner < hindsight.dump
+docker compose up -d --wait
+```
+
+### Binary
+
+Download the archive for your platform from [Releases](https://github.com/nkopylov/hindsight-go-port/releases)
+and check it against `checksums.txt`. It holds `hindsight-api`, `hindsight-admin` and `hsfront`. Run
+`hindsight-api` with the environment your Hindsight unit had (for systemd: the same `EnvironmentFile=`, a new
+`ExecStart=`).
+
+With embedded pg0, leave `HINDSIGHT_API_DATABASE_URL` unset, as before: the port starts and stops the same pg0
+instance through the pg0 command-line tool. pg0 is not on the `PATH` of a pip install; it is in the virtualenv,
+under `site-packages/pg0/bin/pg0`. Copy it out before you remove the virtualenv, and set `PG0_EXECUTABLE` to its
+absolute path (or put it in `~/.local/bin/`). The production deployment runs this way.
+
+## 4. Roll back
+
+- **The database was already at 1.3.3** (no `Running upgrade` lines in the port's first log): stop the port and
+  start Hindsight 1.3.3 again on the same database. What the port wrote is in the same tables and format.
+- **The port migrated the database** from 1.3.0–1.3.2: either upgrade Hindsight to 1.3.3 and start it on the
+  migrated database (the port's migrations produce the same schema as Hindsight 1.3.3's, which is checked by
+  comparing the two catalogs), or restore the dump taken before the switch into an empty database and start your
+  old version. A restore loses everything written after the dump.
+
+```sh
+dropdb hindsight && createdb hindsight      # or a new, empty database
+pg_restore -d hindsight --no-owner hindsight-before-switch.dump
+```
+
+The upgrade and its rollback were rehearsed on a copy of the production database
+([report](reports/catchup/upgrade-drill.md)).
