@@ -189,7 +189,7 @@ What 1.4.0 means for the port:
 | `58bdaee9d` | `GET …/sessions/activity` | yes, one new route |
 | `faa686ead` | session retention per bank, validator hooks | the setting yes, the hooks no |
 | `e5856fcd0` | session retention sweep | mostly no |
-| `bfcf9b8e7` | edits the existing migration `987888d4c7fa` | schema: decide whether databases already on it differ |
+| `bfcf9b8e7` | edits the existing migration `987888d4c7fa` | schema: it now creates two knowledge-bank tables that databases from upstream's `main` between releases lack. Every release from 1.3.0 has them, so databases already on it do not differ; port the two `CREATE TABLE IF NOT EXISTS` |
 | `992dc410a`, `1dbace078` | knowledge banks on Windows, sessions on Oracle | no |
 | `cdeaebc53` | release | version only |
 
