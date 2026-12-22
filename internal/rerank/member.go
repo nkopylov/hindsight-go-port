@@ -2,16 +2,10 @@ package rerank
 
 import (
 	"context"
-	"errors"
-	"fmt"
-	"log/slog"
-	"math"
-	"math/rand/v2"
-	"time"
 
-	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/remote"
 	"github.com/nkopylov/hindsight-go-port/internal/rerank/cohere"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 )
@@ -30,7 +24,7 @@ type Member struct {
 	// ownRetries: the model retries by itself (tei) or never (local), the member adds no retry policy.
 	ownRetries bool
 	modelName  string
-	retry      retry
+	retry      remote.Retry
 	recorder   llm.ModelCallRecorder
 }
 
@@ -55,7 +49,7 @@ func (m *Member) Predict(ctx context.Context, pairs [][2]string) ([]float64, err
 			if m.ownRetries {
 				return m.Model.Predict(ctx, pairs)
 			}
-			return m.retry.call(ctx, m.ProviderName(), func() ([]float64, error) { return m.Model.Predict(ctx, pairs) })
+			return remote.Do(ctx, m.retry, m.retry.Budget(), m.ProviderName(), func() ([]float64, error) { return m.Model.Predict(ctx, pairs) })
 		}, traceOutput)
 }
 
@@ -85,16 +79,16 @@ func traceOutput(scores []float64) any {
 	return out
 }
 
-// remote is a Cohere-compatible endpoint; slots, when set, caps the requests in flight.
-type remote struct {
+// hosted is a Cohere-compatible endpoint; slots, when set, caps the requests in flight.
+type hosted struct {
 	name   string
 	client *cohere.Client
 	slots  chan struct{}
 }
 
-func (r *remote) ProviderName() string { return r.name }
+func (r *hosted) ProviderName() string { return r.name }
 
-func (r *remote) Predict(ctx context.Context, pairs [][2]string) ([]float64, error) {
+func (r *hosted) Predict(ctx context.Context, pairs [][2]string) ([]float64, error) {
 	if r.slots != nil {
 		select {
 		case r.slots <- struct{}{}:
@@ -104,78 +98,4 @@ func (r *remote) Predict(ctx context.Context, pairs [][2]string) ([]float64, err
 		defer func() { <-r.slots }()
 	}
 	return r.client.Predict(ctx, pairs)
-}
-
-// retry bounds the retries of one call: maxRetries extra attempts, and no more than budget seconds
-// spent on failed attempts and backoff.
-type retry struct {
-	maxRetries                         int
-	initialBackoff, maxBackoff, budget float64
-
-	sleep  func(context.Context, time.Duration) error
-	jitter func() float64
-	now    func() time.Time
-}
-
-func sleepCtx(ctx context.Context, d time.Duration) error {
-	t := time.NewTimer(d)
-	defer t.Stop()
-	select {
-	case <-t.C:
-		return nil
-	case <-ctx.Done():
-		return ctx.Err()
-	}
-}
-
-// jitter is a factor in [0.8, 1.2).
-func jitter() float64 { return 0.8 + 0.4*rand.Float64() }
-
-func errorLabel(err error) string {
-	var se *cohere.StatusError
-	if errors.As(err, &se) {
-		return fmt.Sprintf("HTTP %d", se.Code)
-	}
-	var c llm.PyClasser
-	if errors.As(err, &c) {
-		return c.PyClass()
-	}
-	return "Exception"
-}
-
-func (r retry) call(ctx context.Context, provider string, f func() ([]float64, error)) ([]float64, error) {
-	attempts := r.maxRetries + 1
-	left := max(0, r.budget)
-	for attempt := 0; ; attempt++ {
-		started := r.now()
-		scores, err := f()
-		if err == nil || ctx.Err() != nil || !cohere.IsTransient(err) {
-			return scores, err
-		}
-		left = max(0, left-r.now().Sub(started).Seconds())
-		detail := []rune(err.Error())
-		detail = detail[:min(len(detail), 200)]
-		if attempt >= attempts-1 {
-			slog.Error(fmt.Sprintf("%s call failed after %d attempt(s) (%s): %s", provider, attempts, errorLabel(err), string(detail)))
-			return nil, err
-		}
-		if left <= 0 {
-			slog.Error(fmt.Sprintf("%s call failed on attempt %d/%d (%s) and the %.1fs retry budget is exhausted, giving up: %s",
-				provider, attempt+1, attempts, errorLabel(err), r.budget, string(detail)))
-			return nil, err
-		}
-		wait := min(min(r.initialBackoff*math.Pow(2, float64(attempt)), r.maxBackoff)*r.jitter(), left)
-		left -= wait
-		slog.Warn(fmt.Sprintf("%s call failed (attempt %d/%d, %s), retrying in %.2fs (%.1fs of retry budget left): %s",
-			provider, attempt+1, attempts, errorLabel(err), wait, left, string(detail)))
-		llm.RecordRetriedAttempt(ctx, err, r.now().Sub(started))
-		if err := r.sleep(ctx, time.Duration(wait*float64(time.Second))); err != nil {
-			return nil, err
-		}
-	}
-}
-
-func newRetry(maxRetries int, initialBackoff, maxBackoff, budget float64) retry {
-	return retry{maxRetries: maxRetries, initialBackoff: initialBackoff, maxBackoff: maxBackoff, budget: budget,
-		sleep: sleepCtx, jitter: jitter, now: clock.MonoNow}
 }

@@ -16,6 +16,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/localmodel"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/remote"
 	"github.com/nkopylov/hindsight-go-port/internal/rerank/cohere"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 )
@@ -192,11 +193,11 @@ func newMember(s *config.StaticConfig, c config.RerankMember, enableReranking bo
 	if s.RerankerSendBankAsHeader {
 		cl.BankID = bankFromTrace
 	}
-	r := &remote{name: name, client: cl}
+	r := &hosted{name: name, client: cl}
 	if slots != 0 {
 		r.slots = make(chan struct{}, max(slots, 1))
 	}
 	m.Model, m.traced, m.modelName = r, true, cl.Model
-	m.retry = newRetry(s.RerankerMaxRetries, s.RerankerInitialBackoff, s.RerankerMaxBackoff, s.RerankerRetryBudget)
+	m.retry = remote.NewRetry(s.RerankerMaxRetries, s.RerankerInitialBackoff, s.RerankerMaxBackoff, s.RerankerRetryBudget)
 	return m, nil
 }

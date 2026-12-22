@@ -144,8 +144,8 @@ func (a remoteArgs) run(t testing.TB) any {
 		return nil
 	}
 	for _, m := range ce.members() {
-		m.retry.now, m.retry.jitter = clk, func() float64 { return 1 }
-		m.retry.sleep = record
+		m.retry.Now, m.retry.Jitter = clk, func() float64 { return 1 }
+		m.retry.Sleep = record
 		if t, ok := m.Model.(*TEI); ok {
 			t.client.Sleep = record
 			t.client.Uniform = func(lo, hi float64) float64 { return lo + (hi-lo)*0.5 }
