@@ -12,6 +12,32 @@ The steps:
 
 ## 1. Check before you start
 
+One command checks most of this section. It reads your settings and your database, changes nothing, and works while
+Hindsight runs. Start it with the environment of your server, in the directory you start the server from:
+
+```sh
+hindsight-api check-switch
+```
+
+For a service, use `--env-file` and `--working-dir` [as with `check-config`](#configuration). With Docker:
+
+```sh
+docker run --rm --network host --env-file hindsight.env ghcr.io/nkopylov/hindsight-go-port check-switch
+```
+
+Each line starts with one of these words:
+
+| Word | Meaning |
+|---|---|
+| `STOP` | the port would refuse to start, or tasks would fail. Solve it first |
+| `LOSE` | something you use is missing here: a setting, knowledge banks, attachments, or an export, import, clone or file upload of the last 30 days |
+| `note` | worth knowing: a migration, or session turns that will be deleted |
+| `ok` | checked, nothing to do |
+
+It exits with 0 when you can switch and 1 when something says `STOP` or the database could not be read. It cannot see
+which routes and MCP tools your clients call, and it does not test your models or keys. The rest of this section
+explains what it looks at.
+
 ### Version and schema
 
 Find the schema revision of your database:
@@ -110,8 +136,8 @@ database pool or the process find no data.
 
 The worker runs 7 of Hindsight's 15 task types: `retain` (`batch_retain`), `graph_maintenance`, `consolidation`,
 `refresh_mental_model`, `webhook_delivery`, `session_sync` and `delete_documents`. A queued task of another type
-fails with `task type ... is not ported yet`. This query lists the ones waiting in your queue; it should return
-no row before you switch:
+fails with `task type ... is not ported yet`. `check-switch` names the ones waiting in your queue, and so does this
+query; it should return no row before you switch:
 
 ```sql
 SELECT operation_type, status, count(*) FROM async_operations
@@ -145,7 +171,7 @@ For a service, name its environment files and its working directory instead:
 `check-config --env-file /etc/hindsight.env --working-dir /srv/hindsight`. These files are read as systemd reads
 `EnvironmentFile=`: `KEY=VALUE` lines, and a line that starts with `export` is skipped.
 
-`check-config` prints the first setting it refuses, or `ok` after a warning for each setting that has no effect.
+`check-config` prints the settings it refuses, or `ok` after a warning for each setting that has no effect.
 
 These are refused, by `check-config` and at startup before the database is touched. Remove them:
 - `HINDSIGHT_API_DATABASE_BACKEND=oracle`: the port runs on Postgres only;
