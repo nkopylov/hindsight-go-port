@@ -488,7 +488,7 @@
 "tests/test_75_delete_concurrency.py::test_tag_update_races_delete_of_another_observation_source": in_scope
 "tests/test_76_onnx_embeddings.py::test_real_onnx_memory_lifecycle[cpu]": {out_of_scope: DV-23, reason: "local ONNX embeddings (D9)"}
 "tests/test_77_onnx_reranker.py::test_recall_is_ranked_by_the_onnx_cross_encoder": {out_of_scope: P3-D8, reason: "local ONNX reranker (D9)"}
-"tests/test_78_split_embeddings.py::test_queries_embed_with_the_query_model_and_still_find_stored_facts": {out_of_scope: DV-19, reason: "separate query embeddings"}
+"tests/test_78_split_embeddings.py::test_queries_embed_with_the_query_model_and_still_find_stored_facts": in_scope
 "tests/test_80_bank_isolation.py::test_reading_a_shared_document_id_returns_only_this_banks_copy": in_scope
 "tests/test_80_bank_isolation.py::test_counting_does_not_include_the_neighbours_rows": in_scope
 "tests/test_80_bank_isolation.py::test_recall_never_crosses_the_boundary": in_scope

@@ -34,7 +34,7 @@ Both servers at version 1.3.3, with the same database, settings and limits (2 CP
 | Reflect, median | 116 ms | 81 ms |
 | Retain, synchronous, median | 50.6 ms | 35.8 ms |
 | Server CPU per recall / reflect / retain | 25.9 / 69.4 / 19.8 ms | 14.4 / 40.3 / 7.9 ms |
-| Installed size | 1.2 GB virtualenv | one static binary, 50 MB |
+| Installed size | 1.2 GB virtualenv | one static binary, 54 MB |
 | Retrieval quality, SciFact nDCG@10 (5 runs on 1.3.0, [report](docs/reports/phase-6/P6.15a.md)) | 0.5229 | 0.5229 |
 | LongMemEval, 50 questions ([report](docs/reports/quality-1.3.3.md)) | 42/50 | 43/50 |
 
@@ -66,7 +66,8 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
 - **Embeddings and reranker.** Upstream's default, `local`, works: the same two models run inside the server, on the
   CPU only, and are downloaded on the first start. Other local models must be of the same two kinds; serve the rest
   with [Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference) and the `tei` providers.
-  The hosted providers work too: [the list](docs/getting-started.md#hosted-embeddings-and-rerankers). Not ported: the
+  The hosted providers work too ([the list](docs/getting-started.md#hosted-embeddings-and-rerankers)); those added in
+  v0.6.0 were not tried on the live services. Not ported: the
   embeddings `openai-codex`, `onnx` and `litellm-sdk`, the rerankers `flashrank`, `onnx`, `jina-mlx`, `typesafe` and
   `litellm-sdk`.
 - **Configuration** is the original's, `.env` file included. Settings of features that are not ported have no effect:
@@ -165,9 +166,9 @@ is missing here.
 
 ## Status
 
-v0.5.0 (December 2026) follows Hindsight 1.4.0. Before each release the port is checked against the Python original:
+v0.6.0 (December 2026) follows Hindsight 1.4.0. Before each release the port is checked against the Python original:
 the same requests to both servers, the same scenarios with recorded model answers, and upstream's own system tests and
-SDK test suites. Of the 569 system tests of 1.4.0, the 452 that do not need a missing feature all pass
+SDK test suites. Of the 569 system tests of 1.4.0, the 455 that do not need a missing feature all pass
 ([report](docs/reports/systest-1.4.0.md)); the SDK suites were last run with 1.3.3. One small production
 deployment, a personal assistant with one bank on a 4 GB host, has run on it alone since 2026-12-18. Expect rough edges at
 higher load.
