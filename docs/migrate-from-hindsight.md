@@ -116,12 +116,14 @@ TEI's vectors for the default model are very close to Hindsight's too: on 7 test
 - **A separate LLM for one operation** (`HINDSIGHT_API_RETAIN_LLM_PROVIDER`, `..._REFLECT_...`,
   `..._MENTAL_MODEL_REFRESH_...`, `..._CONSOLIDATION_...`) takes the same names. A provider that does not work here
   stops the startup before the database is touched, and the message names the variable.
+- **Several LLMs for one operation** (failover, round-robin, choice by metadata) work as in Hindsight, with the
+  providers that work here ([how to](getting-started.md#several-chat-models)).
 
 ### Features
 
 These are not ported; their routes answer 404, or what Hindsight answers with the feature switched off:
-knowledge banks; file upload, conversion and attachments; document and bank export, import and clone; LLM chains
-(failover between models); the decision model; Azure Entra sign-in; the Batch API; custom extensions (only the
+knowledge banks; file upload, conversion and attachments; document and bank export, import and clone;
+the decision model; Azure Entra sign-in; the Batch API; custom extensions (only the
 built-in API-key tenant, `ApiKeyTenantExtension`); Postgres extensions other than pgvector (`VECTOR_EXTENSION`,
 `TEXT_SEARCH_EXTENSION` other than the defaults); OpenTelemetry tracing; a read replica for recall; Oracle.
 The full list is in [`deviations.md`](deviations.md), and each route's status in [`routes.tsv`](routes.tsv).
@@ -220,7 +222,7 @@ have set, except those with their default value or switched off. All start with 
 
 | Setting | What you lose |
 |---|---|
-| `LLM_1_...`, `LLM_2_...`, `LLM_STRATEGY`, and the same for one operation (`RETAIN_LLM_1_...`) | failover and load balancing: only the main LLM is called, and when it is down, calls fail |
+| `LLM_1_VERTEXAI_...`, `LLM_1_CODEX_HOME`, `LLM_1_BEDROCK_SERVICE_TIER`, `LLM_1_LITELLMROUTER_CONFIG`, and the same for other numbers and operations | nothing by themselves: they belong to providers that do not work here. A chain with such a provider is refused at startup |
 | `DECISION_MODEL_...`, `RECALL_DECISION_MODEL_...` and the other operations | the decision model is never called |
 | `READ_DATABASE_URL`, `READ_DB_POOL_...` | recall reads from the main database |
 | `DATABASE_CONNECT_HOOK` | no rotating database password (IAM, Entra): the password in the URL is used |
