@@ -134,8 +134,9 @@ func TestIgnoredListIsComplete(t *testing.T) {
 			f := part.Field(i)
 			py := f.Tag.Get("py")
 			fields++
-			// profile, graph_retriever: other things in the port have these names too.
-			if slices.Contains(ForcedOff, py) || py == "profile" || py == "graph_retriever" || !names["."+f.Name] && !names[`"`+py+`"`] {
+			// profile, graph_retriever: other things in the port have these names too. file_storage_extension: only
+			// hindsight-admin reads it, the server ignores it.
+			if slices.Contains(ForcedOff, py) || py == "profile" || py == "graph_retriever" || py == "file_storage_extension" || !names["."+f.Name] && !names[`"`+py+`"`] {
 				continue
 			}
 			for _, e := range byField[f.Name] {
