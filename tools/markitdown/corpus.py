@@ -19,6 +19,13 @@ import pptx.chart.data
 import pptx.enum.chart
 import xlwt
 from PIL import Image
+from reportlab.lib import pdfencrypt
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.cidfonts import UnicodeCIDFont
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.pdfgen import canvas
+from reportlab.platypus import BaseDocTemplate, Frame, PageBreak, PageTemplate, Paragraph, SimpleDocTemplate, Table, TableStyle
 
 OUT = Path(sys.argv[1])
 
@@ -442,6 +449,106 @@ def slides() -> None:
     put("deck.pptx", out.getvalue())
 
 
+def pdf(draw, **options) -> bytes:
+    buf = io.BytesIO()
+    c = canvas.Canvas(buf, pagesize=(595, 842), invariant=1, **options)
+    draw(c)
+    c.save()
+    return buf.getvalue()
+
+
+def story(items: list, make=SimpleDocTemplate) -> bytes:
+    buf = io.BytesIO()
+    make(buf, pagesize=(595, 842), invariant=1).build(items)
+    return buf.getvalue()
+
+
+def pdfs() -> None:
+    style = getSampleStyleSheet()
+    text = "The harbour master writes down every boat that leaves before the morning tide comes in. "
+    prose = [
+        Paragraph("Harbour rules", style["Title"]),
+        Paragraph("Leaving", style["Heading1"]),
+        Paragraph(text * 6, style["Normal"]),
+        Paragraph(text * 3 + "<b>No boat</b> leaves <i>without</i> a <super>1</super> light.", style["Normal"]),
+        Paragraph("Coming back", style["Heading2"]),
+        *[Paragraph(f"\u2022 rule {i}: {text}", style["Normal"]) for i in range(1, 5)],
+        PageBreak(),
+        *[Paragraph(text * n, style["BodyText"]) for n in (9, 12, 4)],
+    ]
+    put("prose.pdf", story(prose))
+    rows = [["Boat", "Length", "Berth", "Paid until"]]
+    rows += [[name, f"{n}.5 m", f"B-{n}", f"2024-0{n}-15"] for n, name in enumerate(("Anna", "Sea Bird", "Old Tom", "Lina"), 4)]
+    put(
+        "table.pdf",
+        story(
+            [
+                Paragraph("Berths", style["Title"]),
+                Paragraph(text, style["Normal"]),
+                Table(rows, colWidths=[130, 90, 90, 100], style=TableStyle([("GRID", (0, 0), (-1, -1), 1, (0, 0, 0))])),
+                Paragraph("Paid at the office.", style["Normal"]),
+                PageBreak(),
+                Paragraph(text * 4, style["Normal"]),
+            ]
+        ),
+    )
+
+    def columns(buf, **options):
+        doc = BaseDocTemplate(buf, **options)
+        doc.addPageTemplates(PageTemplate(frames=[Frame(50, 60, 235, 720), Frame(310, 60, 235, 720)]))
+        return doc
+
+    put("columns.pdf", story([Paragraph(f"Part {i}. {text * 5}", style["BodyText"]) for i in range(1, 14)], columns))
+
+    def form(c):
+        for y, line in zip(
+            range(780, 0, -22),
+            (("Name:", "Anna Berg", "Date:", "2 May 2024"), ("Street:", "Kai 4", "City:", "Kiel"), ("Phone:", "", "Boat:", "Sea Bird")),
+        ):
+            for x, s in zip((60, 170, 330, 430), line):
+                c.drawString(x, y, s)
+        for i, s in enumerate((".1", "The first condition of the berth.", ".2", "The second condition.")):
+            c.drawString(60, 690 - 18 * i, s)
+
+    put("form.pdf", pdf(form))
+
+    def numbered(c):
+        for i, s in enumerate((".1", "The intent of the call.", ".2", "What is known already.")):
+            c.drawString(60, 780 - 40 * i, s)
+
+    put("numbered.pdf", pdf(numbered))
+
+    def scripts(c):
+        pdfmetrics.registerFont(TTFont("Vera", "Vera.ttf"))
+        pdfmetrics.registerFont(UnicodeCIDFont("STSong-Light"))
+        pdfmetrics.registerFont(UnicodeCIDFont("HeiseiMin-W3"))
+        for y, font, s in (
+            (780, "Vera", "Gr\u00fc\u00dfe aus K\u00f6ln \u2014 \u201eZitat\u201c, na\u00efve caf\u00e9, 5 \u20ac"),
+            (750, "STSong-Light", "\u4e2d\u6587\u6587\u672c\u63d0\u53d6\u6d4b\u8bd5"),
+            (720, "HeiseiMin-W3", "\u65e5\u672c\u8a9e\u306e\u30c6\u30ad\u30b9\u30c8"),
+        ):
+            c.setFont(font, 12)
+            c.drawString(60, y, s)
+
+    put("scripts.pdf", pdf(scripts))
+
+    def turned(c):
+        c.setPageRotation(90)
+        c.rotate(90)
+        c.drawString(100, -100, "A page scanned on its side")
+        c.drawString(100, -130, "with a second line")
+        c.showPage()
+        c.drawString(100, 700, "Upright, with a note at the edge")
+        c.rotate(90)
+        c.drawString(300, -30, "Note")
+
+    put("turned.pdf", pdf(turned))
+    put("owner.pdf", pdf(lambda c: c.drawString(60, 780, "Opens without a password"), encrypt=pdfencrypt.StandardEncryption("", "owner")))
+    put("locked.pdf", pdf(lambda c: c.drawString(60, 780, "Secret"), encrypt=pdfencrypt.StandardEncryption("user", "owner")))
+    put("scan.pdf", pdf(lambda c: c.rect(60, 700, 100, 50)))
+    put("damaged.pdf", b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n1 0 obj\n<< /Type /Catalog" + bytes((i * 91 + 7) % 256 for i in range(600)))
+
+
 def refused() -> None:
     put("random.bin", bytes((i * 37 + 11) % 256 for i in range(3000)))
     put("sound.wav", b"RIFF$\x00\x00\x00WAVEfmt \x10\x00\x00\x00\x01\x00\x01\x00\x40\x1f\x00\x00\x80\x3e\x00\x00\x02\x00\x10\x00data\x00\x00\x00\x00")
@@ -460,6 +567,7 @@ def main() -> None:
     workbooks()
     documents()
     slides()
+    pdfs()
     refused()
 
 

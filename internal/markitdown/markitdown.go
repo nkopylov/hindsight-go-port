@@ -68,6 +68,7 @@ func converters() []converter {
 	return []converter{
 		{"CsvConverter", of([]string{".csv"}, []string{"text/csv", "application/csv"}), convertCSV},
 		{"EpubConverter", of([]string{".epub"}, []string{"application/epub", "application/x-epub+zip"}), convertEpub},
+		{"PdfConverter", isPDF, convertPDF},
 		{"IpynbConverter", isNotebook, convertNotebook},
 		{"ImageConverter", of([]string{".jpg", ".jpeg", ".png"}, []string{"image/jpeg", "image/png"}), convertImageFile},
 		{"PptxConverter", of([]string{".pptx"}, []string{"application/vnd.openxmlformats-officedocument.presentationml"}), convertPPTX},

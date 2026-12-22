@@ -59,7 +59,10 @@ func TestCorpus(t *testing.T) {
 	}
 }
 
-var inexact = map[string]float64{}
+var inexact = map[string]float64{
+	// The reference writes (cid:127) for the bullets.
+	"prose.pdf": 0.99,
+}
 
 // similarity is the share of words two texts have in common, in order; 1 only for equal texts.
 func similarity(a, b string) float64 {
