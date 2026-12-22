@@ -1,0 +1,88 @@
+{
+ "args": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": "Anna moved to Munich. Вчера шёл дождь."
+   }
+  ],
+  "max_retries": 0,
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "fireworks",
+   "HINDSIGHT_API_LLM_API_KEY": "test-key",
+   "HINDSIGHT_API_LLM_BASE_URL": "{url}/inference/v1"
+  },
+  "replies": [
+   {
+    "status": 502,
+    "body": "<html>Bad Gateway</html>",
+    "headers": {
+     "Content-Type": "text/html"
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": null,
+  "usage": null,
+  "error": {
+   "class": "InternalServerError",
+   "message": "Error code: 502",
+   "transient": true,
+   "status": 502
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/inference/v1/chat/completions",
+    "headers": {
+     "authorization": "Bearer test-key",
+     "content-type": "application/json",
+     "user-agent": "hindsight/openai-compatible/1.4.0"
+    },
+    "body": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "You extract facts."
+      },
+      {
+       "role": "user",
+       "content": "Anna moved to Munich. Вчера шёл дождь."
+      }
+     ],
+     "model": "accounts/fireworks/models/deepseek-v4-flash"
+    }
+   }
+  ],
+  "sleeps": [],
+  "records": [
+   {
+    "provider": "fireworks",
+    "model": "accounts/fireworks/models/deepseek-v4-flash",
+    "scope": "memory",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": "Anna moved to Munich. Вчера шёл дождь."
+     }
+    ],
+    "response_content": null,
+    "finish_reason": null,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0,
+    "error": "InternalServerError"
+   }
+  ]
+ }
+}

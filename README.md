@@ -58,10 +58,11 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
 
 - **Not ported:** knowledge banks; file upload, conversion and attachments; document and bank export, import and
   clone; the `llamacpp` provider (a chat model inside the server process); Oracle and other non-Postgres backends,
-  and Postgres extensions other than pgvector;
-  the LLM providers LiteLLM, Bedrock, Vertex AI, Fireworks, `openai-responses` and the subscription ones; the
-  decision model; Azure Entra sign-in; the Batch API; custom extensions (only the built-in API-key tenant). Their
+  and Postgres extensions other than pgvector; the LLM provider LiteLLM and the subscription ones; the decision
+  model; Azure Entra sign-in; the Batch API; custom extensions (only the built-in API-key tenant). Their
   routes answer 404, or what Hindsight answers with the feature switched off ([`docs/routes.tsv`](docs/routes.tsv)).
+- **Bedrock, Vertex AI, Fireworks and `openai-responses`** were checked against the requests the original sends, not
+  against the live services. [Bedrock differs in some points](docs/migrate-from-hindsight.md#reranker-and-llm).
 - **Embeddings and reranker.** Upstream's default, `local`, works: the same two models run inside the server, on the
   CPU only, and are downloaded on the first start. Other local models must be of the same two kinds; serve the rest
   with [Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference) and the `tei` providers.

@@ -47,7 +47,7 @@ done here before, low means a dependency or a quality question is open.
 | File upload and conversion | ≈1,900 (tests above) | `files/retain`, `files/download`, `file_convert_retain` | 5–9 | low |
 | S3, GCS, Azure file storage | in the two rows above | the default store is Postgres | 2–3 | medium |
 | LLM failover chains | 402 / 4 / 99 | done on 2026-12-22 for the providers the port has, except the Batch API of a chain (DV-58) | – | – |
-| Missing LLM providers | see below | 15 names and `module:Class` | 18–30 | mixed |
+| Missing LLM providers | see below | 11 names and `module:Class`; `openai-responses`, `fireworks`, `vertexai` and `bedrock` done on 2026-12-22 | 13–22 | mixed |
 | Metrics | 1,424 / 7 / 75 | done in 0.5.0; what is left out describes Python or features not ported (DV-MT1) | – | – |
 | OpenTelemetry tracing | 737 / 7 / 61 | everything; off by default | 3–5 | medium |
 | JSON logs | ≈40 | done in 0.5.0 (DV-MT3) | – | – |
@@ -77,10 +77,7 @@ as switched off and 5 are gone upstream too.
 
 | Provider | Python lines | Effort, ad | Note |
 |---|---|---|---|
-| `openai-responses` | 605 | 1.5–2.5 | plain HTTP |
-| `fireworks` | 380 | 0.5–1 | OpenAI-compatible; most of the code is its Batch API |
-| `vertexai` | part of Gemini + Google sign-in | 1–2 | the Gemini provider exists; new is the login |
-| `bedrock` | through LiteLLM | 2–3 | directly on AWS's Converse API, so not the same requests as Python |
+| `openai-responses`, `fireworks`, `vertexai`, `bedrock` | – | done | checked against recorded requests, not the live services (DV-59 to DV-61); Fireworks without its Batch API |
 | `openai-codex` | 1,543 | 2–3 | subscription |
 | `claude-code` | 623 | 2–3 | subscription; needs the CLI beside the server |
 | `chatgpt` | 1,413 | 2–3 | subscription |
@@ -106,7 +103,7 @@ that change without notice.
 | `local` models | inference code; see the experiment below | same texts through Python: vector distance, order after reranking; 2 excluded system tests | no | speed on small amd64 servers; ~0.5–0.9 GB RAM |
 | UI, image | none | drive the UI against both servers | no | the UI calls routes the port lacks |
 | Embeddings, rerankers, plain-HTTP providers | none | recorded requests, as for today's providers | a few cents each to record | small |
-| Bedrock, Vertex | AWS signing, Google login; static | fake server, then one live check | cents | no Python request to compare for Bedrock |
+| Bedrock, Vertex (done, but for the live check) | AWS signing, Google login; static | LiteLLM's and google-genai's requests to a fake server; then one live check | cents | Bedrock's table of models ages with LiteLLM's |
 | Export, import, clone | none | archives exchanged in both directions, database dumps, ≈18 excluded system tests | no | archive must match upstream's version by version |
 | Attachments, file storage | storage SDKs or plain HTTP; static | dumps, HTTP comparison, ≈17 excluded system tests | cents, for images | touches the retain path |
 | File conversion | PDF, DOCX, PPTX, XLSX readers; static | compare extracted text by similarity | no | markitdown has no Go equal: the text, and so the facts, will differ |
@@ -210,7 +207,7 @@ sessions, pages and recall, which are ported.
 |---|---|---|---|
 | **0. Now** | 1.4.0; the useful cheap rows | 5–8 | the port is a release behind; ignored settings are the worst surprise for a new user |
 | **1. Drop-in for the default install** | `local` models; upstream's UI in Compose and an all-in-one image; Ollama native | 8–14 | today the documented first command cannot be repeated with the port |
-| **2. On by default or widely documented** | export/import/clone; attachments and file conversion; `openai-responses`, Bedrock, Vertex, Fireworks; tracing; admin commands | 50–76 | one feature at a time, each a release; start with export/import (backup, moving banks) |
+| **2. On by default or widely documented** | export/import/clone; attachments and file conversion; tracing; admin commands | 50–76 | one feature at a time, each a release; start with export/import (backup, moving banks) |
 | **3. When someone asks** | text knowledge banks, then PDF and images; decision model; Batch API; subscription logins; `llamacpp`; Postgres extensions and lazy indexes; S3 storage; read replica, password rotation, Entra, workload identity; Windows; Chinese dates; the remaining cheap rows | 65–105 | large or narrow, and checking them needs accounts or machines we do not have |
 | **Skip for good** | see below | 45–65 or more saved | |
 

@@ -92,29 +92,6 @@ func systemBlocks(texts ...string) []any {
 	return out
 }
 
-// mergeExtra is extra with each key that is an object on both sides merged into body's value.
-func mergeExtra(body, extra *pyjson.OrderedMap) *pyjson.OrderedMap {
-	merged := pyjson.NewOrderedMap()
-	for k, v := range extra.All() {
-		if base, ok := body.Get(k); ok {
-			bm, isMap := base.(*pyjson.OrderedMap)
-			vm, both := v.(*pyjson.OrderedMap)
-			if isMap && both {
-				deep := pyjson.NewOrderedMap()
-				for bk, bv := range bm.All() {
-					deep.Set(bk, bv)
-				}
-				for mk, mv := range mergeExtra(bm, vm).All() {
-					deep.Set(mk, mv)
-				}
-				v = deep
-			}
-		}
-		merged.Set(k, v)
-	}
-	return merged
-}
-
 // buildRequest builds the body once per call, before the retry loop.
 func (l *LLM) buildRequest(ctx context.Context, p llm.CallParams) request {
 	var system string
@@ -161,7 +138,7 @@ func (l *LLM) buildRequest(ctx context.Context, p llm.CallParams) request {
 				extra.Set(k, v)
 			}
 		}
-		for k, v := range mergeExtra(body, extra).All() {
+		for k, v := range openaicompat.MergeExtra(body, extra).All() {
 			body.Set(k, v)
 		}
 	}

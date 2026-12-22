@@ -101,7 +101,7 @@ func (l *LLM) callOllama(ctx context.Context, p llm.CallParams) (llm.Result, err
 			content, reason, err = l.ollamaReply(ctx, p, reply, &stash)
 		}
 		if err == nil {
-			l.record(ctx, llm.CallRecord{Scope: p.Scope, Messages: bodyMessages(body), ResponseContent: spanText(content), Usage: *stash,
+			l.record(ctx, llm.CallRecord{Scope: p.Scope, Messages: bodyMessages(body, "messages"), ResponseContent: spanText(content), Usage: *stash,
 				Duration: clock.Since(start), FinishReason: reason})
 			return llm.Result{Content: content, Usage: *stash}, nil
 		}

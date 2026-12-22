@@ -55,8 +55,8 @@ func primary(c *config.Config, op string) member {
 }
 
 // extra is chain member m of an operation with the call defaults d. What m leaves unset is the global
-// setting, except the base URL, the extra body and the service tiers of OpenAI and Groq: those belong
-// to the global provider.
+// setting, except the base URL, the extra body and the service tiers of OpenAI, Groq and Bedrock: those
+// belong to the global provider.
 func extra(c *config.Config, m config.LLMMember, d llm.CallDefaults) member {
 	oc := *c
 	s := &oc.Static
@@ -68,7 +68,10 @@ func extra(c *config.Config, m config.LLMMember, d llm.CallDefaults) member {
 	if jsonTruthy(m.DefaultHeaders) {
 		s.LLMDefaultHeaders = m.DefaultHeaders
 	}
-	s.LLMOpenaiServiceTier, s.LLMGroqServiceTier = nil, ""
+	s.LLMOpenaiServiceTier, s.LLMGroqServiceTier, s.LLMBedrockServiceTier = nil, "", m.BedrockTier
+	s.LLMVertexaiProjectID = or(m.VertexaiProject, s.LLMVertexaiProjectID)
+	s.LLMVertexaiRegion = deref(or(m.VertexaiRegion, &s.LLMVertexaiRegion))
+	s.LLMVertexaiServiceAccountKey = or(m.VertexaiKeyFile, s.LLMVertexaiServiceAccountKey)
 	if m.Timeout != nil {
 		d.Timeout = m.Timeout
 	}

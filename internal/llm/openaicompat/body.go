@@ -16,8 +16,9 @@ type schemaFormat interface {
 	Provider() *pyjson.OrderedMap
 }
 
-// request is one call's body and the headers it adds to the client's.
+// request is one call's path, body and the headers it adds to the client's.
 type request struct {
+	path    string
 	body    *pyjson.OrderedMap
 	headers [][2]string
 }
@@ -222,6 +223,18 @@ func (l *LLM) buildRequest(ctx context.Context, p llm.CallParams) request {
 		hasExtra = true
 	}
 
+	headers := l.attribute(ctx, body, extra, messages)
+	if hasExtra {
+		for k, v := range extra.All() {
+			body.Set(k, v)
+		}
+	}
+	return request{path: "chat/completions", body: body, headers: headers}
+}
+
+// attribute adds the bank and the cache-affinity key of the call to body, unless extra sets the key, and returns
+// the session headers.
+func (l *LLM) attribute(ctx context.Context, body, extra *pyjson.OrderedMap, messages []any) (headers [][2]string) {
 	if l.opts.SendBankAsUser {
 		if _, ok := body.Get("user"); !ok {
 			if b := llm.BankIDFrom(ctx); b != nil && *b != "" {
@@ -229,8 +242,6 @@ func (l *LLM) buildRequest(ctx context.Context, p llm.CallParams) request {
 			}
 		}
 	}
-
-	var headers [][2]string
 	opencode := isOpencodeHost(l.baseURL, l.opts.OpencodeDomains)
 	if l.affinity == affinityXAI || l.affinity == affinityOpenAIKey || opencode {
 		if id, ok := affinityID(ctx, messages); ok {
@@ -249,13 +260,7 @@ func (l *LLM) buildRequest(ctx context.Context, p llm.CallParams) request {
 			}
 		}
 	}
-
-	if hasExtra {
-		for k, v := range extra.All() {
-			body.Set(k, v)
-		}
-	}
-	return request{body: body, headers: headers}
+	return headers
 }
 
 func jsonSchemaFormat(schema *pyjson.OrderedMap, strict bool) *pyjson.OrderedMap {

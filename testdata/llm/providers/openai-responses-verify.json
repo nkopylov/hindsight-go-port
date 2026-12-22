@@ -1,0 +1,96 @@
+{
+ "args": {
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "openai-responses",
+   "HINDSIGHT_API_LLM_API_KEY": "test-key",
+   "HINDSIGHT_API_LLM_BASE_URL": "{url}/v1"
+  },
+  "verify": true,
+  "replies": [
+   {
+    "body": {
+     "id": "resp_1",
+     "object": "response",
+     "status": "completed",
+     "output": [
+      {
+       "type": "reasoning",
+       "id": "rs_1",
+       "summary": []
+      },
+      {
+       "type": "message",
+       "role": "assistant",
+       "content": [
+        {
+         "type": "output_text",
+         "text": "ok",
+         "annotations": []
+        }
+       ]
+      }
+     ],
+     "usage": {
+      "input_tokens": 90,
+      "output_tokens": 36,
+      "total_tokens": 126,
+      "input_tokens_details": {
+       "cached_tokens": 64
+      },
+      "output_tokens_details": {
+       "reasoning_tokens": 25
+      }
+     }
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": null,
+  "usage": null,
+  "error": null,
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/v1/responses",
+    "headers": {
+     "authorization": "Bearer test-key",
+     "content-type": "application/json",
+     "user-agent": "hindsight/openai-compatible/1.4.0"
+    },
+    "body": {
+     "input": [
+      {
+       "role": "user",
+       "content": "Say 'ok'"
+      }
+     ],
+     "max_output_tokens": 16000,
+     "model": "gpt-5.6",
+     "store": false
+    }
+   }
+  ],
+  "sleeps": [],
+  "records": [
+   {
+    "provider": "openai-responses",
+    "model": "gpt-5.6",
+    "scope": "verification",
+    "messages": [
+     {
+      "role": "user",
+      "content": "Say 'ok'"
+     }
+    ],
+    "response_content": "ok",
+    "finish_reason": "completed",
+    "input_tokens": 90,
+    "output_tokens": 11,
+    "cached_tokens": 64,
+    "thoughts_tokens": 25,
+    "error": null
+   }
+  ]
+ }
+}
