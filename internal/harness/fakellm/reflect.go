@@ -29,8 +29,8 @@ const (
 // answer_ready, and done lists the text of every memory the searches returned, sorted, and cites
 // them all. Without it such a turn gets the minimal value of its schema, an empty answer.
 func (s *Server) WithReflect() http.Handler {
-	next := s.Handler()
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	next := http.HandlerFunc(s.serve)
+	return allAPIs(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost || !strings.HasSuffix(r.URL.Path, "/chat/completions") {
 			next.ServeHTTP(w, r)
 			return
@@ -50,7 +50,7 @@ func (s *Server) WithReflect() http.Handler {
 		}
 		r.Body = io.NopCloser(bytes.NewReader(body))
 		next.ServeHTTP(w, r)
-	})
+	}))
 }
 
 func reflectAnswer(req *chatRequest) (string, bool) {
