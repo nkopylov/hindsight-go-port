@@ -34,18 +34,6 @@ func (s *Server) registerFlagOff() error {
 		method, path string
 		h            func(http.ResponseWriter, *http.Request, *binding.Bound)
 	}{
-		{http.MethodPost, "/v1/default/banks/{bank_id}/document-transfer/export",
-			notFound("Document export API is disabled. Set HINDSIGHT_API_ENABLE_DOCUMENT_EXPORT_API=true to enable.")},
-		{http.MethodPost, "/v1/default/banks/{bank_id}/document-transfer",
-			notFound("Document import API is disabled. Set HINDSIGHT_API_ENABLE_DOCUMENT_IMPORT_API=true to enable.")},
-		{http.MethodPost, "/v1/default/banks/{bank_id}/transfer/export",
-			notFound("Bank export API is disabled. Set HINDSIGHT_API_ENABLE_DOCUMENT_EXPORT_API=true to enable.")},
-		{http.MethodPost, "/v1/default/banks/{bank_id}/transfer/import",
-			notFound("Bank import API is disabled. Set HINDSIGHT_API_ENABLE_DOCUMENT_IMPORT_API=true to enable.")},
-		{http.MethodPost, "/v1/default/banks/{bank_id}/clone",
-			notFound("Bank clone API is disabled. It requires both HINDSIGHT_API_ENABLE_DOCUMENT_EXPORT_API and HINDSIGHT_API_ENABLE_DOCUMENT_IMPORT_API.")},
-		{http.MethodGet, "/v1/default/files/download/{key:path}",
-			notFound("Document export API is disabled. Set HINDSIGHT_API_ENABLE_DOCUMENT_EXPORT_API=true to enable.")},
 		{http.MethodPost, "/v1/default/banks/{bank_id}/files/retain",
 			notFound("File upload API is disabled. Set HINDSIGHT_API_ENABLE_FILE_UPLOAD_API=true to enable.")},
 		{http.MethodGet, "/v1/default/banks/{bank_id}/attachments/{attachment_id}", s.getAttachment},

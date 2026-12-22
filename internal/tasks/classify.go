@@ -114,6 +114,7 @@ func IsNonRetryable(err error) bool {
 		return false
 	}
 	if pyerrors.IsInstance(err, "InvalidRetainRequestError") ||
+		pyerrors.IsInstance(err, "BankRestoreRefusedError") ||
 		pyerrors.IsInstance(err, "IntegrityConstraintViolationError") ||
 		isInvalidEmbeddingDimension(err) ||
 		pyerrors.IsInstance(err, "ProviderContentPolicyError") ||

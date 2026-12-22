@@ -71,18 +71,18 @@ func TestCheckSwitchDatabase(t *testing.T) {
 	exec(`INSERT INTO session_turns (bank_id, session_id, seq, message_id, role, created_at) VALUES
 		('a', 's', 1, 'm1', 'user', now() - interval '4 days'), ('b', 's', 1, 'm1', 'user', now() - interval '4 days'), ('b', 's', 2, 'm2', 'user', now() - interval '9 days')`)
 	exec(`INSERT INTO async_operations (bank_id, operation_type, status, created_at) VALUES
-		('a', 'export_bank', 'completed', now()), ('a', 'clone_bank', 'completed', now() - interval '60 days')`)
+		('a', 'file_convert_retain', 'completed', now()), ('a', 'knowledge_ingest', 'completed', now() - interval '60 days'), ('a', 'export_bank', 'completed', now())`)
 	code, out = check()
-	want(code, out, 0, "LOSE  knowledge banks (1, with 0 documents)", "export_bank (1)", "bank setting knowledge_banks does nothing (banks that set it: 1)",
+	want(code, out, 0, "LOSE  knowledge banks (1, with 0 documents)", "file_convert_retain (1)", "bank setting knowledge_banks does nothing (banks that set it: 1)",
 		"session turns past their retention (2)", "You can switch, without the 3 LOSE above.")
-	if strings.Contains(out, "clone_bank") || strings.Contains(out, "retain_mission") {
+	if strings.Contains(out, "knowledge_ingest") || strings.Contains(out, "export_bank") || strings.Contains(out, "retain_mission") {
 		t.Errorf("names what is not used or is supported\n%s", out)
 	}
 
 	exec(`INSERT INTO async_operations (bank_id, operation_type, status, task_payload) VALUES
-		('a', 'import_bank', 'pending', '{}'), ('a', 'retain', 'pending', '{"_file_metadata": {}}'), ('a', 'retain', 'pending', '{}')`)
+		('a', 'file_convert_retain', 'pending', '{}'), ('a', 'import_bank', 'pending', '{}'), ('a', 'retain', 'pending', '{"_file_metadata": {}}'), ('a', 'retain', 'pending', '{}')`)
 	code, out = check()
-	want(code, out, 1, "STOP  tasks wait in the queue that would fail here: import_bank (1), retain (1)", "solve the 1 STOP")
+	want(code, out, 1, "STOP  tasks wait in the queue that would fail here: file_convert_retain (1), retain (1)", "solve the 1 STOP")
 	exec(`DELETE FROM async_operations`)
 
 	exec(`INSERT INTO memory_units (bank_id, text, event_date, fact_type, embedding) VALUES ('a', 'x', now(), 'world', array_fill(0.1, ARRAY[1536])::vector)`)

@@ -1,5 +1,5 @@
 // Command hindsight-admin is the administrative CLI: backup, restore, run-db-migration, repair-bank,
-// rename-bank, reembed, decommission-worker, decommission-workers and worker-status.
+// rename-bank, export-bank, import-bank, reembed, decommission-worker, decommission-workers and worker-status.
 package main
 
 import (
@@ -91,6 +91,10 @@ Commands:
                                              Repair vector indexes and remove orphan observations.
   rename-bank --from ID --to ID [--schema S] [--dry-run]
                                              Rename a bank, keeping everything in it.
+  export-bank --bank ID --output FILE [--schema S] [--include-history]
+                                             Export an entire bank to a portable zip file.
+  import-bank --archive FILE [--schema S] [--target-bank ID] [--include-history]
+                                             Restore a bank from an export-bank archive.
   reembed (--schema S | --all-schemas) [--finish] [--batch-size N] [--concurrency N] [--sleep SECONDS]
                                              Re-embed every stored vector with the configured model.
 `
@@ -160,6 +164,8 @@ func run(argv, environ []string, stdin io.Reader, stdout, stderr io.Writer) int 
 		"run-db-migration":     {0, migrationOptions, interruptible(c.runDBMigration)},
 		"repair-bank":          {0, repairOptions, interruptible(c.repairBank)},
 		"rename-bank":          {0, renameOptions, interruptible(c.renameBank)},
+		"export-bank":          {0, exportBankOptions, interruptible(c.exportBank)},
+		"import-bank":          {0, importBankOptions, interruptible(c.importBank)},
 		"reembed":              {0, reembedOptions, interruptible(c.reembed)},
 	}
 	sp, ok := specs[cmd]

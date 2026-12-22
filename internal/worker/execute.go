@@ -27,6 +27,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/retain/entry"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/pipeline"
 	"github.com/nkopylov/hindsight-go-port/internal/tasks"
+	"github.com/nkopylov/hindsight-go-port/internal/transfer"
 	"github.com/nkopylov/hindsight-go-port/internal/webhooks"
 	"github.com/nkopylov/hindsight-go-port/internal/webhooks/outbox"
 	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors"
@@ -55,6 +56,11 @@ var ported = []portedTask{
 	{operationType: "webhook_delivery", taskType: "webhook_delivery", run: (*Executor).webhookDelivery},
 	{operationType: "session_sync", taskType: "session_sync", run: (*Executor).sessionSync},
 	{operationType: "delete_documents", taskType: "delete_documents", run: (*Executor).deleteDocuments},
+	{operationType: "export_documents", taskType: "export_documents", run: transferTask((*transfer.Service).RunExportDocuments)},
+	{operationType: "import_documents", taskType: "import_documents", run: transferTask((*transfer.Service).RunImportDocuments)},
+	{operationType: "export_bank", taskType: "export_bank", run: transferTask((*transfer.Service).RunExportBank)},
+	{operationType: "import_bank", taskType: "import_bank", run: transferTask((*transfer.Service).RunImportBank)},
+	{operationType: "clone_bank", taskType: "clone_bank", run: transferTask((*transfer.Service).RunCloneBank)},
 }
 
 // PortedOnly is the claim of a worker that shares the queue with one running every task type:
@@ -73,8 +79,7 @@ func PortedOnly() *queue.Allow {
 }
 
 // notPorted are the task types the engine runs that this port does not run (D9, DV-09).
-var notPorted = []string{"file_convert_retain", "import_documents", "export_documents", "export_bank", "import_bank",
-	"clone_bank", "vector_index_maintenance", "knowledge_ingest"}
+var notPorted = []string{"file_convert_retain", "vector_index_maintenance", "knowledge_ingest"}
 
 // NotPorted are the task types of the original that this port does not run.
 func NotPorted() []string { return slices.Clone(notPorted) }
@@ -99,6 +104,8 @@ type Executor struct {
 	RefreshMentalModel MentalModelRefresher
 	// Consolidation runs consolidation tasks; nil fails them as not ported.
 	Consolidation *consolidation.Runner
+	// Transfer runs the export, import and clone tasks.
+	Transfer *transfer.Service
 	// Webhooks sends webhook_delivery tasks; nil fails them with "HTTP client not initialized".
 	Webhooks *webhooks.Client
 	// Audit writes one "system" audit_log row per dispatched task; nil writes none.
@@ -116,6 +123,15 @@ func payloadString(t *Task, key string) string {
 	v, _ := t.Payload.Get(key)
 	s, _ := v.(string)
 	return s
+}
+
+func transferTask(run func(*transfer.Service, context.Context, *pyjson.OrderedMap, string) error) func(*Executor, context.Context, *Task, string) error {
+	return func(x *Executor, ctx context.Context, t *Task, opID string) error {
+		if x.Transfer == nil {
+			return &NotPortedError{Type: payloadString(t, "type")}
+		}
+		return run(x.Transfer, ctx, t.Payload, opID)
+	}
 }
 
 // Execute runs t: a cancelled or deleted operation, or one whose bank is gone, is skipped;
