@@ -8,7 +8,9 @@ import (
 )
 
 // Regexp is a compiled Python pattern. Positions are code point offsets, as in Python.
-type Regexp struct {
+type Regexp struct{ get func() *compiled }
+
+type compiled struct {
 	re    *regexp2.Regexp
 	adv   func() *regexp2.Regexp
 	names map[string]int
@@ -41,7 +43,7 @@ func (m *Match) NumGroups() int { return len(m.groups) }
 
 // GroupIndex returns the number of the group named name.
 func (re *Regexp) GroupIndex(name string) (int, bool) {
-	n, ok := re.names[name]
+	n, ok := re.get().names[name]
 	return n, ok
 }
 
@@ -53,6 +55,14 @@ func Compile(pattern string) (*Regexp, error) { return CompileClasses(pattern, r
 
 // CompileClasses is Compile with \w \d \s (and \b \B) standing for the sets of cls.
 func CompileClasses(pattern string, cls *Classes) (*Regexp, error) {
+	c, err := compile(pattern, cls)
+	if err != nil {
+		return nil, err
+	}
+	return &Regexp{get: func() *compiled { return c }}, nil
+}
+
+func compile(pattern string, cls *Classes) (*compiled, error) {
 	tr, names, err := translate(pattern, cls)
 	if err != nil {
 		return nil, err
@@ -64,16 +74,22 @@ func CompileClasses(pattern string, cls *Classes) (*Regexp, error) {
 	adv := sync.OnceValue(func() *regexp2.Regexp {
 		return regexp2.MustCompile("(?:"+re.String()+`)(?!\G)`, regexp2.None)
 	})
-	return &Regexp{re: re, adv: adv, names: names}, nil
+	return &compiled{re: re, adv: adv, names: names}, nil
 }
 
-// MustCompile is Compile that panics on a bad pattern.
-func MustCompile(pattern string) *Regexp {
-	re, err := Compile(pattern)
-	if err != nil {
-		panic(err)
-	}
-	return re
+// MustCompile compiles on first use, which panics on a bad pattern: the many patterns in package
+// variables would otherwise cost every start of the program a second.
+func MustCompile(pattern string) *Regexp { return MustCompileClasses(pattern, reClasses) }
+
+// MustCompileClasses is MustCompile with the sets of cls, as in CompileClasses.
+func MustCompileClasses(pattern string, cls *Classes) *Regexp {
+	return &Regexp{get: sync.OnceValue(func() *compiled {
+		c, err := compile(pattern, cls)
+		if err != nil {
+			panic(err)
+		}
+		return c
+	})}
 }
 
 // Search is pattern.search(s, pos).
@@ -81,7 +97,7 @@ func (re *Regexp) Search(s string, pos int) *Match { return re.SearchRunes([]run
 
 // SearchRunes is Search over an already decoded string, for repeated searches of one text.
 func (re *Regexp) SearchRunes(rs []rune, pos int) *Match {
-	return re.find(re.re, rs, clamp(pos, len(rs)))
+	return re.find(re.get().re, rs, clamp(pos, len(rs)))
 }
 
 // FindIter is pattern.finditer(s, pos, endpos); a negative endpos means len(s).
@@ -95,12 +111,13 @@ func (re *Regexp) FindIterRunes(rs []rune, pos, endpos int) []*Match {
 		endpos = len(rs)
 	}
 	rs = rs[:endpos]
+	c := re.get()
 	var out []*Match
 	p, advance := clamp(pos, len(rs)), false
 	for p <= len(rs) {
-		r := re.re
+		r := c.re
 		if advance {
-			r = re.adv()
+			r = c.adv()
 		}
 		m := re.find(r, rs, p)
 		if m == nil {

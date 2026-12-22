@@ -134,13 +134,7 @@ var ruNumberPairs = rxCompile(`\b(\d+)\s+(\d+)\b`)
 var rxClasses = pyre.NewClasses(rxWordTable, rxDigitTable, rxSpaceTable)
 
 // rxCompile compiles a pattern of the regex module, whose \w \d \s differ from re's.
-func rxCompile(p string) *pyre.Regexp {
-	re, err := pyre.CompileClasses(p, rxClasses)
-	if err != nil {
-		panic(err)
-	}
-	return re
-}
+func rxCompile(p string) *pyre.Regexp { return pyre.MustCompileClasses(p, rxClasses) }
 
 func (l *locale) sentences(s string) []string {
 	var out []string
