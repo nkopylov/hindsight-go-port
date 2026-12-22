@@ -127,8 +127,28 @@ def responses():
     yield f"{name}-no-key", {"env": {P + "PROVIDER": name}, "messages": MESSAGES, "replies": [ok]}
 
 
+def fireworks():
+    name = "fireworks"
+    env = {P + "PROVIDER": name, P + "API_KEY": "test-key", P + "BASE_URL": "{url}/inference/v1"}
+
+    def answer(text, finish="stop"):
+        return {"body": {"choices": [{"index": 0, "message": {"role": "assistant", "content": text}, "finish_reason": finish}],
+                         "usage": {"prompt_tokens": 90, "completion_tokens": 36, "total_tokens": 126, "prompt_tokens_details": {"cached_tokens": 64}}}}
+
+    ok = answer("ok")
+    yield from structured(name, env, answer)
+    yield from turns(f"{name}-tools", env, answer)
+    yield from failures(name, env, ok, openai_error)
+    yield f"{name}-truncated", {**CALL, "env": env, "replies": [answer("the ans", "length")]}
+    yield f"{name}-settings", {**RETAIN, "env": {**env, P + "MODEL": "accounts/fireworks/models/gpt-oss-120b", P + "REASONING_EFFORT": "low",
+                                                 P + "DEFAULT_HEADERS": '{"X-Team": "memory"}', P + "EXTRA_BODY": '{"top_k": 5}'},
+                               "strict": True, "replies": [answer(FACTS)]}
+    yield f"{name}-no-key", {"env": {P + "PROVIDER": name}, "messages": MESSAGES, "replies": [ok]}
+
+
 def cases():
     yield from responses()
+    yield from fireworks()
 
 
 def main():

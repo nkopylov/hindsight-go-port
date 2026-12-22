@@ -416,7 +416,7 @@ func TestGoldenProviders(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(files) < 30 {
+	if len(files) < 50 {
 		t.Fatalf("%d goldens; run tools/goldens/providers.py", len(files))
 	}
 	for _, f := range files {

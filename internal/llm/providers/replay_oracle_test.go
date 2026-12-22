@@ -123,11 +123,33 @@ func genResponsesEnv(r *rand.Rand) dict {
 	return env
 }
 
+func genChatReply(r *rand.Rand) dict {
+	if r.IntN(3) == 0 {
+		return genFailure(r, []int{400, 401, 403, 404, 409, 422, 429, 429, 500, 503}, openAIErrors...)
+	}
+	return dict{"body": dict{"choices": []any{dict{"index": 0, "message": dict{"role": "assistant", "content": genText(r)},
+		"finish_reason": pick(r, "stop", "stop", "stop", "length", "content_filter")}}, "usage": dict{"prompt_tokens": 9, "completion_tokens": 5, "total_tokens": 14}}}
+}
+
+func genFireworksEnv(r *rand.Rand) dict {
+	env := dict{p + "PROVIDER": "fireworks", p + "API_KEY": "k", p + "BASE_URL": "{url}/inference/v1"}
+	for k, vs := range map[string][]string{
+		"MODEL":            {"accounts/fireworks/models/gpt-oss-120b", "accounts/fireworks/models/deepseek-r1", "accounts/me/deployedModels/x"},
+		"REASONING_EFFORT": {"low", "none"}, "EXTRA_BODY": {`{"top_k": 5, "user": "me"}`}, "OPENAI_COMPATIBLE_JSON_MODE": {"false"},
+	} {
+		if r.IntN(3) == 0 {
+			env[p+k] = pick(r, vs...)
+		}
+	}
+	return env
+}
+
 // Random settings, calls and scripted upstreams through the reference provider and through this one, both built
 // from the environment, give the same requests, sleeps, trace records, and result or error.
 func TestOracleProviders(t *testing.T) {
 	for name, gen := range map[string]func(*rand.Rand) dict{
 		"openai-responses": func(r *rand.Rand) dict { return genArgs(r, genResponsesEnv(r), genResponsesReply) },
+		"fireworks":        func(r *rand.Rand) dict { return genArgs(r, genFireworksEnv(r), genChatReply) },
 	} {
 		t.Run(name, func(t *testing.T) {
 			pool := oracletest.Pool(t, oracle.Options{})

@@ -25,7 +25,7 @@ func Supported() []string {
 // notPorted are the providers Hindsight has and this port does not (DV-49); its custom
 // "package.module:ClassName" ones are told by their colon.
 var notPorted = []string{"llamacpp", "vertexai", "openai-codex", "chatgpt", "claude-code", "cursor",
-	"antigravity", "github-copilot", "litellm", "litellmrouter", "bedrock", "fireworks", "nous", "xai-oauth"}
+	"antigravity", "github-copilot", "litellm", "litellmrouter", "bedrock", "nous", "xai-oauth"}
 
 func checkProvider(name string) error {
 	works := Supported()
