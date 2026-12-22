@@ -18,6 +18,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/queue"
@@ -555,11 +556,33 @@ func (p *Poller) notifyWallTimeout(ctx context.Context, t *Task, msg, stageName 
 	p.OnWallTimeout(ctx, t, msg, stageName)
 }
 
+// operationLabel is the operation label of a task's metrics: every retain type counts as retain.
+func operationLabel(t *Task, taskType string) string {
+	op := payloadString(t, "operation_type")
+	if op == "" {
+		op = taskType
+	}
+	switch op {
+	case "batch_retain", "file_convert_retain":
+		return "retain"
+	}
+	return op
+}
+
 func (p *Poller) run(ctx context.Context, t *Task) {
 	ctx = llm.MarkBackground(ctx)
 	taskType := payloadString(t, "type")
 	if taskType == "" {
 		taskType = "unknown"
+	}
+	started := clock.MonoNow()
+	record := func(outcome metrics.Outcome) {
+		bankID := payloadString(t, "bank_id")
+		if bankID == "" {
+			bankID = "unknown"
+		}
+		metrics.Default().RecordOperation(fq.WithSchema(ctx, t.Schema), metrics.Operation{Name: operationLabel(t, taskType), Source: "worker",
+			BankID: bankID, Duration: clock.Since(started), Outcome: outcome})
 	}
 	err := p.execute(ctx, t, taskType, stage.NewHolder("executor."+taskType))
 	uniform := p.Uniform
@@ -577,7 +600,9 @@ func (p *Poller) run(ctx context.Context, t *Task) {
 	case ActionNone:
 		return
 	case ActionCompleted:
-		p.writeTerminal(ctx, t, "completed", func(id string) error { return rows.completed(ctx, id) })
+		if p.writeTerminal(ctx, t, "completed", func(id string) error { return rows.completed(ctx, id) }) {
+			record(metrics.Success)
+		}
 	case ActionDefer:
 		write := func(id string) error { return rows.deferred(ctx, id, a.At, a.Message, a.Metadata) }
 		if a.Direct {
@@ -600,6 +625,7 @@ func (p *Poller) run(ctx context.Context, t *Task) {
 			slog.ErrorContext(ctx, fmt.Sprintf("Task %s failed: %s", t.OperationID, a.Message))
 		}
 		p.writeTerminal(ctx, t, "failed", func(id string) error { return rows.failed(ctx, id, a.Message) })
+		record(metrics.Failure)
 		if a.NotifyStage != "" {
 			p.notifyWallTimeout(ctx, t, a.Message, a.NotifyStage)
 		}

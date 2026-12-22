@@ -20,6 +20,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/memorydefense"
+	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	"github.com/nkopylov/hindsight-go-port/internal/operations"
 	"github.com/nkopylov/hindsight-go-port/internal/operations/submit"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
@@ -142,6 +143,8 @@ func (s *Service) RetainBatchAsync(ctx context.Context, req Request) (Result, er
 		return Result{MemoryIDs: [][]string{}}, nil
 	}
 	e := s.Engine
+	ctx, record := metrics.WithRetain(ctx)
+	defer func() { record(ctx) }()
 	ctx, err := e.Authenticate(ctx, req.RC)
 	if err != nil {
 		return Result{}, err

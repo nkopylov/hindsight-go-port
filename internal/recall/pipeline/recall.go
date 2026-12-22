@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	"github.com/nkopylov/hindsight-go-port/internal/pyre"
 	"log/slog"
 	"math"
@@ -319,10 +320,14 @@ type settings struct {
 
 // Recall runs one recall.
 func (s *Service) Recall(ctx context.Context, req Request) (*Result, error) {
+	m := metrics.Default()
+	started := clock.MonoNow()
+	defer func() { m.RecordRecallPhase(ctx, "recall_async_body", clock.Since(started), true) }()
 	ctx, err := s.d.Authenticate(ctx, req.RC)
 	if err != nil {
 		return nil, err
 	}
+	m.RecordRecallPhase(ctx, "engine_auth", clock.Since(started), false)
 	req.Query = TruncateQuery(llm.SanitizeText(req.Query), s.d.Static.RecallMaxQueryTokens, s.d.Encoding)
 	factTypes, err := FactTypes(req.FactTypes)
 	if err != nil {
@@ -346,15 +351,19 @@ func (s *Service) Recall(ctx context.Context, req Request) (*Result, error) {
 	if len(pyre.TokenizeQuery(req.Query)) == 0 {
 		return &Result{NoTypes: true}, nil
 	}
+	tagsStart := clock.MonoNow()
 	if s.d.ResolveTagGroups != nil {
 		if req.TagGroups, err = s.d.ResolveTagGroups(ctx, req.BankID, req.TagGroups); err != nil {
 			return nil, err
 		}
 	}
+	m.RecordRecallPhase(ctx, "fuzzy_tags", clock.Since(tagsStart), false)
+	configStart := clock.MonoNow()
 	cfg, err := s.d.BankConfig(ctx, req.BankID)
 	if err != nil {
 		return nil, err
 	}
+	m.RecordRecallPhase(ctx, "bank_config", clock.Since(configStart), false)
 	thinking, err := budget.ResolveThinkingBudget(cfg, req.Budget, req.MaxTokens)
 	if err != nil {
 		return nil, err
@@ -387,13 +396,16 @@ func (s *Service) Recall(ctx context.Context, req Request) (*Result, error) {
 	}
 	defer func() { <-s.sem }()
 	st.semaphoreWait = clock.Since(semStart)
+	m.RecordRecallPhase(ctx, "semaphore_acquire", st.semaphoreWait, false)
 	var res *Result
 	for attempt := 0; ; attempt++ {
 		if attempt > maxSearchRetries {
 			return nil, &pyval.Exception{Class: "Exception", Msg: RetriesExceeded}
 		}
+		searchStart := clock.MonoNow()
 		res, err = s.search(ctx, st)
 		if err == nil {
+			m.RecordRecallPhase(ctx, "search_with_retries", clock.Since(searchStart), true)
 			break
 		}
 		if ctx.Err() != nil {
@@ -459,12 +471,14 @@ func strategyBoosts(raw config.JSON) fusion.Boosts {
 }
 
 func (s *Service) search(ctx context.Context, st settings) (*Result, error) {
+	started := clock.MonoNow()
 	now, err := scoring.ScoringNow(st.req.QuestionDate, s.d.Clock)
 	if err != nil {
 		return nil, err
 	}
 	st.tracer = trace.New(st.req.Trace, trace.Query{Text: st.req.Query, Timestamp: now, Budget: st.thinkingBudget,
 		MaxTokens: st.req.MaxTokens, Tags: st.req.Tags, TagsMatch: string(st.req.TagsMatch)})
+	metrics.Default().RecordRecallPhase(ctx, "swr_prelude", clock.Since(started), false)
 	res, err := s.searchStages(ctx, st, now)
 	if err != nil && ctx.Err() == nil {
 		return nil, &SearchError{Class: pyClass(err), Err: err}
@@ -472,8 +486,18 @@ func (s *Service) search(ctx context.Context, st settings) (*Result, error) {
 	return res, err
 }
 
+// recordPhases puts the tracer's phases into the metrics, without the two that have no step here and are always 0.
+func recordPhases(ctx context.Context, tr *trace.Tracer) {
+	for _, p := range tr.Phases() {
+		if p.Name != "backend_acquisition" && p.Name != "hydrate_results" {
+			metrics.Default().RecordRecallPhase(ctx, p.Name, p.Duration, p.Diagnostic())
+		}
+	}
+}
+
 func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) (*Result, error) {
 	req, cfg, tr := st.req, s.d.Static, st.tracer
+	defer recordPhases(ctx, tr)
 	tr.AddPhase("backend_acquisition", 0)
 	started := clock.MonoNow()
 	mark := started

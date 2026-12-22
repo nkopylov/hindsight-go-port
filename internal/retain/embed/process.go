@@ -5,8 +5,10 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyre"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/extract"
@@ -149,7 +151,10 @@ func ExtractAndEmbed(ctx context.Context, x *extract.Extractor, emb Embedder, co
 			res.Facts[i].FactType = factTypeOverride
 		}
 	}
-	vectors, err := emb.Embed(ctx, AugmentTextsWithDates(res.Facts), embeddings.Document)
+	texts := AugmentTextsWithDates(res.Facts)
+	start := clock.MonoNow()
+	vectors, err := emb.Embed(ctx, texts, embeddings.Document)
+	metrics.AddRetainPhase(ctx, "embed", clock.Since(start))
 	if err != nil {
 		return Extraction{}, err
 	}

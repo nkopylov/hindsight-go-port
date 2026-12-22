@@ -295,10 +295,11 @@ func (l *LLM) recordRetried(ctx context.Context, p llm.CallParams, err error, st
 }
 
 func (l *LLM) record(ctx context.Context, r llm.CallRecord) {
+	r.Provider, r.Model = l.opts.Provider, l.opts.Model
+	r.Measure(ctx)
 	if l.Recorder == nil {
 		return
 	}
-	r.Provider, r.Model = l.opts.Provider, l.opts.Model
 	l.Recorder.RecordLLMCall(ctx, r)
 }
 

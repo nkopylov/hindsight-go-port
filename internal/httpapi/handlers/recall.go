@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/entities"
@@ -16,6 +17,8 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apiresp"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/binding"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/errmap"
+	"github.com/nkopylov/hindsight-go-port/internal/httpapi/middleware"
+	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
@@ -118,6 +121,9 @@ func modelField(m *binding.Model, key string) *binding.Model {
 }
 
 func (rc *recaller) recall(w http.ResponseWriter, r *http.Request, b *binding.Bound) {
+	if entered := middleware.Entered(r.Context()); !entered.IsZero() {
+		rc.s.d.Metrics.RecordRecallPhase(r.Context(), "http_to_handler", clock.Since(entered), false)
+	}
 	bankID, _ := b.Values["bank_id"].(string)
 	m, ok := b.Model("request")
 	if !ok {
@@ -186,11 +192,17 @@ func (rc *recaller) recall(w http.ResponseWriter, r *http.Request, b *binding.Bo
 	}
 	includeOptions(&req, inc)
 
+	started := clock.MonoNow()
 	res, err := rc.svc.Recall(r.Context(), req)
+	elapsed := clock.Since(started)
+	rc.s.d.Metrics.RecordOperation(r.Context(), metrics.Operation{Name: "recall", Source: "api", BankID: bankID, Budget: req.Budget,
+		MaxTokens: req.MaxTokens, Duration: elapsed, Outcome: operationOutcome(r.Context(), err)})
 	if err != nil {
 		writeRecallError(w, r, bankID, err)
 		return
 	}
+	engineDone := clock.MonoNow()
+	rc.s.d.Metrics.RecordRecallPhase(r.Context(), "engine_call", elapsed, true)
 	resp := apiresp.RecallResponse{Results: make([]apiresp.RecallResult, 0, len(res.Facts))}
 	for _, f := range res.Facts {
 		resp.Results = append(resp.Results, recallResult(f))
@@ -209,6 +221,7 @@ func (rc *recaller) recall(w http.ResponseWriter, r *http.Request, b *binding.Bo
 			resp.Trace.Set(k, apiresp.Any{V: v})
 		}
 	}
+	rc.s.d.Metrics.RecordRecallPhase(r.Context(), "post_engine", clock.Since(engineDone), false)
 	writeModel(w, resp)
 }
 

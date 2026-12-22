@@ -6,7 +6,10 @@ import (
 	"context"
 	"net/http"
 	"strings"
+	"time"
 	"unicode/utf8"
+
+	"github.com/nkopylov/hindsight-go-port/internal/clock"
 )
 
 // Recorder records one request under its route template; Begin returns the call that ends it.
@@ -16,7 +19,18 @@ type Recorder interface {
 
 type ignoredKey struct{}
 
-type ignored struct{ names string }
+type ignored struct {
+	names   string
+	entered time.Time
+}
+
+// Entered is when the request reached Observability, the zero time outside it.
+func Entered(ctx context.Context) time.Time {
+	if ig, ok := ctx.Value(ignoredKey{}).(*ignored); ok {
+		return ig.entered
+	}
+	return time.Time{}
+}
 
 // SetIgnoredParams stores the joined names of the query and body parameters the route ignored;
 // the response then carries them in X-Ignored-Params.
@@ -77,7 +91,7 @@ func (w *statusWriter) Unwrap() http.ResponseWriter { return w.ResponseWriter }
 func Observability(label func(*http.Request) string, rec Recorder) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			ig := &ignored{}
+			ig := &ignored{entered: clock.MonoNow()}
 			sw := &statusWriter{ResponseWriter: w, ig: ig, status: http.StatusInternalServerError}
 			if rec != nil {
 				end := rec.Begin(r.Method, label(r))
