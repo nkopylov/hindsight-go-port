@@ -203,7 +203,7 @@ func (s *Service) RetainBatchAsync(ctx context.Context, req Request) (Result, er
 	if err := s.deleteUnnamedAttachments(ctx, req.BankID, attached); err != nil {
 		return Result{}, err
 	}
-	if err := s.submitPostInsertMaintenance(ctx, req.BankID, req.RC); err != nil {
+	if err := s.SubmitPostInsertMaintenance(ctx, req.BankID, req.RC); err != nil {
 		return Result{}, err
 	}
 	return res, nil
@@ -800,10 +800,10 @@ func autoConsolidates(cfg interface{ Get(string) any }) bool {
 	return pyval.Truthy(cfg.Get("enable_observations")) && pyval.Truthy(cfg.Get("enable_auto_consolidation"))
 }
 
-// submitPostInsertMaintenance queues what every fact insert queues: consolidation when the bank
+// SubmitPostInsertMaintenance queues what every fact insert queues: consolidation when the bank
 // has observations and auto-consolidation on, graph maintenance, and the vector-index plan.
 // Submit failures are logged; only reading the configuration can fail the retain.
-func (s *Service) submitPostInsertMaintenance(ctx context.Context, bankID string, rc *engine.RequestContext) error {
+func (s *Service) SubmitPostInsertMaintenance(ctx context.Context, bankID string, rc *engine.RequestContext) error {
 	e := s.Engine
 	res, err := e.Resolver.Resolve(ctx, bankID, true)
 	if err != nil {

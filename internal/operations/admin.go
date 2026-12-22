@@ -2,6 +2,7 @@ package operations
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -200,12 +201,15 @@ func (s *Service) Delete(ctx context.Context, rc *engine.RequestContext, bankID,
 	}
 	defer c.Release()
 	table := s.table(ctx)
-	var got, md string
+	var got string
+	var md *string
 	err = c.QueryRow(ctx, `DELETE FROM `+table+`
                     WHERE operation_id = $1 AND bank_id = $2
                       AND status IN ('failed', 'cancelled', 'completed')
                     RETURNING operation_id, result_metadata`, id, bankID).Scan(&got, &md)
 	if err == nil {
+		c.Release()
+		s.deleteExportArchive(ctx, md)
 		return fmt.Sprintf("Operation %s deleted", operationID), nil
 	}
 	if !errors.Is(err, pgx.ErrNoRows) {
@@ -220,4 +224,20 @@ func (s *Service) Delete(ctx context.Context, rc *engine.RequestContext, bankID,
 		return "", err
 	}
 	return "", conflict(fmt.Sprintf("Operation %s cannot be deleted: status is '%s', expected 'failed', 'cancelled' or 'completed'", operationID, status))
+}
+
+// deleteExportArchive removes the archive a deleted export operation stored: its row was the
+// only handle on it.
+func (s *Service) deleteExportArchive(ctx context.Context, metadata *string) {
+	var md struct {
+		StorageKey any `json:"storage_key"`
+	}
+	if metadata == nil || json.Unmarshal([]byte(*metadata), &md) != nil {
+		return
+	}
+	if key, _ := md.StorageKey.(string); key != "" {
+		if err := s.e.Files.Delete(ctx, key); err != nil {
+			slog.WarnContext(ctx, "Failed to delete export archive "+key, "error", err)
+		}
+	}
 }

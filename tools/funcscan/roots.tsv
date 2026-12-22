@@ -59,7 +59,7 @@ GET	/v1/default/banks/{bank_id}/audit-logs/stats
 GET	/v1/default/banks/{bank_id}/audit-logs/{log_id}
 # prompt preview scaffold
 POST	/v1/default/banks/{bank_id}/prompts/preview
-# transfer and files: 410 and flag-off answers
+# transfer and files
 GET	/v1/default/banks/{bank_id}/document-transfer
 POST	/v1/default/banks/{bank_id}/document-transfer
 POST	/v1/default/banks/{bank_id}/document-transfer/export

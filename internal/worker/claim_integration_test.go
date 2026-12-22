@@ -50,7 +50,7 @@ func TestPortedOnlyLeavesTheRestPending(t *testing.T) {
 		"b-cons":   {"consolidation", `{"type": "consolidation"}`},
 		"b-model":  {"refresh_mental_model", `{"type": "refresh_mental_model", "mental_model_id": "m"}`},
 		"b-hook":   {"webhook_delivery", `{"type": "webhook_delivery", "url": "http://x", "event_type": "e", "payload": "{}"}`},
-		"b-export": {"export_bank", `{"type": "export_bank"}`},
+		"b-export": {"file_convert_retain", `{"type": "file_convert_retain"}`},
 	}
 	for bank, r := range rows {
 		exec(`INSERT INTO `+fq.TableExplicit("banks", allowSchema)+` (bank_id) VALUES ($1) ON CONFLICT DO NOTHING`, bank)

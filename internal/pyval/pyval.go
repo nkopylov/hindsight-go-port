@@ -96,25 +96,26 @@ func Truthy(v any) bool {
 
 // Repr is repr(v).
 func Repr(v any) string {
-	s, err := pyfmt.Repr(toFmt(v))
+	s, err := pyfmt.Repr(ToFmt(v))
 	if err != nil {
 		panic(err)
 	}
 	return s
 }
 
-func toFmt(v any) any {
+// ToFmt is v as pyfmt.Repr takes it.
+func ToFmt(v any) any {
 	switch x := v.(type) {
 	case []any:
 		out := make([]any, len(x))
 		for i, e := range x {
-			out[i] = toFmt(e)
+			out[i] = ToFmt(e)
 		}
 		return out
 	case *pyjson.OrderedMap:
 		d := make(pyfmt.Dict, 0, x.Len())
 		for k, e := range x.All() {
-			d = append(d, pyfmt.Item{Key: k, Value: toFmt(e)})
+			d = append(d, pyfmt.Item{Key: k, Value: ToFmt(e)})
 		}
 		return d
 	}

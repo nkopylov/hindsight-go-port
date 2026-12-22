@@ -1,6 +1,7 @@
 package pyfmt
 
 import (
+	"bytes"
 	"fmt"
 	"math/big"
 	"strconv"
@@ -58,6 +59,8 @@ func repr(v any) (string, error) {
 	switch x := v.(type) {
 	case string:
 		return reprString(x), nil
+	case []byte:
+		return reprBytes(x), nil
 	case int:
 		return strconv.Itoa(x), nil
 	case int64:
@@ -139,6 +142,35 @@ func reprString(s string) string {
 		}
 	}
 	b.WriteRune(quote)
+	return b.String()
+}
+
+func reprBytes(p []byte) string {
+	var b strings.Builder
+	b.WriteByte('b')
+	quote := byte('\'')
+	if bytes.IndexByte(p, '\'') >= 0 && bytes.IndexByte(p, '"') < 0 {
+		quote = '"'
+	}
+	b.WriteByte(quote)
+	for _, c := range p {
+		switch {
+		case c == quote || c == '\\':
+			b.WriteByte('\\')
+			b.WriteByte(c)
+		case c == '\t':
+			b.WriteString(`\t`)
+		case c == '\n':
+			b.WriteString(`\n`)
+		case c == '\r':
+			b.WriteString(`\r`)
+		case c < ' ' || c >= 0x7f:
+			fmt.Fprintf(&b, `\x%02x`, c)
+		default:
+			b.WriteByte(c)
+		}
+	}
+	b.WriteByte(quote)
 	return b.String()
 }
 

@@ -3,7 +3,7 @@
 //
 // Left for phase 4:
 //   - the task types out of scope (NotPortedError): file_convert_retain and the _file_metadata step of
-//     batch_retain, import/export/clone, vector_index_maintenance, knowledge_ingest;
+//     batch_retain, vector_index_maintenance, knowledge_ingest;
 //   - tenant schemas: one schema is polled, there is no schema rotation;
 //   - the stage stamps of consolidation and of tool-calling LLM calls (the ceilings and the stage holder exist);
 //   - progress and stats logging, pool and database-wait logging, metrics;
