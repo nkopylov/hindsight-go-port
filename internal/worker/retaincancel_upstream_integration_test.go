@@ -55,7 +55,7 @@ func openRetainCancelEnv(t *testing.T, concurrency int) *retainCancelEnv {
 		"HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL=" + srv.URL,
 		"HINDSIGHT_API_EMBEDDINGS_OPENAI_API_KEY=test",
 		"HINDSIGHT_API_ENABLE_AUTO_CONSOLIDATION=false",
-		"HINDSIGHT_API_RETAIN_BATCH_TOKENS=1",
+		"HINDSIGHT_API_RETAIN_BATCH_TOKENS=8",
 		"HINDSIGHT_API_RETAIN_SUBBATCH_CONCURRENCY=" + strconv.Itoa(concurrency),
 	}
 	cfg, err := config.Load(environ)
