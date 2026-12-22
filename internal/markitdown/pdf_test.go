@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	hsclock "github.com/nkopylov/hindsight-go-port/internal/clock"
 )
 
 // onePage is a PDF whose only page has the content, compressed.
@@ -115,11 +117,11 @@ func TestPDFStopsAtTheDeadline(t *testing.T) {
 	})
 	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
 	defer cancel()
-	start := time.Now()
+	start := hsclock.MonoNow()
 	if _, err := Convert(ctx, data, "a.pdf", Options{}); !errors.Is(err, context.DeadlineExceeded) {
 		t.Errorf("err = %v", err)
 	}
-	if took := time.Since(start); took > 5*time.Second {
+	if took := hsclock.Since(start); took > 5*time.Second {
 		t.Errorf("stopped after %s", took)
 	}
 	if _, err := Convert(context.Background(), onePage(t, func(write func(string)) { write("BT /F 12 Tf 50 50 Td (next) Tj ET") }), "b.pdf", Options{}); err != nil {

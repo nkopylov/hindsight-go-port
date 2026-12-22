@@ -84,7 +84,7 @@ func (a *archive) readFile(f *zip.File) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer r.Close()
+	defer func() { _ = r.Close() }()
 	out := bytes.NewBuffer(make([]byte, 0, size))
 	n, err := io.Copy(out, io.LimitReader(r, int64(size)+1)) //nolint:gosec // at most maxMember
 	b.bytes += int(n)

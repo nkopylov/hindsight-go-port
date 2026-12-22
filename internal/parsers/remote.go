@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/markitdown"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/remote"
@@ -97,12 +98,12 @@ func (h *hosted) do(ctx context.Context, filename string, c call, out any) error
 
 // wait calls done until it answers true or an error, at least once.
 func (h *hosted) wait(ctx context.Context, timedOut string, done func() (bool, error)) error {
-	deadline := time.Now().Add(h.timeout)
+	deadline := clock.MonoNow().Add(h.timeout)
 	for {
 		if ok, err := done(); ok || err != nil {
 			return err
 		}
-		if !time.Now().Before(deadline) {
+		if !clock.MonoNow().Before(deadline) {
 			return runtimeError("%s", timedOut)
 		}
 		select {
