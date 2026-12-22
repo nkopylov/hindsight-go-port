@@ -8,9 +8,9 @@ import (
 	"strings"
 )
 
-// keySegment encodes a name as exactly one storage key segment, injectively: everything but
+// KeySegment encodes a name as exactly one storage key segment, injectively: everything but
 // ASCII letters, digits, '_', '-' and '~' is percent-encoded, '.' included.
-func keySegment(value string) string {
+func KeySegment(value string) string {
 	var b strings.Builder
 	for i := 0; i < len(value); i++ {
 		c := value[i]
@@ -26,7 +26,7 @@ func keySegment(value string) string {
 
 // StoragePrefix is the key prefix of every file the bank stores in the tenant's schema.
 func StoragePrefix(schema, bankID string) string {
-	return "tenants/" + keySegment(schema) + "/banks/" + keySegment(bankID) + "/"
+	return "tenants/" + KeySegment(schema) + "/banks/" + KeySegment(bankID) + "/"
 }
 
 func (s *Service) bankStoragePrefix(ctx context.Context, bankID string) string {
