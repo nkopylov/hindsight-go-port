@@ -357,7 +357,7 @@ Every map from a Go symbol to its Python source (`file:line`) is in [`port-map.t
 |---|---|
 | `cmd/hindsight-api` | the server |
 | `cmd/hsfront` | the front proxy for running next to Python |
-| `cmd/hindsight-admin` | backup, restore, worker administration |
+| `cmd/hindsight-admin` | backup, restore, migrations, bank repair and rename, re-embedding, worker administration |
 | `cmd/hs*`, `tools/` | the test harness: runners, diff tools, fake LLM, stress and invariant checks |
 | `internal/` | the port, one package per subsystem of the original |
 | `reference/` | the upstream source at the ported commit (git submodule) |

@@ -51,7 +51,7 @@ done here before, low means a dependency or a quality question is open.
 | Metrics | 1,424 / 7 / 75 | only the HTTP series exist; upstream's dashboards stay partly empty | 3–5 | high |
 | OpenTelemetry tracing | 737 / 7 / 61 | everything; off by default | 3–5 | medium |
 | JSON logs | ≈40 | `LOG_FORMAT=json` | 0.5 | high |
-| Admin commands | ≈2,550 / 8 / 89 | `run-db-migration`, `repair-bank`, `rename-bank`, `reembed`, logins | 3–5 | medium |
+| Admin commands | ≈2,550 / 8 / 89 | `run-db-migration`, `repair-bank`, `rename-bank`, `reembed` done in 0.5.0 (`docs/reports/admin-commands.md`); left: logins | — | — |
 | Knowledge banks, text only | 8,446 + ≈360 shared / 10 / 258 (whole feature) | 22 routes, 10 MCP tools, `/mcp/kb/{id}/`, `knowledge_ingest` | 14–20 | medium |
 | – PDF pages and images | (same) | page rendering, multimodal embedders | +8–12 | low |
 | – audio and video | (same) | cutting media, ffmpeg | +6–8 | low |
