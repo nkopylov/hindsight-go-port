@@ -39,8 +39,13 @@ def _from_env(a):
     finally:
         os.environ.clear()
         os.environ.update(saved)
-    fields = {f.name: _typed(getattr(cfg, f.name)) for f in dataclasses.fields(cfg)}
+    def typed_fields(c):
+        return {f.name: _typed(getattr(c, f.name)) for f in dataclasses.fields(c) if f.name not in sides}
+
+    sides = {"query_embeddings": "QUERY", "passage_embeddings": "PASSAGE"}
+    fields = typed_fields(cfg) | {name: None for name in sides}
     return {
+        "sides": {side: typed_fields(c) for name, side in sides.items() if (c := getattr(cfg, name)) is not None},
         "fields": fields,
         "configurable": sorted(cfg.get_configurable_fields()),
         "credential": sorted(cfg.get_credential_fields()),

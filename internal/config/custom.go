@@ -117,6 +117,13 @@ func (p *parser) customReflectLLMTimeout() *float64 {
 	return ptr(float64(pyDefaultReflectLLMTimeout))
 }
 
+func (p *parser) customEmbeddingsCohereOutputDimensions() *int {
+	if v := p.env(envEmbeddingsCohereOutputDimensions); v != nil && *v != "" {
+		return ptr(p.pyInt(*v))
+	}
+	return nil
+}
+
 func (p *parser) customEmbeddingsMaxInputTokens() *int {
 	v := orOptStr(orNone(p.env(envEmbeddingsMaxInputTokens)), p.env(envEmbeddingsLitellmSdkMaxInputTokens))
 	if v == nil || *v == "" {

@@ -25,6 +25,11 @@ func ptr[T any](v T) *T { return &v }
 
 func (p *parser) env(name string) *string {
 	p.read[name] = true
+	if x, ok := strings.CutPrefix(name, embeddingsPrefix); ok && p.side != "" {
+		if v, ok := p.vars[p.side+x]; ok {
+			return &v
+		}
+	}
 	if v, ok := p.vars[name]; ok {
 		return &v
 	}
