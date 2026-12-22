@@ -42,8 +42,11 @@ type Options struct {
 	Schemas []string
 	// Configured is HINDSIGHT_API_DATABASE_SCHEMA: the one schema that carries the routines.
 	Configured string
-	// Dim is the embedding dimension of the model (P1.35).
+	// Dim is the embedding dimension of the model (P1.35); 0 leaves the columns as they are, a new
+	// schema getting the migrations' own.
 	Dim int
+	// SkipReconcile leaves out the rebuild of missing text-search indexes.
+	SkipReconcile bool
 	// RunMigrations is HINDSIGHT_API_RUN_MIGRATIONS_ON_STARTUP; false verifies only (DV-17).
 	RunMigrations bool
 	// Overlay is the migration chain; nil is the embedded one (DefaultOverlay).
@@ -204,11 +207,15 @@ func migrate(ctx context.Context, conn *pgx.Conn, schema string, o Options) (a A
 			return "", err
 		}
 	}
-	if err := ensureEmbeddingDimension(ctx, conn, schema, o.Dim); err != nil {
-		return "", err
+	if o.Dim != 0 {
+		if err := ensureEmbeddingDimension(ctx, conn, schema, o.Dim); err != nil {
+			return "", err
+		}
 	}
-	if err := ensureTextSearch(ctx, conn, schema); err != nil {
-		return "", err
+	if !o.SkipReconcile {
+		if err := ensureTextSearch(ctx, conn, schema); err != nil {
+			return "", err
+		}
 	}
 	return a, nil
 }
@@ -337,7 +344,7 @@ func revision(ctx context.Context, conn *pgx.Conn, schema string) ([]string, boo
 
 // bootstrap creates the schema from the embedded DDL in one transaction.
 func bootstrap(ctx context.Context, conn *pgx.Conn, schema string, o Options) error {
-	slog.Info(fmt.Sprintf("Bootstrapping schema '%s' at revision %s (dimension %d)", schema, headRevision, o.Dim))
+	slog.Info(fmt.Sprintf("Bootstrapping schema '%s' at revision %s (dimension %d)", schema, headRevision, bootstrapDim(o.Dim)))
 	for _, ext := range []string{"pg_trgm", "btree_gin"} {
 		if err := createExtension(ctx, conn, ext, false); err != nil {
 			return fmt.Errorf("schema %q: extension %s is required: %w", schema, ext, err)
@@ -371,9 +378,9 @@ func bootstrap(ctx context.Context, conn *pgx.Conn, schema string, o Options) er
 }
 
 // bootstrapDim is the dimension the DDL is rendered at: one over the HNSW limit is created at the
-// migrations' 384 so the dimension step fails as the reference does.
+// migrations' 384 so the dimension step fails as the reference does, and so is an unset one.
 func bootstrapDim(dim int) int {
-	if dim > hnswMaxDim {
+	if dim == 0 || dim > hnswMaxDim {
 		return migrationsDim
 	}
 	return dim
