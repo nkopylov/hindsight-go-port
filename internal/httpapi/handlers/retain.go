@@ -3,12 +3,12 @@ package handlers
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"slices"
-	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/attachments"
 	"github.com/nkopylov/hindsight-go-port/internal/audit"
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
@@ -18,6 +18,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apiresp"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/binding"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/errmap"
+	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	"github.com/nkopylov/hindsight-go-port/internal/prompts/preview"
 	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
@@ -27,24 +28,17 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/retain/pipeline"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/promptpreview"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/runtime"
+	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
 )
 
 func init() { registrars = append(registrars, (*Server).registerRetain) }
 
 const retainPath = "/v1/default/banks/{bank_id}/memories"
 
-// blockContentRefusal answers a content block list (attachments are not ported, P2-DV-6).
-const blockContentRefusal = "content blocks (text, image, file) are not supported by this server: send content as a plain string"
-
 const retainBatchEnabledRefusal = "Batch API is enabled (HINDSIGHT_API_RETAIN_BATCH_ENABLED=true) but async=false. " +
 	"Batch operations can take several minutes to hours and will timeout in synchronous mode. " +
 	"Please set async=true in your request to use background processing, or disable batch API " +
 	"by setting HINDSIGHT_API_RETAIN_BATCH_ENABLED=false in your environment."
-
-var (
-	placeholderLike = regexp.MustCompile("⟦hs-att:[^⟧]*⟧")
-	placeholderWell = regexp.MustCompile("^⟦hs-att:([0-9a-f]{12})⟧$")
-)
 
 type retainer struct {
 	s         *Server
@@ -120,32 +114,62 @@ func (rr *retainer) retain(w http.ResponseWriter, r *http.Request, b *binding.Bo
 
 	rawItems, _ := field(m, "items").([]any)
 	items := make([]*binding.Model, len(rawItems))
+	var revisited []string
 	for i, it := range rawItems {
 		items[i], _ = it.(*binding.Model)
-		if _, isStr := field(items[i], "content").(string); !isStr {
-			errmap.Write(w, errmap.New(http.StatusBadRequest, blockContentRefusal))
-			return
-		}
-	}
-	var revisited []string
-	for _, it := range items {
-		doc, _ := field(it, "document_id").(string)
-		content := field(it, "content").(string)
-		if doc != "" && placeholderLike.MatchString(content) && !slices.Contains(revisited, doc) {
+		doc, _ := field(items[i], "document_id").(string)
+		text, _ := field(items[i], "content").(string)
+		if doc != "" && attachments.HasPlaceholderLike(text) && !slices.Contains(revisited, doc) {
 			revisited = append(revisited, doc)
 		}
 	}
-	allowed := map[string]map[string]bool{}
+	carried := map[string][]pg.Attachment{}
 	if len(revisited) > 0 {
 		slices.Sort(revisited)
-		if allowed, err = rr.attachmentShortIDs(ctx, rc, bankID, revisited); err != nil {
+		if carried, err = rr.s.attachments().ForDocuments(ctx, rc, bankID, revisited); err != nil {
+			rr.writeError(w, err)
+			return
+		}
+	}
+	contents := make([]attachments.Content, len(items))
+	docs := make([]string, len(items))
+	var arriving []attachments.DocumentAttachments
+	for i, it := range items {
+		docs[i], _ = field(it, "document_id").(string)
+		allowed := map[string]bool{}
+		for _, a := range carried[docs[i]] {
+			allowed[a.ShortID] = true
+		}
+		limitPath := fmt.Sprintf("items[%d]", i)
+		if contents[i], err = rr.s.canonicalContent(field(it, "content"), allowed, limitPath+".content", limitPath); err != nil {
+			rr.writeError(w, err)
+			return
+		}
+		if len(contents[i].Attachments) == 0 {
+			continue
+		}
+		if docs[i] == "" {
+			docs[i] = "retain_" + ids.Default.NewUUID().String()
+		}
+		at := slices.IndexFunc(arriving, func(d attachments.DocumentAttachments) bool { return d.DocumentID == docs[i] })
+		if at < 0 {
+			at = len(arriving)
+			arriving = append(arriving, attachments.DocumentAttachments{DocumentID: docs[i]})
+		}
+		arriving[at].Attachments = append(arriving[at].Attachments, contents[i].Attachments...)
+	}
+	if len(arriving) > 0 {
+		if err = rr.rt.RequireVision(); err == nil {
+			err = rr.s.attachments().Store(ctx, rc, bankID, arriving)
+		}
+		if err != nil {
 			rr.writeError(w, err)
 			return
 		}
 	}
 
 	var groups []*strategyGroup
-	for _, it := range items {
+	for i, it := range items {
 		var strategy *string
 		if s, ok := field(it, "strategy").(string); ok {
 			strategy = &s
@@ -160,9 +184,12 @@ func (rr *retainer) retain(w http.ResponseWriter, r *http.Request, b *binding.Bo
 			g = &strategyGroup{strategy: strategy}
 			groups = append(groups, g)
 		}
-		doc, _ := field(it, "document_id").(string)
+		doc := docs[i]
 		c := pyjson.NewOrderedMap()
-		c.Set("content", neutralizePlaceholders(field(it, "content").(string), allowed[doc]))
+		c.Set("content", contents[i].Text)
+		if names := attachmentNames(contents[i], carried[doc]); names.Len() > 0 {
+			c.Set("attachment_filenames", names)
+		}
 		switch ts := field(it, "timestamp").(type) {
 		case string:
 			c.Set("event_date", nil)
@@ -283,6 +310,24 @@ func (rr *retainer) retain(w http.ResponseWriter, r *http.Request, b *binding.Bo
 	writeModel(w, apiresp.RetainResponse{Success: true, BankID: bankID, ItemsCount: total, Usage: &usage})
 }
 
+// attachmentNames are the file names of the content's attachments by short id: those the document
+// already carries and the text still shows, then the ones that came with it.
+func attachmentNames(content attachments.Content, carried []pg.Attachment) *pyjson.OrderedMap {
+	out := pyjson.NewOrderedMap()
+	shown := attachments.PlaceholderIDs(content.Text)
+	for _, a := range carried {
+		if a.Filename != nil && *a.Filename != "" && slices.Contains(shown, a.ShortID) {
+			out.Set(a.ShortID, *a.Filename)
+		}
+	}
+	for _, a := range content.Attachments {
+		if a.Filename != nil && *a.Filename != "" {
+			out.Set(a.ShortID(), *a.Filename)
+		}
+	}
+	return out
+}
+
 // writeError maps a failed retain: 409 for an operation_id in use, 503 when embeddings are down,
 // 400 for an invalid request or value, otherwise as any handler error.
 func (rr *retainer) writeError(w http.ResponseWriter, err error) {
@@ -292,7 +337,10 @@ func (rr *retainer) writeError(w http.ResponseWriter, err error) {
 	var ve *engine.ErrValue
 	var pe *pyval.Exception
 	var blocked *pipeline.MemoryDefenseAllBlockedError
+	var blind *runtime.VisionNotSupportedError
 	switch {
+	case errors.As(err, &blind):
+		errmap.Write(w, errmap.New(http.StatusUnprocessableEntity, blind.Msg))
 	case errors.As(err, &blocked):
 		errmap.Write(w, errmap.New(http.StatusUnprocessableEntity, violations(blocked)))
 	case errors.As(err, &conflict):
@@ -323,54 +371,4 @@ func violations(e *pipeline.MemoryDefenseAllBlockedError) *pyjson.OrderedMap {
 	out := pyjson.NewOrderedMap()
 	out.Set("violations", list)
 	return out
-}
-
-// attachmentShortIDs is the short ids of the attachments each document already carries.
-func (rr *retainer) attachmentShortIDs(ctx context.Context, rc *engine.RequestContext, bankID string, docs []string) (map[string]map[string]bool, error) {
-	out := map[string]map[string]bool{}
-	profile, err := rr.s.banks.GetProfile(ctx, rc, bankID)
-	if err != nil || profile == nil {
-		return out, err
-	}
-	e := rr.s.d.Engine
-	c, err := e.Pool.AcquireWithRetry(ctx, time.Duration(e.Config.Static.DBPoolSlowAcquireThresholdSeconds*float64(time.Second)))
-	if err != nil {
-		return nil, err
-	}
-	defer c.Release()
-	rows, err := c.Query(ctx, `
-                SELECT document_id, attachment_hash, short_id, media_type,
-                       byte_size, storage_key, kind, filename
-                FROM `+e.Names.Table(ctx, "attachments")+`
-                WHERE bank_id = $1 AND document_id = ANY($2::text[])
-                ORDER BY document_id, created_at
-                `, bankID, docs)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	for rows.Next() {
-		vals, err := rows.Values()
-		if err != nil {
-			return nil, err
-		}
-		doc, _ := vals[0].(string)
-		short, _ := vals[2].(string)
-		if out[doc] == nil {
-			out[doc] = map[string]bool{}
-		}
-		out[doc][short] = true
-	}
-	return out, rows.Err()
-}
-
-// neutralizePlaceholders strips placeholder-shaped text, keeping well-formed placeholders of the
-// document's own attachments.
-func neutralizePlaceholders(text string, allowed map[string]bool) string {
-	return placeholderLike.ReplaceAllStringFunc(text, func(tok string) string {
-		if sm := placeholderWell.FindStringSubmatch(tok); sm != nil && allowed[sm[1]] {
-			return tok
-		}
-		return ""
-	})
 }

@@ -9,6 +9,7 @@ import (
 
 	"github.com/oapi-codegen/nullable"
 
+	"github.com/nkopylov/hindsight-go-port/internal/attachments"
 	"github.com/nkopylov/hindsight-go-port/internal/documents"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/entities"
@@ -298,6 +299,11 @@ func (d documentRoutes) get(w http.ResponseWriter, r *http.Request, b *binding.B
 		WriteError(w, err, "/v1/default/banks/"+bankID+"/documents/"+documentID)
 		return
 	}
+	attached, err := d.s.attachments().ForDocuments(r.Context(), RequestContext(r), bankID, []string{documentID})
+	if err != nil {
+		WriteError(w, err, "/v1/default/banks/"+bankID+"/documents/"+documentID)
+		return
+	}
 	var counts apiresp.Map[int]
 	counts.Set("world", int(doc.World))
 	counts.Set("experience", int(doc.Experience))
@@ -306,12 +312,23 @@ func (d documentRoutes) get(w http.ResponseWriter, r *http.Request, b *binding.B
 		ContentHash: doc.ContentHash, CreatedAt: doc.CreatedAt, UpdatedAt: doc.UpdatedAt,
 		MemoryUnitCount: int(doc.MemoryUnitCount), NodesByFactType: &counts, Tags: doc.Tags,
 		DocumentMetadata: docObject(doc.DocumentMetadata), RetainParams: docObject(doc.RetainParams),
-		ObservationScopes: apiresp.Any{V: doc.ObservationScopes}})
+		ObservationScopes: apiresp.Any{V: doc.ObservationScopes},
+		Attachments:       attachmentModels(bankID, attached[documentID])})
 }
 
-func chunkResp(c documents.Chunk) apiresp.ChunkResponse {
+// chunkAttachments are the attachments each chunk's text names, by chunk id.
+func (d documentRoutes) chunkAttachments(r *http.Request, bankID string, chunks ...documents.Chunk) (map[string][]pg.Attachment, error) {
+	in := make([]attachments.Chunk, len(chunks))
+	for i, c := range chunks {
+		in[i] = attachments.Chunk{ID: c.ChunkID, DocumentID: &c.DocumentID, Text: c.ChunkText}
+	}
+	return d.s.attachments().ForChunks(r.Context(), RequestContext(r), bankID, in)
+}
+
+func chunkResp(c documents.Chunk, attached map[string][]pg.Attachment) apiresp.ChunkResponse {
 	return apiresp.ChunkResponse{ChunkID: c.ChunkID, DocumentID: c.DocumentID, BankID: c.BankID,
-		ChunkIndex: int(c.ChunkIndex), ChunkText: c.ChunkText, CreatedAt: c.CreatedAt}
+		ChunkIndex: int(c.ChunkIndex), ChunkText: c.ChunkText, CreatedAt: c.CreatedAt,
+		Attachments: attachmentModels(c.BankID, attached[c.ChunkID])}
 }
 
 func (d documentRoutes) chunks(w http.ResponseWriter, r *http.Request, b *binding.Bound) {
@@ -326,10 +343,15 @@ func (d documentRoutes) chunks(w http.ResponseWriter, r *http.Request, b *bindin
 		WriteError(w, err, "/v1/default/banks/"+bankID+"/documents/"+documentID+"/chunks")
 		return
 	}
+	attached, err := d.chunkAttachments(r, bankID, res.Items...)
+	if err != nil {
+		WriteError(w, err, "/v1/default/banks/"+bankID+"/documents/"+documentID+"/chunks")
+		return
+	}
 	resp := apiresp.ListChunksResponse{Items: make([]apiresp.ChunkResponse, len(res.Items)), Total: int(res.Total),
 		Limit: int(limit), Offset: int(offset.Int64())}
 	for i, c := range res.Items {
-		resp.Items[i] = chunkResp(c)
+		resp.Items[i] = chunkResp(c, attached)
 	}
 	writeModel(w, resp)
 }
@@ -344,7 +366,12 @@ func (d documentRoutes) chunk(w http.ResponseWriter, r *http.Request, b *binding
 		WriteError(w, err, "/v1/default/chunks/"+chunkID)
 		return
 	}
-	writeModel(w, chunkResp(*c))
+	attached, err := d.chunkAttachments(r, c.BankID, *c)
+	if err != nil {
+		WriteError(w, err, "/v1/default/chunks/"+chunkID)
+		return
+	}
+	writeModel(w, chunkResp(*c, attached))
 }
 
 func idSample(s documents.IDSample) apiresp.ObservationIdSample {

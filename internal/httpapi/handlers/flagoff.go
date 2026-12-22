@@ -78,19 +78,6 @@ func (s *Server) registerFlagOff() error {
 	return nil
 }
 
-// getAttachment authenticates the caller and finds nothing: attachments are never stored.
-func (s *Server) getAttachment(w http.ResponseWriter, r *http.Request, b *binding.Bound) {
-	if s.d.Engine != nil {
-		if _, err := s.d.Engine.Authenticate(r.Context(), RequestContext(r)); err != nil {
-			bankID, _ := b.Values["bank_id"].(string)
-			attachmentID, _ := b.Values["attachment_id"].(string)
-			WriteError(w, err, "GET /v1/default/banks/"+bankID+"/attachments/"+attachmentID)
-			return
-		}
-	}
-	errmap.Write(w, errmap.New(http.StatusNotFound, "Attachment not found"))
-}
-
 func (s *Server) bankLLMHealth(w http.ResponseWriter, r *http.Request, b *binding.Bound) {
 	if !s.d.Config.Static.EnableBankLLMHealth {
 		errmap.Write(w, errmap.New(http.StatusNotFound, "Bank LLM health check is disabled. Set HINDSIGHT_API_ENABLE_BANK_LLM_HEALTH=true to enable."))

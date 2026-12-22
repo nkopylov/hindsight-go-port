@@ -2,30 +2,13 @@ package extract
 
 import (
 	"math/big"
-	"regexp"
 	"slices"
 
+	"github.com/nkopylov/hindsight-go-port/internal/attachments"
 	"github.com/nkopylov/hindsight-go-port/internal/entitylabels"
 	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 )
-
-var placeholderRE = regexp.MustCompile(`⟦hs-att:([0-9a-f]{12})⟧`)
-
-// PlaceholderIDs are the attachment short ids the text's placeholders reference, in order, with
-// repeats.
-func PlaceholderIDs(text string) []string {
-	var out []string
-	for _, m := range placeholderRE.FindAllStringSubmatch(text, -1) {
-		out = append(out, m[1])
-	}
-	return out
-}
-
-// DescribePlaceholders replaces every attachment placeholder with "[attachment]".
-func DescribePlaceholders(text string) string {
-	return placeholderRE.ReplaceAllLiteralString(text, "[attachment]")
-}
 
 func uniqueIDs(ids []string) []string {
 	out := []string{}
@@ -43,7 +26,7 @@ func AttachmentIDsFor(fromAttachments []any, chunkText string) []string {
 	if len(fromAttachments) == 0 {
 		return []string{}
 	}
-	ordered := PlaceholderIDs(chunkText)
+	ordered := attachments.PlaceholderIDs(chunkText)
 	var picked []string
 	for _, n := range fromAttachments {
 		b, _ := pyval.BigInt(n)
@@ -154,8 +137,8 @@ func CollapseToVerbatim(facts []ExtractedFact, chunks []ChunkMetadata) []Extract
 	text := map[int]string{}
 	atts := map[int][]string{}
 	for _, c := range chunks {
-		text[c.ChunkIndex] = DescribePlaceholders(c.ChunkText)
-		atts[c.ChunkIndex] = uniqueIDs(PlaceholderIDs(c.ChunkText))
+		text[c.ChunkIndex] = attachments.DescribePlaceholders(c.ChunkText)
+		atts[c.ChunkIndex] = uniqueIDs(attachments.PlaceholderIDs(c.ChunkText))
 	}
 	seen := map[int]int{}
 	var out []ExtractedFact
@@ -248,12 +231,12 @@ func ExtractFactsChunks(contents []Content, chunkText func(string) ([]string, er
 		for _, t := range texts {
 			chunks = append(chunks, ChunkMetadata{ChunkText: t, FactCount: 1, ContentIndex: ci, ChunkIndex: idx})
 			facts = append(facts, ExtractedFact{
-				FactText:          DescribePlaceholders(t),
+				FactText:          attachments.DescribePlaceholders(t),
 				FactType:          "world",
 				Entities:          []string{},
 				ContentIndex:      ci,
 				ChunkIndex:        idx,
-				AttachmentIDs:     uniqueIDs(PlaceholderIDs(t)),
+				AttachmentIDs:     uniqueIDs(attachments.PlaceholderIDs(t)),
 				Context:           c.Context,
 				MentionedAt:       c.EventDate,
 				Metadata:          c.Metadata,

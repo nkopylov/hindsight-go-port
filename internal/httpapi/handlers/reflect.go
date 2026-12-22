@@ -33,7 +33,6 @@ const reflectPath = "/v1/default/banks/{bank_id}/reflect"
 type reflecter struct {
 	s         *Server
 	svc       *reflect.Service
-	store     *pg.Store
 	admission *admission.Controller
 }
 
@@ -45,7 +44,7 @@ func (s *Server) registerReflect() error {
 	if err != nil {
 		return err
 	}
-	rf := &reflecter{s: s, svc: svc, store: svc.Store, admission: admission.FromConfig(&s.d.Engine.Config.Static)}
+	rf := &reflecter{s: s, svc: svc, admission: admission.FromConfig(&s.d.Engine.Config.Static)}
 	return s.Handle(http.MethodPost, reflectPath, rf.reflect)
 }
 
@@ -247,8 +246,7 @@ func stringMap(m *pyjson.OrderedMap) *apiresp.Map[string] {
 }
 
 // basedOn is the evidence block: the memories (world, experience, opinion, observation), the
-// mental models and the directives. Resolving the attachments a memory was drawn from is not
-// ported, so finding any is an error.
+// mental models and the directives.
 func (rf *reflecter) basedOn(ctx context.Context, rc *engine.RequestContext, bankID string, b *reflect.BasedOn) (*apiresp.ReflectBasedOn, error) {
 	out := &apiresp.ReflectBasedOn{Memories: []apiresp.ReflectFact{}, MentalModels: []apiresp.ReflectMentalModel{},
 		Directives: []apiresp.ReflectDirective{}}
@@ -276,24 +274,12 @@ func (rf *reflecter) basedOn(ctx context.Context, rc *engine.RequestContext, ban
 	for _, d := range b.Directives {
 		out.Directives = append(out.Directives, apiresp.ReflectDirective{ID: d.ID, Name: d.Name, Content: d.Content})
 	}
-	if len(ids) == 0 {
-		return out, nil
-	}
-	ctx, err := rf.s.d.Engine.Authenticate(ctx, rc)
+	found, err := rf.s.attachments().ForMemories(ctx, rc, bankID, ids, observations)
 	if err != nil {
 		return nil, err
 	}
-	c, err := rf.s.d.Engine.Pool.Acquire(ctx)
-	if err != nil {
-		return nil, err
-	}
-	defer c.Release()
-	found, err := rf.store.RecallAttachmentRefs(ctx, c.Conn, bankID, ids, observations)
-	if err != nil {
-		return nil, err
-	}
-	if found {
-		return nil, errors.New("reflect: resolving memory attachments is not implemented")
+	for i := range out.Memories {
+		out.Memories[i].Attachments = attachmentModels(bankID, found[*out.Memories[i].ID])
 	}
 	return out, nil
 }
