@@ -36,6 +36,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/graphmaint"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/handlers"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/middleware"
+	"github.com/nkopylov/hindsight-go-port/internal/jsonlog"
 	"github.com/nkopylov/hindsight-go-port/internal/llmtrace"
 	"github.com/nkopylov/hindsight-go-port/internal/maintenance"
 	"github.com/nkopylov/hindsight-go-port/internal/mentalmodels/refresh"
@@ -86,8 +87,8 @@ func start(args, environ []string, stderr io.Writer) int {
 			environ = append(environ, envDatabaseURL+"=pg0://hindsight-mcp")
 		}
 	}
-	slog.SetDefault(slog.New(slog.NewTextHandler(stderr, nil)))
-	environ, err := loadDotenv(environ)
+	setLogger(environ, slog.LevelInfo, stderr)
+	environ, err := loadDotenv(environ, stderr)
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return 1
@@ -117,7 +118,7 @@ func followAllProxy(environ []string) ([]string, error) {
 	return environ, nil
 }
 
-func loadDotenv(environ []string) ([]string, error) {
+func loadDotenv(environ []string, stderr io.Writer) ([]string, error) {
 	environ, f, err := dotenv.Apply(".", environ)
 	if err != nil || f == nil {
 		return environ, err
@@ -127,6 +128,7 @@ func loadDotenv(environ []string) ([]string, error) {
 			return nil, err
 		}
 	}
+	setLogger(environ, slog.LevelInfo, stderr)
 	level := slog.LevelInfo
 	if len(f.Overrides) > 0 || len(f.BadLines) > 0 {
 		level = slog.LevelWarn
@@ -174,7 +176,7 @@ func run(args, environ []string, stderr io.Writer) int {
 		_, _ = fmt.Fprintf(stderr, "hindsight-api: error: %v\n", err)
 		return 2
 	}
-	slog.SetDefault(slog.New(slog.NewTextHandler(stderr, &slog.HandlerOptions{Level: slogLevel(o.logLevel)})))
+	setLogger(environ, slogLevel(o.logLevel), stderr)
 	slog.Info(fmt.Sprintf("hindsight-go-port %s (Hindsight API %s)", version.Build, version.API))
 	warnIgnored(environ)
 	if err := waitForPort(o.host, o.port, portInUseGrace, portInUseInterval); err != nil {
@@ -212,6 +214,8 @@ func run(args, environ []string, stderr io.Writer) int {
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
+	reg := metrics.NewWith(metrics.FromConfig(metrics.ServiceAPI, &cfg.Static))
+	metrics.SetDefault(reg)
 	eng, emb, ce, pg, err := startEngine(ctx, cfg, environ, auth, clk)
 	if err != nil {
 		slog.Error("Application startup failed", "error", err)
@@ -220,6 +224,7 @@ func run(args, environ []string, stderr io.Writer) int {
 	}
 	defer stopPg0(pg)
 	defer eng.Close()
+	defer measureEngine(ctx, eng, reg)()
 	var pgLost <-chan struct{}
 	if pg != nil {
 		if pgLost, err = pg.Watch(ctx, pg0WatchInterval); err != nil {
@@ -231,7 +236,7 @@ func run(args, environ []string, stderr io.Writer) int {
 		slog.Warn(fmt.Sprintf("LLM connection verification skipped: %v", err))
 	}
 
-	srv, err := handlers.New(handlers.Deps{Engine: eng, Config: cfg, Metrics: metrics.New(), Started: started, Embeddings: emb, Reranker: ce})
+	srv, err := handlers.New(handlers.Deps{Engine: eng, Config: cfg, Metrics: reg, Started: started, Embeddings: emb, Reranker: ce})
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return exitStartup
@@ -588,6 +593,22 @@ func accessLog(next http.Handler) http.Handler {
 		next.ServeHTTP(rec, r)
 		slog.Info(fmt.Sprintf("%s - \"%s %s %s\" %d", r.RemoteAddr, r.Method, r.RequestURI, r.Proto, rec.status))
 	})
+}
+
+// setLogger logs text to stderr, or JSON lines to stdout under HINDSIGHT_API_LOG_FORMAT=json. It reads the
+// environment itself: the first lines come before the configuration is loaded.
+func setLogger(environ []string, level slog.Level, stderr io.Writer) {
+	var h slog.Handler = slog.NewTextHandler(stderr, &slog.HandlerOptions{Level: level})
+	if strings.ToLower(lastValue(environ, "HINDSIGHT_API_LOG_FORMAT")) == "json" {
+		var fields []string
+		for f := range strings.SplitSeq(lastValue(environ, "HINDSIGHT_API_LOG_JSON_FIELDS"), ",") {
+			if f = strings.TrimSpace(f); f != "" {
+				fields = append(fields, f)
+			}
+		}
+		h = jsonlog.New(os.Stdout, level, fields)
+	}
+	slog.SetDefault(slog.New(h))
 }
 
 func slogLevel(level string) slog.Level {
