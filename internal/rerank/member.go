@@ -79,16 +79,16 @@ func traceOutput(scores []float64) any {
 	return out
 }
 
-// hosted is a Cohere-compatible endpoint; slots, when set, caps the requests in flight.
-type hosted struct {
+// hostedModel is a reranking API reached over HTTP; slots, when set, caps the requests in flight.
+type hostedModel struct {
 	name   string
 	client *cohere.Client
 	slots  chan struct{}
 }
 
-func (r *hosted) ProviderName() string { return r.name }
+func (r *hostedModel) ProviderName() string { return r.name }
 
-func (r *hosted) Predict(ctx context.Context, pairs [][2]string) ([]float64, error) {
+func (r *hostedModel) Predict(ctx context.Context, pairs [][2]string) ([]float64, error) {
 	if r.slots != nil {
 		select {
 		case r.slots <- struct{}{}:

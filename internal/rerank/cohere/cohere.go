@@ -1,11 +1,14 @@
 // Package cohere calls Cohere-compatible /rerank endpoints: {model, query, documents[, top_n]} in,
 // {results: [{index, relevance_score}, ...]} out. Cohere, SiliconFlow, ZeroEntropy and OpenRouter
-// speak it.
+// speak it; Body, Scores and Header adapt it to APIs that take one query and its documents in another
+// shape.
 package cohere
 
 import (
+	"cmp"
 	"context"
 	"net/http"
+	"slices"
 	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
@@ -27,6 +30,16 @@ type Client struct {
 	BankID func(context.Context) string
 	// ExtraBody is merged last into every request body.
 	ExtraBody *pyjson.OrderedMap
+	// Body replaces the Cohere request, Scores the reading of the Cohere answer.
+	Body   func(query string, docs []string) *pyjson.OrderedMap
+	Scores func(answer any, scores []float64) error
+	// Header replaces the Authorization header made of APIKey.
+	Header func() (http.Header, error)
+	// MaxDocs splits the documents of a query over several requests; 0 sends them in one.
+	MaxDocs int
+	// Parallel sends the requests of a call at once, no more than its size over all calls; nil sends
+	// one after another.
+	Parallel chan struct{}
 
 	timeout time.Duration
 	http    *http.Client
@@ -37,7 +50,7 @@ func New(apiKey, model, url string, timeout time.Duration, sendTopN bool) *Clien
 	return &Client{APIKey: apiKey, Model: model, URL: url, SendTopN: sendTopN, timeout: timeout, http: &http.Client{Transport: remote.Transport(timeout)}}
 }
 
-// Predict scores (query, document) pairs, one request per distinct query.
+// Predict scores (query, document) pairs, one request or more per distinct query.
 func (c *Client) Predict(ctx context.Context, pairs [][2]string) ([]float64, error) {
 	var queries []string
 	groups := map[string][]int{}
@@ -47,32 +60,77 @@ func (c *Client) Predict(ctx context.Context, pairs [][2]string) ([]float64, err
 		}
 		groups[p[0]] = append(groups[p[0]], i)
 	}
-	out := make([]float64, len(pairs))
+	type request struct {
+		query string
+		at    []int
+	}
+	var requests []request
 	for _, q := range queries {
-		docs := make([]string, len(groups[q]))
-		for i, at := range groups[q] {
+		for part := range slices.Chunk(groups[q], cmp.Or(c.MaxDocs, len(pairs))) {
+			requests = append(requests, request{q, part})
+		}
+	}
+	out := make([]float64, len(pairs))
+	send := func(ctx context.Context, r request) error {
+		docs := make([]string, len(r.at))
+		for i, at := range r.at {
 			docs[i] = pairs[at][1]
 		}
-		scores, err := c.scores(ctx, q, docs)
-		if err != nil {
-			return nil, err
+		scores, err := c.scores(ctx, r.query, docs)
+		for i, s := range scores {
+			out[r.at[i]] = s
 		}
-		for i, at := range groups[q] {
-			out[at] = scores[i]
+		return err
+	}
+	if c.Parallel == nil {
+		for _, r := range requests {
+			if err := send(ctx, r); err != nil {
+				return nil, err
+			}
 		}
+		return out, nil
+	}
+	pctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	errs := make([]chan error, len(requests))
+	for i := range errs {
+		errs[i] = make(chan error, 1)
+	}
+	go func() {
+		for i, r := range requests {
+			select {
+			case c.Parallel <- struct{}{}:
+				go func() {
+					defer func() { <-c.Parallel }()
+					errs[i] <- send(pctx, r)
+				}()
+			case <-pctx.Done():
+				errs[i] <- pctx.Err()
+			}
+		}
+	}()
+	var first error
+	for _, ch := range errs {
+		if err := <-ch; err != nil && first == nil {
+			first = err
+			cancel()
+		}
+	}
+	if first != nil {
+		return nil, first
 	}
 	return out, nil
 }
 
 func (c *Client) body(query string, docs []string) ([]byte, error) {
+	if c.Body != nil {
+		s, err := pyjson.Dumps(c.Body(query, docs), pyjson.Options{EnsureASCII: true})
+		return []byte(s), err
+	}
 	m := pyjson.NewOrderedMap()
 	m.Set("model", c.Model)
 	m.Set("query", query)
-	documents := make([]any, len(docs))
-	for i, d := range docs {
-		documents[i] = d
-	}
-	m.Set("documents", documents)
+	m.Set("documents", Texts(docs))
 	m.Set("return_documents", false)
 	if c.SendTopN {
 		m.Set("top_n", int64(len(docs)))
@@ -93,6 +151,11 @@ func (c *Client) scores(ctx context.Context, query string, docs []string) ([]flo
 		return nil, err
 	}
 	header := http.Header{"Authorization": {"Bearer " + c.APIKey}}
+	if c.Header != nil {
+		if header, err = c.Header(); err != nil {
+			return nil, err
+		}
+	}
 	if c.BankID != nil {
 		if id := c.BankID(ctx); id != "" {
 			header.Set(BankHeader, id)
@@ -102,24 +165,37 @@ func (c *Client) scores(ctx context.Context, query string, docs []string) ([]flo
 	if err != nil {
 		return nil, err
 	}
-	return parse(data, len(docs))
-}
-
-// parse reads the scores of n documents; an index may count from the end, and one the answer does
-// not name scores 0.0.
-func parse(data []byte, n int) ([]float64, error) {
 	v, err := remote.JSON(data)
 	if err != nil {
 		return nil, err
 	}
-	obj, ok := v.(*pyjson.OrderedMap)
-	if !ok {
-		return nil, remote.Raise("AttributeError", "'%s' object has no attribute 'get'", pyval.TypeName(v))
+	scores := make([]float64, len(docs))
+	if c.Scores != nil {
+		return scores, c.Scores(v, scores)
 	}
-	scores := make([]float64, n)
-	raw, ok := obj.Get("results")
+	return scores, Fill(scores, v, "results", "index", "relevance_score")
+}
+
+// Texts is docs as a JSON list.
+func Texts(docs []string) []any {
+	out := make([]any, len(docs))
+	for i, d := range docs {
+		out[i] = d
+	}
+	return out
+}
+
+// Fill reads the list at key of answer, one object per document: its place under index, its score
+// under scoreKey. An index may count from the end, and a document the answer does not name keeps
+// its 0.0.
+func Fill(scores []float64, answer any, key, index, scoreKey string) error {
+	obj, ok := answer.(*pyjson.OrderedMap)
 	if !ok {
-		return scores, nil
+		return remote.Raise("AttributeError", "'%s' object has no attribute 'get'", pyval.TypeName(answer))
+	}
+	raw, ok := obj.Get(key)
+	if !ok {
+		return nil
 	}
 	var results []any
 	switch x := raw.(type) {
@@ -130,35 +206,35 @@ func parse(data []byte, n int) ([]float64, error) {
 			results = append(results, k)
 		}
 	default:
-		return nil, remote.Raise("TypeError", "'%s' object is not iterable", pyval.TypeName(raw))
+		return remote.Raise("TypeError", "'%s' object is not iterable", pyval.TypeName(raw))
 	}
 	for _, r := range results {
 		item, _ := r.(*pyjson.OrderedMap)
 		switch r.(type) {
 		case *pyjson.OrderedMap:
 		case string:
-			return nil, remote.Raise("TypeError", "string indices must be integers, not 'str'")
+			return remote.Raise("TypeError", "string indices must be integers, not 'str'")
 		case []any:
-			return nil, remote.Raise("TypeError", "list indices must be integers or slices, not str")
+			return remote.Raise("TypeError", "list indices must be integers or slices, not str")
 		default:
-			return nil, remote.Raise("TypeError", "'%s' object is not subscriptable", pyval.TypeName(r))
+			return remote.Raise("TypeError", "'%s' object is not subscriptable", pyval.TypeName(r))
 		}
-		for _, key := range []string{"relevance_score", "index"} {
-			if _, ok := item.Get(key); !ok {
-				return nil, remote.Raise("KeyError", "'%s'", key)
+		for _, k := range []string{scoreKey, index} {
+			if _, ok := item.Get(k); !ok {
+				return remote.Raise("KeyError", "'%s'", k)
 			}
 		}
-		rawScore, _ := item.Get("relevance_score")
-		rawIndex, _ := item.Get("index")
+		rawScore, _ := item.Get(scoreKey)
+		rawIndex, _ := item.Get(index)
 		i, ok := rawIndex.(int64)
 		if !ok {
-			return nil, remote.Raise("TypeError", "list indices must be integers or slices, not %s", pyval.TypeName(rawIndex))
+			return remote.Raise("TypeError", "list indices must be integers or slices, not %s", pyval.TypeName(rawIndex))
 		}
 		if i < 0 {
-			i += int64(n)
+			i += int64(len(scores))
 		}
-		if i < 0 || i >= int64(n) {
-			return nil, remote.Raise("IndexError", "list assignment index out of range")
+		if i < 0 || i >= int64(len(scores)) {
+			return remote.Raise("IndexError", "list assignment index out of range")
 		}
 		switch s := rawScore.(type) {
 		case float64:
@@ -166,8 +242,11 @@ func parse(data []byte, n int) ([]float64, error) {
 		case int64:
 			scores[i] = float64(s)
 		default:
-			return nil, remote.Raise("TypeError", "float() argument must be a string or a real number, not '%s'", pyval.TypeName(s))
+			return remote.Raise("TypeError", "float() argument must be a string or a real number, not '%s'", pyval.TypeName(s))
 		}
 	}
-	return scores, nil
+	return nil
 }
+
+// SetTransport replaces the connection to the endpoint.
+func (c *Client) SetTransport(t http.RoundTripper) { c.http.Transport = t }

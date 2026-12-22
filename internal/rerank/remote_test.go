@@ -3,6 +3,7 @@ package rerank
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"flag"
 	"io"
 	"maps"
@@ -19,10 +20,12 @@ import (
 	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/config"
+	"github.com/nkopylov/hindsight-go-port/internal/harness/hosted"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/oracle"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/oracle/oracletest"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/remote"
 )
 
 var updateGoldens = flag.Bool("update", false, "rewrite testdata/recall/rerank_remote.json from the oracle (HS_ORACLE=1)")
@@ -48,17 +51,23 @@ type remoteArgs struct {
 	Replies []remoteReply     `json:"replies"`
 	Calls   []remoteCall      `json:"calls"`
 	BankID  *string           `json:"bank_id"`
+	// Hosted reports the errors of unreadable answers without their text; see scripted.py.
+	Hosted bool `json:"hosted,omitempty"`
 }
 
 type traceRows struct {
-	mu   sync.Mutex
-	rows []any
+	hosted bool
+	mu     sync.Mutex
+	rows   []any
 }
 
 func (r *traceRows) RecordModelCall(_ context.Context, c llm.ModelCallRecord) {
 	var class any
 	if c.Err != nil {
 		class = errorClass(c.Err)
+		if r.hosted && malformed(c.Err) {
+			class = "malformed"
+		}
 	}
 	in, _ := pyjson.Dumps(c.StructuredInput, pyjson.Options{})
 	var out any
@@ -76,6 +85,10 @@ func (r *traceRows) RecordModelCall(_ context.Context, c llm.ModelCallRecord) {
 		"input": json.RawMessage(in), "output": out, "input_count": c.InputCount, "error": class})
 }
 
+func (r *hostedModel) setTransport(t http.RoundTripper) { r.client.SetTransport(t) }
+
+func malformed(err error) bool { return errors.As(err, new(*remote.AnswerError)) }
+
 func errorClass(err error) string {
 	if c, ok := err.(llm.PyClasser); ok {
 		return c.PyClass()
@@ -87,8 +100,15 @@ func errorClass(err error) string {
 func (a remoteArgs) run(t testing.TB) any {
 	var mu sync.Mutex
 	requests := []any{}
+	tokens := []any{}
 	hang := make(chan struct{})
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if tok := hosted.Token(w, r); tok != nil {
+			mu.Lock()
+			defer mu.Unlock()
+			tokens = append(tokens, tok)
+			return
+		}
 		body, _ := io.ReadAll(r.Body)
 		headers := map[string]string{}
 		for _, h := range []string{"authorization", "content-type", "user-agent", "x-hindsight-bank-id"} {
@@ -96,9 +116,11 @@ func (a remoteArgs) run(t testing.TB) any {
 				headers[h] = v
 			}
 		}
+		got := map[string]any{"method": r.Method, "path": r.URL.Path, "headers": headers, "body": string(body)}
+		hosted.Origin(r, got)
 		mu.Lock()
 		reply := a.Replies[min(len(requests), len(a.Replies)-1)]
-		requests = append(requests, map[string]any{"method": r.Method, "path": r.URL.Path, "headers": headers, "body": string(body)})
+		requests = append(requests, got)
 		mu.Unlock()
 		switch {
 		case reply.Hang:
@@ -122,9 +144,12 @@ func (a remoteArgs) run(t testing.TB) any {
 	defer srv.Close()
 	defer close(hang)
 
-	var environ []string
-	for k, v := range a.Env {
-		environ = append(environ, k+"="+strings.ReplaceAll(v, "{url}", srv.URL))
+	environ := hosted.Env(t, a.Env, srv.URL)
+	for _, kv := range environ {
+		if v, ok := strings.CutPrefix(kv, "GOOGLE_APPLICATION_CREDENTIALS="); ok {
+			t.(*testing.T).Setenv("GOOGLE_APPLICATION_CREDENTIALS", v)
+			hosted.RedirectSignIn(t, srv)
+		}
 	}
 	cfg, err := config.Parse(environ)
 	if err != nil {
@@ -137,7 +162,13 @@ func (a remoteArgs) run(t testing.TB) any {
 	now := time.Unix(0, 0)
 	clk := func() time.Time { return now }
 	sleeps := []float64{}
-	traces := &traceRows{rows: []any{}}
+	traces := &traceRows{rows: []any{}, hosted: a.Hosted}
+	pyError := func(err error) []string {
+		if a.Hosted && malformed(err) {
+			return []string{"malformed", ""}
+		}
+		return []string{errorClass(err), strings.ReplaceAll(err.Error(), srv.URL, "{url}")}
+	}
 	ce.SetRecorder(traces)
 	record := func(_ context.Context, d time.Duration) error {
 		sleeps = append(sleeps, d.Round(time.Microsecond).Seconds())
@@ -146,6 +177,9 @@ func (a remoteArgs) run(t testing.TB) any {
 	for _, m := range ce.members() {
 		m.retry.Now, m.retry.Jitter = clk, func() float64 { return 1 }
 		m.retry.Sleep = record
+		if h, ok := m.Model.(interface{ setTransport(http.RoundTripper) }); ok && a.Hosted {
+			h.setTransport(hosted.Redirect{URL: srv.URL})
+		}
 		if t, ok := m.Model.(*TEI); ok {
 			t.client.Sleep = record
 			t.client.Uniform = func(lo, hi float64) float64 { return lo + (hi-lo)*0.5 }
@@ -172,7 +206,7 @@ func (a remoteArgs) run(t testing.TB) any {
 			res["served"] = served
 		}
 		if err != nil {
-			res["error"] = []string{errorClass(err), strings.ReplaceAll(err.Error(), srv.URL, "{url}")}
+			res["error"] = pyError(err)
 		} else {
 			bits := make([]any, len(scores))
 			for i, s := range scores {
@@ -185,8 +219,11 @@ func (a remoteArgs) run(t testing.TB) any {
 	mu.Lock()
 	defer mu.Unlock()
 	out := map[string]any{"primary": ce.ProviderName(), "calls": calls, "requests": requests, "sleeps": sleeps, "traces": traces.rows}
+	if len(tokens) > 0 {
+		out["tokens"] = tokens
+	}
 	if initErr != nil {
-		out["init_error"] = []string{errorClass(initErr), strings.ReplaceAll(initErr.Error(), srv.URL, "{url}")}
+		out["init_error"] = pyError(initErr)
 	}
 	return out
 }
@@ -283,6 +320,7 @@ func goldenArgs() map[string]remoteArgs {
 	rrf := siliconflowEnv("1_PROVIDER", "rrf", "MAX_RETRIES", "0")
 	bank := "family"
 	cases := teiArgs(two)
+	maps.Copy(cases, hostedGoldenArgs())
 	maps.Copy(cases, map[string]remoteArgs{
 		"siliconflow":          {Env: siliconflowEnv(), Replies: ok, Calls: two},
 		"siliconflow_bank":     {Env: siliconflowEnv("SEND_BANK_AS_HEADER", "true"), Replies: ok, Calls: two, BankID: &bank},

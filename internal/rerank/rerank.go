@@ -86,6 +86,15 @@ func bankFromTrace(ctx context.Context) string {
 	return ""
 }
 
+func deref(v *string) string {
+	if v == nil {
+		return ""
+	}
+	return *v
+}
+
+func seconds(f float64) time.Duration { return time.Duration(f * float64(time.Second)) }
+
 func newMember(s *config.StaticConfig, c config.RerankMember, enableReranking bool) (*Member, error) {
 	p := strings.ToLower(c.Provider)
 	m := &Member{MaxTokensPerCandidate: c.MaxTokensPerCandidate}
@@ -103,13 +112,6 @@ func newMember(s *config.StaticConfig, c config.RerankMember, enableReranking bo
 		client func(key string) *cohere.Client
 		name   = p
 	)
-	deref := func(v *string) string {
-		if v == nil {
-			return ""
-		}
-		return *v
-	}
-	seconds := func(f float64) time.Duration { return time.Duration(f * float64(time.Second)) }
 	switch p {
 	case "rrf":
 		m.Model = RRF{}
@@ -171,6 +173,34 @@ func newMember(s *config.StaticConfig, c config.RerankMember, enableReranking bo
 		client = func(k string) *cohere.Client {
 			return cohere.New(k, c.SiliconflowModel, strings.TrimRight(c.SiliconflowBaseURL, "/")+"/rerank", seconds(c.SiliconflowTimeout), true)
 		}
+	case "nvidia":
+		key, keyEnv = c.NvidiaAPIKey, c.EnvName("NVIDIA_API_KEY")
+		client = func(k string) *cohere.Client { return nvidiaClient(c, k) }
+	case "alibaba":
+		key, keyEnv = c.AlibabaAPIKey, c.EnvName("ALIBABA_API_KEY")
+		client = func(k string) *cohere.Client { return alibabaClient(c, k) }
+	case "litellm":
+		return hostedMember(s, m, &hostedModel{name: p, client: litellmClient(c)}), nil
+	case "hindsight":
+		k := remote.CloudKey(c.HindsightAPIKey)
+		if k == "" {
+			return nil, fmt.Errorf("%s is required when %s is 'hindsight' (or run `hindsight-admin cloud login`)", c.EnvName("HINDSIGHT_API_KEY"), c.EnvName("PROVIDER"))
+		}
+		return hostedMember(s, m, &hostedModel{name: "cohere", client: cohere.New(k, hindsightModel, hindsightURL, hindsightTimeout, false),
+			slots: make(chan struct{}, defaultMaxConcurrent)}), nil
+	case "google":
+		if deref(c.GoogleProjectID) == "" {
+			shared := ""
+			if c.Index == 0 {
+				shared = " (or HINDSIGHT_API_LLM_VERTEXAI_PROJECT_ID)"
+			}
+			return nil, fmt.Errorf("%s%s is required when %s is 'google'", c.EnvName("GOOGLE_PROJECT_ID"), shared, c.EnvName("PROVIDER"))
+		}
+		g := newGoogle(c)
+		m = hostedMember(s, m, g.hostedModel)
+		g.client.BankID = nil
+		m.Model = g
+		return m, nil
 	default:
 		if !slices.Contains(Providers, p) {
 			quoted := make([]string, len(Providers))
@@ -181,7 +211,7 @@ func newMember(s *config.StaticConfig, c config.RerankMember, enableReranking bo
 		}
 		if enableReranking {
 			return nil, fmt.Errorf("reranker provider '%s' is not available in this build; set %s to local, rrf, tei, siliconflow, cohere, "+
-				"openrouter or zeroentropy, or HINDSIGHT_API_ENABLE_RERANKING=false", p, c.EnvName("PROVIDER"))
+				"openrouter, zeroentropy, nvidia, hindsight, alibaba, google or litellm, or HINDSIGHT_API_ENABLE_RERANKING=false", p, c.EnvName("PROVIDER"))
 		}
 		m.Model = unloaded{p}
 		return m, nil
@@ -189,15 +219,18 @@ func newMember(s *config.StaticConfig, c config.RerankMember, enableReranking bo
 	if deref(key) == "" {
 		return nil, fmt.Errorf("%s is required when %s is '%s'", keyEnv, c.EnvName("PROVIDER"), p)
 	}
-	cl := client(*key)
-	if s.RerankerSendBankAsHeader {
-		cl.BankID = bankFromTrace
-	}
-	r := &hosted{name: name, client: cl}
+	r := &hostedModel{name: name, client: client(*key)}
 	if slots != 0 {
 		r.slots = make(chan struct{}, max(slots, 1))
 	}
-	m.Model, m.traced, m.modelName = r, true, cl.Model
+	return hostedMember(s, m, r), nil
+}
+
+func hostedMember(s *config.StaticConfig, m *Member, r *hostedModel) *Member {
+	if s.RerankerSendBankAsHeader {
+		r.client.BankID = bankFromTrace
+	}
+	m.Model, m.traced, m.modelName = r, true, r.client.Model
 	m.retry = remote.NewRetry(s.RerankerMaxRetries, s.RerankerInitialBackoff, s.RerankerMaxBackoff, s.RerankerRetryBudget)
-	return m, nil
+	return m
 }
