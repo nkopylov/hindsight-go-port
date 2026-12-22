@@ -2,18 +2,25 @@
 
 providers.call builds the LLM of an environment with the real LLMProvider.from_env and runs .call,
 .call_with_tools or .verify_connection over the provider's own HTTP client against a scripted server on
-loopback; "{url}" in the environment is the server's address. Each request takes the next scripted reply (a
+loopback; "{url}" in the environment is the server's address and "{dir}" the folder of the call's "files", where
+"{private_key}" is a new RSA key. /token and the metadata server's token path answer with "tokens", one after the
+other. Each other request takes the next scripted reply (a
 body with any status and headers, a dropped connection, or no answer). Backoff sleeps are recorded instead of
 slept, random draws are pinned to 0.5 and the clock that reads rate-limit resets is fixed. The per-attempt
 deadline passes when the server reaches a reply scripted to hang.
 """
 
 import asyncio
+import base64
 import http
 import json
 import os
+import pathlib
 import re
+import socket
+import tempfile
 import types
+import urllib.parse
 from datetime import UTC, datetime
 
 from ns_gemini import _Module, _patched, _record, response_format
@@ -31,10 +38,43 @@ class _FixedDT(datetime):
         return _NOW if tz is not None else _NOW.replace(tzinfo=None)
 
 
+def _private_key():
+    from cryptography.hazmat.primitives import serialization as s
+    from cryptography.hazmat.primitives.asymmetric import rsa
+
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    return key.private_bytes(s.Encoding.PEM, s.PrivateFormat.PKCS8, s.NoEncryption()).decode()
+
+
+def _jwt_claims(token):
+    head, claims, _ = token.split(".")
+    head, claims = (json.loads(base64.urlsafe_b64decode(p + "==")) for p in (head, claims))
+    claims["exp"] -= claims.pop("iat")
+    return {"alg": head["alg"], "kid": head.get("kid"), **{k: claims[k] for k in sorted(claims)}}
+
+
 class _Server:
-    def __init__(self, replies):
+    def __init__(self, replies, tokens):
         self.replies, self.requests = replies, []
+        self.tokens, self.token_requests = tokens, []
         self.hung = asyncio.Event()
+
+    def token(self, path, body):
+        """The reply of a token endpoint or the metadata server, None for any other path."""
+        if path == "/token":
+            form = {k: v[0] for k, v in sorted(urllib.parse.parse_qs(body.decode()).items())}
+            if "assertion" in form:
+                form["assertion"] = _jwt_claims(form["assertion"])
+            self.token_requests.append(form)
+        elif path.startswith("/computeMetadata/v1/instance/service-accounts/default/token"):
+            self.token_requests.append({"metadata": urllib.parse.unquote(path.partition("?")[2])})
+        elif path.startswith("/computeMetadata/v1/project/"):
+            return "metadata-project"
+        elif path.startswith("/computeMetadata") or path == "/":
+            return {"email": "default", "scopes": []}
+        else:
+            return None
+        return self.tokens[min(len(self.token_requests), len(self.tokens)) - 1]
 
     async def handle(self, reader, writer):
         try:
@@ -43,6 +83,11 @@ class _Server:
                 headers = {k.lower(): v.strip() for k, _, v in (line.partition(":") for line in head[1:] if line)}
                 body = await reader.readexactly(int(headers.get("content-length", "0")))
                 method, path, _ = head[0].split(" ")
+                r = self.token(path, body)
+                if r is not None:
+                    self.reply(writer, r if "body" in r else {"body": r, "headers": {"Metadata-Flavor": "Google"}})
+                    await writer.drain()
+                    continue
                 kept = {k: v for k, v in sorted(headers.items()) if not _NOISE.fullmatch(f"{k}: {v}")}
                 self.requests.append({"method": method, "path": path, "headers": kept,
                                       "body": dict(sorted(json.loads(body).items()))})
@@ -53,32 +98,50 @@ class _Server:
                     return
                 if r.get("fail") == "disconnect":
                     return
-                status = r.get("status", 200)
-                raw = r["body"] if isinstance(r.get("body"), str) else json.dumps(r.get("body", {}), ensure_ascii=False)
-                data = raw.encode("utf-8")
-                lines = {"Content-Type": "application/json", **r.get("headers", {}), "Content-Length": len(data)}
-                writer.write(
-                    f"HTTP/1.1 {status} {http.HTTPStatus(status).phrase}\r\n".encode()
-                    + "".join(f"{k}: {v}\r\n" for k, v in lines.items()).encode()
-                    + b"\r\n"
-                    + data
-                )
+                self.reply(writer, r)
                 await writer.drain()
         except (ConnectionError, asyncio.IncompleteReadError):
             pass
         finally:
             writer.close()
 
+    @staticmethod
+    def reply(writer, r):
+        status = r.get("status", 200)
+        raw = r["body"] if isinstance(r.get("body"), str) else json.dumps(r.get("body", {}), ensure_ascii=False)
+        data = raw.encode("utf-8")
+        lines = {"Content-Type": "application/json", **r.get("headers", {}), "Content-Length": len(data)}
+        writer.write(
+            f"HTTP/1.1 {status} {http.HTTPStatus(status).phrase}\r\n".encode()
+            + "".join(f"{k}: {v}\r\n" for k, v in lines.items()).encode()
+            + b"\r\n"
+            + data
+        )
+
+
+def _loopback_only(host, *args, **kw):
+    if host not in ("127.0.0.1", "localhost"):
+        raise socket.gaierror(f"no network in the oracle: {host}")
+    return _getaddrinfo(host, *args, **kw)
+
+
+_getaddrinfo = socket.getaddrinfo
+
 
 async def _run(a, model):
+    from google.auth import _exponential_backoff as token_backoff
+    from google.genai import _api_client as gapi
+    from google.oauth2 import credentials as user_credentials
+    from google.oauth2 import service_account
+
     cfg_mod, lw, rr = _hs("config"), _hs("engine.llm_wrapper"), _hs("engine.remote_retry")
     tracing, trace, iface = _hs("tracing"), _hs("engine.llm_trace"), _hs("engine.llm_interface")
     ocl = _hs("engine.providers.openai_compatible_llm")
-    impls = [ocl, _hs("engine.providers.openai_responses_llm")]
+    impls = [ocl, _hs("engine.providers.openai_responses_llm"), _hs("engine.providers.gemini_llm")]
     replies = _arg(a, "replies", list)
     if not replies:
         raise OracleArgError("replies must not be empty")
-    up = _Server(replies)
+    up = _Server(replies, _arg(a, "tokens", list, []))
     sleeps, records = [], []
 
     async def fake_sleep(d):
@@ -95,18 +158,36 @@ async def _run(a, model):
         await asyncio.gather(call, return_exceptions=True)
         raise TimeoutError
 
-    half = types.SimpleNamespace(uniform=lambda lo, hi: lo + (hi - lo) * 0.5)
+    half = types.SimpleNamespace(randint=lambda lo, hi: lo + (hi - lo + 1) // 2, uniform=lambda lo, hi: lo + (hi - lo) * 0.5)
     recorder = types.SimpleNamespace(record_llm_call=lambda **kw: records.append(_record(kw)))
     server = await asyncio.start_server(up.handle, "127.0.0.1", 0)
     url = f"http://127.0.0.1:{server.sockets[0].getsockname()[1]}"
+    folder = tempfile.TemporaryDirectory()
+
+    def fill(text):
+        return text.replace("{url}", url).replace("{host}", url[7:]).replace("{dir}", folder.name)
+
+    def hide(text):
+        return text.replace(url, "{url}").replace(folder.name, "{dir}")
+
+    for name, content in _arg(a, "files", dict, {}).items():
+        content = {k: _private_key() if v == "{private_key}" else fill(v) for k, v in content.items()}
+        pathlib.Path(folder.name, name).write_text(json.dumps(content))
     saved_env, saved_cache = dict(os.environ), cfg_mod._config_cache
     os.environ.clear()
-    os.environ.update({k: v.replace("{url}", url) for k, v in _arg(a, "env", dict).items()})
+    os.environ.update({k: fill(v) for k, v in _arg(a, "env", dict).items()})
     llm = None
     out = {"content": None, "usage": None, "error": None}
     try:
         with _patched(
             *[(m, "asyncio", _Module(asyncio, sleep=fake_sleep, wait_for=wait_for)) for m in impls],
+            (gapi, "asyncio", _Module(asyncio, sleep=fake_sleep)),
+            (gapi, "random", half),
+            (token_backoff, "random", half),
+            (token_backoff, "time", types.SimpleNamespace(sleep=sleeps.append)),
+            (socket, "getaddrinfo", _loopback_only),
+            (service_account, "_GOOGLE_OAUTH2_TOKEN_ENDPOINT", f"{url}/token"),
+            (user_credentials, "_GOOGLE_OAUTH2_TOKEN_ENDPOINT", f"{url}/token"),
             (ocl, "datetime", _FixedDT),
             (rr, "random", half),
             (tracing, "get_span_recorder", lambda: recorder),
@@ -157,7 +238,7 @@ async def _run(a, model):
             except Exception as e:  # noqa: BLE001 - the class and text are the result
                 out["error"] = {
                     "class": type(e).__name__,
-                    "message": str(e).replace(url, "{url}"),
+                    "message": hide(str(e)),
                     "transient": rr.is_transient_remote_error(e),
                     "status": rr.status_code_of(e),
                 }
@@ -168,7 +249,10 @@ async def _run(a, model):
         if llm is not None:
             await llm.cleanup()
         server.close()
-    out.update(requests=json.loads(json.dumps(up.requests).replace(url, "{url}")), sleeps=sleeps, records=records)
+        folder.cleanup()
+    if up.token_requests:
+        out["token_requests"] = json.loads(hide(json.dumps(up.token_requests)))
+    out.update(requests=json.loads(hide(json.dumps(up.requests))), sleeps=sleeps, records=records)
     return out
 
 

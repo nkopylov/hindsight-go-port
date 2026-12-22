@@ -30,8 +30,8 @@ sys.path.insert(0, str(ROOT / "tools" / "pyoracle"))
 
 import logging  # noqa: E402
 
-import ns_providers  # noqa: E402, F401
-from oracle_fns import REGISTRY  # noqa: E402
+from oracle_fns import REGISTRY  # noqa: E402, I001
+import ns_gemini  # noqa: E402
 
 P = "HINDSIGHT_API_LLM_"
 MESSAGES = [{"role": "system", "content": "You extract facts."}, {"role": "user", "content": "Anna moved to Munich. Вчера шёл дождь."}]
@@ -146,9 +146,62 @@ def fireworks():
     yield f"{name}-no-key", {"env": {P + "PROVIDER": name}, "messages": MESSAGES, "replies": [ok]}
 
 
+def google_error(code, message):
+    return {"error": {"code": code, "message": message, "status": "UNAVAILABLE"}}
+
+
+def vertexai():
+    name = "vertexai"
+    key = {"type": "service_account", "project_id": "key-project", "private_key_id": "key-1", "private_key": "{private_key}",
+           "client_email": "svc@key-project.example", "client_id": "1", "token_uri": "{url}/token"}
+    env = {P + "PROVIDER": name, P + "VERTEXAI_PROJECT_ID": "my-project", P + "VERTEXAI_SERVICE_ACCOUNT_KEY": "{dir}/key.json",
+           "GOOGLE_VERTEX_BASE_URL": "{url}"}
+    files = {"files": {"key.json": key}, "tokens": [{"access_token": "token-1", "expires_in": 3600, "token_type": "Bearer"}]}
+
+    def answer(text, finish="STOP", usage=None):
+        return {"body": ns_gemini.reply(text, finish, usage)}
+
+    def with_files(items):
+        for case, args in items:
+            yield case, {**files, **args}
+
+    ok, facts = answer("ok"), answer(FACTS)
+    yield from with_files(structured(name, env, answer))
+    yield from with_files(turns(f"{name}-tools", env, answer))
+    yield from with_files(failures(name, env, ok, google_error))
+    call = {**CALL, **files, "env": env}
+    yield f"{name}-truncated", {**call, **RETAIN, "replies": [answer('{"facts": [{"what": "Anna', "MAX_TOKENS")]}
+    yield f"{name}-blocked", {**call, "replies": [{"body": {"promptFeedback": {"blockReason": "PROHIBITED_CONTENT"}}}]}
+    yield f"{name}-settings", {**call, "temperature": 0.2, "env": {
+        **env, P + "VERTEXAI_REGION": "europe-west4", P + "MODEL": "gemini-3.8-flash", P + "GEMINI_SERVICE_TIER": "flex",
+        P + "GEMINI_SAFETY_SETTINGS": '[{"category": "HARM_CATEGORY_HARASSMENT", "threshold": "BLOCK_NONE"}]',
+        P + "EXTRA_BODY": '{"top_p": 0.9, "thinking_config": {"thinking_budget": 0}}', "GOOGLE_GENAI_API_VERSION": "v1",
+    }, "replies": [ok]}
+    for n, model in enumerate(("meta/llama-4", "publishers/google/models/gemini-3.8-flash", "projects/p/locations/l/endpoints/1", "models/x")):
+        yield f"{name}-model-{n + 1}", {**call, "env": {**env, P + "MODEL": model}, "replies": [ok]}
+    short = [{"access_token": f"token-{n}", "expires_in": 1, "token_type": "Bearer"} for n in (1, 2, 3)]
+    yield f"{name}-token-refresh", {**call, "tokens": short, "replies": [{"status": 503, "body": google_error(503, "busy")}, ok]}
+    yield f"{name}-token-refused", {**call, "tokens": [{"status": 400, "body": {"error": "invalid_grant", "error_description": "Invalid JWT Signature."}}],
+                                    "replies": [ok]}
+    yield f"{name}-token-retried", {**call, "tokens": [{"status": 503, "body": {"error": "busy"}}, *short], "replies": [ok]}
+    yield f"{name}-token-exhausted", {**call, "tokens": [{"status": 500, "body": {"error": "down", "error_description": "it's"}}], "replies": [ok]}
+    adc = {k: v for k, v in env.items() if k != P + "VERTEXAI_SERVICE_ACCOUNT_KEY"}
+    yield f"{name}-adc-service-account", {**call, "env": {**adc, "GOOGLE_APPLICATION_CREDENTIALS": "{dir}/key.json"}, "replies": [ok]}
+    user = {"type": "authorized_user", "client_id": "c", "client_secret": "s", "refresh_token": "r", "token_uri": "{url}/token",
+            "quota_project_id": "billing-project"}
+    yield f"{name}-adc-user", {**call, "files": {"user.json": user}, "env": {**adc, "GOOGLE_APPLICATION_CREDENTIALS": "{dir}/user.json"},
+                               "replies": [ok]}
+    yield f"{name}-adc-quota-project", {**call, "env": {**adc, "GOOGLE_APPLICATION_CREDENTIALS": "{dir}/key.json",
+                                                        "GOOGLE_CLOUD_QUOTA_PROJECT": "env-project"}, "replies": [ok]}
+    yield f"{name}-metadata", {**call, "tokens": short, "env": {**adc, "HOME": "{dir}", "GCE_METADATA_HOST": "{host}", "GCE_METADATA_IP": "{host}"},
+                               "replies": [{"status": 503, "body": google_error(503, "busy")}, ok]}
+    yield f"{name}-no-project", {"env": {P + "PROVIDER": name}, "messages": MESSAGES, "replies": [ok]}
+
+
 def cases():
     yield from responses()
     yield from fireworks()
+    yield from vertexai()
 
 
 def main():

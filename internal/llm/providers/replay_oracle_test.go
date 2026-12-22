@@ -144,12 +144,53 @@ func genFireworksEnv(r *rand.Rand) dict {
 	return env
 }
 
+func genVertexReply(r *rand.Rand) dict {
+	if r.IntN(3) == 0 {
+		return genFailure(r, []int{400, 401, 403, 404, 429, 429, 500, 503}, dict{"error": dict{"code": 429, "message": "slow down", "status": "RESOURCE_EXHAUSTED"}},
+			"plain text failure", "", []any{dict{"error": dict{"code": 400, "message": "no", "status": "INVALID_ARGUMENT"}}})
+	}
+	body := dict{"candidates": []any{dict{"content": dict{"role": "model", "parts": []any{dict{"text": genText(r)}}},
+		"finishReason": pick(r, "STOP", "STOP", "STOP", "MAX_TOKENS", "SAFETY")}}, "usageMetadata": dict{"promptTokenCount": 9, "candidatesTokenCount": 5,
+		"totalTokenCount": 20, "cachedContentTokenCount": pick(r, 0, 4), "thoughtsTokenCount": 6}}
+	if r.IntN(8) == 0 {
+		body = dict{"promptFeedback": dict{"blockReason": pick(r, "PROHIBITED_CONTENT", "SAFETY")}}
+	}
+	return dict{"body": body}
+}
+
+func genVertexArgs(r *rand.Rand) dict {
+	env := dict{p + "PROVIDER": "vertexai", p + "VERTEXAI_PROJECT_ID": "my-project", "GOOGLE_VERTEX_BASE_URL": pick(r, "{url}", "{url}/", "{url}/proxy")}
+	for k, vs := range map[string][]string{
+		"MODEL": {"google/gemini-3.1-pro", "gemini-2.5-flash", "meta/llama-4", "publishers/google/models/x"}, "VERTEXAI_REGION": {"global", "eu", "asia-east1"},
+		"REASONING_EFFORT": {"low", "none"}, "STRICT_SCHEMA": {"true"}, "GEMINI_SERVICE_TIER": {"flex"},
+		"EXTRA_BODY": {`{"top_p": 0.5}`},
+	} {
+		if r.IntN(3) == 0 {
+			env[p+k] = pick(r, vs...)
+		}
+	}
+	file := dict{"type": "authorized_user", "client_id": "c", "client_secret": "s", "refresh_token": "r", "token_uri": "{url}/token"}
+	if r.IntN(2) == 0 {
+		file["quota_project_id"] = "billing"
+	}
+	if r.IntN(3) == 0 {
+		env["GOOGLE_CLOUD_QUOTA_PROJECT"] = "env-billing"
+	}
+	env["GOOGLE_APPLICATION_CREDENTIALS"] = "{dir}/adc.json"
+	args := genArgs(r, env, genVertexReply)
+	args["files"] = dict{"adc.json": file}
+	args["tokens"] = []any{dict{"access_token": "token-1", "expires_in": pick(r, 1, 3600), "token_type": "Bearer"},
+		dict{"access_token": "token-2", "expires_in": 3600, "token_type": "Bearer"}}
+	return args
+}
+
 // Random settings, calls and scripted upstreams through the reference provider and through this one, both built
 // from the environment, give the same requests, sleeps, trace records, and result or error.
 func TestOracleProviders(t *testing.T) {
 	for name, gen := range map[string]func(*rand.Rand) dict{
 		"openai-responses": func(r *rand.Rand) dict { return genArgs(r, genResponsesEnv(r), genResponsesReply) },
 		"fireworks":        func(r *rand.Rand) dict { return genArgs(r, genFireworksEnv(r), genChatReply) },
+		"vertexai":         genVertexArgs,
 	} {
 		t.Run(name, func(t *testing.T) {
 			pool := oracletest.Pool(t, oracle.Options{})

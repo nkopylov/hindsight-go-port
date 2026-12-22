@@ -38,7 +38,8 @@ func TestEveryReferenceProviderIsServedOrRefusedByName(t *testing.T) {
 	for _, p := range referenceProviders {
 		if slices.Contains(providers.Supported(), p) {
 			served++
-			if err := build(t, "", "HINDSIGHT_API_LLM_PROVIDER="+p, "HINDSIGHT_API_LLM_API_KEY=k"); err != nil {
+			if err := build(t, "", "HINDSIGHT_API_LLM_PROVIDER="+p, "HINDSIGHT_API_LLM_API_KEY=k",
+				"HINDSIGHT_API_LLM_VERTEXAI_PROJECT_ID=p"); err != nil {
 				t.Errorf("%s: %v", p, err)
 			}
 			continue

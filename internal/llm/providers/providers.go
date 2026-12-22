@@ -19,12 +19,12 @@ import (
 
 // Supported are the LLM provider names New builds.
 func Supported() []string {
-	return append(slices.Clone(openaicompat.Providers), "anthropic", gemini.Provider, "mock", none.Provider)
+	return append(slices.Clone(openaicompat.Providers), "anthropic", gemini.Provider, gemini.VertexProvider, "mock", none.Provider)
 }
 
 // notPorted are the providers Hindsight has and this port does not (DV-49); its custom
 // "package.module:ClassName" ones are told by their colon.
-var notPorted = []string{"llamacpp", "vertexai", "openai-codex", "chatgpt", "claude-code", "cursor",
+var notPorted = []string{"llamacpp", "openai-codex", "chatgpt", "claude-code", "cursor",
 	"antigravity", "github-copilot", "litellm", "litellmrouter", "bedrock", "nous", "xai-oauth"}
 
 func checkProvider(name string) error {
@@ -69,7 +69,7 @@ func New(c *config.Config, timeout *float64, clk clock.Clock, rec llm.Recorder) 
 			l.Recorder = rec
 		}
 		return l, s.LLMProvider, s.LLMModel, nil
-	case gemini.Provider:
+	case gemini.Provider, gemini.VertexProvider:
 		o, err := gemini.OptionsFromConfig(c)
 		if err != nil {
 			return nil, "", "", err
@@ -84,7 +84,7 @@ func New(c *config.Config, timeout *float64, clk clock.Clock, rec llm.Recorder) 
 		if rec != nil {
 			l.Recorder = rec
 		}
-		return l, s.LLMProvider, s.LLMModel, nil
+		return l, s.LLMProvider, l.Model(), nil
 	}
 	o, err := openaicompat.OptionsFromConfig(s)
 	if err != nil {

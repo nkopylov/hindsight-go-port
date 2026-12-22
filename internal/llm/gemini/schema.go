@@ -28,10 +28,10 @@ var schemaFields = [][2]string{
 }
 
 // apiSchema is the schema message for a JSON schema: references inlined, null alternatives turned
-// into nullable, the order of several properties pinned and types upper-cased.
-func apiSchema(schema *pyjson.OrderedMap) (*pyjson.OrderedMap, error) {
+// into nullable, the order of several properties pinned and types upper-cased. Only Vertex AI takes open objects.
+func apiSchema(schema *pyjson.OrderedMap, vertex bool) (*pyjson.OrderedMap, error) {
 	defs, _ := get(schema, "$defs").(*pyjson.OrderedMap)
-	c := &schemaConverter{defs: defs}
+	c := &schemaConverter{defs: defs, vertex: vertex}
 	s, err := c.process(without(schema, "$defs"))
 	if err != nil {
 		return nil, err
@@ -41,12 +41,13 @@ func apiSchema(schema *pyjson.OrderedMap) (*pyjson.OrderedMap, error) {
 
 // schemaConverter holds the definitions and the references being inlined, outermost first.
 type schemaConverter struct {
-	defs *pyjson.OrderedMap
-	open []string
+	defs   *pyjson.OrderedMap
+	open   []string
+	vertex bool
 }
 
 func (c *schemaConverter) process(in *pyjson.OrderedMap) (*pyjson.OrderedMap, error) {
-	if pyval.Truthy(get(in, "additionalProperties")) {
+	if !c.vertex && pyval.Truthy(get(in, "additionalProperties")) {
 		return nil, &valueError{errAdditionalProperties}
 	}
 	s := nullable(in)

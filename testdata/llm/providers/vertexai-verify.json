@@ -1,0 +1,118 @@
+{
+ "args": {
+  "files": {
+   "key.json": {
+    "type": "service_account",
+    "project_id": "key-project",
+    "private_key_id": "key-1",
+    "private_key": "{private_key}",
+    "client_email": "svc@key-project.example",
+    "client_id": "1",
+    "token_uri": "{url}/token"
+   }
+  },
+  "tokens": [
+   {
+    "access_token": "token-1",
+    "expires_in": 3600,
+    "token_type": "Bearer"
+   }
+  ],
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "vertexai",
+   "HINDSIGHT_API_LLM_VERTEXAI_PROJECT_ID": "my-project",
+   "HINDSIGHT_API_LLM_VERTEXAI_SERVICE_ACCOUNT_KEY": "{dir}/key.json",
+   "GOOGLE_VERTEX_BASE_URL": "{url}"
+  },
+  "verify": true,
+  "replies": [
+   {
+    "body": {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "text": "ok"
+         }
+        ],
+        "role": "model"
+       },
+       "finishReason": "STOP",
+       "index": 0
+      }
+     ],
+     "usageMetadata": {
+      "promptTokenCount": 7,
+      "candidatesTokenCount": 3,
+      "totalTokenCount": 10
+     }
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": null,
+  "usage": null,
+  "error": null,
+  "token_requests": [
+   {
+    "assertion": {
+     "alg": "RS256",
+     "kid": "key-1",
+     "aud": "{url}/token",
+     "exp": 3600,
+     "iss": "svc@key-project.example",
+     "scope": "https://www.googleapis.com/auth/cloud-platform"
+    },
+    "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer"
+   }
+  ],
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/v1beta1/projects/my-project/locations/us-central1/publishers/google/models/gemini-3.1-flash-lite:generateContent",
+    "headers": {
+     "authorization": "Bearer token-1",
+     "content-type": "application/json"
+    },
+    "body": {
+     "contents": [
+      {
+       "parts": [
+        {
+         "text": "Say 'ok'"
+        }
+       ],
+       "role": "user"
+      }
+     ],
+     "generationConfig": {
+      "maxOutputTokens": 100
+     }
+    }
+   }
+  ],
+  "sleeps": [],
+  "records": [
+   {
+    "provider": "vertexai",
+    "model": "gemini-3.1-flash-lite",
+    "scope": "verification",
+    "messages": [
+     {
+      "role": "user",
+      "content": "Say 'ok'"
+     }
+    ],
+    "response_content": "ok",
+    "finish_reason": "FinishReason.STOP",
+    "input_tokens": 7,
+    "output_tokens": 3,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0,
+    "error": null
+   }
+  ]
+ }
+}

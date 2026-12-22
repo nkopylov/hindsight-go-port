@@ -73,7 +73,7 @@ func extraSettings(extra *pyjson.OrderedMap) (map[string]any, error) {
 		}
 		i := slices.IndexFunc(settings, func(s setting) bool { return s.name == name && s.valid != nil })
 		if i < 0 {
-			return nil, fmt.Errorf("HINDSIGHT_API_LLM_EXTRA_BODY: %q is not a generation setting the gemini provider supports", k)
+			return nil, fmt.Errorf("HINDSIGHT_API_LLM_EXTRA_BODY: %q is not a generation setting this provider supports", k)
 		}
 		if !settings[i].valid(v) {
 			return nil, fmt.Errorf("HINDSIGHT_API_LLM_EXTRA_BODY: %q has an unsupported value", k)
@@ -173,7 +173,7 @@ func (l *LLM) buildBody(ctx context.Context, p llm.CallParams, schemaInPrompt bo
 			system += "\n\nYou must respond with valid JSON matching this schema:\n" + text
 		} else {
 			config["response_mime_type"] = "application/json"
-			name, schema, err := responseSchema(p.ResponseFormat, f)
+			name, schema, err := responseSchema(p.ResponseFormat, f, l.signIn != nil)
 			if err != nil {
 				return nil, err
 			}
@@ -223,7 +223,7 @@ func (l *LLM) buildBody(ctx context.Context, p llm.CallParams, schemaInPrompt bo
 // responseSchema is the generation setting that carries f's schema: a tool turn's schema goes out
 // as full JSON Schema, a model's as the API's own schema message. A model with a tagged union is
 // sent as its union-free schema, without additionalProperties, which the API has no field for.
-func responseSchema(format llm.ResponseFormat, f modelFormat) (string, any, error) {
+func responseSchema(format llm.ResponseFormat, f modelFormat, vertex bool) (string, any, error) {
 	if _, ok := format.(*toolschema.Format); ok {
 		return "response_json_schema", f.Provider(), nil
 	}
@@ -231,7 +231,7 @@ func responseSchema(format llm.ResponseFormat, f modelFormat) (string, any, erro
 	if schema == nil {
 		schema = withoutAdditionalProperties(f.Provider()).(*pyjson.OrderedMap)
 	}
-	s, err := apiSchema(schema)
+	s, err := apiSchema(schema, vertex)
 	return "response_schema", s, err
 }
 

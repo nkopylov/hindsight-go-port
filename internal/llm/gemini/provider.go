@@ -1,4 +1,4 @@
-// Package gemini is the provider for the Gemini API's generateContent: the conversion of chat
+// Package gemini is the provider for generateContent of the Gemini API and of Vertex AI: the conversion of chat
 // messages, response models and generation settings to its request, the retry loop with the
 // schema-in-prompt fallback, and the startup probe.
 package gemini
@@ -22,7 +22,7 @@ import (
 )
 
 const (
-	// Provider is the provider name this implementation serves.
+	// Provider is the provider name of the Gemini API.
 	Provider = "gemini"
 
 	defaultBaseURL  = "https://generativelanguage.googleapis.com/"
@@ -50,6 +50,8 @@ type Options struct {
 	ServiceTier    *string
 	// ExtraBody holds generation settings in the SDK's names (temperature, top_p, thinking_config).
 	ExtraBody *pyjson.OrderedMap
+	// Vertex, when set, sends the calls to Vertex AI and APIKey is unused.
+	Vertex *Vertex
 }
 
 // OptionsFromConfig reads the process-wide LLM settings. Like the SDK, the provider takes its base
@@ -58,10 +60,20 @@ type Options struct {
 func OptionsFromConfig(c *config.Config) (Options, error) {
 	s := &c.Static
 	o := Options{BaseURL: os.Getenv(baseURLEnv), APIVersion: os.Getenv(apiVersionEnv), Model: s.LLMModel, Timeout: s.LLMTimeout, ServiceTier: s.LLMGeminiServiceTier}
-	if s.LLMAPIKey == nil || *s.LLMAPIKey == "" {
+	if s.LLMProvider == VertexProvider {
+		o.Vertex = &Vertex{Region: s.LLMVertexaiRegion}
+		o.BaseURL, o.ServiceTier = os.Getenv(vertexBaseURLEnv), nil
+		if s.LLMVertexaiProjectID != nil {
+			o.Vertex.Project = *s.LLMVertexaiProjectID
+		}
+		if s.LLMVertexaiServiceAccountKey != nil {
+			o.Vertex.KeyFile = *s.LLMVertexaiServiceAccountKey
+		}
+	} else if s.LLMAPIKey == nil || *s.LLMAPIKey == "" {
 		return o, fmt.Errorf("HINDSIGHT_API_LLM_API_KEY environment variable is required for provider '%s'", Provider)
+	} else {
+		o.APIKey = *s.LLMAPIKey
 	}
-	o.APIKey = *s.LLMAPIKey
 	var err error
 	if o.ExtraBody, err = openaicompat.JSONObject(s.LLMExtraBody); err != nil {
 		return o, err
@@ -74,10 +86,12 @@ func OptionsFromConfig(c *config.Config) (Options, error) {
 	return o, nil
 }
 
-// LLM is the Gemini API provider. It implements llm.Interface.
+// LLM is the Gemini API or Vertex AI provider. It implements llm.Interface.
 type LLM struct {
+	name     string
 	opts     Options
 	endpoint string
+	signIn   *signIn
 	extra    map[string]any
 
 	// Client sends the requests; nil is http.DefaultClient.
@@ -90,7 +104,14 @@ type LLM struct {
 
 // New validates the options and resolves the endpoint.
 func New(o Options) (*LLM, error) {
-	if o.APIKey = strings.TrimSpace(o.APIKey); o.APIKey == "" {
+	name := Provider
+	if o.Vertex != nil {
+		name = VertexProvider
+		if o.Vertex.Project == "" {
+			return nil, errors.New("HINDSIGHT_API_LLM_VERTEXAI_PROJECT_ID is required for Vertex AI provider. Set it to your GCP project ID.") //nolint:staticcheck // the reference's text
+		}
+		o.Model = strings.TrimPrefix(o.Model, "google/")
+	} else if o.APIKey = strings.TrimSpace(o.APIKey); o.APIKey == "" {
 		return nil, errors.New("Gemini provider requires api_key") //nolint:staticcheck // the reference's text
 	}
 	if o.Model == "" {
@@ -104,10 +125,13 @@ func New(o Options) (*LLM, error) {
 	}
 	if o.BaseURL == "" {
 		o.BaseURL = defaultBaseURL
+		if o.Vertex != nil {
+			o.BaseURL = o.Vertex.baseURL()
+		}
 	}
 	base, err := url.Parse(o.BaseURL)
 	if err != nil {
-		return nil, fmt.Errorf("%s: %w", baseURLEnv, err)
+		return nil, fmt.Errorf("the provider's base URL: %w", err)
 	}
 	path := o.Model
 	if !strings.HasPrefix(path, "models/") && !strings.HasPrefix(path, "tunedModels/") {
@@ -116,13 +140,25 @@ func New(o Options) (*LLM, error) {
 	version := o.APIVersion
 	if version == "" || version == "beta" {
 		version = apiVersion
+		if o.Vertex != nil {
+			version = vertexAPIVersion
+		}
+	}
+	if o.Vertex != nil {
+		path = o.Vertex.modelPath(o.Model)
 	}
 	base.Path = strings.TrimSuffix(base.Path, "/") + "/" + version + "/" + path + ":generateContent"
 	extra, err := extraSettings(o.ExtraBody)
 	if err != nil {
 		return nil, err
 	}
-	return &LLM{opts: o, endpoint: base.String(), extra: extra}, nil
+	l := &LLM{name: name, opts: o, endpoint: base.String(), extra: extra}
+	if o.Vertex != nil {
+		if l.signIn, err = newSignIn(o.Vertex.KeyFile, o.Timeout); err != nil {
+			return nil, err
+		}
+	}
+	return l, nil
 }
 
 // SupportsAttemptScopedConcurrency is true: permits are held per upstream attempt.
@@ -149,7 +185,7 @@ func (l *LLM) VerifyConnection(ctx context.Context) error {
 		Scope:               "verification",
 	})
 	if err != nil {
-		return &openaicompat.VerifyError{Msg: fmt.Sprintf("Failed to verify GEMINI connection: %s", err), Err: err}
+		return &openaicompat.VerifyError{Msg: fmt.Sprintf("Failed to verify %s connection: %s", strings.ToUpper(l.name), err), Err: err}
 	}
 	return nil
 }
@@ -161,12 +197,13 @@ func (l *LLM) client() *http.Client {
 	return http.DefaultClient
 }
 
-func (l *LLM) header() http.Header {
-	return http.Header{
-		"Content-Type":   {"application/json"},
-		"User-Agent":     {"hindsight/gemini/" + version.API},
-		"X-Goog-Api-Key": {l.opts.APIKey},
+func (l *LLM) header(ctx context.Context) (http.Header, error) {
+	h := http.Header{"Content-Type": {"application/json"}, "User-Agent": {"hindsight/gemini/" + version.API}}
+	if l.signIn != nil {
+		return h, l.vertexHeaders(ctx, h)
 	}
+	h.Set("X-Goog-Api-Key", l.opts.APIKey)
+	return h, nil
 }
 
 func (l *LLM) sleep(ctx context.Context, secs float64) error {
@@ -190,3 +227,6 @@ func (l *LLM) random() float64 {
 	}
 	return rand.Float64()
 }
+
+// Model is the model's name without the google/ prefix Vertex AI model names may have.
+func (l *LLM) Model() string { return l.opts.Model }

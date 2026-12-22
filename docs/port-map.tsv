@@ -3079,3 +3079,7 @@ internal/llm/openaicompat.responsesUsage	engine/providers/openai_responses_llm.p
 internal/llm/openaicompat.responsesReply	engine/providers/openai_responses_llm.py:102	0.6.0
 internal/llm/openaicompat.LLM.attribute	engine/cache_affinity.py:233	0.6.0
 internal/llm/openaicompat.MergeExtra	engine/llm_interface.py:22	0.6.0
+internal/llm/gemini.Vertex.baseURL	google/genai/_api_client.py:1287	0.6.0
+internal/llm/gemini.Vertex.modelPath	google/genai/_transformers.py:166	0.6.0
+internal/llm/gemini.newSignIn	engine/llm_wrapper.py:1250	0.6.0
+internal/llm/gemini.LLM.vertexHeaders	google/genai/_api_client.py:1920	0.6.0

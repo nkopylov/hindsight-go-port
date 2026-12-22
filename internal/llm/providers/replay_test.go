@@ -3,10 +3,16 @@ package providers_test
 import (
 	"bytes"
 	"context"
+	"crypto/rand"
+	"crypto/rsa"
+	"crypto/x509"
+	"encoding/base64"
 	"encoding/json"
+	"encoding/pem"
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -22,6 +28,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/consolidation"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/llm/gemini"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/jsonschema"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/openaicompat"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/providers"
@@ -113,11 +120,94 @@ func readJSON(t *testing.T, path string) any {
 type scripted struct {
 	url      string
 	replies  []any
+	tokens   []any
 	mu       sync.Mutex
 	requests []any
+	// tokenRequests are what a token endpoint or the metadata server was asked for.
+	tokenRequests []any
+}
+
+// serveToken answers a token endpoint and the metadata server; false for any other path.
+func (s *scripted) serveToken(w http.ResponseWriter, r *http.Request) bool {
+	w.Header().Set("Metadata-Flavor", "Google")
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	switch {
+	case r.URL.Path == "/token":
+		_ = r.ParseForm()
+		form := object()
+		for _, k := range slices.Sorted(maps.Keys(r.PostForm)) {
+			form.Set(k, strings.ReplaceAll(r.PostForm.Get(k), s.url, "{url}"))
+			if k == "assertion" {
+				form.Set(k, jwtClaims(r.PostForm.Get(k), s.url))
+			}
+		}
+		s.tokenRequests = append(s.tokenRequests, form)
+	case r.URL.Path == "/computeMetadata/v1/instance/service-accounts/default/token":
+		s.tokenRequests = append(s.tokenRequests, object("metadata", "scopes="+r.URL.Query().Get("scopes")))
+	case strings.HasPrefix(r.URL.Path, "/computeMetadata/"):
+		_, _ = io.WriteString(w, "metadata-project")
+		return true
+	default:
+		return false
+	}
+	token := s.tokens[min(len(s.tokenRequests), len(s.tokens))-1]
+	w.Header().Set("Content-Type", "application/json")
+	if n, ok := get(token, "status").(int64); ok {
+		w.WriteHeader(int(n))
+		token = get(token, "body")
+	}
+	text, _ := pyjson.Dumps(token, pyjson.Options{})
+	_, _ = io.WriteString(w, text)
+	return true
+}
+
+func jwtClaims(token, url string) any {
+	parts := strings.Split(token, ".")
+	raw, _ := base64.RawURLEncoding.DecodeString(parts[0])
+	head, _ := pyjson.Loads(raw)
+	raw, _ = base64.RawURLEncoding.DecodeString(parts[1])
+	claims, _ := pyjson.Loads(raw)
+	exp, _ := get(claims, "exp").(int64)
+	iat, _ := get(claims, "iat").(int64)
+	return object("alg", get(head, "alg"), "kid", get(head, "kid"), "aud", strings.ReplaceAll(strOf(get(claims, "aud")), url, "{url}"),
+		"exp", exp-iat, "iss", get(claims, "iss"), "scope", get(claims, "scope"))
+}
+
+// writeFiles writes the call's "files" to a new folder.
+func writeFiles(t *testing.T, args *pyjson.OrderedMap, url string) string {
+	t.Helper()
+	dir := t.TempDir()
+	files, ok := get(args, "files").(*pyjson.OrderedMap)
+	if !ok {
+		return dir
+	}
+	key, err := rsa.GenerateKey(rand.Reader, 2048)
+	if err != nil {
+		t.Fatal(err)
+	}
+	der, err := x509.MarshalPKCS8PrivateKey(key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	private := string(pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: der}))
+	for name, content := range files.All() {
+		filled := object()
+		for k, v := range content.(*pyjson.OrderedMap).All() {
+			filled.Set(k, strings.NewReplacer("{url}", url, "{private_key}", private).Replace(v.(string)))
+		}
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(dumps(t, filled)), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return dir
 }
 
 func (s *scripted) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if s.serveToken(w, r) {
+		return
+	}
+	w.Header().Del("Metadata-Flavor")
 	raw, _ := io.ReadAll(r.Body)
 	body, err := pyjson.Loads(bytes.ReplaceAll(raw, []byte(s.url), []byte("{url}")))
 	if err != nil {
@@ -277,6 +367,8 @@ func setHooks(t *testing.T, impl llm.Interface, sleep func(context.Context, time
 	switch l := impl.(type) {
 	case *openaicompat.LLM:
 		l.Sleep, l.Rand = sleep, half
+	case *gemini.LLM:
+		l.Sleep, l.Rand = sleep, half
 	default:
 		t.Fatalf("no hooks for %T", impl)
 	}
@@ -306,11 +398,14 @@ func runCall(t *testing.T, args *pyjson.OrderedMap) *pyjson.OrderedMap {
 	up := &scripted{replies: get(args, "replies").([]any), requests: []any{}}
 	srv := httptest.NewServer(up)
 	up.url = srv.URL
+	up.tokens, _ = get(args, "tokens").([]any)
+	dir := writeFiles(t, args, srv.URL)
+	fill := strings.NewReplacer("{url}", srv.URL, "{host}", strings.TrimPrefix(srv.URL, "http://"), "{dir}", dir)
 	defer srv.Close()
 	defer srv.CloseClientConnections()
 	var env []string
 	for k, v := range get(args, "env").(*pyjson.OrderedMap).All() {
-		env = append(env, k+"="+strings.ReplaceAll(v.(string), "{url}", srv.URL))
+		env = append(env, k+"="+fill.Replace(v.(string)))
 	}
 	setEnv(t, env)
 	out := object("content", nil, "usage", nil, "error", nil)
@@ -378,6 +473,9 @@ func runCall(t *testing.T, args *pyjson.OrderedMap) *pyjson.OrderedMap {
 		out.Set("error", object("class", llm.PyClassOf(err), "message", strings.ReplaceAll(err.Error(), srv.URL, "{url}"),
 			"transient", llm.IsTransientRemoteError(err) || errors.As(err, new(*llm.RateLimitResetError)), "status", status))
 	}
+	if up.tokenRequests != nil {
+		out.Set("token_requests", up.tokenRequests)
+	}
 	out.Set("requests", up.requests)
 	out.Set("sleeps", sleeps)
 	out.Set("records", rec.records)
@@ -388,6 +486,9 @@ func runCall(t *testing.T, args *pyjson.OrderedMap) *pyjson.OrderedMap {
 func differences(t *testing.T, got *pyjson.OrderedMap, want any) []string {
 	t.Helper()
 	var out []string
+	if asked := get(want, "token_requests"); asked != nil && get(got, "token_requests") == nil {
+		out = append(out, "no token was asked for, python asked for "+dumps(t, asked))
+	}
 	for k, g := range got.All() {
 		w := get(want, k)
 		if k == "sleeps" {
