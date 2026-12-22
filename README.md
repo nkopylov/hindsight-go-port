@@ -6,9 +6,10 @@
 [![License: MIT](https://img.shields.io/github/license/nkopylov/hindsight-go-port)](LICENSE)
 
 An unofficial Go port (fork) of [Hindsight](https://github.com/hindsightai/hindsight), the agent memory server by
-Hindsight AI. It is a drop-in replacement for Hindsight's API server (`hindsight-api-slim` 1.4.0): the same HTTP
-API, the same MCP tools and the same Postgres schema, in a smaller and faster server. It runs the same algorithms
-and the same prompts as the original.
+Hindsight AI. It replaces Hindsight's API server (`hindsight-api-slim` 1.4.0) for agent memory: the same memory API
+and MCP tools and the same Postgres schema, in a smaller and faster server. It runs the same algorithms and the same
+prompts as the original. Some features, such as knowledge banks and file upload, are
+[not ported](#differences-from-hindsight) yet; the [roadmap](ROADMAP.md) says what comes next.
 
 What it does: an agent stores what it learns with `retain`, finds it again with `recall`, and asks questions of
 its memory with `reflect`. Memories are kept per bank (one agent or one user), grouped into facts, observations
@@ -162,6 +163,7 @@ edges at higher load.
 
 ## More
 
+- [Roadmap](ROADMAP.md): what comes next, and what is not planned.
 - [How the port was built and checked](docs/HOW-WE-PORTED.md): the method, the parity checks, the numbers.
 - [Documentation index](docs/README.md), [contributing](CONTRIBUTING.md), [security](SECURITY.md).
 - License: MIT, see [`LICENSE`](LICENSE). The port is a derivative work of Hindsight, Copyright (c) 2025 Vectorize
