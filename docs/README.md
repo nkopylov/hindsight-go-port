@@ -8,6 +8,7 @@ For users:
 - [`deviations.md`](deviations.md): every known difference from Hindsight 1.4.0.
 - [`routes.tsv`](routes.tsv): each upstream HTTP route and whether the port serves it.
 - [`releases/`](releases): release notes, from v0.3.0 on.
+- [`../ROADMAP.md`](../ROADMAP.md): what comes next.
 
 For contributors and readers of the method:
 - [`HOW-WE-PORTED.md`](HOW-WE-PORTED.md): how the port was built and checked, with numbers, and the project's

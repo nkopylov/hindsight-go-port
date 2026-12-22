@@ -1,0 +1,64 @@
+# Roadmap
+
+Updated 2026-12-22, after v0.4.0. This is an order of work, not a promise: there are no dates, and it changes when
+users ask for something else.
+
+**The goal is that a Hindsight user can switch to this port without giving anything up.** The port uses the same
+Postgres schema, so your data is not what stops you. What can stop you is a setting, a command, a dashboard or a
+feature that is missing here. The roadmap removes those first and ports the large features after.
+
+What is missing today: [Differences from Hindsight](README.md#differences-from-hindsight). How large each piece is:
+[What is left to full parity](docs/plan/parity-gap.md).
+
+## 0.5.0: run it like Hindsight
+
+- [ ] A check that answers "can I switch?": it reads your settings and your database and names everything you use
+      that the port does not have.
+- [ ] Metrics: the model calls, tokens, operations, queues, database pool and recall and retain phases that
+      Hindsight reports. Today only the HTTP series exist. Series about Python's event loop have no equivalent.
+- [ ] Logs in JSON (`HINDSIGHT_API_LOG_FORMAT=json`).
+- [ ] The admin commands `run-db-migration`, `repair-bank`, `rename-bank` and `reembed`.
+
+## 0.6.0: your settings work
+
+- [ ] LLM chains: move to the next model when one fails.
+- [ ] LLM providers: `openai-responses`, Fireworks, Vertex AI and Bedrock.
+- [ ] The embeddings and reranker providers that are still missing, such as Cohere and Gemini embeddings.
+
+## 0.7.0: the port and Hindsight side by side
+
+- [ ] A supported setup where this port and the Python server share one database. The port serves what it has;
+      requests and background tasks it lacks go to Python. You can switch before every feature is ported, at the
+      price of running both servers.
+
+## Later, one feature per release
+
+The order is open. Tell us which one you need.
+
+- [ ] Export, import and clone of banks and documents.
+- [ ] Attachments, images for the model, and file upload. Text extracted from PDF and Office files will differ from
+      Hindsight's, because its converter is a Python library.
+- [ ] Knowledge banks: text first, then PDF pages and images.
+- [ ] OpenTelemetry tracing.
+
+## When someone asks
+
+The decision model, the Batch API, providers that sign in with a subscription, `llamacpp`, other Postgres extensions,
+S3, Google and Azure file storage, a read replica, database password rotation, Entra sign-in, and Windows.
+
+## Not planned
+
+- Oracle.
+- Extensions and validators written in Python: a Go program cannot load them.
+- LiteLLM inside the server. Its proxy works today through the `openai` provider and a base URL.
+- Audio and video in knowledge banks.
+- Databases from before Hindsight 1.3.0. Start Hindsight 1.3.0 on them once, then switch.
+
+## All the time
+
+New Hindsight releases come first: the port follows them in the parts it has.
+
+## Ask for something
+
+[Open an issue](https://github.com/nkopylov/hindsight-go-port/issues) and say what stops you from switching. A feature
+someone needs moves ahead of one nobody asked for.

@@ -200,6 +200,8 @@ not ported, mostly because their feature is not here, so full parity would raise
 
 ## 4. Recommendation
 
+Written before the order was decided. The current one is in the [roadmap](../../ROADMAP.md).
+
 There are no usage numbers. "Typical" below is an **assumption**, drawn from upstream's defaults, its install guide
 (one `docker run` with only an OpenAI key; Compose with an external database; Helm), its Compose examples and a search
 of its integrations. None of them calls file upload, transfer or attachments; the coding-agent ones use
