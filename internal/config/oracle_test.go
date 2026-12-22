@@ -141,7 +141,10 @@ func compareValues(py *pyConfig, c *Config, forced bool) []string {
 			continue
 		}
 		if f.Name == "reranker_members" {
-			w.V = carriedMemberKeys(w.V)
+			w.V = carriedMemberKeys(w.V, reflect.TypeFor[RerankMember]())
+		}
+		if strings.HasSuffix(f.Name, "llm_members") {
+			w.V = carriedMemberKeys(w.V, reflect.TypeFor[LLMMember]())
 		}
 		if w.T != g.T || !jsonEqual(w.V, g.V) {
 			diffs = append(diffs, fmt.Sprintf("%s: python %s %s, go %s %s", f.Name, w.T, w.V, g.T, g.V))
@@ -152,15 +155,15 @@ func compareValues(py *pyConfig, c *Config, forced bool) []string {
 
 // carriedMemberKeys drops the reference's member settings the port does not carry (providers it
 // never calls, DV-19).
-func carriedMemberKeys(raw json.RawMessage) json.RawMessage {
+func carriedMemberKeys(raw json.RawMessage, t reflect.Type) json.RawMessage {
 	var ms []map[string]json.RawMessage
 	_ = json.Unmarshal(raw, &ms)
-	t := reflect.TypeFor[RerankMember]()
 	for i, m := range ms {
 		o := map[string]json.RawMessage{}
 		for j := range t.NumField() {
-			k := t.Field(j).Tag.Get("json")
-			o[k] = m[k]
+			if k := t.Field(j).Tag.Get("json"); k != "-" {
+				o[k] = m[k]
+			}
 		}
 		ms[i] = o
 	}
