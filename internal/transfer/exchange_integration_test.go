@@ -69,7 +69,8 @@ func openEnv(t *testing.T) *env {
 		"HINDSIGHT_API_EMBEDDINGS_OPENAI_API_KEY=test",
 		"HINDSIGHT_API_ENABLE_AUTO_CONSOLIDATION=false",
 		"HINDSIGHT_API_WORKER_ENABLED=false",
-		// Above the similarity of unrelated texts: which of many near-equal neighbours an index finds varies.
+		"HINDSIGHT_API_LLM_TRACE_RETENTION_DAYS=-1",
+		// Above the similarity of the unrelated seed texts: HNSW finds those neighbours in some runs only, with either side.
 		"HINDSIGHT_API_SEMANTIC_LINK_MIN_SIMILARITY=0.75",
 	}
 	cfg, err := config.Load(environ)
@@ -549,6 +550,8 @@ func TestExchangeWithReference(t *testing.T) {
 		}
 	})
 
+	t.Run("hostile archives", func(t *testing.T) { v.sub(t).hostile(archives["go documents"], archives["go bank"]) })
+
 	t.Run("same id", func(t *testing.T) {
 		v := v.sub(t)
 		dumps := map[string]map[string][]string{}
@@ -565,4 +568,102 @@ func TestExchangeWithReference(t *testing.T) {
 			}
 		}
 	})
+}
+
+// rezip writes the archive again with one entry replaced, or left out when change returns "".
+func (v *env) rezip(data []byte, name string, change func(string) string) []byte {
+	v.Helper()
+	var b bytes.Buffer
+	w := zip.NewWriter(&b)
+	for _, e := range v.entries(data) {
+		if e.name == name {
+			if e.data = change(e.data); e.data == "" {
+				continue
+			}
+		}
+		f, err := w.Create(e.name)
+		v.check(err)
+		_, err = io.WriteString(f, e.data)
+		v.check(err)
+	}
+	v.check(w.Close())
+	return b.Bytes()
+}
+
+// understated is a bank archive whose first entry holds more than its headers say.
+func (v *env) understated(data []byte) []byte {
+	v.Helper()
+	var b bytes.Buffer
+	w := zip.NewWriter(&b)
+	for _, e := range v.entries(data) {
+		if e.name != "documents/000000.json" {
+			f, err := w.Create(e.name)
+			v.check(err)
+			_, err = io.WriteString(f, e.data)
+			v.check(err)
+			continue
+		}
+		f, err := w.CreateRaw(&zip.FileHeader{Name: e.name, Method: zip.Store, CompressedSize64: uint64(len(e.data)), UncompressedSize64: 10})
+		v.check(err)
+		_, err = io.WriteString(f, e.data)
+		v.check(err)
+	}
+	v.check(w.Close())
+	return b.Bytes()
+}
+
+func (v *env) hostile(documents, bank []byte) {
+	set := func(old, value string) func(string) string {
+		return func(s string) string {
+			if !strings.Contains(s, old) {
+				v.Fatalf("no %q in %.200s", old, s)
+			}
+			return strings.Replace(s, old, value, 1)
+		}
+	}
+	const m, d = "manifest.json", "documents/000000.json"
+	flipped := bytes.Clone(documents)
+	z, err := zip.NewReader(bytes.NewReader(flipped), int64(len(flipped)))
+	v.check(err)
+	at, err := z.File[0].DataOffset()
+	v.check(err)
+	flipped[at+int64(z.File[0].CompressedSize64)/2] ^= 0xff
+	const version = `"schema_version": ` + "1"
+	for _, c := range []struct {
+		name, submit string
+		data         []byte
+	}{
+		{"empty file", "import_documents", nil},
+		{"no zip", "import_documents", []byte("PK\x03\x04 but not really")},
+		{"cut short", "import_documents", documents[:len(documents)/2]},
+		{"flipped byte", "import_documents", flipped},
+		{"longer than declared", "import_documents", v.understated(documents)},
+		{"no manifest", "import_documents", v.rezip(documents, m, func(string) string { return "" })},
+		{"no manifest", "import_bank", v.rezip(bank, m, func(string) string { return "" })},
+		{"manifest is no JSON", "import_documents", v.rezip(documents, m, func(string) string { return "{bad" })},
+		{"manifest is a list", "import_bank", v.rezip(bank, m, func(string) string { return "[]" })},
+		{"newer schema", "import_documents", v.rezip(documents, m, set(version, `"schema_version": 99`))},
+		{"newer schema", "import_bank", v.rezip(bank, m, set(version, `"schema_version": 99`))},
+		{"text for the schema", "import_documents", v.rezip(documents, m, set(version, `"schema_version": "x"`))},
+		{"bank archive as documents", "import_documents", bank},
+		{"document archive as a bank", "import_bank", documents},
+		{"document is no JSON", "import_documents", v.rezip(documents, d, func(string) string { return "\xff{}" })},
+		{"document without an id", "import_documents", v.rezip(documents, d, set(`{"id":"doc-1",`, `{`))},
+		{"fact of a wrong type", "import_documents", v.rezip(documents, d, set(`"observation_scopes":"combined"`, `"observation_scopes":"zz"`))},
+		{"source bank with a bad id", "import_bank", v.rezip(bank, m, set(`"source_bank_id": "src"`, `"source_bank_id": "../../x\u0000"`))},
+		{"existing source bank", "import_bank", bank},
+	} {
+		path := filepath.Join(v.TempDir(), "a.zip")
+		v.check(os.WriteFile(path, c.data, 0o600))
+		var err error
+		if c.submit == "import_documents" {
+			_, err = v.svc.SubmitImportDocuments(context.Background(), internalCaller, "bystander", c.data, "skip")
+		} else {
+			_, err = v.svc.SubmitImportBank(context.Background(), internalCaller, "bystander", c.data, "", Scope{Data: true, BankConfig: true})
+		}
+		g, p := failureOf(err), v.ask(map[string]any{"submit": c.submit, "bank_id": "bystander", "archive": path, "target": nil})
+		if g.ValueError != p.ValueError || (g.Error == "") != (p.Error == "") || p.ValueError && g.Error != p.Error {
+			v.Errorf("%s, %s:\n go %+v\n py %+v", c.submit, c.name, g, p)
+		}
+	}
 }

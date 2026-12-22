@@ -146,6 +146,10 @@ var loadModels = sync.OnceValues(func() (map[string]*binding.Schema, error) {
 	return f.Models, err
 })
 
+// jsonMessages are the pydantic messages that differ for JSON input.
+var jsonMessages = map[string]string{"model_type": "Input should be an object", "dict_type": "Input should be an object",
+	"list_type": "Input should be a valid array"}
+
 // validate is Model.model_validate(v); jsonInput gives the messages of model_validate_json.
 func validate(model string, v any, jsonInput bool) (fields, error) {
 	models, err := loadModels()
@@ -157,8 +161,8 @@ func validate(model string, v any, jsonInput bool) (fields, error) {
 	if errors.As(err, &ve) {
 		pe := &pyerrors.ValidationError{Title: model}
 		for _, d := range ve.Errors {
-			if jsonInput && d.Type == "model_type" {
-				d.Msg = "Input should be an object"
+			if msg := jsonMessages[d.Type]; jsonInput && msg != "" {
+				d.Msg = msg
 			}
 			pe.Errors = append(pe.Errors, pyerrors.LineError{Loc: d.Loc, Type: d.Type, Msg: d.Msg, Input: pyval.ToFmt(d.Input)})
 		}
