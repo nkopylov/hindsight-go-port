@@ -221,6 +221,8 @@ def bedrock():
     yield from structured(f"{name}-claude", sonnet, answer)
     yield from turns(f"{name}-tools", env, answer)
     yield from turns(f"{name}-claude-tools", sonnet, answer)
+    yield f"{name}-claude-tools-wrapped", {"env": sonnet, "turn": f"{TOOL_TURNS[0]}.json", "max_retries": 1, "replies": [
+        answer('{"call": {"name": "search_observations", "arguments": {"query": "Ilse garden crops", "max_tokens": null, "reason": "r"}}}')]}
     yield from failures(name, env, ok, error)
     call = {**CALL, "env": env}
     yield f"{name}-answer-tool", {**RETAIN, "env": env, "replies": [converse(tool("json_tool_call", {"facts": []}), stop="tool_use")]}
