@@ -346,7 +346,7 @@ def _engine(env):
     cfg_mod = _hs("config")
     saved_env, saved_cache = dict(os.environ), cfg_mod._config_cache
     os.environ.clear()
-    os.environ.update(env)
+    os.environ.update(env, LITELLM_OFFLINE_MODE="true")
     try:
         cfg_mod._config_cache = cfg_mod.HindsightConfig.from_env()
         with contextlib.redirect_stdout(sys.stderr):

@@ -19,7 +19,7 @@ import urllib.parse
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "internal" / "llm" / "bedrock" / "models.json"
 sys.path.insert(0, str(ROOT / "tools" / "pyoracle"))
-os.environ["LITELLM_LOCAL_MODEL_COST_MAP"] = "True"
+os.environ["LITELLM_OFFLINE_MODE"] = "true"
 
 import logging  # noqa: E402
 

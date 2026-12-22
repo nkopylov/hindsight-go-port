@@ -142,7 +142,7 @@ async def _run(a, model):
     ocl = _hs("engine.providers.openai_compatible_llm")
     impls = [ocl, _hs("engine.providers.openai_responses_llm"), _hs("engine.providers.gemini_llm"), _hs("engine.providers.litellm_llm")]
     if _arg(a, "env", dict).get("HINDSIGHT_API_LLM_PROVIDER") == "bedrock":
-        os.environ["LITELLM_LOCAL_MODEL_COST_MAP"] = "True"
+        os.environ["LITELLM_OFFLINE_MODE"] = "true"
         import litellm  # noqa: F401 - its price list is read on import and must be the packaged one
     replies = _arg(a, "replies", list)
     if not replies:
@@ -181,7 +181,7 @@ async def _run(a, model):
         pathlib.Path(folder.name, name).write_text(json.dumps(content))
     saved_env, saved_cache = dict(os.environ), cfg_mod._config_cache
     os.environ.clear()
-    os.environ.update({k: fill(v) for k, v in _arg(a, "env", dict).items()})
+    os.environ.update({k: fill(v) for k, v in _arg(a, "env", dict).items()}, LITELLM_OFFLINE_MODE="true")
     llm = None
     out = {"content": None, "usage": None, "error": None}
     try:

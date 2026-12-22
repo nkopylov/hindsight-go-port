@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 )
@@ -71,7 +72,7 @@ func TestCredentialsRefresh(t *testing.T) {
 		if r.URL.Path == "/creds" {
 			asked++
 			_, _ = fmt.Fprintf(w, `{"AccessKeyId": "id-%d", "SecretAccessKey": "s", "Token": "t", "Expiration": %q}`, asked,
-				time.Now().Add(time.Second).UTC().Format(time.RFC3339))
+				clock.Real{}.Now().Add(time.Second).UTC().Format(time.RFC3339))
 			return
 		}
 		_, id, _ := strings.Cut(r.Header.Get("Authorization"), "Credential=")

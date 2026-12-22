@@ -6,15 +6,13 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"os"
 	"slices"
 	"strings"
 	"sync"
-	"time"
 
 	"golang.org/x/oauth2"
-	"golang.org/x/oauth2/google"
 
+	"github.com/nkopylov/hindsight-go-port/internal/googleauth"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/openaicompat"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
@@ -28,8 +26,6 @@ const (
 	vertexBaseURLEnv    = "GOOGLE_VERTEX_BASE_URL"
 	vertexAPIVersion    = "v1beta1"
 	vertexDefaultRegion = "us-central1"
-	quotaProjectEnv     = "GOOGLE_CLOUD_QUOTA_PROJECT"
-	cloudPlatformScope  = "https://www.googleapis.com/auth/cloud-platform"
 	tokenAttempts       = 3
 )
 
@@ -71,44 +67,32 @@ func (v *Vertex) modelPath(model string) string {
 
 // signIn holds the credentials of a Vertex AI provider. The default ones are looked up on the first request.
 type signIn struct {
-	ctx context.Context
-
-	mu           sync.Mutex
-	source       oauth2.TokenSource
-	quotaProject string
+	mu    sync.Mutex
+	creds *googleauth.Credentials
 }
 
-func newSignIn(keyFile string, timeout float64) (*signIn, error) {
-	client := &http.Client{Timeout: time.Duration(timeout * float64(time.Second))}
-	s := &signIn{ctx: context.WithValue(context.Background(), oauth2.HTTPClient, client)}
+func newSignIn(keyFile string) (*signIn, error) {
 	if keyFile == "" {
-		return s, nil
+		return &signIn{}, nil
 	}
-	key, err := os.ReadFile(keyFile)
+	creds, err := googleauth.Load(context.Background(), keyFile)
 	if err != nil {
-		return nil, fmt.Errorf("HINDSIGHT_API_LLM_VERTEXAI_SERVICE_ACCOUNT_KEY: %w", err)
+		return nil, fmt.Errorf("HINDSIGHT_API_LLM_VERTEXAI_SERVICE_ACCOUNT_KEY: %w", errors.Unwrap(err))
 	}
-	creds, err := google.CredentialsFromJSONWithType(s.ctx, key, google.ServiceAccount, cloudPlatformScope)
-	if err != nil {
-		return nil, fmt.Errorf("HINDSIGHT_API_LLM_VERTEXAI_SERVICE_ACCOUNT_KEY: %w", err)
-	}
-	s.source = creds.TokenSource
-	return s, nil
+	return &signIn{creds: creds}, nil
 }
 
-func (s *signIn) tokenSource() (oauth2.TokenSource, error) {
+func (s *signIn) credentials(ctx context.Context) (*googleauth.Credentials, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.source == nil {
-		creds, err := google.FindDefaultCredentials(s.ctx, cloudPlatformScope)
+	if s.creds == nil {
+		creds, err := googleauth.Load(ctx, "")
 		if err != nil {
-			return nil, openaicompat.PyError("DefaultCredentialsError", err.Error())
+			return nil, openaicompat.PyError("DefaultCredentialsError", errors.Unwrap(err).Error())
 		}
-		file, _ := pyjson.Loads(creds.JSON)
-		quota, _ := get(file, "quota_project_id").(string)
-		s.source, s.quotaProject = creds.TokenSource, cmp.Or(os.Getenv(quotaProjectEnv), quota)
+		s.creds = creds
 	}
-	return s.source, nil
+	return s.creds, nil
 }
 
 var retriedTokenStatuses = []int{http.StatusRequestTimeout, http.StatusTooManyRequests, http.StatusInternalServerError, http.StatusServiceUnavailable}
@@ -127,18 +111,18 @@ func refreshError(refused *oauth2.RetrieveError) error {
 
 // vertexHeaders adds the sign-in headers of a request, with a token that is still valid, to h.
 func (l *LLM) vertexHeaders(ctx context.Context, h http.Header) error {
-	source, err := l.signIn.tokenSource()
+	creds, err := l.signIn.credentials(ctx)
 	if err != nil {
 		return err
 	}
-	var token *oauth2.Token
+	var auth http.Header
 	for attempt := range tokenAttempts {
-		if token, err = source.Token(); err == nil {
+		if auth, err = creds.Header(); err == nil {
 			break
 		}
 		var refused *oauth2.RetrieveError
 		if !errors.As(err, &refused) {
-			return &llm.TransportError{Class: "TransportError", Msg: err.Error(), Err: err}
+			return &llm.TransportError{Class: "TransportError", Msg: errors.Unwrap(err).Error(), Err: err}
 		}
 		if attempt == tokenAttempts-1 || !slices.Contains(retriedTokenStatuses, refused.Response.StatusCode) {
 			return refreshError(refused)
@@ -147,8 +131,8 @@ func (l *LLM) vertexHeaders(ctx context.Context, h http.Header) error {
 			return err
 		}
 	}
-	h.Set("Authorization", "Bearer "+token.AccessToken)
-	if p := l.signIn.quotaProject; p != "" {
+	h.Set("Authorization", auth.Get("Authorization"))
+	if p := creds.QuotaProject; p != "" {
 		h.Set("X-Goog-User-Project", p)
 	}
 	return nil

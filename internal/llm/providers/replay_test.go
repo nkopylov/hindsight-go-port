@@ -7,7 +7,6 @@ import (
 	"crypto/rsa"
 	"crypto/x509"
 	"encoding/base64"
-	"encoding/json"
 	"encoding/pem"
 	"errors"
 	"fmt"
@@ -548,13 +547,4 @@ func TestGoldenProviders(t *testing.T) {
 			}
 		})
 	}
-}
-
-func decodeArgs(t *testing.T, args any) *pyjson.OrderedMap {
-	t.Helper()
-	raw, err := json.Marshal(args)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return decode(t, raw).(*pyjson.OrderedMap)
 }

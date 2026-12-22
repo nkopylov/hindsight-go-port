@@ -16,6 +16,7 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/harness/oracle"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/oracle/oracletest"
+	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 )
 
 type dict = map[string]any
@@ -312,4 +313,13 @@ func TestOracleProviders(t *testing.T) {
 			t.Logf("target providers.call %s: %d cases, %d mismatches, %d without a Converse request", name, n, mismatches, elsewhere)
 		})
 	}
+}
+
+func decodeArgs(t *testing.T, args any) *pyjson.OrderedMap {
+	t.Helper()
+	raw, err := json.Marshal(args)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return decode(t, raw).(*pyjson.OrderedMap)
 }

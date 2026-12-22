@@ -10,7 +10,6 @@ import (
 	"net/http"
 	"regexp"
 	"strings"
-	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
@@ -72,7 +71,7 @@ func (l *LLM) post(ctx context.Context, body *pyjson.OrderedMap) (int, []byte, e
 		return 0, nil, err
 	}
 	r.Header.Set("Content-Type", "application/json")
-	if err := l.auth.authorize(ctx, r, payload, time.Now()); err != nil {
+	if err := l.auth.authorize(ctx, r, payload, clock.Real{}.Now()); err != nil {
 		return 0, nil, err
 	}
 	for _, h := range l.opts.DefaultHeaders {

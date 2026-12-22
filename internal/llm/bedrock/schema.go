@@ -283,7 +283,7 @@ func withoutNull(v any) any {
 			list, isList := sub.([]any)
 			named, isMap := sub.(schema)
 			switch {
-			case sub == nil && !(value && admits):
+			case sub == nil && (!value || !admits):
 				continue
 			case value:
 			case isList && (k == "enum" || k == "examples"):

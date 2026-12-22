@@ -154,7 +154,7 @@ func New(o Options) (*LLM, error) {
 	}
 	l := &LLM{name: name, opts: o, endpoint: base.String(), extra: extra}
 	if o.Vertex != nil {
-		if l.signIn, err = newSignIn(o.Vertex.KeyFile, o.Timeout); err != nil {
+		if l.signIn, err = newSignIn(o.Vertex.KeyFile); err != nil {
 			return nil, err
 		}
 	}
