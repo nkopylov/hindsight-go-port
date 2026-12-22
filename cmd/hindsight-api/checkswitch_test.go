@@ -15,14 +15,15 @@ func TestCheckSwitchNamesEverySetting(t *testing.T) {
 		"HINDSIGHT_API_EMBEDDINGS_PROVIDER=cohere",
 		"HINDSIGHT_API_EMBEDDINGS_COHERE_API_KEY=secretkey",
 		"HINDSIGHT_API_RETAIN_LLM_API_KEY=azure-entra",
-		"HINDSIGHT_API_LLM_1_PROVIDER=openai",
+		"HINDSIGHT_API_LLM_1_PROVIDER=vertexai",
+		`HINDSIGHT_API_LLM_STRATEGY={"mode":"failover"}`,
 	}, &out, &out)
 	got := out.String()
 	if code != 1 {
 		t.Errorf("exit %d", code)
 	}
 	for _, w := range []string{"bedrock", "HINDSIGHT_API_REFLECT_LLM_PROVIDER: ", "cohere", "HINDSIGHT_API_RETAIN_LLM_API_KEY=azure-entra",
-		"LOSE  HINDSIGHT_API_LLM_1_PROVIDER", "note  not checked: ", "Not yet: solve the 4 STOP above first."} {
+		"STOP  HINDSIGHT_API_LLM_1_PROVIDER: ", "LOSE  HINDSIGHT_API_EMBEDDINGS_COHERE_API_KEY", "note  not checked: ", "Not yet: solve the 5 STOP above first."} {
 		if !strings.Contains(got, w) {
 			t.Errorf("missing %q", w)
 		}

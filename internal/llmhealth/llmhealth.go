@@ -3,7 +3,6 @@
 package llmhealth
 
 import (
-	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -14,6 +13,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/llm/providers"
 )
 
 // Statuses of LlmOperationHealth.
@@ -113,68 +113,24 @@ func IsAuthError(err error) bool {
 	return false
 }
 
-// Builder builds the implementation for a config whose global LLM settings are the operation's;
-// timeout is the operation's call timeout.
-type Builder func(c *config.Config, timeout *float64) (llm.Interface, error)
-
-type overrides struct {
-	provider, apiKey, model, baseURL, effort, affinity *string
-	extraBody                                          config.JSON
-	timeout                                            *float64
-}
-
-// Operations resolves the LLM of retain, consolidation and reflect: each setting is the
-// operation's own when set and non-empty, else the global one.
-func Operations(c *config.Config, build Builder) []Operation {
-	s := &c.Static
-	d := llm.ResolveOperationDefaults(s)
-	groups := []struct {
-		name string
-		o    overrides
-	}{
-		{"retain", overrides{s.RetainLLMProvider, s.RetainLLMAPIKey, s.RetainLLMModel, s.RetainLLMBaseURL,
-			s.RetainLLMReasoningEffort, s.RetainLLMCacheAffinity, s.RetainLLMExtraBody, d.Retain.Timeout}},
-		{"consolidation", overrides{s.ConsolidationLLMProvider, s.ConsolidationLLMAPIKey, s.ConsolidationLLMModel,
-			s.ConsolidationLLMBaseURL, s.ConsolidationLLMReasoningEffort, s.ConsolidationLLMCacheAffinity,
-			s.ConsolidationLLMExtraBody, d.Consolidation.Timeout}},
-		{"reflect", overrides{s.ReflectLLMProvider, s.ReflectLLMAPIKey, s.ReflectLLMModel, s.ReflectLLMBaseURL,
-			s.ReflectLLMReasoningEffort, s.ReflectLLMCacheAffinity, s.ReflectLLMExtraBody, d.Reflect.Timeout}},
-	}
-	ops := make([]Operation, 0, len(groups))
-	for _, g := range groups {
-		oc := *c
-		st := &oc.Static
-		st.LLMProvider = deref(or(g.o.provider, &s.LLMProvider))
-		st.LLMAPIKey = or(g.o.apiKey, s.LLMAPIKey)
-		st.LLMModel = deref(or(g.o.model, &s.LLMModel))
-		st.LLMBaseURL = or(g.o.baseURL, s.LLMBaseURL)
-		st.LLMReasoningEffort = or(g.o.effort, s.LLMReasoningEffort)
-		st.LLMCacheAffinity = or(g.o.affinity, s.LLMCacheAffinity)
-		if jsonTruthy(g.o.extraBody) {
-			st.LLMExtraBody = g.o.extraBody
-		}
-		timeout := g.o.timeout
-		ops = append(ops, Operation{Name: g.name, LLM: LLM{
-			Provider: strings.ToLower(st.LLMProvider), Model: st.LLMModel,
-			BaseURL: deref(st.LLMBaseURL), APIKey: deref(st.LLMAPIKey),
+// Operations are retain, consolidation and reflect with their LLM; build makes an operation's.
+func Operations(c *config.Config, build func(op string) (*llm.Provider, error)) []Operation {
+	var ops []Operation
+	for _, op := range []string{providers.Retain, providers.Consolidation, providers.Reflect} {
+		s := &providers.ForOperation(c, op).Static
+		ops = append(ops, Operation{Name: op, LLM: LLM{
+			Provider: strings.ToLower(s.LLMProvider), Model: s.LLMModel, BaseURL: deref(s.LLMBaseURL), APIKey: deref(s.LLMAPIKey),
 			Verify: func(ctx context.Context) error {
-				impl, err := build(&oc, timeout)
+				p, err := build(op)
 				if err != nil {
 					return err
 				}
-				defer func() { _ = impl.Cleanup() }()
-				return impl.VerifyConnection(ctx)
+				defer p.Cleanup()
+				return p.VerifyConnection(ctx)
 			},
 		}})
 	}
 	return ops
-}
-
-func or(v, fallback *string) *string {
-	if v != nil && *v != "" {
-		return v
-	}
-	return fallback
 }
 
 func deref(p *string) string {
@@ -182,12 +138,4 @@ func deref(p *string) string {
 		return ""
 	}
 	return *p
-}
-
-func jsonTruthy(raw config.JSON) bool {
-	switch string(bytes.TrimSpace(raw)) {
-	case "", "null", "{}", "[]", "false", "0", `""`:
-		return false
-	}
-	return true
 }
