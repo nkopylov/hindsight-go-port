@@ -30,7 +30,7 @@ What is missing today: [Differences from Hindsight](README.md#differences-from-h
 
 - [ ] A supported setup where this port and the Python server share one database. The port serves what it has;
       requests and background tasks it lacks go to Python. You can switch before every feature is ported, at the
-      price of running both servers.
+      price of running both servers. [Plan](docs/plan/side-by-side-0.7.0.md).
 
 ## Later, one feature per release
 
