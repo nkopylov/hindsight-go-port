@@ -723,7 +723,7 @@ var Routes = []Route{
 		Path: "/v1/default/banks/{bank_id}/files/retain", Template: "/v1/default/banks/{bank_id}/files/retain", Regex: "^/v1/default/banks/(?P<bank_id>[^/]+)/files/retain$", InSchema: true, StatusCode: 0,
 		ResponseModel: "FileRetainResponse", BodyModel: "Body_file_retain", Query: nil, PathParams: []string{"bank_id"},
 		Body: []string{"files", "request"}, HasBodyModel: true, ReportsUnknown: true, Admission: "", Precheck: "files_retain",
-		Phase: "deferred", Status: "deferred-404"},
+		Phase: "1.4.0", Status: "implemented"},
 	{Index: 144, Kind: "UnknownParamsRoute", Name: "api_clear_bank_memories", OperationID: "clear_bank_memories", Methods: []string{"DELETE"}, Allow: "DELETE",
 		Path: "/v1/default/banks/{bank_id}/memories", Template: "/v1/default/banks/{bank_id}/memories", Regex: "^/v1/default/banks/(?P<bank_id>[^/]+)/memories$", InSchema: true, StatusCode: 0,
 		ResponseModel: "DeleteResponse", BodyModel: "", Query: []string{"type"}, PathParams: []string{"bank_id"},

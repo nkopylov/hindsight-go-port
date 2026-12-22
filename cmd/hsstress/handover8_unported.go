@@ -21,8 +21,8 @@ import (
 // Operation types that only the Python worker runs, and those of them a plain request to Python
 // queues (the imports need an archive, the index maintenance a threshold).
 var (
-	unported       = []string{"file_convert_retain", "import_documents", "export_documents", "export_bank", "import_bank", "clone_bank", "vector_index_maintenance", "knowledge_ingest"}
-	unportedQueued = []string{"clone_bank", "export_bank", "export_documents", "file_convert_retain", "knowledge_ingest"}
+	unported       = []string{"import_documents", "export_documents", "export_bank", "import_bank", "clone_bank", "vector_index_maintenance", "knowledge_ingest"}
+	unportedQueued = []string{"clone_bank", "export_bank", "export_documents", "knowledge_ingest"}
 )
 
 func upload(field, filename, request string) (body []byte, contentType string) {
@@ -66,7 +66,6 @@ func (f *fleet8) unportedRequests(ctx context.Context, b string) error {
 		path, contentType string
 		body              []byte
 	}{
-		{bank + "/files/retain", filesType, files},
 		{bank + "/document-transfer/export", js, nil},
 		{bank + "/document-transfer", archiveType, archive},
 		{bank + "/transfer/export", js, nil},
@@ -92,7 +91,7 @@ func (f *fleet8) unportedRequests(ctx context.Context, b string) error {
 
 	var queued []string
 	if err := f.db.QueryRow(ctx, `SELECT coalesce(array_agg(DISTINCT operation_type ORDER BY operation_type), '{}') FROM public.async_operations
-		WHERE operation_type = ANY($1) OR task_payload ? '_file_metadata'`, unported).Scan(&queued); err != nil {
+		WHERE operation_type = ANY($1)`, unported).Scan(&queued); err != nil {
 		return err
 	}
 	f.notes["queued_for_python_only"] = strings.Join(queued, ",")

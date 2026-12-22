@@ -129,7 +129,7 @@ DELETE	/v1/default/banks/{bank_id}/webhooks/{webhook_id}	4	implemented
 PATCH	/v1/default/banks/{bank_id}/webhooks/{webhook_id}	4	implemented
 GET	/v1/default/banks/{bank_id}/webhooks/{webhook_id}/deliveries	4	implemented
 POST	/v1/default/banks/{bank_id}/memories	2	implemented
-POST	/v1/default/banks/{bank_id}/files/retain	deferred	deferred-404
+POST	/v1/default/banks/{bank_id}/files/retain	1.4.0	implemented
 DELETE	/v1/default/banks/{bank_id}/memories	1	implemented
 GET	/v1/default/banks/{bank_id}/audit-logs	1	implemented
 GET	/v1/default/banks/{bank_id}/audit-logs/stats	1	implemented

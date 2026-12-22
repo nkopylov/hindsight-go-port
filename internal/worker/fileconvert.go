@@ -169,7 +169,7 @@ func (x *Executor) recordUploadedFile(ctx context.Context, t *Task, bankID strin
 	}
 	defer c.Release()
 	var id string
-	err = c.QueryRow(ctx, "UPDATE "+x.Engine.Names.Table(ctx, "documents")+
+	err = c.QueryRow(ctx, "UPDATE "+x.Engine.Names.StoreTable(ctx, "documents")+
 		" SET file_storage_key = $3, file_original_name = $4, file_content_type = $5, updated_at = NOW()"+
 		" WHERE id = $1 AND bank_id = $2 RETURNING id", doc, bankID, key, name, contentType).Scan(&id)
 	if errors.Is(err, pgx.ErrNoRows) {
