@@ -7,6 +7,7 @@ import (
 	"net/http"
 
 	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
+	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/directives"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
@@ -16,6 +17,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/binding"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/errmap"
 	"github.com/nkopylov/hindsight-go-port/internal/mentalmodels"
+	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/reflect"
 	"github.com/nkopylov/hindsight-go-port/internal/reflect/tools"
@@ -177,7 +179,10 @@ func (rf *reflecter) reflect(w http.ResponseWriter, r *http.Request, b *binding.
 		toolCalls, _ = inc.Get("tool_calls")
 	}
 
+	started := clock.MonoNow()
 	res, err := rf.svc.Reflect(r.Context(), req)
+	rf.s.d.Metrics.RecordOperation(r.Context(), metrics.Operation{Name: "reflect", Source: "api", BankID: bankID, Budget: req.Budget,
+		Duration: clock.Since(started), Outcome: operationOutcome(r.Context(), err)})
 	if err != nil {
 		writeReflectError(w, r, bankID, err)
 		return

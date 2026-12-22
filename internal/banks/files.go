@@ -24,9 +24,13 @@ func keySegment(value string) string {
 	return b.String()
 }
 
-// bankStoragePrefix is the key prefix of every file the bank stores in the request's tenant.
+// StoragePrefix is the key prefix of every file the bank stores in the tenant's schema.
+func StoragePrefix(schema, bankID string) string {
+	return "tenants/" + keySegment(schema) + "/banks/" + keySegment(bankID) + "/"
+}
+
 func (s *Service) bankStoragePrefix(ctx context.Context, bankID string) string {
-	return "tenants/" + keySegment(s.e.Names.Schema(ctx)) + "/banks/" + keySegment(bankID) + "/"
+	return StoragePrefix(s.e.Names.Schema(ctx), bankID)
 }
 
 func likePattern(prefix string) string {

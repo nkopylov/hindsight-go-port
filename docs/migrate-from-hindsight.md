@@ -12,6 +12,32 @@ The steps:
 
 ## 1. Check before you start
 
+One command checks most of this section. It reads your settings and your database, changes nothing, and works while
+Hindsight runs. Start it with the environment of your server, in the directory you start the server from:
+
+```sh
+hindsight-api check-switch
+```
+
+For a service, use `--env-file` and `--working-dir` [as with `check-config`](#configuration). With Docker:
+
+```sh
+docker run --rm --network host --env-file hindsight.env ghcr.io/nkopylov/hindsight-go-port check-switch
+```
+
+Each line starts with one of these words:
+
+| Word | Meaning |
+|---|---|
+| `STOP` | the port would refuse to start, or tasks would fail. Solve it first |
+| `LOSE` | something you use is missing here: a setting, knowledge banks, attachments, or an export, import, clone or file upload of the last 30 days |
+| `note` | worth knowing: a migration, or session turns that will be deleted |
+| `ok` | checked, nothing to do |
+
+It exits with 0 when you can switch and 1 when something says `STOP` or the database could not be read. It cannot see
+which routes and MCP tools your clients call, and it does not test your models or keys. The rest of this section
+explains what it looks at.
+
 ### Version and schema
 
 Find the schema revision of your database:
@@ -102,16 +128,19 @@ The full list is in [`deviations.md`](deviations.md), and each route's status in
 
 Some of these are refused at startup, and [others are ignored with a warning](#settings-that-are-ignored).
 
-`hindsight-admin` has `backup`, `restore`, `worker-status`, `decommission-worker` and `decommission-workers`. For
-`rename-bank`, `repair-bank`, `reembed`, `export-bank`, `import-bank` and the others, use the one of Hindsight
-1.4.0.
-`/metrics` has the HTTP request series only: dashboards and alerts on operations, LLM calls and tokens, the
-database pool or the process find no data.
+`hindsight-admin` has `backup`, `restore`, `run-db-migration`, `repair-bank`, `rename-bank`, `reembed`,
+`worker-status`, `decommission-worker` and `decommission-workers`, with the arguments, output and exit codes of
+Hindsight's. For `export-bank`, `import-bank` and `repair-knowledge-bank`, use the one of Hindsight 1.4.0. Also use
+Hindsight's for `rename-bank` and `repair-bank --attachments` if your files are in S3, GCS or Azure: the port refuses
+these two then, before it changes anything. The differences are in
+[`reports/admin-commands.md`](reports/admin-commands.md).
+
+`/metrics` and JSON logs keep the original's names and fields: see [Metrics and logs](#metrics-and-logs).
 
 The worker runs 7 of Hindsight's 15 task types: `retain` (`batch_retain`), `graph_maintenance`, `consolidation`,
 `refresh_mental_model`, `webhook_delivery`, `session_sync` and `delete_documents`. A queued task of another type
-fails with `task type ... is not ported yet`. This query lists the ones waiting in your queue; it should return
-no row before you switch:
+fails with `task type ... is not ported yet`. `check-switch` names the ones waiting in your queue, and so does this
+query; it should return no row before you switch:
 
 ```sql
 SELECT operation_type, status, count(*) FROM async_operations
@@ -145,7 +174,7 @@ For a service, name its environment files and its working directory instead:
 `check-config --env-file /etc/hindsight.env --working-dir /srv/hindsight`. These files are read as systemd reads
 `EnvironmentFile=`: `KEY=VALUE` lines, and a line that starts with `export` is skipped.
 
-`check-config` prints the first setting it refuses, or `ok` after a warning for each setting that has no effect.
+`check-config` prints the settings it refuses, or `ok` after a warning for each setting that has no effect.
 
 These are refused, by `check-config` and at startup before the database is touched. Remove them:
 - `HINDSIGHT_API_DATABASE_BACKEND=oracle`: the port runs on Postgres only;
@@ -153,6 +182,36 @@ These are refused, by `check-config` and at startup before the database is touch
 - `HINDSIGHT_API_RETAIN_ENTITY_LOOKUP` other than `trigram`, the default;
 - `HINDSIGHT_API_TOKENIZER_ENCODING` other than `o200k_base`, the default, and `cl100k_base`;
 - `HINDSIGHT_API_RETAIN_MAX_CONCURRENT` below 1.
+
+#### Metrics and logs
+
+`/metrics` of the server and of the worker has the series of Hindsight 1.4.0 with the same names, labels and
+histogram buckets. Every metric in Hindsight's three Grafana dashboards is there. The settings
+`METRICS_INCLUDE_BANK_ID`, `METRICS_INCLUDE_TENANT`, `METRICS_BACKLOG_ENABLED`, `METRICS_WORKER_LABEL`,
+`RECALL_DIAGNOSTIC_PHASES` and `RECALL_PHASE_SAMPLE_EVERY` work as in Hindsight.
+
+These are missing:
+- `hindsight_event_loop_...`, `python_gc_...`, `python_info`: they describe the Python runtime;
+- the series of knowledge banks and of custom extensions, which the port does not have;
+- `hindsight_recall_phase_duration_seconds` for the phases `mw_and_routing`, `backend_acquisition` and
+  `hydrate_results`: the port has no such steps. `http_to_handler` still covers everything before the handler;
+- in `target_info`, the labels that describe the Python OpenTelemetry SDK.
+
+A few values mean something else in another runtime: `hindsight_process_threads` counts the operating system's
+threads, and memory and CPU are those of a smaller process, so check alert thresholds on them.
+
+If you upgrade from a version of the port before 0.5: the gauge of requests in progress was named
+`hindsight_http_requests_in_progress`. It is `hindsight_http_requests_in_progress_requests` now, as in Hindsight.
+
+With `LOG_FORMAT=json` every log line is a JSON object on stdout with `severity`, `message`, `timestamp`, `logger`
+and, inside a request, `tenant`; `LOG_JSON_FIELDS` picks some of them. Three differences:
+- the texts of the messages are the port's own;
+- `logger` names the port's part of the code, for example `hindsight_api.worker` instead of
+  `hindsight_api.worker.poller`;
+- there is no `exception` field: the error is in the message.
+
+As in Hindsight, the worker's few start and stop messages stay plain text on stdout, and so does the reason of a
+failed start on stderr. Without the setting, logs are text (`time=... level=... msg=...`) on stderr.
 
 #### Settings that are ignored
 
@@ -166,8 +225,7 @@ have set, except those with their default value or switched off. All start with 
 | `READ_DATABASE_URL`, `READ_DB_POOL_...` | recall reads from the main database |
 | `DATABASE_CONNECT_HOOK` | no rotating database password (IAM, Entra): the password in the URL is used |
 | `OTEL_...` | no traces |
-| `METRICS_...`, `RECALL_DIAGNOSTIC_PHASES`, `LOOP_LAG_...`, `LOOP_WATCHDOG_...`, `PROFILE` | no such metrics or diagnostics |
-| `LOG_FORMAT=json`, `LOG_JSON_FIELDS` | logs stay text (`time=... level=... msg=...`), on stderr |
+| `LOOP_LAG_...`, `LOOP_WATCHDOG_...`, `PROFILE` | no such diagnostics |
 | `ENABLE_KB`, `KB_...`, `ENABLE_FILE_UPLOAD_API`, `FILE_...`, `VLM_...`, `ENABLE_DOCUMENT_EXPORT_API`, `ENABLE_DOCUMENT_IMPORT_API` | the features stay off |
 | `EMBEDDINGS_LOCAL_FORCE_CPU`, `..._TRUST_REMOTE_CODE`, `RERANKER_LOCAL_FP16`, `..._BUCKET_BATCHING`, `..._BATCH_SIZE`, `LOCAL_MODELS_SHARED` | local models always run on the CPU with the server's own code, without batches |
 | `EXTENSION_PASSTHROUGH_HEADERS`, `MIGRATION_ISOLATION`, `MIGRATION_CONCURRENCY` | nothing in the port uses them |
@@ -238,7 +296,7 @@ Your production database is not touched.
    ```
 
    With Docker, the same with `docker run --rm -p 8890:8888 --env-file hindsight.env -e HINDSIGHT_API_DATABASE_URL=...
-   -e HINDSIGHT_API_WORKER_ENABLED=false ghcr.io/nkopylov/hindsight-go-port:0.4.0`. If your database is below
+   -e HINDSIGHT_API_WORKER_ENABLED=false ghcr.io/nkopylov/hindsight-go-port:0.5.0`. If your database is below
    1.3.3, the log shows `Running upgrade ...` lines: the copy is now at 1.3.3.
 
 3. **Compare recall.** Put queries your agents ask in `queries.txt`, one per line, and compare the ids that each
@@ -307,7 +365,7 @@ If you run upstream's `external-pg` Compose file, change the `hindsight` service
 
 ```yaml
   hindsight:
-    image: ghcr.io/nkopylov/hindsight-go-port:0.4.0
+    image: ghcr.io/nkopylov/hindsight-go-port:0.5.0
     ports:
       - "8888:8888"          # for the UI on 9999, add the ui service of this repo's Compose file
     environment:

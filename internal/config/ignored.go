@@ -19,10 +19,8 @@ var ignored = []struct {
 	{"there is no read replica, recall reads from the main database", []string{"READ_DATABASE_URL", "READ_DB_POOL_*"}},
 	{"there is no hook for new connections, the password in the database URL is used", []string{"DATABASE_CONNECT_HOOK"}},
 	{"there is no tracing", []string{"OTEL_*"}},
-	{"these metrics are not available", []string{"METRICS_*", "RECALL_DIAGNOSTIC_PHASES", "RECALL_PHASE_SAMPLE_EVERY"}},
 	{"these diagnostics are not available", []string{"PROFILE", "LOOP_LAG_*", "LOOP_WATCHDOG_*", "LLM_HTTP_LOG_LEVEL", "LLM_DEBUG_DUMP_4XX",
 		"DB_ACQUIRE_WARN_THRESHOLD_MS"}},
-	{"the log is always text", []string{"LOG_FORMAT", "LOG_JSON_FIELDS"}},
 	{"knowledge banks are not available", []string{"ENABLE_KB", "KB_*", "REFLECT_KB_*"}},
 	{"file upload and document export and import are not available", []string{"ENABLE_FILE_UPLOAD_API", "ENABLE_DOCUMENT_EXPORT_API",
 		"ENABLE_DOCUMENT_IMPORT_API", "FILE_PARSER*", "FILE_CONVERSION_*", "FILE_DELETE_AFTER_RETAIN", "FILE_STORAGE_[^T]*"}},
@@ -67,7 +65,7 @@ func Ignored(environ []string) []string {
 	byReason := map[string][]string{}
 	for k, v := range newParser(environ).vars {
 		why := ignoredReason(k)
-		if why == "" || slices.Contains([]string{"", "0", "false", "no", "none", "off"}, strings.ToLower(strings.TrimSpace(v))) {
+		if why == "" || switchedOff(v) {
 			continue
 		}
 		p := newParser([]string{k + "=" + v})
@@ -87,4 +85,20 @@ func Ignored(environ []string) []string {
 		}
 	}
 	return out
+}
+
+func switchedOff(v string) bool {
+	return slices.Contains([]string{"", "0", "false", "no", "none", "off", "null", "[]", "{}"}, strings.ToLower(strings.TrimSpace(v)))
+}
+
+// IgnoredBankSetting is why the setting name of a bank's own configuration does nothing here with value; "" when it is
+// used, switched off or not a setting.
+func IgnoredBankSetting(name, value string) string {
+	if switchedOff(value) {
+		return ""
+	}
+	if name == "knowledge_banks" {
+		return "knowledge banks are not available"
+	}
+	return ignoredReason("HINDSIGHT_API_" + strings.ToUpper(name))
 }

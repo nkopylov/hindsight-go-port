@@ -525,6 +525,20 @@ func TestIntOf(t *testing.T) {
 	}
 }
 
+func TestTraceStepsThatStartInOneMillisecondKeepTheirOrder(t *testing.T) {
+	steps := traceSteps(&reflect.ReflectResult{
+		ToolTrace: []reflect.ToolCall{{Tool: "search_observations", StartedAtMS: 5, Seq: 1}, {Tool: "recall", StartedAtMS: 5, Seq: 3}},
+		LLMTrace:  []reflect.LLMCall{{Scope: "agent_1", StartedAtMS: 5}, {Scope: "agent_2", StartedAtMS: 5, Seq: 2}},
+	})
+	var kinds []string
+	for _, s := range steps {
+		kinds = append(kinds, s.Kind)
+	}
+	if got := strings.Join(kinds, " "); got != "agent_1 search_observations agent_2 recall" {
+		t.Fatal(got)
+	}
+}
+
 func TestATraceStepCarriesTokensOnlyForACallReflectBilled(t *testing.T) {
 	steps := traceSteps(&reflect.ReflectResult{LLMTrace: []reflect.LLMCall{
 		{Scope: "round_query", DurationMS: 3, StartedAtMS: 1, InputTokens: 40, OutputTokens: 5},

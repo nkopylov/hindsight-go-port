@@ -350,9 +350,7 @@ func (p *Pipeline) tryDelta(ctx context.Context, req Request, prep *Prep, change
 	for _, l := range allIDs {
 		total += len(l)
 	}
-	if total == 0 {
-		p.countDocumentUnits(ctx, &stream{bankID: req.BankID, docID: prep.DocumentID})
-	}
+	p.recordDocument(ctx, req.BankID, prep.DocumentID, total)
 	return &Result{MemoryIDs: allIDs, Usage: usage, ProcessedContentTokens: &processed}, nil
 }
 

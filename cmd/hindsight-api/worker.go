@@ -264,7 +264,7 @@ func runWorker(args, environ []string, stdout, stderr io.Writer) int {
 		_, _ = fmt.Fprintf(stderr, "hindsight-api worker: error: %v\n", err)
 		return 2
 	}
-	slog.SetDefault(slog.New(slog.NewTextHandler(stderr, &slog.HandlerOptions{Level: slogLevel(cfg.Static.LogLevel)})))
+	setLogger(environ, slogLevel(cfg.Static.LogLevel), stderr)
 	warnIgnored(environ)
 	filterCfg := cfg.Static
 	filterCfg.WorkerEnabled = true
@@ -300,7 +300,7 @@ func runWorker(args, environ []string, stdout, stderr io.Writer) int {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return 1
 	}
-	if err := checkModels(cfg, allow); err != nil {
+	if err := errors.Join(checkModels(cfg, allow)...); err != nil {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return exitStartup
 	}
@@ -329,6 +329,7 @@ func runWorker(args, environ []string, stdout, stderr io.Writer) int {
 	}()
 
 	cfg.Static.RunMigrationsOnStartup = false
+	reg := metrics.NewWith(metrics.FromConfig(metrics.ServiceWorker, &cfg.Static))
 	eng, emb, ce, started0, err := startEngine(ctx, cfg, environ, auth, clk)
 	if err != nil {
 		slog.Error("Worker startup failed", "error", err)
@@ -350,14 +351,16 @@ func runWorker(args, environ []string, stdout, stderr io.Writer) int {
 			closeWithin(eng.Close, workerEngineClose, workerCloseGrace)
 		}
 	}()
+	defer measureEngine(ctx, eng, reg)()
 	probeTrace := llmtrace.NewRecorder(&cfg.Static, func() *pool.Pool { return eng.Pool }, eng.Names, clk)
 	if err := retainruntime.VerifyStartupLLM(ctx, eng, clk, probeTrace); err != nil {
 		slog.Warn(fmt.Sprintf("LLM connection verification skipped: %v", err))
 	}
+	metrics.SetDefault(reg) // after the check call, which the original's worker does not count
 	_, _ = fmt.Fprintf(stdout, "Database connected: %s\n", cfg.Static.DatabaseURL)
 	_, _ = fmt.Fprintf(stdout, "No tenant extension configured, using schema: %s\n", cfg.Static.DatabaseSchema)
 
-	srv, err := handlers.New(handlers.Deps{Engine: eng, Config: cfg, Metrics: metrics.New(), Started: started, Embeddings: emb, Reranker: ce})
+	srv, err := handlers.New(handlers.Deps{Engine: eng, Config: cfg, Metrics: reg, Started: started, Embeddings: emb, Reranker: ce})
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return exitStartup
@@ -373,7 +376,7 @@ func runWorker(args, environ []string, stdout, stderr io.Writer) int {
 	maint.Archives = srv.Banks()
 	maint.Start(ctx)
 
-	app := &workerApp{workerID: workerID, state: poller, started: started, health: eng.HealthCheck, metrics: metrics.New()}
+	app := &workerApp{workerID: workerID, state: poller, started: started, health: eng.HealthCheck, metrics: reg}
 	addr := net.JoinHostPort(o.httpHost, strconv.Itoa(o.httpPort))
 	ln, err := net.Listen("tcp", addr)
 	if err != nil {

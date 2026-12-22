@@ -43,7 +43,7 @@ What these numbers mean:
   ([numbers](docs/benchmarks.md#the-release-v030)).
 - **Speed with a real model.** A real model takes seconds for retain and reflect, and both servers wait for it equally.
   What you save is the server's own part, tens of milliseconds per request.
-- **Under load** the gain in requests per second is smaller, 1.1 to 1.6 times, because Postgres does most of the work of a
+- **Under load** the gain in requests per second is smaller, 1.0 to 1.6 times, because Postgres does most of the work of a
   recall and becomes the limit. In one of two runs the slowest retains (p95) took longer than Python's.
 - **Memory.** The port keeps the date parser's language tables, the tokenizer and the date model in memory from the start.
 - **LongMemEval** shows no measurable difference: the verdicts agree on 49 of 50 questions. The questions are of one
@@ -67,8 +67,8 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
   with [Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference) and the `tei` providers.
   `openai` and `openrouter` embeddings and the Cohere-compatible rerankers work too, the other providers do not.
 - **Configuration** is the original's, `.env` file included. Settings of features that are not ported have no effect:
-  LLM failover, the decision model, a read replica, database password rotation, OpenTelemetry, JSON logs. The server
-  and `check-config` name the ones you have set.
+  LLM failover, the decision model, a read replica, database password rotation, OpenTelemetry. The server and
+  `check-config` name the ones you have set.
   [The list](docs/migrate-from-hindsight.md#settings-that-are-ignored).
 - **Schema.** A database from Hindsight 1.3.0 to 1.3.2 is migrated on start to the schema of 1.3.3 and 1.4.0 (one
   revision for both), and the step is one-way. An older one is refused (run Hindsight 1.3.0 once first), and so is
@@ -76,8 +76,13 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
 - **Background tasks.** The worker runs 7 of the 15 task types; the others belong to the features above.
 - **Web UI.** Not ported: Hindsight's own runs beside the port, in the all-in-one image or as a Compose profile
   ([how](docs/getting-started.md#web-ui)). It hides what the port does not have.
-- **Monitoring and errors.** `/metrics` has the HTTP series only, there is no OpenTelemetry tracing, log lines
-  differ, and MCP error texts and SSE framing come from the Go MCP SDK.
+- **Admin commands.** `hindsight-admin` has backup, restore, `run-db-migration`, `repair-bank`, `rename-bank`, `reembed`
+  and the worker commands, with Hindsight's arguments and exit codes. It lacks `export-bank`, `import-bank`,
+  `repair-knowledge-bank` and the login commands.
+- **Monitoring and errors.** `/metrics` has the original's series, and its Grafana dashboards work; missing are only
+  those of the Python runtime and of features not ported
+  ([the list](docs/migrate-from-hindsight.md#metrics-and-logs)). JSON logs have the original's fields, but the texts
+  of log lines differ. There is no OpenTelemetry tracing. MCP error texts and SSE framing come from the Go MCP SDK.
 - **Fixed here, still open upstream.** Seven bugs of the original, two of which lose data without an error: long texts
   queued without a `document_id` lose most of their facts, and a large synchronous retain of several documents loses
   appended text or keeps outdated facts. [The list](docs/migrate-from-hindsight.md#bugs-of-hindsight-that-are-fixed-here).
@@ -151,15 +156,18 @@ server.
 ## Coming from Hindsight
 
 [`docs/migrate-from-hindsight.md`](docs/migrate-from-hindsight.md) covers what to check first, how to test this
-server next to yours on a copy of your database, how to switch, and how to roll back.
+server next to yours on a copy of your database, how to switch, and how to roll back. `hindsight-api check-switch`
+does most of the check for you: it reads your settings and your database, changes nothing, and names what you use that
+is missing here.
 
 ## Status
 
-v0.4.0 (December 2026) follows Hindsight 1.4.0. Before each release the port is checked against the Python original:
+v0.5.0 (December 2026) follows Hindsight 1.4.0. Before each release the port is checked against the Python original:
 the same requests to both servers, the same scenarios with recorded model answers, and upstream's own system tests and
-SDK test suites (last run in full with the tests of 1.3.3: 446 of 446 required checks pass). One small production
-deployment, a personal assistant with one bank on a 4 GB host, has run on it alone since 2026-12-18. Expect rough
-edges at higher load.
+SDK test suites. Of the 569 system tests of 1.4.0, the 452 that do not need a missing feature all pass
+([report](docs/reports/systest-1.4.0.md)); the SDK suites were last run with 1.3.3. One small production
+deployment, a personal assistant with one bank on a 4 GB host, has run on it alone since 2026-12-18. Expect rough edges at
+higher load.
 
 ## More
 

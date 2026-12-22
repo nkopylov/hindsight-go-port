@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 2026-12-22, after v0.4.0. This is an order of work, not a promise: there are no dates, and it changes when
+Updated 2026-12-22, after v0.5.0. This is an order of work, not a promise: there are no dates, and it changes when
 users ask for something else.
 
 **The goal is that a Hindsight user can switch to this port without giving anything up.** The port uses the same
@@ -10,14 +10,14 @@ feature that is missing here. The roadmap removes those first and ports the larg
 What is missing today: [Differences from Hindsight](README.md#differences-from-hindsight). How large each piece is:
 [What is left to full parity](docs/plan/parity-gap.md).
 
-## 0.5.0: run it like Hindsight
+## 0.5.0: run it like Hindsight (done)
 
-- [ ] A check that answers "can I switch?": it reads your settings and your database and names everything you use
+- [x] A check that answers "can I switch?": it reads your settings and your database and names everything you use
       that the port does not have.
-- [ ] Metrics: the model calls, tokens, operations, queues, database pool and recall and retain phases that
-      Hindsight reports. Today only the HTTP series exist. Series about Python's event loop have no equivalent.
-- [ ] Logs in JSON (`HINDSIGHT_API_LOG_FORMAT=json`).
-- [ ] The admin commands `run-db-migration`, `repair-bank`, `rename-bank` and `reembed`.
+- [x] Metrics: the model calls, tokens, operations, queues, database pool and recall and retain phases that
+      Hindsight reports. Series about Python's event loop have no equivalent.
+- [x] Logs in JSON (`HINDSIGHT_API_LOG_FORMAT=json`).
+- [x] The admin commands `run-db-migration`, `repair-bank`, `rename-bank` and `reembed`.
 
 ## 0.6.0: your settings work
 

@@ -402,8 +402,22 @@ docker compose up -d --wait
 Or use `hindsight-admin backup FILE.zip` and `hindsight-admin restore FILE.zip`, with
 `HINDSIGHT_API_DATABASE_URL` set. Their files are interchangeable with the Python original's.
 
+**Other maintenance.** Run these with the server's settings (`docker compose exec hindsight hindsight-admin …`),
+after a backup:
+
+- `hindsight-admin rename-bank --from OLD --to NEW` gives a bank another id and keeps everything in it. Stop the
+  clients of the bank first. `--dry-run` shows what would move.
+- `hindsight-admin repair-bank --all` rebuilds missing vector indexes and removes observations whose source memory is
+  gone. `--dry-run` only reports.
+- `hindsight-admin reembed --schema public` moves the stored vectors to another embedding model. Run it with the
+  **new** model's `HINDSIGHT_API_EMBEDDINGS_*` settings (`docker compose exec -e NAME=VALUE …`) while
+  the server still runs with the old ones. Then restart the server with the new settings and run
+  `hindsight-admin reembed --schema public --finish`. Between the two, the database refuses new vectors from a
+  server on the old model. If the command is interrupted, run it again.
+- `hindsight-admin run-db-migration` applies the schema changes that the server otherwise applies at startup.
+
 **Upgrade.** The compose file runs the `latest` image unless `HINDSIGHT_VERSION` is set in `.env`. To control
-upgrades, pin a version (`HINDSIGHT_VERSION=0.4.0`). Then back up, change the version, and run
+upgrades, pin a version (`HINDSIGHT_VERSION=0.5.0`). Then back up, change the version, and run
 `docker compose pull && docker compose up -d --wait`. The server applies schema changes at startup. Release
 notes are on the [Releases](https://github.com/nkopylov/hindsight-go-port/releases) page.
 

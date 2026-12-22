@@ -12,6 +12,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/consolidation/core"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/jsonschema"
+	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	cprompts "github.com/nkopylov/hindsight-go-port/internal/prompts/consolidation"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors"
@@ -227,6 +228,7 @@ func (b *Batcher) ConsolidateBatch(ctx context.Context, memories []BatchMemory, 
 			return nil, err
 		}
 		class := ClassifyBatchFailure(err)
+		metrics.Default().RecordConsolidationBatchFailure(ctx, string(class), pyerrors.Class(err))
 		failed++
 		if class == Propagate {
 			slog.Warn(fmt.Sprintf("[CONSOLIDATION] LLM batch call for %s raised a non-batch failure (%s); propagating to "+

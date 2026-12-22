@@ -16,10 +16,12 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/db/dburl"
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings/dimension"
+	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 )
 
@@ -227,7 +229,11 @@ func (p *Pool) Acquire(ctx context.Context) (*Conn, error) {
 		actx, cancel = context.WithTimeout(ctx, p.opts.AcquireTimeout)
 		defer cancel()
 	}
+	m := metrics.Default()
+	m.BeginAcquire()
+	start := clock.MonoNow()
 	pc, err := p.pg.Acquire(actx)
+	m.EndAcquire(ctx, clock.Since(start), err == nil)
 	if err != nil {
 		if ctx.Err() == nil && errors.Is(err, context.DeadlineExceeded) {
 			return nil, fmt.Errorf("%w: %w", ErrAcquireTimeout, err)

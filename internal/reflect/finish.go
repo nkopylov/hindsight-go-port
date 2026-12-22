@@ -334,7 +334,7 @@ func (a *agent) deterministicTemperature() *float64 {
 func (a *agent) applyRewrite(rw lengthRewrite) {
 	a.usage = a.usage.Add(rw.usage)
 	ms := rw.duration.Milliseconds()
-	a.llmTrace = append(a.llmTrace, LLMCall{Scope: "final_rewrite", DurationMS: ms, StartedAtMS: a.nowMS() - ms,
+	a.traceLLM(LLMCall{Scope: "final_rewrite", DurationMS: ms, StartedAtMS: a.nowMS() - ms,
 		InputTokens: rw.usage.InputTokens, OutputTokens: rw.usage.OutputTokens})
 }
 
@@ -472,7 +472,7 @@ func (a *agent) tracked(ctx context.Context, prompt, scope, system string, tempe
 		return "", err
 	}
 	a.usage = a.usage.Add(u)
-	a.llmTrace = append(a.llmTrace, c)
+	a.traceLLM(c)
 	return s, nil
 }
 
@@ -531,7 +531,7 @@ func (a *agent) forcedFinalSynthesis(ctx context.Context, iterations int) (*Resu
 				return nil, m.err
 			}
 			a.usage = a.usage.Add(m.usage)
-			a.llmTrace = append(a.llmTrace, m.call)
+			a.traceLLM(m.call)
 			sections[i] = m.text
 		}
 		prompt := reflectp.ReducePrompt(p.Query, sections, p.Profile, p.Context, p.MaxTokens, p.OutputLanguage, p.AnswerAsDocument)

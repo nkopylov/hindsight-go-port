@@ -11,12 +11,14 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/audit"
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
+	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/admission"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apiresp"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/binding"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/errmap"
+	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	"github.com/nkopylov/hindsight-go-port/internal/prompts/preview"
 	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
@@ -245,6 +247,11 @@ func (rr *retainer) retain(w http.ResponseWriter, r *http.Request, b *binding.Bo
 	}
 	total := 0
 	var usage apiresp.TokenUsage
+	started := clock.MonoNow()
+	record := func(err error) {
+		rr.s.d.Metrics.RecordOperation(ctx, metrics.Operation{Name: "retain", Source: "api", BankID: bankID,
+			Duration: clock.Since(started), Outcome: operationOutcome(ctx, err)})
+	}
 	for _, g := range groups {
 		strategy := ""
 		if g.strategy != nil {
@@ -256,6 +263,7 @@ func (rr *retainer) retain(w http.ResponseWriter, r *http.Request, b *binding.Bo
 			err = context.Canceled
 		}
 		if err != nil {
+			record(err)
 			if ctx.Err() != nil {
 				slog.Info("[RETAIN CANCELLED] bank=" + bankID + " reason=client disconnected")
 				errmap.Write(w, errmap.New(499, "client disconnected"))
@@ -271,6 +279,7 @@ func (rr *retainer) retain(w http.ResponseWriter, r *http.Request, b *binding.Bo
 		usage.CachedTokens += int(res.Usage.CachedTokens)
 		usage.ThoughtsTokens += int(res.Usage.ThoughtsTokens)
 	}
+	record(nil)
 	writeModel(w, apiresp.RetainResponse{Success: true, BankID: bankID, ItemsCount: total, Usage: &usage})
 }
 
