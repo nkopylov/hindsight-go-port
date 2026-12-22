@@ -21,8 +21,8 @@ import (
 // Operation types that only the Python worker runs, and those of them a plain request to Python
 // queues (the index maintenance needs a threshold).
 var (
-	unported       = []string{"file_convert_retain", "vector_index_maintenance", "knowledge_ingest"}
-	unportedQueued = []string{"file_convert_retain", "knowledge_ingest"}
+	unported       = []string{"vector_index_maintenance", "knowledge_ingest"}
+	unportedQueued = []string{"knowledge_ingest"}
 )
 
 func upload(field, filename, request string) (body []byte, contentType string) {
@@ -57,7 +57,7 @@ func (f *fleet8) unportedRequests(ctx context.Context, b string) error {
 	defer func() { _ = front.Stop() }()
 
 	kb := b + "-kb"
-	bank, kbank := "/v1/default/banks/"+b, "/v1/default/knowledge-banks"
+	const kbank = "/v1/default/knowledge-banks"
 	files, filesType := upload("files", "note.txt", "{}")
 	const js = "application/json"
 	var answers []string
@@ -65,7 +65,6 @@ func (f *fleet8) unportedRequests(ctx context.Context, b string) error {
 		path, contentType string
 		body              []byte
 	}{
-		{bank + "/files/retain", filesType, files},
 		{kbank, js, []byte(`{"bank_id": "` + kb + `"}`)},
 		{kbank + "/" + kb + "/ingest", js, []byte(`{"items": [{"document_id": "d", "text": "Anna keeps the spare key."}], "async": true}`)},
 		{kbank + "/" + kb + "/files/ingest", filesType, files},
@@ -86,7 +85,7 @@ func (f *fleet8) unportedRequests(ctx context.Context, b string) error {
 
 	var queued []string
 	if err := f.db.QueryRow(ctx, `SELECT coalesce(array_agg(DISTINCT operation_type ORDER BY operation_type), '{}') FROM public.async_operations
-		WHERE operation_type = ANY($1) OR task_payload ? '_file_metadata'`, unported).Scan(&queued); err != nil {
+		WHERE operation_type = ANY($1)`, unported).Scan(&queued); err != nil {
 		return err
 	}
 	f.notes["queued_for_python_only"] = strings.Join(queued, ",")

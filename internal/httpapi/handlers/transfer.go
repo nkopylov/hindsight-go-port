@@ -59,7 +59,7 @@ func (s *Server) registerTransfer() error {
 				if !validConflict(onConflict) {
 					return "", badRequest("Invalid on_conflict '" + onConflict + "' (expected skip|replace|new-id)")
 				}
-				return t.SubmitImportDocuments(r.Context(), RequestContext(r), bankID, upload(b), onConflict)
+				return t.SubmitImportDocuments(r.Context(), RequestContext(r), bankID, uploadedFile(b), onConflict)
 			}},
 		{bank + "/transfer/export", export, "Bank export API is disabled. Set HINDSIGHT_API_ENABLE_DOCUMENT_EXPORT_API=true to enable.",
 			func(r *http.Request, b *binding.Bound, bankID string) (string, error) {
@@ -134,7 +134,7 @@ func text(b *binding.Bound, name string) string { v, _ := b.Values[name].(string
 
 func flag(b *binding.Bound, name string) bool { v, _ := b.Values[name].(bool); return v }
 
-func upload(b *binding.Bound) []byte {
+func uploadedFile(b *binding.Bound) []byte {
 	if f, ok := b.Values["file"].(*binding.Upload); ok {
 		return f.Data
 	}
@@ -182,7 +182,7 @@ func importTransfer(t *transfer.Service, r *http.Request, b *binding.Bound, bank
 	data, config, history := b.Values["include_data"], b.Values["include_bank_config"], b.Values["include_history"]
 	if mode == "restore" {
 		scope := transfer.Scope{Data: data != false, BankConfig: config != false, History: history == true}
-		return t.SubmitImportBank(r.Context(), RequestContext(r), bankID, upload(b), target, scope)
+		return t.SubmitImportBank(r.Context(), RequestContext(r), bankID, uploadedFile(b), target, scope)
 	}
 	if target != "" {
 		return "", badRequest("target_bank_id is only valid in restore mode; merge imports into {bank_id}")
@@ -190,7 +190,7 @@ func importTransfer(t *transfer.Service, r *http.Request, b *binding.Bound, bank
 	if data != nil || config != nil || history != nil {
 		return "", badRequest("include_data / include_bank_config / include_history apply to mode=restore; a merge imports the archive's documents only")
 	}
-	return t.SubmitImportDocuments(r.Context(), RequestContext(r), bankID, upload(b), conflict)
+	return t.SubmitImportDocuments(r.Context(), RequestContext(r), bankID, uploadedFile(b), conflict)
 }
 
 var notPlainASCII = regexp.MustCompile(`[^A-Za-z0-9._-]`)

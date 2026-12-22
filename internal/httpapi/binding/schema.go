@@ -687,6 +687,17 @@ func (v *validator) model(s *Schema, in any) (any, []ErrorDetail) {
 	}
 	v.seen(lax)
 	fields := s.Schema
+	if fields != nil && fields.Type == "function-before" {
+		before := functions[fields.Function.Name]
+		if before == nil {
+			return nil, errUnsupported("function "+fields.Function.Name, in)
+		}
+		checked, errs := before(fields.Function, in)
+		if m, ok = checked.(*pyjson.OrderedMap); len(errs) > 0 || !ok {
+			return nil, errs
+		}
+		fields = fields.Schema
+	}
 	if fields == nil || fields.Type != "model-fields" {
 		return nil, errUnsupported("model "+s.Cls, in)
 	}

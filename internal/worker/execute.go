@@ -21,6 +21,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/graphmaint"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/operations"
+	"github.com/nkopylov/hindsight-go-port/internal/parsers"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/queue"
@@ -40,16 +41,14 @@ var tasksBoundToBank = []string{"batch_retain", "file_convert_retain", "import_d
 type portedTask struct {
 	operationType string
 	taskType      string
-	// unportedPayloadKeys mark payloads whose extra step this port does not run yet.
-	unportedPayloadKeys []string
-	run                 func(x *Executor, ctx context.Context, t *Task, opID string) error
+	run           func(x *Executor, ctx context.Context, t *Task, opID string) error
 	// completes: run marks the operation completed itself.
 	completes bool
 }
 
 // ported are the task types this port runs, with the operation_type of their rows.
 var ported = []portedTask{
-	{operationType: "retain", taskType: "batch_retain", unportedPayloadKeys: []string{"_file_metadata"}, run: (*Executor).batchRetain},
+	{operationType: "retain", taskType: "batch_retain", run: (*Executor).batchRetain},
 	{operationType: "graph_maintenance", taskType: "graph_maintenance", run: (*Executor).graphMaintenance},
 	{operationType: "consolidation", taskType: "consolidation", run: (*Executor).runConsolidation, completes: true},
 	{operationType: "refresh_mental_model", taskType: "refresh_mental_model", run: (*Executor).runRefresh, completes: true},
@@ -61,25 +60,21 @@ var ported = []portedTask{
 	{operationType: "export_bank", taskType: "export_bank", run: transferTask((*transfer.Service).RunExportBank)},
 	{operationType: "import_bank", taskType: "import_bank", run: transferTask((*transfer.Service).RunImportBank)},
 	{operationType: "clone_bank", taskType: "clone_bank", run: transferTask((*transfer.Service).RunCloneBank)},
+	{operationType: "file_convert_retain", taskType: "file_convert_retain", run: (*Executor).fileConvertRetain, completes: true},
 }
 
 // PortedOnly is the claim of a worker that shares the queue with one running every task type:
-// the rows of the ported task types, minus the payloads with a step this port does not run.
+// the rows of the ported task types.
 func PortedOnly() *queue.Allow {
 	a := &queue.Allow{}
 	for _, p := range ported {
 		a.OperationTypes = append(a.OperationTypes, p.operationType)
-		for _, k := range p.unportedPayloadKeys {
-			if !slices.Contains(a.WithoutPayloadKeys, k) {
-				a.WithoutPayloadKeys = append(a.WithoutPayloadKeys, k)
-			}
-		}
 	}
 	return a
 }
 
 // notPorted are the task types the engine runs that this port does not run (D9, DV-09).
-var notPorted = []string{"file_convert_retain", "vector_index_maintenance", "knowledge_ingest"}
+var notPorted = []string{"vector_index_maintenance", "knowledge_ingest"}
 
 // NotPorted are the task types of the original that this port does not run.
 func NotPorted() []string { return slices.Clone(notPorted) }
@@ -112,6 +107,8 @@ type Executor struct {
 	Audit *audit.Logger
 	// SessionSync runs session_sync tasks for (bank, session); nil fails them as not ported.
 	SessionSync func(ctx context.Context, bankID, sessionID string) error
+	// Parsers convert uploaded files.
+	Parsers *parsers.Registry
 }
 
 func (x *Executor) acquire(ctx context.Context) (*pool.Conn, error) {
@@ -502,6 +499,9 @@ func (x *Executor) batchRetain(ctx context.Context, t *Task, opID string) error 
 		DocumentTags: tags, OperationID: opID, Strategy: payloadString(t, "strategy"), FoldMembers: foldMemberIDs(t),
 		OutboxFactory: x.Retain.RetainOutboxFactoryItems(bankID, eventOpID, eventItemOpIDs)})
 	if err != nil {
+		return err
+	}
+	if err := x.recordUploadedFile(ctx, t, bankID, items); err != nil {
 		return err
 	}
 	slog.InfoContext(ctx, "[BATCH_RETAIN_TASK] Completed background batch retain for bank_id="+bankID)

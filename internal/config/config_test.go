@@ -116,16 +116,16 @@ func TestFieldTables(t *testing.T) {
 }
 
 func TestLoadForcesFlagsOff(t *testing.T) {
-	c, err := Load([]string{"HINDSIGHT_API_ENABLE_KB=true", "HINDSIGHT_API_ENABLE_FILE_UPLOAD_API=true", "HINDSIGHT_API_BASE_PATH=/hs"})
+	c, err := Load([]string{"HINDSIGHT_API_ENABLE_KB=true", "HINDSIGHT_API_BASE_PATH=/hs"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	s := c.Static
-	if s.EnableKB || s.EnableFileUploadAPI {
-		t.Errorf("a forced-off flag is on: %+v", []bool{s.EnableKB, s.EnableFileUploadAPI})
+	if s.EnableKB {
+		t.Error("knowledge banks are on")
 	}
-	if !s.EnableDocumentExportAPI || !s.EnableDocumentImportAPI {
-		t.Error("document export and import are off by default")
+	if !s.EnableFileUploadAPI || !s.EnableDocumentExportAPI || !s.EnableDocumentImportAPI {
+		t.Error("file upload, document export or import is off by default")
 	}
 	if s.BasePath != "/hs" {
 		t.Errorf("BasePath = %q", s.BasePath)

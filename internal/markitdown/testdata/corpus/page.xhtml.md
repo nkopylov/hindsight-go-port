@@ -1,0 +1,2 @@
+XHTML
+text

@@ -34,8 +34,6 @@ func (s *Server) registerFlagOff() error {
 		method, path string
 		h            func(http.ResponseWriter, *http.Request, *binding.Bound)
 	}{
-		{http.MethodPost, "/v1/default/banks/{bank_id}/files/retain",
-			notFound("File upload API is disabled. Set HINDSIGHT_API_ENABLE_FILE_UPLOAD_API=true to enable.")},
 		{http.MethodGet, "/v1/default/banks/{bank_id}/attachments/{attachment_id}", s.getAttachment},
 		{http.MethodPost, "/v1/default/banks/{bank_id}/health/llm", s.bankLLMHealth},
 		{http.MethodGet, "/v1/bank-template-schema", func(w http.ResponseWriter, _ *http.Request, _ *binding.Bound) {

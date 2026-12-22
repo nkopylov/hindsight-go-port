@@ -31,7 +31,7 @@ type Field struct {
 }
 
 // ForcedOff are the feature flags the port keeps false whatever the environment says (DV-04).
-var ForcedOff = []string{"enable_kb", "enable_file_upload_api"}
+var ForcedOff = []string{"enable_kb"}
 
 // Error is an invalid configuration, rejected at startup with the original message.
 type Error struct{ Msg string }
@@ -92,7 +92,6 @@ func Parse(environ []string) (*Config, error) {
 
 func (c *Config) forceOff() {
 	c.Static.EnableKB = false
-	c.Static.EnableFileUploadAPI = false
 }
 
 type parser struct {

@@ -1,0 +1,2 @@
+Failed to parse 'locked.pdf': File conversion failed after 1 attempts:
+ - PdfConverter threw PDFPasswordIncorrect with message: 
