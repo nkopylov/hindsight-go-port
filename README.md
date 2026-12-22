@@ -43,7 +43,7 @@ What these numbers mean:
   ([numbers](docs/benchmarks.md#the-release-v030)).
 - **Speed with a real model.** A real model takes seconds for retain and reflect, and both servers wait for it equally.
   What you save is the server's own part, tens of milliseconds per request.
-- **Under load** the gain in requests per second is smaller, 1.1 to 1.6 times, because Postgres does most of the work of a
+- **Under load** the gain in requests per second is smaller, 1.0 to 1.6 times, because Postgres does most of the work of a
   recall and becomes the limit. In one of two runs the slowest retains (p95) took longer than Python's.
 - **Memory.** The port keeps the date parser's language tables, the tokenizer and the date model in memory from the start.
 - **LongMemEval** shows no measurable difference: the verdicts agree on 49 of 50 questions. The questions are of one
