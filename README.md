@@ -8,7 +8,7 @@
 An unofficial Go port (fork) of [Hindsight](https://github.com/hindsightai/hindsight), the agent memory server by
 Hindsight AI. It replaces Hindsight's API server (`hindsight-api-slim` 1.4.0) for agent memory: the same memory API
 and MCP tools and the same Postgres schema, in a smaller and faster server. It runs the same algorithms and the same
-prompts as the original. Some features, such as knowledge banks and file upload, are
+prompts as the original. Some features, such as knowledge banks, are
 [not ported](#differences-from-hindsight) yet; the [roadmap](ROADMAP.md) says what comes next.
 
 What it does: an agent stores what it learns with `retain`, finds it again with `recall`, and asks questions of
@@ -57,8 +57,7 @@ What these numbers mean:
 
 The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/deviations.md).
 
-- **Not ported:** knowledge banks; file upload, conversion and attachments; document and bank export, import and
-  clone; the `llamacpp` provider (a chat model inside the server process); Oracle and other non-Postgres backends,
+- **Not ported:** knowledge banks; file storage outside Postgres (S3, Google, Azure); the `llamacpp` provider (a chat model inside the server process); Oracle and other non-Postgres backends,
   and Postgres extensions other than pgvector; the LLM provider LiteLLM and the subscription ones; the decision
   model; Azure Entra sign-in; the Batch API; custom extensions (only the built-in API-key tenant). Their
   routes answer 404, or what Hindsight answers with the feature switched off ([`docs/routes.tsv`](docs/routes.tsv)).
@@ -78,11 +77,15 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
 - **Schema.** A database from Hindsight 1.3.0 to 1.3.2 is migrated on start to the schema of 1.3.3 and 1.4.0 (one
   revision for both), and the step is one-way. An older one is refused (run Hindsight 1.3.0 once first), and so is
   one from a newer Hindsight.
-- **Background tasks.** The worker runs 7 of the 15 task types; the others belong to the features above.
+- **Background tasks.** The worker runs 13 of the 15 task types; the others are for knowledge banks and for vector indexes
+  built on demand.
+- **Text of uploaded files.** Hindsight converts files with a Python library, the port with its own code. Text, HTML and
+  Office files give the same result. The text of a PDF can differ in spaces, line breaks and bullets
+  ([details](docs/migrate-from-hindsight.md#uploaded-files)).
 - **Web UI.** Not ported: Hindsight's own runs beside the port, in the all-in-one image or as a Compose profile
   ([how](docs/getting-started.md#web-ui)). It hides what the port does not have.
-- **Admin commands.** `hindsight-admin` has backup, restore, `run-db-migration`, `repair-bank`, `rename-bank`, `reembed`
-  and the worker commands, with Hindsight's arguments and exit codes. It lacks `export-bank`, `import-bank`,
+- **Admin commands.** `hindsight-admin` has backup, restore, `run-db-migration`, `repair-bank`, `rename-bank`,
+  `reembed`, `export-bank`, `import-bank` and the worker commands, with Hindsight's arguments and exit codes. It lacks
   `repair-knowledge-bank` and the login commands.
 - **Monitoring and errors.** `/metrics` has the original's series, and its Grafana dashboards work; missing are only
   those of the Python runtime and of features not ported
