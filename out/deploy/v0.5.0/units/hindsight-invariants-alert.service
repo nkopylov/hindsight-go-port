@@ -1,0 +1,14 @@
+[Unit]
+Description=Alert file of a failed Hindsight invariants check in /var/lib/hindsight-invariants/alerts
+
+[Service]
+Type=oneshot
+User=openclaw
+Group=openclaw
+ExecStart=/usr/local/sbin/hindsight-invariants alert
+StateDirectory=hindsight-invariants
+StateDirectoryMode=0750
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes

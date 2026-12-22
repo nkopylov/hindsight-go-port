@@ -1,0 +1,29 @@
+[Unit]
+Description=Hindsight API, Go port, on 127.0.0.1:8888; starts and stops the pg0 instance "hindsight"
+Documentation=file:///home/openclaw/.hindsight-go/current/VERSION
+After=network-online.target
+Wants=network-online.target
+# Python and Go both own pg0 when they run alone; only one of them may run.
+Conflicts=hindsight.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=openclaw
+Group=openclaw
+WorkingDirectory=/home/openclaw/.hindsight-go
+EnvironmentFile=/home/openclaw/.hindsight-server/env
+EnvironmentFile=/home/openclaw/.hindsight-go/env
+EnvironmentFile=-/home/openclaw/.hindsight-go/worker.env
+ExecStart=/home/openclaw/.hindsight-go/current/hindsight-api
+Restart=always
+RestartSec=5
+TimeoutStartSec=300
+TimeoutStopSec=90
+# The postmaster runs in this unit's cgroup: 256 MB shared buffers plus backends.
+MemoryHigh=1000M
+MemoryMax=1200M
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

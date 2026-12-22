@@ -1,0 +1,29 @@
+[Unit]
+Description=Hindsight API, Go port (dogfood) on 127.0.0.1:8890
+Documentation=file:///home/openclaw/.hindsight-go/current/VERSION
+# Python owns pg0: Go starts after it and stops or restarts with it.
+After=network-online.target hindsight.service
+Requires=hindsight.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=openclaw
+Group=openclaw
+WorkingDirectory=/home/openclaw/.hindsight-go
+EnvironmentFile=/home/openclaw/.hindsight-server/env
+EnvironmentFile=/home/openclaw/.hindsight-go/env
+# Optional, kept by deploys: HINDSIGHT_GO_WORKER_SKIP_TYPES=consolidation hands consolidation back to Python.
+EnvironmentFile=-/home/openclaw/.hindsight-go/worker.env
+ExecStartPre=/bin/sh -c 'until curl -sf -o /dev/null http://127.0.0.1:8889/health; do sleep 2; done'
+ExecStart=/home/openclaw/.hindsight-go/current/hindsight-api
+Restart=always
+RestartSec=5
+TimeoutStartSec=300
+TimeoutStopSec=60
+MemoryMax=400M
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

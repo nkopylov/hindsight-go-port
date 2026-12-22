@@ -1,0 +1,6 @@
+stamp=v0.5.0
+release=v0.5.0
+commit=144775f1bc55cb9d552fb18dea4de49152fb0b8c
+dirty=no
+built_at=2026-12-22T11:59:49Z
+go=go1.26.12 linux/amd64
