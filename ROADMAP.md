@@ -26,26 +26,27 @@ What is missing today: [Differences from Hindsight](README.md#differences-from-h
 - [x] The hosted embeddings and rerankers that were missing, such as Cohere and Gemini embeddings. Not yet tried on the
       live services either.
 
-## 0.7.0: the port and Hindsight side by side
+## 0.7.0: moving banks, attachments and files (in progress)
 
-- [ ] A supported setup where this port and the Python server share one database. The port serves what it has;
-      requests and background tasks it lacks go to Python. You can switch before every feature is ported, at the
-      price of running both servers. [Plan](docs/plan/side-by-side-0.7.0.md).
+- [ ] Export, import and clone of banks and documents, with archives that Hindsight can read and write.
+- [ ] Attachments and images for the model.
+- [ ] File upload. Text extracted from PDF files will differ from Hindsight's, because its converter is a Python
+      library.
+
+[Plan](docs/plan/transfer-and-files-0.7.0.md).
 
 ## Later, one feature per release
 
 The order is open. Tell us which one you need.
 
-- [ ] Export, import and clone of banks and documents.
-- [ ] Attachments, images for the model, and file upload. Text extracted from PDF and Office files will differ from
-      Hindsight's, because its converter is a Python library.
 - [ ] Knowledge banks: text first, then PDF pages and images.
 - [ ] OpenTelemetry tracing.
 
 ## When someone asks
 
-The decision model, the Batch API, providers that sign in with a subscription, `llamacpp`, other Postgres extensions,
-S3, Google and Azure file storage, a read replica, database password rotation, Entra sign-in, and Windows.
+The port and the Python server side by side on one database, the decision model, the Batch API, providers that sign
+in with a subscription, `llamacpp`, other Postgres extensions, S3, Google and Azure file storage, a read replica,
+database password rotation, Entra sign-in, and Windows.
 
 ## Not planned
 
