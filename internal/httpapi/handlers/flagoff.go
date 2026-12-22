@@ -46,8 +46,6 @@ func (s *Server) registerFlagOff() error {
 			notFound("Bank clone API is disabled. It requires both HINDSIGHT_API_ENABLE_DOCUMENT_EXPORT_API and HINDSIGHT_API_ENABLE_DOCUMENT_IMPORT_API.")},
 		{http.MethodGet, "/v1/default/files/download/{key:path}",
 			notFound("Document export API is disabled. Set HINDSIGHT_API_ENABLE_DOCUMENT_EXPORT_API=true to enable.")},
-		{http.MethodPost, "/v1/default/banks/{bank_id}/files/retain",
-			notFound("File upload API is disabled. Set HINDSIGHT_API_ENABLE_FILE_UPLOAD_API=true to enable.")},
 		{http.MethodGet, "/v1/default/banks/{bank_id}/attachments/{attachment_id}", s.getAttachment},
 		{http.MethodPost, "/v1/default/banks/{bank_id}/health/llm", s.bankLLMHealth},
 		{http.MethodGet, "/v1/bank-template-schema", func(w http.ResponseWriter, _ *http.Request, _ *binding.Bound) {

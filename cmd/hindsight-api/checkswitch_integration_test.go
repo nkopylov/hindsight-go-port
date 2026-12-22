@@ -82,7 +82,7 @@ func TestCheckSwitchDatabase(t *testing.T) {
 	exec(`INSERT INTO async_operations (bank_id, operation_type, status, task_payload) VALUES
 		('a', 'import_bank', 'pending', '{}'), ('a', 'retain', 'pending', '{"_file_metadata": {}}'), ('a', 'retain', 'pending', '{}')`)
 	code, out = check()
-	want(code, out, 1, "STOP  tasks wait in the queue that would fail here: import_bank (1), retain (1)", "solve the 1 STOP")
+	want(code, out, 1, "STOP  tasks wait in the queue that would fail here: import_bank (1). Let Hindsight finish them", "solve the 1 STOP")
 	exec(`DELETE FROM async_operations`)
 
 	exec(`INSERT INTO memory_units (bank_id, text, event_date, fact_type, embedding) VALUES ('a', 'x', now(), 'world', array_fill(0.1, ARRAY[1536])::vector)`)

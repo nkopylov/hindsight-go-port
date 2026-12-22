@@ -42,7 +42,7 @@ func TestAvailableSlots(t *testing.T) {
 
 func TestPortedOnly(t *testing.T) {
 	a := PortedOnly()
-	if !slices.Equal(a.OperationTypes, []string{"retain", "graph_maintenance", "consolidation", "refresh_mental_model", "webhook_delivery", "session_sync", "delete_documents"}) || !slices.Equal(a.WithoutPayloadKeys, []string{"_file_metadata"}) {
+	if !slices.Equal(a.OperationTypes, []string{"retain", "graph_maintenance", "consolidation", "refresh_mental_model", "webhook_delivery", "session_sync", "delete_documents", "file_convert_retain"}) || len(a.WithoutPayloadKeys) != 0 {
 		t.Errorf("%+v", a)
 	}
 	var types []string

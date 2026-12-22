@@ -142,7 +142,7 @@ def _dependant(d, defs, top):
 def dump():
     import fastapi.routing as fr
 
-    from hindsight_api.api.http import create_app
+    from hindsight_api.api.http import FileRetainRequest, create_app
     from hindsight_api.api.unknown_params import _known_body_names
     from fastapi import params
 
@@ -170,6 +170,8 @@ def dump():
             "dependant": _dependant(r.dependant, defs, top),
         }
         routes.append(row)
+    # The file upload route validates its "request" form field with this model by hand.
+    defs["hindsight_api.api.http.FileRetainRequest"] = conv(FileRetainRequest.__pydantic_core_schema__, defs)
     return {"routes": routes, "definitions": dict(sorted(defs.items()))}
 
 

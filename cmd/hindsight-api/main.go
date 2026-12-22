@@ -422,7 +422,7 @@ func newPoller(eng *engine.Engine, srv *handlers.Server, workerID string, allow 
 	x := &worker.Executor{Engine: eng, Banks: srv.Banks(), Retain: srv.RetainEntry(),
 		GraphMaint: &graphmaint.Job{Engine: eng, Store: storepg.New(eng.Names)},
 		Webhooks:   webhooks.NewClient(webhooks.ParseAllowlist(eng.Config.Static.WebhookAllowedHosts), nil),
-		Audit:      srv.Audit()}
+		Audit:      srv.Audit(), Parsers: srv.Parsers()}
 	if svc := srv.Sessions(); svc != nil {
 		x.SessionSync = svc.RunSync
 	}

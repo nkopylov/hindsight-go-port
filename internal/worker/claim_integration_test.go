@@ -50,6 +50,7 @@ func TestPortedOnlyLeavesTheRestPending(t *testing.T) {
 		"b-cons":   {"consolidation", `{"type": "consolidation"}`},
 		"b-model":  {"refresh_mental_model", `{"type": "refresh_mental_model", "mental_model_id": "m"}`},
 		"b-hook":   {"webhook_delivery", `{"type": "webhook_delivery", "url": "http://x", "event_type": "e", "payload": "{}"}`},
+		"b-conv":   {"file_convert_retain", `{"type": "file_convert_retain", "storage_key": "k"}`},
 		"b-export": {"export_bank", `{"type": "export_bank"}`},
 	}
 	for bank, r := range rows {
@@ -96,11 +97,11 @@ func TestPortedOnlyLeavesTheRestPending(t *testing.T) {
 		return out
 	}
 
-	if got := claim("go-worker", PortedOnly()); !slices.Equal(got, []string{"b-cons", "b-graph", "b-hook", "b-model", "b-retain"}) {
+	if got := claim("go-worker", PortedOnly()); !slices.Equal(got, []string{"b-cons", "b-conv", "b-file", "b-graph", "b-hook", "b-model", "b-retain"}) {
 		t.Fatalf("ported-only claimed %v", got)
 	}
 	for bank, want := range map[string]string{"b-retain": "processing/go-worker", "b-graph": "processing/go-worker",
-		"b-cons": "processing/go-worker", "b-model": "processing/go-worker", "b-hook": "processing/go-worker", "b-file": "pending/", "b-export": "pending/"} {
+		"b-cons": "processing/go-worker", "b-model": "processing/go-worker", "b-hook": "processing/go-worker", "b-file": "processing/go-worker", "b-conv": "processing/go-worker", "b-export": "pending/"} {
 		if got := owners()[bank]; got != want {
 			t.Errorf("%s after the ported-only claim: %s, want %s", bank, got, want)
 		}
@@ -108,7 +109,7 @@ func TestPortedOnlyLeavesTheRestPending(t *testing.T) {
 	if got := claim("go-worker", PortedOnly()); len(got) != 0 {
 		t.Errorf("second ported-only claim took %v", got)
 	}
-	if got := claim("py-worker", nil); !slices.Equal(got, []string{"b-export", "b-file"}) {
+	if got := claim("py-worker", nil); !slices.Equal(got, []string{"b-export"}) {
 		t.Errorf("unfiltered claim took %v", got)
 	}
 }

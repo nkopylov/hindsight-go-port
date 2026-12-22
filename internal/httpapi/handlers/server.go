@@ -28,6 +28,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/mentalmodels/refresh"
 	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	"github.com/nkopylov/hindsight-go-port/internal/operations"
+	"github.com/nkopylov/hindsight-go-port/internal/parsers"
 	"github.com/nkopylov/hindsight-go-port/internal/recall/pipeline"
 	"github.com/nkopylov/hindsight-go-port/internal/reflect"
 	"github.com/nkopylov/hindsight-go-port/internal/rerank"
@@ -58,9 +59,10 @@ type Server struct {
 	ops   *operations.Service
 	audit *audit.Logger
 	// drains run on Drain, before the pool closes.
-	drains []func()
-	trace  *llmtrace.Recorder
-	retain *retainer
+	drains  []func()
+	trace   *llmtrace.Recorder
+	retain  *retainer
+	parsers *parsers.Registry
 	// reranker, recallSvc, reflectSvc and refresh are built on first use.
 	reranker   *rerank.CrossEncoder
 	recallSvc  *pipeline.Service

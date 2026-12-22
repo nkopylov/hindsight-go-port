@@ -272,7 +272,7 @@ func (r *switchReport) features(ctx context.Context, tx pgx.Tx, table func(strin
 		SELECT operation_type FROM `+table("async_operations")+` WHERE operation_type = ANY($1) AND created_at > now() - make_interval(days => $3)
 		UNION ALL
 		SELECT action FROM `+table("audit_log")+` WHERE action = ANY($2) AND started_at > now() - make_interval(days => $3)
-		) used GROUP BY 1 ORDER BY 1`, worker.NotPorted(), []string{"import_bank_transfer", "file_retain"}, usedWithinDays)
+		) used GROUP BY 1 ORDER BY 1`, worker.NotPorted(), []string{"import_bank_transfer"}, usedWithinDays)
 	if err != nil {
 		return err
 	}
@@ -284,7 +284,7 @@ func (r *switchReport) features(ctx context.Context, tx pgx.Tx, table func(strin
 		r.loses("used in the last %d days and missing here: %s", usedWithinDays, strings.Join(used, ", "))
 	}
 	if kbs+attachments == 0 && len(used) == 0 {
-		r.ok("no trace of knowledge banks, attachments, file upload, export, import or clone")
+		r.ok("no trace of knowledge banks, attachments, export, import or clone")
 	}
 	return nil
 }
