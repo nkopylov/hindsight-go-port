@@ -103,12 +103,26 @@ TEI's vectors for the default model are very close to Hindsight's too: on 7 test
   `siliconflow`, `openrouter` and `zeroentropy` work as in Hindsight. Any other reranker is accepted only with
   `HINDSIGHT_API_ENABLE_RERANKING=false`.
 - **LLM provider.** These work: `openai`, `anthropic`, `gemini`, `openrouter`, `groq`, `ollama`, `ollama-cloud`,
-  `lmstudio`, `deepseek`, `minimax`, `volcano`, `requesty`, `zai`, `opencode-go`, `atlas`, `meta`, and `none` (no
-  LLM) and `mock`. Write them in lower case. These are refused at startup: `openai-responses`, `fireworks`,
-  `litellm`, `litellmrouter`, `bedrock`, `vertexai`, `llamacpp` (a model in the process), the subscription
+  `lmstudio`, `deepseek`, `minimax`, `volcano`, `requesty`, `zai`, `opencode-go`, `atlas`, `meta`,
+  `openai-responses`, `fireworks`, `vertexai`, `bedrock`, and `none` (no LLM) and `mock`. Write them in lower case.
+  These are refused at startup: `litellm`, `litellmrouter`, `llamacpp` (a model in the process), the subscription
   providers (`claude-code`, `openai-codex`, `chatgpt`, `github-copilot`, `cursor`, `antigravity`, `nous`,
   `xai-oauth`) and a provider class of your own (`package.module:ClassName`). For a llama.cpp server, or another
   server with an OpenAI-compatible chat API, use `openai` with its URL.
+- **`openai-responses`, `fireworks`, `vertexai` and `bedrock`** take the settings they take in Hindsight. They were
+  checked against recorded requests: the port sends what Hindsight 1.4.0 sends and reads the same replies the same way.
+  They were not tried against the live services. Try yours before you switch.
+- **Vertex AI** signs in with the key file or Google's application default credentials. A login that needs a client
+  certificate (mTLS) does not work.
+- **Bedrock** needs no LiteLLM here, but sends the requests LiteLLM would send to the Converse API. The differences:
+  - every model goes through Converse. Hindsight sends some others through different Bedrock APIs, among them GPT-5.6
+    and later, Grok and a few old Claude names, so those may behave differently or not work;
+  - model names with another route in front (`invoke/`, `mantle/`, `agent/`, ...) are refused at startup;
+  - what a model accepts (temperature, reasoning, a native schema, the longest answer) comes from a table made from
+    LiteLLM 1.114.2. A newer model gets the behaviour of an unknown one until the port is updated;
+  - `HINDSIGHT_API_LLM_EXTRA_BODY` cannot set `aws_...` keys, `thinking`, `reasoning_effort`, `output_config`, `tools`,
+    `tool_choice` or `response_format`. Use the `AWS_...` variables and `HINDSIGHT_API_LLM_REASONING_EFFORT`;
+  - LiteLLM's own settings (`LITELLM_...`) have no effect.
 - **Ollama** works as in Hindsight: calls that need a JSON answer, and every call once `HINDSIGHT_API_LLM_OLLAMA_NUM_CTX`
   is set, go to its own API (`/api/chat`); images are not sent. Versions of the port before 0.4 used Ollama's
   OpenAI-compatible API for everything and ignored the context size. If you upgrade from one, expect the model to
@@ -222,7 +236,7 @@ have set, except those with their default value or switched off. All start with 
 
 | Setting | What you lose |
 |---|---|
-| `LLM_1_VERTEXAI_...`, `LLM_1_CODEX_HOME`, `LLM_1_BEDROCK_SERVICE_TIER`, `LLM_1_LITELLMROUTER_CONFIG`, and the same for other numbers and operations | nothing by themselves: they belong to providers that do not work here. A chain with such a provider is refused at startup |
+| `LLM_1_CODEX_HOME`, `LLM_1_LITELLMROUTER_CONFIG`, and the same for other numbers and operations | nothing by themselves: they belong to providers that do not work here. A chain with such a provider is refused at startup |
 | `DECISION_MODEL_...`, `RECALL_DECISION_MODEL_...` and the other operations | the decision model is never called |
 | `READ_DATABASE_URL`, `READ_DB_POOL_...` | recall reads from the main database |
 | `DATABASE_CONNECT_HOOK` | no rotating database password (IAM, Entra): the password in the URL is used |

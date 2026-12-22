@@ -157,8 +157,57 @@ HINDSIGHT_API_RERANKER_PROVIDER=rrf
 ```
 
 For a llama.cpp server, use `HINDSIGHT_API_LLM_PROVIDER=openai` with its URL. The `llamacpp` provider, which
-loads a model into the server process in the original, is refused at startup, and so are `litellm`, `bedrock`,
-`vertexai` and the subscription providers.
+loads a model into the server process in the original, is refused at startup, and so are `litellm` and the
+subscription providers.
+
+The four below were checked against recorded requests of the original and a local fake server, not against the live
+services. They are for chat only: embeddings need their own settings, as with Anthropic above, or the default local
+model.
+
+**OpenAI's Responses API**, with the same key as for `openai`:
+
+```sh
+HINDSIGHT_API_LLM_PROVIDER=openai-responses
+HINDSIGHT_API_LLM_API_KEY=sk-...
+HINDSIGHT_API_LLM_MODEL=gpt-5.6
+```
+
+**Fireworks:**
+
+```sh
+HINDSIGHT_API_LLM_PROVIDER=fireworks
+HINDSIGHT_API_LLM_API_KEY=...
+HINDSIGHT_API_LLM_MODEL=accounts/fireworks/models/deepseek-v4-flash
+```
+
+**Google Vertex AI:**
+
+```sh
+HINDSIGHT_API_LLM_PROVIDER=vertexai
+HINDSIGHT_API_LLM_VERTEXAI_PROJECT_ID=my-project
+HINDSIGHT_API_LLM_VERTEXAI_REGION=us-central1
+HINDSIGHT_API_LLM_MODEL=google/gemini-3.1-flash-lite
+# the key file of a service account; in a container, mount it
+HINDSIGHT_API_LLM_VERTEXAI_SERVICE_ACCOUNT_KEY=/secrets/vertex.json
+```
+
+Without the key file the server uses Google's application default credentials: `GOOGLE_APPLICATION_CREDENTIALS`, the
+login of `gcloud auth application-default login`, or the service account of the machine it runs on.
+
+**Amazon Bedrock:**
+
+```sh
+HINDSIGHT_API_LLM_PROVIDER=bedrock
+HINDSIGHT_API_LLM_MODEL=us.amazon.nova-2-lite-v1:0
+AWS_REGION=us-east-1
+AWS_ACCESS_KEY_ID=...
+AWS_SECRET_ACCESS_KEY=...
+```
+
+The AWS credentials can come from anywhere the AWS command line finds them: variables, a profile (`AWS_PROFILE`), SSO,
+or the role of the container or machine. A Bedrock API key works too, as `HINDSIGHT_API_LLM_API_KEY` or
+`AWS_BEARER_TOKEN_BEDROCK`. `HINDSIGHT_API_LLM_BEDROCK_SERVICE_TIER` is `flex`, `priority` or `reserved`.
+[Differences from the original](migrate-from-hindsight.md#reranker-and-llm).
 
 ### Models inside the server
 
@@ -278,8 +327,10 @@ HINDSIGHT_API_LLM_STRATEGY={"mode": "failover"}
 - A model that failed is asked last for 60 seconds, then for twice as long after each further failure, up to an hour.
   `"cooldown_seconds"` in the strategy changes the 60; 0 switches this off.
 - Numbers start at 1 without gaps. Each model takes `_PROVIDER`, `_API_KEY`, `_MODEL`, `_BASE_URL`,
-  `_REASONING_EFFORT`, `_EXTRA_BODY`, `_DEFAULT_HEADERS`, `_TIMEOUT`, `_MAX_RETRIES`, `_CACHE_AFFINITY` and
-  `_GEMINI_SERVICE_TIER`. A key, base URL or extra body is not taken over from model 0.
+  `_REASONING_EFFORT`, `_EXTRA_BODY`, `_DEFAULT_HEADERS`, `_TIMEOUT`, `_MAX_RETRIES`, `_CACHE_AFFINITY`,
+  `_GEMINI_SERVICE_TIER`, `_BEDROCK_SERVICE_TIER`, `_VERTEXAI_PROJECT_ID`, `_VERTEXAI_REGION` and
+  `_VERTEXAI_SERVICE_ACCOUNT_KEY`. A key, base URL, extra body or Bedrock tier is not taken over from model 0. The
+  `AWS_...` variables hold for all models.
 - A model is retried `HINDSIGHT_API_LLM_MAX_RETRIES` times before the next one is asked. A lower number, or a shorter
   `_TIMEOUT`, makes the switch faster.
 - One operation can have its own models and strategy: `HINDSIGHT_API_RETAIN_LLM_1_PROVIDER`,
