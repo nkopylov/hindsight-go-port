@@ -328,6 +328,21 @@ internal/httpapi/handlers.registerGone	api/http.py:9042	P1.20
 internal/httpapi/handlers.registerGone	api/http.py:9062	P1.20
 internal/httpapi/handlers.exportRemoved	api/http.py:9524	P1.20
 internal/metrics.Registry.Begin	metrics.py:901	P1.20
+internal/metrics.Registry.RecordOperation	metrics.py:774	metrics 0.5.0
+internal/metrics.Registry.RecordRetainDocument	metrics.py:812	metrics 0.5.0
+internal/metrics.Registry.RecordLLMCall	metrics.py:828	metrics 0.5.0
+internal/metrics.tokenBucket	metrics.py:158	metrics 0.5.0
+internal/metrics.Registry.EndAcquire	metrics.py:943	metrics 0.5.0
+internal/metrics.WithRetain	engine/retain/timing.py:180	metrics 0.5.0
+internal/metrics.AddRetainPhase	engine/retain/timing.py:112	metrics 0.5.0
+internal/metrics.Registry.RecordRecallPhase	metrics.py:980	metrics 0.5.0
+internal/metrics.Registry.RecordConsolidationBatchFailure	metrics.py:1018	metrics 0.5.0
+internal/metrics.newProcess	metrics.py:1029	metrics 0.5.0
+internal/metrics.newGauges	metrics.py:1119	metrics 0.5.0
+internal/metrics/backlog.Count	metrics.py:1291	metrics 0.5.0
+internal/store/pg.Store.CountConsolidationBacklog	engine/memories/pg/admin.py:21	metrics 0.5.0
+internal/httpapi/handlers.operationOutcome	metrics.py:84	metrics 0.5.0
+internal/jsonlog.Handler.Handle	config.py:2723	metrics 0.5.0
 cmd/hindsight-api.portBindError	main.py:139	P1.20
 cmd/hindsight-api.waitForPort	main.py:171	P1.20
 cmd/hindsight-api.parseFlags	main.py:188	P1.20

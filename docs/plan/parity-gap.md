@@ -48,9 +48,9 @@ done here before, low means a dependency or a quality question is open.
 | S3, GCS, Azure file storage | in the two rows above | the default store is Postgres | 2–3 | medium |
 | LLM failover chains | 402 / 4 / 99 | several models per operation; ignored with a warning | 5–8 | medium |
 | Missing LLM providers | see below | 15 names and `module:Class` | 18–30 | mixed |
-| Metrics | 1,424 / 7 / 75 | only the HTTP series exist; upstream's dashboards stay partly empty | 3–5 | high |
+| Metrics | 1,424 / 7 / 75 | done in 0.5.0; what is left out describes Python or features not ported (DV-MT1) | – | – |
 | OpenTelemetry tracing | 737 / 7 / 61 | everything; off by default | 3–5 | medium |
-| JSON logs | ≈40 | `LOG_FORMAT=json` | 0.5 | high |
+| JSON logs | ≈40 | done in 0.5.0 (DV-MT3) | – | – |
 | Admin commands | ≈2,550 / 8 / 89 | `run-db-migration`, `repair-bank`, `rename-bank`, `reembed`, logins | 3–5 | medium |
 | Knowledge banks, text only | 8,446 + ≈360 shared / 10 / 258 (whole feature) | 22 routes, 10 MCP tools, `/mcp/kb/{id}/`, `knowledge_ingest` | 14–20 | medium |
 | – PDF pages and images | (same) | page rendering, multimodal embedders | +8–12 | low |
@@ -111,7 +111,7 @@ that change without notice.
 | Attachments, file storage | storage SDKs or plain HTTP; static | dumps, HTTP comparison, ≈17 excluded system tests | cents, for images | touches the retain path |
 | File conversion | PDF, DOCX, PPTX, XLSX readers; static | compare extracted text by similarity | no | markitdown has no Go equal: the text, and so the facts, will differ |
 | Failover chains | none | scripted fake models that fail | no | error classes decide the switch |
-| Metrics, tracing, logs | OpenTelemetry for Go; static | compare series, labels and spans of one workload | no | low |
+| Tracing | OpenTelemetry for Go; static | compare spans of one workload | no | low |
 | Knowledge banks | PDF: pdfium has a WebAssembly mode without CGO. Audio and video: ffmpeg, **not static** | ≈25 excluded system tests, dumps, MCP comparison | cents, if a hosted embedder is used | upstream still changes this area most |
 | Decision model, Batch API | extra tokenizers for the first | fakes; ≈23 excluded system tests for the decision model | one small live batch | low use |
 | Postgres extensions | none | schema dumps per extension image | no | every upstream migration must then be tested on each |
@@ -211,7 +211,7 @@ sessions, pages and recall, which are ported.
 |---|---|---|---|
 | **0. Now** | 1.4.0; the useful cheap rows | 5–8 | the port is a release behind; ignored settings are the worst surprise for a new user |
 | **1. Drop-in for the default install** | `local` models; upstream's UI in Compose and an all-in-one image; Ollama native | 8–14 | today the documented first command cannot be repeated with the port |
-| **2. On by default or widely documented** | export/import/clone; attachments and file conversion; chains; `openai-responses`, Bedrock, Vertex, Fireworks; other embeddings and rerankers; metrics, tracing, JSON logs; admin commands | 50–76 | one feature at a time, each a release; start with export/import (backup, moving banks) |
+| **2. On by default or widely documented** | export/import/clone; attachments and file conversion; chains; `openai-responses`, Bedrock, Vertex, Fireworks; other embeddings and rerankers; tracing; admin commands | 50–76 | one feature at a time, each a release; start with export/import (backup, moving banks) |
 | **3. When someone asks** | text knowledge banks, then PDF and images; decision model; Batch API; subscription logins; `llamacpp`; Postgres extensions and lazy indexes; S3 storage; read replica, password rotation, Entra, workload identity; Windows; Chinese dates; the remaining cheap rows | 65–105 | large or narrow, and checking them needs accounts or machines we do not have |
 | **Skip for good** | see below | 45–65 or more saved | |
 

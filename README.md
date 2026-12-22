@@ -67,8 +67,8 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
   with [Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference) and the `tei` providers.
   `openai` and `openrouter` embeddings and the Cohere-compatible rerankers work too, the other providers do not.
 - **Configuration** is the original's, `.env` file included. Settings of features that are not ported have no effect:
-  LLM failover, the decision model, a read replica, database password rotation, OpenTelemetry, JSON logs. The server
-  and `check-config` name the ones you have set.
+  LLM failover, the decision model, a read replica, database password rotation, OpenTelemetry. The server and
+  `check-config` name the ones you have set.
   [The list](docs/migrate-from-hindsight.md#settings-that-are-ignored).
 - **Schema.** A database from Hindsight 1.3.0 to 1.3.2 is migrated on start to the schema of 1.3.3 and 1.4.0 (one
   revision for both), and the step is one-way. An older one is refused (run Hindsight 1.3.0 once first), and so is
@@ -76,8 +76,10 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
 - **Background tasks.** The worker runs 7 of the 15 task types; the others belong to the features above.
 - **Web UI.** Not ported: Hindsight's own runs beside the port, in the all-in-one image or as a Compose profile
   ([how](docs/getting-started.md#web-ui)). It hides what the port does not have.
-- **Monitoring and errors.** `/metrics` has the HTTP series only, there is no OpenTelemetry tracing, log lines
-  differ, and MCP error texts and SSE framing come from the Go MCP SDK.
+- **Monitoring and errors.** `/metrics` has the original's series, and its Grafana dashboards work; missing are only
+  those of the Python runtime and of features not ported
+  ([the list](docs/migrate-from-hindsight.md#metrics-and-logs)). JSON logs have the original's fields, but the texts
+  of log lines differ. There is no OpenTelemetry tracing. MCP error texts and SSE framing come from the Go MCP SDK.
 - **Fixed here, still open upstream.** Seven bugs of the original, two of which lose data without an error: long texts
   queued without a `document_id` lose most of their facts, and a large synchronous retain of several documents loses
   appended text or keeps outdated facts. [The list](docs/migrate-from-hindsight.md#bugs-of-hindsight-that-are-fixed-here).

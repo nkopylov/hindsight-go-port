@@ -105,8 +105,7 @@ Some of these are refused at startup, and [others are ignored with a warning](#s
 `hindsight-admin` has `backup`, `restore`, `worker-status`, `decommission-worker` and `decommission-workers`. For
 `rename-bank`, `repair-bank`, `reembed`, `export-bank`, `import-bank` and the others, use the one of Hindsight
 1.4.0.
-`/metrics` has the HTTP request series only: dashboards and alerts on operations, LLM calls and tokens, the
-database pool or the process find no data.
+`/metrics` and JSON logs keep the original's names and fields: see [Metrics and logs](#metrics-and-logs).
 
 The worker runs 7 of Hindsight's 15 task types: `retain` (`batch_retain`), `graph_maintenance`, `consolidation`,
 `refresh_mental_model`, `webhook_delivery`, `session_sync` and `delete_documents`. A queued task of another type
@@ -154,6 +153,36 @@ These are refused, by `check-config` and at startup before the database is touch
 - `HINDSIGHT_API_TOKENIZER_ENCODING` other than `o200k_base`, the default, and `cl100k_base`;
 - `HINDSIGHT_API_RETAIN_MAX_CONCURRENT` below 1.
 
+#### Metrics and logs
+
+`/metrics` of the server and of the worker has the series of Hindsight 1.4.0 with the same names, labels and
+histogram buckets. Every metric in Hindsight's three Grafana dashboards is there. The settings
+`METRICS_INCLUDE_BANK_ID`, `METRICS_INCLUDE_TENANT`, `METRICS_BACKLOG_ENABLED`, `METRICS_WORKER_LABEL`,
+`RECALL_DIAGNOSTIC_PHASES` and `RECALL_PHASE_SAMPLE_EVERY` work as in Hindsight.
+
+These are missing:
+- `hindsight_event_loop_...`, `python_gc_...`, `python_info`: they describe the Python runtime;
+- the series of knowledge banks and of custom extensions, which the port does not have;
+- `hindsight_recall_phase_duration_seconds` for the phases `mw_and_routing`, `backend_acquisition` and
+  `hydrate_results`: the port has no such steps. `http_to_handler` still covers everything before the handler;
+- in `target_info`, the labels that describe the Python OpenTelemetry SDK.
+
+A few values mean something else in another runtime: `hindsight_process_threads` counts the operating system's
+threads, and memory and CPU are those of a smaller process, so check alert thresholds on them.
+
+If you upgrade from a version of the port before 0.5: the gauge of requests in progress was named
+`hindsight_http_requests_in_progress`. It is `hindsight_http_requests_in_progress_requests` now, as in Hindsight.
+
+With `LOG_FORMAT=json` every log line is a JSON object on stdout with `severity`, `message`, `timestamp`, `logger`
+and, inside a request, `tenant`; `LOG_JSON_FIELDS` picks some of them. Three differences:
+- the texts of the messages are the port's own;
+- `logger` names the port's part of the code, for example `hindsight_api.worker` instead of
+  `hindsight_api.worker.poller`;
+- there is no `exception` field: the error is in the message.
+
+As in Hindsight, the worker's few start and stop messages stay plain text on stdout, and so does the reason of a
+failed start on stderr. Without the setting, logs are text (`time=... level=... msg=...`) on stderr.
+
 #### Settings that are ignored
 
 The port starts with these settings and does nothing with them. `check-config` and the server's log name the ones you
@@ -166,8 +195,7 @@ have set, except those with their default value or switched off. All start with 
 | `READ_DATABASE_URL`, `READ_DB_POOL_...` | recall reads from the main database |
 | `DATABASE_CONNECT_HOOK` | no rotating database password (IAM, Entra): the password in the URL is used |
 | `OTEL_...` | no traces |
-| `METRICS_...`, `RECALL_DIAGNOSTIC_PHASES`, `LOOP_LAG_...`, `LOOP_WATCHDOG_...`, `PROFILE` | no such metrics or diagnostics |
-| `LOG_FORMAT=json`, `LOG_JSON_FIELDS` | logs stay text (`time=... level=... msg=...`), on stderr |
+| `LOOP_LAG_...`, `LOOP_WATCHDOG_...`, `PROFILE` | no such diagnostics |
 | `ENABLE_KB`, `KB_...`, `ENABLE_FILE_UPLOAD_API`, `FILE_...`, `VLM_...`, `ENABLE_DOCUMENT_EXPORT_API`, `ENABLE_DOCUMENT_IMPORT_API` | the features stay off |
 | `EMBEDDINGS_LOCAL_FORCE_CPU`, `..._TRUST_REMOTE_CODE`, `RERANKER_LOCAL_FP16`, `..._BUCKET_BATCHING`, `..._BATCH_SIZE`, `LOCAL_MODELS_SHARED` | local models always run on the CPU with the server's own code, without batches |
 | `EXTENSION_PASSTHROUGH_HEADERS`, `MIGRATION_ISOLATION`, `MIGRATION_CONCURRENCY` | nothing in the port uses them |
