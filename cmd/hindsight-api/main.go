@@ -78,7 +78,7 @@ func main() {
 
 // start applies the .env of the working directory or above it, which wins over the environment, then runs args.
 func start(args, environ []string, stderr io.Writer) int {
-	if len(args) > 0 && args[0] == "check-config" {
+	if len(args) > 0 && (args[0] == "check-config" || args[0] == "check-switch") {
 		return run(args, environ, stderr)
 	}
 	if len(args) > 0 && args[0] == "local-mcp" {
@@ -152,6 +152,9 @@ func run(args, environ []string, stderr io.Writer) int {
 	if len(args) > 0 && args[0] == "check-config" {
 		return runCheckConfig(args[1:], environ, os.Stdout, stderr)
 	}
+	if len(args) > 0 && args[0] == "check-switch" {
+		return runCheckSwitch(args[1:], environ, os.Stdout, stderr)
+	}
 	started := clock.MonoNow()
 	cfg, err := loadConfig(environ)
 	if err != nil {
@@ -194,7 +197,7 @@ func run(args, environ []string, stderr io.Writer) int {
 		return 1
 	}
 
-	if err := checkModels(cfg, allow); err != nil {
+	if err := errors.Join(checkModels(cfg, allow)...); err != nil {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return exitStartup
 	}

@@ -41,6 +41,10 @@ class, and the backlog.
 
 All 16 metrics in the PromQL of the three Grafana dashboards of Hindsight 1.4.0 are in the port's output.
 
+A Prometheus server then scraped the port under load, with a few requests that ended in 404 and 500, and ran the 49
+queries of the dashboards, with their variables filled in: all 49 returned data. The dashboards were not opened in
+Grafana.
+
 ## Cost
 
 `go test -bench . ./internal/metrics` on an Apple M5 Pro: 3.1 µs and 4 allocations for all the series of one recall

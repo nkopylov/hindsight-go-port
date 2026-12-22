@@ -105,8 +105,12 @@ func VectorIndexMaintenance(ctx context.Context, e *engine.Engine, rc *engine.Re
 	if schema.PerBankIndexesEager(minRows) {
 		return &Result{NoWork: true}, nil
 	}
+	trigger := schema.CoverageShrank
+	if grew {
+		trigger = schema.CoverageGrew
+	}
 	plan, err := withConn(ctx, e, func(c *pool.Conn) (*schema.BankIndexPlan, error) {
-		return schema.PlanBankVectorIndexes(ctx, c.Conn, e.Names, bankID, minRows, grew)
+		return schema.PlanBankVectorIndexes(ctx, c.Conn, e.Names, bankID, minRows, trigger)
 	})
 	if err != nil {
 		slog.WarnContext(ctx, fmt.Sprintf("Vector index planning failed for bank %s: %v", bankID, err))
