@@ -45,6 +45,8 @@ type Request struct {
 	MaxBackoff          *float64
 	SkipValidation      bool
 	StrictSchema        *bool
+	// AcceptReply reports whether the caller can use a reply: a chain tries its next member when not.
+	AcceptReply func(Result) bool
 }
 
 // CallParams is a Request with the retry policy and strict-schema flag resolved, as a provider

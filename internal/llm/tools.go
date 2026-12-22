@@ -71,6 +71,8 @@ type ToolCallParams struct {
 	InitialBackoff      *float64
 	MaxBackoff          *float64
 	StrictSchema        *bool
+	// AcceptReply is Request.AcceptReply for the turn's reply.
+	AcceptReply func(*ToolCallResult) bool
 }
 
 // ToolCaller is an implementation that answers tool turns itself (the mock); every other
