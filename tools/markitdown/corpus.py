@@ -14,6 +14,9 @@ from pathlib import Path
 
 import docx
 import openpyxl
+import pptx
+import pptx.chart.data
+import pptx.enum.chart
 import xlwt
 from PIL import Image
 
@@ -381,6 +384,64 @@ def documents() -> None:
     put("features.docx", zipped(parts))
 
 
+def slides() -> None:
+    deck = pptx.Presentation()
+    cm = pptx.util.Cm
+    s = deck.slides.add_slide(deck.slide_layouts[0])
+    s.shapes.title.text, s.placeholders[1].text = "Annual *review*", "Subtitle line\nsecond line"
+    s = deck.slides.add_slide(deck.slide_layouts[1])
+    s.shapes.title.text = "Points"
+    frame = s.placeholders[1].text_frame
+    frame.text = "First\vafter a break"
+    p = frame.add_paragraph()
+    p.text, p.level = "Nested", 1
+    r = p.add_run()
+    r.text, r.font.bold = " and bold", True
+    s.shapes.add_textbox(cm(1), cm(0), cm(5), cm(1)).text_frame.text = "Above the title"
+    s.notes_slide.notes_text_frame.text = "Say this\nand that"
+    s = deck.slides.add_slide(deck.slide_layouts[5])
+    t = s.shapes.add_table(3, 3, cm(2), cm(6), cm(12), cm(3)).table
+    for y, row in enumerate([("Name", "Qty", "Note"), ("Nut", "5", "a|b <c>"), ("Bolt", "", "two\nlines")]):
+        for x, v in enumerate(row):
+            t.cell(y, x).text = v
+    t.cell(2, 0).merge(t.cell(2, 1))
+    pic = s.shapes.add_picture(io.BytesIO(picture()), cm(1), cm(12), cm(2))
+    pic._element._nvXxPr.cNvPr.set("descr", "Red [square]\nof 8 pixels")
+    plain = s.shapes.add_picture(io.BytesIO(picture()), cm(5), cm(12), cm(2))
+    plain.name = "Лого (new) 1"
+    plain._element._nvXxPr.cNvPr.set("descr", "")
+    group = s.shapes.add_group_shape()
+    group.shapes.add_textbox(cm(3), cm(17), cm(2), cm(1)).text_frame.text = "Lower in the group"
+    group.shapes.add_textbox(cm(3), cm(15), cm(2), cm(1)).text_frame.text = "Upper in the group"
+    s.shapes.add_connector(1, 0, 0, cm(2), cm(2))
+    s.notes_slide
+    kinds = pptx.enum.chart.XL_CHART_TYPE
+    for kind, title in ((kinds.COLUMN_CLUSTERED, "Sales"), (kinds.LINE, None), (kinds.PIE, ""), (kinds.THREE_D_COLUMN, "Deep")):
+        s = deck.slides.add_slide(deck.slide_layouts[6])
+        data = pptx.chart.data.CategoryChartData()
+        data.categories = ["Q1", "Q2", "Q3"]
+        data.add_series("North", (19.2, 21, None))
+        if kind != kinds.PIE:
+            data.add_series("South", (1e-7, 1234567890123, -3))
+        c = s.shapes.add_chart(kinds.COLUMN_CLUSTERED if kind == kinds.THREE_D_COLUMN else kind, cm(1), cm(1), cm(10), cm(8), data).chart
+        if kind == kinds.THREE_D_COLUMN:
+            bar = c._chartSpace.chart.plotArea[1]
+            bar.tag = bar.tag.replace("barChart", "bar3DChart")
+        if title is not None:
+            c.has_title = True
+            c.chart_title.text_frame.text = title
+    s = deck.slides.add_slide(deck.slide_layouts[6])
+    data = pptx.chart.data.XyChartData()
+    for x, y in ((1, 2), (3, 4.5)):
+        data.series_lst = getattr(data, "series_lst", None) or [data.add_series("Points")]
+        data.series_lst[0].add_data_point(x, y)
+    s.shapes.add_chart(kinds.XY_SCATTER, cm(1), cm(1), cm(10), cm(8), data)
+    deck.slides.add_slide(deck.slide_layouts[6])
+    out = io.BytesIO()
+    deck.save(out)
+    put("deck.pptx", out.getvalue())
+
+
 def refused() -> None:
     put("random.bin", bytes((i * 37 + 11) % 256 for i in range(3000)))
     put("sound.wav", b"RIFF$\x00\x00\x00WAVEfmt \x10\x00\x00\x00\x01\x00\x01\x00\x40\x1f\x00\x00\x80\x3e\x00\x00\x02\x00\x10\x00data\x00\x00\x00\x00")
@@ -398,6 +459,7 @@ def main() -> None:
     images()
     workbooks()
     documents()
+    slides()
     refused()
 
 

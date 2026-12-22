@@ -172,6 +172,7 @@ var officeSpaces = map[string]string{
 	"http://schemas.openxmlformats.org/package/2006/relationships":           "",
 	"http://schemas.openxmlformats.org/markup-compatibility/2006":            "mc",
 	"http://schemas.microsoft.com/office/word/2010/wordml":                   "w14",
+	"http://schemas.microsoft.com/office/drawing/2016/SVG/main":              "asvg",
 	"urn:schemas-microsoft-com:vml":                                          "v",
 	"urn:schemas-microsoft-com:office:word":                                  "w10",
 	"urn:schemas-microsoft-com:office:office":                                "o",

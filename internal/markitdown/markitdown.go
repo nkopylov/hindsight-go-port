@@ -70,6 +70,7 @@ func converters() []converter {
 		{"EpubConverter", of([]string{".epub"}, []string{"application/epub", "application/x-epub+zip"}), convertEpub},
 		{"IpynbConverter", isNotebook, convertNotebook},
 		{"ImageConverter", of([]string{".jpg", ".jpeg", ".png"}, []string{"image/jpeg", "image/png"}), convertImageFile},
+		{"PptxConverter", of([]string{".pptx"}, []string{"application/vnd.openxmlformats-officedocument.presentationml"}), convertPPTX},
 		{"XlsConverter", of([]string{".xls"}, []string{"application/vnd.ms-excel", "application/excel"}), convertXLS},
 		{"XlsxConverter", of([]string{".xlsx"}, []string{"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}), convertXLSX},
 		{"DocxConverter", of([]string{".docx"}, []string{"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}), convertDOCX},
