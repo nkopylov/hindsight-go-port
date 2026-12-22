@@ -11,6 +11,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/tasks"
+	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors"
 )
 
 type noRows struct{ completedErr error }
@@ -35,6 +36,7 @@ func TestFinishedTasksAreCounted(t *testing.T) {
 		{"file_convert_retain", noRows{}, nil},
 		{"", noRows{}, nil},
 		{"reflect", noRows{errors.New("down")}, nil},
+		{"retain", noRows{}, &pyerrors.Error{Class: "ValueError", Msg: "bad"}},
 		{"graph_maintenance", noRows{}, &tasks.DeferOperation{At: time.Unix(5000, 0), Reason: "later"}},
 	} {
 		payload := pyjson.NewOrderedMap()
@@ -56,8 +58,9 @@ func TestFinishedTasksAreCounted(t *testing.T) {
 			got = append(got, l)
 		}
 	}
-	if len(got) != 2 || !strings.Contains(got[0], `operation="consolidation"`) || !strings.HasSuffix(got[0], "} 1\n") ||
-		!strings.Contains(got[1], `operation="retain"`) || !strings.Contains(got[1], `source="worker",success="true"} 2`) {
+	if len(got) != 3 || !strings.Contains(got[0], `operation="consolidation"`) || !strings.HasSuffix(got[0], "} 1\n") ||
+		!strings.Contains(got[1], `operation="retain"`) || !strings.Contains(got[1], `source="worker",success="false"} 1`) ||
+		!strings.Contains(got[2], `source="worker",success="true"} 2`) {
 		t.Errorf("got\n%s", strings.Join(got, ""))
 	}
 }

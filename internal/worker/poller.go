@@ -581,7 +581,7 @@ func (p *Poller) run(ctx context.Context, t *Task) {
 		if bankID == "" {
 			bankID = "unknown"
 		}
-		metrics.Default().RecordOperation(fq.WithSchema(ctx, t.Schema), metrics.Operation{Name: operationLabel(t, taskType), Source: "worker",
+		metrics.Default().RecordOperation(ctx, metrics.Operation{Name: operationLabel(t, taskType), Source: "worker",
 			BankID: bankID, Duration: clock.Since(started), Outcome: outcome})
 	}
 	err := p.execute(ctx, t, taskType, stage.NewHolder("executor."+taskType))

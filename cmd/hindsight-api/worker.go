@@ -330,7 +330,6 @@ func runWorker(args, environ []string, stdout, stderr io.Writer) int {
 
 	cfg.Static.RunMigrationsOnStartup = false
 	reg := metrics.NewWith(metrics.FromConfig(metrics.ServiceWorker, &cfg.Static))
-	metrics.SetDefault(reg)
 	eng, emb, ce, started0, err := startEngine(ctx, cfg, environ, auth, clk)
 	if err != nil {
 		slog.Error("Worker startup failed", "error", err)
@@ -357,6 +356,7 @@ func runWorker(args, environ []string, stdout, stderr io.Writer) int {
 	if err := retainruntime.VerifyStartupLLM(ctx, eng, clk, probeTrace); err != nil {
 		slog.Warn(fmt.Sprintf("LLM connection verification skipped: %v", err))
 	}
+	metrics.SetDefault(reg) // after the check call, which the original's worker does not count
 	_, _ = fmt.Fprintf(stdout, "Database connected: %s\n", cfg.Static.DatabaseURL)
 	_, _ = fmt.Fprintf(stdout, "No tenant extension configured, using schema: %s\n", cfg.Static.DatabaseSchema)
 
