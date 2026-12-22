@@ -28,6 +28,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/consolidation"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/llm/bedrock"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/gemini"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/jsonschema"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/openaicompat"
@@ -39,6 +40,8 @@ var (
 	replayDir = filepath.Join("..", "..", "..", "testdata", "llm", "providers")
 	toolsDir  = filepath.Join("..", "..", "..", "testdata", "llm", "callwithtools")
 	noise     = regexp.MustCompile(`^(?:(?:connection|accept|accept-encoding|content-length): .*|user-agent: (?:hindsight/gemini|[^h]).*)$`)
+	signature = regexp.MustCompile(`[0-9a-f]{64}$`)
+	scopeDate = regexp.MustCompile(`/\d{8}/`)
 )
 
 func get(v any, key string) any {
@@ -231,6 +234,11 @@ func (s *scripted) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	for _, k := range names {
 		headers.Set(k, r.Header.Get(k))
 	}
+	if get(headers, "x-amz-date") != nil {
+		headers.Set("x-amz-date", "{date}")
+		auth := signature.ReplaceAllString(strOf(get(headers, "authorization")), "{signature}")
+		headers.Set("authorization", scopeDate.ReplaceAllString(auth, "/{date}/"))
+	}
 	s.mu.Lock()
 	s.requests = append(s.requests, object("method", r.Method, "path", r.RequestURI, "headers", headers, "body", body))
 	reply := s.replies[min(len(s.requests), len(s.replies))-1]
@@ -367,6 +375,8 @@ func setHooks(t *testing.T, impl llm.Interface, sleep func(context.Context, time
 	switch l := impl.(type) {
 	case *openaicompat.LLM:
 		l.Sleep, l.Rand = sleep, half
+	case *bedrock.LLM:
+		l.Sleep, l.Rand = sleep, half
 	case *gemini.LLM:
 		l.Sleep, l.Rand = sleep, half
 	default:
@@ -497,6 +507,12 @@ func differences(t *testing.T, got *pyjson.OrderedMap, want any) []string {
 				floats = append(floats, *floatPtr(s))
 			}
 			w = floats
+		}
+		// LiteLLM's text of a failed connection ends in its HTTP client's own words or a traceback.
+		const dropped = "litellm.APIConnectionError: "
+		if k == "error" && strings.HasPrefix(strOf(get(g, "message")), dropped) && strings.HasPrefix(strOf(get(w, "message")), dropped) {
+			g.(*pyjson.OrderedMap).Set("message", dropped)
+			w.(*pyjson.OrderedMap).Set("message", dropped)
 		}
 		if a, b := dumps(t, g), dumps(t, w); a != b {
 			i := 0

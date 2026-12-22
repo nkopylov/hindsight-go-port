@@ -11,6 +11,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/anthropic"
+	"github.com/nkopylov/hindsight-go-port/internal/llm/bedrock"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/gemini"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/mock"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/none"
@@ -19,13 +20,13 @@ import (
 
 // Supported are the LLM provider names New builds.
 func Supported() []string {
-	return append(slices.Clone(openaicompat.Providers), "anthropic", gemini.Provider, gemini.VertexProvider, "mock", none.Provider)
+	return append(slices.Clone(openaicompat.Providers), "anthropic", bedrock.Provider, gemini.Provider, gemini.VertexProvider, "mock", none.Provider)
 }
 
 // notPorted are the providers Hindsight has and this port does not (DV-49); its custom
 // "package.module:ClassName" ones are told by their colon.
 var notPorted = []string{"llamacpp", "openai-codex", "chatgpt", "claude-code", "cursor",
-	"antigravity", "github-copilot", "litellm", "litellmrouter", "bedrock", "nous", "xai-oauth"}
+	"antigravity", "github-copilot", "litellm", "litellmrouter", "nous", "xai-oauth"}
 
 func checkProvider(name string) error {
 	works := Supported()
@@ -65,6 +66,22 @@ func New(c *config.Config, timeout *float64, clk clock.Clock, rec llm.Recorder) 
 			o.Timeout = *timeout
 		}
 		l := anthropic.New(o)
+		if rec != nil {
+			l.Recorder = rec
+		}
+		return l, s.LLMProvider, s.LLMModel, nil
+	case bedrock.Provider:
+		o, err := bedrock.OptionsFromConfig(s)
+		if err != nil {
+			return nil, "", "", err
+		}
+		if timeout != nil {
+			o.Timeout = *timeout
+		}
+		l, err := bedrock.New(o)
+		if err != nil {
+			return nil, "", "", err
+		}
 		if rec != nil {
 			l.Recorder = rec
 		}

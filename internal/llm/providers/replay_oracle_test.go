@@ -5,8 +5,14 @@ package providers_test
 import (
 	"context"
 	"encoding/json"
+	"maps"
 	"math/rand/v2"
+	"os"
+	"slices"
+	"strings"
+	"sync"
 	"testing"
+	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/harness/oracle"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/oracle/oracletest"
@@ -184,6 +190,84 @@ func genVertexArgs(r *rand.Rand) dict {
 	return args
 }
 
+func genBedrockReply(r *rand.Rand) dict {
+	if r.IntN(3) == 0 {
+		return genFailure(r, []int{400, 400, 400, 401, 403, 404, 408, 409, 422, 424, 429, 429, 500, 502, 503, 504},
+			dict{"message": pick(r, "nope", "ThrottlingException: slow", "Input is too long", "AccessDeniedException: no", "Malformed input request: x",
+				"it timed out", "The security token included in the request is invalid", "output_config.format: Extra inputs are not permitted")},
+			"plain text failure", "")
+	}
+	tool := func(name string) dict {
+		return dict{"toolUse": dict{"toolUseId": "t", "name": name, "input": pick[any](r, dict{"a": "é"}, dict{"properties": dict{"a": 1}}, dict{"facts": []any{}})}}
+	}
+	content := []any{}
+	for range r.IntN(3) + 1 {
+		content = append(content, pick(r, dict{"text": genText(r)}, dict{"text": genText(r)}, tool("json_tool_call"), tool("other"),
+			dict{"reasoningContent": dict{"reasoningText": dict{"text": "Let me think about it. Подумаем!", "signature": "s"}}},
+			dict{"text": "<thinking>plan\nit</thinking>" + genText(r)}))
+	}
+	body := dict{"output": dict{"message": dict{"role": "assistant", "content": content}},
+		"stopReason": pick(r, "end_turn", "end_turn", "tool_use", "stop_sequence", "max_tokens", "guardrail_intervened", "content_filtered", "refusal", "new_reason",
+			"model_context_window_exceeded"),
+		"usage": pick(r, dict{"inputTokens": 9, "outputTokens": 50, "totalTokens": 59}, dict{"inputTokens": 9, "outputTokens": 5},
+			dict{"inputTokens": 9, "outputTokens": 50, "totalTokens": 79, "cacheReadInputTokens": 12, "cacheWriteInputTokens": 8})}
+	if r.IntN(4) == 0 {
+		body["additionalModelResponseFields"] = dict{"usage": dict{"output_tokens_details": dict{"thinking_tokens": pick(r, 0, 30, 90)}}}
+	}
+	return dict{"body": body}
+}
+
+// bedrockModels are names with a prefix, unlisted ones, and every model of the provider's table.
+var bedrockModels = sync.OnceValue(func() []string {
+	raw, err := os.ReadFile("../bedrock/models.json")
+	if err != nil {
+		panic(err)
+	}
+	var table struct{ Models map[string]any }
+	if err := json.Unmarshal(raw, &table); err != nil {
+		panic(err)
+	}
+	out := []string{"some.model-v1:0", "converse/anthropic.claude-opus-9", "bedrock/us.anthropic.claude-haiku-4-5-20251001-v1:0", "converse/anthropic.claude-opus-4-8",
+		"us-east-1/anthropic.claude-sonnet-4-6", "arn:aws:bedrock:eu-west-1:123456789012:application-inference-profile/abc",
+		"arn:aws:bedrock:us-east-1:123456789012:inference-profile/us.anthropic.claude-sonnet-4-6"}
+	for _, m := range slices.Sorted(maps.Keys(table.Models)) {
+		if m != "" && m != "arn:" && m != "anthropic." {
+			out = append(out, m)
+		}
+	}
+	return out
+})
+
+// otherRoute reports whether the reference sent a Bedrock model to another API than Converse, the only one here, or
+// failed to build its request.
+func otherRoute(want any) bool {
+	if strings.Contains(strOf(get(get(want, "error"), "message")), "can only concatenate list") {
+		return true
+	}
+	requests, _ := get(want, "requests").([]any)
+	return slices.ContainsFunc(requests, func(r any) bool {
+		path := strOf(get(r, "path"))
+		return strings.HasPrefix(path, "/model/") && !strings.HasSuffix(path, "/converse") || strings.HasSuffix(path, "/chat/completions") && strings.HasPrefix(path, "/openai/")
+	})
+}
+
+func genBedrockEnv(r *rand.Rand) dict {
+	env := dict{p + "PROVIDER": "bedrock", p + "BASE_URL": "{url}", "AWS_ACCESS_KEY_ID": "id", "AWS_SECRET_ACCESS_KEY": "secret", p + "MODEL": pick(r, bedrockModels()...)}
+	for k, vs := range map[string][]string{
+		p + "REASONING_EFFORT": {"none", "minimal", "low", "medium", "high", "xhigh", "max"}, p + "BEDROCK_SERVICE_TIER": {"flex", "priority", "reserved"},
+		p + "STRUCTURED_OUTPUT_IN_PROMPT": {"true"}, p + "LITELLM_PROMPT_CACHE": {"true", "false"}, p + "STRICT_SCHEMA": {"true"},
+		p + "DEFAULT_HEADERS": {`{"X-Team": "memory"}`}, p + "API_KEY": {"key"}, "AWS_BEARER_TOKEN_BEDROCK": {"bearer"}, "AWS_SESSION_TOKEN": {"session"},
+		"AWS_REGION": {"eu-central-1"}, "AWS_REGION_NAME": {"ap-south-1"}, "AWS_DEFAULT_REGION": {"us-east-2"},
+		p + "EXTRA_BODY": {`{"top_p": 0.5, "top_k": 3, "stop": "x", "max_tokens": 7}`, `{"stop": ["a", "b"], "foo": {"a": 1}, "seed": 3, "performanceConfig": {"latency": "optimized"}}`,
+			`{"guardrailConfig": {"guardrailIdentifier": "g", "guardrailVersion": "1"}, "temperature": 0.9, "requestMetadata": {"k": "v"}}`},
+	} {
+		if r.IntN(4) == 0 {
+			env[k] = pick(r, vs...)
+		}
+	}
+	return env
+}
+
 // Random settings, calls and scripted upstreams through the reference provider and through this one, both built
 // from the environment, give the same requests, sleeps, trace records, and result or error.
 func TestOracleProviders(t *testing.T) {
@@ -191,22 +275,27 @@ func TestOracleProviders(t *testing.T) {
 		"openai-responses": func(r *rand.Rand) dict { return genArgs(r, genResponsesEnv(r), genResponsesReply) },
 		"fireworks":        func(r *rand.Rand) dict { return genArgs(r, genFireworksEnv(r), genChatReply) },
 		"vertexai":         genVertexArgs,
+		"bedrock":          func(r *rand.Rand) dict { return genArgs(r, genBedrockEnv(r), genBedrockReply) },
 	} {
 		t.Run(name, func(t *testing.T) {
-			pool := oracletest.Pool(t, oracle.Options{})
+			pool := oracletest.Pool(t, oracle.Options{Timeout: 90 * time.Second})
 			r, n := oracletest.Rand(t), oracletest.N()
 			calls := make([]oracle.BatchCall, n)
 			for i := range calls {
 				calls[i] = oracle.BatchCall{Fn: "providers.call", Args: gen(r)}
 			}
-			res, err := pool.CallMany(context.Background(), calls, 20)
+			res, err := pool.CallMany(context.Background(), calls, 5)
 			if err != nil {
 				t.Fatal(err)
 			}
-			mismatches := 0
+			mismatches, elsewhere := 0, 0
 			for i, want := range res {
 				if want.Err != nil {
 					t.Fatalf("case %d: %v", i, want.Err)
+				}
+				if name == "bedrock" && otherRoute(decode(t, want.Raw)) {
+					elsewhere++
+					continue
 				}
 				diffs := differences(t, runCall(t, decodeArgs(t, calls[i].Args)), decode(t, want.Raw))
 				if len(diffs) == 0 {
@@ -220,7 +309,7 @@ func TestOracleProviders(t *testing.T) {
 					}
 				}
 			}
-			t.Logf("target providers.call %s: %d cases, %d mismatches", name, n, mismatches)
+			t.Logf("target providers.call %s: %d cases, %d mismatches, %d without a Converse request", name, n, mismatches, elsewhere)
 		})
 	}
 }

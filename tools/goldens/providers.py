@@ -198,10 +198,64 @@ def vertexai():
     yield f"{name}-no-project", {"env": {P + "PROVIDER": name}, "messages": MESSAGES, "replies": [ok]}
 
 
+def bedrock():
+    name = "bedrock"
+    env = {P + "PROVIDER": name, P + "BASE_URL": "{url}", "AWS_ACCESS_KEY_ID": "id", "AWS_SECRET_ACCESS_KEY": "secret", "AWS_REGION": "eu-central-1"}
+    usage = {"inputTokens": 26, "outputTokens": 36, "totalTokens": 126, "cacheReadInputTokens": 64, "cacheWriteInputTokens": 0}
+
+    def converse(*blocks, stop="end_turn", **more):
+        return {"body": {"output": {"message": {"role": "assistant", "content": list(blocks)}}, "stopReason": stop, "usage": usage, **more}}
+
+    def answer(text):
+        return converse({"text": text})
+
+    def tool(tool_name, value):
+        return {"toolUse": {"toolUseId": "tooluse_1", "name": tool_name, "input": value}}
+
+    def error(code, message):
+        return {"message": message}
+
+    sonnet = {**env, P + "MODEL": "eu.anthropic.claude-sonnet-4-6"}
+    ok, facts = answer("ok"), answer(FACTS)
+    yield from structured(name, env, answer)
+    yield from structured(f"{name}-claude", sonnet, answer)
+    yield from turns(f"{name}-tools", env, answer)
+    yield from turns(f"{name}-claude-tools", sonnet, answer)
+    yield from failures(name, env, ok, error)
+    call = {**CALL, "env": env}
+    yield f"{name}-answer-tool", {**RETAIN, "env": env, "replies": [converse(tool("json_tool_call", {"facts": []}), stop="tool_use")]}
+    yield f"{name}-answer-tool-wrapped", {**RETAIN, "env": env, "replies": [converse(tool("json_tool_call", {"properties": {"facts": []}}), stop="tool_use")]}
+    yield f"{name}-truncated", {**call, "replies": [converse({"text": "the ans"}, stop="max_tokens")]}
+    yield f"{name}-guardrail", {**call, "replies": [converse(stop="guardrail_intervened")]}
+    yield f"{name}-refusal", {**call, "env": sonnet, "replies": [converse(stop="refusal")]}
+    yield f"{name}-reasoning-text", {**call, "replies": [converse({"reasoningContent": {"reasoningText": {"text": "Let me think."}}}, {"text": "ok"})]}
+    yield f"{name}-throttled", {**call, "replies": [{"status": 400, "body": {"message": "ThrottlingException: slow down"}}, ok]}
+    yield f"{name}-too-long", {**call, "replies": [{"status": 400, "body": {"message": "Input is too long for requested model."}}]}
+    yield f"{name}-native-refused", {**RETAIN, "env": sonnet, "replies": [
+        {"status": 400, "body": {"message": "output_config.format: Extra inputs are not permitted"}}, facts]}
+    models = ("anthropic.claude-haiku-4-5-20251001-v1:0", "anthropic.claude-opus-4-8", "us.amazon.nova-2-lite-v1:0", "openai.gpt-oss-120b-1:0",
+              "deepseek.v3-v1:0", "meta.llama3-1-8b-instruct-v1:0", "amazon.nova-pro-v1:0", "converse/anthropic.claude-opus-9",
+              "arn:aws:bedrock:us-east-1:123456789012:application-inference-profile/abc", "us-east-1/qwen.qwen3-32b-v1:0")
+    for n, model in enumerate(models):
+        for effort in ("none", "high"):
+            yield f"{name}-model-{n + 1}-{effort}", {**RETAIN, "env": {**env, P + "MODEL": model, P + "REASONING_EFFORT": effort}, "strict": True,
+                                                                "max_completion_tokens": 8000, "replies": [
+                converse({"text": FACTS}, additionalModelResponseFields={"usage": {"output_tokens_details": {"thinking_tokens": 25}}})]}
+    yield f"{name}-settings", {**RETAIN, "env": {
+        **sonnet, P + "BEDROCK_SERVICE_TIER": "flex", P + "STRUCTURED_OUTPUT_IN_PROMPT": "true", P + "DEFAULT_HEADERS": '{"X-Team": "memory"}',
+        P + "EXTRA_BODY": '{"top_p": 0.9, "stop": "END", "guardrailConfig": {"guardrailIdentifier": "g", "guardrailVersion": "1"}, "anthropic_beta": ["x"]}',
+    }, "replies": [facts]}
+    yield f"{name}-no-cache", {**call, "env": {**sonnet, P + "LITELLM_PROMPT_CACHE": "false"}, "replies": [ok]}
+    yield f"{name}-api-key", {**call, "env": {**env, P + "API_KEY": "test-key"}, "replies": [ok]}
+    yield f"{name}-bearer", {**call, "env": {**env, "AWS_BEARER_TOKEN_BEDROCK": "test-token"}, "replies": [ok]}
+    yield f"{name}-session-token", {**call, "env": {**env, "AWS_SESSION_TOKEN": "session", "AWS_REGION_NAME": "ap-south-1"}, "replies": [ok]}
+
+
 def cases():
     yield from responses()
     yield from fireworks()
     yield from vertexai()
+    yield from bedrock()
 
 
 def main():

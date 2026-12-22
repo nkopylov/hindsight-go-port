@@ -89,6 +89,9 @@ class _Server:
                     await writer.drain()
                     continue
                 kept = {k: v for k, v in sorted(headers.items()) if not _NOISE.fullmatch(f"{k}: {v}")}
+                if "x-amz-date" in kept:
+                    kept["x-amz-date"] = "{date}"
+                    kept["authorization"] = re.sub(r"/\d{8}/", "/{date}/", re.sub(r"[0-9a-f]{64}$", "{signature}", kept["authorization"]))
                 self.requests.append({"method": method, "path": path, "headers": kept,
                                       "body": dict(sorted(json.loads(body).items()))})
                 r = self.replies[min(len(self.requests), len(self.replies)) - 1]
@@ -137,7 +140,10 @@ async def _run(a, model):
     cfg_mod, lw, rr = _hs("config"), _hs("engine.llm_wrapper"), _hs("engine.remote_retry")
     tracing, trace, iface = _hs("tracing"), _hs("engine.llm_trace"), _hs("engine.llm_interface")
     ocl = _hs("engine.providers.openai_compatible_llm")
-    impls = [ocl, _hs("engine.providers.openai_responses_llm"), _hs("engine.providers.gemini_llm")]
+    impls = [ocl, _hs("engine.providers.openai_responses_llm"), _hs("engine.providers.gemini_llm"), _hs("engine.providers.litellm_llm")]
+    if _arg(a, "env", dict).get("HINDSIGHT_API_LLM_PROVIDER") == "bedrock":
+        os.environ["LITELLM_LOCAL_MODEL_COST_MAP"] = "True"
+        import litellm  # noqa: F401 - its price list is read on import and must be the packaged one
     replies = _arg(a, "replies", list)
     if not replies:
         raise OracleArgError("replies must not be empty")

@@ -239,6 +239,11 @@ func visibleUsage(resp any) llm.TokenUsage {
 	total := intOf(get(u, "total_tokens"))
 	cached := intOf(get(get(u, "prompt_tokens_details"), "cached_tokens"))
 	thoughts := intOf(get(get(u, "completion_tokens_details"), "reasoning_tokens"))
+	return VisibleUsage(input, completion, total, cached, thoughts)
+}
+
+// VisibleUsage splits the reasoning tokens off the completion tokens, unless total shows they were counted apart.
+func VisibleUsage(input, completion, total, cached, thoughts int64) llm.TokenUsage {
 	folded := max(0, completion-thoughts)
 	var output int64
 	switch {

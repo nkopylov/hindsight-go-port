@@ -1,0 +1,98 @@
+{
+ "args": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": "Anna moved to Munich. Вчера шёл дождь."
+   }
+  ],
+  "max_retries": 2,
+  "format": {
+   "kind": "retain"
+  },
+  "scope": "retain_extract_facts",
+  "temperature": 0.1,
+  "max_completion_tokens": 8000,
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "bedrock",
+   "HINDSIGHT_API_LLM_BASE_URL": "{url}",
+   "AWS_ACCESS_KEY_ID": "id",
+   "AWS_SECRET_ACCESS_KEY": "secret",
+   "AWS_REGION": "eu-central-1",
+   "HINDSIGHT_API_LLM_MODEL": "us.amazon.nova-2-lite-v1:0",
+   "HINDSIGHT_API_LLM_REASONING_EFFORT": "none"
+  },
+  "strict": true,
+  "replies": [
+   {
+    "body": {
+     "output": {
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "text": "{\"facts\": []}"
+        }
+       ]
+      }
+     },
+     "stopReason": "end_turn",
+     "usage": {
+      "inputTokens": 26,
+      "outputTokens": 36,
+      "totalTokens": 126,
+      "cacheReadInputTokens": 64,
+      "cacheWriteInputTokens": 0
+     },
+     "additionalModelResponseFields": {
+      "usage": {
+       "output_tokens_details": {
+        "thinking_tokens": 25
+       }
+      }
+     }
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": null,
+  "usage": null,
+  "error": {
+   "class": "BadRequestError",
+   "message": "litellm.BadRequestError: Invalid reasoning_effort value 'none' for Nova 2 models. Supported values: ['low', 'medium', 'high']",
+   "transient": false,
+   "status": 400
+  },
+  "requests": [],
+  "sleeps": [],
+  "records": [
+   {
+    "provider": "bedrock",
+    "model": "us.amazon.nova-2-lite-v1:0",
+    "scope": "retain_extract_facts",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": "Anna moved to Munich. Вчера шёл дождь."
+     }
+    ],
+    "response_content": null,
+    "finish_reason": null,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0,
+    "error": "BadRequestError"
+   }
+  ]
+ }
+}
