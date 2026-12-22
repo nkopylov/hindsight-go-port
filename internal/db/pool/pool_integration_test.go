@@ -200,7 +200,7 @@ func TestSessionSettingsVsPython(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			opts := OptionsFromConfig(&cfg.Static, cfg.Static.DatabaseURL, res.ModelID)
+			opts := OptionsFromConfig(&cfg.Static, behindPooler(t, cfg.Static.DatabaseURL), res.ModelID)
 			if opts.MinSize != want.MinSize || opts.MaxSize != want.MaxSize ||
 				opts.CommandTimeout != time.Duration(want.CommandTimeout*float64(time.Second)) ||
 				opts.AcquireTimeout != time.Duration(want.Timeout*float64(time.Second)) || want.StatementCache != 0 {
@@ -308,25 +308,43 @@ func TestRejectedSetting(t *testing.T) {
 
 func TestSetupOnAcquire(t *testing.T) {
 	ctx := context.Background()
-	for _, on := range []bool{true, false} {
-		p := openPool(t, Options{SetupOnAcquire: on, Settings: []Setting{{"jit", "off"}}})
-		c, err := p.Acquire(ctx)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if _, err := c.Exec(ctx, "SET jit = on"); err != nil {
-			t.Fatal(err)
-		}
-		c.Release()
-		c, err = p.Acquire(ctx)
-		if err != nil {
-			t.Fatal(err)
-		}
-		want := map[bool]string{true: "off", false: "on"}[on]
-		if v := setting(t, c, "jit"); v != want {
-			t.Errorf("setup on acquire %v: jit = %q, want %q", on, v, want)
-		}
-		c.Release()
+	direct := dbtest.URL(t)
+	for _, c := range []struct {
+		name, url string
+		on        bool
+		sent      int
+		jit       string
+	}{
+		{"pooler", behindPooler(t, direct), true, 1, "off"},
+		{"pooler, setup off", behindPooler(t, direct), false, 0, "on"},
+		{"direct", direct, true, 0, "on"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			rec := &recorder{}
+			p := openPool(t, Options{URL: c.url, SetupOnAcquire: c.on, Tracer: rec, Settings: []Setting{{"jit", "off"}}})
+			conn, err := p.Acquire(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if v := setting(t, conn, "jit"); v != "off" {
+				t.Errorf("first acquire: jit = %q", v)
+			}
+			if _, err := conn.Exec(ctx, "SET jit = on"); err != nil {
+				t.Fatal(err)
+			}
+			conn.Release()
+			rec.take()
+			if conn, err = p.Acquire(ctx); err != nil {
+				t.Fatal(err)
+			}
+			defer conn.Release()
+			if got := rec.take(); len(got) != c.sent {
+				t.Errorf("second acquire sent %+v, want %d statements", got, c.sent)
+			}
+			if v := setting(t, conn, "jit"); v != c.jit {
+				t.Errorf("second acquire: jit = %q, want %q", v, c.jit)
+			}
+		})
 	}
 }
 

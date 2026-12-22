@@ -87,6 +87,13 @@ type Pool struct {
 	commandTimeout time.Duration
 }
 
+const (
+	descriptionCacheCapacity = 128
+
+	directKey = "hindsight.direct"
+	retryKey  = "hindsight.retry_settings"
+)
+
 // Open creates the pool and checks that a connection can be made.
 func Open(ctx context.Context, opts Options) (*Pool, error) {
 	url, err := dburl.ToLibpqURL(opts.URL)
@@ -101,7 +108,7 @@ func Open(ctx context.Context, opts Options) (*Pool, error) {
 	cfg.MaxConns = int32(opts.MaxSize)
 	cfg.ConnConfig.DefaultQueryExecMode = pgx.QueryExecModeExec
 	cfg.ConnConfig.StatementCacheCapacity = 0
-	cfg.ConnConfig.DescriptionCacheCapacity = 0
+	cfg.ConnConfig.DescriptionCacheCapacity = descriptionCacheCapacity
 	if opts.AcquireTimeout > 0 {
 		cfg.ConnConfig.ConnectTimeout = opts.AcquireTimeout
 	}
@@ -109,9 +116,17 @@ func Open(ctx context.Context, opts Options) (*Pool, error) {
 		cfg.ConnConfig.Tracer = opts.Tracer
 	}
 	p := &Pool{opts: opts, appName: dburl.ApplicationName(url), rejected: map[string]bool{}, commandTimeout: opts.CommandTimeout}
-	cfg.AfterConnect = func(ctx context.Context, c *pgx.Conn) error { return p.setup(ctx, c, true) }
+	cfg.AfterConnect = func(ctx context.Context, c *pgx.Conn) error {
+		if err := p.setup(ctx, c, true); err != nil {
+			return err
+		}
+		return p.markDirect(ctx, c)
+	}
 	if opts.SetupOnAcquire || p.appName != "" {
 		cfg.PrepareConn = func(ctx context.Context, c *pgx.Conn) (bool, error) {
+			if c.PgConn().CustomData()[directKey] != nil {
+				return true, nil
+			}
 			if err := p.setup(ctx, c, opts.SetupOnAcquire); err != nil {
 				return false, err
 			}
@@ -149,6 +164,21 @@ func (p *Pool) setup(ctx context.Context, c *pgx.Conn, settings bool) error {
 		return nil
 	}
 	return p.applySettings(ctx, c)
+}
+
+// markDirect notes that c talks to its own server process: there the settings outlive a release and
+// need no second sending. A pooler in between answers with a process id of its own making.
+func (p *Pool) markDirect(ctx context.Context, c *pgx.Conn) error {
+	ctx, cancel := p.bound(ctx)
+	defer cancel()
+	var pid uint32
+	if err := c.QueryRow(ctx, "SELECT pg_backend_pid()").Scan(&pid); err != nil {
+		return err
+	}
+	if pid == c.PgConn().PID() && c.PgConn().CustomData()[retryKey] == nil {
+		c.PgConn().CustomData()[directKey] = true
+	}
+	return nil
 }
 
 func (p *Pool) bound(ctx context.Context) (context.Context, context.CancelFunc) {
@@ -200,6 +230,7 @@ func (p *Pool) applySettings(ctx context.Context, c *pgx.Conn) error {
 			continue
 		}
 		slog.Debug(fmt.Sprintf("Could not set %s — retrying it on the next acquire", s.Name))
+		c.PgConn().CustomData()[retryKey] = true
 	}
 	return nil
 }
