@@ -368,11 +368,22 @@ def _operation_llms(a):
 def _operation_chains(a):
     """The models of each operation ("default" included) under exactly {"env": {...}}, primary first:
     {op: {"strategy": ... or null, "members": [settings, ...]}}, and "own_refresh": whether the
-    mental model refresh has an LLM of its own."""
+    mental model refresh has an LLM of its own. "vertexai" is the project, region and key file account of
+    a vertexai model."""
     keys = ("provider", "model", "base_url", "api_key", "reasoning_effort", "extra_body", "default_headers", "cache_affinity",
-            "groq_service_tier", "openai_service_tier", "gemini_service_tier", "ollama_num_ctx", "timeout", "max_retries",
+            "groq_service_tier", "openai_service_tier", "bedrock_service_tier", "gemini_service_tier", "ollama_num_ctx", "timeout", "max_retries",
             "initial_backoff", "max_backoff")
     multi = _hs("engine.multi_llm").MultiLLMProvider
+
+    def settings(m):
+        out = {k: to_json(getattr(m, k)) for k in keys}
+        if m.provider == "fireworks":
+            out["base_url"] = m._provider_impl.base_url
+        if m.provider == "vertexai":
+            api = m._provider_impl._client._api_client
+            out["vertexai"] = [api.project, api.location, api._credentials.service_account_email]
+        return out
+
     with _engine(_arg(a, "env", dict)) as engine:
         out = {}
         for op, attr in {"default": "_llm_config", **_OPERATION_LLMS}.items():
@@ -380,6 +391,6 @@ def _operation_chains(a):
             chain = isinstance(c, multi)
             out[op] = {
                 "strategy": to_json(c.strategy) if chain else None,
-                "members": [{k: to_json(getattr(m, k)) for k in keys} for m in (c.members if chain else [c])],
+                "members": [settings(m) for m in (c.members if chain else [c])],
             }
         return {"ops": out, "own_refresh": engine._mental_model_refresh_llm_config is not engine._reflect_llm_config}

@@ -45,9 +45,11 @@ func compareChainEnv(t *testing.T, o *oracle.Pool, env []string) (accepted bool)
 func TestOracleLLMMembers(t *testing.T) {
 	o := startOracle(t)
 	r := rand.New(rand.NewPCG(20261222, 1))
-	names := []string{"openai", "openai", "ollama", "Gemini", "gemini", "anthropic", "mock", "a.b:C", "", "ChatGPT", "groq", "x"}
+	names := []string{"openai", "openai", "ollama", "Gemini", "gemini", "anthropic", "mock", "a.b:C", "", "ChatGPT", "groq", "x",
+		"bedrock", "vertexai", "fireworks", "openai-responses"}
 	suffixes := []string{"MODEL", "BASE_URL", "REASONING_EFFORT", "EXTRA_BODY", "DEFAULT_HEADERS", "CACHE_AFFINITY",
-		"GEMINI_SERVICE_TIER", "TIMEOUT", "TIMEOUT", "MAX_RETRIES", "MAX_RETRIES", "API_KEY"}
+		"GEMINI_SERVICE_TIER", "TIMEOUT", "TIMEOUT", "MAX_RETRIES", "MAX_RETRIES", "API_KEY",
+		"BEDROCK_SERVICE_TIER", "VERTEXAI_PROJECT_ID", "VERTEXAI_REGION", "VERTEXAI_SERVICE_ACCOUNT_KEY"}
 	accepted := 0
 	const n = 1500
 	for range n {

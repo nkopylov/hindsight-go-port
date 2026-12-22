@@ -60,6 +60,16 @@ func OptionsFromConfig(c *config.StaticConfig) (Options, error) {
 	o := Options{APIKey: str(c.LLMAPIKey), BaseURL: str(c.LLMBaseURL), Model: c.LLMModel, Effort: str(c.LLMReasoningEffort),
 		Timeout: c.LLMTimeout, ConnectTimeout: c.LLMConnectTimeout, ServiceTier: str(c.LLMBedrockServiceTier),
 		SchemaInPrompt: c.LLMStructuredOutputInPrompt, PromptCache: c.LLMLitellmPromptCache, VerifyTemperature: c.LLMTemperatureVerification}
+	switch t := strings.ToLower(o.ServiceTier); t {
+	case "auto":
+		o.ServiceTier = ""
+	case "standard", "standard_only":
+		o.ServiceTier = "default"
+	case "", "default", "flex", "priority", "reserved":
+		o.ServiceTier = t
+	default:
+		return o, fmt.Errorf("HINDSIGHT_API_LLM_BEDROCK_SERVICE_TIER: invalid service tier '%s'. Must be one of: flex, priority, reserved", o.ServiceTier)
+	}
 	var err error
 	if o.ExtraBody, err = openaicompat.JSONObject(c.LLMExtraBody); err != nil {
 		return o, err

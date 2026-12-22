@@ -25,6 +25,10 @@ type LLMMember struct {
 	DefaultHeaders    JSON     `json:"default_headers"`
 	GeminiServiceTier *string  `json:"gemini_service_tier"`
 	CacheAffinity     *string  `json:"cache_affinity"`
+	BedrockTier       *string  `json:"bedrock_service_tier"`
+	VertexaiProject   *string  `json:"vertexai_project_id"`
+	VertexaiRegion    *string  `json:"vertexai_region"`
+	VertexaiKeyFile   *string  `json:"vertexai_service_account_key"`
 	Timeout           *float64 `json:"timeout"`
 	MaxRetries        *int     `json:"max_retries"`
 }
@@ -103,6 +107,10 @@ func (p *parser) llmMembers(prefix string) []LLMMember {
 		m.ExtraBody = p.jsonLoads(p.envOr(m.Env+"EXTRA_BODY", "null"))
 		m.DefaultHeaders = p.jsonLoads(p.envOr(m.Env+"DEFAULT_HEADERS", "null"))
 		m.CacheAffinity = env("CACHE_AFFINITY")
+		m.BedrockTier = env("BEDROCK_SERVICE_TIER")
+		m.VertexaiProject = env("VERTEXAI_PROJECT_ID")
+		m.VertexaiRegion = env("VERTEXAI_REGION")
+		m.VertexaiKeyFile = env("VERTEXAI_SERVICE_ACCOUNT_KEY")
 		if pyLower(m.Provider) == "gemini" {
 			tier, err := parseGeminiServiceTier(env("GEMINI_SERVICE_TIER"))
 			if err != nil {

@@ -74,9 +74,11 @@ func TestCheckConfigRefusals(t *testing.T) {
 		"consolidation llm": {base + "HINDSIGHT_API_CONSOLIDATION_LLM_PROVIDER=litellm\n", "HINDSIGHT_API_CONSOLIDATION_LLM_PROVIDER: unsupported"},
 		"refresh llm":       {base + "HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_PROVIDER=litellm\n", "HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_PROVIDER: unsupported"},
 		"tokenizer":         {base + "HINDSIGHT_API_TOKENIZER_ENCODING=qwen3.5\n", "HINDSIGHT_API_TOKENIZER_ENCODING: Unknown tokenizer encoding 'qwen3.5'"},
-		"chain member":      {chain + "HINDSIGHT_API_LLM_1_PROVIDER=bedrock\n", "HINDSIGHT_API_LLM_1_PROVIDER: unsupported configuration: LLM provider 'bedrock'"},
-		"operation member": {base + "HINDSIGHT_API_RETAIN_LLM_1_PROVIDER=fireworks\nHINDSIGHT_API_RETAIN_LLM_1_API_KEY=k\n" +
+		"chain member":      {chain + "HINDSIGHT_API_LLM_1_PROVIDER=litellm\n", "HINDSIGHT_API_LLM_1_PROVIDER: unsupported configuration: LLM provider 'litellm'"},
+		"operation member": {base + "HINDSIGHT_API_RETAIN_LLM_1_PROVIDER=nous\nHINDSIGHT_API_RETAIN_LLM_1_API_KEY=k\n" +
 			"HINDSIGHT_API_RETAIN_LLM_STRATEGY={\"mode\":\"failover\"}\n", "HINDSIGHT_API_RETAIN_LLM_1_PROVIDER: unsupported"},
+		"member tier":      {chain + "HINDSIGHT_API_LLM_1_PROVIDER=bedrock\nHINDSIGHT_API_LLM_1_BEDROCK_SERVICE_TIER=fast\n", "HINDSIGHT_API_LLM_1_BEDROCK_SERVICE_TIER: invalid service tier 'fast'"},
+		"member project":   {chain + "HINDSIGHT_API_LLM_1_PROVIDER=vertexai\n", "HINDSIGHT_API_LLM_1_VERTEXAI_PROJECT_ID is required"},
 		"member key":       {chain + "HINDSIGHT_API_LLM_1_PROVIDER=openai\n", "HINDSIGHT_API_LLM_1_API_KEY is required for provider 'openai'"},
 		"weights":          {member + "HINDSIGHT_API_LLM_STRATEGY={\"mode\":\"round-robin\",\"weights\":[1]}\n", "LLM strategy 'weights' has 1 entries but the chain has 2 members"},
 		"reflect metadata": {member + "HINDSIGHT_API_REFLECT_LLM_STRATEGY={\"mode\":\"metadata\",\"routes\":[{\"key\":\"k\",\"value\":\"v\",\"member\":1}]}\n", "The 'metadata' LLM strategy is only supported for retain"},
@@ -98,16 +100,17 @@ func TestCheckConfigChain(t *testing.T) {
 	prod := filepath.Join("..", "..", "testdata", "prod.env")
 	for name, env := range map[string]string{
 		"failover": "HINDSIGHT_API_LLM_1_PROVIDER=ollama\nHINDSIGHT_API_LLM_STRATEGY={\"mode\":\"failover\"}\n",
+		"bedrock":  "HINDSIGHT_API_LLM_1_PROVIDER=bedrock\nHINDSIGHT_API_LLM_1_BEDROCK_SERVICE_TIER=flex\nHINDSIGHT_API_LLM_STRATEGY={\"mode\":\"failover\"}\n",
 		// Without a strategy the members are not called, so their providers do not matter.
-		"no strategy": "HINDSIGHT_API_LLM_1_PROVIDER=bedrock\n",
+		"no strategy": "HINDSIGHT_API_LLM_1_PROVIDER=litellm\n",
 	} {
 		f := writeFile(t, filepath.Join(t.TempDir(), "chain.env"), env)
 		if code, out := checkConfig(t, "--env-file", prod, "--env-file", f); code != 0 || strings.Contains(out, "warning") {
 			t.Errorf("%s: exit %d\n%s", name, code, out)
 		}
 	}
-	f := writeFile(t, filepath.Join(t.TempDir(), "chain.env"), "HINDSIGHT_API_LLM_1_PROVIDER=bedrock\nHINDSIGHT_API_LLM_STRATEGY={\"mode\":\"failover\"}\n")
-	if _, out := checkConfig(t, "--env-file", prod, "--env-file", f); strings.Count(out, "'bedrock'") != 1 {
+	f := writeFile(t, filepath.Join(t.TempDir(), "chain.env"), "HINDSIGHT_API_LLM_1_PROVIDER=litellm\nHINDSIGHT_API_LLM_STRATEGY={\"mode\":\"failover\"}\n")
+	if _, out := checkConfig(t, "--env-file", prod, "--env-file", f); strings.Count(out, "'litellm'") != 1 {
 		t.Errorf("a member every operation shares is not named once:\n%s", out)
 	}
 }
