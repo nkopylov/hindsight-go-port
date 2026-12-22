@@ -219,6 +219,9 @@ func TestAgentTable(t *testing.T) {
 				if len(a.llmTrace) != 4 || a.llmTrace[3].Scope != "closing_done" || a.llmTrace[0].Scope != "agent_1" {
 					t.Fatalf("llm trace %+v", a.llmTrace)
 				}
+				if a.llmTrace[0].Seq != 0 || a.toolTrace[0].Seq != 1 || a.llmTrace[1].Seq != 2 || a.toolTrace[1].Seq != 3 {
+					t.Fatalf("trace order %+v %+v", a.llmTrace, a.toolTrace)
+				}
 				if a.usage.InputTokens != 40 || a.usage.TotalTokens != 44 {
 					t.Fatalf("usage %+v", a.usage)
 				}

@@ -84,6 +84,7 @@ type ToolCall struct {
 	Output      *pyjson.OrderedMap
 	DurationMS  int64
 	StartedAtMS int64
+	Seq         int // place among the tool and LLM calls of the run: starts can share a millisecond
 	Iteration   int
 }
 
@@ -92,6 +93,7 @@ type LLMCall struct {
 	Scope        string
 	DurationMS   int64
 	StartedAtMS  int64
+	Seq          int // as ToolCall.Seq
 	InputTokens  int64
 	OutputTokens int64
 }
@@ -366,8 +368,12 @@ func (a *agent) nowMS() int64 { return a.p.Clock.Now().UnixMilli() }
 
 func (a *agent) recordLLM(scope string, d time.Duration, in, out int64) {
 	ms := d.Milliseconds()
-	a.llmTrace = append(a.llmTrace, LLMCall{Scope: scope, DurationMS: ms, StartedAtMS: a.nowMS() - ms,
-		InputTokens: in, OutputTokens: out})
+	a.traceLLM(LLMCall{Scope: scope, DurationMS: ms, StartedAtMS: a.nowMS() - ms, InputTokens: in, OutputTokens: out})
+}
+
+func (a *agent) traceLLM(c LLMCall) {
+	c.Seq = len(a.llmTrace) + len(a.toolTrace)
+	a.llmTrace = append(a.llmTrace, c)
 }
 
 func (a *agent) addUsage(r *llm.ToolCallResult) {
@@ -751,7 +757,8 @@ func (a *agent) takeResult(iteration, pos int, tc llm.ToolCall, o toolOutcome, c
 		}
 	}
 	a.toolTrace = append(a.toolTrace, ToolCall{Tool: tc.Name, Reason: reason, Input: input, Output: output,
-		DurationMS: o.durationMS, StartedAtMS: startedAt, Iteration: iteration + 1})
+		DurationMS: o.durationMS, StartedAtMS: startedAt,
+		Seq: len(a.llmTrace) + len(a.toolTrace), Iteration: iteration + 1})
 	chars := 0
 	if s, err := pyjson.Dumps(output, pyjson.Options{}); err == nil {
 		chars = pyfmt.Len(s)
