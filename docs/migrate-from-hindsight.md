@@ -84,8 +84,9 @@ psql "$HINDSIGHT_API_DATABASE_URL" -c "SELECT format_type(atttypid, atttypmod) F
 |---|---|
 | unset or `local` (the default: `BAAI/bge-small-en-v1.5`, 384 dimensions) | the same; nothing to set. This repo's compose file sets `openai` instead and has no volume for models: use its `local` profile (`tei` with the same model) there |
 | `local` with another `HINDSIGHT_API_EMBEDDINGS_LOCAL_MODEL` | the same for BERT models that use the first token, such as `BAAI/bge-base-en-v1.5`. Other models are refused at startup: use `tei` with [Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference) serving that model |
-| `openai`, `openrouter`, `tei` | the same, with the same model |
-| any other provider (`cohere`, `google`, `litellm`, ...) | not supported; stay on Hindsight |
+| `openai`, `openrouter`, `tei`, `cohere`, `google`, `zeroentropy`, `nvidia`, `litellm`, `requesty`, `hindsight` | the same, with the same model and settings. Those after `tei` were compared with recorded requests and not tried on the live services; see [Hosted embeddings and rerankers](getting-started.md#hosted-embeddings-and-rerankers) |
+| settings of their own for queries or stored texts (`HINDSIGHT_API_QUERY_EMBEDDINGS_*`, `HINDSIGHT_API_PASSAGE_EMBEDDINGS_*`) | the same. Those of knowledge banks (`HINDSIGHT_API_KB_TEXT_EMBEDDINGS_*`) are refused at startup |
+| `openai-codex`, `onnx`, `litellm-sdk` | not supported; stay on Hindsight |
 
 The port computes the default model's vectors itself. They differ from Hindsight's by at most 4e-7, and a database
 moves in both directions: in a test with 306 memories and 67 recalls, both servers gave the same results on one
@@ -100,7 +101,8 @@ TEI's vectors for the default model are very close to Hindsight's too: on 7 test
 
 - **Reranker.** The default, `local` (`hindsight-ai/hs-rerank-1`), works, on the CPU. Another local reranker is refused
   at startup unless it is built the same way; use `tei` for it. `rrf` (no model; a different ranking), `cohere`,
-  `siliconflow`, `openrouter` and `zeroentropy` work as in Hindsight. Any other reranker is accepted only with
+  `siliconflow`, `openrouter`, `zeroentropy`, `nvidia`, `google`, `alibaba`, `hindsight` and `litellm` work as in
+  Hindsight. `flashrank`, `onnx`, `jina-mlx`, `typesafe` and `litellm-sdk` are accepted only with
   `HINDSIGHT_API_ENABLE_RERANKING=false`.
 - **LLM provider.** These work: `openai`, `anthropic`, `gemini`, `openrouter`, `groq`, `ollama`, `ollama-cloud`,
   `lmstudio`, `deepseek`, `minimax`, `volcano`, `requesty`, `zai`, `opencode-go`, `atlas`, `meta`,

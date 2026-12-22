@@ -72,11 +72,11 @@ file was read. The main ones:
 | `HINDSIGHT_API_LLM_BASE_URL` | chat API base URL | for example `https://api.openai.com/v1`, `https://openrouter.ai/api/v1`, `https://api.anthropic.com` (no `/v1`), `http://localhost:11434/v1` |
 | `HINDSIGHT_API_LLM_API_KEY` | chat API key | not needed for `ollama` and `lmstudio` |
 | `HINDSIGHT_API_LLM_MODEL` | chat model | default per provider, `gpt-6-luna` for `openai` |
-| `HINDSIGHT_API_EMBEDDINGS_PROVIDER` | embeddings | `local` (default, a model inside the server), `openai` (any OpenAI-compatible endpoint), `openrouter` or `tei` |
+| `HINDSIGHT_API_EMBEDDINGS_PROVIDER` | embeddings | `local` (default, a model inside the server), `openai` (any OpenAI-compatible endpoint), `openrouter`, `tei` or one of the [other hosted ones](#hosted-embeddings-and-rerankers) |
 | `HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL`, `_MODEL`, `_API_KEY` | for `openai` | default `https://api.openai.com/v1`, `text-embedding-3-small`; the key defaults to `HINDSIGHT_API_LLM_API_KEY` |
 | `HINDSIGHT_API_EMBEDDINGS_OPENROUTER_MODEL`, `_API_KEY` | for `openrouter` | the key defaults to `HINDSIGHT_API_LLM_API_KEY` |
 | `HINDSIGHT_API_EMBEDDINGS_TEI_URL` | for `tei` | the TEI server, for example `http://tei-embed` in compose |
-| `HINDSIGHT_API_RERANKER_PROVIDER` | reranker | `local` (default, a model inside the server), `rrf` (no model), `tei`, `cohere`, `siliconflow`, `openrouter`, `zeroentropy` |
+| `HINDSIGHT_API_RERANKER_PROVIDER` | reranker | `local` (default, a model inside the server), `rrf` (no model), `tei`, `cohere`, `siliconflow`, `openrouter`, `zeroentropy` or one of the [other hosted ones](#hosted-embeddings-and-rerankers) |
 | `HINDSIGHT_API_RERANKER_TEI_URL` | for `tei` | the TEI server, for example `http://tei-rerank` in compose |
 
 Pick the embedding model before you store anything. The first start fixes the vector dimension in the schema
@@ -208,6 +208,44 @@ The AWS credentials can come from anywhere the AWS command line finds them: vari
 or the role of the container or machine. A Bedrock API key works too, as `HINDSIGHT_API_LLM_API_KEY` or
 `AWS_BEARER_TOKEN_BEDROCK`. `HINDSIGHT_API_LLM_BEDROCK_SERVICE_TIER` is `flex`, `priority` or `reserved`.
 [Differences from the original](migrate-from-hindsight.md#reranker-and-llm).
+
+### Hosted embeddings and rerankers
+
+Set `HINDSIGHT_API_EMBEDDINGS_PROVIDER` or `HINDSIGHT_API_RERANKER_PROVIDER` to the name in the first column. The
+variables below follow `HINDSIGHT_API_EMBEDDINGS_` or `HINDSIGHT_API_RERANKER_`, unless they are given in full. They
+are the original's, with the same defaults.
+
+| Embeddings | Needed | Optional (default) |
+|---|---|---|
+| `cohere` | `COHERE_API_KEY` | `COHERE_MODEL` (`embed-english-v3.0`), `COHERE_BASE_URL`, `COHERE_OUTPUT_DIMENSIONS` |
+| `google`, Gemini API | `GEMINI_API_KEY` | `GEMINI_MODEL` (`gemini-embedding-001`), `GEMINI_OUTPUT_DIMENSIONALITY` (768), `GEMINI_BATCH_SIZE` (100), `GEMINI_FORCE_IPV4` |
+| `google`, Vertex AI | `VERTEXAI_PROJECT_ID` | `VERTEXAI_REGION` (`us-central1`), `VERTEXAI_SERVICE_ACCOUNT_KEY` (a key file; without it, Google's application default credentials), and the `GEMINI_` ones above |
+| `zeroentropy` | `ZEROENTROPY_API_KEY` | `ZEROENTROPY_MODEL` (`zembed-1`), `ZEROENTROPY_DIMENSIONS` (1280), `ZEROENTROPY_BASE_URL`, `ZEROENTROPY_ENCODING_FORMAT` (`float`), `ZEROENTROPY_LATENCY`, `ZEROENTROPY_BATCH_SIZE` (100) |
+| `nvidia` | `NVIDIA_API_KEY` | `NVIDIA_MODEL` (`nvidia/llama-nemotron-embed-vl-1b-v2`), `NVIDIA_DIMENSIONS` (1024), `NVIDIA_BASE_URL`, `NVIDIA_BATCH_SIZE` (100) |
+| `litellm` (a LiteLLM proxy) | | `LITELLM_API_BASE` (`http://localhost:4000`), `LITELLM_API_KEY`, `LITELLM_MODEL` (`text-embedding-3-small`), `LITELLM_DIMENSIONS` |
+| `requesty` | `REQUESTY_API_KEY` | `REQUESTY_MODEL` (`openai/text-embedding-3-small`) |
+| `hindsight` (Hindsight's own service) | `HINDSIGHT_API_KEY` | |
+
+| Reranker | Needed | Optional (default) |
+|---|---|---|
+| `nvidia` | `NVIDIA_API_KEY` | `NVIDIA_MODEL` (`nvidia/llama-nemotron-rerank-vl-1b-v2`), `NVIDIA_BASE_URL`, `NVIDIA_BATCH_SIZE` (512), `NVIDIA_MAX_CONCURRENT` (8), `NVIDIA_TIMEOUT` |
+| `google` (Discovery Engine) | `GOOGLE_PROJECT_ID` | `GOOGLE_MODEL` (`semantic-ranker-default-004`), `GOOGLE_SERVICE_ACCOUNT_KEY` (as above), `GOOGLE_TIMEOUT` |
+| `alibaba` | `ALIBABA_API_KEY` | `ALIBABA_MODEL` (`qwen3-rerank`), `ALIBABA_BASE_URL`, `ALIBABA_INSTRUCT`, `ALIBABA_TIMEOUT` |
+| `litellm` (a LiteLLM proxy) | | `LITELLM_API_BASE` (`http://localhost:4000`), `LITELLM_API_KEY`, `LITELLM_MODEL` (`cohere/rerank-english-v3.0`), `LITELLM_TIMEOUT` |
+| `hindsight` (Hindsight's own service) | `HINDSIGHT_API_KEY` | |
+
+- **How this was tested.** The requests, answers and errors of the providers in these two tables were compared with
+  Hindsight's own code against recorded and scripted answers. They were **not** tried on the live services. If one does
+  not work for you, please open an issue.
+- **Shared keys.** `HINDSIGHT_API_COHERE_API_KEY`, `HINDSIGHT_API_REQUESTY_API_KEY`, `HINDSIGHT_API_LITELLM_API_KEY` and
+  `HINDSIGHT_API_LITELLM_API_BASE` serve where the longer name is not set, for ZeroEntropy embeddings
+  `ZEROENTROPY_API_KEY`. Gemini and Requesty embeddings fall back to `HINDSIGHT_API_LLM_API_KEY`, the Google settings to
+  `HINDSIGHT_API_LLM_VERTEXAI_PROJECT_ID`, `_REGION` and `_SERVICE_ACCOUNT_KEY`. `hindsight` also takes the key that
+  the original's `hindsight-admin cloud login` saved in `~/.hindsight/cloud`; this port has no such command.
+- **Different settings for queries and stored texts.** `HINDSIGHT_API_QUERY_EMBEDDINGS_*` applies to the texts you search
+  with and `HINDSIGHT_API_PASSAGE_EMBEDDINGS_*` to the stored ones, for example
+  `HINDSIGHT_API_QUERY_EMBEDDINGS_PROVIDER`. What you leave out is taken from `HINDSIGHT_API_EMBEDDINGS_*`. Both sides must
+  make vectors of the same model family and size.
 
 ### Models inside the server
 

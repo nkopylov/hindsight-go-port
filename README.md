@@ -66,7 +66,9 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
 - **Embeddings and reranker.** Upstream's default, `local`, works: the same two models run inside the server, on the
   CPU only, and are downloaded on the first start. Other local models must be of the same two kinds; serve the rest
   with [Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference) and the `tei` providers.
-  `openai` and `openrouter` embeddings and the Cohere-compatible rerankers work too, the other providers do not.
+  The hosted providers work too: [the list](docs/getting-started.md#hosted-embeddings-and-rerankers). Not ported: the
+  embeddings `openai-codex`, `onnx` and `litellm-sdk`, the rerankers `flashrank`, `onnx`, `jina-mlx`, `typesafe` and
+  `litellm-sdk`.
 - **Configuration** is the original's, `.env` file included. Settings of features that are not ported have no effect:
   the decision model, a read replica, database password rotation, OpenTelemetry. The server and
   `check-config` name the ones you have set.

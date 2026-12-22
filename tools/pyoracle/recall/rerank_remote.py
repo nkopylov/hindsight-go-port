@@ -5,12 +5,14 @@ replies are its answers in order (the last one repeats): {"status", "body"[, "he
 connection is dropped) or {"hang": true} (no answer until the client gives up). Backoff sleeps are recorded instead
 of slept, jitter is 1.0 (TEI's random.uniform the middle of its range) and the monotonic clock stands still between
 calls unless "advance" moves it. A tei member asks /info in initialize(); a failure there is "init_error".
+"hosted" reports errors the way scripted.py does.
 """
 
 import asyncio
 import os
 import types
 
+import scripted
 from oracle_fns import OracleArgError, _arg, _f64_bits, _hs, fn
 
 _HEADERS = ("authorization", "content-type", "user-agent", "x-hindsight-bank-id")
@@ -36,11 +38,17 @@ async def _run(a, ce, retry, trace, schema, tei_retry):
     from aiohttp import web
 
     replies = _arg(a, "replies", list)
-    requests, sleeps, traces = [], [], []
+    hosted = _arg(a, "hosted", bool, False)
+    requests, sleeps, traces, tokens = [], [], [], []
+
+    def error(e):
+        return scripted.error(e, url) if hosted else [c.replace(url, "{url}") for c in _error(e)]
     now = [0.0]
     released = asyncio.Event()
 
     async def handler(request):
+        if request.path == scripted.TOKEN_PATH:
+            return await scripted.token(request, tokens)
         reply = replies[min(len(requests), len(replies) - 1)]
         requests.append(
             {
@@ -49,6 +57,7 @@ async def _run(a, ce, retry, trace, schema, tei_retry):
                 "headers": {k: request.headers[k] for k in _HEADERS if k in request.headers},
                 "body": (await request.read()).decode(),
             }
+            | scripted.origin(request)
         )
         if reply.get("hang"):
             await released.wait()
@@ -73,7 +82,9 @@ async def _run(a, ce, retry, trace, schema, tei_retry):
                     "input": kw["structured_input"],
                     "output": out and {k: [{"f64": _f64_bits(s)} for s in v] for k, v in out.items()},
                     "input_count": kw["input_count"],
-                    "error": type(kw["error"]).__name__ if kw["error"] else None,
+                    "error": (scripted.error_class(kw["error"]) if hosted else type(kw["error"]).__name__)
+                    if kw["error"]
+                    else None,
                 }
             )
 
@@ -100,8 +111,9 @@ async def _run(a, ce, retry, trace, schema, tei_retry):
     saved = [(m, n, getattr(m, n)) for m, n, _ in patches]
     bank = schema._current_bank_id.set(_arg(a, "bank_id", str, None))
     out = {"calls": []}
+    env, undo = scripted.redirect(_arg(a, "env", dict), url)
     try:
-        cfg_mod._config_cache = _config({k: v.replace("{url}", url) for k, v in _arg(a, "env", dict).items()})
+        cfg_mod._config_cache = _config(env)
         for m, n, v in patches:
             setattr(m, n, v)
         try:
@@ -113,7 +125,7 @@ async def _run(a, ce, retry, trace, schema, tei_retry):
         try:
             await encoder.initialize()
         except Exception as e:
-            out["init_error"] = [c.replace(url, "{url}") for c in _error(e)]
+            out["init_error"] = error(e)
             calls = []
         for call in calls:
             now[0] += call.get("advance", 0)
@@ -122,7 +134,7 @@ async def _run(a, ce, retry, trace, schema, tei_retry):
                 scores = await encoder.predict([tuple(p) for p in call["pairs"]])
                 res = {"scores": [{"f64": _f64_bits(float(s))} for s in scores]}
             except Exception as e:
-                res = {"error": [c.replace(url, "{url}") for c in _error(e)]}
+                res = {"error": error(e)}
             res["served"] = ce._served_provider.get()
             res["provider"] = encoder.provider_name
             ce._served_provider.reset(token)
@@ -132,10 +144,13 @@ async def _run(a, ce, retry, trace, schema, tei_retry):
         for m, n, v in saved:
             setattr(m, n, v)
         cfg_mod._config_cache = saved_cache
+        undo()
         await _hs("engine.aiohttp_session").close_loop_sessions()
         released.set()
         await runner.cleanup()
     out.update(requests=requests, sleeps=sleeps, traces=traces)
+    if tokens:
+        out["tokens"] = tokens
     return out
 
 

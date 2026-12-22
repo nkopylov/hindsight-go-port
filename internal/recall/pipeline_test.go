@@ -18,8 +18,8 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyre"
 	"github.com/nkopylov/hindsight-go-port/internal/recall"
 	"github.com/nkopylov/hindsight-go-port/internal/recall/pipeline"
+	"github.com/nkopylov/hindsight-go-port/internal/remote"
 	"github.com/nkopylov/hindsight-go-port/internal/rerank"
-	"github.com/nkopylov/hindsight-go-port/internal/rerank/cohere"
 	"github.com/nkopylov/hindsight-go-port/internal/temporal"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 )
@@ -368,8 +368,8 @@ func TestSearchErrorKeepsItsCause(t *testing.T) {
 		err       error
 		transient bool
 	}{
-		{&cohere.StatusError{Code: 503}, true},
-		{&cohere.StatusError{Code: 401}, false},
+		{&remote.StatusError{Code: 503}, true},
+		{&remote.StatusError{Code: 401}, false},
 		{context.DeadlineExceeded, true},
 		{errors.New("bad scores"), false},
 	} {

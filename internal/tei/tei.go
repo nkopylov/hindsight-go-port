@@ -21,7 +21,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
-	"github.com/nkopylov/hindsight-go-port/internal/rerank/cohere"
+	"github.com/nkopylov/hindsight-go-port/internal/remote"
 	"github.com/nkopylov/hindsight-go-port/internal/version"
 )
 
@@ -52,7 +52,7 @@ type Client struct {
 // New is a client with 1.3.0's defaults: three retries, 0.5 s first delay, idle sockets dropped
 // after min(timeout, 15 s).
 func New(baseURL string, timeout time.Duration) *Client {
-	tr := cohere.Transport(timeout)
+	tr := remote.Transport(timeout)
 	tr.IdleConnTimeout = time.Duration(min(timeout.Seconds(), keepAliveSeconds) * float64(time.Second))
 	return &Client{BaseURL: strings.TrimRight(baseURL, "/"), Timeout: timeout, MaxRetries: 3, RetryDelay: 0.5,
 		HTTP: &http.Client{Transport: tr}}
@@ -60,7 +60,7 @@ func New(baseURL string, timeout time.Duration) *Client {
 
 // IsTransient reports whether a retry can help: a 5xx, 408, 409, 425 or 429 answer, or a transport
 // failure (remote_retry.is_transient_remote_error on the errors this package returns).
-func IsTransient(err error) bool { return cohere.IsTransient(err) }
+func IsTransient(err error) bool { return remote.IsTransient(err) }
 
 // Do sends one request, retrying transient failures, and returns the body of the first answer
 // below 400; the last failure is returned unwrapped. A nil body sends no JSON.
@@ -77,7 +77,7 @@ func (c *Client) Do(ctx context.Context, method, path string, body []byte, heade
 		if ctx.Err() != nil {
 			return nil, ctx.Err()
 		}
-		var se *cohere.StatusError
+		var se *remote.StatusError
 		if errors.As(err, &se) {
 			if (se.Code != 429 && se.Code < 500) || attempt >= c.MaxRetries {
 				return nil, err
@@ -128,17 +128,17 @@ func (c *Client) once(ctx context.Context, method, url string, body []byte, head
 		req.Header[k] = v
 	}
 	resp, err := c.HTTP.Do(req)
-	if err != nil && method == http.MethodGet && ctx.Err() == nil && resend(cohere.TransportErrorFor(req.URL, err)) {
+	if err != nil && method == http.MethodGet && ctx.Err() == nil && resend(remote.TransportErrorFor(req.URL, err)) {
 		resp, err = c.HTTP.Do(req)
 	}
 	if err != nil {
 		if ctx.Err() != nil {
 			return nil, nil, ctx.Err()
 		}
-		return nil, nil, cohere.TransportErrorFor(req.URL, err)
+		return nil, nil, remote.TransportErrorFor(req.URL, err)
 	}
 	defer func() { _ = resp.Body.Close() }()
-	data, err := cohere.ReadBody(resp.Body, c.Timeout, cancel)
+	data, err := remote.ReadBody(resp.Body, c.Timeout, cancel)
 	if ctx.Err() != nil {
 		return nil, nil, ctx.Err()
 	}
@@ -146,7 +146,7 @@ func (c *Client) once(ctx context.Context, method, url string, body []byte, head
 		if err != nil {
 			data = nil
 		}
-		return nil, resp.Header, &cohere.StatusError{Code: resp.StatusCode, Body: string(data), URL: resp.Request.URL.String()}
+		return nil, resp.Header, &remote.StatusError{Code: resp.StatusCode, Body: string(data), URL: resp.Request.URL.String()}
 	}
 	if err != nil {
 		return nil, nil, err

@@ -267,8 +267,6 @@ const (
 // keeps off (DV-04); they never load code in the port.
 var inertExtensions = []string{"HINDSIGHT_API_VECTOR_EXTENSION", "HINDSIGHT_API_TEXT_SEARCH_EXTENSION", "HINDSIGHT_API_FILE_STORAGE_EXTENSION", "HINDSIGHT_API_KB_STORE_EXTENSION"}
 
-var sidePrefixes = []string{"HINDSIGHT_API_QUERY_EMBEDDINGS_", "HINDSIGHT_API_PASSAGE_EMBEDDINGS_", "HINDSIGHT_API_KB_TEXT_EMBEDDINGS_"}
-
 // checkSupported refuses settings that have no "off" equivalent the port can honour (DV-09, DV-19, DV-54, DV-55,
 // P5-DV-22).
 func checkSupported(c *Config, environ []string) error {
@@ -305,10 +303,8 @@ func checkSupported(c *Config, environ []string) error {
 	slices.Sort(names)
 	for _, k := range names {
 		v := p.vars[k]
-		for _, prefix := range sidePrefixes {
-			if strings.HasPrefix(k, prefix) {
-				return &UnsupportedError{Msg: k + " (separate embeddings sides)"}
-			}
+		if strings.HasPrefix(k, "HINDSIGHT_API_KB_TEXT_EMBEDDINGS_") {
+			return &UnsupportedError{Msg: k + " (knowledge banks)"}
 		}
 		if !strings.HasPrefix(k, "HINDSIGHT_API_") || !strings.HasSuffix(k, "_EXTENSION") || v == "" || slices.Contains(inertExtensions, k) {
 			continue
