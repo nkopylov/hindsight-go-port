@@ -1,0 +1,1 @@
+Content from the zip file `empty.zip`:
