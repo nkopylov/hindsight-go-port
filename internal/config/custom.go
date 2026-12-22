@@ -314,24 +314,11 @@ func (p *parser) sizeReflectBudget(c *Config) {
 		refresh = *s.MentalModelRefreshLLMProvider
 	}
 	providers := []string{reflect, refresh}
-	for _, prefix := range []string{"", "REFLECT_", "MENTAL_MODEL_REFRESH_"} {
-		providers = append(providers, p.memberProviders(prefix)...)
+	for _, m := range slices.Concat(s.LLMMembers, s.ReflectLLMMembers, s.MentalModelRefreshLLMMembers) {
+		providers = append(providers, m.Provider)
 	}
 	if slices.ContainsFunc(providers, func(v string) bool { return pyLower(v) == "ollama" }) {
 		s.ReflectMaxContextTokens = reflectContextBudgetFor(*s.LLMOllamaNumCtx, s.ReflectMaxCompletionTokens)
-	}
-}
-
-// memberProviders are the providers of _parse_llm_members(prefix): HINDSIGHT_API_{prefix}LLM_{n}_PROVIDER
-// for n = 1, 2, ... up to the first unset one. The port runs no chains (D9); only the budget reads them.
-func (p *parser) memberProviders(prefix string) []string {
-	var out []string
-	for n := 1; ; n++ {
-		v := p.env(fmt.Sprintf("HINDSIGHT_API_%sLLM_%d_PROVIDER", prefix, n))
-		if v == nil || *v == "" {
-			return out
-		}
-		out = append(out, *v)
 	}
 }
 

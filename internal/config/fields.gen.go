@@ -142,6 +142,16 @@ type StaticConfig struct {
 	MentalModelRefreshLLMReasoningEffort       *string        `py:"mental_model_refresh_llm_reasoning_effort"`
 	MentalModelRefreshLLMExtraBody             JSON           `py:"mental_model_refresh_llm_extra_body"`
 	MentalModelRefreshLLMCacheAffinity         *string        `py:"mental_model_refresh_llm_cache_affinity"`
+	LLMMembers                                 []LLMMember    `py:"llm_members"`
+	LLMStrategy                                *LLMStrategy   `py:"llm_strategy"`
+	RetainLLMMembers                           []LLMMember    `py:"retain_llm_members"`
+	RetainLLMStrategy                          *LLMStrategy   `py:"retain_llm_strategy"`
+	ReflectLLMMembers                          []LLMMember    `py:"reflect_llm_members"`
+	ReflectLLMStrategy                         *LLMStrategy   `py:"reflect_llm_strategy"`
+	ConsolidationLLMMembers                    []LLMMember    `py:"consolidation_llm_members"`
+	ConsolidationLLMStrategy                   *LLMStrategy   `py:"consolidation_llm_strategy"`
+	MentalModelRefreshLLMMembers               []LLMMember    `py:"mental_model_refresh_llm_members"`
+	MentalModelRefreshLLMStrategy              *LLMStrategy   `py:"mental_model_refresh_llm_strategy"`
 	EmbeddingsProvider                         string         `py:"embeddings_provider"`
 	EmbeddingsMaxInputTokens                   *int           `py:"embeddings_max_input_tokens"`
 	EmbeddingsLocalModel                       string         `py:"embeddings_local_model"`
@@ -764,6 +774,16 @@ func (p *parser) readFields(c *Config) {
 	c.Static.MentalModelRefreshLLMReasoningEffort = orNone(p.env("HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_REASONING_EFFORT"))
 	c.Static.MentalModelRefreshLLMExtraBody = p.jsonLoads(p.envOr("HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_EXTRA_BODY", "null"))
 	c.Static.MentalModelRefreshLLMCacheAffinity = orNone(p.env("HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_CACHE_AFFINITY"))
+	c.Static.LLMMembers = p.customLLMMembers()
+	c.Static.LLMStrategy = p.customLLMStrategy()
+	c.Static.RetainLLMMembers = p.customRetainLLMMembers()
+	c.Static.RetainLLMStrategy = p.customRetainLLMStrategy()
+	c.Static.ReflectLLMMembers = p.customReflectLLMMembers()
+	c.Static.ReflectLLMStrategy = p.customReflectLLMStrategy()
+	c.Static.ConsolidationLLMMembers = p.customConsolidationLLMMembers()
+	c.Static.ConsolidationLLMStrategy = p.customConsolidationLLMStrategy()
+	c.Static.MentalModelRefreshLLMMembers = p.customMentalModelRefreshLLMMembers()
+	c.Static.MentalModelRefreshLLMStrategy = p.customMentalModelRefreshLLMStrategy()
 	c.Static.EmbeddingsProvider = p.envOr("HINDSIGHT_API_EMBEDDINGS_PROVIDER", "local")
 	c.Static.EmbeddingsMaxInputTokens = p.customEmbeddingsMaxInputTokens()
 	c.Static.EmbeddingsLocalModel = p.envOr("HINDSIGHT_API_EMBEDDINGS_LOCAL_MODEL", "BAAI/bge-small-en-v1.5")
@@ -1774,6 +1794,16 @@ var Fields = []Field{
 	{Name: "file_parser_markitdown_ocr_model", Env: "HINDSIGHT_API_FILE_PARSER_MARKITDOWN_OCR_MODEL", Configurable: false, Credential: false},
 	{Name: "file_parser_markitdown_ocr_prompt", Env: "HINDSIGHT_API_FILE_PARSER_MARKITDOWN_OCR_PROMPT", Configurable: false, Credential: false},
 	{Name: "file_parser_markitdown_ocr_default_headers", Env: "HINDSIGHT_API_FILE_PARSER_MARKITDOWN_OCR_DEFAULT_HEADERS", Configurable: false, Credential: false},
+	{Name: "llm_members", Env: "", Configurable: false, Credential: true},
+	{Name: "llm_strategy", Env: "", Configurable: false, Credential: false},
+	{Name: "retain_llm_members", Env: "", Configurable: false, Credential: true},
+	{Name: "retain_llm_strategy", Env: "", Configurable: false, Credential: false},
+	{Name: "reflect_llm_members", Env: "", Configurable: false, Credential: true},
+	{Name: "reflect_llm_strategy", Env: "", Configurable: false, Credential: false},
+	{Name: "consolidation_llm_members", Env: "", Configurable: false, Credential: true},
+	{Name: "consolidation_llm_strategy", Env: "", Configurable: false, Credential: false},
+	{Name: "mental_model_refresh_llm_members", Env: "", Configurable: false, Credential: true},
+	{Name: "mental_model_refresh_llm_strategy", Env: "", Configurable: false, Credential: false},
 	{Name: "reranker_members", Env: "", Configurable: false, Credential: true},
 	{Name: "bm25_max_query_terms", Env: "HINDSIGHT_API_BM25_MAX_QUERY_TERMS", Configurable: false, Credential: false},
 	{Name: "bm25_selective_terms", Env: "HINDSIGHT_API_BM25_SELECTIVE_TERMS", Configurable: false, Credential: false},
@@ -1874,16 +1904,6 @@ var Dropped = []string{
 	"reranker_typesafe_max_concurrent",
 	"query_embeddings",
 	"passage_embeddings",
-	"llm_members",
-	"llm_strategy",
-	"retain_llm_members",
-	"retain_llm_strategy",
-	"reflect_llm_members",
-	"reflect_llm_strategy",
-	"consolidation_llm_members",
-	"consolidation_llm_strategy",
-	"mental_model_refresh_llm_members",
-	"mental_model_refresh_llm_strategy",
 	"kb_embeddings_dimensions",
 	"kb_disabled_media_types",
 	"kb_text_embeddings",
@@ -2706,6 +2726,16 @@ var CustomFields = []string{
 	"llm_temperature_consolidation",
 	"llm_temperature_mental_model_refresh",
 	"reflect_llm_timeout",
+	"llm_members",
+	"llm_strategy",
+	"retain_llm_members",
+	"retain_llm_strategy",
+	"reflect_llm_members",
+	"reflect_llm_strategy",
+	"consolidation_llm_members",
+	"consolidation_llm_strategy",
+	"mental_model_refresh_llm_members",
+	"mental_model_refresh_llm_strategy",
 	"embeddings_max_input_tokens",
 	"embeddings_cohere_output_dimensions",
 	"reranker_max_tokens_per_candidate",

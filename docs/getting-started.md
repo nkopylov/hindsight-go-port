@@ -290,6 +290,41 @@ vectors are not byte-equal to the original's sentence-transformers ones. On 7 te
 was 1.7e-7 and the lowest cosine similarity 0.99999998. In one test, the port with TEI recalled from such a
 database in the same order as 1.3.0 for 6 of 6 queries ([report](reports/tei-providers.md)).
 
+### Several chat models
+
+An operation can have more than one chat model: a second one for when the first fails, or several that share the
+load. The `HINDSIGHT_API_LLM_*` settings are model 0. Add the others with a number, and say how to choose:
+
+```sh
+HINDSIGHT_API_LLM_PROVIDER=openrouter
+HINDSIGHT_API_LLM_API_KEY=...
+HINDSIGHT_API_LLM_MODEL=...
+
+HINDSIGHT_API_LLM_1_PROVIDER=ollama
+HINDSIGHT_API_LLM_1_BASE_URL=http://host.docker.internal:11434/v1
+HINDSIGHT_API_LLM_1_MODEL=...
+
+HINDSIGHT_API_LLM_STRATEGY={"mode": "failover"}
+```
+
+| Strategy | What happens |
+|---|---|
+| `{"mode": "failover"}` | model 0 answers; when it fails or its reply cannot be used, the next one is asked |
+| `{"mode": "round-robin", "weights": [3, 1]}` | the models take turns, here three calls to one; a failed call goes to the next model. Without `weights` all get the same share |
+| `{"mode": "metadata", "routes": [{"key": "tier", "value": "gold", "member": 1}]}` | retain only: an item whose metadata has `tier` = `gold` goes to model 1, everything else to model 0. No failover |
+
+- A model that failed is asked last for 60 seconds, then for twice as long after each further failure, up to an hour.
+  `"cooldown_seconds"` in the strategy changes the 60; 0 switches this off.
+- Numbers start at 1 without gaps. Each model takes `_PROVIDER`, `_API_KEY`, `_MODEL`, `_BASE_URL`,
+  `_REASONING_EFFORT`, `_EXTRA_BODY`, `_DEFAULT_HEADERS`, `_TIMEOUT`, `_MAX_RETRIES`, `_CACHE_AFFINITY` and
+  `_GEMINI_SERVICE_TIER`. A key, base URL or extra body is not taken over from model 0.
+- A model is retried `HINDSIGHT_API_LLM_MAX_RETRIES` times before the next one is asked. A lower number, or a shorter
+  `_TIMEOUT`, makes the switch faster.
+- One operation can have its own models and strategy: `HINDSIGHT_API_RETAIN_LLM_1_PROVIDER`,
+  `HINDSIGHT_API_RETAIN_LLM_STRATEGY`, and the same with `REFLECT`, `CONSOLIDATION` and `MENTAL_MODEL_REFRESH`.
+- The strategy and the numbered models are needed together. With only one of them, only model 0 is called, and as in
+  Hindsight nothing warns about it.
+
 ## Web UI
 
 The all-in-one image has it. With Compose, add the `ui` profile:
