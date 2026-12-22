@@ -1,0 +1,115 @@
+{
+ "args": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": "Anna moved to Munich. Вчера шёл дождь."
+   }
+  ],
+  "max_retries": 2,
+  "files": {
+   "key.json": {
+    "type": "service_account",
+    "project_id": "key-project",
+    "private_key_id": "key-1",
+    "private_key": "{private_key}",
+    "client_email": "svc@key-project.example",
+    "client_id": "1",
+    "token_uri": "{url}/token"
+   }
+  },
+  "tokens": [
+   {
+    "status": 400,
+    "body": {
+     "error": "invalid_grant",
+     "error_description": "Invalid JWT Signature."
+    }
+   }
+  ],
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "vertexai",
+   "HINDSIGHT_API_LLM_VERTEXAI_PROJECT_ID": "my-project",
+   "HINDSIGHT_API_LLM_VERTEXAI_SERVICE_ACCOUNT_KEY": "{dir}/key.json",
+   "GOOGLE_VERTEX_BASE_URL": "{url}"
+  },
+  "replies": [
+   {
+    "body": {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "text": "ok"
+         }
+        ],
+        "role": "model"
+       },
+       "finishReason": "STOP",
+       "index": 0
+      }
+     ],
+     "usageMetadata": {
+      "promptTokenCount": 7,
+      "candidatesTokenCount": 3,
+      "totalTokenCount": 10
+     }
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": null,
+  "usage": null,
+  "error": {
+   "class": "RefreshError",
+   "message": "('invalid_grant: Invalid JWT Signature.', {'error': 'invalid_grant', 'error_description': 'Invalid JWT Signature.'})",
+   "transient": false,
+   "status": null
+  },
+  "token_requests": [
+   {
+    "assertion": {
+     "alg": "RS256",
+     "kid": "key-1",
+     "aud": "{url}/token",
+     "exp": 3600,
+     "iss": "svc@key-project.example",
+     "scope": "https://www.googleapis.com/auth/cloud-platform"
+    },
+    "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer"
+   }
+  ],
+  "requests": [],
+  "sleeps": [],
+  "records": [
+   {
+    "provider": "vertexai",
+    "model": "gemini-3.1-flash-lite",
+    "scope": "memory",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": "Anna moved to Munich. Вчера шёл дождь."
+     }
+    ],
+    "response_content": null,
+    "finish_reason": null,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0,
+    "error": "RefreshError"
+   }
+  ]
+ }
+}

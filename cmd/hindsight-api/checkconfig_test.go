@@ -58,21 +58,32 @@ func TestCheckConfigRefusals(t *testing.T) {
 	base := "HINDSIGHT_API_LLM_PROVIDER=openrouter\nHINDSIGHT_API_LLM_API_KEY=placeholder\n" +
 		"HINDSIGHT_API_EMBEDDINGS_PROVIDER=openrouter\nHINDSIGHT_API_EMBEDDINGS_OPENROUTER_MODEL=openai/text-embedding-3-small\n" +
 		"HINDSIGHT_API_ENABLE_RERANKING=false\n"
+	chain := base + "HINDSIGHT_API_LLM_STRATEGY={\"mode\":\"failover\"}\n"
+	member := base + "HINDSIGHT_API_LLM_1_PROVIDER=ollama\n"
 	for name, c := range map[string]struct {
 		env  string
 		want string
 	}{
 		"flashrank enabled": {base + "HINDSIGHT_API_RERANKER_PROVIDER=flashrank\nHINDSIGHT_API_ENABLE_RERANKING=true\n", "flashrank"},
 		"unknown llm":       {"HINDSIGHT_API_LLM_PROVIDER=nope\n", "Invalid LLM provider: nope. Must be one of: openai, "},
-		"llm not ported":    {"HINDSIGHT_API_LLM_PROVIDER=fireworks\n", "LLM provider 'fireworks' is not available in this port. Use one of: openai, "},
+		"llm not ported":    {"HINDSIGHT_API_LLM_PROVIDER=litellm\n", "LLM provider 'litellm' is not available in this port. Use one of: openai, "},
 		"claim needs id":    {base + "HINDSIGHT_GO_WORKER_CLAIM_PORTED_ONLY=true\n", "HINDSIGHT_API_WORKER_ID"},
 		"serve mcp":         {base + "HINDSIGHT_GO_SERVE_MCP=maybe\n", "HINDSIGHT_GO_SERVE_MCP"},
-		"retain llm":        {base + "HINDSIGHT_API_RETAIN_LLM_PROVIDER=bedrock\n", "HINDSIGHT_API_RETAIN_LLM_PROVIDER: unsupported configuration: LLM provider 'bedrock'"},
+		"retain llm":        {base + "HINDSIGHT_API_RETAIN_LLM_PROVIDER=litellm\n", "HINDSIGHT_API_RETAIN_LLM_PROVIDER: unsupported configuration: LLM provider 'litellm'"},
 		"reflect llm":       {base + "HINDSIGHT_API_REFLECT_LLM_PROVIDER=nope\n", "HINDSIGHT_API_REFLECT_LLM_PROVIDER: Invalid LLM provider: nope."},
-		"consolidation llm": {base + "HINDSIGHT_API_CONSOLIDATION_LLM_PROVIDER=bedrock\n", "HINDSIGHT_API_CONSOLIDATION_LLM_PROVIDER: unsupported"},
-		"refresh llm":       {base + "HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_PROVIDER=bedrock\n", "HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_PROVIDER: unsupported"},
+		"consolidation llm": {base + "HINDSIGHT_API_CONSOLIDATION_LLM_PROVIDER=litellm\n", "HINDSIGHT_API_CONSOLIDATION_LLM_PROVIDER: unsupported"},
+		"refresh llm":       {base + "HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_PROVIDER=litellm\n", "HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_PROVIDER: unsupported"},
 		"tokenizer":         {base + "HINDSIGHT_API_TOKENIZER_ENCODING=qwen3.5\n", "HINDSIGHT_API_TOKENIZER_ENCODING: Unknown tokenizer encoding 'qwen3.5'"},
-		"bad port":          {base + "HINDSIGHT_API_PORT=x\n", "invalid literal for int()"},
+		"chain member":      {chain + "HINDSIGHT_API_LLM_1_PROVIDER=litellm\n", "HINDSIGHT_API_LLM_1_PROVIDER: unsupported configuration: LLM provider 'litellm'"},
+		"operation member": {base + "HINDSIGHT_API_RETAIN_LLM_1_PROVIDER=nous\nHINDSIGHT_API_RETAIN_LLM_1_API_KEY=k\n" +
+			"HINDSIGHT_API_RETAIN_LLM_STRATEGY={\"mode\":\"failover\"}\n", "HINDSIGHT_API_RETAIN_LLM_1_PROVIDER: unsupported"},
+		"member tier":      {chain + "HINDSIGHT_API_LLM_1_PROVIDER=bedrock\nHINDSIGHT_API_LLM_1_BEDROCK_SERVICE_TIER=fast\n", "HINDSIGHT_API_LLM_1_BEDROCK_SERVICE_TIER: invalid service tier 'fast'"},
+		"member project":   {chain + "HINDSIGHT_API_LLM_1_PROVIDER=vertexai\n", "HINDSIGHT_API_LLM_1_VERTEXAI_PROJECT_ID is required"},
+		"member key":       {chain + "HINDSIGHT_API_LLM_1_PROVIDER=openai\n", "HINDSIGHT_API_LLM_1_API_KEY is required for provider 'openai'"},
+		"weights":          {member + "HINDSIGHT_API_LLM_STRATEGY={\"mode\":\"round-robin\",\"weights\":[1]}\n", "LLM strategy 'weights' has 1 entries but the chain has 2 members"},
+		"reflect metadata": {member + "HINDSIGHT_API_REFLECT_LLM_STRATEGY={\"mode\":\"metadata\",\"routes\":[{\"key\":\"k\",\"value\":\"v\",\"member\":1}]}\n", "The 'metadata' LLM strategy is only supported for retain"},
+		"strategy mode":    {base + "HINDSIGHT_API_LLM_STRATEGY={\"mode\":\"random\"}\n", "Invalid LLM strategy mode 'random'"},
+		"bad port":         {base + "HINDSIGHT_API_PORT=x\n", "invalid literal for int()"},
 	} {
 		f := writeFile(t, filepath.Join(dir, strings.ReplaceAll(name, " ", "-")+".env"), c.env)
 		code, out := checkConfig(t, "--env-file", f)
@@ -82,6 +93,25 @@ func TestCheckConfigRefusals(t *testing.T) {
 	}
 	if code, _ := checkConfig(t, "--env-file", filepath.Join(dir, "missing.env")); code == 0 {
 		t.Error("missing env file: exit 0")
+	}
+}
+
+func TestCheckConfigChain(t *testing.T) {
+	prod := filepath.Join("..", "..", "testdata", "prod.env")
+	for name, env := range map[string]string{
+		"failover": "HINDSIGHT_API_LLM_1_PROVIDER=ollama\nHINDSIGHT_API_LLM_STRATEGY={\"mode\":\"failover\"}\n",
+		"bedrock":  "HINDSIGHT_API_LLM_1_PROVIDER=bedrock\nHINDSIGHT_API_LLM_1_BEDROCK_SERVICE_TIER=flex\nHINDSIGHT_API_LLM_STRATEGY={\"mode\":\"failover\"}\n",
+		// Without a strategy the members are not called, so their providers do not matter.
+		"no strategy": "HINDSIGHT_API_LLM_1_PROVIDER=litellm\n",
+	} {
+		f := writeFile(t, filepath.Join(t.TempDir(), "chain.env"), env)
+		if code, out := checkConfig(t, "--env-file", prod, "--env-file", f); code != 0 || strings.Contains(out, "warning") {
+			t.Errorf("%s: exit %d\n%s", name, code, out)
+		}
+	}
+	f := writeFile(t, filepath.Join(t.TempDir(), "chain.env"), "HINDSIGHT_API_LLM_1_PROVIDER=litellm\nHINDSIGHT_API_LLM_STRATEGY={\"mode\":\"failover\"}\n")
+	if _, out := checkConfig(t, "--env-file", prod, "--env-file", f); strings.Count(out, "'litellm'") != 1 {
+		t.Errorf("a member every operation shares is not named once:\n%s", out)
 	}
 }
 
@@ -154,7 +184,7 @@ func TestParseEnvFile(t *testing.T) {
 func TestStartRefusesBeforeDatabase(t *testing.T) {
 	base := []string{"HINDSIGHT_API_LLM_PROVIDER=mock", "HINDSIGHT_API_ENABLE_RERANKING=false", "HINDSIGHT_API_PORT=0",
 		"HINDSIGHT_API_DATABASE_URL=postgresql://127.0.0.1:1/none"}
-	for _, extra := range []string{"HINDSIGHT_API_CONSOLIDATION_LLM_PROVIDER=bedrock", "HINDSIGHT_API_TOKENIZER_ENCODING=qwen3.5"} {
+	for _, extra := range []string{"HINDSIGHT_API_CONSOLIDATION_LLM_PROVIDER=litellm", "HINDSIGHT_API_TOKENIZER_ENCODING=qwen3.5"} {
 		name, _, _ := strings.Cut(extra, "=")
 		for _, args := range [][]string{nil, {"worker"}} {
 			var out bytes.Buffer
@@ -167,7 +197,7 @@ func TestStartRefusesBeforeDatabase(t *testing.T) {
 
 // A worker that shares its queue leaves consolidation to the other one when its own LLM cannot do it.
 func TestSharedQueueKeepsConsolidationWarning(t *testing.T) {
-	cfg, err := loadConfig([]string{"HINDSIGHT_API_LLM_PROVIDER=mock", "HINDSIGHT_API_CONSOLIDATION_LLM_PROVIDER=bedrock"})
+	cfg, err := loadConfig([]string{"HINDSIGHT_API_LLM_PROVIDER=mock", "HINDSIGHT_API_CONSOLIDATION_LLM_PROVIDER=litellm"})
 	if err != nil {
 		t.Fatal(err)
 	}

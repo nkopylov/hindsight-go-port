@@ -21,7 +21,7 @@ class Unsupported(Exception):
     pass
 
 
-S, OS, I, OI, F, OF, B, OB, J, L, OL, M, N, PM, RM = "S OS I OI F OF B OB J L OL M N PM RM".split()
+S, OS, I, OI, F, OF, B, OB, J, L, OL, M, N, PM, RM, LM, LS = "S OS I OI F OF B OB J L OL M N PM RM LM LS".split()
 GO_TYPE = {
     S: "string",
     OS: "*string",
@@ -37,6 +37,8 @@ GO_TYPE = {
     M: "map[string]int",
     PM: "BankPriority",
     RM: "[]RerankMember",
+    LM: "[]LLMMember",
+    LS: "*LLMStrategy",
 }
 
 
@@ -376,6 +378,8 @@ def field_type(f):
         "dict[str, int]": M,
         "dict[str, str]": J,
         "list[hindsight_api.config.RerankerMemberConfig]": RM,
+        "list[hindsight_api.config.LLMMemberConfig]": LM,
+        "hindsight_api.config.LLMStrategyConfig | None": LS,
     }
     if s.startswith("Literal["):
         return S

@@ -1,0 +1,146 @@
+{
+ "args": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": "Anna moved to Munich. Вчера шёл дождь."
+   }
+  ],
+  "max_retries": 2,
+  "files": {
+   "key.json": {
+    "type": "service_account",
+    "project_id": "key-project",
+    "private_key_id": "key-1",
+    "private_key": "{private_key}",
+    "client_email": "svc@key-project.example",
+    "client_id": "1",
+    "token_uri": "{url}/token"
+   }
+  },
+  "tokens": [
+   {
+    "access_token": "token-1",
+    "expires_in": 3600,
+    "token_type": "Bearer"
+   }
+  ],
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "vertexai",
+   "HINDSIGHT_API_LLM_VERTEXAI_PROJECT_ID": "my-project",
+   "GOOGLE_VERTEX_BASE_URL": "{url}",
+   "GOOGLE_APPLICATION_CREDENTIALS": "{dir}/key.json",
+   "GOOGLE_CLOUD_QUOTA_PROJECT": "env-project"
+  },
+  "replies": [
+   {
+    "body": {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "text": "ok"
+         }
+        ],
+        "role": "model"
+       },
+       "finishReason": "STOP",
+       "index": 0
+      }
+     ],
+     "usageMetadata": {
+      "promptTokenCount": 7,
+      "candidatesTokenCount": 3,
+      "totalTokenCount": 10
+     }
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": "ok",
+  "usage": {
+   "input_tokens": 7,
+   "output_tokens": 3,
+   "total_tokens": 10,
+   "cached_tokens": 0,
+   "thoughts_tokens": 0
+  },
+  "error": null,
+  "token_requests": [
+   {
+    "assertion": {
+     "alg": "RS256",
+     "kid": "key-1",
+     "aud": "{url}/token",
+     "exp": 3600,
+     "iss": "svc@key-project.example",
+     "scope": "https://www.googleapis.com/auth/cloud-platform"
+    },
+    "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer"
+   }
+  ],
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/v1beta1/projects/my-project/locations/us-central1/publishers/google/models/gemini-3.1-flash-lite:generateContent",
+    "headers": {
+     "authorization": "Bearer token-1",
+     "content-type": "application/json",
+     "x-goog-user-project": "env-project"
+    },
+    "body": {
+     "contents": [
+      {
+       "parts": [
+        {
+         "text": "Anna moved to Munich. Вчера шёл дождь."
+        }
+       ],
+       "role": "user"
+      }
+     ],
+     "generationConfig": {},
+     "systemInstruction": {
+      "parts": [
+       {
+        "text": "You extract facts."
+       }
+      ],
+      "role": "user"
+     }
+    }
+   }
+  ],
+  "sleeps": [],
+  "records": [
+   {
+    "provider": "vertexai",
+    "model": "gemini-3.1-flash-lite",
+    "scope": "memory",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": "Anna moved to Munich. Вчера шёл дождь."
+     }
+    ],
+    "response_content": "ok",
+    "finish_reason": "FinishReason.STOP",
+    "input_tokens": 7,
+    "output_tokens": 3,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0,
+    "error": null
+   }
+  ]
+ }
+}

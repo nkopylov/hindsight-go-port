@@ -177,16 +177,16 @@ func (s *Store) ANNRows(ctx context.Context, c *tx.Conn, bankID string, seeds []
                 )
                 SELECT s.unit_id       AS from_id,
                        n.id::text      AS to_id,
-                       n.similarity
+                       1 - n.distance  AS similarity
                 FROM seeds s
                 CROSS JOIN LATERAL (
                     SELECT mu.id,
-                           1 - (mu.embedding <=> s.emb) AS similarity
+                           mu.embedding <=> s.emb AS distance
                     FROM `+s.Table(ctx, "memory_units")+` mu
                     WHERE mu.bank_id = $1
                       AND mu.fact_type = $2
                       AND mu.embedding IS NOT NULL
-                    ORDER BY mu.embedding <=> s.emb
+                    ORDER BY distance
                     LIMIT $3
                 ) n
                 `, bankID, ft, topK)

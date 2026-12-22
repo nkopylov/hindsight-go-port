@@ -1,5 +1,5 @@
 // Package dimension determines, at startup, the embedding dimension and the embedding model id
-// of the configured OpenAI-compatible embeddings backend (providers openai and openrouter): from
+// of the configured OpenAI-compatible embeddings backend (openai, openrouter, requesty and hindsight): from
 // HINDSIGHT_API_EMBEDDINGS_OPENAI_DIMENSIONS, from the table of known OpenAI models, or by a probe
 // request embedding ["test"].
 package dimension
@@ -19,6 +19,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/remote"
 	"github.com/nkopylov/hindsight-go-port/internal/version"
 )
 
@@ -28,6 +29,9 @@ const Setting = "hindsight.embedding_model"
 
 const (
 	openRouterBaseURL    = "https://openrouter.ai/api/v1"
+	requestyBaseURL      = "https://router.requesty.ai/v1"
+	hindsightBaseURL     = "https://inference.hindsight.ai/v1"
+	hindsightModel       = "hs-embed-1"
 	defaultOpenAIBaseURL = "https://api.openai.com/v1"
 	userAgent            = "hindsight/openai-compatible/" + version.API
 	requestTimeout       = 60 * time.Second
@@ -39,8 +43,8 @@ var modelDimensions = map[string]int{
 	"text-embedding-ada-002": 1536,
 }
 
-// droppedProviders are the embeddings providers of 1.3.0 the port does not carry (DV-23).
-var droppedProviders = []string{"onnx", "openai-codex", "requesty", "hindsight", "zeroentropy", "nvidia", "cohere", "litellm", "litellm-sdk", "google"}
+// droppedProviders are the embeddings providers the port does not carry (DV-23).
+var droppedProviders = []string{"onnx", "openai-codex", "litellm-sdk"}
 
 // KnownDimension is the dimension of an OpenAI embedding model given by its exact name.
 func KnownDimension(model string) (int, bool) {
@@ -99,7 +103,7 @@ func Resolve(ctx context.Context, s *config.StaticConfig, environ []string) (Res
 	return Result{Dimension: dim, ModelID: ModelID(b.ProviderName(), b.Model, dim)}, nil
 }
 
-// FromConfig builds the backend of HINDSIGHT_API_EMBEDDINGS_PROVIDER (openai or openrouter).
+// FromConfig builds the backend of an OpenAI-compatible HINDSIGHT_API_EMBEDDINGS_PROVIDER.
 func FromConfig(s *config.StaticConfig, environ []string) (*Backend, error) {
 	provider := pyfmt.Lower(s.EmbeddingsProvider)
 	b := &Backend{
@@ -128,9 +132,20 @@ func FromConfig(s *config.StaticConfig, environ []string) (*Backend, error) {
 			return nil, &config.Error{Msg: "HINDSIGHT_API_EMBEDDINGS_OPENROUTER_API_KEY, HINDSIGHT_API_OPENROUTER_API_KEY, or HINDSIGHT_API_LLM_API_KEY is required when HINDSIGHT_API_EMBEDDINGS_PROVIDER is 'openrouter'"}
 		}
 		b.APIKey, b.Model, baseURL = *s.EmbeddingsOpenrouterAPIKey, s.EmbeddingsOpenrouterModel, openRouterBaseURL
+	case "requesty":
+		if s.EmbeddingsRequestyAPIKey == nil || *s.EmbeddingsRequestyAPIKey == "" {
+			return nil, &config.Error{Msg: "HINDSIGHT_API_EMBEDDINGS_REQUESTY_API_KEY, HINDSIGHT_API_REQUESTY_API_KEY, or HINDSIGHT_API_LLM_API_KEY is required when HINDSIGHT_API_EMBEDDINGS_PROVIDER is 'requesty'"}
+		}
+		b.APIKey, b.Model, baseURL = *s.EmbeddingsRequestyAPIKey, s.EmbeddingsRequestyModel, requestyBaseURL
+	case "hindsight":
+		key := remote.CloudKey(s.EmbeddingsHindsightAPIKey)
+		if key == "" {
+			return nil, &config.Error{Msg: "HINDSIGHT_API_EMBEDDINGS_HINDSIGHT_API_KEY is required when HINDSIGHT_API_EMBEDDINGS_PROVIDER is 'hindsight' (or run `hindsight-admin cloud login`)"}
+		}
+		b.APIKey, b.Model, baseURL, b.Dimensions = key, hindsightModel, hindsightBaseURL, nil
 	default:
 		if slices.Contains(droppedProviders, provider) {
-			return nil, &config.UnsupportedError{Msg: fmt.Sprintf("HINDSIGHT_API_EMBEDDINGS_PROVIDER=%s (only local, openai, openrouter, tei)", s.EmbeddingsProvider)}
+			return nil, &config.UnsupportedError{Msg: fmt.Sprintf("HINDSIGHT_API_EMBEDDINGS_PROVIDER=%s (only local, openai, openrouter, requesty, cohere, google, zeroentropy, hindsight, nvidia, litellm, tei)", s.EmbeddingsProvider)}
 		}
 		return nil, &config.Error{Msg: fmt.Sprintf("Unknown embeddings provider: %s. Supported: 'local', 'onnx', 'tei', 'openai', 'openai-codex', 'openrouter', 'requesty', 'cohere', 'google', 'zeroentropy', 'hindsight', 'nvidia', 'litellm', 'litellm-sdk'", provider)}
 	}
@@ -144,6 +159,9 @@ func FromConfig(s *config.StaticConfig, environ []string) (*Backend, error) {
 			}
 		}
 	}
+	if provider == "hindsight" {
+		return b, nil
+	}
 	extra, err := extraBody(s.EmbeddingsOpenaiExtraBody)
 	if err != nil {
 		return nil, err
@@ -152,7 +170,7 @@ func FromConfig(s *config.StaticConfig, environ []string) (*Backend, error) {
 	return b, nil
 }
 
-// ProviderName is the provider part of the model id; openrouter builds the same openai client.
+// ProviderName is the provider part of the model id; the other OpenAI-compatible ones build the same client.
 func (b *Backend) ProviderName() string { return "openai" }
 
 // Dimension returns the configured dimension, the known dimension of the model, or the length of

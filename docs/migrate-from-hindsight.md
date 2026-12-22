@@ -84,8 +84,9 @@ psql "$HINDSIGHT_API_DATABASE_URL" -c "SELECT format_type(atttypid, atttypmod) F
 |---|---|
 | unset or `local` (the default: `BAAI/bge-small-en-v1.5`, 384 dimensions) | the same; nothing to set. This repo's compose file sets `openai` instead and has no volume for models: use its `local` profile (`tei` with the same model) there |
 | `local` with another `HINDSIGHT_API_EMBEDDINGS_LOCAL_MODEL` | the same for BERT models that use the first token, such as `BAAI/bge-base-en-v1.5`. Other models are refused at startup: use `tei` with [Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference) serving that model |
-| `openai`, `openrouter`, `tei` | the same, with the same model |
-| any other provider (`cohere`, `google`, `litellm`, ...) | not supported; stay on Hindsight |
+| `openai`, `openrouter`, `tei`, `cohere`, `google`, `zeroentropy`, `nvidia`, `litellm`, `requesty`, `hindsight` | the same, with the same model and settings. Those after `tei` were compared with recorded requests and not tried on the live services; see [Hosted embeddings and rerankers](getting-started.md#hosted-embeddings-and-rerankers) |
+| settings of their own for queries or stored texts (`HINDSIGHT_API_QUERY_EMBEDDINGS_*`, `HINDSIGHT_API_PASSAGE_EMBEDDINGS_*`) | the same. Those of knowledge banks (`HINDSIGHT_API_KB_TEXT_EMBEDDINGS_*`) are refused at startup |
+| `openai-codex`, `onnx`, `litellm-sdk` | not supported; stay on Hindsight |
 
 The port computes the default model's vectors itself. They differ from Hindsight's by at most 4e-7, and a database
 moves in both directions: in a test with 306 memories and 67 recalls, both servers gave the same results on one
@@ -100,15 +101,30 @@ TEI's vectors for the default model are very close to Hindsight's too: on 7 test
 
 - **Reranker.** The default, `local` (`hindsight-ai/hs-rerank-1`), works, on the CPU. Another local reranker is refused
   at startup unless it is built the same way; use `tei` for it. `rrf` (no model; a different ranking), `cohere`,
-  `siliconflow`, `openrouter` and `zeroentropy` work as in Hindsight. Any other reranker is accepted only with
+  `siliconflow`, `openrouter`, `zeroentropy`, `nvidia`, `google`, `alibaba`, `hindsight` and `litellm` work as in
+  Hindsight. `flashrank`, `onnx`, `jina-mlx`, `typesafe` and `litellm-sdk` are accepted only with
   `HINDSIGHT_API_ENABLE_RERANKING=false`.
 - **LLM provider.** These work: `openai`, `anthropic`, `gemini`, `openrouter`, `groq`, `ollama`, `ollama-cloud`,
-  `lmstudio`, `deepseek`, `minimax`, `volcano`, `requesty`, `zai`, `opencode-go`, `atlas`, `meta`, and `none` (no
-  LLM) and `mock`. Write them in lower case. These are refused at startup: `openai-responses`, `fireworks`,
-  `litellm`, `litellmrouter`, `bedrock`, `vertexai`, `llamacpp` (a model in the process), the subscription
+  `lmstudio`, `deepseek`, `minimax`, `volcano`, `requesty`, `zai`, `opencode-go`, `atlas`, `meta`,
+  `openai-responses`, `fireworks`, `vertexai`, `bedrock`, and `none` (no LLM) and `mock`. Write them in lower case.
+  These are refused at startup: `litellm`, `litellmrouter`, `llamacpp` (a model in the process), the subscription
   providers (`claude-code`, `openai-codex`, `chatgpt`, `github-copilot`, `cursor`, `antigravity`, `nous`,
   `xai-oauth`) and a provider class of your own (`package.module:ClassName`). For a llama.cpp server, or another
   server with an OpenAI-compatible chat API, use `openai` with its URL.
+- **`openai-responses`, `fireworks`, `vertexai` and `bedrock`** take the settings they take in Hindsight. They were
+  checked against recorded requests: the port sends what Hindsight 1.4.0 sends and reads the same replies the same way.
+  They were not tried against the live services. Try yours before you switch.
+- **Vertex AI** signs in with the key file or Google's application default credentials. A login that needs a client
+  certificate (mTLS) does not work.
+- **Bedrock** needs no LiteLLM here, but sends the requests LiteLLM would send to the Converse API. The differences:
+  - every model goes through Converse. Hindsight sends some others through different Bedrock APIs, among them GPT-5.6
+    and later, Grok and a few old Claude names, so those may behave differently or not work;
+  - model names with another route in front (`invoke/`, `mantle/`, `agent/`, ...) are refused at startup;
+  - what a model accepts (temperature, reasoning, a native schema, the longest answer) comes from a table made from
+    LiteLLM 1.114.2. A newer model gets the behaviour of an unknown one until the port is updated;
+  - `HINDSIGHT_API_LLM_EXTRA_BODY` cannot set `aws_...` keys, `thinking`, `reasoning_effort`, `output_config`, `tools`,
+    `tool_choice` or `response_format`. Use the `AWS_...` variables and `HINDSIGHT_API_LLM_REASONING_EFFORT`;
+  - LiteLLM's own settings (`LITELLM_...`) have no effect.
 - **Ollama** works as in Hindsight: calls that need a JSON answer, and every call once `HINDSIGHT_API_LLM_OLLAMA_NUM_CTX`
   is set, go to its own API (`/api/chat`); images are not sent. Versions of the port before 0.4 used Ollama's
   OpenAI-compatible API for everything and ignored the context size. If you upgrade from one, expect the model to
@@ -116,12 +132,14 @@ TEI's vectors for the default model are very close to Hindsight's too: on 7 test
 - **A separate LLM for one operation** (`HINDSIGHT_API_RETAIN_LLM_PROVIDER`, `..._REFLECT_...`,
   `..._MENTAL_MODEL_REFRESH_...`, `..._CONSOLIDATION_...`) takes the same names. A provider that does not work here
   stops the startup before the database is touched, and the message names the variable.
+- **Several LLMs for one operation** (failover, round-robin, choice by metadata) work as in Hindsight, with the
+  providers that work here ([how to](getting-started.md#several-chat-models)).
 
 ### Features
 
 These are not ported; their routes answer 404, or what Hindsight answers with the feature switched off:
-knowledge banks; file upload, conversion and attachments; document and bank export, import and clone; LLM chains
-(failover between models); the decision model; Azure Entra sign-in; the Batch API; custom extensions (only the
+knowledge banks; file upload, conversion and attachments; document and bank export, import and clone;
+the decision model; Azure Entra sign-in; the Batch API; custom extensions (only the
 built-in API-key tenant, `ApiKeyTenantExtension`); Postgres extensions other than pgvector (`VECTOR_EXTENSION`,
 `TEXT_SEARCH_EXTENSION` other than the defaults); OpenTelemetry tracing; a read replica for recall; Oracle.
 The full list is in [`deviations.md`](deviations.md), and each route's status in [`routes.tsv`](routes.tsv).
@@ -220,7 +238,7 @@ have set, except those with their default value or switched off. All start with 
 
 | Setting | What you lose |
 |---|---|
-| `LLM_1_...`, `LLM_2_...`, `LLM_STRATEGY`, and the same for one operation (`RETAIN_LLM_1_...`) | failover and load balancing: only the main LLM is called, and when it is down, calls fail |
+| `LLM_1_CODEX_HOME`, `LLM_1_LITELLMROUTER_CONFIG`, and the same for other numbers and operations | nothing by themselves: they belong to providers that do not work here. A chain with such a provider is refused at startup |
 | `DECISION_MODEL_...`, `RECALL_DECISION_MODEL_...` and the other operations | the decision model is never called |
 | `READ_DATABASE_URL`, `READ_DB_POOL_...` | recall reads from the main database |
 | `DATABASE_CONNECT_HOOK` | no rotating database password (IAM, Entra): the password in the URL is used |
@@ -296,7 +314,7 @@ Your production database is not touched.
    ```
 
    With Docker, the same with `docker run --rm -p 8890:8888 --env-file hindsight.env -e HINDSIGHT_API_DATABASE_URL=...
-   -e HINDSIGHT_API_WORKER_ENABLED=false ghcr.io/nkopylov/hindsight-go-port:0.5.0`. If your database is below
+   -e HINDSIGHT_API_WORKER_ENABLED=false ghcr.io/nkopylov/hindsight-go-port:0.6.0`. If your database is below
    1.3.3, the log shows `Running upgrade ...` lines: the copy is now at 1.3.3.
 
 3. **Compare recall.** Put queries your agents ask in `queries.txt`, one per line, and compare the ids that each
@@ -365,7 +383,7 @@ If you run upstream's `external-pg` Compose file, change the `hindsight` service
 
 ```yaml
   hindsight:
-    image: ghcr.io/nkopylov/hindsight-go-port:0.5.0
+    image: ghcr.io/nkopylov/hindsight-go-port:0.6.0
     ports:
       - "8888:8888"          # for the UI on 9999, add the ui service of this repo's Compose file
     environment:

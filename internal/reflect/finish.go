@@ -54,6 +54,7 @@ func (a *agent) askForDone(ctx context.Context, feedback []llm.Message) (*llm.To
 		Messages: msgs, Tools: limitedTools, DeclaredTools: a.llmTools, Scope: "reflect",
 		ToolChoice:  llm.ToolChoice{Mode: llm.ToolChoiceNamed, FunctionName: "done"},
 		Temperature: a.p.Temperature, StrictSchema: &strict, MaxCompletionTokens: a.p.MaxCompletionTokens,
+		AcceptReply: func(r *llm.ToolCallResult) bool { return closingDoneUsable(r, a.p.AnswerAsDocument) },
 	})
 	if err != nil {
 		var limit *LLMCallLimitError
@@ -87,6 +88,19 @@ func closingDone(reply *llm.ToolCallResult) *llm.ToolCall {
 		}
 	}
 	return nil
+}
+
+// closingDoneUsable reports whether the closing reply names a done whose payload decodes and holds an answer.
+func closingDoneUsable(reply *llm.ToolCallResult, asDocument bool) bool {
+	call := closingDone(reply)
+	if call == nil {
+		return false
+	}
+	if _, err := doneArguments(*call, reply.FinishReason); err != nil {
+		return false
+	}
+	missing, err := missingDoneAnswer(*call, reply.FinishReason, asDocument)
+	return err == nil && missing == ""
 }
 
 // finish produces the answer of a loop that stopped retrieving: through done when the model makes

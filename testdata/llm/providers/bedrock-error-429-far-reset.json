@@ -1,0 +1,171 @@
+{
+ "args": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": "Anna moved to Munich. Вчера шёл дождь."
+   }
+  ],
+  "max_retries": 2,
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "bedrock",
+   "HINDSIGHT_API_LLM_BASE_URL": "{url}",
+   "AWS_ACCESS_KEY_ID": "id",
+   "AWS_SECRET_ACCESS_KEY": "secret",
+   "AWS_REGION": "eu-central-1"
+  },
+  "replies": [
+   {
+    "status": 429,
+    "body": {
+     "message": "it's down"
+    },
+    "headers": {
+     "Retry-After": "7200"
+    }
+   },
+   {
+    "body": {
+     "output": {
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "text": "ok"
+        }
+       ]
+      }
+     },
+     "stopReason": "end_turn",
+     "usage": {
+      "inputTokens": 26,
+      "outputTokens": 36,
+      "totalTokens": 126,
+      "cacheReadInputTokens": 64,
+      "cacheWriteInputTokens": 0
+     }
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": "ok",
+  "usage": {
+   "input_tokens": 90,
+   "output_tokens": 36,
+   "total_tokens": 126,
+   "cached_tokens": 64,
+   "thoughts_tokens": 0
+  },
+  "error": null,
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/model/us.amazon.nova-2-lite-v1%3A0/converse",
+    "headers": {
+     "authorization": "AWS4-HMAC-SHA256 Credential=id/{date}/eu-central-1/bedrock/aws4_request, SignedHeaders=content-type;host;x-amz-date, Signature={signature}",
+     "content-type": "application/json",
+     "x-amz-date": "{date}"
+    },
+    "body": {
+     "inferenceConfig": {},
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "text": "Anna moved to Munich. Вчера шёл дождь."
+        }
+       ]
+      }
+     ],
+     "system": [
+      {
+       "text": "You extract facts."
+      }
+     ]
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/model/us.amazon.nova-2-lite-v1%3A0/converse",
+    "headers": {
+     "authorization": "AWS4-HMAC-SHA256 Credential=id/{date}/eu-central-1/bedrock/aws4_request, SignedHeaders=content-type;host;x-amz-date, Signature={signature}",
+     "content-type": "application/json",
+     "x-amz-date": "{date}"
+    },
+    "body": {
+     "inferenceConfig": {},
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "text": "Anna moved to Munich. Вчера шёл дождь."
+        }
+       ]
+      }
+     ],
+     "system": [
+      {
+       "text": "You extract facts."
+      }
+     ]
+    }
+   }
+  ],
+  "sleeps": [
+   1.0
+  ],
+  "records": [
+   {
+    "provider": "bedrock",
+    "model": "bedrock/us.amazon.nova-2-lite-v1:0",
+    "scope": "memory",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": "Anna moved to Munich. Вчера шёл дождь."
+     }
+    ],
+    "response_content": null,
+    "finish_reason": null,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0,
+    "error": "RateLimitError"
+   },
+   {
+    "provider": "bedrock",
+    "model": "bedrock/us.amazon.nova-2-lite-v1:0",
+    "scope": "memory",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": "Anna moved to Munich. Вчера шёл дождь."
+     }
+    ],
+    "response_content": "ok",
+    "finish_reason": "stop",
+    "input_tokens": 90,
+    "output_tokens": 36,
+    "cached_tokens": 64,
+    "thoughts_tokens": 0,
+    "error": null
+   }
+  ]
+ }
+}

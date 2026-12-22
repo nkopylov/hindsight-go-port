@@ -1,0 +1,56 @@
+{
+ "args": {
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "openai-responses",
+   "HINDSIGHT_API_LLM_API_KEY": "test-key",
+   "HINDSIGHT_API_LLM_BASE_URL": "{url}/v1"
+  },
+  "verify": true,
+  "replies": [
+   {
+    "status": 401,
+    "body": {
+     "error": {
+      "message": "bad key",
+      "type": "server_error",
+      "code": null
+     }
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": null,
+  "usage": null,
+  "error": {
+   "class": "RuntimeError",
+   "message": "Connection verification failed for openai-responses/gpt-5.6: Error code: 401 - bad key",
+   "transient": false,
+   "status": null
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/v1/responses",
+    "headers": {
+     "authorization": "Bearer test-key",
+     "content-type": "application/json",
+     "user-agent": "hindsight/openai-compatible/1.4.0"
+    },
+    "body": {
+     "input": [
+      {
+       "role": "user",
+       "content": "Say 'ok'"
+      }
+     ],
+     "max_output_tokens": 16000,
+     "model": "gpt-5.6",
+     "store": false
+    }
+   }
+  ],
+  "sleeps": [],
+  "records": []
+ }
+}

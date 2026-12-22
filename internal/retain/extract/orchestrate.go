@@ -190,6 +190,7 @@ func (x *Extractor) fromChunk(ctx context.Context, p *prepared, text string, in 
 		res, err := x.LLM.Call(ctx, llm.Request{
 			Messages: messages, ResponseFormat: p.schema, Scope: "retain_extract_facts", Temperature: s.Temperature,
 			StrictSchema: &strict, MaxCompletionTokens: &maxTokens, InitialBackoff: &ib, MaxBackoff: &mb, SkipValidation: true,
+			AcceptReply: func(r llm.Result) bool { return CoerceFactResponse(r.Content) != nil },
 		})
 		if err != nil {
 			if isOpenAIBadRequest(err) {
@@ -319,6 +320,13 @@ func (x *Extractor) chunkText(text string) []string {
 // fromText extracts one content: its chunks concurrently, all awaited; any failed chunk fails the
 // content with an error classified over every failed chunk.
 func (x *Extractor) fromText(ctx context.Context, p *prepared, c Content) (ContentResult, llm.TokenUsage, error) {
+	if l, ok := x.LLM.(*llm.Provider); ok {
+		if m := l.RouteFor(c.Metadata); m != l {
+			routed := *x
+			routed.LLM, routed.Provider, routed.Model = m, m.Name, m.Model
+			x = &routed
+		}
+	}
 	chunks := x.chunkText(c.Content)
 	meta := metadataItems(c.Metadata)
 	out := make([]chunkOutcome, len(chunks))

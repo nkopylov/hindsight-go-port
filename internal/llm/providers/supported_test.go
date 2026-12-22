@@ -38,7 +38,8 @@ func TestEveryReferenceProviderIsServedOrRefusedByName(t *testing.T) {
 	for _, p := range referenceProviders {
 		if slices.Contains(providers.Supported(), p) {
 			served++
-			if err := build(t, "", "HINDSIGHT_API_LLM_PROVIDER="+p, "HINDSIGHT_API_LLM_API_KEY=k"); err != nil {
+			if err := build(t, "", "HINDSIGHT_API_LLM_PROVIDER="+p, "HINDSIGHT_API_LLM_API_KEY=k",
+				"HINDSIGHT_API_LLM_VERTEXAI_PROJECT_ID=p"); err != nil {
 				t.Errorf("%s: %v", p, err)
 			}
 			continue
@@ -77,8 +78,8 @@ func TestOperationProviderIsRefused(t *testing.T) {
 	for op, prefix := range map[string]string{providers.Retain: "RETAIN", providers.Reflect: "REFLECT",
 		providers.Consolidation: "CONSOLIDATION", providers.MentalModelRefresh: "MENTAL_MODEL_REFRESH"} {
 		err := build(t, op, "HINDSIGHT_API_LLM_PROVIDER=openai", "HINDSIGHT_API_LLM_API_KEY=k",
-			"HINDSIGHT_API_"+prefix+"_LLM_PROVIDER=bedrock")
-		if err == nil || !strings.Contains(err.Error(), "LLM provider 'bedrock' is not available in this port.") {
+			"HINDSIGHT_API_"+prefix+"_LLM_PROVIDER=litellm")
+		if err == nil || !strings.Contains(err.Error(), "LLM provider 'litellm' is not available in this port.") {
 			t.Errorf("%s: got %v", op, err)
 		}
 	}

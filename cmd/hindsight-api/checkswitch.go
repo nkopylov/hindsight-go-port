@@ -18,6 +18,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/fq"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pg0"
 	"github.com/nkopylov/hindsight-go-port/internal/db/schema"
+	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings/dimension"
 	"github.com/nkopylov/hindsight-go-port/internal/worker"
 )
@@ -220,10 +221,14 @@ func embeddingModel(s *config.StaticConfig) (provider, model string, dim int) {
 	case "tei":
 		return provider, "", 0
 	}
-	b, err := dimension.FromConfig(s, nil)
+	c, err := embeddings.FromConfig(s, nil)
 	if err != nil {
 		return provider, "", 0
 	}
+	if c.Hosted != nil {
+		return provider, c.Hosted.Model, c.Hosted.Dim
+	}
+	b := c.Backend
 	if b.Dimensions != nil {
 		return provider, b.Model, *b.Dimensions
 	}

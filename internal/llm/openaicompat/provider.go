@@ -26,7 +26,7 @@ import (
 // Providers are the provider names this implementation serves.
 var Providers = []string{
 	"openai", "groq", "ollama", "ollama-cloud", "lmstudio", "minimax", "deepseek", "volcano",
-	"openrouter", "requesty", "zai", "opencode-go", "atlas", "meta",
+	"openrouter", "requesty", "zai", "opencode-go", "atlas", "meta", "fireworks", responsesProvider,
 }
 
 var defaultBaseURLs = map[string]string{
@@ -42,10 +42,12 @@ var defaultBaseURLs = map[string]string{
 	"opencode-go":  "https://opencode.ai/zen/go/v1",
 	"atlas":        "https://api.atlascloud.ai/v1",
 	"meta":         "https://api.meta.ai/v1",
+	"fireworks":    "https://api.fireworks.ai/inference/v1",
 }
 
 var keyRequired = []string{
 	"openai", "groq", "minimax", "deepseek", "openrouter", "requesty", "zai", "opencode-go", "atlas", "meta", "ollama-cloud",
+	responsesProvider,
 }
 
 const (

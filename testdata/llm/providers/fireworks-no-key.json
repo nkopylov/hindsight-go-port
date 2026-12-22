@@ -1,0 +1,54 @@
+{
+ "args": {
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "fireworks"
+  },
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": "Anna moved to Munich. Вчера шёл дождь."
+   }
+  ],
+  "replies": [
+   {
+    "body": {
+     "choices": [
+      {
+       "index": 0,
+       "message": {
+        "role": "assistant",
+        "content": "ok"
+       },
+       "finish_reason": "stop"
+      }
+     ],
+     "usage": {
+      "prompt_tokens": 90,
+      "completion_tokens": 36,
+      "total_tokens": 126,
+      "prompt_tokens_details": {
+       "cached_tokens": 64
+      }
+     }
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": null,
+  "usage": null,
+  "error": {
+   "class": "ValueError",
+   "message": "HINDSIGHT_API_LLM_API_KEY environment variable is required for provider 'fireworks'",
+   "transient": false,
+   "status": null
+  },
+  "requests": [],
+  "sleeps": [],
+  "records": []
+ }
+}

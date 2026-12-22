@@ -28,20 +28,9 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 )
 
-// LLM is the consolidation LLM: the consolidation call defaults and timeout, the permits and rec.
+// LLM is the consolidation LLM.
 func LLM(e *engine.Engine, clk clock.Clock, rec *llmtrace.Recorder) (*llm.Provider, error) {
-	s := &e.Config.Static
-	permits, err := llm.SharedPermits(s)
-	if err != nil {
-		return nil, err
-	}
-	defaults := llm.ResolveOperationDefaults(s).Consolidation
-	impl, name, model, err := providers.New(providers.ForOperation(e.Config, providers.Consolidation), defaults.Timeout, clk, rec)
-	if err != nil {
-		return nil, err
-	}
-	return &llm.Provider{Name: name, Model: model, Impl: impl, Defaults: defaults, StrictSchema: s.LLMStrictSchema,
-		Permits: permits, Recorder: rec}, nil
+	return providers.LLM(e.Config, providers.Consolidation, clk, rec)
 }
 
 // New is the engine's consolidation runner: emb embeds observations and recall queries, rec

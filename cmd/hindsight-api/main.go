@@ -37,13 +37,13 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/handlers"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/middleware"
 	"github.com/nkopylov/hindsight-go-port/internal/jsonlog"
+	"github.com/nkopylov/hindsight-go-port/internal/llm/providers"
 	"github.com/nkopylov/hindsight-go-port/internal/llmtrace"
 	"github.com/nkopylov/hindsight-go-port/internal/maintenance"
 	"github.com/nkopylov/hindsight-go-port/internal/mentalmodels/refresh"
 	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	"github.com/nkopylov/hindsight-go-port/internal/queue"
 	"github.com/nkopylov/hindsight-go-port/internal/rerank"
-	retainruntime "github.com/nkopylov/hindsight-go-port/internal/retain/runtime"
 	storepg "github.com/nkopylov/hindsight-go-port/internal/store/pg"
 	"github.com/nkopylov/hindsight-go-port/internal/version"
 	"github.com/nkopylov/hindsight-go-port/internal/webhooks"
@@ -235,9 +235,7 @@ func run(args, environ []string, stderr io.Writer) int {
 		}
 	}
 	probeTrace := llmtrace.NewRecorder(&cfg.Static, func() *pool.Pool { return eng.Pool }, eng.Names, clk)
-	if err := retainruntime.VerifyStartupLLM(ctx, eng, clk, probeTrace); err != nil {
-		slog.Warn(fmt.Sprintf("LLM connection verification skipped: %v", err))
-	}
+	providers.VerifyStartup(ctx, cfg, clk, probeTrace)
 
 	srv, err := handlers.New(handlers.Deps{Engine: eng, Config: cfg, Metrics: reg, Started: started, Embeddings: emb, Reranker: ce})
 	if err != nil {

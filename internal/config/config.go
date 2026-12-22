@@ -57,6 +57,13 @@ func Load(environ []string) (*Config, error) {
 	if err := checkSupported(c, environ); err != nil {
 		return nil, err
 	}
+	passage, err := EmbeddingsSide(environ, PassageSide)
+	if err != nil {
+		return nil, err
+	}
+	if passage != nil {
+		c.Static.useEmbeddingsOf(passage)
+	}
 	return c, nil
 }
 
@@ -72,6 +79,11 @@ func Parse(environ []string) (*Config, error) {
 		return nil, p.err
 	}
 	p.sizeReflectBudget(c)
+	for _, side := range []string{QuerySide, PassageSide} {
+		if _, err := EmbeddingsSide(environ, side); err != nil {
+			return nil, err
+		}
+	}
 	if err := c.validate(); err != nil {
 		return nil, err
 	}
@@ -89,6 +101,7 @@ type parser struct {
 	vars map[string]string
 	read map[string]bool // the names looked up
 	pre  prelude
+	side string // the prefix whose variables win over HINDSIGHT_API_EMBEDDINGS_
 	err  error
 }
 

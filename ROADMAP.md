@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 2026-12-22, after v0.5.0. This is an order of work, not a promise: there are no dates, and it changes when
+Updated 2026-12-22, after v0.6.0. This is an order of work, not a promise: there are no dates, and it changes when
 users ask for something else.
 
 **The goal is that a Hindsight user can switch to this port without giving anything up.** The port uses the same
@@ -19,11 +19,12 @@ What is missing today: [Differences from Hindsight](README.md#differences-from-h
 - [x] Logs in JSON (`HINDSIGHT_API_LOG_FORMAT=json`).
 - [x] The admin commands `run-db-migration`, `repair-bank`, `rename-bank` and `reembed`.
 
-## 0.6.0: your settings work
+## 0.6.0: your settings work (done)
 
-- [ ] LLM chains: move to the next model when one fails.
-- [ ] LLM providers: `openai-responses`, Fireworks, Vertex AI and Bedrock.
-- [ ] The embeddings and reranker providers that are still missing, such as Cohere and Gemini embeddings.
+- [x] LLM chains: move to the next model when one fails, share the load, or choose by metadata.
+- [x] LLM providers: `openai-responses`, Fireworks, Vertex AI and Bedrock. Not yet tried on the live services.
+- [x] The hosted embeddings and rerankers that were missing, such as Cohere and Gemini embeddings. Not yet tried on the
+      live services either.
 
 ## 0.7.0: the port and Hindsight side by side
 

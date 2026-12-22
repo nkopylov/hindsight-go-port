@@ -306,7 +306,7 @@ integrated branch with no LLM calls ([final run](reports/catchup/stage3.md#final
 ## 6. Honest limits
 
 - **Not ported (D9):** knowledge banks, file upload and attachments, export, import and clone, local models,
-  non-Postgres backends, LLM chains, the decision model, the Batch API. Go runs 7 of 15 task types
+  non-Postgres backends, the decision model, the Batch API (LLM chains were too, until 2026-12-22). Go runs 7 of 15 task types
   ([migration guide](migrate-from-hindsight.md#features)).
 - **Production is small.** One bank, 119 memory units, 27 queue operations, none in the 14 days before 2026-12-15
   (P6.0). Production use is a smoke test; the gates are the evidence.

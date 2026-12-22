@@ -1,6 +1,6 @@
-// Package embeddings embeds texts with the configured backend (providers openai and openrouter,
-// OpenAI-compatible, tei, a Text Embeddings Inference server, and local, a model inside the
-// process): input-token cap, provider-sized batches with bounded fan-out, base64 float32
+// Package embeddings embeds texts with the configured backend (OpenAI-compatible APIs, hosted APIs
+// with a format of their own, a Text Embeddings Inference server, or a model inside the process):
+// input-token cap, provider-sized batches with bounded fan-out, base64 float32
 // answers, validation of every vector, the trace of each call and the backend health note that
 // gates a retain before it spends LLM tokens.
 package embeddings
@@ -25,6 +25,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/remote"
 	"github.com/nkopylov/hindsight-go-port/internal/tei"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 )
@@ -84,10 +85,14 @@ func (e *UnavailableError) PyClass() string { return "EmbeddingsUnavailableError
 
 // Client is the process-wide embeddings backend.
 type Client struct {
-	// Backend is the OpenAI-compatible endpoint; nil when TEI or Local serves.
-	Backend        *dimension.Backend
-	TEI            *TEIBackend
-	Local          *LocalBackend
+	// Backend is the OpenAI-compatible endpoint; nil when TEI, Local or Hosted serves.
+	Backend *dimension.Backend
+	TEI     *TEIBackend
+	Local   *LocalBackend
+	Hosted  *HostedBackend
+	// Query embeds the queries when that side is configured apart; nil when this client does.
+	Query *Client
+
 	BatchSize      int
 	MaxConcurrent  int
 	MaxInputTokens *int
@@ -111,11 +116,42 @@ type Client struct {
 // FromConfig builds the client of HINDSIGHT_API_EMBEDDINGS_PROVIDER; Initialize settles the
 // dimension before the first Embed.
 func FromConfig(s *config.StaticConfig, environ []string) (*Client, error) {
-	switch pyfmt.Lower(s.EmbeddingsProvider) {
+	qs, err := config.QueryEmbeddings(environ)
+	if err != nil {
+		return nil, err
+	}
+	var query *Client
+	if qs != nil {
+		if query, err = oneSide(qs, environ); err != nil {
+			return nil, err
+		}
+	}
+	c, err := oneSide(s, environ)
+	if err != nil {
+		return nil, err
+	}
+	if query != nil {
+		query.BankID = func(ctx context.Context) string {
+			if c.BankID == nil {
+				return ""
+			}
+			return c.BankID(ctx)
+		}
+		c.Query = query
+	}
+	return c, nil
+}
+
+func oneSide(s *config.StaticConfig, environ []string) (*Client, error) {
+	provider := pyfmt.Lower(s.EmbeddingsProvider)
+	switch provider {
 	case "tei":
 		return teiFromConfig(s)
 	case "local":
 		return localFromConfig(s)
+	}
+	if c, err := hostedFromConfig(s, provider, environ); c != nil || err != nil {
+		return c, err
 	}
 	b, err := dimension.FromConfig(s, environ)
 	if err != nil {
@@ -179,9 +215,16 @@ func (c *Client) Initialize(ctx context.Context) error {
 	if c.dim != 0 {
 		return nil
 	}
+	if c.Query != nil {
+		if err := c.Query.Initialize(ctx); err != nil {
+			return err
+		}
+	}
 	var d int
 	var err error
 	switch {
+	case c.Hosted != nil:
+		d, err = c.Hosted.Dimension(ctx)
 	case c.TEI != nil:
 		d, err = c.TEI.Dimension(ctx)
 	case c.Local != nil:
@@ -195,12 +238,19 @@ func (c *Client) Initialize(ctx context.Context) error {
 	if d == 0 {
 		return errors.New("Embeddings not initialized. Call initialize() first.") //nolint:staticcheck // ST1005: the text reaches callers
 	}
+	if q := c.Query; q != nil && q.dim != d {
+		return &config.Error{Msg: fmt.Sprintf("Query embeddings (%s) produce %d-dim vectors but passage embeddings (%s) produce %d; "+
+			"both sides must embed into the same vector space", q.ProviderName(), q.dim, c.ProviderName(), d)}
+	}
 	c.dim = d
 	return nil
 }
 
-// ProviderName is the provider part of the model id: "openai" (openrouter too), "tei" or "local".
+// ProviderName is the provider part of the model id; "openai" for every OpenAI-compatible API.
 func (c *Client) ProviderName() string {
+	if c.Hosted != nil {
+		return c.Hosted.Provider
+	}
 	if c.TEI != nil {
 		return "tei"
 	}
@@ -212,6 +262,9 @@ func (c *Client) ProviderName() string {
 
 // Model is the configured model name; "" for tei, which serves whatever the server loaded.
 func (c *Client) Model() string {
+	if c.Hosted != nil {
+		return c.Hosted.Model
+	}
 	if c.TEI != nil {
 		return ""
 	}
@@ -237,21 +290,25 @@ func (c *Client) Embed(ctx context.Context, texts []string, inputType InputType)
 	if c.dim == 0 {
 		return nil, errors.New("Embeddings not initialized. Call initialize() first.") //nolint:staticcheck // ST1005: the text reaches callers
 	}
+	recorder := c.Recorder
+	if inputType == Query && c.Query != nil {
+		c = c.Query
+	}
 	texts = c.truncate(texts, inputType)
 	started := clock.MonoNow()
 	var tokens atomic.Int64
 	ectx := ctx
-	if c.Recorder != nil {
+	if recorder != nil {
 		ectx = llm.WithRetriedAttempt(ctx, func(_ context.Context, err error, d time.Duration) {
-			c.Recorder.RecordEmbeddingCall(ctx, CallRecord{
+			recorder.RecordEmbeddingCall(ctx, CallRecord{
 				Provider: c.ProviderName(), Model: c.Model(), Scope: ScopePrefix + string(inputType),
 				Texts: texts, InputCount: len(texts), Duration: d, Err: err,
 			})
 		})
 	}
-	vecs, err := c.encode(ectx, texts, c.prefix(inputType), &tokens)
-	if c.Recorder != nil {
-		c.Recorder.RecordEmbeddingCall(ctx, CallRecord{
+	vecs, err := c.encode(ectx, texts, inputType, &tokens)
+	if recorder != nil {
+		recorder.RecordEmbeddingCall(ctx, CallRecord{
 			Provider: c.ProviderName(), Model: c.Model(), Scope: ScopePrefix + string(inputType),
 			Texts: texts, InputCount: len(texts), InputTokens: int(tokens.Load()), Duration: clock.Since(started), Err: err,
 		})
@@ -348,11 +405,20 @@ func (c *Client) slotsChan() chan struct{} {
 	return c.slots
 }
 
-func (c *Client) encode(ctx context.Context, texts []string, prefix string, tokens *atomic.Int64) ([][]float64, error) {
+func (c *Client) encode(ctx context.Context, texts []string, t InputType, tokens *atomic.Int64) (vecs [][]float64, err error) {
 	if len(texts) == 0 {
 		return nil, nil
 	}
-	if prefix != "" {
+	var budget *remote.Budget
+	if c.Hosted != nil {
+		budget = c.Hosted.retry.Budget()
+		defer func() {
+			if err == nil {
+				err = c.Hosted.check(vecs)
+			}
+		}()
+	}
+	if prefix := c.prefix(t); prefix != "" {
 		p := make([]string, len(texts))
 		for i, t := range texts {
 			p[i] = prefix + t
@@ -378,7 +444,7 @@ func (c *Client) encode(ctx context.Context, texts []string, prefix string, toke
 			return nil, ctx.Err()
 		}
 		defer func() { <-slots }()
-		return c.embedBatch(ctx, batch, tokens)
+		return c.embedBatch(ctx, batch, t, budget, tokens)
 	}
 	var out [][]float64
 	if min(max(c.MaxConcurrent, 1), len(batches)) == 1 {
@@ -451,7 +517,10 @@ func (c *Client) RequestBody(ctx context.Context, input []string) ([]byte, error
 	return []byte(s), nil
 }
 
-func (c *Client) embedBatch(ctx context.Context, batch []string, tokens *atomic.Int64) ([][]float64, error) {
+func (c *Client) embedBatch(ctx context.Context, batch []string, t InputType, budget *remote.Budget, tokens *atomic.Int64) ([][]float64, error) {
+	if c.Hosted != nil {
+		return c.Hosted.Embed(ctx, batch, t, budget, tokens)
+	}
 	if c.TEI != nil {
 		return c.TEI.Embed(ctx, batch)
 	}

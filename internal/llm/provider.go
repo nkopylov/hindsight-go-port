@@ -18,6 +18,7 @@ type Provider struct {
 	StrictSchema bool
 	Permits      *Permits
 	Recorder     Recorder
+	chain        *chain
 }
 
 // Params resolves a request: per-call values win, then the provider defaults, then 10 retries,
@@ -46,6 +47,9 @@ func (p *Provider) Params(r Request) CallParams {
 // the usage the provider reported before failing (a provider traces its own successes); the
 // result is sanitized.
 func (p *Provider) Call(ctx context.Context, r Request) (Result, error) {
+	if p.chain != nil {
+		return p.chain.call(ctx, r)
+	}
 	if r.Scope == "" {
 		r.Scope = "memory"
 	}
@@ -95,4 +99,20 @@ func (p *Provider) acquire(ctx context.Context, scope string) (func(), error) {
 }
 
 // VerifyConnection runs the implementation's startup probe.
-func (p *Provider) VerifyConnection(ctx context.Context) error { return p.Impl.VerifyConnection(ctx) }
+func (p *Provider) VerifyConnection(ctx context.Context) error {
+	if p.chain != nil {
+		return p.chain.verify(ctx)
+	}
+	return p.Impl.VerifyConnection(ctx)
+}
+
+// Cleanup releases what the implementation holds.
+func (p *Provider) Cleanup() {
+	if p.chain != nil {
+		for _, m := range p.chain.members {
+			m.Cleanup()
+		}
+		return
+	}
+	_ = p.Impl.Cleanup()
+}

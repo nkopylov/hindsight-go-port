@@ -1,0 +1,303 @@
+{
+ "args": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": "Anna moved to Munich. Вчера шёл дождь."
+   }
+  ],
+  "max_retries": 2,
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "fireworks",
+   "HINDSIGHT_API_LLM_API_KEY": "test-key",
+   "HINDSIGHT_API_LLM_BASE_URL": "{url}/inference/v1"
+  },
+  "format": {
+   "kind": "consolidation",
+   "fact_ids": [
+    "F1",
+    "F2"
+   ]
+  },
+  "scope": "consolidation",
+  "strict": true,
+  "replies": [
+   {
+    "body": {
+     "choices": [
+      {
+       "index": 0,
+       "message": {
+        "role": "assistant",
+        "content": "{\"facts\": []}"
+       },
+       "finish_reason": "stop"
+      }
+     ],
+     "usage": {
+      "prompt_tokens": 90,
+      "completion_tokens": 36,
+      "total_tokens": 126,
+      "prompt_tokens_details": {
+       "cached_tokens": 64
+      }
+     }
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": {
+   "facts": []
+  },
+  "usage": {
+   "input_tokens": 90,
+   "output_tokens": 36,
+   "total_tokens": 126,
+   "cached_tokens": 64,
+   "thoughts_tokens": 0
+  },
+  "error": null,
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/inference/v1/chat/completions",
+    "headers": {
+     "authorization": "Bearer test-key",
+     "content-type": "application/json",
+     "user-agent": "hindsight/openai-compatible/1.4.0"
+    },
+    "body": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "You extract facts."
+      },
+      {
+       "role": "user",
+       "content": "Anna moved to Munich. Вчера шёл дождь."
+      }
+     ],
+     "model": "accounts/fireworks/models/deepseek-v4-flash",
+     "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+       "name": "response",
+       "strict": true,
+       "schema": {
+        "$defs": {
+         "_Change": {
+          "additionalProperties": false,
+          "properties": {
+           "observation_id": {
+            "title": "Observation Id",
+            "type": "string"
+           },
+           "observation_about": {
+            "default": "",
+            "title": "Observation About",
+            "type": "string"
+           },
+           "effect": {
+            "default": "",
+            "enum": [
+             "unrelated",
+             "repeats",
+             "changes",
+             "ends"
+            ],
+            "title": "Effect",
+            "type": "string"
+           },
+           "observation_text": {
+            "default": "",
+            "title": "Observation Text",
+            "type": "string"
+           },
+           "text": {
+            "default": "",
+            "title": "Text",
+            "type": "string"
+           }
+          },
+          "required": [
+           "observation_id",
+           "observation_about",
+           "effect",
+           "observation_text",
+           "text"
+          ],
+          "title": "_Change",
+          "type": "object"
+         },
+         "_DeleteAction": {
+          "additionalProperties": false,
+          "description": "One DELETE from an LLM response.\n\n``observation_id`` stays required — a delete naming no target has no defensible\nfallback, and guessing one would remove the wrong observation. But rejecting the\nentry rejects the ENTIRE ``_FactBatchResponse``, taking the batch's\nperfectly good creates and updates with it (#4152), so a near-miss is worth\nabsorbing rather than paying a bisected re-run for: models that copy the\nobservation's own field name emit ``id``, which is unambiguous here because a\ndelete entry has exactly one identifier. ``populate_by_name`` keeps the\ncanonical name working for in-process construction, and the generated JSON\nschema still advertises ``observation_id`` alone (pydantic emits the first\nof the ``AliasChoices``), so what a grammar-constrained provider is told to\nemit does not change — this only widens what a free-form one gets away with.",
+          "properties": {
+           "observation_id": {
+            "title": "Observation Id",
+            "type": "string"
+           },
+           "merged_into": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Merged Into"
+           },
+           "reason": {
+            "default": "",
+            "title": "Reason",
+            "type": "string"
+           }
+          },
+          "required": [
+           "observation_id",
+           "merged_into",
+           "reason"
+          ],
+          "title": "_DeleteAction",
+          "type": "object"
+         },
+         "_Fact": {
+          "additionalProperties": false,
+          "properties": {
+           "fact_id": {
+            "default": "",
+            "enum": [
+             "F1",
+             "F2"
+            ],
+            "title": "Fact Id",
+            "type": "string"
+           },
+           "about": {
+            "default": "",
+            "title": "About",
+            "type": "string"
+           },
+           "kind": {
+            "default": "",
+            "enum": [
+             "lasting",
+             "momentary"
+            ],
+            "title": "Kind",
+            "type": "string"
+           },
+           "existing": {
+            "default": [],
+            "items": {
+             "$ref": "#/$defs/_Change"
+            },
+            "title": "Existing",
+            "type": "array"
+           },
+           "adds": {
+            "default": "",
+            "enum": [
+             "yes",
+             "no"
+            ],
+            "title": "Adds",
+            "type": "string"
+           },
+           "new": {
+            "default": [],
+            "items": {
+             "type": "string"
+            },
+            "title": "New",
+            "type": "array"
+           },
+           "same_as_fact": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Same As Fact"
+           }
+          },
+          "required": [
+           "fact_id",
+           "about",
+           "kind",
+           "existing",
+           "adds",
+           "new",
+           "same_as_fact"
+          ],
+          "title": "_Fact",
+          "type": "object"
+         }
+        },
+        "additionalProperties": false,
+        "properties": {
+         "facts": {
+          "default": [],
+          "items": {
+           "$ref": "#/$defs/_Fact"
+          },
+          "title": "Facts",
+          "type": "array"
+         },
+         "deletes": {
+          "default": [],
+          "items": {
+           "$ref": "#/$defs/_DeleteAction"
+          },
+          "title": "Deletes",
+          "type": "array"
+         }
+        },
+        "required": [
+         "facts",
+         "deletes"
+        ],
+        "title": "_Constrained",
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  ],
+  "sleeps": [],
+  "records": [
+   {
+    "provider": "fireworks",
+    "model": "accounts/fireworks/models/deepseek-v4-flash",
+    "scope": "consolidation",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": "Anna moved to Munich. Вчера шёл дождь."
+     }
+    ],
+    "response_content": "{\"facts\": []}",
+    "finish_reason": "stop",
+    "input_tokens": 90,
+    "output_tokens": 36,
+    "cached_tokens": 64,
+    "thoughts_tokens": 0,
+    "error": null
+   }
+  ]
+ }
+}

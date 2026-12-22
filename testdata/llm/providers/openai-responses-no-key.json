@@ -1,0 +1,68 @@
+{
+ "args": {
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "openai-responses"
+  },
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": "Anna moved to Munich. Вчера шёл дождь."
+   }
+  ],
+  "replies": [
+   {
+    "body": {
+     "id": "resp_1",
+     "object": "response",
+     "status": "completed",
+     "output": [
+      {
+       "type": "reasoning",
+       "id": "rs_1",
+       "summary": []
+      },
+      {
+       "type": "message",
+       "role": "assistant",
+       "content": [
+        {
+         "type": "output_text",
+         "text": "ok",
+         "annotations": []
+        }
+       ]
+      }
+     ],
+     "usage": {
+      "input_tokens": 90,
+      "output_tokens": 36,
+      "total_tokens": 126,
+      "input_tokens_details": {
+       "cached_tokens": 64
+      },
+      "output_tokens_details": {
+       "reasoning_tokens": 25
+      }
+     }
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": null,
+  "usage": null,
+  "error": {
+   "class": "ValueError",
+   "message": "HINDSIGHT_API_LLM_API_KEY environment variable is required for provider 'openai-responses'",
+   "transient": false,
+   "status": null
+  },
+  "requests": [],
+  "sleeps": [],
+  "records": []
+ }
+}

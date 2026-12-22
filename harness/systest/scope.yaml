@@ -102,7 +102,7 @@
 "tests/test_122_a_folder_first_bank_gets_the_default_template.py::test_a_folder_first_bank_gets_the_default_template": in_scope
 "tests/test_122_a_wordless_query_finds_nothing.py::test_a_wordless_query_finds_nothing": in_scope
 "tests/test_122_mcp_recall_sends_each_context_once.py::test_an_agent_reads_each_context_once": in_scope
-"tests/test_123_an_unusable_page_edit_fails_over.py::test_an_edit_that_misses_the_page_is_answered_by_the_next_member": {out_of_scope: DV-19, reason: "multi-LLM chain (D9)"}
+"tests/test_123_an_unusable_page_edit_fails_over.py::test_an_edit_that_misses_the_page_is_answered_by_the_next_member": in_scope
 "tests/test_124_cited_memories_reopen_by_id.py::test_cited_memories_reopen_in_one_request": in_scope
 "tests/test_125_a_retried_append_keeps_its_place.py::test_a_retried_append_lands_before_the_turn_sent_after_it": in_scope
 "tests/test_125_an_agent_manages_a_document_over_mcp.py::test_an_agent_manages_a_document_over_mcp": in_scope
@@ -446,8 +446,8 @@
 "tests/test_65_provider_outages.py::test_a_failed_async_update_keeps_the_previous_version_until_its_retry": in_scope
 "tests/test_65_provider_outages.py::test_a_retain_deferred_to_a_quota_reset_runs_now_on_retry": in_scope
 "tests/test_65_provider_outages.py::test_a_retain_during_a_known_embeddings_outage_waits_without_paying_for_extraction": in_scope
-"tests/test_65c_logged_out_llm_failover.py::test_a_logged_out_primary_fails_over_to_the_next_member": {out_of_scope: DV-19, reason: "ChatGPT provider in a multi-LLM chain (D9)"}
-"tests/test_65d_unusable_reply_failover.py::test_a_schema_echo_is_answered_by_the_next_member": {out_of_scope: DV-19, reason: "multi-LLM chain (D9)"}
+"tests/test_65c_logged_out_llm_failover.py::test_a_logged_out_primary_fails_over_to_the_next_member": {out_of_scope: DV-49, reason: "ChatGPT provider (D9)"}
+"tests/test_65d_unusable_reply_failover.py::test_a_schema_echo_is_answered_by_the_next_member": in_scope
 "tests/test_70_entities_and_graph.py::test_every_named_entity_is_recorded": in_scope
 "tests/test_70_entities_and_graph.py::test_an_entity_named_by_two_documents_is_one_entity": in_scope
 "tests/test_70_entities_and_graph.py::test_the_graph_reaches_a_fact_that_shares_no_words_with_the_query": in_scope
@@ -488,7 +488,7 @@
 "tests/test_75_delete_concurrency.py::test_tag_update_races_delete_of_another_observation_source": in_scope
 "tests/test_76_onnx_embeddings.py::test_real_onnx_memory_lifecycle[cpu]": {out_of_scope: DV-23, reason: "local ONNX embeddings (D9)"}
 "tests/test_77_onnx_reranker.py::test_recall_is_ranked_by_the_onnx_cross_encoder": {out_of_scope: P3-D8, reason: "local ONNX reranker (D9)"}
-"tests/test_78_split_embeddings.py::test_queries_embed_with_the_query_model_and_still_find_stored_facts": {out_of_scope: DV-19, reason: "separate query embeddings"}
+"tests/test_78_split_embeddings.py::test_queries_embed_with_the_query_model_and_still_find_stored_facts": in_scope
 "tests/test_80_bank_isolation.py::test_reading_a_shared_document_id_returns_only_this_banks_copy": in_scope
 "tests/test_80_bank_isolation.py::test_counting_does_not_include_the_neighbours_rows": in_scope
 "tests/test_80_bank_isolation.py::test_recall_never_crosses_the_boundary": in_scope

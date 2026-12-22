@@ -206,6 +206,7 @@ type agent struct {
 	enabled  map[string]bool
 
 	messages  []llm.Message
+	counts    map[string]int
 	presenter *present.Presenter
 
 	directivesApplied []DirectiveInfo
@@ -389,8 +390,21 @@ func (a *agent) messageValues() []any {
 	return out
 }
 
+// countText remembers: every turn counts the whole conversation again.
+func (a *agent) countText(s string) int {
+	n, ok := a.counts[s]
+	if !ok {
+		n = a.p.Encoding.Count(s)
+		if a.counts == nil {
+			a.counts = map[string]int{}
+		}
+		a.counts[s] = n
+	}
+	return n
+}
+
 func (a *agent) countTokens() (int, error) {
-	return reflectp.CountMessagesTokens(a.p.Encoding, a.messageValues())
+	return reflectp.CountMessagesTokens(a.countText, a.messageValues())
 }
 
 func (a *agent) anyAvailableIDs() bool {

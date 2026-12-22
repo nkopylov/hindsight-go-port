@@ -39,8 +39,13 @@ def _from_env(a):
     finally:
         os.environ.clear()
         os.environ.update(saved)
-    fields = {f.name: _typed(getattr(cfg, f.name)) for f in dataclasses.fields(cfg)}
+    def typed_fields(c):
+        return {f.name: _typed(getattr(c, f.name)) for f in dataclasses.fields(c) if f.name not in sides}
+
+    sides = {"query_embeddings": "QUERY", "passage_embeddings": "PASSAGE"}
+    fields = typed_fields(cfg) | {name: None for name in sides}
     return {
+        "sides": {side: typed_fields(c) for name, side in sides.items() if (c := getattr(cfg, name)) is not None},
         "fields": fields,
         "configurable": sorted(cfg.get_configurable_fields()),
         "credential": sorted(cfg.get_credential_fields()),
@@ -309,6 +314,21 @@ def seeds():
             },
             "ok",
         ),
+        (
+            "config.operation_chains",
+            {
+                "env": {
+                    "HINDSIGHT_API_LLM_PROVIDER": "mock",
+                    "HINDSIGHT_API_LLM_1_PROVIDER": "mock",
+                    "HINDSIGHT_API_LLM_STRATEGY": '{"mode": "failover"}',
+                    "HINDSIGHT_API_EMBEDDINGS_PROVIDER": "openai",
+                    "HINDSIGHT_API_EMBEDDINGS_OPENAI_API_KEY": "k",
+                    "HINDSIGHT_API_RERANKER_PROVIDER": "rrf",
+                    "HINDSIGHT_API_DATABASE_URL": "postgresql://x@127.0.0.1:1/x",
+                }
+            },
+            "ok",
+        ),
     ]
 
 
@@ -320,31 +340,62 @@ _OPERATION_LLMS = {
 }
 
 
-@fn("config.operation_llms")
-def _operation_llms(a):
-    """The LLM settings MemoryEngine builds for each operation under exactly {"env": {...}} (D-5).
-
-    {op: {provider, model, base_url, api_key, reasoning_effort, extra_body, cache_affinity}}; no
-    connection is made: the engine is constructed, not initialized.
-    """
-    env = _arg(a, "env", dict)
+@contextlib.contextmanager
+def _engine(env):
+    """The MemoryEngine built under exactly env; no connection is made: it is constructed, not initialized."""
     cfg_mod = _hs("config")
     saved_env, saved_cache = dict(os.environ), cfg_mod._config_cache
     os.environ.clear()
-    os.environ.update(env)
+    os.environ.update(env, LITELLM_OFFLINE_MODE="true")
     try:
         cfg_mod._config_cache = cfg_mod.HindsightConfig.from_env()
         with contextlib.redirect_stdout(sys.stderr):
             engine = _hs("engine.memory_engine").MemoryEngine()
-        out = {}
-        for op, attr in _OPERATION_LLMS.items():
-            c = getattr(engine, attr)
-            out[op] = {
-                k: to_json(getattr(c, k))
-                for k in ("provider", "model", "base_url", "api_key", "reasoning_effort", "extra_body", "cache_affinity")
-            }
-        return out
+        yield engine
     finally:
         cfg_mod._config_cache = saved_cache
         os.environ.clear()
         os.environ.update(saved_env)
+
+
+@fn("config.operation_llms")
+def _operation_llms(a):
+    """The LLM settings MemoryEngine builds for each operation under exactly {"env": {...}} (D-5).
+
+    {op: {provider, model, base_url, api_key, reasoning_effort, extra_body, cache_affinity}}.
+    """
+    keys = ("provider", "model", "base_url", "api_key", "reasoning_effort", "extra_body", "cache_affinity")
+    with _engine(_arg(a, "env", dict)) as engine:
+        return {op: {k: to_json(getattr(getattr(engine, attr), k)) for k in keys} for op, attr in _OPERATION_LLMS.items()}
+
+
+@fn("config.operation_chains")
+def _operation_chains(a):
+    """The models of each operation ("default" included) under exactly {"env": {...}}, primary first:
+    {op: {"strategy": ... or null, "members": [settings, ...]}}, and "own_refresh": whether the
+    mental model refresh has an LLM of its own. "vertexai" is the project, region and key file account of
+    a vertexai model."""
+    keys = ("provider", "model", "base_url", "api_key", "reasoning_effort", "extra_body", "default_headers", "cache_affinity",
+            "groq_service_tier", "openai_service_tier", "bedrock_service_tier", "gemini_service_tier", "ollama_num_ctx", "timeout", "max_retries",
+            "initial_backoff", "max_backoff")
+    multi = _hs("engine.multi_llm").MultiLLMProvider
+
+    def settings(m):
+        out = {k: to_json(getattr(m, k)) for k in keys}
+        if m.provider == "fireworks":
+            out["base_url"] = m._provider_impl.base_url
+        if m.provider == "vertexai":
+            api = m._provider_impl._client._api_client
+            out["vertexai"] = [api.project, api.location, api._credentials.service_account_email]
+        return out
+
+    with _engine(_arg(a, "env", dict)) as engine:
+        out = {}
+        for op, attr in {"default": "_llm_config", **_OPERATION_LLMS}.items():
+            c = getattr(engine, attr)
+            chain = isinstance(c, multi)
+            out[op] = {
+                "strategy": to_json(c.strategy) if chain else None,
+                "members": [settings(m) for m in (c.members if chain else [c])],
+            }
+        return {"ops": out, "own_refresh": engine._mental_model_refresh_llm_config is not engine._reflect_llm_config}

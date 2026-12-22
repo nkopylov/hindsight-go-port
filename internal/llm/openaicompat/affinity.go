@@ -72,7 +72,7 @@ func resolveCacheAffinity(m affinityMode, provider, base string) affinityMode {
 	if host != "" && (hostMatches(host, "x.ai") || hostMatches(host, "grok.com")) {
 		return affinityXAI
 	}
-	if pyfmt.Lower(provider) == "openai" && (host == "" || hostMatches(host, "openai.com")) {
+	if p := pyfmt.Lower(provider); (p == "openai" || p == responsesProvider) && (host == "" || hostMatches(host, "openai.com")) {
 		return affinityOpenAIKey
 	}
 	return affinityNone

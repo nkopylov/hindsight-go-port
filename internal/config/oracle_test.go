@@ -25,9 +25,10 @@ var (
 )
 
 type pyConfig struct {
-	Fields       map[string]Value `json:"fields"`
-	Configurable []string         `json:"configurable"`
-	Credential   []string         `json:"credential"`
+	Fields       map[string]Value            `json:"fields"`
+	Sides        map[string]map[string]Value `json:"sides"`
+	Configurable []string                    `json:"configurable"`
+	Credential   []string                    `json:"credential"`
 }
 
 func startOracle(t *testing.T) *oracle.Pool {
@@ -141,7 +142,10 @@ func compareValues(py *pyConfig, c *Config, forced bool) []string {
 			continue
 		}
 		if f.Name == "reranker_members" {
-			w.V = carriedMemberKeys(w.V)
+			w.V = carriedMemberKeys(w.V, reflect.TypeFor[RerankMember]())
+		}
+		if strings.HasSuffix(f.Name, "llm_members") {
+			w.V = carriedMemberKeys(w.V, reflect.TypeFor[LLMMember]())
 		}
 		if w.T != g.T || !jsonEqual(w.V, g.V) {
 			diffs = append(diffs, fmt.Sprintf("%s: python %s %s, go %s %s", f.Name, w.T, w.V, g.T, g.V))
@@ -152,15 +156,15 @@ func compareValues(py *pyConfig, c *Config, forced bool) []string {
 
 // carriedMemberKeys drops the reference's member settings the port does not carry (providers it
 // never calls, DV-19).
-func carriedMemberKeys(raw json.RawMessage) json.RawMessage {
+func carriedMemberKeys(raw json.RawMessage, t reflect.Type) json.RawMessage {
 	var ms []map[string]json.RawMessage
 	_ = json.Unmarshal(raw, &ms)
-	t := reflect.TypeFor[RerankMember]()
 	for i, m := range ms {
 		o := map[string]json.RawMessage{}
 		for j := range t.NumField() {
-			k := t.Field(j).Tag.Get("json")
-			o[k] = m[k]
+			if k := t.Field(j).Tag.Get("json"); k != "-" {
+				o[k] = m[k]
+			}
 		}
 		ms[i] = o
 	}
@@ -265,7 +269,7 @@ func TestOracleRefusals(t *testing.T) {
 		{"HINDSIGHT_API_MEMORY_DEFENSE_EXTENSION=hindsight_api.extensions.builtin.memory_defense_regex:MemoryDefenseRegexExtension"},
 		{"HINDSIGHT_API_HTTP_EXTENSION=mypkg.http:Ext"},
 		{"HINDSIGHT_API_EXTERNALLY_OWNED_ROUTINES=mental_models_with_cron"},
-		{"HINDSIGHT_API_QUERY_EMBEDDINGS_OPENAI_MODEL=other-model"},
+		{"HINDSIGHT_API_KB_TEXT_EMBEDDINGS_OPENAI_MODEL=other-model"},
 		{"HINDSIGHT_API_LLM_PROVIDER=anthropic", "HINDSIGHT_API_LLM_API_KEY=", "ANTHROPIC_FEDERATION_RULE_ID=fdrl_1"},
 	} {
 		env := with(prodEnv, extra...)
@@ -274,15 +278,13 @@ func TestOracleRefusals(t *testing.T) {
 			t.Errorf("%v: reference rejects it: %v", extra, err)
 			continue
 		}
-		if extra[0] != "HINDSIGHT_API_QUERY_EMBEDDINGS_OPENAI_MODEL=other-model" {
-			c, err := Parse(env)
-			if err != nil {
-				t.Errorf("%v: Parse: %v", extra, err)
-				continue
-			}
-			for _, d := range compareValues(py, c, false) {
-				t.Errorf("%v: %s", extra, d)
-			}
+		c, err := Parse(env)
+		if err != nil {
+			t.Errorf("%v: Parse: %v", extra, err)
+			continue
+		}
+		for _, d := range compareValues(py, c, false) {
+			t.Errorf("%v: %s", extra, d)
 		}
 		_, err = Load(env)
 		var ue *UnsupportedError
@@ -322,6 +324,17 @@ func TestOracleStartupErrors(t *testing.T) {
 		"HINDSIGHT_API_WORKER_CONSOLIDATION_BANK_PRIORITY=family",
 		"HINDSIGHT_API_EMBEDDINGS_ONNX_MAX_TOKENS=0",
 		"HINDSIGHT_API_LLM_VISION=sometimes",
+		"HINDSIGHT_API_EMBEDDINGS_COHERE_OUTPUT_DIMENSIONS=many",
+		"HINDSIGHT_API_EMBEDDINGS_NVIDIA_DIMENSIONS=0",
+		"HINDSIGHT_API_EMBEDDINGS_ZEROENTROPY_LATENCY=medium",
+		"HINDSIGHT_API_EMBEDDINGS_LITELLM_DIMENSIONS=-1",
+		"HINDSIGHT_API_EMBEDDINGS_GEMINI_BATCH_SIZE=x",
+		"HINDSIGHT_API_QUERY_EMBEDDINGS_OPENAI_BATCH_SIZE=0",
+		"HINDSIGHT_API_PASSAGE_EMBEDDINGS_MAX_RETRIES=x",
+		"HINDSIGHT_API_QUERY_EMBEDDINGS_MODEL=m HINDSIGHT_API_QUERY_EMBEDDINGS_A=1 HINDSIGHT_API_PASSAGE_EMBEDDINGS_B=1",
+		"HINDSIGHT_API_PASSAGE_EMBEDDINGS_QUERY_PREFIXX=",
+		"HINDSIGHT_API_RERANKER_1_PROVIDER=nvidia HINDSIGHT_API_RERANKER_1_NVIDIA_BATCH_SIZE=x",
+		"HINDSIGHT_API_RERANKER_1_PROVIDER=google HINDSIGHT_API_RERANKER_1_GOOGLE_TIMEOUT=x HINDSIGHT_API_RERANKER_1_LITELLM_TIMEOUT=y",
 		"HINDSIGHT_API_RERANKER_1_PROVIDER=cohere HINDSIGHT_API_RERANKER_1_COHERE_MAX_CONCURRENT=many",
 		"HINDSIGHT_API_RERANKER_1_PROVIDER=rrf HINDSIGHT_API_RERANKER_1_LITELLM_MAX_TOKENS_PER_DOC=x HINDSIGHT_API_RERANKER_1_MAX_TOKENS_PER_CANDIDATE=y",
 		"HINDSIGHT_API_RERANKER_1_PROVIDER=siliconflow HINDSIGHT_API_RERANKER_1_SILICONFLOW_TIMEOUT=1m",
@@ -364,8 +377,9 @@ func TestOracleRerankerMembers(t *testing.T) {
 	o := startOracle(t)
 	r := rand.New(rand.NewPCG(20261212, 1))
 	suffixes := []string{"MAX_TOKENS_PER_CANDIDATE", "LITELLM_MAX_TOKENS_PER_DOC", "COHERE_MAX_CONCURRENT",
-		"TEI_URL", "TEI_BATCH_SIZE", "TEI_MAX_CONCURRENT", "TEI_HTTP_TIMEOUT", "OPENROUTER_EXTRA_BODY", "OPENROUTER_EXTRA_BODY"}
-	for _, p := range []string{"COHERE", "OPENROUTER", "ZEROENTROPY", "SILICONFLOW"} {
+		"TEI_URL", "TEI_BATCH_SIZE", "TEI_MAX_CONCURRENT", "TEI_HTTP_TIMEOUT", "OPENROUTER_EXTRA_BODY", "OPENROUTER_EXTRA_BODY",
+		"NVIDIA_BATCH_SIZE", "NVIDIA_MAX_CONCURRENT", "ALIBABA_INSTRUCT", "GOOGLE_PROJECT_ID", "GOOGLE_SERVICE_ACCOUNT_KEY", "LITELLM_API_BASE"}
+	for _, p := range []string{"COHERE", "OPENROUTER", "ZEROENTROPY", "SILICONFLOW", "NVIDIA", "ALIBABA", "GOOGLE", "LITELLM", "HINDSIGHT"} {
 		suffixes = append(suffixes, p+"_API_KEY", p+"_MODEL", p+"_BASE_URL", p+"_TIMEOUT")
 	}
 	accepted := 0
@@ -373,7 +387,7 @@ func TestOracleRerankerMembers(t *testing.T) {
 		var extra []string
 		for _, n := range []string{"1", "2", "3"} {
 			if r.IntN(5) > 0 {
-				extra = append(extra, "HINDSIGHT_API_RERANKER_"+n+"_PROVIDER="+[]string{"rrf", "cohere", "SiliconFlow", "", "x", "tei"}[r.IntN(6)])
+				extra = append(extra, "HINDSIGHT_API_RERANKER_"+n+"_PROVIDER="+[]string{"rrf", "cohere", "SiliconFlow", "", "x", "tei", "nvidia"}[r.IntN(7)])
 			}
 			for range r.IntN(3) {
 				extra = append(extra, "HINDSIGHT_API_RERANKER_"+n+"_"+suffixes[r.IntN(len(suffixes))]+"="+randomValues[r.IntN(len(randomValues))])
@@ -448,6 +462,55 @@ func TestOracleRandomEnv(t *testing.T) {
 		}
 	}
 	t.Logf("random env: seed %d, cases %d, mismatches %d, NaN/Infinity JSON refused (DV-20) %d", seed, *oracleN, mismatch, refusedJSON)
+}
+
+// TestOracleEmbeddingsSides draws settings of the query and passage sides over the main embeddings ones.
+func TestOracleEmbeddingsSides(t *testing.T) {
+	o := startOracle(t)
+	r := rand.New(rand.NewPCG(20261222, 1))
+	var names []string
+	for _, f := range Fields {
+		if x, ok := strings.CutPrefix(f.Env, embeddingsPrefix); ok {
+			names = append(names, x)
+		}
+	}
+	names = append(names, "COHERE_OUTPUT_DIMENSIONS", "MAX_INPUT_TOKENS", "NOPE")
+	values := append([]string{"cohere", "google", "8", "", "m"}, randomValues...)
+	ok, refused := 0, 0
+	for i := range 400 {
+		env := slices.Clone(prodEnv)
+		for range 1 + r.IntN(4) {
+			x := names[r.IntN(len(names))]
+			env = append(env, "HINDSIGHT_API_"+[]string{"", "QUERY_", "PASSAGE_"}[r.IntN(3)]+"EMBEDDINGS_"+x+"="+values[r.IntN(len(values))])
+		}
+		py, perr := pyFromEnv(t, o, env)
+		_, gerr := Parse(env)
+		if perr != nil || gerr != nil {
+			refused++
+			var oe *oracle.Error
+			if perr == nil || gerr == nil || errors.As(perr, &oe) && !strings.Contains(oe.Msg, "(char ") && oe.Msg != strings.TrimPrefix(gerr.Error(), "invalid configuration: ") {
+				t.Errorf("case %d %v:\npython %v\ngo     %v", i, env[len(prodEnv):], perr, gerr)
+			}
+			continue
+		}
+		ok++
+		for _, side := range []string{QuerySide, PassageSide} {
+			s, err := EmbeddingsSide(env, side)
+			if err != nil || (s != nil) != (py.Sides[side] != nil) {
+				t.Errorf("case %d %v: %s side: go %v %v, python set %v", i, env[len(prodEnv):], side, s != nil, err, py.Sides[side] != nil)
+				continue
+			}
+			if s == nil {
+				continue
+			}
+			for name, g := range (&Config{Static: *s}).Values() {
+				if w := py.Sides[side][name]; strings.HasPrefix(name, "embeddings_") && (w.T != g.T || !jsonEqual(w.V, g.V)) {
+					t.Errorf("case %d %v: %s side %s: python %s %s, go %s %s", i, env[len(prodEnv):], side, name, w.T, w.V, g.T, g.V)
+				}
+			}
+		}
+	}
+	t.Logf("%d accepted, %d refused", ok, refused)
 }
 
 // TestOracleReflectBudget draws the settings from_env sizes the reflect budget from (#7260).

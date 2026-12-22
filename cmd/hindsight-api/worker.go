@@ -24,12 +24,12 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/errmap"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/handlers"
+	"github.com/nkopylov/hindsight-go-port/internal/llm/providers"
 	"github.com/nkopylov/hindsight-go-port/internal/llmtrace"
 	"github.com/nkopylov/hindsight-go-port/internal/maintenance"
 	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
-	retainruntime "github.com/nkopylov/hindsight-go-port/internal/retain/runtime"
 	"github.com/nkopylov/hindsight-go-port/internal/version"
 )
 
@@ -353,9 +353,7 @@ func runWorker(args, environ []string, stdout, stderr io.Writer) int {
 	}()
 	defer measureEngine(ctx, eng, reg)()
 	probeTrace := llmtrace.NewRecorder(&cfg.Static, func() *pool.Pool { return eng.Pool }, eng.Names, clk)
-	if err := retainruntime.VerifyStartupLLM(ctx, eng, clk, probeTrace); err != nil {
-		slog.Warn(fmt.Sprintf("LLM connection verification skipped: %v", err))
-	}
+	providers.VerifyStartup(ctx, cfg, clk, probeTrace)
 	metrics.SetDefault(reg) // after the check call, which the original's worker does not count
 	_, _ = fmt.Fprintf(stdout, "Database connected: %s\n", cfg.Static.DatabaseURL)
 	_, _ = fmt.Fprintf(stdout, "No tenant extension configured, using schema: %s\n", cfg.Static.DatabaseSchema)
