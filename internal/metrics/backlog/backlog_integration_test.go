@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/nkopylov/hindsight-go-port/internal/db/dbtest"
@@ -60,7 +61,7 @@ func TestCount(t *testing.T) {
 		}
 		for kind, l := range map[string][]metrics.MemoryCount{"waiting": b.Unconsolidated, "failed": b.FailedConsolidated} {
 			for _, m := range l {
-				if m.Schema != "public" {
+				if strings.HasPrefix(m.Schema, "backlog_") {
 					out = append(out, fmt.Sprintf("%s %s %q %d", kind, m.Schema, m.BankID, m.N))
 				}
 			}
