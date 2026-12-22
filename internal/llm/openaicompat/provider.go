@@ -26,7 +26,7 @@ import (
 // Providers are the provider names this implementation serves.
 var Providers = []string{
 	"openai", "groq", "ollama", "ollama-cloud", "lmstudio", "minimax", "deepseek", "volcano",
-	"openrouter", "requesty", "zai", "opencode-go", "atlas", "meta",
+	"openrouter", "requesty", "zai", "opencode-go", "atlas", "meta", responsesProvider,
 }
 
 var defaultBaseURLs = map[string]string{
@@ -46,6 +46,7 @@ var defaultBaseURLs = map[string]string{
 
 var keyRequired = []string{
 	"openai", "groq", "minimax", "deepseek", "openrouter", "requesty", "zai", "opencode-go", "atlas", "meta", "ollama-cloud",
+	responsesProvider,
 }
 
 const (

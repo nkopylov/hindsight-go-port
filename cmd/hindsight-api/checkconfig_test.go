@@ -64,13 +64,13 @@ func TestCheckConfigRefusals(t *testing.T) {
 	}{
 		"flashrank enabled": {base + "HINDSIGHT_API_RERANKER_PROVIDER=flashrank\nHINDSIGHT_API_ENABLE_RERANKING=true\n", "flashrank"},
 		"unknown llm":       {"HINDSIGHT_API_LLM_PROVIDER=nope\n", "Invalid LLM provider: nope. Must be one of: openai, "},
-		"llm not ported":    {"HINDSIGHT_API_LLM_PROVIDER=fireworks\n", "LLM provider 'fireworks' is not available in this port. Use one of: openai, "},
+		"llm not ported":    {"HINDSIGHT_API_LLM_PROVIDER=litellm\n", "LLM provider 'litellm' is not available in this port. Use one of: openai, "},
 		"claim needs id":    {base + "HINDSIGHT_GO_WORKER_CLAIM_PORTED_ONLY=true\n", "HINDSIGHT_API_WORKER_ID"},
 		"serve mcp":         {base + "HINDSIGHT_GO_SERVE_MCP=maybe\n", "HINDSIGHT_GO_SERVE_MCP"},
-		"retain llm":        {base + "HINDSIGHT_API_RETAIN_LLM_PROVIDER=bedrock\n", "HINDSIGHT_API_RETAIN_LLM_PROVIDER: unsupported configuration: LLM provider 'bedrock'"},
+		"retain llm":        {base + "HINDSIGHT_API_RETAIN_LLM_PROVIDER=litellm\n", "HINDSIGHT_API_RETAIN_LLM_PROVIDER: unsupported configuration: LLM provider 'litellm'"},
 		"reflect llm":       {base + "HINDSIGHT_API_REFLECT_LLM_PROVIDER=nope\n", "HINDSIGHT_API_REFLECT_LLM_PROVIDER: Invalid LLM provider: nope."},
-		"consolidation llm": {base + "HINDSIGHT_API_CONSOLIDATION_LLM_PROVIDER=bedrock\n", "HINDSIGHT_API_CONSOLIDATION_LLM_PROVIDER: unsupported"},
-		"refresh llm":       {base + "HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_PROVIDER=bedrock\n", "HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_PROVIDER: unsupported"},
+		"consolidation llm": {base + "HINDSIGHT_API_CONSOLIDATION_LLM_PROVIDER=litellm\n", "HINDSIGHT_API_CONSOLIDATION_LLM_PROVIDER: unsupported"},
+		"refresh llm":       {base + "HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_PROVIDER=litellm\n", "HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_PROVIDER: unsupported"},
 		"tokenizer":         {base + "HINDSIGHT_API_TOKENIZER_ENCODING=qwen3.5\n", "HINDSIGHT_API_TOKENIZER_ENCODING: Unknown tokenizer encoding 'qwen3.5'"},
 		"bad port":          {base + "HINDSIGHT_API_PORT=x\n", "invalid literal for int()"},
 	} {
@@ -154,7 +154,7 @@ func TestParseEnvFile(t *testing.T) {
 func TestStartRefusesBeforeDatabase(t *testing.T) {
 	base := []string{"HINDSIGHT_API_LLM_PROVIDER=mock", "HINDSIGHT_API_ENABLE_RERANKING=false", "HINDSIGHT_API_PORT=0",
 		"HINDSIGHT_API_DATABASE_URL=postgresql://127.0.0.1:1/none"}
-	for _, extra := range []string{"HINDSIGHT_API_CONSOLIDATION_LLM_PROVIDER=bedrock", "HINDSIGHT_API_TOKENIZER_ENCODING=qwen3.5"} {
+	for _, extra := range []string{"HINDSIGHT_API_CONSOLIDATION_LLM_PROVIDER=litellm", "HINDSIGHT_API_TOKENIZER_ENCODING=qwen3.5"} {
 		name, _, _ := strings.Cut(extra, "=")
 		for _, args := range [][]string{nil, {"worker"}} {
 			var out bytes.Buffer
@@ -167,7 +167,7 @@ func TestStartRefusesBeforeDatabase(t *testing.T) {
 
 // A worker that shares its queue leaves consolidation to the other one when its own LLM cannot do it.
 func TestSharedQueueKeepsConsolidationWarning(t *testing.T) {
-	cfg, err := loadConfig([]string{"HINDSIGHT_API_LLM_PROVIDER=mock", "HINDSIGHT_API_CONSOLIDATION_LLM_PROVIDER=bedrock"})
+	cfg, err := loadConfig([]string{"HINDSIGHT_API_LLM_PROVIDER=mock", "HINDSIGHT_API_CONSOLIDATION_LLM_PROVIDER=litellm"})
 	if err != nil {
 		t.Fatal(err)
 	}

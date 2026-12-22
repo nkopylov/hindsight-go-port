@@ -70,12 +70,12 @@ func exponential(attempt int, initial, maxBackoff float64) float64 {
 	return math.Min(initial*math.Ldexp(1, attempt), maxBackoff)
 }
 
-func (l *LLM) endpoint() string {
+func (l *LLM) endpoint(path string) string {
 	base := cmp.Or(l.baseURL, os.Getenv("OPENAI_BASE_URL"), "https://api.openai.com/v1")
 	if !strings.HasSuffix(base, "/") {
 		base += "/"
 	}
-	u := base + "chat/completions"
+	u := base + path
 	if len(l.query) > 0 {
 		q := make([]string, len(l.query))
 		for i, kv := range l.query {
@@ -121,7 +121,7 @@ func (l *LLM) attempt(ctx context.Context, p llm.CallParams, name string, attemp
 }
 
 func (l *LLM) post(ctx context.Context, req request, payload []byte) (any, error) {
-	hr, err := http.NewRequestWithContext(ctx, http.MethodPost, l.endpoint(), bytes.NewReader(payload))
+	hr, err := http.NewRequestWithContext(ctx, http.MethodPost, l.endpoint(req.path), bytes.NewReader(payload))
 	if err != nil {
 		return nil, err
 	}
@@ -167,7 +167,17 @@ func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 		return l.callOllama(ctx, p)
 	}
 	start := clock.MonoNow()
-	req := l.buildRequest(ctx, p)
+	responses := l.opts.Provider == responsesProvider
+	var req request
+	var traced []llm.Message
+	if responses {
+		req = l.responsesRequest(ctx, p)
+		traced = bodyMessages(req.body, "input")
+		p.Messages = traced
+	} else {
+		req = l.buildRequest(ctx, p)
+		traced = bodyMessages(req.body, "messages")
+	}
 	text, err := pyjson.Dumps(req.body, pyjson.Options{Separators: &[2]string{",", ":"}})
 	if err != nil {
 		return llm.Result{}, err
@@ -204,7 +214,7 @@ func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 				if qd := l.quotaDefer(sf.api, p.Scope, p.MaxBackoff); qd != nil {
 					return llm.Result{}, qd
 				}
-				if sf.api.code == 400 && p.ResponseFormat != nil {
+				if sf.api.code == 400 && p.ResponseFormat != nil && !responses {
 					if result := toolUseFailed(p.ResponseFormat, sf.api.body); result != nil {
 						return l.recovered(ctx, p, result, start)
 					}
@@ -224,9 +234,21 @@ func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 		}
 
 		usage := visibleUsage(resp)
+		if responses {
+			usage = responsesUsage(resp)
+		}
 		stash = &usage
 		llm.SetResponseUsage(ctx, usage)
-		content, choice, err := l.content(resp, p.Scope, p.ResponseFormat)
+		var content, finish string
+		complete := true
+		if responses {
+			content, finish, err = responsesReply(resp)
+		} else {
+			var choice any
+			content, choice, err = l.content(resp, p.Scope, p.ResponseFormat)
+			finish = finishReasonText(choice)
+			complete = slices.Contains(completedFinishReasons, finish)
+		}
 		if err != nil {
 			var re *llm.ResponseError
 			if errors.As(err, &re) {
@@ -246,8 +268,7 @@ func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 		if p.ResponseFormat == nil {
 			result = stripReasoningTags(content)
 		} else {
-			fr, _ := get(choice, "finish_reason").(string)
-			result, err = ParseJSONReply(stripReasoningTags(content), p, slices.Contains(completedFinishReasons, fr))
+			result, err = ParseJSONReply(stripReasoningTags(content), p, complete)
 			if isDecodeError(err) {
 				lastErr = err
 				if last {
@@ -264,8 +285,8 @@ func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 			}
 		}
 		l.record(ctx, llm.CallRecord{
-			Scope: p.Scope, Messages: bodyMessages(req.body), ResponseContent: spanText(result), Usage: usage,
-			Duration: clock.Since(start), FinishReason: finishReasonText(choice),
+			Scope: p.Scope, Messages: traced, ResponseContent: spanText(result), Usage: usage,
+			Duration: clock.Since(start), FinishReason: finish,
 		})
 		return llm.Result{Content: result, Usage: usage}, nil
 	}
@@ -303,8 +324,8 @@ func (l *LLM) record(ctx context.Context, r llm.CallRecord) {
 	l.Recorder.RecordLLMCall(ctx, r)
 }
 
-func bodyMessages(body *pyjson.OrderedMap) []llm.Message {
-	v, _ := body.Get("messages")
+func bodyMessages(body *pyjson.OrderedMap, key string) []llm.Message {
+	v, _ := body.Get(key)
 	list, _ := v.([]any)
 	out := make([]llm.Message, len(list))
 	for i, m := range list {

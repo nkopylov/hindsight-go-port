@@ -10,8 +10,8 @@ func TestCheckSwitchNamesEverySetting(t *testing.T) {
 	var out bytes.Buffer
 	code := runCheckSwitch([]string{"--working-dir", t.TempDir()}, []string{
 		"HINDSIGHT_API_DATABASE_URL=postgresql://x:secretpw@127.0.0.1:1/x",
-		"HINDSIGHT_API_LLM_PROVIDER=bedrock",
-		"HINDSIGHT_API_REFLECT_LLM_PROVIDER=vertexai",
+		"HINDSIGHT_API_LLM_PROVIDER=litellm",
+		"HINDSIGHT_API_REFLECT_LLM_PROVIDER=litellmrouter",
 		"HINDSIGHT_API_EMBEDDINGS_PROVIDER=cohere",
 		"HINDSIGHT_API_EMBEDDINGS_COHERE_API_KEY=secretkey",
 		"HINDSIGHT_API_RETAIN_LLM_API_KEY=azure-entra",
@@ -21,7 +21,7 @@ func TestCheckSwitchNamesEverySetting(t *testing.T) {
 	if code != 1 {
 		t.Errorf("exit %d", code)
 	}
-	for _, w := range []string{"bedrock", "HINDSIGHT_API_REFLECT_LLM_PROVIDER: ", "cohere", "HINDSIGHT_API_RETAIN_LLM_API_KEY=azure-entra",
+	for _, w := range []string{"litellm", "HINDSIGHT_API_REFLECT_LLM_PROVIDER: ", "cohere", "HINDSIGHT_API_RETAIN_LLM_API_KEY=azure-entra",
 		"LOSE  HINDSIGHT_API_LLM_1_PROVIDER", "note  not checked: ", "Not yet: solve the 4 STOP above first."} {
 		if !strings.Contains(got, w) {
 			t.Errorf("missing %q", w)
