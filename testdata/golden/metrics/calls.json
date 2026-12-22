@@ -1,0 +1,30 @@
+[
+  ["record_operation_result", {"operation": "recall", "bank_id": "b1", "outcome": "true", "duration": 0.3, "source": "api", "budget": "mid", "max_tokens": 4096}],
+  ["record_operation_result", {"operation": "recall", "bank_id": "b1", "outcome": "cancelled", "duration": 0.75, "source": "api", "budget": "low", "max_tokens": 100}],
+  ["record_operation_result", {"operation": "reflect", "bank_id": "b2", "outcome": "rejected", "duration": 0.05, "source": "api", "budget": "low"}],
+  ["record_operation_result", {"operation": "retain", "bank_id": "b2", "outcome": "true", "duration": 7, "source": "api"}],
+  ["record_operation_result", {"operation": "consolidation", "bank_id": "b2", "outcome": "false", "duration": 130, "source": "worker"}],
+  ["record_llm_call", {"provider": "openai", "model": "m-1", "scope": "memory", "duration": 1.25, "input_tokens": 99, "output_tokens": 100, "success": true, "cached_input_tokens": 60, "thoughts_tokens": 7}],
+  ["record_llm_call", {"provider": "openai", "model": "m-1", "scope": "memory", "duration": 2, "input_tokens": 499, "output_tokens": 500, "success": true}],
+  ["record_llm_call", {"provider": "openai", "model": "m-1", "scope": "memory", "duration": 200, "input_tokens": 999, "output_tokens": 1000, "success": false}],
+  ["record_llm_call", {"provider": "gemini", "model": "m-2", "scope": "reflect", "duration": 0.5, "input_tokens": 4999, "output_tokens": 5000, "success": true}],
+  ["record_llm_call", {"provider": "gemini", "model": "m-2", "scope": "reflect", "duration": 0.5, "input_tokens": 9999, "output_tokens": 10000, "success": true}],
+  ["record_llm_call", {"provider": "gemini", "model": "m-2", "scope": "reflect", "duration": 0.5, "input_tokens": 49999, "output_tokens": 50000, "success": true}],
+  ["record_llm_call", {"provider": "gemini", "model": "m-2", "scope": "reflect", "duration": 0.5, "success": false}],
+  ["record_retain_document", {"bank_id": "b1", "memory_unit_count": 0}],
+  ["record_retain_document", {"bank_id": "b1", "memory_unit_count": 3}],
+  ["record_db_acquire_wait", {"wait_seconds": 0.002}],
+  ["record_retain_phase", {"phase": "embed", "seconds": 0.25, "calls": 3, "store": "PostgresMemories"}],
+  ["record_retain_phase", {"phase": "pg.acquire", "seconds": 6, "calls": 40, "store": "PostgresMemories"}],
+  ["record_recall_phase", {"phase": "engine_auth", "seconds": 0.0005}],
+  ["record_recall_phase", {"phase": "engine_call", "seconds": 0.02, "diagnostic": true}],
+  ["record_consolidation_batch_failure", {"failure_class": "retry", "error_type": "TimeoutError"}],
+  ["record_consolidation_batch_failure", {"failure_class": "fail_fast", "error_type": "ValidationError"}],
+  ["record_http_request", {"method": "GET", "endpoint": "/v1/default/banks/{bank_id}", "status": 404}],
+  ["set_db_pool", {"size": 5, "idle": 3, "min": 2, "max": 20}],
+  ["backlog", {
+    "operations": [["public", "retain", "pending", "b1", 4], ["public", "unknown", "failed", "b2", 1]],
+    "unconsolidated": [["public", "b1", 12]],
+    "failed": [["public", "b2", 3]]
+  }]
+]

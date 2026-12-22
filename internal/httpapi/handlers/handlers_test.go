@@ -110,7 +110,8 @@ func TestMetrics(t *testing.T) {
 	if a.status != 200 || a.header.Get("Content-Type") != metrics.ContentType {
 		t.Fatalf("%d %s", a.status, a.header.Get("Content-Type"))
 	}
-	if !strings.Contains(a.body, `hindsight_http_requests_total{endpoint="/version",method="GET",status_class="2xx",status_code="200"} 1`) {
+	if !strings.Contains(a.body, `hindsight_http_requests_total{endpoint="/version",method="GET",otel_scope_name="hindsight_api.metrics",`+
+		`otel_scope_schema_url="",otel_scope_version="",status_class="2xx",status_code="200"} 1`) {
 		t.Fatalf("no /version count:\n%s", a.body)
 	}
 }
