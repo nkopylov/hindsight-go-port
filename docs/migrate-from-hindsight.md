@@ -128,9 +128,12 @@ The full list is in [`deviations.md`](deviations.md), and each route's status in
 
 Some of these are refused at startup, and [others are ignored with a warning](#settings-that-are-ignored).
 
-`hindsight-admin` has `backup`, `restore`, `worker-status`, `decommission-worker` and `decommission-workers`. For
-`rename-bank`, `repair-bank`, `reembed`, `export-bank`, `import-bank` and the others, use the one of Hindsight
-1.4.0.
+`hindsight-admin` has `backup`, `restore`, `run-db-migration`, `repair-bank`, `rename-bank`, `reembed`,
+`worker-status`, `decommission-worker` and `decommission-workers`, with the arguments, output and exit codes of
+Hindsight's. For `export-bank`, `import-bank` and `repair-knowledge-bank`, use the one of Hindsight 1.4.0. Also use
+Hindsight's for `rename-bank` and `repair-bank --attachments` if your files are in S3, GCS or Azure: the port refuses
+these two then, before it changes anything. The differences are in
+[`reports/admin-commands.md`](reports/admin-commands.md).
 `/metrics` has the HTTP request series only: dashboards and alerts on operations, LLM calls and tokens, the
 database pool or the process find no data.
 

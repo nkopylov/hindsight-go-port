@@ -63,6 +63,8 @@ func headFingerprint(t *testing.T, e expected, optional []string, routines bool)
 	return strings.Join(lines, "\n") + "\n"
 }
 
+const embeddingLine = "column\tmemory_units\tembedding\tvector(N)\tnull\tdefault=\tgenerated= identity="
+
 func TestDiffFingerprint(t *testing.T) {
 	e, err := parseExpected(expectedText)
 	if err != nil {
@@ -96,8 +98,21 @@ func TestDiffFingerprint(t *testing.T) {
 			"memory_units_bank_id_not_null\tNOT NULL", "memory_units_bank_id_not_null1\tNOT NULL",
 			"ANY ((ARRAY['folder'::character varying, 'page'::character varying])::text[])", "ANY (ARRAY[('folder'::character varying)::text, ('page'::character varying)::text])",
 		).Replace(headFingerprint(t, e, nil, true)), 0},
+		{"re-embed running", strings.Replace(headFingerprint(t, e, nil, true), "constraint\t",
+			"column\tmemory_units\tembedding_next\tvector(8)\tnull\tdefault=\tgenerated= identity=\nconstraint\t", 1) +
+			"index\thindsight_reembed_todo_memory_units\tCREATE INDEX hindsight_reembed_todo_memory_units ON memory_units USING btree (id) WHERE ((embedding_next IS NULL) AND (embedding IS NOT NULL))\n" +
+			"index\tidx_mental_models_embedding_hnsw\tCREATE INDEX idx_mental_models_embedding_hnsw ON mental_models USING hnsw (embedding_next vector_cosine_ops)\n" +
+			"routine\thindsight_reembed_memory_units()\t0\nroutine\thindsight_reembed_mental_models()\t0\n", 0},
+		{"re-embedded, the new column last", headFingerprint(t, e, nil, true), 0},
+		{"rename-bank killed", strings.Replace(headFingerprint(t, e, nil, true),
+			"REFERENCES banks(bank_id) ON DELETE CASCADE\n", "REFERENCES banks(bank_id) ON DELETE CASCADE DEFERRABLE\n", 1), 0},
+		{"no embedding column", strings.Replace(headFingerprint(t, e, nil, true), embeddingLine+"\n", "", 1), 1},
 	} {
 		t.Run(c.name, func(t *testing.T) {
+			if strings.HasPrefix(c.name, "re-embedded") {
+				i := strings.Index(c.fp, "column\tmental_models\t")
+				c.fp = strings.Replace(c.fp[:i], embeddingLine+"\n", "", 1) + embeddingLine + "\n" + c.fp[i:]
+			}
 			if d := diffFingerprint(e, c.fp); len(d) != c.diffs {
 				t.Errorf("%d diff lines, want %d: %v", len(d), c.diffs, d)
 			}

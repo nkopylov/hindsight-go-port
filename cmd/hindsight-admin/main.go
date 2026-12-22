@@ -1,5 +1,5 @@
-// Command hindsight-admin is the administrative CLI: backup, restore, decommission-worker,
-// decommission-workers and worker-status.
+// Command hindsight-admin is the administrative CLI: backup, restore, run-db-migration, repair-bank,
+// rename-bank, reembed, decommission-worker, decommission-workers and worker-status.
 package main
 
 import (
@@ -61,7 +61,20 @@ type args struct {
 	positional []string
 	schema     string
 	yes        bool
+	values     map[string]string // options by long name, without the dashes
+	flags      map[string]bool
 }
+
+type option struct {
+	name, short string
+	flag        bool
+}
+
+var (
+	schemaOption = option{"--schema", "-s", false}
+	yesOption    = option{"--yes", "-y", true}
+	dryRunOption = option{"--dry-run", "", true}
+)
 
 const usageText = `Usage: hindsight-admin COMMAND [ARGS]...
 
@@ -72,33 +85,57 @@ Commands:
                                              Release all tasks owned by a worker.
   decommission-workers [--schema S] [--yes]  Release all processing tasks from all workers.
   worker-status [--schema S]                 Show all currently processing tasks grouped by worker.
+  run-db-migration [--schema S] [--embedding-dimension N] [--skip-extension-reconcile]
+                                             Run database migrations to the latest version.
+  repair-bank (--bank ID | --all) [--schema S] [--dry-run] [--attachments]
+                                             Repair vector indexes and remove orphan observations.
+  rename-bank --from ID --to ID [--schema S] [--dry-run]
+                                             Rename a bank, keeping everything in it.
+  reembed (--schema S | --all-schemas) [--finish] [--batch-size N] [--concurrency N] [--sleep SECONDS]
+                                             Re-embed every stored vector with the configured model.
 `
 
 type usageError struct{ msg string }
 
 func (e *usageError) Error() string { return e.msg }
 
-func parseArgs(in []string, withYes bool) (args, error) {
-	a := args{schema: "public"}
+func parseArgs(in []string, options []option) (args, error) {
+	a := args{schema: "public", values: map[string]string{}, flags: map[string]bool{}}
 	for i := 0; i < len(in); i++ {
 		s := in[i]
-		switch {
-		case s == "--schema" || s == "-s":
+		if !strings.HasPrefix(s, "-") || s == "-" {
+			a.positional = append(a.positional, s)
+			continue
+		}
+		name, value, attached := strings.Cut(s, "=")
+		if !strings.HasPrefix(s, "--") {
+			name, value, attached = s[:2], s[2:], len(s) > 2
+		}
+		k := slices.IndexFunc(options, func(o option) bool { return name == o.name || name == o.short })
+		if k < 0 {
+			return a, &usageError{fmt.Sprintf("No such option: %s", name)}
+		}
+		o := options[k]
+		if o.flag {
+			if attached {
+				return a, &usageError{fmt.Sprintf("Option '%s' does not take a value.", name)}
+			}
+			a.flags[o.name[2:]] = true
+			continue
+		}
+		if !attached {
 			if i+1 >= len(in) {
-				return a, &usageError{fmt.Sprintf("Option '%s' requires an argument.", s)}
+				return a, &usageError{fmt.Sprintf("Option '%s' requires an argument.", name)}
 			}
 			i++
-			a.schema = in[i]
-		case strings.HasPrefix(s, "--schema="):
-			a.schema = strings.TrimPrefix(s, "--schema=")
-		case withYes && (s == "--yes" || s == "-y"):
-			a.yes = true
-		case strings.HasPrefix(s, "-") && s != "-":
-			return a, &usageError{fmt.Sprintf("No such option: %s", s)}
-		default:
-			a.positional = append(a.positional, s)
+			value = in[i]
 		}
+		a.values[o.name[2:]] = value
 	}
+	if v, ok := a.values["schema"]; ok {
+		a.schema = v
+	}
+	a.yes = a.flags["yes"]
 	return a, nil
 }
 
@@ -111,22 +148,30 @@ func run(argv, environ []string, stdin io.Reader, stdout, stderr io.Writer) int 
 	cmd, rest := argv[0], argv[1:]
 	type spec struct {
 		npos    int
-		withYes bool
+		options []option
 		fn      func(context.Context, args) error
 	}
 	specs := map[string]spec{
-		"backup":               {1, false, c.backup},
-		"restore":              {1, true, c.restore},
-		"decommission-worker":  {1, true, c.decommissionWorker},
-		"decommission-workers": {0, true, c.decommissionWorkers},
-		"worker-status":        {0, false, c.workerStatus},
+		"backup":               {1, []option{schemaOption}, c.backup},
+		"restore":              {1, []option{schemaOption, yesOption}, c.restore},
+		"decommission-worker":  {1, []option{schemaOption, yesOption}, c.decommissionWorker},
+		"decommission-workers": {0, []option{schemaOption, yesOption}, c.decommissionWorkers},
+		"worker-status":        {0, []option{schemaOption}, c.workerStatus},
+		"run-db-migration":     {0, migrationOptions, interruptible(c.runDBMigration)},
+		"repair-bank":          {0, repairOptions, interruptible(c.repairBank)},
+		"rename-bank":          {0, renameOptions, interruptible(c.renameBank)},
+		"reembed":              {0, reembedOptions, interruptible(c.reembed)},
 	}
 	sp, ok := specs[cmd]
 	if !ok {
 		_, _ = fmt.Fprintf(stderr, "%sError: No such command '%s'.\n", usageText, cmd)
 		return 2
 	}
-	a, err := parseArgs(rest, sp.withYes)
+	if slices.Contains(rest, "--help") {
+		_, _ = io.WriteString(stdout, usageText)
+		return 0
+	}
+	a, err := parseArgs(rest, sp.options)
 	if err == nil && len(a.positional) != sp.npos {
 		err = &usageError{fmt.Sprintf("expected %d argument(s), got %d", sp.npos, len(a.positional))}
 	}
@@ -136,11 +181,15 @@ func run(argv, environ []string, stdin io.Reader, stdout, stderr io.Writer) int 
 	}
 	err = sp.fn(context.Background(), a)
 	var exit exitError
+	var usage *usageError
 	switch {
 	case err == nil:
 		return 0
 	case errors.As(err, &exit):
 		return int(exit)
+	case errors.As(err, &usage):
+		_, _ = fmt.Fprintf(stderr, "%sError: %v\n", usageText, err)
+		return 2
 	}
 	if class := admin.ErrorClass(err); class != "" {
 		_, _ = fmt.Fprintf(stderr, "%s: %v\n", class, err)
@@ -157,16 +206,24 @@ func (e exitError) Error() string { return fmt.Sprintf("exit %d", int(e)) }
 func (c *cli) echo(format string, a ...any) { _, _ = fmt.Fprintf(c.out, format+"\n", a...) }
 
 func (c *cli) databaseURL() (string, error) {
-	cfg, err := config.Load(c.environ)
+	cfg, err := c.config()
 	if err != nil {
 		return "", err
+	}
+	return cfg.Static.DatabaseURL, nil
+}
+
+func (c *cli) config() (*config.Config, error) {
+	cfg, err := config.Load(c.environ)
+	if err != nil {
+		return nil, err
 	}
 	if cfg.Static.DatabaseURL == "" {
 		_, _ = fmt.Fprintln(c.errOut, "Error: Database URL not configured.")
 		_, _ = fmt.Fprintln(c.errOut, "Set HINDSIGHT_API_DATABASE_URL environment variable.")
-		return "", exitError(1)
+		return nil, exitError(1)
 	}
-	return cfg.Static.DatabaseURL, nil
+	return cfg, nil
 }
 
 func (c *cli) connect(ctx context.Context, dbURL string) (*pgx.Conn, error) {
