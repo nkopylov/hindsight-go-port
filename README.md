@@ -76,6 +76,9 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
 - **Background tasks.** The worker runs 7 of the 15 task types; the others belong to the features above.
 - **Web UI.** Not ported: Hindsight's own runs beside the port, in the all-in-one image or as a Compose profile
   ([how](docs/getting-started.md#web-ui)). It hides what the port does not have.
+- **Admin commands.** `hindsight-admin` has backup, restore, `run-db-migration`, `repair-bank`, `rename-bank`, `reembed`
+  and the worker commands, with Hindsight's arguments and exit codes. It lacks `export-bank`, `import-bank`,
+  `repair-knowledge-bank` and the login commands.
 - **Monitoring and errors.** `/metrics` has the original's series, and its Grafana dashboards work; missing are only
   those of the Python runtime and of features not ported
   ([the list](docs/migrate-from-hindsight.md#metrics-and-logs)). JSON logs have the original's fields, but the texts
@@ -153,11 +156,13 @@ server.
 ## Coming from Hindsight
 
 [`docs/migrate-from-hindsight.md`](docs/migrate-from-hindsight.md) covers what to check first, how to test this
-server next to yours on a copy of your database, how to switch, and how to roll back.
+server next to yours on a copy of your database, how to switch, and how to roll back. `hindsight-api check-switch`
+does most of the check for you: it reads your settings and your database, changes nothing, and names what you use that
+is missing here.
 
 ## Status
 
-v0.4.0 (December 2026) follows Hindsight 1.4.0. Before each release the port is checked against the Python original:
+v0.5.0 (December 2026) follows Hindsight 1.4.0. Before each release the port is checked against the Python original:
 the same requests to both servers, the same scenarios with recorded model answers, and upstream's own system tests and
 SDK test suites (last run in full with the tests of 1.3.3: 446 of 446 required checks pass). One small production
 deployment, a personal assistant with one bank on a 4 GB host, has run on it alone since 2026-12-18. Expect rough
