@@ -199,6 +199,13 @@ func (s *Server) submitFile(ctx context.Context, bankID string, u upload) (strin
 	return res.OperationID, nil
 }
 
+// jsonMessages are pydantic's messages where validation of JSON text words them its own way.
+var jsonMessages = map[string]string{
+	"model_type": "Input should be an object",
+	"dict_type":  "Input should be an object",
+	"list_type":  "Input should be a valid array",
+}
+
 // fileRetainRequest is FileRetainRequest.model_validate_json(text); its error reads as pydantic's.
 func fileRetainRequest(text string) (*binding.Model, error) {
 	refusal := func(errs ...pyerrors.LineError) error {
@@ -216,7 +223,11 @@ func fileRetainRequest(text string) (*binding.Model, error) {
 	if errors.As(err, &ve) {
 		lines := make([]pyerrors.LineError, len(ve.Errors))
 		for i, d := range ve.Errors {
-			lines[i] = pyerrors.LineError{Loc: d.Loc, Type: d.Type, Msg: d.Msg, Input: pyval.ToFmt(d.Input)}
+			msg := d.Msg
+			if m := jsonMessages[d.Type]; m != "" {
+				msg = m
+			}
+			lines[i] = pyerrors.LineError{Loc: d.Loc, Type: d.Type, Msg: msg, Input: pyval.ToFmt(d.Input)}
 		}
 		return nil, refusal(lines...)
 	}

@@ -148,6 +148,8 @@ func TestFileRetainRefusals(t *testing.T) {
 		"count":          {`{"files_metadata": [{}, {}]}`, []part{file}, 400, []string{"files_metadata count (2) must match files count (1)"}},
 		"root fields":    {`{"document_id": "x", "metadata": {"a": "b"}, "tags": ["t"], "update_mode": "replace"}`, []part{file}, 400, []string{"document_id, metadata, tags", "'files_metadata' entry", "'update_mode' is not supported"}},
 		"broken JSON":    {`{`, []part{file}, 400, []string{"Invalid request JSON: "}},
+		"JSON list":      {`[]`, []part{file}, 400, []string{"1 validation error for FileRetainRequest\n  Input should be an object [type=model_type, input_value=[], input_type=list]"}},
+		"wrong types":    {`{"files_metadata": [{"tags": "x", "metadata": 1}]}`, []part{file}, 400, []string{"files_metadata.0.tags\n  Input should be a valid array [type=list_type", "Input should be an object [type=dict_type, input_value=1"}},
 		"too many":       {`{}`, []part{file, file, file}, 400, []string{"Too many files. Maximum 2 files per request."}},
 		"too large":      {`{}`, []part{{"a.txt", "", strings.Repeat("x", 1<<20)}, file}, 400, []string{"Total batch size (1.0MB) exceeds maximum of 1MB"}},
 		"parser":         {`{"parser": ["iris", "markitdown"]}`, []part{file}, 400, []string{"Parser(s) not available (request-level parser): ['iris']. Available: ['markitdown']"}},
