@@ -482,6 +482,8 @@ func runCall(t *testing.T, args *pyjson.OrderedMap) *pyjson.OrderedMap {
 		out.Set("error", object("class", llm.PyClassOf(err), "message", strings.ReplaceAll(err.Error(), srv.URL, "{url}"),
 			"transient", llm.IsTransientRemoteError(err) || errors.As(err, new(*llm.RateLimitResetError)), "status", status))
 	}
+	up.mu.Lock()
+	defer up.mu.Unlock()
 	if up.tokenRequests != nil {
 		out.Set("token_requests", up.tokenRequests)
 	}
