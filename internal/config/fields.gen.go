@@ -196,6 +196,7 @@ type StaticConfig struct {
 	EmbeddingsCohereAPIKey                     *string        `py:"embeddings_cohere_api_key"`
 	EmbeddingsCohereModel                      string         `py:"embeddings_cohere_model"`
 	EmbeddingsCohereBaseURL                    *string        `py:"embeddings_cohere_base_url"`
+	EmbeddingsCohereOutputDimensions           *int           `py:"embeddings_cohere_output_dimensions"`
 	EmbeddingsOpenrouterAPIKey                 *string        `py:"embeddings_openrouter_api_key"`
 	EmbeddingsOpenrouterModel                  string         `py:"embeddings_openrouter_model"`
 	EmbeddingsRequestyAPIKey                   *string        `py:"embeddings_requesty_api_key"`
@@ -827,6 +828,7 @@ func (p *parser) readFields(c *Config) {
 	c.Static.EmbeddingsCohereAPIKey = orOptStr(p.env("HINDSIGHT_API_EMBEDDINGS_COHERE_API_KEY"), p.env("HINDSIGHT_API_COHERE_API_KEY"))
 	c.Static.EmbeddingsCohereModel = p.envOr("HINDSIGHT_API_EMBEDDINGS_COHERE_MODEL", "embed-english-v3.0")
 	c.Static.EmbeddingsCohereBaseURL = orNone(p.env("HINDSIGHT_API_EMBEDDINGS_COHERE_BASE_URL"))
+	c.Static.EmbeddingsCohereOutputDimensions = p.customEmbeddingsCohereOutputDimensions()
 	c.Static.EmbeddingsOpenrouterAPIKey = orOptStr(orOptStr(p.env("HINDSIGHT_API_EMBEDDINGS_OPENROUTER_API_KEY"), p.env("HINDSIGHT_API_OPENROUTER_API_KEY")), p.env("HINDSIGHT_API_LLM_API_KEY"))
 	c.Static.EmbeddingsOpenrouterModel = p.envOr("HINDSIGHT_API_EMBEDDINGS_OPENROUTER_MODEL", "perplexity/pplx-embed-v1-0.6b")
 	c.Static.EmbeddingsRequestyAPIKey = orOptStr(orOptStr(p.env("HINDSIGHT_API_EMBEDDINGS_REQUESTY_API_KEY"), p.env("HINDSIGHT_API_REQUESTY_API_KEY")), p.env("HINDSIGHT_API_LLM_API_KEY"))
@@ -1429,6 +1431,7 @@ var Fields = []Field{
 	{Name: "embeddings_cohere_api_key", Env: "HINDSIGHT_API_EMBEDDINGS_COHERE_API_KEY", Configurable: false, Credential: false},
 	{Name: "embeddings_cohere_model", Env: "HINDSIGHT_API_EMBEDDINGS_COHERE_MODEL", Configurable: false, Credential: false},
 	{Name: "embeddings_cohere_base_url", Env: "HINDSIGHT_API_EMBEDDINGS_COHERE_BASE_URL", Configurable: false, Credential: false},
+	{Name: "embeddings_cohere_output_dimensions", Env: "", Configurable: false, Credential: false},
 	{Name: "embeddings_openrouter_api_key", Env: "HINDSIGHT_API_EMBEDDINGS_OPENROUTER_API_KEY", Configurable: false, Credential: false},
 	{Name: "embeddings_openrouter_model", Env: "HINDSIGHT_API_EMBEDDINGS_OPENROUTER_MODEL", Configurable: false, Credential: false},
 	{Name: "embeddings_requesty_api_key", Env: "HINDSIGHT_API_EMBEDDINGS_REQUESTY_API_KEY", Configurable: false, Credential: false},
@@ -1897,7 +1900,6 @@ var Dropped = []string{
 	"reflect_llm_litellmrouter_config",
 	"consolidation_llm_litellmrouter_config",
 	"mental_model_refresh_llm_litellmrouter_config",
-	"embeddings_cohere_output_dimensions",
 	"embeddings_litellm_sdk_output_dimensions",
 	"reranker_typesafe_max_concurrent",
 	"query_embeddings",
@@ -2735,6 +2737,7 @@ var CustomFields = []string{
 	"mental_model_refresh_llm_members",
 	"mental_model_refresh_llm_strategy",
 	"embeddings_max_input_tokens",
+	"embeddings_cohere_output_dimensions",
 	"reranker_max_tokens_per_candidate",
 	"recall_strategy_boosts",
 	"reranker_members",

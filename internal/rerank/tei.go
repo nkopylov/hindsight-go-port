@@ -11,6 +11,7 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
+	"github.com/nkopylov/hindsight-go-port/internal/remote"
 	"github.com/nkopylov/hindsight-go-port/internal/rerank/cohere"
 	"github.com/nkopylov/hindsight-go-port/internal/tei"
 )
@@ -71,7 +72,7 @@ func (e *TEIError) Unwrap() error   { return e.Err }
 func (e *TEIError) PyClass() string { return "RuntimeError" }
 
 func isTEIHTTPError(err error) bool {
-	var se *cohere.StatusError
+	var se *remote.StatusError
 	return errors.As(err, &se) || tei.IsTransient(err)
 }
 
@@ -90,13 +91,13 @@ func (t *TEI) Initialize(ctx context.Context) error {
 		}
 		return err
 	}
-	info, err := loadsResponse(data)
+	info, err := remote.JSON(data)
 	if err != nil {
 		return err
 	}
 	m, ok := info.(*pyjson.OrderedMap)
 	if !ok {
-		return teiRaise("AttributeError", "'%s' object has no attribute 'get'", pyval.TypeName(info))
+		return remote.Raise("AttributeError", "'%s' object has no attribute 'get'", pyval.TypeName(info))
 	}
 	id := "unknown"
 	if v, ok := m.Get("model_id"); ok {
@@ -122,7 +123,7 @@ func (t *TEI) Predict(ctx context.Context, pairs [][2]string) ([]float64, error)
 		return []float64{}, nil
 	}
 	if t.batchSize == 0 {
-		return nil, teiRaise("ValueError", "range() arg 3 must not be zero")
+		return nil, remote.Raise("ValueError", "range() arg 3 must not be zero")
 	}
 	var queries []string
 	groups := map[string][]int{}
@@ -187,7 +188,7 @@ func (t *TEI) Predict(ctx context.Context, pairs [][2]string) ([]float64, error)
 				at += int64(len(task.indices))
 			}
 			if at < 0 || at >= int64(len(task.indices)) {
-				return nil, teiRaise("IndexError", "list index out of range")
+				return nil, remote.Raise("IndexError", "list index out of range")
 			}
 			scores[task.indices[at]] = r.score
 		}
@@ -232,25 +233,11 @@ func (t *TEI) rerank(ctx context.Context, task teiTask) ([]teiScore, error) {
 		}
 		return nil, err
 	}
-	v, err := loadsResponse(data)
+	v, err := remote.JSON(data)
 	if err != nil {
 		return nil, err
 	}
 	return parseTEIScores(v)
-}
-
-// loadsResponse is aiohttp's response.json(): a blank body is None.
-func loadsResponse(data []byte) (any, error) {
-	for _, b := range data {
-		if b != ' ' && b != '\t' && b != '\n' && b != '\r' {
-			v, err := pyjson.Loads(data)
-			if err != nil {
-				return nil, teiRaise("JSONDecodeError", "%v", err)
-			}
-			return v, nil
-		}
-	}
-	return nil, nil
 }
 
 // parseTEIScores is [(r["index"], r["score"]) for r in results].
@@ -268,7 +255,7 @@ func parseTEIScores(v any) ([]teiScore, error) {
 			results = append(results, string(r))
 		}
 	default:
-		return nil, teiRaise("TypeError", "'%s' object is not iterable", pyval.TypeName(v))
+		return nil, remote.Raise("TypeError", "'%s' object is not iterable", pyval.TypeName(v))
 	}
 	out := make([]teiScore, len(results))
 	for i, r := range results {
@@ -276,22 +263,22 @@ func parseTEIScores(v any) ([]teiScore, error) {
 		if !ok {
 			switch r.(type) {
 			case string:
-				return nil, teiRaise("TypeError", "string indices must be integers, not 'str'")
+				return nil, remote.Raise("TypeError", "string indices must be integers, not 'str'")
 			case []any:
-				return nil, teiRaise("TypeError", "list indices must be integers or slices, not str")
+				return nil, remote.Raise("TypeError", "list indices must be integers or slices, not str")
 			}
-			return nil, teiRaise("TypeError", "'%s' object is not subscriptable", pyval.TypeName(r))
+			return nil, remote.Raise("TypeError", "'%s' object is not subscriptable", pyval.TypeName(r))
 		}
 		for _, key := range []string{"index", "score"} {
 			if _, ok := item.Get(key); !ok {
-				return nil, teiRaise("KeyError", "'%s'", key)
+				return nil, remote.Raise("KeyError", "'%s'", key)
 			}
 		}
 		rawIndex, _ := item.Get("index")
 		rawScore, _ := item.Get("score")
 		idx, ok := rawIndex.(int64)
 		if !ok {
-			return nil, teiRaise("TypeError", "list indices must be integers or slices, not %s", pyval.TypeName(rawIndex))
+			return nil, remote.Raise("TypeError", "list indices must be integers or slices, not %s", pyval.TypeName(rawIndex))
 		}
 		switch s := rawScore.(type) {
 		case float64:
@@ -299,12 +286,8 @@ func parseTEIScores(v any) ([]teiScore, error) {
 		case int64:
 			out[i] = teiScore{idx, float64(s)}
 		default:
-			return nil, teiRaise("TypeError", "float() argument must be a string or a real number, not '%s'", pyval.TypeName(s))
+			return nil, remote.Raise("TypeError", "float() argument must be a string or a real number, not '%s'", pyval.TypeName(s))
 		}
 	}
 	return out, nil
-}
-
-func teiRaise(class, format string, args ...any) error {
-	return &cohere.AnswerError{Class: class, Msg: fmt.Sprintf(format, args...)}
 }

@@ -9,34 +9,54 @@ import (
 // port calls. Member 0 is the unindexed HINDSIGHT_API_RERANKER_* configuration; members 1..N read
 // HINDSIGHT_API_RERANKER_<n>_* alone and inherit nothing from the primary or the shared keys.
 type RerankMember struct {
-	Index                 int     `json:"index"`
-	Provider              string  `json:"provider"`
-	MaxTokensPerCandidate *int    `json:"max_tokens_per_candidate"`
-	LocalModel            string  `json:"local_model"`
-	LocalMaxConcurrent    int     `json:"local_max_concurrent"`
-	LocalTimeout          float64 `json:"local_timeout"`
-	TeiURL                *string `json:"tei_url"`
-	TeiBatchSize          int     `json:"tei_batch_size"`
-	TeiMaxConcurrent      int     `json:"tei_max_concurrent"`
-	TeiHTTPTimeout        float64 `json:"tei_http_timeout"`
-	CohereAPIKey          *string `json:"cohere_api_key"`
-	CohereModel           string  `json:"cohere_model"`
-	CohereBaseURL         *string `json:"cohere_base_url"`
-	CohereTimeout         float64 `json:"cohere_timeout"`
-	CohereMaxConcurrent   int     `json:"cohere_max_concurrent"`
-	OpenrouterAPIKey      *string `json:"openrouter_api_key"`
-	OpenrouterModel       string  `json:"openrouter_model"`
-	OpenrouterBaseURL     string  `json:"openrouter_base_url"`
-	OpenrouterTimeout     float64 `json:"openrouter_timeout"`
-	OpenrouterExtraBody   JSON    `json:"openrouter_extra_body"`
-	ZeroentropyAPIKey     *string `json:"zeroentropy_api_key"`
-	ZeroentropyModel      string  `json:"zeroentropy_model"`
-	ZeroentropyBaseURL    *string `json:"zeroentropy_base_url"`
-	ZeroentropyTimeout    float64 `json:"zeroentropy_timeout"`
-	SiliconflowAPIKey     *string `json:"siliconflow_api_key"`
-	SiliconflowModel      string  `json:"siliconflow_model"`
-	SiliconflowBaseURL    string  `json:"siliconflow_base_url"`
-	SiliconflowTimeout    float64 `json:"siliconflow_timeout"`
+	Index                   int     `json:"index"`
+	Provider                string  `json:"provider"`
+	MaxTokensPerCandidate   *int    `json:"max_tokens_per_candidate"`
+	LocalModel              string  `json:"local_model"`
+	LocalMaxConcurrent      int     `json:"local_max_concurrent"`
+	LocalTimeout            float64 `json:"local_timeout"`
+	TeiURL                  *string `json:"tei_url"`
+	TeiBatchSize            int     `json:"tei_batch_size"`
+	TeiMaxConcurrent        int     `json:"tei_max_concurrent"`
+	TeiHTTPTimeout          float64 `json:"tei_http_timeout"`
+	CohereAPIKey            *string `json:"cohere_api_key"`
+	CohereModel             string  `json:"cohere_model"`
+	CohereBaseURL           *string `json:"cohere_base_url"`
+	CohereTimeout           float64 `json:"cohere_timeout"`
+	CohereMaxConcurrent     int     `json:"cohere_max_concurrent"`
+	OpenrouterAPIKey        *string `json:"openrouter_api_key"`
+	OpenrouterModel         string  `json:"openrouter_model"`
+	OpenrouterBaseURL       string  `json:"openrouter_base_url"`
+	OpenrouterTimeout       float64 `json:"openrouter_timeout"`
+	OpenrouterExtraBody     JSON    `json:"openrouter_extra_body"`
+	LitellmAPIBase          string  `json:"litellm_api_base"`
+	LitellmAPIKey           *string `json:"litellm_api_key"`
+	LitellmModel            string  `json:"litellm_model"`
+	LitellmTimeout          float64 `json:"litellm_timeout"`
+	ZeroentropyAPIKey       *string `json:"zeroentropy_api_key"`
+	ZeroentropyModel        string  `json:"zeroentropy_model"`
+	ZeroentropyBaseURL      *string `json:"zeroentropy_base_url"`
+	ZeroentropyTimeout      float64 `json:"zeroentropy_timeout"`
+	SiliconflowAPIKey       *string `json:"siliconflow_api_key"`
+	SiliconflowModel        string  `json:"siliconflow_model"`
+	SiliconflowBaseURL      string  `json:"siliconflow_base_url"`
+	SiliconflowTimeout      float64 `json:"siliconflow_timeout"`
+	NvidiaAPIKey            *string `json:"nvidia_api_key"`
+	NvidiaModel             string  `json:"nvidia_model"`
+	NvidiaBaseURL           string  `json:"nvidia_base_url"`
+	NvidiaTimeout           float64 `json:"nvidia_timeout"`
+	NvidiaBatchSize         int     `json:"nvidia_batch_size"`
+	NvidiaMaxConcurrent     int     `json:"nvidia_max_concurrent"`
+	HindsightAPIKey         *string `json:"hindsight_api_key"`
+	AlibabaAPIKey           *string `json:"alibaba_api_key"`
+	AlibabaModel            string  `json:"alibaba_model"`
+	AlibabaTimeout          float64 `json:"alibaba_timeout"`
+	AlibabaBaseURL          string  `json:"alibaba_base_url"`
+	AlibabaInstruct         *string `json:"alibaba_instruct"`
+	GoogleModel             string  `json:"google_model"`
+	GoogleProjectID         *string `json:"google_project_id"`
+	GoogleServiceAccountKey *string `json:"google_service_account_key"`
+	GoogleTimeout           float64 `json:"google_timeout"`
 }
 
 // EnvName is the variable the member reads suffix from.
@@ -59,10 +79,19 @@ func (s *StaticConfig) RerankerChain() []RerankMember {
 		OpenrouterAPIKey: s.RerankerOpenrouterAPIKey, OpenrouterModel: s.RerankerOpenrouterModel,
 		OpenrouterBaseURL: s.RerankerOpenrouterBaseURL, OpenrouterTimeout: s.RerankerOpenrouterTimeout,
 		OpenrouterExtraBody: s.RerankerOpenrouterExtraBody,
-		ZeroentropyAPIKey:   s.RerankerZeroentropyAPIKey, ZeroentropyModel: s.RerankerZeroentropyModel,
+		LitellmAPIBase:      s.RerankerLitellmAPIBase, LitellmAPIKey: s.RerankerLitellmAPIKey, LitellmModel: s.RerankerLitellmModel,
+		LitellmTimeout:    s.RerankerLitellmTimeout,
+		ZeroentropyAPIKey: s.RerankerZeroentropyAPIKey, ZeroentropyModel: s.RerankerZeroentropyModel,
 		ZeroentropyBaseURL: s.RerankerZeroentropyBaseURL, ZeroentropyTimeout: s.RerankerZeroentropyTimeout,
 		SiliconflowAPIKey: s.RerankerSiliconflowAPIKey, SiliconflowModel: s.RerankerSiliconflowModel,
 		SiliconflowBaseURL: s.RerankerSiliconflowBaseURL, SiliconflowTimeout: s.RerankerSiliconflowTimeout,
+		NvidiaAPIKey: s.RerankerNvidiaAPIKey, NvidiaModel: s.RerankerNvidiaModel, NvidiaBaseURL: s.RerankerNvidiaBaseURL,
+		NvidiaTimeout: s.RerankerNvidiaTimeout, NvidiaBatchSize: s.RerankerNvidiaBatchSize, NvidiaMaxConcurrent: s.RerankerNvidiaMaxConcurrent,
+		HindsightAPIKey: s.RerankerHindsightAPIKey,
+		AlibabaAPIKey:   s.RerankerAlibabaAPIKey, AlibabaModel: s.RerankerAlibabaModel, AlibabaTimeout: s.RerankerAlibabaTimeout,
+		AlibabaBaseURL: s.RerankerAlibabaBaseURL, AlibabaInstruct: s.RerankerAlibabaInstruct,
+		GoogleModel: s.RerankerGoogleModel, GoogleProjectID: s.RerankerGoogleProjectID,
+		GoogleServiceAccountKey: s.RerankerGoogleServiceAccountKey, GoogleTimeout: s.RerankerGoogleTimeout,
 	}}, s.RerankerMembers...)
 }
 
@@ -121,6 +150,10 @@ func (p *parser) customRerankerMembers() []RerankMember {
 		m.OpenrouterBaseURL = str("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1/rerank")
 		m.OpenrouterTimeout = p.memberFloat(m.EnvName("OPENROUTER_TIMEOUT"), timeout)
 		m.OpenrouterExtraBody = p.jsonLoads(p.envOr(m.EnvName("OPENROUTER_EXTRA_BODY"), "null"))
+		m.LitellmAPIBase = str("LITELLM_API_BASE", "http://localhost:4000")
+		m.LitellmAPIKey = env("LITELLM_API_KEY")
+		m.LitellmModel = str("LITELLM_MODEL", "cohere/rerank-english-v3.0")
+		m.LitellmTimeout = p.memberFloat(m.EnvName("LITELLM_TIMEOUT"), timeout)
 		m.ZeroentropyAPIKey = env("ZEROENTROPY_API_KEY")
 		m.ZeroentropyModel = str("ZEROENTROPY_MODEL", "zerank-2")
 		m.ZeroentropyBaseURL = env("ZEROENTROPY_BASE_URL")
@@ -129,6 +162,22 @@ func (p *parser) customRerankerMembers() []RerankMember {
 		m.SiliconflowModel = str("SILICONFLOW_MODEL", "BAAI/bge-reranker-v2-m3")
 		m.SiliconflowBaseURL = str("SILICONFLOW_BASE_URL", "https://api.siliconflow.cn/v1")
 		m.SiliconflowTimeout = p.memberFloat(m.EnvName("SILICONFLOW_TIMEOUT"), timeout)
+		m.NvidiaAPIKey = env("NVIDIA_API_KEY")
+		m.NvidiaModel = str("NVIDIA_MODEL", "nvidia/llama-nemotron-rerank-vl-1b-v2")
+		m.NvidiaBaseURL = str("NVIDIA_BASE_URL", "https://ai.api.nvidia.com/v1")
+		m.NvidiaTimeout = p.memberFloat(m.EnvName("NVIDIA_TIMEOUT"), timeout)
+		m.NvidiaBatchSize = *p.memberOptInt(m.EnvName("NVIDIA_BATCH_SIZE"), ptr(512))
+		m.NvidiaMaxConcurrent = *p.memberOptInt(m.EnvName("NVIDIA_MAX_CONCURRENT"), ptr(8))
+		m.HindsightAPIKey = env("HINDSIGHT_API_KEY")
+		m.AlibabaAPIKey = env("ALIBABA_API_KEY")
+		m.AlibabaModel = str("ALIBABA_MODEL", "qwen3-rerank")
+		m.AlibabaTimeout = p.memberFloat(m.EnvName("ALIBABA_TIMEOUT"), timeout)
+		m.AlibabaBaseURL = str("ALIBABA_BASE_URL", "https://dashscope.aliyuncs.com/compatible-api/v1/reranks")
+		m.AlibabaInstruct = env("ALIBABA_INSTRUCT")
+		m.GoogleModel = str("GOOGLE_MODEL", "semantic-ranker-default-004")
+		m.GoogleProjectID = env("GOOGLE_PROJECT_ID")
+		m.GoogleServiceAccountKey = env("GOOGLE_SERVICE_ACCOUNT_KEY")
+		m.GoogleTimeout = p.memberFloat(m.EnvName("GOOGLE_TIMEOUT"), timeout)
 		members = append(members, m)
 		if p.failed() {
 			return members
