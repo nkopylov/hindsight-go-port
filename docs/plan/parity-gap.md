@@ -8,7 +8,7 @@ port, 9–14 days at the pace of this project. Most users do not need it. The la
 replacement is that the port refuses upstream's defaults: the `local` embeddings and reranker, and the image with a
 database and a UI inside. Fixing that, the native Ollama API, the cheap rows and the catch-up to 1.4.0 (released
 2026-12-21) is about 13–22 ad, 2–3 days. The next 50–75 ad buy what upstream switches on by default or documents
-prominently: export/import/clone, file upload, failover chains, the main cloud providers, metrics and tracing.
+prominently: export/import/clone, file upload, the main cloud providers, metrics and tracing.
 Knowledge banks, the decision model and the subscription logins should wait for a user who asks. Oracle, Python
 extensions, LiteLLM's SDK and byte-equal error texts should be skipped for good. Of the 338 rows in
 [`deviations.md`](../deviations.md), 128 stay by nature, 19 are cheap, 41 need a feature below and 150 have no effect
@@ -46,7 +46,7 @@ done here before, low means a dependency or a quality question is open.
 | Attachments and images to the model | ≈2,300 / 30 / 262 (with conversion) | attachment route, image blocks in retain and reflect | 8–12 | medium |
 | File upload and conversion | ≈1,900 (tests above) | `files/retain`, `files/download`, `file_convert_retain` | 5–9 | low |
 | S3, GCS, Azure file storage | in the two rows above | the default store is Postgres | 2–3 | medium |
-| LLM failover chains | 402 / 4 / 99 | several models per operation; ignored with a warning | 5–8 | medium |
+| LLM failover chains | 402 / 4 / 99 | done on 2026-12-22 for the providers the port has, except the Batch API of a chain (DV-58) | – | – |
 | Missing LLM providers | see below | 15 names and `module:Class` | 18–30 | mixed |
 | Metrics | 1,424 / 7 / 75 | done in 0.5.0; what is left out describes Python or features not ported (DV-MT1) | – | – |
 | OpenTelemetry tracing | 737 / 7 / 61 | everything; off by default | 3–5 | medium |
@@ -110,7 +110,6 @@ that change without notice.
 | Export, import, clone | none | archives exchanged in both directions, database dumps, ≈18 excluded system tests | no | archive must match upstream's version by version |
 | Attachments, file storage | storage SDKs or plain HTTP; static | dumps, HTTP comparison, ≈17 excluded system tests | cents, for images | touches the retain path |
 | File conversion | PDF, DOCX, PPTX, XLSX readers; static | compare extracted text by similarity | no | markitdown has no Go equal: the text, and so the facts, will differ |
-| Failover chains | none | scripted fake models that fail | no | error classes decide the switch |
 | Tracing | OpenTelemetry for Go; static | compare spans of one workload | no | low |
 | Knowledge banks | PDF: pdfium has a WebAssembly mode without CGO. Audio and video: ffmpeg, **not static** | ≈25 excluded system tests, dumps, MCP comparison | cents, if a hosted embedder is used | upstream still changes this area most |
 | Decision model, Batch API | extra tokenizers for the first | fakes; ≈23 excluded system tests for the decision model | one small live batch | low use |
@@ -163,8 +162,8 @@ by a handful.
 
 **Rows that need a feature:** knowledge banks H-11, P5-DV-3; attachments P5-DV-6, P5-DV-23, DV-41, DV-44, P2-DV-6,
 P2-DV-27, P3-D14, P3-D17, DV4-7; several of files, transfer and knowledge banks DV-04, DV-52; export and import DV-39,
-FC5-4; providers DV-49, P5-DV-22; Ollama P2-DV-11, DV-L5C; embeddings and rerankers DV-23, P3-D8, P5-DV-19; chains
-DV-19, P2-DV-7; decision model P5-DV-13, DV-L4M2, P3-D16; Batch API P2-DV-5; tracing DV-51, DV-L5A; metrics DV-11,
+FC5-4; providers DV-49, P5-DV-22; Ollama P2-DV-11, DV-L5C; embeddings and rerankers DV-23, P3-D8, P5-DV-19;
+decision model P5-DV-13, DV-L4M2, P3-D16; Batch API P2-DV-5; tracing DV-51, DV-L5A; metrics DV-11,
 DV4-11; Postgres and other extensions DV-09, P5-DV-15, DV-S1, DV-S3, DV-B1, P2-DV-30; admin commands DV6-16; old
 schemas DV-01; Chinese dates P3-D2.
 
@@ -211,7 +210,7 @@ sessions, pages and recall, which are ported.
 |---|---|---|---|
 | **0. Now** | 1.4.0; the useful cheap rows | 5–8 | the port is a release behind; ignored settings are the worst surprise for a new user |
 | **1. Drop-in for the default install** | `local` models; upstream's UI in Compose and an all-in-one image; Ollama native | 8–14 | today the documented first command cannot be repeated with the port |
-| **2. On by default or widely documented** | export/import/clone; attachments and file conversion; chains; `openai-responses`, Bedrock, Vertex, Fireworks; other embeddings and rerankers; tracing; admin commands | 50–76 | one feature at a time, each a release; start with export/import (backup, moving banks) |
+| **2. On by default or widely documented** | export/import/clone; attachments and file conversion; `openai-responses`, Bedrock, Vertex, Fireworks; other embeddings and rerankers; tracing; admin commands | 50–76 | one feature at a time, each a release; start with export/import (backup, moving banks) |
 | **3. When someone asks** | text knowledge banks, then PDF and images; decision model; Batch API; subscription logins; `llamacpp`; Postgres extensions and lazy indexes; S3 storage; read replica, password rotation, Entra, workload identity; Windows; Chinese dates; the remaining cheap rows | 65–105 | large or narrow, and checking them needs accounts or machines we do not have |
 | **Skip for good** | see below | 45–65 or more saved | |
 

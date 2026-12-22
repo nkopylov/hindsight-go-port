@@ -58,7 +58,7 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
 
 - **Not ported:** knowledge banks; file upload, conversion and attachments; document and bank export, import and
   clone; the `llamacpp` provider (a chat model inside the server process); Oracle and other non-Postgres backends,
-  and Postgres extensions other than pgvector; LLM chains (failover between models);
+  and Postgres extensions other than pgvector;
   the LLM providers LiteLLM, Bedrock, Vertex AI, Fireworks, `openai-responses` and the subscription ones; the
   decision model; Azure Entra sign-in; the Batch API; custom extensions (only the built-in API-key tenant). Their
   routes answer 404, or what Hindsight answers with the feature switched off ([`docs/routes.tsv`](docs/routes.tsv)).
@@ -67,7 +67,7 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
   with [Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference) and the `tei` providers.
   `openai` and `openrouter` embeddings and the Cohere-compatible rerankers work too, the other providers do not.
 - **Configuration** is the original's, `.env` file included. Settings of features that are not ported have no effect:
-  LLM failover, the decision model, a read replica, database password rotation, OpenTelemetry. The server and
+  the decision model, a read replica, database password rotation, OpenTelemetry. The server and
   `check-config` name the ones you have set.
   [The list](docs/migrate-from-hindsight.md#settings-that-are-ignored).
 - **Schema.** A database from Hindsight 1.3.0 to 1.3.2 is migrated on start to the schema of 1.3.3 and 1.4.0 (one

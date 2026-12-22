@@ -224,6 +224,10 @@ func RequestDeltaOperations(ctx context.Context, c Caller, r DeltaRequest) (*Ope
 		Scope:               r.Scope,
 		MaxCompletionTokens: r.MaxCompletionTokens,
 		Temperature:         r.Temperature,
+		AcceptReply: func(reply llm.Result) bool {
+			_, correction, err := firstReplyVerdict(reply.Content, r.Document)
+			return err == nil && correction == ""
+		},
 	}
 	first, err := callResampling(ctx, c, req)
 	if err != nil {

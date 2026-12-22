@@ -193,5 +193,6 @@ func RefreshOverride(s *config.StaticConfig) bool {
 		s.MentalModelRefreshLLMBaseURL != nil || s.MentalModelRefreshLLMMaxConcurrent != nil || s.MentalModelRefreshLLMMaxRetries != nil ||
 		s.MentalModelRefreshLLMInitialBackoff != nil || s.MentalModelRefreshLLMMaxBackoff != nil || s.MentalModelRefreshLLMTimeout != nil ||
 		s.MentalModelRefreshLLMReasoningEffort != nil || s.MentalModelRefreshLLMCacheAffinity != nil ||
+		len(s.MentalModelRefreshLLMMembers) > 0 || s.MentalModelRefreshLLMStrategy != nil ||
 		!slices.Contains([]string{"", "null", "{}", "[]"}, string(bytes.TrimSpace(s.MentalModelRefreshLLMExtraBody)))
 }

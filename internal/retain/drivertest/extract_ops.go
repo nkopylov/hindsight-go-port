@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/llm/providers"
 	"github.com/nkopylov/hindsight-go-port/internal/llmtrace"
 	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
@@ -37,7 +38,8 @@ var (
 
 // verifyStartupLLM is the engine's startup probe of the LLM.
 func verifyStartupLLM(ctx context.Context, e *Env) error {
-	return runtime.VerifyStartupLLM(ctx, e.Engine, e.Clock, nil)
+	providers.VerifyStartup(ctx, e.Engine.Config, e.Clock, nil)
+	return nil
 }
 
 // retainLLMOf is the driver process's retain LLM, built once.
