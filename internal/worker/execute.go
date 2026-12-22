@@ -76,6 +76,9 @@ func PortedOnly() *queue.Allow {
 var notPorted = []string{"file_convert_retain", "import_documents", "export_documents", "export_bank", "import_bank",
 	"clone_bank", "vector_index_maintenance", "knowledge_ingest"}
 
+// NotPorted are the task types of the original that this port does not run.
+func NotPorted() []string { return slices.Clone(notPorted) }
+
 // NotPortedError is a claimed task of a type this port does not run.
 type NotPortedError struct{ Type string }
 

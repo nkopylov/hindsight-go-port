@@ -67,7 +67,7 @@ func Ignored(environ []string) []string {
 	byReason := map[string][]string{}
 	for k, v := range newParser(environ).vars {
 		why := ignoredReason(k)
-		if why == "" || slices.Contains([]string{"", "0", "false", "no", "none", "off"}, strings.ToLower(strings.TrimSpace(v))) {
+		if why == "" || switchedOff(v) {
 			continue
 		}
 		p := newParser([]string{k + "=" + v})
@@ -87,4 +87,20 @@ func Ignored(environ []string) []string {
 		}
 	}
 	return out
+}
+
+func switchedOff(v string) bool {
+	return slices.Contains([]string{"", "0", "false", "no", "none", "off", "null", "[]", "{}"}, strings.ToLower(strings.TrimSpace(v)))
+}
+
+// IgnoredBankSetting is why the setting name of a bank's own configuration does nothing here with value; "" when it is
+// used, switched off or not a setting.
+func IgnoredBankSetting(name, value string) string {
+	if switchedOff(value) {
+		return ""
+	}
+	if name == "knowledge_banks" {
+		return "knowledge banks are not available"
+	}
+	return ignoredReason("HINDSIGHT_API_" + strings.ToUpper(name))
 }
