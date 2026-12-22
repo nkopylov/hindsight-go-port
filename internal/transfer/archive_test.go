@@ -87,8 +87,8 @@ func TestRowsOfBrokenArrays(t *testing.T) {
 			t.Errorf("%q was read without an error", in)
 		}
 	}
-	for range zipOf(t, "other.json", "[]").rows("rows.json") {
-		t.Error("an entry that is not there has rows")
+	for r, err := range zipOf(t, "other.json", "[]").rows("rows.json") {
+		t.Errorf("an entry that is not there gives %v, %v", r, err)
 	}
 }
 
