@@ -3,6 +3,7 @@ package transfer
 import (
 	"context"
 	"fmt"
+	"io"
 	"log/slog"
 	"slices"
 	"strings"
@@ -322,7 +323,11 @@ func (r *restore) storeEntry(entry, key string) error {
 		return err
 	}
 	defer func() { _ = rc.Close() }()
-	return r.Engine.Files.PutStream(r.ctx, key, rc)
+	data, err := io.ReadAll(rc)
+	if err != nil {
+		return err
+	}
+	return r.Engine.Files.Put(r.ctx, key, data)
 }
 
 // operational restores the log of finished operations, without the tasks they ran, and the
