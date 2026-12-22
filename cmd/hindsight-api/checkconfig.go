@@ -156,6 +156,11 @@ func checkModels(cfg *config.Config, allow *queue.Allow) (errs []error) {
 			}
 		}
 	}
+	for _, op := range append([]string{providers.Default}, ops...) {
+		if err := providers.CheckChain(cfg, op); err != nil && !slices.ContainsFunc(errs, func(e error) bool { return e.Error() == err.Error() }) {
+			errs = append(errs, err)
+		}
+	}
 	if _, err := tokenizer.Get(cfg.Static.TokenizerEncoding); err != nil {
 		errs = append(errs, fmt.Errorf("HINDSIGHT_API_TOKENIZER_ENCODING: %w", err))
 	}

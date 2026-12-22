@@ -6,7 +6,9 @@ off the ticket the queue made for that acquire.
 """
 
 import asyncio
+import datetime as dt
 import json
+import logging
 import random
 import types
 
@@ -134,6 +136,91 @@ def _jittered_backoff(a):
         rr.random = saved
 
 
+class _ChainMember:
+    """An LLMProvider stand-in whose next reply or failure is named by ``outcome``."""
+
+    def __init__(self, idx, calls):
+        self.idx, self.calls, self.outcome = idx, calls, "ok"
+        self.provider, self.model = f"p{idx}", f"m{idx}"
+
+    def _reply(self):
+        self.calls.append(self.idx)
+        kind, _, hours = self.outcome.partition(":")
+        if kind == "fail":
+            raise RuntimeError(f"member {self.idx} is down")
+        if kind == "toolong":
+            raise _hs("engine.llm_wrapper").OutputTooLongError("too long")
+        if kind == "reset":
+            at = dt.datetime(2026, 1, 1, tzinfo=dt.UTC) + dt.timedelta(hours=int(hours))
+            raise _hs("engine.llm_interface").ProviderRateLimitResetError(at, f"member {self.idx} resets in {hours}h")
+        return kind
+
+    async def call(self, **kwargs):
+        return types.SimpleNamespace(content=f"{self._reply()} {self.idx}")
+
+    async def call_with_tools(self, **kwargs):
+        rm = _hs("engine.response_models")
+        kind = self._reply()
+        content = {"empty": None, "blank": " \n"}.get(kind, f"{kind} {self.idx}")
+        calls = [rm.LLMToolCall(id="c", name="recall", arguments={})] if kind == "call" else []
+        return rm.LLMToolCallResult(content=content, tool_calls=calls, finish_reason="stop")
+
+
+def _chain(a, calls):
+    strategy = _hs("config").LLMStrategyConfig.model_validate(_arg(a, "strategy", dict))
+    members = [_ChainMember(i, calls) for i in range(_arg(a, "members", int))]
+    return _hs("engine.multi_llm").MultiLLMProvider(members, strategy)
+
+
+@fn("llm.multi_llm")
+def _multi_llm(a):
+    """Drive MultiLLMProvider: each step {"at": monotonic seconds, "tools": bool, "check": bool,
+    "outcomes": [per member]} makes one call, whose accept_reply refuses "bad" replies when check
+    is set. Returns {"calls", "reply" or "error", "logs"} per step."""
+    m = _hs("engine.multi_llm")
+    calls = []
+    chain = _chain(a, calls)
+    logs = []
+    handler = logging.Handler()
+    handler.emit = lambda r: logs.append(r.getMessage())
+    saved = m.time, m.logger.level
+    clock = [0.0]
+    m.time = types.SimpleNamespace(monotonic=lambda: clock[0])
+    m.logger.addHandler(handler)
+    m.logger.setLevel(logging.INFO)
+    out = []
+    try:
+        for step in _arg(a, "steps", list):
+            clock[0] = float(step["at"])
+            for member, outcome in zip(chain.members, step["outcomes"], strict=True):
+                member.outcome = outcome
+            calls.clear()
+            logs.clear()
+            accept = (lambda r: not (r.content or "").startswith("bad")) if step["check"] else None
+            row = {}
+            try:
+                if step["tools"]:
+                    r = asyncio.run(chain.call_with_tools(messages=[], tools=[], accept_reply=accept))
+                else:
+                    r = asyncio.run(chain.call(messages=[], accept_reply=accept))
+                row["reply"] = r.content
+            except Exception as e:
+                row["error"] = f"{type(e).__name__}: {e}"
+            out.append({**row, "calls": list(calls), "logs": list(logs)})
+        return out
+    finally:
+        m.logger.removeHandler(handler)
+        m.time = saved[0]
+        m.logger.setLevel(saved[1])
+
+
+@fn("llm.multi_llm_route")
+def _multi_llm_route(a):
+    """The member index member_for_metadata selects for json.loads("metadata"), or null."""
+    member = _chain(a, []).member_for_metadata(json.loads(_arg(a, "metadata", str)))
+    return None if member is None else member.idx
+
+
 def _arrivals(rows):
     ops = [{"op": "acquire", "id": 0}]
     for i, (tenant, bank, document) in enumerate(rows, 1):
@@ -166,4 +253,9 @@ def seeds():
     add("llm.scope_operation", {"scope": "reflect_tool_call", "operation": "refresh_mental_model"})
     for attempt, u in ((0, 0.0), (3, 0.5), (10, 0.999), (60, 0.25)):
         add("llm.jittered_backoff", {"attempt": attempt, "initial": 1.0, "max": 60.0, "u": u})
+    step = {"at": 1.0, "tools": False, "check": True, "outcomes": ["fail", "ok"]}
+    add("llm.multi_llm", {"members": 2, "strategy": {"mode": "failover"}, "steps": [step, {**step, "tools": True, "at": 70.0}]})
+    add("llm.multi_llm", {"members": 2, "strategy": {"mode": "round-robin", "weights": [1]}, "steps": []}, "ValueError")
+    routes = {"mode": "metadata", "routes": [{"key": "k", "value": "true", "member": 1}]}
+    add("llm.multi_llm_route", {"members": 2, "strategy": routes, "metadata": '{"k": [1, true]}'})
     return out

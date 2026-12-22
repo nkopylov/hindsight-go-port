@@ -395,3 +395,21 @@ func TestDocumentFromRewrite(t *testing.T) {
 	}
 	_ = mustLoads
 }
+
+func TestClosingDoneUsable(t *testing.T) {
+	done := func(args string) *llm.ToolCallResult {
+		return &llm.ToolCallResult{ToolCalls: []llm.ToolCall{{ID: "c1", Name: "done", Arguments: mustLoads(t, args)}}, FinishReason: "stop"}
+	}
+	prose := "prose"
+	for _, c := range []struct {
+		reply *llm.ToolCallResult
+		want  bool
+	}{
+		{done(`{"markdown": "# P\n\nx"}`), true}, {done(`{"_raw": "not json"}`), false},
+		{done(`{"answer_found": true}`), false}, {&llm.ToolCallResult{Content: &prose}, false},
+	} {
+		if got := closingDoneUsable(c.reply, true); got != c.want {
+			t.Errorf("%+v: %v", c.reply, got)
+		}
+	}
+}

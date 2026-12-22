@@ -14,13 +14,13 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/entities"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/llm/providers"
 	"github.com/nkopylov/hindsight-go-port/internal/llmtrace"
 	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/recall"
 	"github.com/nkopylov/hindsight-go-port/internal/recall/pipeline"
 	"github.com/nkopylov/hindsight-go-port/internal/rerank"
-	"github.com/nkopylov/hindsight-go-port/internal/retain/runtime"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
 	"github.com/nkopylov/hindsight-go-port/internal/temporal"
 	"github.com/nkopylov/hindsight-go-port/internal/temporal/dateparse"
@@ -59,16 +59,10 @@ func consolidationOf(e *Env) (*consolidationDeps, error) {
 	eng := e.Engine
 	st := &eng.Config.Static
 	rec := llmtrace.NewRecorder(st, func() *pool.Pool { return eng.Pool }, eng.Names, e.Clock)
-	permits, err := llm.NewPermits(st)
+	p, err := providers.LLM(eng.Config, providers.Consolidation, e.Clock, rec)
 	if err != nil {
 		return nil, err
 	}
-	impl, name, model, err := runtime.LLMImpl(eng, e.Clock, rec)
-	if err != nil {
-		return nil, err
-	}
-	p := &llm.Provider{Name: name, Model: model, Impl: impl, Defaults: llm.ResolveOperationDefaults(st).Consolidation,
-		StrictSchema: st.LLMStrictSchema, Permits: permits, Recorder: rec}
 	emb := e.Embeddings
 	if emb.Recorder == nil {
 		emb.Recorder = llmtrace.Embeddings{R: rec}

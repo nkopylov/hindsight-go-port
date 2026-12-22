@@ -88,8 +88,8 @@ func render(v reflect.Value) Value {
 	case reflect.Bool:
 		return Value{T: "bool", V: json.RawMessage(strconv.FormatBool(v.Bool()))}
 	case reflect.Slice:
-		if ms, ok := v.Interface().([]RerankMember); ok {
-			return Value{T: "list", V: renderMembers(ms)}
+		if v.Type().Elem().Kind() == reflect.Struct {
+			return Value{T: "list", V: renderMembers(v)}
 		}
 		l := v.Interface().([]string)
 		if l == nil {
@@ -97,6 +97,9 @@ func render(v reflect.Value) Value {
 		}
 		b, _ := json.Marshal(l)
 		return Value{T: "list", V: b}
+	case reflect.Struct:
+		b, _ := json.Marshal(v.Interface().(LLMStrategy))
+		return Value{T: "LLMStrategyConfig", V: b}
 	case reflect.Map:
 		b, _ := json.Marshal(v.Interface().(map[string]int))
 		return Value{T: "dict", V: b}
@@ -104,13 +107,15 @@ func render(v reflect.Value) Value {
 	panic("config: unsupported field kind " + v.Kind().String())
 }
 
-func renderMembers(ms []RerankMember) json.RawMessage {
+func renderMembers(ms reflect.Value) json.RawMessage {
 	out := []map[string]json.RawMessage{}
-	for _, m := range ms {
-		v := reflect.ValueOf(m)
+	for i := range ms.Len() {
+		v := ms.Index(i)
 		o := map[string]json.RawMessage{}
 		for i := range v.NumField() {
-			o[v.Type().Field(i).Tag.Get("json")] = render(v.Field(i)).V
+			if key := v.Type().Field(i).Tag.Get("json"); key != "-" {
+				o[key] = render(v.Field(i)).V
+			}
 		}
 		out = append(out, o)
 	}

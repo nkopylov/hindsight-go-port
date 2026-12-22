@@ -12,8 +12,6 @@ var ignored = []struct {
 	why   string
 	names []string
 }{
-	{"there is no failover or routing between models, only the main model is called",
-		[]string{"LLM_[0-9]*", "*_LLM_[0-9]*", "LLM_STRATEGY", "*_LLM_STRATEGY", "LLM_LITELLMROUTER_CONFIG", "*_LLM_LITELLMROUTER_CONFIG"}},
 	{"decision models are not available",
 		[]string{"DECISION_MODEL_*", "*_DECISION_MODEL_*", "*_USE_DECISION_MODEL", "MENTAL_MODEL_DELTA_GATE_MAX_MEMORIES"}},
 	{"there is no read replica, recall reads from the main database", []string{"READ_DATABASE_URL", "READ_DB_POOL_*"}},
@@ -27,7 +25,9 @@ var ignored = []struct {
 	{"attachments and images are not available", []string{"RETAIN_ATTACHMENT_*", "VLM_*", "LLM_VISION", "REFLECT_LLM_VISION"}},
 	{"there is no Batch API client", []string{"RETAIN_BATCH_POLL_INTERVAL_SECONDS", "FIREWORKS_*"}},
 	{"prompt caching is not available for Gemini", []string{"LLM_PROMPT_CACHE_ENABLED"}},
-	{"this LLM provider is not available", []string{"LLM_CHATGPT_HOME", "LLM_CLAUDE_CODE_SETTINGS", "LLM_CODEX_HOME", "LITELLM_API_*",
+	{"this LLM provider is not available", []string{"LLM_LITELLMROUTER_CONFIG", "*_LLM_LITELLMROUTER_CONFIG", "LLM_[0-9]*_LITELLMROUTER_CONFIG",
+		"LLM_[0-9]*_VERTEXAI_*", "*_LLM_[0-9]*_VERTEXAI_*", "LLM_[0-9]*_BEDROCK_SERVICE_TIER", "*_LLM_[0-9]*_BEDROCK_SERVICE_TIER",
+		"LLM_[0-9]*_CODEX_HOME", "*_LLM_[0-9]*_CODEX_HOME", "LLM_CHATGPT_HOME", "LLM_CLAUDE_CODE_SETTINGS", "LLM_CODEX_HOME", "LITELLM_API_*",
 		"LLAMACPP_CHAT_FORMAT", "LLAMACPP_CONTEXT_SIZE", "LLAMACPP_EXTRA_ARGS", "LLAMACPP_GPU_LAYERS", "LLAMACPP_MODEL_PATH", "XAI_OAUTH_*"}},
 	{"this embeddings provider is not available", []string{"EMBEDDINGS_ONNX_*", "EMBEDDINGS_COHERE_*", "EMBEDDINGS_GEMINI_*",
 		"EMBEDDINGS_HINDSIGHT_*", "EMBEDDINGS_LITELLM_API_*", "EMBEDDINGS_LITELLM_DIMENSIONS", "EMBEDDINGS_LITELLM_MODEL", "EMBEDDINGS_LITELLM_SDK_[^M]*",

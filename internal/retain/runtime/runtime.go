@@ -80,29 +80,14 @@ type Runtime struct {
 	Pipeline *pipeline.Pipeline
 }
 
-// LLMImpl builds the configured LLM implementation with the retain timeout; rec traces its calls
-// (nil: untraced).
-func LLMImpl(e *engine.Engine, clk clock.Clock, rec llm.Recorder) (impl llm.Interface, name, model string, err error) {
-	return providers.New(providers.ForOperation(e.Config, providers.Retain), llm.ResolveOperationDefaults(&e.Config.Static).Retain.Timeout, clk, rec)
-}
-
-// RetainLLM is the retain LLM: the retain call defaults, the permits and the llm_requests
-// recorder around the configured implementation; rec nil gets a recorder of its own.
+// RetainLLM is the retain LLM and its llm_requests recorder; rec nil gets a recorder of its own.
 func RetainLLM(e *engine.Engine, clk clock.Clock, rec *llmtrace.Recorder) (*llm.Provider, *llmtrace.Recorder, error) {
 	s := &e.Config.Static
 	if rec == nil {
 		rec = llmtrace.NewRecorder(s, func() *pool.Pool { return e.Pool }, e.Names, clk)
 	}
-	permits, err := llm.SharedPermits(s)
-	if err != nil {
-		return nil, nil, err
-	}
-	impl, name, model, err := LLMImpl(e, clk, rec)
-	if err != nil {
-		return nil, nil, err
-	}
-	return &llm.Provider{Name: name, Model: model, Impl: impl, Defaults: llm.ResolveOperationDefaults(s).Retain,
-		StrictSchema: s.LLMStrictSchema, Permits: permits, Recorder: rec}, rec, nil
+	p, err := providers.LLM(e.Config, providers.Retain, clk, rec)
+	return p, rec, err
 }
 
 // NewPipeline is the retain pipeline over the engine's store; an untraced emb gets the recorder,
@@ -265,27 +250,4 @@ func (r *Runtime) Run(ctx context.Context, in entry.InternalRequest) (pipeline.R
 	}
 	r.Recorder.AttachMemoryIDs(ctx, tc, created, nil)
 	return out, nil
-}
-
-// VerifyStartupLLM is the engine's startup probe of the LLM, unless SKIP_LLM_VERIFICATION: a
-// failure is logged and the engine starts anyway. rec traces the probe (nil: untraced).
-func VerifyStartupLLM(ctx context.Context, e *engine.Engine, clk clock.Clock, rec llm.Recorder) error {
-	if e.Config.Static.SkipLLMVerification {
-		return nil
-	}
-	impl, _, _, err := LLMImpl(e, clk, rec)
-	if err != nil {
-		return err
-	}
-	pctx, cancel := context.WithTimeout(ctx, 10*time.Second)
-	defer cancel()
-	if err := impl.VerifyConnection(pctx); err != nil {
-		reason := err.Error()
-		if errors.Is(err, context.DeadlineExceeded) {
-			reason = "no answer within 10s"
-		}
-		slog.Warn(fmt.Sprintf("LLM connection verification failed for 'default' config: %s. Server will start but "+
-			"LLM-dependent operations may fail until the provider is available.", reason))
-	}
-	return nil
 }

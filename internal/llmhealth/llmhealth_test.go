@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -139,22 +140,10 @@ func load(t *testing.T, env ...string) *config.Config {
 
 func TestOperationsResolvePerOperationLLM(t *testing.T) {
 	c := load(t, "HINDSIGHT_API_LLM_PROVIDER=openai", "HINDSIGHT_API_LLM_API_KEY=k", "HINDSIGHT_API_LLM_MODEL=m",
-		"HINDSIGHT_API_CONSOLIDATION_LLM_API_KEY=other", "HINDSIGHT_API_RETAIN_LLM_MODEL=",
-		"HINDSIGHT_API_REFLECT_LLM_TIMEOUT=7", "HINDSIGHT_API_RETAIN_LLM_REASONING_EFFORT=low")
-	type built struct {
-		key, model, effort string
-		timeout            float64
-	}
-	var got []built
-	ops := Operations(c, func(c *config.Config, timeout *float64) (llm.Interface, error) {
-		b := built{key: *c.Static.LLMAPIKey, model: c.Static.LLMModel}
-		if c.Static.LLMReasoningEffort != nil {
-			b.effort = *c.Static.LLMReasoningEffort
-		}
-		if timeout != nil {
-			b.timeout = *timeout
-		}
-		got = append(got, b)
+		"HINDSIGHT_API_CONSOLIDATION_LLM_API_KEY=other", "HINDSIGHT_API_RETAIN_LLM_MODEL=")
+	var got []string
+	ops := Operations(c, func(op string) (*llm.Provider, error) {
+		got = append(got, op)
 		return nil, errors.New("stop")
 	})
 	if len(ops) != 3 || ops[0].Name != "retain" || ops[1].Name != "consolidation" || ops[2].Name != "reflect" {
@@ -166,18 +155,17 @@ func TestOperationsResolvePerOperationLLM(t *testing.T) {
 	for _, op := range ops {
 		_ = op.LLM.Verify(context.Background())
 	}
-	want := []built{{"k", "m", "low", 120}, {"other", "m", "", 120}, {"k", "m", "", 7}}
-	if fmt.Sprint(got) != fmt.Sprint(want) {
+	if want := []string{"retain", "consolidation", "reflect"}; !slices.Equal(got, want) {
 		t.Fatalf("built %v, want %v", got, want)
 	}
-	if *c.Static.LLMAPIKey != "k" || c.Static.LLMReasoningEffort != nil {
+	if *c.Static.LLMAPIKey != "k" {
 		t.Fatal("the process config was modified")
 	}
 }
 
 func TestOperationsProviderNone(t *testing.T) {
 	c := load(t, "HINDSIGHT_API_LLM_PROVIDER=none", "HINDSIGHT_API_REFLECT_LLM_PROVIDER=mock")
-	ops := Operations(c, func(*config.Config, *float64) (llm.Interface, error) { return nil, errors.New("unused") })
+	ops := Operations(c, func(string) (*llm.Provider, error) { return nil, errors.New("unused") })
 	if ops[0].LLM.Provider != "none" || ops[1].LLM.Provider != "none" || ops[2].LLM.Provider != "mock" {
 		t.Fatalf("providers %s %s %s", ops[0].LLM.Provider, ops[1].LLM.Provider, ops[2].LLM.Provider)
 	}
@@ -212,9 +200,8 @@ func TestProvidersAgainstFakeUpstream(t *testing.T) {
 			t.Setenv("GOOGLE_GEMINI_BASE_URL", up.URL)
 			c := load(t, "HINDSIGHT_API_LLM_PROVIDER="+tc.provider, "HINDSIGHT_API_LLM_MODEL=fake-model",
 				"HINDSIGHT_API_LLM_API_KEY=dummy", "HINDSIGHT_API_LLM_BASE_URL="+base)
-			ops := Operations(c, func(c *config.Config, timeout *float64) (llm.Interface, error) {
-				impl, _, _, err := providers.New(c, timeout, clock.Real{}, nil)
-				return impl, err
+			ops := Operations(c, func(op string) (*llm.Provider, error) {
+				return providers.LLM(c, op, clock.Real{}, nil)
 			})
 			rs := Check(context.Background(), ops)
 			allStatus(t, rs, tc.want, tc.want == Connected)

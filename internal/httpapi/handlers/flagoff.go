@@ -5,7 +5,6 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apiresp"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/binding"
@@ -104,9 +103,8 @@ func (s *Server) bankLLMHealth(w http.ResponseWriter, r *http.Request, b *bindin
 		return
 	}
 	rec := s.llmTrace()
-	ops := llmhealth.Operations(e.Config, func(c *config.Config, timeout *float64) (llm.Interface, error) {
-		impl, _, _, err := providers.New(c, timeout, e.Clock, rec)
-		return impl, err
+	ops := llmhealth.Operations(e.Config, func(op string) (*llm.Provider, error) {
+		return providers.LLM(e.Config, op, e.Clock, rec)
 	})
 	resp := apiresp.BankLlmHealthResponse{BankID: bankID, Operations: []apiresp.LlmOperationHealth{}}
 	for _, res := range llmhealth.Check(r.Context(), ops) {
