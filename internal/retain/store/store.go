@@ -15,6 +15,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/nkopylov/hindsight-go-port/internal/attachments"
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/documents/history"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
@@ -190,7 +191,7 @@ func (s *Store) upsertDocumentRow(ctx context.Context, c *tx.Conn, bankID, docum
 }
 
 func (s *Store) syncDocumentAttachments(ctx context.Context, c *tx.Conn, bankID, documentID, text string, filenames [][2]string) error {
-	referenced := extract.PlaceholderIDs(text)
+	referenced := attachments.PlaceholderIDs(text)
 	slices.Sort(referenced)
 	referenced = slices.Compact(referenced)
 	var restated [][2]string

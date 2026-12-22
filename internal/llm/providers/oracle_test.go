@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/oracle"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/openaicompat"
@@ -24,6 +25,11 @@ type pyOpLLM struct {
 	ReasoningEffort *string         `json:"reasoning_effort"`
 	ExtraBody       json.RawMessage `json:"extra_body"`
 	CacheAffinity   *string         `json:"cache_affinity"`
+	Timeout         *float64        `json:"timeout"`
+	MaxRetries      *int            `json:"max_retries"`
+	InitialBackoff  *float64        `json:"initial_backoff"`
+	MaxBackoff      *float64        `json:"max_backoff"`
+	SupportsVision  *bool           `json:"supports_vision"`
 }
 
 var opBase = []string{
@@ -33,7 +39,24 @@ var opBase = []string{
 }
 
 var opPrefixes = map[string]string{Retain: "RETAIN_", Reflect: "REFLECT_", Consolidation: "CONSOLIDATION_",
-	MentalModelRefresh: "MENTAL_MODEL_REFRESH_"}
+	MentalModelRefresh: "MENTAL_MODEL_REFRESH_", "vision": ""}
+
+func memberFor(c *config.Config, op string) member {
+	switch {
+	case op != "vision":
+		return primary(c, op)
+	case ownVision(&c.Static):
+		return vision(c)
+	}
+	return primary(c, Retain)
+}
+
+func show[T any](p *T) string {
+	if p == nil {
+		return "null"
+	}
+	return fmt.Sprint(*p)
+}
 
 func strOr(p *string, def string) string {
 	if p == nil {
@@ -78,7 +101,12 @@ func compareOps(t *testing.T, o *oracle.Pool, env []string) {
 		t.Fatalf("%v: Go refuses: %v", env, err)
 	}
 	for op := range opPrefixes {
-		s := &ForOperation(c, op).Static
+		m := memberFor(c, op)
+		s := &m.cfg.Static
+		p, err := m.provider(nil, clock.Real{}, nil)
+		if err != nil {
+			t.Fatalf("%v: %s: %v", env, op, err)
+		}
 		want := py[op]
 		baseURL := s.LLMBaseURL
 		if s.LLMProvider != "anthropic" {
@@ -102,6 +130,11 @@ func compareOps(t *testing.T, o *oracle.Pool, env []string) {
 			{"api_key", strOr(got.APIKey, ""), strOr(want.APIKey, "")},
 			{"reasoning_effort", strOr(got.ReasoningEffort, ""), strOr(want.ReasoningEffort, "")},
 			{"extra_body", extraText(got.ExtraBody), extraText(want.ExtraBody)},
+			{"timeout", show(m.defaults.Timeout), show(want.Timeout)},
+			{"max_retries", show(m.defaults.MaxRetries), show(want.MaxRetries)},
+			{"initial_backoff", show(m.defaults.InitialBackoff), show(want.InitialBackoff)},
+			{"max_backoff", show(m.defaults.MaxBackoff), show(want.MaxBackoff)},
+			{"supports_vision", show(p.SupportsVision()), show(want.SupportsVision)},
 			{"cache_affinity", affinity(got.CacheAffinity), affinity(want.CacheAffinity)},
 		} {
 			if d.g != d.w {
@@ -130,6 +163,10 @@ func TestOracleOperationLLMs(t *testing.T) {
 			"HINDSIGHT_API_REFLECT_LLM_EXTRA_BODY={\"b\": 2}", "HINDSIGHT_API_LLM_REASONING_EFFORT=low",
 			"HINDSIGHT_API_CONSOLIDATION_LLM_REASONING_EFFORT=high", "HINDSIGHT_API_RETAIN_LLM_CACHE_AFFINITY=none"},
 		{"HINDSIGHT_API_RETAIN_LLM_API_KEY=", "HINDSIGHT_API_RETAIN_LLM_MODEL=", "HINDSIGHT_API_REFLECT_LLM_API_KEY=r-key"},
+		{"HINDSIGHT_API_RETAIN_LLM_PROVIDER=groq", "HINDSIGHT_API_RETAIN_LLM_BASE_URL=http://retain/v1", "HINDSIGHT_API_VLM_PROVIDER=openrouter"},
+		{"HINDSIGHT_API_VLM_PROVIDER=ollama", "HINDSIGHT_API_LLM_VISION=true"},
+		{"HINDSIGHT_API_VLM_MODEL=eyes", "HINDSIGHT_API_LLM_VISION=false", "HINDSIGHT_API_VLM_TIMEOUT=7", "HINDSIGHT_API_VLM_MAX_RETRIES=0",
+			"HINDSIGHT_API_VLM_INITIAL_BACKOFF=0.5", "HINDSIGHT_API_VLM_MAX_BACKOFF=9"},
 	}
 	for _, extra := range fixed {
 		compareOps(t, o, append(append([]string{}, opBase...), extra...))
@@ -140,7 +177,7 @@ func TestOracleOperationLLMs(t *testing.T) {
 		"PROVIDER": {"openai", "groq", "openrouter", "ollama", "anthropic", ""}, "MODEL": {"m1", "m2", ""},
 		"BASE_URL": {"http://h1/v1", "http://h2/v1", ""}, "API_KEY": {"k1", "k2", ""},
 		"REASONING_EFFORT": {"low", "high", ""}, "CACHE_AFFINITY": {"auto", "none", "openai_prompt_cache_key", ""},
-		"EXTRA_BODY": {`{"x": 1}`, `{}`, `null`},
+		"EXTRA_BODY": {`{"x": 1}`, `{}`, `null`}, "TIMEOUT": {"5", "12.5"}, "MAX_RETRIES": {"0", "4"}, "VISION": {"true", "false"},
 	}
 	for i := range 150 {
 		env := append([]string{}, opBase...)
@@ -151,6 +188,12 @@ func TestOracleOperationLLMs(t *testing.T) {
 				}
 				vs := values[k]
 				env = append(env, fmt.Sprintf("HINDSIGHT_API_%sLLM_%s=%s", prefix, k, vs[r.IntN(len(vs))]))
+			}
+		}
+		for _, k := range append(keys, "TIMEOUT", "MAX_RETRIES", "VISION") {
+			if r.IntN(3) == 0 {
+				vs := values[k]
+				env = append(env, "HINDSIGHT_API_VLM_"+k+"="+vs[r.IntN(len(vs))])
 			}
 		}
 		if t.Failed() {

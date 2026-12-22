@@ -1,7 +1,11 @@
 package bedrock
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"slices"
+	"strconv"
+	"strings"
 
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/openaicompat"
@@ -150,7 +154,11 @@ func withCachedSystem(messages []any) []any {
 func (l *LLM) conversation(messages []any) (system, turns []any, err error) {
 	lead := 0
 	for lead < len(messages) && get(messages[lead], "role") == "system" {
-		system = append(system, l.blocks(get(messages[lead], "content"))...)
+		blocks, err := l.blocks(get(messages[lead], "content"))
+		if err != nil {
+			return nil, nil, err
+		}
+		system = append(system, blocks...)
 		lead++
 	}
 	if lead == len(messages) {
@@ -160,7 +168,10 @@ func (l *LLM) conversation(messages []any) (system, turns []any, err error) {
 	var role string
 	for _, m := range messages[lead:] {
 		from, _ := get(m, "role").(string)
-		blocks := l.blocks(get(m, "content"))
+		blocks, err := l.blocks(get(m, "content"))
+		if err != nil {
+			return nil, nil, err
+		}
 		switch from {
 		case "system":
 			from = "user"
@@ -193,23 +204,80 @@ func (l *LLM) conversation(messages []any) (system, turns []any, err error) {
 	return system, turns, nil
 }
 
-// blocks are the content blocks of a message's text or text parts; empty text has none.
-func (l *LLM) blocks(content any) (out []any) {
+// blocks are the content blocks of a message's text or parts; empty text has none.
+func (l *LLM) blocks(content any) (out []any, err error) {
 	if s, ok := content.(string); ok {
 		content = []any{object("text", s)}
 	}
 	parts, _ := content.([]any)
 	for _, part := range parts {
-		text, _ := get(part, "text").(string)
-		if text == "" {
+		var url any
+		switch get(part, "type") {
+		case "image_url":
+			url = get(get(part, "image_url"), "url")
+		case "file":
+			url = get(get(part, "file"), "file_data")
+		default:
+			text, _ := get(part, "text").(string)
+			if text == "" {
+				continue
+			}
+			out = append(out, object("text", text))
+			if get(part, "cache_control") != nil && l.model.class.Cache {
+				out = append(out, object("cachePoint", object("type", "default")))
+			}
 			continue
 		}
-		out = append(out, object("text", text))
-		if get(part, "cache_control") != nil && l.model.class.Cache {
-			out = append(out, object("cachePoint", object("type", "default")))
+		s, _ := url.(string)
+		block, err := mediaBlock(s)
+		if err != nil {
+			return nil, err
 		}
+		out = append(out, block)
 	}
-	return out
+	return out, nil
+}
+
+var documentFormats = map[string]string{
+	"application/pdf": "pdf", "text/csv": "csv", "application/msword": "doc", "application/vnd.ms-excel": "xls", "text/html": "html",
+	"text/plain": "txt", "text/markdown": "md",
+	"application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
+	"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":       "xlsx",
+}
+
+var (
+	videoFormats = []string{"mp4", "mov", "mkv", "webm", "flv", "mpeg", "mpg", "wmv", "3gp"}
+	imageFormats = []string{"png", "jpeg", "gif", "webp"}
+)
+
+// mediaBlock is an attachment's data URI as the image, video or document block its media type names.
+func mediaBlock(uri string) (*pyjson.OrderedMap, error) {
+	media, data, ok := llm.ParseDataURI(uri)
+	if !ok {
+		return nil, connectionError("Unsupported image type. Expected either image url or base64 encoded string")
+	}
+	source := object("bytes", data)
+	if strings.HasPrefix(media, "application") || strings.HasPrefix(media, "text") {
+		format := documentFormats[strings.ToLower(media)]
+		if format == "" {
+			return nil, connectionError("No supported extensions for MIME type: " + media + ". Supported formats: " +
+				"['pdf', 'csv', 'doc', 'docx', 'xls', 'xlsx', 'html', 'txt', 'md']")
+		}
+		sum := sha256.Sum256([]byte(data[:min(len(data), 64<<10)] + strconv.Itoa(len(data))))
+		name := "DocumentPDFmessages_" + hex.EncodeToString(sum[:])[:16] + "_" + format
+		return object("document", object("source", source, "format", format, "name", name)), nil
+	}
+	_, format, _ := strings.Cut(media, "/")
+	switch {
+	case slices.Contains(imageFormats, format):
+		return object("image", object("source", source, "format", format)), nil
+	case format == "3gp":
+		return object("video", object("source", source, "format", "three_gp")), nil
+	case slices.Contains(videoFormats, format):
+		return object("video", object("source", source, "format", format)), nil
+	}
+	return nil, connectionError("Unsupported image format: " + format + ". Supported formats: " +
+		"['mp4', 'mov', 'mkv', 'webm', 'flv', 'mpeg', 'mpg', 'wmv', '3gp', 'png', 'jpeg', 'gif', 'webp']")
 }
 
 func (l *LLM) inference(p llm.CallParams, e effort, fields *pyjson.OrderedMap) *pyjson.OrderedMap {

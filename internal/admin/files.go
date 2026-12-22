@@ -3,10 +3,8 @@ package admin
 import (
 	"context"
 	"fmt"
-	"regexp"
 	"slices"
 	"strings"
-	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 )
@@ -125,13 +123,6 @@ func moveBankFiles(ctx context.Context, c *tx.Conn, schema, bankID, oldPrefix, n
 	return moved, lost, err
 }
 
-const (
-	attachmentGrace      = 24 * time.Hour // a retain run inline has finished by then
-	inFlightRetainMargin = time.Hour      // attachments are stored before their retain is queued
-)
-
-var attachmentPlaceholder = regexp.MustCompile("⟦hs-att:([0-9a-f]{12})⟧")
-
 // refuseAttachmentsElsewhere fails when attachments of the bank ("" is every bank) have no bytes
 // in the database.
 func refuseAttachmentsElsewhere(ctx context.Context, c *tx.Conn, schema, bankID string) error {
@@ -141,70 +132,4 @@ func refuseAttachmentsElsewhere(ctx context.Context, c *tx.Conn, schema, bankID 
 		return err
 	}
 	return refuseMissing(refs)
-}
-
-// reclaimAttachments deletes the bank's attachments stored before the given time that their
-// document's text does not reference, with their files, and counts them (dryRun: only counts).
-func reclaimAttachments(ctx context.Context, c *tx.Conn, schema, bankID string, before time.Time, dryRun bool) (int64, error) {
-	attachments := storeTable(schema, "attachments")
-	var inFlight *time.Time
-	if err := c.QueryRow(ctx, "SELECT MIN(created_at) FROM "+storeTable(schema, "async_operations")+" "+
-		"WHERE bank_id = $1 AND status IN ('pending', 'processing') "+
-		"AND operation_type IN ('retain', 'batch_retain', 'file_convert_retain')", bankID).Scan(&inFlight); err != nil {
-		return 0, err
-	}
-	if inFlight != nil {
-		if t := inFlight.Add(-inFlightRetainMargin); t.Before(before) {
-			before = t
-		}
-	}
-	docs, err := queryStrings(ctx, c, "SELECT DISTINCT document_id FROM "+attachments+" WHERE bank_id = $1 AND created_at < $2", bankID, before)
-	if err != nil {
-		return 0, err
-	}
-	const unreferenced = " WHERE bank_id = $1 AND document_id = $2 AND created_at < $3 AND NOT (short_id = ANY($4::text[]))"
-	var removed int64
-	for _, doc := range docs {
-		var exists bool
-		var text *string
-		if err := c.QueryRow(ctx, "SELECT count(*) > 0, max(original_text) FROM "+storeTable(schema, "documents")+
-			" WHERE bank_id = $1 AND id = $2", bankID, doc).Scan(&exists, &text); err != nil {
-			return removed, err
-		}
-		if exists && text == nil {
-			continue // what the document shows cannot be told
-		}
-		shown := []string{}
-		if text != nil {
-			for _, m := range attachmentPlaceholder.FindAllStringSubmatch(*text, -1) {
-				shown = append(shown, m[1])
-			}
-		}
-		if dryRun {
-			var n int64
-			if err := c.QueryRow(ctx, "SELECT count(*) FROM "+attachments+unreferenced, bankID, doc, before, shown).Scan(&n); err != nil {
-				return removed, err
-			}
-			removed += n
-			continue
-		}
-		var n int
-		err := c.Transaction(ctx, func(ctx context.Context) error {
-			keys, err := queryStrings(ctx, c, "DELETE FROM "+attachments+unreferenced+" RETURNING storage_key", bankID, doc, before, shown)
-			if err != nil || len(keys) == 0 {
-				return err
-			}
-			n = len(keys)
-			_, err = c.Exec(ctx, "DELETE FROM "+storeTable(schema, "file_storage")+
-				" WHERE (storage_key = ANY($2::text[]) OR "+chunkBase+" = ANY($2::text[]))"+
-				" AND NOT EXISTS (SELECT 1 FROM "+attachments+" a WHERE a.bank_id = $1 AND a.storage_key IN (file_storage.storage_key, "+
-				"regexp_replace(file_storage.storage_key, '#chunk=[0-9]+$', '')))", bankID, keys)
-			return err
-		})
-		if err != nil {
-			return removed, err
-		}
-		removed += int64(n)
-	}
-	return removed, nil
 }

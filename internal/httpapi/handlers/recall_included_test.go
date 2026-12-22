@@ -18,7 +18,7 @@ func TestIncludedSourceFactsTruncated(t *testing.T) {
 		{"searched", pipeline.Result{}, new(bool)},
 	} {
 		var resp apiresp.RecallResponse
-		if err := includedResponse(&resp, req, &c.res); err != nil {
+		if err := (&recaller{}).included(t.Context(), &resp, req, &c.res); err != nil {
 			t.Fatal(err)
 		}
 		if (resp.SourceFactsTruncated == nil) != (c.want == nil) ||

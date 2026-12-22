@@ -5,10 +5,10 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"strings"
 	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/attachments"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
@@ -38,7 +38,6 @@ const recallPath = "/v1/default/banks/{bank_id}/memories/recall"
 type recaller struct {
 	s         *Server
 	svc       *pipeline.Service
-	store     *pg.Store
 	admission *admission.Controller
 }
 
@@ -51,7 +50,7 @@ func (s *Server) registerRecall() error {
 		return err
 	}
 	e := s.d.Engine
-	rc := &recaller{s: s, svc: svc, store: pg.New(e.Names), admission: admission.FromConfig(&e.Config.Static)}
+	rc := &recaller{s: s, svc: svc, admission: admission.FromConfig(&e.Config.Static)}
 	return s.Handle(http.MethodPost, recallPath, rc.recall)
 }
 
@@ -207,11 +206,11 @@ func (rc *recaller) recall(w http.ResponseWriter, r *http.Request, b *binding.Bo
 	for _, f := range res.Facts {
 		resp.Results = append(resp.Results, recallResult(f))
 	}
-	if err := rc.attachments(r.Context(), req.RC, bankID, res); err != nil {
+	if err := rc.attach(r.Context(), req.RC, bankID, res, &resp); err != nil {
 		writeRecallError(w, r, bankID, err)
 		return
 	}
-	if err := includedResponse(&resp, req, res); err != nil {
+	if err := rc.included(r.Context(), &resp, req, res); err != nil {
 		writeRecallError(w, r, bankID, err)
 		return
 	}
@@ -225,43 +224,21 @@ func (rc *recaller) recall(w http.ResponseWriter, r *http.Request, b *binding.Bo
 	writeModel(w, resp)
 }
 
-// attachments makes the reads that resolve the results' attachments: the bank profile, each
-// result's attachment ids and, with observations among them, the bank's attachment probe.
-// Resolving attachment rows is not ported, so finding any is an error.
-func (rc *recaller) attachments(ctx context.Context, reqCtx *engine.RequestContext, bankID string, res *pipeline.Result) error {
-	if len(res.Facts) == 0 {
-		return nil
-	}
-	ctx, err := rc.s.d.Engine.Authenticate(ctx, reqCtx)
-	if err != nil {
-		return err
-	}
+// attach adds to each result the attachments its memory came from.
+func (rc *recaller) attach(ctx context.Context, reqCtx *engine.RequestContext, bankID string, res *pipeline.Result, resp *apiresp.RecallResponse) error {
 	var ids, observations []string
-	seen := map[string]bool{}
 	for _, f := range res.Facts {
-		if !seen[f.ID] {
-			seen[f.ID] = true
-			ids = append(ids, f.ID)
-		}
+		ids = append(ids, f.ID)
 		if f.FactType == "observation" {
 			observations = append(observations, f.ID)
 		}
 	}
-	p, err := rc.s.banks.GetProfile(ctx, reqCtx, bankID)
-	if err != nil || p == nil {
-		return err
-	}
-	c, err := rc.s.d.Engine.Pool.Acquire(ctx)
+	found, err := rc.s.attachments().ForMemories(ctx, reqCtx, bankID, ids, observations)
 	if err != nil {
 		return err
 	}
-	defer c.Release()
-	found, err := rc.store.RecallAttachmentRefs(ctx, c.Conn, bankID, ids, observations)
-	if err != nil {
-		return err
-	}
-	if found {
-		return errors.New("recall: resolving memory attachments is not implemented")
+	for i, f := range res.Facts {
+		resp.Results[i].Attachments = attachmentModels(bankID, found[f.ID])
 	}
 	return nil
 }
@@ -346,11 +323,9 @@ func includeOptions(req *pipeline.Request, inc *binding.Model) {
 	}
 }
 
-var attachmentPlaceholder = regexp.MustCompile(`⟦hs-att:[0-9a-f]{12}⟧`)
-
 // includedResponse adds the entities, chunks and source facts of res to resp, and the facts'
-// entity names and source fact ids. Resolving the attachments a chunk names is not ported.
-func includedResponse(resp *apiresp.RecallResponse, req pipeline.Request, res *pipeline.Result) error {
+// entity names and source fact ids.
+func (rc *recaller) included(ctx context.Context, resp *apiresp.RecallResponse, req pipeline.Request, res *pipeline.Result) error {
 	for i, f := range res.Facts {
 		if f.Entities != nil {
 			e := append([]string{}, f.Entities...)
@@ -362,12 +337,26 @@ func includedResponse(resp *apiresp.RecallResponse, req pipeline.Request, res *p
 		}
 	}
 	if len(res.Chunks) > 0 {
+		var ids []string
+		for _, c := range res.Chunks {
+			ids = append(ids, attachments.PlaceholderIDs(c.Text)...)
+		}
+		found, err := rc.s.attachments().Resolve(ctx, req.RC, req.BankID, ids)
+		if err != nil {
+			return err
+		}
 		chunks := &apiresp.Map[apiresp.ChunkData]{}
 		for _, c := range res.Chunks {
-			if attachmentPlaceholder.MatchString(c.Text) {
-				return errors.New("recall: resolving chunk attachments is not implemented")
+			var own []pg.Attachment
+			seen := map[string]bool{}
+			for _, id := range attachments.PlaceholderIDs(c.Text) {
+				if a, ok := found[id]; ok && !seen[id] {
+					seen[id] = true
+					own = append(own, a)
+				}
 			}
-			chunks.Set(c.ID, apiresp.ChunkData{ID: c.ID, Text: c.Text, ChunkIndex: c.Index, Truncated: c.Truncated})
+			chunks.Set(c.ID, apiresp.ChunkData{ID: c.ID, Text: c.Text, ChunkIndex: c.Index, Truncated: c.Truncated,
+				Attachments: attachmentModels(req.BankID, own)})
 		}
 		resp.Chunks = chunks
 	}

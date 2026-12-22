@@ -43,8 +43,8 @@ func TestKeySegment(t *testing.T) {
 		"é":       "%C3%A9",
 		"100%":    "100%25",
 	} {
-		if got := keySegment(in); got != want {
-			t.Errorf("keySegment(%q) = %q, want %q", in, got, want)
+		if got := KeySegment(in); got != want {
+			t.Errorf("KeySegment(%q) = %q, want %q", in, got, want)
 		}
 	}
 	if got := likePattern("t/a_b%c!d"); got != "t/a!_b!%c!!d" {

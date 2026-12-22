@@ -1,0 +1,143 @@
+{
+ "args": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "image_url",
+      "image_url": {
+       "url": "data:image/x-odd+xml;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+      }
+     },
+     {
+      "type": "text",
+      "text": "look"
+     }
+    ]
+   }
+  ],
+  "max_retries": 2,
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "anthropic",
+   "HINDSIGHT_API_LLM_API_KEY": "test-key",
+   "HINDSIGHT_API_LLM_BASE_URL": "{url}",
+   "HINDSIGHT_API_LLM_MODEL": "m"
+  },
+  "replies": [
+   {
+    "body": {
+     "id": "msg_1",
+     "type": "message",
+     "role": "assistant",
+     "model": "m",
+     "content": [
+      {
+       "type": "text",
+       "text": "ok"
+      }
+     ],
+     "stop_reason": "end_turn",
+     "usage": {
+      "input_tokens": 90,
+      "output_tokens": 36
+     }
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": "ok",
+  "usage": {
+   "input_tokens": 90,
+   "output_tokens": 36,
+   "total_tokens": 126,
+   "cached_tokens": 0,
+   "thoughts_tokens": 0
+  },
+  "error": null,
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/v1/messages",
+    "headers": {
+     "anthropic-version": "2026-10-21",
+     "authorization": "Bearer test-key",
+     "content-type": "application/json"
+    },
+    "body": {
+     "max_tokens": 64000,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "image",
+         "source": {
+          "type": "base64",
+          "media_type": "image/x-odd+xml",
+          "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+         }
+        },
+        {
+         "type": "text",
+         "text": "look"
+        }
+       ]
+      }
+     ],
+     "model": "m",
+     "system": [
+      {
+       "type": "text",
+       "text": "You extract facts.",
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "sleeps": [],
+  "records": [
+   {
+    "provider": "anthropic",
+    "model": "m",
+    "scope": "memory",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "image_url",
+        "image_url": {
+         "url": "data:image/x-odd+xml;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+        }
+       },
+       {
+        "type": "text",
+        "text": "look"
+       }
+      ]
+     }
+    ],
+    "response_content": "ok",
+    "finish_reason": "end_turn",
+    "input_tokens": 90,
+    "output_tokens": 36,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0,
+    "error": null
+   }
+  ]
+ }
+}

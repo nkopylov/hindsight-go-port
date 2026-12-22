@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 
+	"github.com/nkopylov/hindsight-go-port/internal/attachments"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apiresp"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/binding"
@@ -12,6 +13,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/extract"
+	"github.com/nkopylov/hindsight-go-port/internal/retain/runtime"
 )
 
 const (
@@ -77,15 +79,13 @@ func (rr *retainer) dryRun(w http.ResponseWriter, r *http.Request, b *binding.Bo
 		return
 	}
 	field := func(k string) any { v, _ := m.Fields.Get(k); return v }
-	content, isStr := field("content").(string)
-	if !isStr {
-		errmap.Write(w, errmap.New(http.StatusBadRequest, blockContentRefusal))
-		return
-	}
 	fail := func(err error) {
 		var ve *engine.ErrValue
 		var pe *pyval.Exception
+		var blind *runtime.VisionNotSupportedError
 		switch {
+		case errors.As(err, &blind):
+			errmap.Write(w, errmap.New(http.StatusUnprocessableEntity, blind.Msg))
 		case errors.As(err, &ve):
 			errmap.Write(w, errmap.New(http.StatusBadRequest, ve.Msg))
 		case errors.As(err, &pe) && pe.Class == "ValueError":
@@ -155,12 +155,31 @@ func (rr *retainer) dryRun(w http.ResponseWriter, r *http.Request, b *binding.Bo
 	if v, ok := overrides["llm_output_language"].(string); ok {
 		xs.Prompt.OutputLanguage = v
 	}
+	content, err := rr.s.canonicalContent(field("content"), nil, "content", "content")
+	var loaded attachments.Source
+	if err == nil && len(content.Attachments) > 0 {
+		err = rr.rt.RequireVision()
+		m := attachments.InMemory{}
+		for _, a := range content.Attachments {
+			l := attachments.Loaded{MediaType: a.MediaType, Data: a.Data, Kind: a.Kind}
+			if a.Filename != nil {
+				l.Filename = *a.Filename
+			}
+			m[a.ShortID()] = l
+		}
+		loaded = m
+	}
+	if err != nil {
+		fail(err)
+		return
+	}
 	ctxText, _ := field("context").(string)
-	c := extract.Content{Content: content, Context: ctxText}
+	c := extract.Content{Content: content.Text, Context: ctxText}
 	if ts, ok := field("timestamp").(binding.DateTime); ok {
 		c.EventDate = zonedOf(ts)
 	}
-	x := &extract.Extractor{LLM: rr.rt.LLM, Provider: rr.rt.LLM.Name, Model: rr.rt.LLM.Model, Settings: xs}
+	x := &extract.Extractor{LLM: rr.rt.LLM, Provider: rr.rt.LLM.Name, Model: rr.rt.LLM.Model, Settings: xs,
+		Attachments: loaded, Vision: rr.rt.Vision}
 	out := apiresp.DryRunExtractionResult{Facts: []apiresp.ExtractedFact{}, Chunks: []apiresp.ExtractionChunk{}}
 
 	if xs.Mode == "chunks" {
@@ -170,15 +189,19 @@ func (rr *retainer) dryRun(w http.ResponseWriter, r *http.Request, b *binding.Bo
 			return
 		}
 		counts := make([]int, len(got.Chunks))
+		texts := make([]string, len(got.Chunks))
 		for i, ch := range got.Chunks {
-			counts[i] = ch.FactCount
-			out.Chunks = append(out.Chunks, apiresp.ExtractionChunk{Text: ch.ChunkText, FactCount: ch.FactCount})
+			counts[i], texts[i] = ch.FactCount, ch.ChunkText
+		}
+		shown := attachments.SplitOccurrences(texts, content.Occurrences)
+		for i, text := range texts {
+			out.Chunks = append(out.Chunks, apiresp.ExtractionChunk{Text: attachments.DescribeOccurrences(text, shown[i]), FactCount: counts[i]})
 		}
 		chunkOf := chunkOfFacts(counts, len(got.Facts))
 		for i, f := range got.Facts {
 			out.Facts = append(out.Facts, apiresp.ExtractedFact{Text: f.FactText, FactType: f.FactType,
 				OccurredStart: isoOrNil(f.OccurredStart), OccurredEnd: isoOrNil(f.OccurredEnd), Entities: nonNil(f.Entities),
-				ChunkIndex: chunkOf[i], Attachments: []apiresp.ExtractedFactAttachment{}})
+				ChunkIndex: chunkOf[i], Attachments: factAttachments(shown, chunkOf[i], nil)})
 		}
 		writeModel(w, out)
 		return
@@ -193,19 +216,40 @@ func (rr *retainer) dryRun(w http.ResponseWriter, r *http.Request, b *binding.Bo
 		return
 	}
 	counts := make([]int, len(got.Chunks))
+	texts := make([]string, len(got.Chunks))
 	for i, ch := range got.Chunks {
-		counts[i] = ch.FactCount
-		out.Chunks = append(out.Chunks, apiresp.ExtractionChunk{Text: ch.Text, FactCount: ch.FactCount})
+		counts[i], texts[i] = ch.FactCount, ch.Text
+	}
+	shown := attachments.SplitOccurrences(texts, content.Occurrences)
+	for i, text := range texts {
+		out.Chunks = append(out.Chunks, apiresp.ExtractionChunk{Text: attachments.DescribeOccurrences(text, shown[i]), FactCount: counts[i]})
 	}
 	chunkOf := chunkOfFacts(counts, len(got.Facts))
 	for i, f := range got.Facts {
 		out.Facts = append(out.Facts, apiresp.ExtractedFact{Text: f.Fact, FactType: f.FactType, OccurredStart: f.OccurredStart,
 			OccurredEnd: f.OccurredEnd, Entities: nonNil(f.Entities), ChunkIndex: chunkOf[i],
-			Attachments: []apiresp.ExtractedFactAttachment{}})
+			Attachments: factAttachments(shown, chunkOf[i], append([]any{}, f.FromAttachments...))})
 	}
 	out.Usage = apiresp.TokenUsage{InputTokens: int(usage.InputTokens), OutputTokens: int(usage.OutputTokens),
 		TotalTokens: int(usage.TotalTokens), CachedTokens: int(usage.CachedTokens), ThoughtsTokens: int(usage.ThoughtsTokens)}
 	writeModel(w, out)
+}
+
+// factAttachments are the attachments a fact came from: those of its chunk that numbers (1-based)
+// name, or all of them when numbers is nil.
+func factAttachments(shown [][]attachments.Occurrence, chunk *int, numbers []any) []apiresp.ExtractedFactAttachment {
+	out := []apiresp.ExtractedFactAttachment{}
+	if chunk == nil {
+		return out
+	}
+	own := shown[*chunk]
+	if numbers != nil {
+		own = attachments.SelectOccurrences(numbers, own)
+	}
+	for _, o := range own {
+		out = append(out, apiresp.ExtractedFactAttachment{BlockIndex: o.Block, Type: o.Kind, MediaType: o.MediaType})
+	}
+	return out
 }
 
 func isoOrNil(z *pyiso.Zoned) *string {
