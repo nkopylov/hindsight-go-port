@@ -2,15 +2,16 @@ package middleware
 
 import (
 	"bytes"
-	"compress/gzip"
 	"net/http"
 	"strconv"
 	"strings"
 	"sync"
+
+	"github.com/klauspost/compress/gzip"
 )
 
 var gzipWriters = sync.Pool{New: func() any {
-	zw, _ := gzip.NewWriterLevel(nil, gzip.BestCompression)
+	zw, _ := gzip.NewWriterLevel(nil, gzip.DefaultCompression)
 	return zw
 }}
 
@@ -41,7 +42,7 @@ func (b *bufferWriter) Write(p []byte) (int, error) {
 	return b.body.Write(p)
 }
 
-// GZip compresses complete responses of at least minSize bytes (level 9) when Accept-Encoding
+// GZip compresses complete responses of at least minSize bytes when Accept-Encoding
 // contains "gzip"; such a response gets "Vary: Accept-Encoding" whether or not it is compressed.
 // A response that already has Content-Encoding, a 206 and excluded media types pass untouched. A
 // negative minSize turns the middleware off.

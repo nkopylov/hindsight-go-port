@@ -62,7 +62,11 @@ func (s *Store) GraphSeedsSQL(ctx context.Context, q GraphSeedsQuery) (Statement
         SELECT * FROM (
             SELECT id, text, context, event_date, occurred_start, occurred_end,
                    mentioned_at, fact_type, document_id, chunk_id, tags, proof_count,
-                   1 - (embedding <=> $1::vector) AS similarity
+                   1 - distance AS similarity
+            FROM (
+            SELECT id, text, context, event_date, occurred_start, occurred_end,
+                   mentioned_at, fact_type, document_id, chunk_id, tags, proof_count,
+                   embedding <=> $1::vector AS distance
             FROM ` + s.Table(ctx, "memory_units") + `
             WHERE bank_id = $2
               AND embedding IS NOT NULL
@@ -70,8 +74,9 @@ func (s *Store) GraphSeedsSQL(ctx context.Context, q GraphSeedsQuery) (Statement
               ` + tagsClause + `
               ` + groupsClause + `
               ` + window + `
-            ORDER BY embedding <=> $1::vector
+            ORDER BY distance
             LIMIT $5
+            ) by_distance
         ) nearest
         WHERE similarity >= $4
         ORDER BY similarity DESC

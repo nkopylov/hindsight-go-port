@@ -9,7 +9,6 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
-	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 	"github.com/nkopylov/hindsight-go-port/prompts"
 )
 
@@ -199,17 +198,17 @@ func notStrInstance(v any) error {
 	return &Error{Class: "TypeError", Msg: "'" + pyval.TypeName(v) + "' object is not an instance of 'str'"}
 }
 
-func countStr(enc *tokenizer.Encoding, v any) (int, error) {
+func countStr(count func(string) int, v any) (int, error) {
 	s, ok := v.(string)
 	if !ok {
 		return 0, notStrInstance(v)
 	}
-	return enc.Count(s), nil
+	return count(s), nil
 }
 
 // CountMessagesTokens estimates the tokens of a conversation: text contents, text parts and the
 // arguments of tool calls. Messages are JSON values as pyjson decodes them.
-func CountMessagesTokens(enc *tokenizer.Encoding, messages []any) (int, error) {
+func CountMessagesTokens(count func(string) int, messages []any) (int, error) {
 	total := 0
 	for _, msg := range messages {
 		content, err := pyval.Get(msg, "content", nil)
@@ -221,12 +220,12 @@ func CountMessagesTokens(enc *tokenizer.Encoding, messages []any) (int, error) {
 		}
 		switch c := content.(type) {
 		case string:
-			total += enc.Count(c)
+			total += count(c)
 		case []any:
 			for _, part := range c {
 				if pm, ok := part.(*pyjson.OrderedMap); ok {
 					if t, ok := get(pm, "text").(string); ok {
-						total += enc.Count(t)
+						total += count(t)
 					}
 				}
 			}
@@ -256,7 +255,7 @@ func CountMessagesTokens(enc *tokenizer.Encoding, messages []any) (int, error) {
 			if !ok {
 				args = ""
 			}
-			n, err := countStr(enc, args)
+			n, err := countStr(count, args)
 			if err != nil {
 				return 0, err
 			}

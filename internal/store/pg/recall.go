@@ -158,11 +158,14 @@ func (s *Store) SemanticBM25SQL(ctx context.Context, q SemanticBM25Query) (State
 	return Statement{SQL: strings.Join(arms, "\nUNION ALL\n"), Args: append(args, filterArgs...)}, nil
 }
 
+// semanticArm reads each embedding once: with the similarity next to an ORDER BY on the distance
+// Postgres fetches and compares every vector twice.
 func semanticArm(table, factType string, fetch int, minSimilarity float64, tagsClause, groupsClause, extra string) string {
 	return "(SELECT * FROM (SELECT " + recallCols + "," +
-		"        1 - (embedding <=> $1::vector) AS similarity," +
+		"        1 - distance AS similarity," +
 		"        NULL::float AS bm25_score," +
 		"        'semantic' AS source" +
+		" FROM (SELECT " + recallCols + ", embedding <=> $1::vector AS distance" +
 		" FROM " + table +
 		" WHERE bank_id = $2" +
 		"   AND fact_type = '" + factType + "'" +
@@ -170,8 +173,8 @@ func semanticArm(table, factType string, fetch int, minSimilarity float64, tagsC
 		"   " + tagsClause +
 		"   " + groupsClause +
 		"   " + extra +
-		" ORDER BY embedding <=> $1::vector" +
-		fmt.Sprintf(" LIMIT %d) AS semantic_%s", fetch, factType) +
+		" ORDER BY distance" +
+		fmt.Sprintf(" LIMIT %d) AS nearest) AS semantic_%s", fetch, factType) +
 		" WHERE similarity >= " + pyfmt.FloatRepr(minSimilarity) +
 		" ORDER BY similarity DESC)"
 }
@@ -384,8 +387,8 @@ func (s *Store) searchSemanticBM25(ctx context.Context, c *tx.Conn, st *config.S
 	return out, nil
 }
 
-// RecallUnified runs every recall arm: the dense + keyword UNION and then the temporal arm on one
-// connection, released before the graph arm runs once per fact type, in parallel, on conns.
+// RecallUnified runs every recall arm: the dense + keyword UNION first, then, in parallel on conns,
+// the temporal arm and the graph arm once per fact type.
 func (s *Store) RecallUnified(ctx context.Context, conns recall.Conns, st *config.StaticConfig, q recall.UnifiedQuery, graph recall.GraphRetriever) (map[string]*recall.Arms, error) {
 	var seedMin *float64
 	if q.EnableGraph {
@@ -394,15 +397,20 @@ func (s *Store) RecallUnified(ctx context.Context, conns recall.Conns, st *confi
 		}
 		seedMin = &st.GraphSeedMinSimilarity
 	}
-	sem, temporalByType, err := s.denseAndTemporal(ctx, conns, st, q, seedMin)
+	sem, err := s.dense(ctx, conns, st, q, seedMin)
 	if err != nil {
 		return nil, err
 	}
+	var temporalByType map[string][]*recall.RetrievalResult
+	var temporalErr error
+	var wg sync.WaitGroup
+	if q.TemporalWindow != nil {
+		wg.Go(func() { temporalByType, temporalErr = s.temporal(ctx, conns, q) })
+	}
 	graphByType := make(map[string][]*recall.RetrievalResult, len(q.FactTypes))
+	lists := make([][]*recall.RetrievalResult, len(q.FactTypes))
+	errs := make([]error, len(q.FactTypes))
 	if q.EnableGraph {
-		lists := make([][]*recall.RetrievalResult, len(q.FactTypes))
-		errs := make([]error, len(q.FactTypes))
-		var wg sync.WaitGroup
 		for i, ft := range q.FactTypes {
 			wg.Add(1)
 			go func() {
@@ -420,10 +428,15 @@ func (s *Store) RecallUnified(ctx context.Context, conns recall.Conns, st *confi
 				})
 			}()
 		}
-		wg.Wait()
-		if err := errors.Join(errs...); err != nil {
-			return nil, err
-		}
+	}
+	wg.Wait()
+	if temporalErr != nil {
+		return nil, temporalErr
+	}
+	if err := errors.Join(errs...); err != nil {
+		return nil, err
+	}
+	if q.EnableGraph {
 		for i, ft := range q.FactTypes {
 			graphByType[ft] = lists[i]
 		}
@@ -440,20 +453,22 @@ func (s *Store) RecallUnified(ctx context.Context, conns recall.Conns, st *confi
 	return out, nil
 }
 
-func (s *Store) denseAndTemporal(ctx context.Context, conns recall.Conns, st *config.StaticConfig, q recall.UnifiedQuery, seedMin *float64) (map[string]*semanticBM25, map[string][]*recall.RetrievalResult, error) {
+func (s *Store) dense(ctx context.Context, conns recall.Conns, st *config.StaticConfig, q recall.UnifiedQuery, seedMin *float64) (map[string]*semanticBM25, error) {
 	c, release, err := conns.Acquire(ctx)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	defer release()
-	sem, err := s.searchSemanticBM25(ctx, c, st, q, seedMin)
+	return s.searchSemanticBM25(ctx, c, st, q, seedMin)
+}
+
+func (s *Store) temporal(ctx context.Context, conns recall.Conns, q recall.UnifiedQuery) (map[string][]*recall.RetrievalResult, error) {
+	c, release, err := conns.Acquire(ctx)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
-	if q.TemporalWindow == nil {
-		return sem, nil, nil
-	}
-	temporalByType, err := s.searchTemporal(ctx, c, TemporalQuery{
+	defer release()
+	return s.searchTemporal(ctx, c, TemporalQuery{
 		QueryEmbedding: q.QueryEmbedding,
 		BankID:         q.BankID,
 		FactTypes:      q.FactTypes,
@@ -462,8 +477,4 @@ func (s *Store) denseAndTemporal(ctx context.Context, conns recall.Conns, st *co
 		Threshold:      q.TemporalSemanticThreshold,
 		RecallFilter:   RecallFilter(q.Filter),
 	}, q.Limit)
-	if err != nil {
-		return nil, nil, err
-	}
-	return sem, temporalByType, nil
 }
