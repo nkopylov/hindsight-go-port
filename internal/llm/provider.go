@@ -18,7 +18,9 @@ type Provider struct {
 	StrictSchema bool
 	Permits      *Permits
 	Recorder     Recorder
-	chain        *chain
+	// Vision is HINDSIGHT_API_LLM_VISION: whether the model reads images, nil to ask Impl.
+	Vision *bool
+	chain  *chain
 }
 
 // Params resolves a request: per-call values win, then the provider defaults, then 10 retries,
@@ -96,6 +98,33 @@ func (p *Provider) acquire(ctx context.Context, scope string) (func(), error) {
 		return func() {}, nil
 	}
 	return p.Permits.Acquire(ctx, scope)
+}
+
+// SupportsVision reports whether images may be sent to the model, nil when unknown. A chain may send a
+// call to any member, so one that cannot read them, or one unknown, decides for all.
+func (p *Provider) SupportsVision() *bool {
+	if p.chain == nil {
+		if p.Vision != nil {
+			return p.Vision
+		}
+		if v, ok := p.Impl.(VisionReporter); ok {
+			return v.SupportsVision()
+		}
+		return nil
+	}
+	known := true
+	for _, m := range p.chain.members {
+		switch v := m.SupportsVision(); {
+		case v == nil:
+			known = false
+		case !*v:
+			return v
+		}
+	}
+	if !known {
+		return nil
+	}
+	return &known
 }
 
 // VerifyConnection runs the implementation's startup probe.

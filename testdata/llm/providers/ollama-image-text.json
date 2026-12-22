@@ -1,0 +1,114 @@
+{
+ "args": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "image_url",
+      "image_url": {
+       "url": "data:image/x-odd+xml;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+      }
+     },
+     {
+      "type": "text",
+      "text": "look"
+     }
+    ]
+   }
+  ],
+  "max_retries": 2,
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "ollama",
+   "HINDSIGHT_API_LLM_BASE_URL": "{url}/v1",
+   "HINDSIGHT_API_LLM_MODEL": "m",
+   "HINDSIGHT_API_LLM_OLLAMA_NUM_CTX": "8192"
+  },
+  "replies": [
+   {
+    "body": {
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "done": true,
+     "done_reason": "stop",
+     "prompt_eval_count": 9,
+     "eval_count": 3
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": "ok",
+  "usage": {
+   "input_tokens": 9,
+   "output_tokens": 3,
+   "total_tokens": 12,
+   "cached_tokens": 0,
+   "thoughts_tokens": 0
+  },
+  "error": null,
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/api/chat",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.4.0"
+    },
+    "body": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "You extract facts."
+      },
+      {
+       "role": "user",
+       "content": "look",
+       "images": [
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+       ]
+      }
+     ],
+     "model": "m",
+     "options": {
+      "num_batch": 512,
+      "num_ctx": 8192
+     },
+     "stream": false,
+     "think": false
+    }
+   }
+  ],
+  "sleeps": [],
+  "records": [
+   {
+    "provider": "ollama",
+    "model": "m",
+    "scope": "memory",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": "look"
+     }
+    ],
+    "response_content": "ok",
+    "finish_reason": "stop",
+    "input_tokens": 9,
+    "output_tokens": 3,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0,
+    "error": null
+   }
+  ]
+ }
+}

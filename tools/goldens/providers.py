@@ -87,6 +87,44 @@ def structured(name, env, answer):
     yield f"{name}-bad-json-exhausted", {**RETAIN, "env": env, "max_retries": 1, "replies": [answer("no facts found")]}
 
 
+# A 1x1 PNG and the start of a PDF, as retain hands attachments to a provider.
+PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+PDF = "JVBERi0xLjQK"
+
+
+def image(media="image/png", data=PNG):
+    return {"type": "image_url", "image_url": {"url": f"data:{media};base64,{data}"}}
+
+
+def document(media="application/pdf", data=PDF, **more):
+    return {"type": "file", "file": {"file_data": f"data:{media};base64,{data}", **more}}
+
+
+def text(value):
+    return {"type": "text", "text": value}
+
+
+def parts(*content):
+    return [MESSAGES[0], {"role": "user", "content": list(content)}]
+
+
+def attachments(name, env, answer, **more):
+    """A retain of a chunk that carries attachments: soft and strict, images only, a document and a re-ask."""
+    retain = {**RETAIN, "env": env, "replies": [answer(FACTS)], **more}
+    mixed = parts(text("Anna sent this:\n\n"), image(), text("\n\nand Вчера шёл дождь."))
+    yield f"{name}-image-soft", {**retain, "messages": mixed, "strict": False}
+    yield f"{name}-image-strict", {**retain, "messages": mixed, "strict": True}
+    yield f"{name}-image-only", {**retain, "messages": parts(image()), "strict": False}
+    yield f"{name}-image-json-word", {**retain, "messages": parts(text("a json file"), image()), "strict": False}
+    yield f"{name}-image-no-system", {**retain, "messages": mixed[1:], "strict": False}
+    yield f"{name}-image-text", {**CALL, "env": env, "messages": parts(image("image/x-odd+xml"), text("look")), "replies": [answer("ok")], **more}
+    yield f"{name}-image-url", {**CALL, "env": env, "max_retries": 0, "replies": [answer("ok")], **more,
+                                "messages": parts(text("look"), {"type": "image_url", "image_url": {"url": "not-a-data-uri"}})}
+    yield f"{name}-document", {**retain, "messages": parts(text("see"), document(), document("text/plain", "aGk=", filename="note é.txt")), "strict": False}
+    reask = [*mixed, {"role": "assistant", "content": "[]"}, {"role": "user", "content": "Again."}]
+    yield f"{name}-image-reask", {**retain, "messages": reask, "strict": False}
+
+
 def openai_error(code, message):
     return {"error": {"message": message, "type": "server_error", "code": None}}
 
@@ -125,6 +163,7 @@ def responses():
         P + "EXTRA_BODY": '{"text": {"verbosity": "low"}, "reasoning": {"summary": "auto"}, "max_output_tokens": 9}',
     }, "strict": True, "replies": [facts]}
     yield f"{name}-no-key", {"env": {P + "PROVIDER": name}, "messages": MESSAGES, "replies": [ok]}
+    yield from attachments(name, env, answer)
 
 
 def fireworks():
@@ -144,6 +183,7 @@ def fireworks():
                                                  P + "DEFAULT_HEADERS": '{"X-Team": "memory"}', P + "EXTRA_BODY": '{"top_k": 5}'},
                                "strict": True, "replies": [answer(FACTS)]}
     yield f"{name}-no-key", {"env": {P + "PROVIDER": name}, "messages": MESSAGES, "replies": [ok]}
+    yield from attachments(name, env, answer)
 
 
 def google_error(code, message):
@@ -196,6 +236,7 @@ def vertexai():
     yield f"{name}-metadata", {**call, "tokens": short, "env": {**adc, "HOME": "{dir}", "GCE_METADATA_HOST": "{host}", "GCE_METADATA_IP": "{host}"},
                                "replies": [{"status": 503, "body": google_error(503, "busy")}, ok]}
     yield f"{name}-no-project", {"env": {P + "PROVIDER": name}, "messages": MESSAGES, "replies": [ok]}
+    yield from with_files(attachments(name, env, answer))
 
 
 def bedrock():
@@ -251,6 +292,42 @@ def bedrock():
     yield f"{name}-api-key", {**call, "env": {**env, P + "API_KEY": "test-key"}, "replies": [ok]}
     yield f"{name}-bearer", {**call, "env": {**env, "AWS_BEARER_TOKEN_BEDROCK": "test-token"}, "replies": [ok]}
     yield f"{name}-session-token", {**call, "env": {**env, "AWS_SESSION_TOKEN": "session", "AWS_REGION_NAME": "ap-south-1"}, "replies": [ok]}
+    yield from attachments(name, env, answer)
+    yield from attachments(f"{name}-claude", sonnet, answer)
+    files = {
+        "jpeg": image("image/jpeg"), "bmp": image("image/bmp"), "svg": image("image/svg+xml"), "mp4": image("video/mp4"), "3gp": image("video/3gp"),
+        "image-pdf": image("application/pdf", PDF), "file-png": document("image/png", PNG), "zip": document("application/zip", "UEsDBA=="),
+        "long": document("application/pdf", "JVBERi0x" * 9000),
+        **{m.replace("/", "-"): document(m, "aGk=") for m in (
+            "text/html", "text/csv", "text/markdown", "text/x-markdown", "text/xml", "application/msword", "application/vnd.ms-excel", "application/json",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "application/octet-stream", "Application/PDF", "application/x-pdf", "application/csv")},
+    }
+    for case, part in files.items():
+        yield f"{name}-media-{case.rpartition('.')[2]}", {**call, "max_retries": 1, "messages": parts(text("see"), part), "replies": [ok]}
+
+
+def chat():
+    """The providers the other goldens cover elsewhere: only their attachments."""
+    def openai(text):
+        return {"body": {"choices": [{"index": 0, "message": {"role": "assistant", "content": text}, "finish_reason": "stop"}],
+                         "usage": {"prompt_tokens": 90, "completion_tokens": 36, "total_tokens": 126}}}
+
+    for name in ("openai", "openrouter", "lmstudio"):
+        yield from attachments(name, {P + "PROVIDER": name, P + "API_KEY": "test-key", P + "BASE_URL": "{url}/v1", P + "MODEL": "m"}, openai)
+
+    def ollama(text):
+        return {"body": {"message": {"role": "assistant", "content": text}, "done": True, "done_reason": "stop", "prompt_eval_count": 9, "eval_count": 3}}
+
+    env = {P + "PROVIDER": "ollama", P + "BASE_URL": "{url}/v1", P + "MODEL": "m"}
+    yield from attachments("ollama", {**env, P + "OLLAMA_NUM_CTX": "8192"}, ollama)
+    yield "ollama-named-document", {**RETAIN, "env": env, "messages": parts(text("see"), document(filename="it's.pdf")), "replies": [ollama(FACTS)]}
+
+    def anthropic(text):
+        return {"body": {"id": "msg_1", "type": "message", "role": "assistant", "model": "m", "content": [{"type": "text", "text": text}],
+                         "stop_reason": "end_turn", "usage": {"input_tokens": 90, "output_tokens": 36}}}
+
+    yield from attachments("anthropic", {P + "PROVIDER": "anthropic", P + "API_KEY": "test-key", P + "BASE_URL": "{url}", P + "MODEL": "m"}, anthropic)
 
 
 def cases():
@@ -258,6 +335,7 @@ def cases():
     yield from fireworks()
     yield from vertexai()
     yield from bedrock()
+    yield from chat()
 
 
 def main():
@@ -269,6 +347,9 @@ def main():
         if "turn" in args:
             call["tools"] = json.loads((TOOLS / args["turn"]).read_text(encoding="utf-8"))["input"]
         report = REGISTRY["providers.call"](json.loads(json.dumps(call)))
+        if report["error"]:
+            # LiteLLM puts its own traceback, with the paths of this machine, in some messages.
+            report["error"]["message"] = report["error"]["message"].partition("\nTraceback (most recent call last)")[0]
         want[f"{name}.json"] = json.dumps({"args": args, "want": report}, ensure_ascii=False, indent=1) + "\n"
     if not check:
         OUT.mkdir(parents=True, exist_ok=True)

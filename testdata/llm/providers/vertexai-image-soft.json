@@ -1,0 +1,343 @@
+{
+ "args": {
+  "files": {
+   "key.json": {
+    "type": "service_account",
+    "project_id": "key-project",
+    "private_key_id": "key-1",
+    "private_key": "{private_key}",
+    "client_email": "svc@key-project.example",
+    "client_id": "1",
+    "token_uri": "{url}/token"
+   }
+  },
+  "tokens": [
+   {
+    "access_token": "token-1",
+    "expires_in": 3600,
+    "token_type": "Bearer"
+   }
+  ],
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "Anna sent this:\n\n"
+     },
+     {
+      "type": "image_url",
+      "image_url": {
+       "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+      }
+     },
+     {
+      "type": "text",
+      "text": "\n\nand Вчера шёл дождь."
+     }
+    ]
+   }
+  ],
+  "max_retries": 2,
+  "format": {
+   "kind": "retain"
+  },
+  "scope": "retain_extract_facts",
+  "temperature": 0.1,
+  "max_completion_tokens": 64000,
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "vertexai",
+   "HINDSIGHT_API_LLM_VERTEXAI_PROJECT_ID": "my-project",
+   "HINDSIGHT_API_LLM_VERTEXAI_SERVICE_ACCOUNT_KEY": "{dir}/key.json",
+   "GOOGLE_VERTEX_BASE_URL": "{url}"
+  },
+  "replies": [
+   {
+    "body": {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "text": "{\"facts\": []}"
+         }
+        ],
+        "role": "model"
+       },
+       "finishReason": "STOP",
+       "index": 0
+      }
+     ],
+     "usageMetadata": {
+      "promptTokenCount": 7,
+      "candidatesTokenCount": 3,
+      "totalTokenCount": 10
+     }
+    }
+   }
+  ],
+  "strict": false
+ },
+ "want": {
+  "content": {
+   "facts": []
+  },
+  "usage": {
+   "input_tokens": 7,
+   "output_tokens": 3,
+   "total_tokens": 10,
+   "cached_tokens": 0,
+   "thoughts_tokens": 0
+  },
+  "error": null,
+  "token_requests": [
+   {
+    "assertion": {
+     "alg": "RS256",
+     "kid": "key-1",
+     "aud": "{url}/token",
+     "exp": 3600,
+     "iss": "svc@key-project.example",
+     "scope": "https://www.googleapis.com/auth/cloud-platform"
+    },
+    "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer"
+   }
+  ],
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/v1beta1/projects/my-project/locations/us-central1/publishers/google/models/gemini-3.1-flash-lite:generateContent",
+    "headers": {
+     "authorization": "Bearer token-1",
+     "content-type": "application/json"
+    },
+    "body": {
+     "contents": [
+      {
+       "parts": [
+        {
+         "text": "Anna sent this:\n\n"
+        },
+        {
+         "inlineData": {
+          "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+          "mime_type": "image/png"
+         }
+        },
+        {
+         "text": "\n\nand Вчера шёл дождь."
+        }
+       ],
+       "role": "user"
+      }
+     ],
+     "generationConfig": {
+      "temperature": 0.1,
+      "maxOutputTokens": 64000,
+      "responseMimeType": "application/json",
+      "responseSchema": {
+       "description": "Response containing all extracted facts (causal relations are embedded in each fact).",
+       "properties": {
+        "facts": {
+         "description": "List of extracted factual statements",
+         "items": {
+          "description": "A single extracted fact.",
+          "properties": {
+           "what": {
+            "description": "Core fact - concise but complete (1-2 sentences)",
+            "title": "What",
+            "type": "STRING"
+           },
+           "when": {
+            "description": "When it happened. 'N/A' if unknown.",
+            "title": "When",
+            "type": "STRING"
+           },
+           "where": {
+            "description": "Location if relevant. 'N/A' if none.",
+            "title": "Where",
+            "type": "STRING"
+           },
+           "who": {
+            "description": "People involved with relationships. 'N/A' if general.",
+            "title": "Who",
+            "type": "STRING"
+           },
+           "why": {
+            "description": "Context/significance if important. 'N/A' if obvious.",
+            "title": "Why",
+            "type": "STRING"
+           },
+           "fact_kind": {
+            "default": "conversation",
+            "description": "'event' or 'conversation'",
+            "title": "Fact Kind",
+            "type": "STRING"
+           },
+           "occurred_start": {
+            "description": "ISO timestamp for events",
+            "nullable": true,
+            "title": "Occurred Start",
+            "type": "STRING"
+           },
+           "occurred_end": {
+            "description": "ISO timestamp for event end",
+            "nullable": true,
+            "title": "Occurred End",
+            "type": "STRING"
+           },
+           "fact_type": {
+            "description": "'world' = objective/external facts, including user preferences, rules, corrections, and constraints even when stated during a conversation. 'assistant' = actions, experiences, or observations the assistant/agent actually performed.",
+            "enum": [
+             "world",
+             "assistant"
+            ],
+            "title": "Fact Type",
+            "type": "STRING"
+           },
+           "entities": {
+            "description": "People, places, concepts - plain strings, e.g. [\"Alice\", \"Kubernetes\"]",
+            "items": {
+             "type": "STRING"
+            },
+            "title": "Entities",
+            "type": "ARRAY"
+           },
+           "causal_relations": {
+            "description": "Links to previous facts (target_index < this fact's index)",
+            "items": {
+             "description": "Causal relationship from this fact to a PREVIOUS fact (embedded in each fact).\n\nUses index-based references but ONLY allows referencing facts that appear\nBEFORE this fact in the list. This prevents hallucination of invalid indices.",
+             "properties": {
+              "target_index": {
+               "description": "Index of the PREVIOUS fact this relates to (0-based). MUST be less than this fact's position in the list. Example: if this is fact #5, target_index can only be 0, 1, 2, 3, or 4.",
+               "title": "Target Index",
+               "type": "INTEGER"
+              },
+              "relation_type": {
+               "description": "How this fact relates to the target fact: 'caused_by' = this fact was caused by the target fact",
+               "enum": [
+                "caused_by"
+               ],
+               "title": "Relation Type",
+               "type": "STRING"
+              }
+             },
+             "property_ordering": [
+              "target_index",
+              "relation_type"
+             ],
+             "required": [
+              "target_index",
+              "relation_type"
+             ],
+             "title": "FactCausalRelation",
+             "type": "OBJECT"
+            },
+            "nullable": true,
+            "title": "Causal Relations",
+            "type": "ARRAY"
+           },
+           "from_attachments": {
+            "description": "Numbers of the attachments this fact's information came from, as listed under ATTACHMENTS. Leave empty for facts drawn from the surrounding text. Only list an attachment when the fact could not be stated without looking at it.",
+            "items": {
+             "type": "INTEGER"
+            },
+            "nullable": true,
+            "title": "From Attachments",
+            "type": "ARRAY"
+           }
+          },
+          "property_ordering": [
+           "what",
+           "when",
+           "where",
+           "who",
+           "why",
+           "fact_kind",
+           "occurred_start",
+           "occurred_end",
+           "fact_type",
+           "entities",
+           "causal_relations",
+           "from_attachments"
+          ],
+          "required": [
+           "what",
+           "when",
+           "where",
+           "who",
+           "why",
+           "fact_type"
+          ],
+          "title": "ExtractedFact",
+          "type": "OBJECT"
+         },
+         "title": "Facts",
+         "type": "ARRAY"
+        }
+       },
+       "required": [
+        "facts"
+       ],
+       "title": "FactExtractionResponse",
+       "type": "OBJECT"
+      }
+     },
+     "systemInstruction": {
+      "parts": [
+       {
+        "text": "You extract facts."
+       }
+      ],
+      "role": "user"
+     }
+    }
+   }
+  ],
+  "sleeps": [],
+  "records": [
+   {
+    "provider": "vertexai",
+    "model": "gemini-3.1-flash-lite",
+    "scope": "retain_extract_facts",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "Anna sent this:\n\n"
+       },
+       {
+        "type": "image_url",
+        "image_url": {
+         "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+        }
+       },
+       {
+        "type": "text",
+        "text": "\n\nand Вчера шёл дождь."
+       }
+      ]
+     }
+    ],
+    "response_content": "{\"facts\": []}",
+    "finish_reason": "FinishReason.STOP",
+    "input_tokens": 7,
+    "output_tokens": 3,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0,
+    "error": null
+   }
+  ]
+ }
+}

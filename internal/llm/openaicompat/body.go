@@ -2,6 +2,7 @@ package openaicompat
 
 import (
 	"context"
+	"slices"
 	"strings"
 
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
@@ -104,7 +105,7 @@ func bodyFromMessages(messages []llm.Message) []any {
 	for i, m := range messages {
 		om := pyjson.NewOrderedMap()
 		om.Set("role", m.Role)
-		om.Set("content", m.Content)
+		om.Set("content", m.ContentValue())
 		out[i] = om
 	}
 	return out
@@ -190,10 +191,12 @@ func (l *LLM) buildRequest(ctx context.Context, p llm.CallParams) request {
 				} else {
 					first := messages[0].(*pyjson.OrderedMap)
 					content, _ := first.Get("content")
-					if role, _ := first.Get("role"); role == "system" {
-						first.Set("content", content.(string)+msg)
-					} else {
-						first.Set("content", msg+"\n\n"+content.(string))
+					if text, isText := content.(string); isText {
+						if role, _ := first.Get("role"); role == "system" {
+							first.Set("content", text+msg)
+						} else {
+							first.Set("content", msg+"\n\n"+text)
+						}
 					}
 				}
 			}
@@ -293,7 +296,8 @@ func ensureJSONWord(messages []any) []any {
 		out[i] = om
 		role, _ := om.Get("role")
 		if c, _ := om.Get("content"); role == "user" {
-			if _, ok := c.(string); ok {
+			switch c.(type) {
+			case string, []any:
 				users = append(users, i)
 			}
 		}
@@ -305,12 +309,65 @@ func ensureJSONWord(messages []any) []any {
 		return append(out, hint)
 	}
 	for _, i := range users {
-		if c, _ := out[i].(*pyjson.OrderedMap).Get("content"); strings.Contains(c.(string), "json") {
+		if c, _ := out[i].(*pyjson.OrderedMap).Get("content"); strings.Contains(contentText(c), "json") {
 			return out
 		}
 	}
 	last := out[users[len(users)-1]].(*pyjson.OrderedMap)
 	c, _ := last.Get("content")
-	last.Set("content", c.(string)+"\n\n"+jsonModeUserHint)
+	last.Set("content", appendText(c, jsonModeUserHint))
 	return out
+}
+
+func isTextPart(part any) bool {
+	kind := get(part, "type")
+	return kind == "text" || kind == "input_text"
+}
+
+// contentText is the text of a message's content, a string or a list of parts.
+func contentText(content any) string {
+	if s, ok := content.(string); ok {
+		return s
+	}
+	parts, _ := content.([]any)
+	var texts []string
+	for _, p := range parts {
+		if isTextPart(p) {
+			s, _ := get(p, "text").(string)
+			texts = append(texts, s)
+		}
+	}
+	return strings.Join(texts, " ")
+}
+
+// appendText puts text after a message's text: in its last text part, or in a new one when the
+// message is attachments only.
+func appendText(content any, text string) any {
+	if s, ok := content.(string); ok {
+		return s + "\n\n" + text
+	}
+	parts := slices.Clone(content.([]any))
+	kind := "text"
+	for i := len(parts) - 1; i >= 0; i-- {
+		if isTextPart(parts[i]) {
+			part := copyMap(parts[i].(*pyjson.OrderedMap))
+			s, _ := get(part, "text").(string)
+			part.Set("text", s+"\n\n"+text)
+			parts[i] = part
+			return parts
+		}
+		if s, _ := get(parts[i], "type").(string); strings.HasPrefix(s, "input_") {
+			kind = "input_text"
+		}
+	}
+	return append(parts, llm.Object("type", kind, "text", text))
+}
+
+// SupportsVision is unknown for every provider but OpenAI: the others serve models of both kinds.
+func (l *LLM) SupportsVision() *bool {
+	if l.opts.Provider != "openai" && l.opts.Provider != responsesProvider {
+		return nil
+	}
+	yes := true
+	return &yes
 }

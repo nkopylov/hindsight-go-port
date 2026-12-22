@@ -331,7 +331,8 @@ func bodyMessages(body *pyjson.OrderedMap, key string) []llm.Message {
 	for i, m := range list {
 		role, _ := get(m, "role").(string)
 		content, _ := get(m, "content").(string)
-		out[i] = llm.Message{Role: role, Content: content}
+		parts, _ := get(m, "content").([]any)
+		out[i] = llm.Message{Role: role, Content: content, Parts: parts}
 	}
 	return out
 }

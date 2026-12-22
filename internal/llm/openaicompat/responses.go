@@ -17,6 +17,12 @@ const responsesProvider = "openai-responses"
 func (l *LLM) responsesRequest(ctx context.Context, p llm.CallParams) request {
 	reasoning := containsAny(pyfmt.Lower(l.opts.Model), "gpt-5", "gpt-6", "o1", "o3")
 	input := bodyFromMessages(p.Messages)
+	for _, item := range input {
+		m := item.(*pyjson.OrderedMap)
+		if parts, ok := get(m, "content").([]any); ok {
+			m.Set("content", responsesContent(parts, get(m, "role")))
+		}
+	}
 	body := pyjson.NewOrderedMap()
 	body.Set("model", l.opts.Model)
 	body.Set("input", input)
@@ -69,16 +75,46 @@ func withSchemaText(toolTurn bool, input []any, schema *pyjson.OrderedMap) []any
 	if onTurn := toolschema.WithSchemaOnTurn(toolTurn, input, msg); onTurn != nil {
 		return onTurn
 	}
-	if len(input) > 0 {
-		first := input[0].(*pyjson.OrderedMap)
-		content, _ := first.Get("content")
-		if role, _ := first.Get("role"); role == "system" {
-			first.Set("content", content.(string)+msg)
-		} else {
-			first.Set("content", msg+"\n\n"+content.(string))
+	for _, item := range input {
+		m := item.(*pyjson.OrderedMap)
+		content, isText := get(m, "content").(string)
+		if !isText {
+			continue
 		}
+		if get(m, "role") == "system" {
+			m.Set("content", content+msg)
+		} else {
+			m.Set("content", msg+"\n\n"+content)
+		}
+		break
 	}
 	return input
+}
+
+// responsesContent is chat content parts as Responses input parts.
+func responsesContent(parts []any, role any) []any {
+	out := make([]any, len(parts))
+	for i, part := range parts {
+		switch get(part, "type") {
+		case "text":
+			kind := "input_text"
+			if role == "assistant" {
+				kind = "output_text"
+			}
+			out[i] = llm.Object("type", kind, "text", get(part, "text"))
+		case "image_url":
+			out[i] = llm.Object("type", "input_image", "image_url", get(get(part, "image_url"), "url"), "detail", "auto")
+		case "file":
+			file := llm.Object("type", "input_file", "file_data", get(get(part, "file"), "file_data"))
+			if name := get(get(part, "file"), "filename"); name != nil {
+				file.Set("filename", name)
+			}
+			out[i] = file
+		default:
+			out[i] = part
+		}
+	}
+	return out
 }
 
 func responsesUsage(resp any) llm.TokenUsage {

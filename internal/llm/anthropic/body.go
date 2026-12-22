@@ -92,6 +92,50 @@ func systemBlocks(texts ...string) []any {
 	return out
 }
 
+// anthropicContent is content with its OpenAI-style image and file parts as Anthropic blocks.
+func anthropicContent(content any) any {
+	parts, ok := content.([]any)
+	if !ok {
+		return content
+	}
+	out := []any{}
+	for _, item := range parts {
+		part := item.(*pyjson.OrderedMap)
+		kind, _ := part.Get("type")
+		inner := func(name, key string) string {
+			v, _ := part.Get(name)
+			m, _ := v.(*pyjson.OrderedMap)
+			if m == nil {
+				return ""
+			}
+			s, _ := m.Get(key)
+			url, _ := s.(string)
+			return url
+		}
+		switch kind {
+		case "image_url":
+			url := inner("image_url", "url")
+			media, data, ok := llm.ParseDataURI(url)
+			if !ok {
+				out = append(out, object("type", "image", "source", object("type", "url", "url", url)))
+				continue
+			}
+			out = append(out, sourceBlock("image", media, data))
+		case "file":
+			if media, data, ok := llm.ParseDataURI(inner("file", "file_data")); ok {
+				out = append(out, sourceBlock("document", media, data))
+			}
+		default:
+			out = append(out, part)
+		}
+	}
+	return out
+}
+
+func sourceBlock(kind, media, data string) *pyjson.OrderedMap {
+	return object("type", kind, "source", object("type", "base64", "media_type", media, "data", data))
+}
+
 // buildRequest builds the body once per call, before the retry loop.
 func (l *LLM) buildRequest(ctx context.Context, p llm.CallParams) request {
 	var system string
@@ -99,7 +143,7 @@ func (l *LLM) buildRequest(ctx context.Context, p llm.CallParams) request {
 	for _, m := range p.Messages {
 		switch {
 		case m.Role != "system":
-			messages = append(messages, object("role", m.Role, "content", m.ContentValue()))
+			messages = append(messages, object("role", m.Role, "content", anthropicContent(m.ContentValue())))
 		case system != "":
 			system += "\n\n" + m.Content
 		default:
@@ -149,3 +193,6 @@ func (l *LLM) buildRequest(ctx context.Context, p llm.CallParams) request {
 	}
 	return req
 }
+
+// SupportsVision implements llm.VisionReporter.
+func (l *LLM) SupportsVision() *bool { yes := true; return &yes }

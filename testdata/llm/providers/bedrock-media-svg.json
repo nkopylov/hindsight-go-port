@@ -1,0 +1,139 @@
+{
+ "args": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "see"
+     },
+     {
+      "type": "image_url",
+      "image_url": {
+       "url": "data:image/svg+xml;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+      }
+     }
+    ]
+   }
+  ],
+  "max_retries": 1,
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "bedrock",
+   "HINDSIGHT_API_LLM_BASE_URL": "{url}",
+   "AWS_ACCESS_KEY_ID": "id",
+   "AWS_SECRET_ACCESS_KEY": "secret",
+   "AWS_REGION": "eu-central-1"
+  },
+  "replies": [
+   {
+    "body": {
+     "output": {
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "text": "ok"
+        }
+       ]
+      }
+     },
+     "stopReason": "end_turn",
+     "usage": {
+      "inputTokens": 26,
+      "outputTokens": 36,
+      "totalTokens": 126,
+      "cacheReadInputTokens": 64,
+      "cacheWriteInputTokens": 0
+     }
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": null,
+  "usage": null,
+  "error": {
+   "class": "APIConnectionError",
+   "message": "litellm.APIConnectionError: Unsupported image format: svg+xml. Supported formats: ['mp4', 'mov', 'mkv', 'webm', 'flv', 'mpeg', 'mpg', 'wmv', '3gp', 'png', 'jpeg', 'gif', 'webp']",
+   "transient": true,
+   "status": 500
+  },
+  "requests": [],
+  "sleeps": [
+   1.0
+  ],
+  "records": [
+   {
+    "provider": "bedrock",
+    "model": "bedrock/us.amazon.nova-2-lite-v1:0",
+    "scope": "memory",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "see"
+       },
+       {
+        "type": "image_url",
+        "image_url": {
+         "url": "data:image/svg+xml;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+        }
+       }
+      ]
+     }
+    ],
+    "response_content": null,
+    "finish_reason": null,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0,
+    "error": "APIConnectionError"
+   },
+   {
+    "provider": "bedrock",
+    "model": "us.amazon.nova-2-lite-v1:0",
+    "scope": "memory",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "see"
+       },
+       {
+        "type": "image_url",
+        "image_url": {
+         "url": "data:image/svg+xml;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+        }
+       }
+      ]
+     }
+    ],
+    "response_content": null,
+    "finish_reason": null,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0,
+    "error": "APIConnectionError"
+   }
+  ]
+ }
+}
