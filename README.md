@@ -164,9 +164,10 @@ is missing here.
 
 v0.5.0 (December 2026) follows Hindsight 1.4.0. Before each release the port is checked against the Python original:
 the same requests to both servers, the same scenarios with recorded model answers, and upstream's own system tests and
-SDK test suites (last run in full with the tests of 1.3.3: 446 of 446 required checks pass). One small production
-deployment, a personal assistant with one bank on a 4 GB host, has run on it alone since 2026-12-18. Expect rough
-edges at higher load.
+SDK test suites. Of the 569 system tests of 1.4.0, the 452 that do not need a missing feature all pass
+([report](docs/reports/systest-1.4.0.md)); the SDK suites were last run with 1.3.3. One small production
+deployment, a personal assistant with one bank on a 4 GB host, has run on it alone since 2026-12-18. Expect rough edges at
+higher load.
 
 ## More
 
