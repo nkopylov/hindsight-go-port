@@ -7,6 +7,8 @@ whose HINDSIGHT_API_TOKENIZER_ENCODING is the given encoding.
 embeddings.tei_remote builds the embeddings backend of {"env": {...}} ("{url}" is a scripted
 server, as in recall.rerank_remote), initializes it and plays "calls": {"texts", "input_type"}
 through generate_embeddings_batch, or {"ensure": true} through ensure_embeddings_reachable.
+The hosted providers use it too: see scripted.py for requests to fixed hosts, Google sign-in and
+errors of vendor SDKs. They name the request headers to record in "headers".
 Backoff sleeps are recorded instead of slept and TEI's random.uniform is the middle of its range.
 """
 
@@ -15,6 +17,7 @@ import dataclasses
 import os
 import types
 
+import scripted
 from oracle_fns import OracleArgError, _arg, _hs, _tok_out, _tok_text, fn
 
 
@@ -66,20 +69,28 @@ async def _tei_run(a):
     emb = _hs("engine.embeddings")
     eu = _hs("engine.retain.embedding_utils")
     tei_retry = _hs("engine.tei_retry")
+    retry = _hs("engine.remote_retry")
     trace = _hs("engine.llm_trace")
     cfg_mod = _hs("config")
     replies = _arg(a, "replies", list)
     requests, sleeps, traces = [], [], []
 
+    hosted = "headers" in a
+    headers = _arg(a, "headers", list, None) or _TEI_HEADERS
+    tokens = []
+
     async def handler(request):
+        if request.path == scripted.TOKEN_PATH:
+            return await scripted.token(request, tokens)
         reply = replies[min(len(requests), len(replies) - 1)]
         requests.append(
             {
                 "method": request.method,
                 "path": request.path,
-                "headers": {k: request.headers[k] for k in _TEI_HEADERS if k in request.headers},
+                "headers": {k: request.headers[k] for k in headers if k in request.headers},
                 "body": (await request.read()).decode(),
             }
+            | scripted.origin(request)
         )
         if reply.get("close"):
             request.transport.close()
@@ -101,7 +112,9 @@ async def _tei_run(a):
                     "input": kw["structured_input"],
                     "input_count": kw["input_count"],
                     "input_tokens": kw["input_tokens"],
-                    "error": type(kw["error"]).__name__ if kw["error"] else None,
+                    "error": (scripted.error_class(kw["error"]) if hosted else type(kw["error"]).__name__)
+                    if kw["error"]
+                    else None,
                 }
             )
 
@@ -110,6 +123,9 @@ async def _tei_run(a):
     patches = [
         (emb, "asyncio", emb_asyncio),
         (tei_retry, "random", types.SimpleNamespace(uniform=lambda lo, hi: lo + (hi - lo) * 0.5)),
+        (retry, "asyncio", types.SimpleNamespace(sleep=sleep)),
+        (retry, "random", types.SimpleNamespace(uniform=lambda lo, hi: lo + (hi - lo) * 0.5)),
+        (retry, "time", types.SimpleNamespace(monotonic=lambda: 0.0)),
         (trace, "get_span_recorder", lambda: _Recorder()),
     ]
     server = web.Server(handler)
@@ -120,13 +136,14 @@ async def _tei_run(a):
     url = "http://127.0.0.1:%d" % runner.addresses[0][1]
 
     def error(e):
-        return [type(e).__name__, str(e).replace(url, "{url}")]
+        return scripted.error(e, url) if hosted else [type(e).__name__, str(e).replace(url, "{url}")]
 
     saved_cache = cfg_mod._config_cache
     saved = [(m, n, getattr(m, n)) for m, n, _ in patches]
     out = {"calls": []}
+    env, undo = scripted.redirect(_arg(a, "env", dict), url)
     try:
-        cfg_mod._config_cache = _tei_config({k: v.replace("{url}", url) for k, v in _arg(a, "env", dict).items()})
+        cfg_mod._config_cache = _tei_config(env)
         for m, n, v in patches:
             setattr(m, n, v)
         try:
@@ -155,9 +172,12 @@ async def _tei_run(a):
         for m, n, v in saved:
             setattr(m, n, v)
         cfg_mod._config_cache = saved_cache
+        undo()
         await _hs("engine.aiohttp_session").close_loop_sessions()
         await runner.cleanup()
     out.update(requests=requests, sleeps=sleeps, traces=traces)
+    if tokens:
+        out["tokens"] = tokens
     return out
 
 
@@ -186,3 +206,10 @@ def seeds():
     add("embeddings.tei_remote", {"env": tei_env, "replies": [{"body": '{"model_id": "m"}'}, {"body": "[[0.5, 0.25]]"}],
                                   "calls": [{"texts": ["a"], "input_type": "document"}]})
     return out
+
+
+@fn("embeddings.sdk_versions")
+def sdk_versions(a):
+    from importlib.metadata import version
+
+    return {name: version(name) for name in ("cohere", "google-genai")}
