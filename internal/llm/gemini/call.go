@@ -105,8 +105,12 @@ func (l *LLM) send(ctx context.Context, payload []byte) (*http.Response, error) 
 	if err != nil {
 		return nil, err
 	}
+	return l.sendTo(ctx, http.MethodPost, l.endpoint, header, payload)
+}
+
+func (l *LLM) sendTo(ctx context.Context, method, url string, header http.Header, payload []byte) (*http.Response, error) {
 	for attempt := 0; ; attempt++ {
-		req, err := http.NewRequestWithContext(ctx, http.MethodPost, l.endpoint, bytes.NewReader(payload))
+		req, err := http.NewRequestWithContext(ctx, method, url, bytes.NewReader(payload))
 		if err != nil {
 			return nil, err
 		}

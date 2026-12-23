@@ -1,0 +1,395 @@
+{
+ "env": {
+  "HINDSIGHT_API_LLM_PROVIDER": "anthropic",
+  "HINDSIGHT_API_LLM_BASE_URL": "{url}",
+  "HINDSIGHT_API_LLM_MODEL": "claude-sonnet-5-6",
+  "HINDSIGHT_API_LLM_EXTRA_BODY": "{\"output_config\": {\"effort\": \"low\"}, \"top_k\": 5}"
+ },
+ "requests": [
+  [
+   "chunk_0",
+   {
+    "model": "m",
+    "messages": [
+     {
+      "role": "system",
+      "content": "Be brief — «è»."
+     },
+     {
+      "role": "user",
+      "content": "Zoë <b>   fixed it."
+     }
+    ],
+    "temperature": 0.1,
+    "max_completion_tokens": 100,
+    "response_format": {
+     "type": "json_schema",
+     "json_schema": {
+      "name": "facts",
+      "schema": {
+       "type": "object",
+       "properties": {
+        "facts": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       },
+       "required": [
+        "facts"
+       ],
+       "additionalProperties": false
+      },
+      "strict": false
+     }
+    }
+   }
+  ],
+  [
+   "chunk_1",
+   {
+    "model": "m",
+    "messages": [
+     {
+      "role": "system",
+      "content": "Be brief — «è»."
+     },
+     {
+      "role": "user",
+      "content": "Second\n\"one\""
+     }
+    ],
+    "response_format": {
+     "type": "json_schema",
+     "json_schema": {
+      "name": "facts",
+      "schema": {
+       "type": "object",
+       "properties": {
+        "facts": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       },
+       "required": [
+        "facts"
+       ],
+       "additionalProperties": false
+      },
+      "strict": false
+     }
+    }
+   }
+  ]
+ ],
+ "replies": [
+  {
+   "id": "msgbatch_1",
+   "type": "message_batch",
+   "processing_status": "in_progress",
+   "request_counts": {
+    "processing": 1,
+    "succeeded": 2,
+    "errored": 3,
+    "canceled": 4,
+    "expired": 5
+   },
+   "ended_at": null,
+   "created_at": "2026-01-01T00:00:00Z",
+   "expires_at": "2026-01-01T00:00:00Z",
+   "archived_at": null,
+   "cancel_initiated_at": null,
+   "results_url": null
+  },
+  {
+   "id": "msgbatch_1",
+   "type": "message_batch",
+   "processing_status": "ended",
+   "request_counts": {
+    "processing": 1,
+    "succeeded": 2,
+    "errored": 3,
+    "canceled": 4,
+    "expired": 5
+   },
+   "ended_at": null,
+   "created_at": "2026-01-01T00:00:00Z",
+   "expires_at": "2026-01-01T00:00:00Z",
+   "archived_at": null,
+   "cancel_initiated_at": null,
+   "results_url": "{url}/v1/messages/batches/msgbatch_1/results"
+  },
+  {
+   "id": "msgbatch_1",
+   "type": "message_batch",
+   "processing_status": "ended",
+   "request_counts": {
+    "processing": 1,
+    "succeeded": 2,
+    "errored": 3,
+    "canceled": 4,
+    "expired": 5
+   },
+   "ended_at": null,
+   "created_at": "2026-01-01T00:00:00Z",
+   "expires_at": "2026-01-01T00:00:00Z",
+   "archived_at": null,
+   "cancel_initiated_at": null,
+   "results_url": "{url}/v1/messages/batches/msgbatch_1/results"
+  },
+  {
+   "headers": {
+    "Content-Type": "application/x-jsonl"
+   },
+   "body": "{\"custom_id\": \"chunk_0\", \"result\": {\"type\": \"succeeded\", \"message\": {\"id\": \"msg\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude\", \"stop_reason\": \"end_turn\", \"stop_sequence\": null, \"content\": [{\"type\": \"text\", \"text\": \"a\"}, {\"type\": \"text\", \"text\": \"b\"}], \"usage\": {\"input_tokens\": 9, \"output_tokens\": 5, \"cache_read_input_tokens\": 7, \"cache_creation_input_tokens\": 2}}}}\n{\"custom_id\": \"chunk_1\", \"result\": {\"type\": \"succeeded\", \"message\": {\"id\": \"msg\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude\", \"stop_reason\": \"end_turn\", \"stop_sequence\": null, \"content\": [], \"usage\": {\"input_tokens\": 9, \"output_tokens\": 5, \"cache_read_input_tokens\": 7, \"cache_creation_input_tokens\": 2}}}}\n{\"custom_id\": \"chunk_2\", \"result\": {\"type\": \"errored\", \"error\": {\"type\": \"error\", \"error\": {\"type\": \"invalid_request_error\", \"message\": \"it's bad\"}}}}\n{\"custom_id\": \"chunk_3\", \"result\": {\"type\": \"errored\", \"error\": {\"type\": \"error\", \"error\": {\"type\": \"authentication_error\", \"message\": \"it's bad\"}}}}\n{\"custom_id\": \"chunk_4\", \"result\": {\"type\": \"errored\", \"error\": {\"type\": \"error\", \"error\": {\"type\": \"billing_error\", \"message\": \"it's bad\"}}}}\n{\"custom_id\": \"chunk_5\", \"result\": {\"type\": \"errored\", \"error\": {\"type\": \"error\", \"error\": {\"type\": \"permission_error\", \"message\": \"it's bad\"}}}}\n{\"custom_id\": \"chunk_6\", \"result\": {\"type\": \"errored\", \"error\": {\"type\": \"error\", \"error\": {\"type\": \"not_found_error\", \"message\": \"it's bad\"}}}}\n{\"custom_id\": \"chunk_7\", \"result\": {\"type\": \"errored\", \"error\": {\"type\": \"error\", \"error\": {\"type\": \"rate_limit_error\", \"message\": \"it's bad\"}}}}\n{\"custom_id\": \"chunk_8\", \"result\": {\"type\": \"errored\", \"error\": {\"type\": \"error\", \"error\": {\"type\": \"timeout_error\", \"message\": \"it's bad\"}}}}\n{\"custom_id\": \"chunk_9\", \"result\": {\"type\": \"errored\", \"error\": {\"type\": \"error\", \"error\": {\"type\": \"api_error\", \"message\": \"it's bad\"}}}}\n{\"custom_id\": \"chunk_10\", \"result\": {\"type\": \"errored\", \"error\": {\"type\": \"error\", \"error\": {\"type\": \"overloaded_error\", \"message\": \"it's bad\"}}}}\n{\"custom_id\": \"chunk_11\", \"result\": {\"type\": \"errored\", \"error\": {\"type\": \"error\", \"error\": {\"type\": \"new_error\", \"message\": \"it's bad\"}}}}\n{\"custom_id\": \"chunk_12\", \"result\": {\"type\": \"errored\", \"error\": {\"type\": \"error\", \"error\": {\"type\": \"api_error\", \"message\": \"x\"}, \"request_id\": \"req_1\"}}}\n{\"custom_id\": \"chunk_13\", \"result\": {\"type\": \"canceled\"}}\n{\"custom_id\": \"chunk_14\", \"result\": {\"type\": \"expired\"}}"
+  }
+ ],
+ "seen": [
+  {
+   "method": "POST",
+   "path": "/v1/messages/batches",
+   "type": "application/json",
+   "headers": {
+    "accept": "application/json",
+    "anthropic-version": "2026-10-21",
+    "authorization": "Bearer secret"
+   },
+   "body": "{\"requests\":[{\"custom_id\":\"chunk_0\",\"params\":{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"Zoë <b>   fixed it.\"}],\"max_tokens\":100,\"system\":[{\"type\":\"text\",\"text\":\"Be brief — «è».\",\"cache_control\":{\"type\":\"ephemeral\"}},{\"type\":\"text\",\"text\":\"You must respond with valid JSON matching this schema:\\n{\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"facts\\\":{\\\"type\\\":\\\"array\\\",\\\"items\\\":{\\\"type\\\":\\\"string\\\"}}},\\\"required\\\":[\\\"facts\\\"],\\\"additionalProperties\\\":false}\",\"cache_control\":{\"type\":\"ephemeral\"}}],\"output_config\":{\"effort\":\"low\"},\"top_k\":5}},{\"custom_id\":\"chunk_1\",\"params\":{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"Second\\n\\\"one\\\"\"}],\"max_tokens\":64000,\"system\":[{\"type\":\"text\",\"text\":\"Be brief — «è».\",\"cache_control\":{\"type\":\"ephemeral\"}},{\"type\":\"text\",\"text\":\"You must respond with valid JSON matching this schema:\\n{\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"facts\\\":{\\\"type\\\":\\\"array\\\",\\\"items\\\":{\\\"type\\\":\\\"string\\\"}}},\\\"required\\\":[\\\"facts\\\"],\\\"additionalProperties\\\":false}\",\"cache_control\":{\"type\":\"ephemeral\"}}],\"output_config\":{\"effort\":\"low\"},\"top_k\":5}}]}"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/messages/batches/msgbatch_1",
+   "type": "",
+   "headers": {
+    "accept": "application/json",
+    "anthropic-version": "2026-10-21",
+    "authorization": "Bearer secret"
+   },
+   "body": ""
+  },
+  {
+   "method": "GET",
+   "path": "/v1/messages/batches/msgbatch_1",
+   "type": "",
+   "headers": {
+    "accept": "application/json",
+    "anthropic-version": "2026-10-21",
+    "authorization": "Bearer secret"
+   },
+   "body": ""
+  },
+  {
+   "method": "GET",
+   "path": "/v1/messages/batches/msgbatch_1/results",
+   "type": "",
+   "headers": {
+    "accept": "application/binary",
+    "anthropic-version": "2026-10-21",
+    "authorization": "Bearer secret"
+   },
+   "body": ""
+  }
+ ],
+ "out": {
+  "account": "anthropic|{url}|2bb80d537b1d",
+  "submit": {
+   "batch_id": "msgbatch_1",
+   "status": "in_progress"
+  },
+  "status": {
+   "batch_id": "msgbatch_1",
+   "status": "completed",
+   "request_counts": {
+    "total": 15,
+    "completed": 14,
+    "failed": 3
+   },
+   "error": null
+  },
+  "results": [
+   {
+    "custom_id": "chunk_0",
+    "content": "ab",
+    "usage": {
+     "input_tokens": 18,
+     "output_tokens": 5,
+     "total_tokens": 23,
+     "cached_tokens": 7,
+     "thoughts_tokens": 0
+    },
+    "error": null
+   },
+   {
+    "custom_id": "chunk_1",
+    "content": "",
+    "usage": {
+     "input_tokens": 18,
+     "output_tokens": 5,
+     "total_tokens": 23,
+     "cached_tokens": 7,
+     "thoughts_tokens": 0
+    },
+    "error": null
+   },
+   {
+    "custom_id": "chunk_2",
+    "content": null,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "total_tokens": 0,
+     "cached_tokens": 0,
+     "thoughts_tokens": 0
+    },
+    "error": "error: ErrorResponse(error=InvalidRequestErrorObject(message=\"it's bad\", type='invalid_request_error'), request_id=None, type='error')"
+   },
+   {
+    "custom_id": "chunk_3",
+    "content": null,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "total_tokens": 0,
+     "cached_tokens": 0,
+     "thoughts_tokens": 0
+    },
+    "error": "error: ErrorResponse(error=AuthenticationErrorObject(message=\"it's bad\", type='authentication_error'), request_id=None, type='error')"
+   },
+   {
+    "custom_id": "chunk_4",
+    "content": null,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "total_tokens": 0,
+     "cached_tokens": 0,
+     "thoughts_tokens": 0
+    },
+    "error": "error: ErrorResponse(error=BillingErrorObject(message=\"it's bad\", type='billing_error'), request_id=None, type='error')"
+   },
+   {
+    "custom_id": "chunk_5",
+    "content": null,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "total_tokens": 0,
+     "cached_tokens": 0,
+     "thoughts_tokens": 0
+    },
+    "error": "error: ErrorResponse(error=PermissionErrorObject(message=\"it's bad\", type='permission_error'), request_id=None, type='error')"
+   },
+   {
+    "custom_id": "chunk_6",
+    "content": null,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "total_tokens": 0,
+     "cached_tokens": 0,
+     "thoughts_tokens": 0
+    },
+    "error": "error: ErrorResponse(error=NotFoundErrorObject(message=\"it's bad\", type='not_found_error'), request_id=None, type='error')"
+   },
+   {
+    "custom_id": "chunk_7",
+    "content": null,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "total_tokens": 0,
+     "cached_tokens": 0,
+     "thoughts_tokens": 0
+    },
+    "error": "error: ErrorResponse(error=RateLimitErrorObject(message=\"it's bad\", type='rate_limit_error'), request_id=None, type='error')"
+   },
+   {
+    "custom_id": "chunk_8",
+    "content": null,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "total_tokens": 0,
+     "cached_tokens": 0,
+     "thoughts_tokens": 0
+    },
+    "error": "error: ErrorResponse(error=GatewayTimeoutErrorObject(message=\"it's bad\", type='timeout_error'), request_id=None, type='error')"
+   },
+   {
+    "custom_id": "chunk_9",
+    "content": null,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "total_tokens": 0,
+     "cached_tokens": 0,
+     "thoughts_tokens": 0
+    },
+    "error": "error: ErrorResponse(error=APIErrorObject(message=\"it's bad\", type='api_error'), request_id=None, type='error')"
+   },
+   {
+    "custom_id": "chunk_10",
+    "content": null,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "total_tokens": 0,
+     "cached_tokens": 0,
+     "thoughts_tokens": 0
+    },
+    "error": "error: ErrorResponse(error=OverloadedErrorObject(message=\"it's bad\", type='overloaded_error'), request_id=None, type='error')"
+   },
+   {
+    "custom_id": "chunk_11",
+    "content": null,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "total_tokens": 0,
+     "cached_tokens": 0,
+     "thoughts_tokens": 0
+    },
+    "error": "error: ErrorResponse(error=InvalidRequestErrorObject(message=\"it's bad\", type='new_error'), request_id=None, type='error')"
+   },
+   {
+    "custom_id": "chunk_12",
+    "content": null,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "total_tokens": 0,
+     "cached_tokens": 0,
+     "thoughts_tokens": 0
+    },
+    "error": "error: ErrorResponse(error=APIErrorObject(message='x', type='api_error'), request_id='req_1', type='error')"
+   },
+   {
+    "custom_id": "chunk_13",
+    "content": null,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "total_tokens": 0,
+     "cached_tokens": 0,
+     "thoughts_tokens": 0
+    },
+    "error": "batch request canceled"
+   },
+   {
+    "custom_id": "chunk_14",
+    "content": null,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "total_tokens": 0,
+     "cached_tokens": 0,
+     "thoughts_tokens": 0
+    },
+    "error": "batch request expired"
+   }
+  ]
+ }
+}

@@ -143,15 +143,9 @@ func (l *LLM) post(ctx context.Context, req request, payload []byte) (any, error
 
 // send posts payload; read reads a successful answer.
 func (l *LLM) send(ctx context.Context, req request, payload []byte, token string, read func(*http.Response) (any, error)) (any, error) {
-	hr, err := http.NewRequestWithContext(ctx, http.MethodPost, l.endpoint(req.path), bytes.NewReader(payload))
+	hr, err := l.newRequest(ctx, http.MethodPost, req.path, "application/json", token, payload)
 	if err != nil {
 		return nil, err
-	}
-	hr.Header.Set("Accept", "application/json")
-	hr.Header.Set("Content-Type", "application/json")
-	hr.Header.Set("Authorization", "Bearer "+token)
-	for _, h := range l.headers {
-		hr.Header.Set(h[0], h[1])
 	}
 	for _, h := range req.headers {
 		hr.Header.Set(h[0], h[1])
@@ -163,13 +157,37 @@ func (l *LLM) send(ctx context.Context, req request, payload []byte, token strin
 	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode >= 400 {
 		data, err := io.ReadAll(resp.Body)
-		if err != nil {
-			return nil, transportFailure(err)
-		}
-		api, se := newAPIStatus(resp.StatusCode, resp.Header, data)
-		return nil, &statusFailure{api: api, err: se}
+		return nil, failure(resp, data, err)
 	}
 	return read(resp)
+}
+
+func (l *LLM) newRequest(ctx context.Context, method, path, contentType, token string, payload []byte) (*http.Request, error) {
+	hr, err := http.NewRequestWithContext(ctx, method, l.endpoint(path), bytes.NewReader(payload))
+	if err != nil {
+		return nil, err
+	}
+	hr.Header.Set("Accept", "application/json")
+	if contentType != "" {
+		hr.Header.Set("Content-Type", contentType)
+	}
+	hr.Header.Set("Authorization", "Bearer "+token)
+	for _, h := range l.headers {
+		hr.Header.Set(h[0], h[1])
+	}
+	return hr, nil
+}
+
+// failure is the SDK's error of an exchange; err is what sending the request or reading the answer gave.
+func failure(resp *http.Response, data []byte, err error) error {
+	if err != nil {
+		return transportFailure(err)
+	}
+	if resp.StatusCode >= 400 {
+		api, se := newAPIStatus(resp.StatusCode, resp.Header, data)
+		return &statusFailure{api: api, err: se}
+	}
+	return nil
 }
 
 func transportFailure(err error) error {

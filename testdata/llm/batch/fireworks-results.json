@@ -1,0 +1,268 @@
+{
+ "env": {
+  "HINDSIGHT_API_LLM_PROVIDER": "fireworks",
+  "HINDSIGHT_API_LLM_BASE_URL": "{url}/v1",
+  "HINDSIGHT_API_LLM_MODEL": "accounts/fireworks/models/m",
+  "HINDSIGHT_API_FIREWORKS_ACCOUNT_ID": "acct",
+  "HINDSIGHT_API_FIREWORKS_BATCH_BASE_URL": "{url}/"
+ },
+ "requests": [
+  [
+   "chunk_0",
+   {
+    "model": "m",
+    "messages": [
+     {
+      "role": "system",
+      "content": "Be brief — «è»."
+     },
+     {
+      "role": "user",
+      "content": "Zoë <b>   fixed it."
+     }
+    ],
+    "temperature": 0.1,
+    "max_completion_tokens": 100,
+    "response_format": {
+     "type": "json_schema",
+     "json_schema": {
+      "name": "facts",
+      "schema": {
+       "type": "object",
+       "properties": {
+        "facts": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       },
+       "required": [
+        "facts"
+       ],
+       "additionalProperties": false
+      },
+      "strict": false
+     }
+    }
+   }
+  ],
+  [
+   "chunk_1",
+   {
+    "model": "m",
+    "messages": [
+     {
+      "role": "system",
+      "content": "Be brief — «è»."
+     },
+     {
+      "role": "user",
+      "content": "Second\n\"one\""
+     }
+    ],
+    "response_format": {
+     "type": "json_schema",
+     "json_schema": {
+      "name": "facts",
+      "schema": {
+       "type": "object",
+       "properties": {
+        "facts": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       },
+       "required": [
+        "facts"
+       ],
+       "additionalProperties": false
+      },
+      "strict": false
+     }
+    }
+   }
+  ]
+ ],
+ "replies": [
+  {},
+  {},
+  {
+   "name": "accounts/acct/batchInferenceJobs/j1",
+   "state": "JOB_STATE_VALIDATING",
+   "createTime": "2099-01-01T00:00:00Z",
+   "outputDatasetId": "accounts/acct/datasets/out/",
+   "jobProgress": {
+    "totalInputRequests": "2",
+    "successfullyProcessedRequests": 1
+   }
+  },
+  {
+   "name": "accounts/acct/batchInferenceJobs/j1",
+   "state": "JOB_STATE_COMPLETED",
+   "createTime": "2099-01-01T00:00:00Z",
+   "outputDatasetId": "accounts/acct/datasets/out/",
+   "jobProgress": {
+    "totalInputRequests": "2",
+    "successfullyProcessedRequests": 1
+   }
+  },
+  {
+   "name": "accounts/acct/batchInferenceJobs/j1",
+   "state": "JOB_STATE_COMPLETED",
+   "createTime": "2099-01-01T00:00:00Z",
+   "outputDatasetId": "accounts/acct/datasets/out/",
+   "jobProgress": {
+    "totalInputRequests": "2",
+    "successfullyProcessedRequests": 1
+   }
+  },
+  {
+   "filenameToSignedUrls": {
+    "results.jsonl": "{url}/signed/r?sig=a%2Bb%3D",
+    "errors.jsonl": "{url}/signed/e"
+   }
+  },
+  "{\"custom_id\": \"chunk_1\", \"response\": {\"choices\": [{\"message\": {\"role\": \"assistant\", \"content\": \"a\"}}], \"usage\": {\"prompt_tokens\": 10, \"completion_tokens\": 4, \"total_tokens\": 14}}}\n{\"custom_id\": \"chunk_0\", \"response\": {\"body\": {\"choices\": [{\"message\": {\"role\": \"assistant\", \"content\": \"b\"}}], \"usage\": {\"prompt_tokens\": 10, \"completion_tokens\": 4, \"total_tokens\": 14}}}}\n{\"custom_id\": \"chunk_3\", \"body\": {\"choices\": [{\"message\": {\"role\": \"assistant\", \"content\": \"c\"}}], \"usage\": {\"prompt_tokens\": 10, \"completion_tokens\": 4, \"total_tokens\": 14}}}",
+  "{\"custom_id\": \"chunk_2\", \"error\": {\"message\": \"it's bad\"}}"
+ ],
+ "seen": [
+  {
+   "method": "POST",
+   "path": "/v1/accounts/acct/datasets",
+   "type": "application/json",
+   "headers": {
+    "authorization": "Bearer secret"
+   },
+   "body": "{\"datasetId\": \"hs-batch-in-<id>\", \"dataset\": {\"format\": \"CHAT\", \"exampleCount\": \"2\"}}"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/accounts/acct/datasets/hs-batch-in-<id>:upload",
+   "type": "multipart/form-data",
+   "headers": {
+    "authorization": "Bearer secret"
+   },
+   "body": "--BOUNDARY\r\nContent-Disposition: form-data; name=\"file\"; filename=\"batch_input.jsonl\"\r\nContent-Type: application/jsonl\r\n\r\n{\"custom_id\": \"chunk_0\", \"body\": {\"model\": \"m\", \"messages\": [{\"role\": \"system\", \"content\": \"Be brief — «è».\"}, {\"role\": \"user\", \"content\": \"Zoë <b>   fixed it.\"}], \"temperature\": 0.1, \"max_completion_tokens\": 100, \"response_format\": {\"type\": \"json_schema\", \"json_schema\": {\"name\": \"facts\", \"schema\": {\"type\": \"object\", \"properties\": {\"facts\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}}, \"required\": [\"facts\"], \"additionalProperties\": false}, \"strict\": false}}}}\n{\"custom_id\": \"chunk_1\", \"body\": {\"model\": \"m\", \"messages\": [{\"role\": \"system\", \"content\": \"Be brief — «è».\"}, {\"role\": \"user\", \"content\": \"Second\\n\\\"one\\\"\"}], \"response_format\": {\"type\": \"json_schema\", \"json_schema\": {\"name\": \"facts\", \"schema\": {\"type\": \"object\", \"properties\": {\"facts\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}}, \"required\": [\"facts\"], \"additionalProperties\": false}, \"strict\": false}}}}\r\n--BOUNDARY--\r\n"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/accounts/acct/batchInferenceJobs",
+   "type": "application/json",
+   "headers": {
+    "authorization": "Bearer secret"
+   },
+   "body": "{\"model\": \"accounts/fireworks/models/m\", \"inputDatasetId\": \"accounts/acct/datasets/hs-batch-in-<id>\", \"outputDatasetId\": \"accounts/acct/datasets/hs-batch-out-<id>\"}"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/accounts/acct/batchInferenceJobs/j1",
+   "type": "",
+   "headers": {
+    "authorization": "Bearer secret"
+   },
+   "body": ""
+  },
+  {
+   "method": "GET",
+   "path": "/v1/accounts/acct/batchInferenceJobs/j1",
+   "type": "",
+   "headers": {
+    "authorization": "Bearer secret"
+   },
+   "body": ""
+  },
+  {
+   "method": "GET",
+   "path": "/v1/accounts/acct/datasets/out:getDownloadEndpoint",
+   "type": "",
+   "headers": {
+    "authorization": "Bearer secret"
+   },
+   "body": ""
+  },
+  {
+   "method": "GET",
+   "path": "/signed/r?sig=a%2Bb%3D",
+   "type": "",
+   "headers": {},
+   "body": ""
+  },
+  {
+   "method": "GET",
+   "path": "/signed/e",
+   "type": "",
+   "headers": {},
+   "body": ""
+  }
+ ],
+ "out": {
+  "account": "fireworks|{url}/v1|2bb80d537b1d",
+  "submit": {
+   "batch_id": "j1",
+   "status": "in_progress"
+  },
+  "status": {
+   "batch_id": "j1",
+   "status": "completed",
+   "request_counts": {
+    "total": 2,
+    "completed": 1,
+    "failed": 0
+   },
+   "error": null
+  },
+  "results": [
+   {
+    "custom_id": "chunk_1",
+    "content": "a",
+    "usage": {
+     "input_tokens": 10,
+     "output_tokens": 4,
+     "total_tokens": 14,
+     "cached_tokens": 0,
+     "thoughts_tokens": 0
+    },
+    "error": null
+   },
+   {
+    "custom_id": "chunk_0",
+    "content": "b",
+    "usage": {
+     "input_tokens": 10,
+     "output_tokens": 4,
+     "total_tokens": 14,
+     "cached_tokens": 0,
+     "thoughts_tokens": 0
+    },
+    "error": null
+   },
+   {
+    "custom_id": "chunk_3",
+    "content": "c",
+    "usage": {
+     "input_tokens": 10,
+     "output_tokens": 4,
+     "total_tokens": 14,
+     "cached_tokens": 0,
+     "thoughts_tokens": 0
+    },
+    "error": null
+   },
+   {
+    "custom_id": "chunk_2",
+    "content": null,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "total_tokens": 0,
+     "cached_tokens": 0,
+     "thoughts_tokens": 0
+    },
+    "error": "{'message': \"it's bad\"}"
+   }
+  ]
+ }
+}

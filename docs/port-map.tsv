@@ -1310,7 +1310,7 @@ internal/temporal/dateparse.timeParser	dateparser/parser.py:160	P3.15
 internal/temporal/dateparse.strptime	dateparser/utils/strptime.py:139	P3.15
 internal/temporal.PopTZOffset	dateparser/timezone_parser.py:87	P3.15
 internal/retain/extract.Extractor.FromContents	engine/retain/fact_extraction.py:3850	P2.25
-internal/retain/extract.ErrBatchAPI	engine/retain/fact_extraction.py:3202	P2.25
+internal/retain/extract.Extractor.fromContentsBatch	engine/retain/fact_extraction.py:3284	P2.25
 internal/retain/extract.Extractor.fromText	engine/retain/fact_extraction.py:2975	P2.25
 internal/retain/extract.classifyChunkFailures	engine/retain/fact_extraction.py:2975	P2.25
 internal/retain/extract.Extractor.withAutoSplit	engine/retain/fact_extraction.py:2844	P2.25

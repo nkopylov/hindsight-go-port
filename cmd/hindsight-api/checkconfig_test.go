@@ -61,6 +61,7 @@ func TestCheckConfigRefusals(t *testing.T) {
 		"HINDSIGHT_API_ENABLE_RERANKING=false\n"
 	chain := base + "HINDSIGHT_API_LLM_STRATEGY={\"mode\":\"failover\"}\n"
 	member := base + "HINDSIGHT_API_LLM_1_PROVIDER=ollama\n"
+	batch := base + "HINDSIGHT_API_RETAIN_BATCH_ENABLED=true\n"
 	for name, c := range map[string]struct {
 		env  string
 		want string
@@ -84,7 +85,12 @@ func TestCheckConfigRefusals(t *testing.T) {
 		"weights":          {member + "HINDSIGHT_API_LLM_STRATEGY={\"mode\":\"round-robin\",\"weights\":[1]}\n", "LLM strategy 'weights' has 1 entries but the chain has 2 members"},
 		"reflect metadata": {member + "HINDSIGHT_API_REFLECT_LLM_STRATEGY={\"mode\":\"metadata\",\"routes\":[{\"key\":\"k\",\"value\":\"v\",\"member\":1}]}\n", "The 'metadata' LLM strategy is only supported for retain"},
 		"strategy mode":    {base + "HINDSIGHT_API_LLM_STRATEGY={\"mode\":\"random\"}\n", "Invalid LLM strategy mode 'random'"},
-		"bad port":         {base + "HINDSIGHT_API_PORT=x\n", "invalid literal for int()"},
+		"batch":            {batch, "HINDSIGHT_API_RETAIN_BATCH_ENABLED=true but the retain LLM provider 'openrouter' does not support the batch API. Either switch"},
+		"batch chain": {batch + "HINDSIGHT_API_LLM_1_PROVIDER=ollama\nHINDSIGHT_API_LLM_STRATEGY={\"mode\":\"failover\"}\n",
+			"but no member of the retain LLM chain ('openrouter', 'ollama') supports the batch API. Either switch"},
+		"batch metadata": {batch + "HINDSIGHT_API_LLM_1_PROVIDER=openai\nHINDSIGHT_API_LLM_1_API_KEY=k\nHINDSIGHT_API_RETAIN_LLM_STRATEGY={\"mode\":\"metadata\",\"routes\":[{\"key\":\"k\",\"value\":\"v\",\"member\":1}]}\n",
+			"HINDSIGHT_API_RETAIN_BATCH_ENABLED=true is not compatible with the 'metadata' LLM strategy. Batch retain submits"},
+		"bad port": {base + "HINDSIGHT_API_PORT=x\n", "invalid literal for int()"},
 	} {
 		f := writeFile(t, filepath.Join(dir, strings.ReplaceAll(name, " ", "-")+".env"), c.env)
 		code, out := checkConfig(t, "--env-file", f)
@@ -138,7 +144,11 @@ func TestCheckConfigChain(t *testing.T) {
 	prod := filepath.Join("..", "..", "testdata", "prod.env")
 	for name, env := range map[string]string{
 		"failover": "HINDSIGHT_API_LLM_1_PROVIDER=ollama\nHINDSIGHT_API_LLM_STRATEGY={\"mode\":\"failover\"}\n",
-		"bedrock":  "HINDSIGHT_API_LLM_1_PROVIDER=bedrock\nHINDSIGHT_API_LLM_1_BEDROCK_SERVICE_TIER=flex\nHINDSIGHT_API_LLM_STRATEGY={\"mode\":\"failover\"}\n",
+		"batch member": "HINDSIGHT_API_RETAIN_BATCH_ENABLED=true\nHINDSIGHT_API_RETAIN_BATCH_POLL_INTERVAL_SECONDS=5\nHINDSIGHT_API_LLM_1_PROVIDER=openai\n" +
+			"HINDSIGHT_API_LLM_1_API_KEY=k\nHINDSIGHT_API_LLM_STRATEGY={\"mode\":\"failover\"}\n",
+		"batch retain model": "HINDSIGHT_API_RETAIN_BATCH_ENABLED=true\nHINDSIGHT_API_RETAIN_LLM_PROVIDER=openai\nHINDSIGHT_API_RETAIN_LLM_API_KEY=k\n",
+		"batch unchecked":    "HINDSIGHT_API_RETAIN_BATCH_ENABLED=true\nHINDSIGHT_API_SKIP_LLM_VERIFICATION=true\n",
+		"bedrock":            "HINDSIGHT_API_LLM_1_PROVIDER=bedrock\nHINDSIGHT_API_LLM_1_BEDROCK_SERVICE_TIER=flex\nHINDSIGHT_API_LLM_STRATEGY={\"mode\":\"failover\"}\n",
 		// Without a strategy the members are not called, so their providers do not matter.
 		"no strategy": "HINDSIGHT_API_LLM_1_PROVIDER=litellm\n",
 	} {

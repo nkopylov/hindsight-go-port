@@ -20,6 +20,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/remote"
 	"github.com/nkopylov/hindsight-go-port/internal/version"
 )
 
@@ -83,6 +84,9 @@ type Options struct {
 	EnforceSchema     bool
 	LlamacppNoGrammar bool
 	SendBankAsUser    bool
+
+	// Fireworks holds the settings of its Batch API.
+	Fireworks FireworksBatch
 }
 
 // OptionsFromConfig reads the process-wide LLM settings, as the default provider is built from them.
@@ -102,6 +106,10 @@ func OptionsFromConfig(c *config.StaticConfig) (Options, error) {
 		LlamacppNoGrammar: c.LlamacppNoGrammar,
 		SendBankAsUser:    c.LLMSendBankAsUser,
 		OpencodeDomains:   c.LLMOpencodeDomains,
+		Fireworks:         FireworksBatch{BaseURL: c.FireworksBatchBaseURL, MaxWaitSeconds: c.FireworksBatchMaxWaitSeconds},
+	}
+	if c.FireworksAccountID != nil {
+		o.Fireworks.AccountID = *c.FireworksAccountID
 	}
 	if c.LLMAPIKey != nil {
 		o.APIKey = *c.LLMAPIKey
@@ -164,7 +172,8 @@ type LLM struct {
 	headers  [][2]string
 	affinity affinityMode
 	// login is set for the provider "chatgpt" only.
-	login PlanLogin
+	login   PlanLogin
+	batches *http.Client
 
 	// Client sends the requests; nil uses a client whose dialer honours ConnectTimeout.
 	Client   *http.Client
@@ -206,7 +215,10 @@ func build(o Options) (*LLM, error) {
 	if o.OllamaNumCtx != nil && *o.OllamaNumCtx < 1 {
 		return nil, fmt.Errorf("ollama_num_ctx must be >= 1, got %d", *o.OllamaNumCtx)
 	}
-	l := &LLM{opts: o, baseURL: base}
+	l := &LLM{opts: o, baseURL: base, batches: BatchClient(o.Timeout, o.ConnectTimeout)}
+	if o.Provider == "fireworks" {
+		l.batches = &http.Client{Transport: remote.Transport(fireworksTimeout)}
+	}
 	if u, err := url.Parse(base); err == nil && u.RawQuery != "" {
 		vals, _ := url.ParseQuery(u.RawQuery)
 		for _, kv := range strings.Split(u.RawQuery, "&") {
@@ -270,6 +282,7 @@ func (l *LLM) SupportsAttemptScopedConcurrency() bool { return true }
 
 // Cleanup closes idle connections.
 func (l *LLM) Cleanup() error {
+	l.batches.CloseIdleConnections()
 	if l.Client != nil {
 		l.Client.CloseIdleConnections()
 	}

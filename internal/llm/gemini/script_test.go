@@ -68,14 +68,6 @@ func (s *scripted) RoundTrip(req *http.Request) (*http.Response, error) {
 		Header: http.Header{"Content-Type": {ct}}, Body: io.NopCloser(strings.NewReader(text)), Request: req}, nil
 }
 
-func object(kv ...any) *pyjson.OrderedMap {
-	m := pyjson.NewOrderedMap()
-	for i := 0; i < len(kv); i += 2 {
-		m.Set(kv[i].(string), kv[i+1])
-	}
-	return m
-}
-
 type recorded struct{ records []any }
 
 func (r *recorded) RecordLLMCall(_ context.Context, c llm.CallRecord) {

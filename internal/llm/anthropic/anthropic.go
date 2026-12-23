@@ -74,8 +74,9 @@ func OptionsFromConfig(c *config.StaticConfig) (Options, error) {
 
 // LLM is the Anthropic provider. It implements llm.Interface.
 type LLM struct {
-	opts   Options
-	client *http.Client
+	opts    Options
+	client  *http.Client
+	batches *http.Client
 	// outputFormatRejected is set once the endpoint refused output_config: from then on a strict
 	// call puts its schema in the prompt.
 	outputFormatRejected atomic.Bool
@@ -97,7 +98,7 @@ func New(o Options) *LLM {
 		tr.DialContext = d.DialContext
 	}
 	o.DefaultHeaders = append(openaicompat.EnvHeaders("ANTHROPIC_CUSTOM_HEADERS"), o.DefaultHeaders...)
-	return &LLM{opts: o, client: &http.Client{Transport: tr}}
+	return &LLM{opts: o, client: &http.Client{Transport: tr}, batches: openaicompat.BatchClient(o.Timeout, o.ConnectTimeout)}
 }
 
 func (l *LLM) endpoint() string {
@@ -117,6 +118,7 @@ func (l *LLM) CachesMarkedPrefix() bool { return true }
 // Cleanup closes idle connections.
 func (l *LLM) Cleanup() error {
 	l.client.CloseIdleConnections()
+	l.batches.CloseIdleConnections()
 	return nil
 }
 

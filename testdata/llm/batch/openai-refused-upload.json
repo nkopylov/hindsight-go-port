@@ -1,0 +1,117 @@
+{
+ "env": {
+  "HINDSIGHT_API_LLM_PROVIDER": "openai",
+  "HINDSIGHT_API_LLM_BASE_URL": "{url}/v1",
+  "HINDSIGHT_API_LLM_MODEL": "gpt-6-luna"
+ },
+ "requests": [
+  [
+   "chunk_0",
+   {
+    "model": "m",
+    "messages": [
+     {
+      "role": "system",
+      "content": "Be brief — «è»."
+     },
+     {
+      "role": "user",
+      "content": "Zoë <b>   fixed it."
+     }
+    ],
+    "temperature": 0.1,
+    "max_completion_tokens": 100,
+    "response_format": {
+     "type": "json_schema",
+     "json_schema": {
+      "name": "facts",
+      "schema": {
+       "type": "object",
+       "properties": {
+        "facts": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       },
+       "required": [
+        "facts"
+       ],
+       "additionalProperties": false
+      },
+      "strict": false
+     }
+    }
+   }
+  ],
+  [
+   "chunk_1",
+   {
+    "model": "m",
+    "messages": [
+     {
+      "role": "system",
+      "content": "Be brief — «è»."
+     },
+     {
+      "role": "user",
+      "content": "Second\n\"one\""
+     }
+    ],
+    "response_format": {
+     "type": "json_schema",
+     "json_schema": {
+      "name": "facts",
+      "schema": {
+       "type": "object",
+       "properties": {
+        "facts": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       },
+       "required": [
+        "facts"
+       ],
+       "additionalProperties": false
+      },
+      "strict": false
+     }
+    }
+   }
+  ]
+ ],
+ "replies": [
+  {
+   "status": 401,
+   "body": {
+    "error": {
+     "message": "Incorrect API key provided.",
+     "type": "invalid_request_error"
+    }
+   }
+  }
+ ],
+ "seen": [
+  {
+   "method": "POST",
+   "path": "/v1/files",
+   "type": "multipart/form-data",
+   "headers": {
+    "accept": "application/json",
+    "authorization": "Bearer secret"
+   },
+   "body": "--BOUNDARY\r\nContent-Disposition: form-data; name=\"purpose\"\r\n\r\nbatch\r\n--BOUNDARY\r\nContent-Disposition: form-data; name=\"file\"; filename=\"batch_input.jsonl\"\r\nContent-Type: application/octet-stream\r\n\r\n{\"custom_id\": \"chunk_0\", \"method\": \"POST\", \"url\": \"/v1/chat/completions\", \"body\": {\"model\": \"m\", \"messages\": [{\"role\": \"system\", \"content\": \"Be brief — «è».\"}, {\"role\": \"user\", \"content\": \"Zoë <b>   fixed it.\"}], \"temperature\": 0.1, \"max_completion_tokens\": 100, \"response_format\": {\"type\": \"json_schema\", \"json_schema\": {\"name\": \"facts\", \"schema\": {\"type\": \"object\", \"properties\": {\"facts\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}}, \"required\": [\"facts\"], \"additionalProperties\": false}, \"strict\": false}}}}\n{\"custom_id\": \"chunk_1\", \"method\": \"POST\", \"url\": \"/v1/chat/completions\", \"body\": {\"model\": \"m\", \"messages\": [{\"role\": \"system\", \"content\": \"Be brief — «è».\"}, {\"role\": \"user\", \"content\": \"Second\\n\\\"one\\\"\"}], \"response_format\": {\"type\": \"json_schema\", \"json_schema\": {\"name\": \"facts\", \"schema\": {\"type\": \"object\", \"properties\": {\"facts\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}}, \"required\": [\"facts\"], \"additionalProperties\": false}, \"strict\": false}}}}\r\n--BOUNDARY--\r\n"
+  }
+ ],
+ "out": {
+  "account": "openai|{url}/v1|2bb80d537b1d",
+  "submit": {
+   "class": "AuthenticationError",
+   "error": "Error code: 401 - Incorrect API key provided."
+  }
+ }
+}
