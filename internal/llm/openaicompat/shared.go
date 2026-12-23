@@ -89,6 +89,19 @@ func OpencodeSession(ctx context.Context, base string, domains []string, message
 	return affinityID(ctx, messages)
 }
 
+// AffinityID is the key that keeps the calls of one operation run, or of one first message, on one prompt cache.
+func AffinityID(ctx context.Context, messages []llm.Message) (string, bool) {
+	return affinityID(ctx, bodyFromMessages(messages))
+}
+
+// ResponsesContent is a message's content as the Responses API takes it.
+func ResponsesContent(m llm.Message) any {
+	if m.Parts == nil {
+		return m.Content
+	}
+	return responsesContent(m.Parts, m.Role)
+}
+
 // Validated is value as p's response model (llm.ValidateReply), unless validation is skipped or
 // the format has none.
 func Validated(p llm.CallParams, value any) (any, error) {
