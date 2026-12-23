@@ -73,11 +73,11 @@ func TestClaimFilterSkipTypes(t *testing.T) {
 		skip string
 		want []string
 	}{
-		{"", []string{"retain", "graph_maintenance", "consolidation", "refresh_mental_model", "webhook_delivery", "session_sync", "delete_documents", "export_documents", "import_documents", "export_bank", "import_bank", "clone_bank", "file_convert_retain"}},
-		{" , ", []string{"retain", "graph_maintenance", "consolidation", "refresh_mental_model", "webhook_delivery", "session_sync", "delete_documents", "export_documents", "import_documents", "export_bank", "import_bank", "clone_bank", "file_convert_retain"}},
-		{"refresh_mental_model,webhook_delivery", []string{"retain", "graph_maintenance", "consolidation", "session_sync", "delete_documents", "export_documents", "import_documents", "export_bank", "import_bank", "clone_bank", "file_convert_retain"}},
-		{" consolidation , graph_maintenance ", []string{"retain", "refresh_mental_model", "webhook_delivery", "session_sync", "delete_documents", "export_documents", "import_documents", "export_bank", "import_bank", "clone_bank", "file_convert_retain"}},
-		{"retain,graph_maintenance,consolidation,refresh_mental_model,webhook_delivery,session_sync,delete_documents,export_documents,import_documents,export_bank,import_bank,clone_bank,file_convert_retain", []string{}},
+		{"", []string{"retain", "graph_maintenance", "consolidation", "refresh_mental_model", "webhook_delivery", "session_sync", "delete_documents", "export_documents", "import_documents", "export_bank", "import_bank", "clone_bank", "knowledge_ingest", "file_convert_retain"}},
+		{" , ", []string{"retain", "graph_maintenance", "consolidation", "refresh_mental_model", "webhook_delivery", "session_sync", "delete_documents", "export_documents", "import_documents", "export_bank", "import_bank", "clone_bank", "knowledge_ingest", "file_convert_retain"}},
+		{"refresh_mental_model,webhook_delivery", []string{"retain", "graph_maintenance", "consolidation", "session_sync", "delete_documents", "export_documents", "import_documents", "export_bank", "import_bank", "clone_bank", "knowledge_ingest", "file_convert_retain"}},
+		{" consolidation , graph_maintenance ", []string{"retain", "refresh_mental_model", "webhook_delivery", "session_sync", "delete_documents", "export_documents", "import_documents", "export_bank", "import_bank", "clone_bank", "knowledge_ingest", "file_convert_retain"}},
+		{"retain,graph_maintenance,consolidation,refresh_mental_model,webhook_delivery,session_sync,delete_documents,export_documents,import_documents,export_bank,import_bank,clone_bank,knowledge_ingest,file_convert_retain", []string{}},
 	} {
 		env := []string{on, id, envSkipTypes + "=" + c.skip}
 		cfg := loadCfg(t, env...)

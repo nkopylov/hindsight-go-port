@@ -428,6 +428,11 @@ func newPoller(eng *engine.Engine, srv *handlers.Server, workerID string, allow 
 	}
 	allow = wireConsolidation(x, allow, srv.ConsolidationRunner)
 	allow = wireRefresh(x, allow, srv.MentalModelRefresh)
+	if svc := srv.Knowledge(); svc != nil {
+		x.KnowledgeIngest = svc.RunTask
+	} else {
+		allow = without(allow, "knowledge_ingest")
+	}
 	exec := x.Execute
 	if stressHook != nil {
 		allow, exec = stressHook(x, allow)

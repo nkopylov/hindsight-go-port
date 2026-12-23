@@ -60,6 +60,7 @@ var ported = []portedTask{
 	{operationType: "export_bank", taskType: "export_bank", run: transferTask((*transfer.Service).RunExportBank)},
 	{operationType: "import_bank", taskType: "import_bank", run: transferTask((*transfer.Service).RunImportBank)},
 	{operationType: "clone_bank", taskType: "clone_bank", run: transferTask((*transfer.Service).RunCloneBank)},
+	{operationType: "knowledge_ingest", taskType: "knowledge_ingest", run: (*Executor).knowledgeIngest},
 	{operationType: "file_convert_retain", taskType: "file_convert_retain", run: (*Executor).fileConvertRetain, completes: true},
 }
 
@@ -74,7 +75,7 @@ func PortedOnly() *queue.Allow {
 }
 
 // notPorted are the task types the engine runs that this port does not run (D9, DV-09).
-var notPorted = []string{"vector_index_maintenance", "knowledge_ingest"}
+var notPorted = []string{"vector_index_maintenance"}
 
 // NotPorted are the task types of the original that this port does not run.
 func NotPorted() []string { return slices.Clone(notPorted) }
@@ -107,6 +108,8 @@ type Executor struct {
 	Audit *audit.Logger
 	// SessionSync runs session_sync tasks for (bank, session); nil fails them as not ported.
 	SessionSync func(ctx context.Context, bankID, sessionID string) error
+	// KnowledgeIngest runs knowledge_ingest tasks; nil fails them as not ported.
+	KnowledgeIngest func(ctx context.Context, payload *pyjson.OrderedMap, retryCount int) error
 	// Parsers convert uploaded files.
 	Parsers *parsers.Registry
 }
@@ -592,6 +595,13 @@ func (x *Executor) sessionSync(ctx context.Context, t *Task, _ string) error {
 		return &NotPortedError{Type: "session_sync"}
 	}
 	return x.SessionSync(ctx, payloadString(t, "bank_id"), payloadString(t, "session_id"))
+}
+
+func (x *Executor) knowledgeIngest(ctx context.Context, t *Task, _ string) error {
+	if x.KnowledgeIngest == nil {
+		return &NotPortedError{Type: "knowledge_ingest"}
+	}
+	return x.KnowledgeIngest(ctx, t.Payload, t.RetryCount)
 }
 
 func (x *Executor) webhookDelivery(ctx context.Context, t *Task, _ string) error {

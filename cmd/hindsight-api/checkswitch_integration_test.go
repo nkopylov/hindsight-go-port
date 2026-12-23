@@ -80,9 +80,9 @@ func TestCheckSwitchDatabase(t *testing.T) {
 	}
 
 	exec(`INSERT INTO async_operations (bank_id, operation_type, status, task_payload) VALUES
-		('a', 'file_convert_retain', 'pending', '{}'), ('a', 'knowledge_ingest', 'pending', '{}'), ('a', 'import_bank', 'pending', '{}'), ('a', 'retain', 'pending', '{"_file_metadata": {}}'), ('a', 'retain', 'pending', '{}')`)
+		('a', 'file_convert_retain', 'pending', '{}'), ('a', 'knowledge_ingest', 'pending', '{}'), ('a', 'vector_index_maintenance', 'pending', '{}'), ('a', 'import_bank', 'pending', '{}'), ('a', 'retain', 'pending', '{"_file_metadata": {}}'), ('a', 'retain', 'pending', '{}')`)
 	code, out = check()
-	want(code, out, 1, "STOP  tasks wait in the queue that would fail here: knowledge_ingest (1). Let Hindsight finish them", "solve the 1 STOP")
+	want(code, out, 1, "STOP  tasks wait in the queue that would fail here: vector_index_maintenance (1). Let Hindsight finish them", "solve the 1 STOP")
 	exec(`DELETE FROM async_operations`)
 
 	code, out = check("HINDSIGHT_API_FILE_STORAGE_TYPE=s3")
