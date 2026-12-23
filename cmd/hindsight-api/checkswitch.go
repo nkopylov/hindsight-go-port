@@ -20,6 +20,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/schema"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings/dimension"
+	"github.com/nkopylov/hindsight-go-port/internal/filestore"
 	"github.com/nkopylov/hindsight-go-port/internal/worker"
 )
 
@@ -78,7 +79,7 @@ func (r *switchReport) settings(environ []string, stderr io.Writer) {
 	for _, err := range checkEnviron(environ, stderr) {
 		r.stops("%v", err)
 	}
-	for _, w := range config.Ignored(environ) {
+	for _, w := range ignoredSettings(environ) {
 		r.loses("%s", w)
 	}
 	for _, kv := range environ {
@@ -184,7 +185,8 @@ func (r *switchReport) schema(ctx context.Context, tx pgx.Tx, cfg *config.Config
 		func() error { return r.embeddings(ctx, tx, table, cfg) },
 		func() error { return r.queue(ctx, tx, table, runnable(cfg, environ)) },
 		func() error { return r.knowledge(ctx, tx, name, table, cfg, environ) },
-		func() error { return r.features(ctx, tx, table, cfg) },
+		func() error { return r.files(ctx, tx, table, cfg, environ) },
+		func() error { return r.features(ctx, tx, table) },
 		func() error { return r.bankSettings(ctx, tx, table) },
 		func() error { return r.sessions(ctx, tx, table, cfg) },
 	} {
@@ -261,14 +263,44 @@ func (r *switchReport) queue(ctx context.Context, tx pgx.Tx, table func(string) 
 	return nil
 }
 
-func (r *switchReport) features(ctx context.Context, tx pgx.Tx, table func(string) string, cfg *config.Config) error {
-	var attachments int64
-	if err := tx.QueryRow(ctx, "SELECT count(*) FROM "+table("attachments")).Scan(&attachments); err != nil {
+// files looks one stored file up when they are in S3.
+func (r *switchReport) files(ctx context.Context, tx pgx.Tx, table func(string) string, cfg *config.Config, environ []string) error {
+	t := cfg.Static.FileStorageType
+	if t == "native" {
+		return nil
+	}
+	var n int64
+	var key *string
+	if err := tx.QueryRow(ctx, "SELECT count(*), max(storage_key) FROM (SELECT storage_key FROM "+table("attachments")+
+		" UNION ALL SELECT storage_key FROM "+table("kb_documents")+" WHERE storage_key IS NOT NULL) f").Scan(&n, &key); err != nil {
 		return err
 	}
-	if t := cfg.Static.FileStorageType; t != "native" {
-		r.loses("files in %q storage (%d attachments): only files in Postgres can be stored and read here", t, attachments)
+	if t != "s3" {
+		r.loses("files in %q storage (%d attachments and documents): only files in Postgres and S3 can be stored and read here", t, n)
+		return nil
 	}
+	bucket, err := filestore.OpenS3(&cfg.Static, environ)
+	if err != nil {
+		return nil // among the settings
+	}
+	if key == nil {
+		r.ok("files are kept in S3; there is none yet to try the bucket with")
+		return nil
+	}
+	_, err = bucket.Size(ctx, *key)
+	var missing *filestore.NotFoundError
+	switch {
+	case errors.As(err, &missing):
+		r.note("the file %s is not in the bucket. Files stored before the change to S3 stay in Postgres, where Hindsight does not read them either", *key)
+	case err != nil:
+		r.stops("the S3 bucket with %d attachments and documents cannot be read: %v", n, err)
+	default:
+		r.ok("the S3 bucket with %d attachments and documents can be read", n)
+	}
+	return nil
+}
+
+func (r *switchReport) features(ctx context.Context, tx pgx.Tx, table func(string) string) error {
 	rows, err := tx.Query(ctx, `SELECT operation_type, count(*) FROM `+table("async_operations")+`
 		WHERE operation_type = ANY($1) AND created_at > now() - make_interval(days => $2) GROUP BY 1 ORDER BY 1`, worker.NotPorted(), usedWithinDays)
 	if err != nil {
