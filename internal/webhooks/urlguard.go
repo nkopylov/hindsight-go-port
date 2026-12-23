@@ -19,16 +19,19 @@ func (e *URLError) Error() string { return e.Msg }
 
 func urlErrorf(format string, a ...any) *URLError { return &URLError{Msg: fmt.Sprintf(format, a...)} }
 
-// Python 3.12.3 ipaddress tables; blocked = is_private|is_loopback|is_link_local|is_reserved|
+// Python 3.12.11 ipaddress tables; blocked = is_private|is_loopback|is_link_local|is_reserved|
 // is_multicast|is_unspecified, plus extraBlocked, judged on the embedded IPv4 of a mapped address.
 var (
 	extraBlocked = mustNets("100.64.0.0/10")
 	v4Private    = mustNets("0.0.0.0/8", "10.0.0.0/8", "127.0.0.0/8", "169.254.0.0/16", "172.16.0.0/12",
-		"192.0.0.0/29", "192.0.0.170/31", "192.0.2.0/24", "192.168.0.0/16", "198.18.0.0/15", "198.51.100.0/24",
+		"192.0.0.0/24", "192.0.0.170/31", "192.0.2.0/24", "192.168.0.0/16", "198.18.0.0/15", "198.51.100.0/24",
 		"203.0.113.0/24", "240.0.0.0/4", "255.255.255.255/32")
-	v4Special = mustNets("127.0.0.0/8", "169.254.0.0/16", "240.0.0.0/4", "224.0.0.0/4")
-	v6Private = mustNets("::1/128", "::/128", "::ffff:0:0/96", "100::/64", "2001::/23", "2001:2::/48",
-		"2001:db8::/32", "2001:10::/28", "fc00::/7", "fe80::/10")
+	v4PrivateExcept = mustNets("192.0.0.9/32", "192.0.0.10/32")
+	v4Special       = mustNets("127.0.0.0/8", "169.254.0.0/16", "240.0.0.0/4", "224.0.0.0/4")
+	v6Private       = mustNets("::1/128", "::/128", "::ffff:0:0/96", "64:ff9b:1::/48", "100::/64", "2001::/23",
+		"2001:db8::/32", "2002::/16", "3fff::/20", "fc00::/7", "fe80::/10")
+	v6PrivateExcept = mustNets("2001:1::1/128", "2001:1::2/128", "2001:3::/32", "2001:4:112::/48", "2001:20::/28",
+		"2001:30::/28")
 	v6Special = mustNets("fe80::/10", "::/8", "100::/8", "200::/7", "400::/6", "800::/5", "1000::/4",
 		"4000::/3", "6000::/3", "8000::/3", "a000::/3", "c000::/3", "e000::/4", "f000::/5", "f800::/6",
 		"fe00::/9", "ff00::/8")
@@ -53,9 +56,9 @@ func IPIsBlocked(ip netip.Addr) bool {
 		ip = ip.Unmap()
 	}
 	if ip.Is4() {
-		return inAny(extraBlocked, ip) || inAny(v4Private, ip) || inAny(v4Special, ip) || ip.IsUnspecified()
+		return inAny(extraBlocked, ip) || inAny(v4Private, ip) && !inAny(v4PrivateExcept, ip) || inAny(v4Special, ip) || ip.IsUnspecified()
 	}
-	return inAny(v6Private, ip) || inAny(v6Special, ip) || ip == netip.IPv6Loopback() || ip.IsUnspecified()
+	return inAny(v6Private, ip) && !inAny(v6PrivateExcept, ip) || inAny(v6Special, ip) || ip == netip.IPv6Loopback() || ip.IsUnspecified()
 }
 
 // Allowlist is the operator's exceptions to the block: exact hostnames (lowercased) and IP

@@ -22,13 +22,13 @@ require (
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/oapi-codegen/nullable v1.2.0
 	github.com/oapi-codegen/runtime v1.10.0
-	github.com/pkoukk/tiktoken-go-loader v0.0.2
 	github.com/prometheus/client_golang v1.25.0
 	github.com/prometheus/client_model v0.6.3
 	github.com/prometheus/common v0.74.0
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
 	github.com/tetratelabs/wazero v1.12.0
 	golang.org/x/crypto v0.61.0
+	golang.org/x/image v0.49.0
 	golang.org/x/net v0.65.0
 	golang.org/x/oauth2 v0.38.0
 	golang.org/x/sync v0.25.0

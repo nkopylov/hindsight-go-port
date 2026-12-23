@@ -7,13 +7,12 @@ import (
 	"path/filepath"
 	"reflect"
 	"slices"
-	"strings"
 	"testing"
 
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 )
 
-const testdata = "../../../testdata/mcp/kb-off"
+const testdata = "../../../testdata/mcp"
 
 var orderedMapType = reflect.TypeFor[*pyjson.OrderedMap]()
 
@@ -56,12 +55,12 @@ func goldenResult(t *testing.T, b []byte) []byte {
 }
 
 func TestCatalogStatic(t *testing.T) {
-	for _, m := range []string{"multi", "single"} {
+	for _, m := range []string{"multi", "single", "kb"} {
 		got, err := goldenFS.ReadFile("golden/" + m + "-tools-list.wire.json")
 		if err != nil {
 			t.Fatal(err)
 		}
-		if !bytes.Equal(got, readGolden(t, m+"-tools-list.wire.json")) {
+		if !bytes.Equal(got, readGolden(t, "prod/"+m+"-tools-list.wire.json")) {
 			t.Errorf("golden/%s-tools-list.wire.json is stale: run go generate ./internal/mcp/catalog", m)
 		}
 	}
@@ -69,19 +68,19 @@ func TestCatalogStatic(t *testing.T) {
 
 func TestCatalogGolden(t *testing.T) {
 	instructions := "  Всегда сначала recall — then retain.\n"
-	enabled := []string{"recall", "retain", "search_knowledge_base", "list_banks", "no_such_tool"}
+	enabled := []string{"recall", "retain", "search_knowledge_base", "list_banks", "no_such_tool", "search_knowledge_bank", "list_knowledge_banks"}
 	profiles := []struct {
 		dir  string
 		opts Options
 	}{
-		{"", Options{}},
-		{"instructions/", Options{Instructions: &instructions}},
-		{"enabled-tools/", Options{EnabledTools: &enabled}},
+		{"prod", Options{}},
+		{"prod/instructions", Options{Instructions: &instructions}},
+		{"prod/enabled-tools", Options{EnabledTools: &enabled}},
 	}
 	for _, p := range profiles {
-		for _, mode := range []Mode{Multi, Single} {
-			t.Run(strings.TrimSuffix("default/"+p.dir, "/")+"/"+string(mode), func(t *testing.T) {
-				want := goldenResult(t, readGolden(t, p.dir+string(mode)+"-tools-list.wire.json"))
+		for label, mode := range map[string]Mode{"multi": Multi, "single": Single, "kb": Knowledge} {
+			t.Run(p.dir+"/"+label, func(t *testing.T) {
+				want := goldenResult(t, readGolden(t, p.dir+"/"+label+"-tools-list.wire.json"))
 				got := ListResult(Tools(mode, p.opts))
 				if !reflect.DeepEqual(loads(t, got), loads(t, want)) {
 					t.Fatalf("tools/list differs from golden as parsed JSON")
@@ -114,8 +113,8 @@ func TestCatalogOrderAndSets(t *testing.T) {
 	for _, tl := range Tools(Single, Options{}) {
 		single = append(single, tl.Name)
 	}
-	if !slices.Equal(multi, Names) || len(Names) != 44 {
-		t.Fatalf("multi order %v, want Names (44)", multi)
+	if !slices.Equal(multi, Names) || len(Names) != 54 {
+		t.Fatalf("multi order %v, want Names (54)", multi)
 	}
 	var wantSingle []string
 	for _, n := range Names {
@@ -126,7 +125,19 @@ func TestCatalogOrderAndSets(t *testing.T) {
 	if !slices.Equal(single, wantSingle) || len(single) != 41 {
 		t.Fatalf("single order %v, want %v", single, wantSingle)
 	}
-	for _, s := range []map[string]bool{MultiOnly, ReadOnly, Destructive, Unaudited} {
+	var knowledge, wantKnowledge []string
+	for _, tl := range Tools(Knowledge, Options{}) {
+		knowledge = append(knowledge, tl.Name)
+	}
+	for _, n := range Names {
+		if KnowledgeTools[n] && !MultiOnly[n] {
+			wantKnowledge = append(wantKnowledge, n)
+		}
+	}
+	if !slices.Equal(knowledge, wantKnowledge) || len(knowledge) != 8 {
+		t.Fatalf("knowledge order %v, want %v", knowledge, wantKnowledge)
+	}
+	for _, s := range []map[string]bool{MultiOnly, ReadOnly, Destructive, Unaudited, KnowledgeTools, SessionTools} {
 		for n := range s {
 			if !Known(n) {
 				t.Errorf("%q in a set is not a tool", n)
@@ -138,7 +149,7 @@ func TestCatalogOrderAndSets(t *testing.T) {
 			t.Errorf("rename %s -> %s", old, n)
 		}
 	}
-	for _, mode := range []Mode{Multi, Single} {
+	for _, mode := range []Mode{Multi, Single, Knowledge} {
 		for _, tl := range Tools(mode, Options{}) {
 			ann := loads(t, tl.Annotations)
 			ro, _ := get(ann, "readOnlyHint").(bool)
@@ -159,14 +170,14 @@ func TestCatalogOrderAndSets(t *testing.T) {
 
 func TestCatalogCoverage(t *testing.T) {
 	n := 0
-	for _, mode := range []Mode{Multi, Single} {
+	for _, mode := range []Mode{Multi, Single, Knowledge} {
 		for _, tl := range Tools(mode, Options{}) {
 			typ, ok := ArgsType(tl.Name)
 			if !ok {
 				t.Errorf("%s: no argument struct", tl.Name)
 				continue
 			}
-			if err := checkObject(typ, loads(t, tl.InputSchema).(*pyjson.OrderedMap), mode == Single); err != nil {
+			if err := checkObject(typ, loads(t, tl.InputSchema).(*pyjson.OrderedMap), mode != Multi); err != nil {
 				t.Errorf("%s %s: %v", mode, tl.Name, err)
 			}
 			if mode == Multi {
@@ -174,8 +185,8 @@ func TestCatalogCoverage(t *testing.T) {
 			}
 		}
 	}
-	if n != 44 || len(argTypes) != 44 {
-		t.Fatalf("covered %d tools, %d argument structs; want 44", n, len(argTypes))
+	if n != 54 || len(argTypes) != 54 {
+		t.Fatalf("covered %d tools, %d argument structs; want 54", n, len(argTypes))
 	}
 }
 

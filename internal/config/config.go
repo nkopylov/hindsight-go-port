@@ -30,9 +30,6 @@ type Field struct {
 	Credential   bool
 }
 
-// ForcedOff are the feature flags the port keeps false whatever the environment says (DV-04).
-var ForcedOff = []string{"enable_kb"}
-
 // Error is an invalid configuration, rejected at startup with the original message.
 type Error struct{ Msg string }
 
@@ -46,14 +43,13 @@ func (e *UnsupportedError) Error() string { return "unsupported configuration: "
 // FromOS loads the configuration from the process environment.
 func FromOS() (*Config, error) { return Load(os.Environ()) }
 
-// Load parses environ (KEY=value entries, the last duplicate wins), validates it, forces the
-// ForcedOff flags to false and refuses settings the port does not support.
+// Load parses environ (KEY=value entries, the last duplicate wins), validates it and refuses settings the port does
+// not support.
 func Load(environ []string) (*Config, error) {
 	c, err := Parse(environ)
 	if err != nil {
 		return nil, err
 	}
-	c.forceOff()
 	if err := checkSupported(c, environ); err != nil {
 		return nil, err
 	}
@@ -67,7 +63,7 @@ func Load(environ []string) (*Config, error) {
 	return c, nil
 }
 
-// Parse is Load without the port-specific steps (forced flags, refusals).
+// Parse is Load without the port-specific refusals.
 func Parse(environ []string) (*Config, error) {
 	p := newParser(environ)
 	c := &Config{}
@@ -79,7 +75,7 @@ func Parse(environ []string) (*Config, error) {
 		return nil, p.err
 	}
 	p.sizeReflectBudget(c)
-	for _, side := range []string{QuerySide, PassageSide} {
+	for _, side := range []string{QuerySide, PassageSide, KBTextSide} {
 		if _, err := EmbeddingsSide(environ, side); err != nil {
 			return nil, err
 		}
@@ -88,10 +84,6 @@ func Parse(environ []string) (*Config, error) {
 		return nil, err
 	}
 	return c, nil
-}
-
-func (c *Config) forceOff() {
-	c.Static.EnableKB = false
 }
 
 type parser struct {

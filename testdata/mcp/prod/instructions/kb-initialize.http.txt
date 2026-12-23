@@ -1,0 +1,14 @@
+HTTP 200
+date: <date>
+server: uvicorn
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <session-id>
+x-accel-buffering: no
+connection: close
+transfer-encoding: chunked
+
+event: message
+data: <payload>
+

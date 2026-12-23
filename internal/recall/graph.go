@@ -79,50 +79,54 @@ type Expansion struct {
 // causal weight, lists the units in tie-key order, stable-sorts them by score descending, keeps
 // budget of them with the score as activation and applies the tag filters.
 func MergeGraph(e Expansion, budget int, f Filter) ([]*RetrievalResult, error) {
-	entity := map[string]float64{}
-	semantic := map[string]float64{}
-	causal := map[string]float64{}
-	rows := map[string]*RetrievalResult{}
-	for _, r := range e.Entity {
-		entity[r.Result.ID] = math.Tanh(r.Score * 0.5)
-		rows[r.Result.ID] = r.Result
+	type node struct {
+		row                             *RetrievalResult
+		entity, semantic, causal, score float64
 	}
-	best := func(scores map[string]float64, rs []ExpansionRow) {
-		for _, r := range rs {
-			id := r.Result.ID
-			cur := scores[id]
-			if r.Score > cur {
-				cur = r.Score
-			}
-			scores[id] = cur
-			if _, ok := rows[id]; !ok {
-				rows[id] = r.Result
-			}
+	n := len(e.Entity) + len(e.Semantic) + len(e.Causal)
+	byID := make(map[string]*node, n)
+	nodes := make([]*node, 0, n)
+	find := func(r *RetrievalResult) *node {
+		x, ok := byID[r.ID]
+		if !ok {
+			x = &node{row: r}
+			byID[r.ID] = x
+			nodes = append(nodes, x)
+		}
+		return x
+	}
+	for _, r := range e.Entity {
+		x := find(r.Result)
+		x.row, x.entity = r.Result, math.Tanh(r.Score*0.5)
+	}
+	for _, r := range e.Semantic {
+		if x := find(r.Result); r.Score > x.semantic {
+			x.semantic = r.Score
 		}
 	}
-	best(semantic, e.Semantic)
-	best(causal, e.Causal)
-
-	ids := make([]*RetrievalResult, 0, len(rows))
-	for _, r := range rows {
-		ids = append(ids, r)
+	for _, r := range e.Causal {
+		if x := find(r.Result); r.Score > x.causal {
+			x.causal = r.Score
+		}
 	}
-	slices.SortStableFunc(ids, CompareTieKey)
-	score := make(map[string]float64, len(ids))
-	for _, r := range ids {
-		score[r.ID] = entity[r.ID] + semantic[r.ID] + causal[r.ID]
+	for _, x := range nodes {
+		x.score = x.entity + x.semantic + x.causal
 	}
-	slices.SortStableFunc(ids, func(a, b *RetrievalResult) int { return cmp.Compare(score[b.ID], score[a.ID]) })
+	slices.SortFunc(nodes, func(a, b *node) int {
+		if c := cmp.Compare(b.score, a.score); c != 0 {
+			return c
+		}
+		return CompareTieKey(a.row, b.row)
+	})
 	if budget < 0 {
-		budget = max(len(ids)+budget, 0)
+		budget = max(len(nodes)+budget, 0)
 	}
-	ids = ids[:min(budget, len(ids))]
+	nodes = nodes[:min(budget, len(nodes))]
 
-	results := make([]*RetrievalResult, len(ids))
-	for i, r := range ids {
-		out := *r
-		s := score[r.ID]
-		out.Activation = &s
+	results := make([]*RetrievalResult, len(nodes))
+	for i, x := range nodes {
+		out := *x.row
+		out.Activation = &x.score
 		results[i] = &out
 	}
 	results, err := tags.FilterByTags(results, tagsOf, f.Tags, f.TagsMatch)

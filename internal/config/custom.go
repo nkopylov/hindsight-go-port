@@ -5,6 +5,8 @@ import (
 	"log/slog"
 	"slices"
 	"strings"
+
+	"github.com/nkopylov/hindsight-go-port/internal/pyre"
 )
 
 // prelude holds the values resolved before the field list; their errors come first.
@@ -210,35 +212,79 @@ func (p *parser) customMCPEnabledTools() *[]string {
 	return nil
 }
 
-func (p *parser) customReflectKBSearchMediaTypes() *[]string {
-	raw := ""
-	if v := p.env(envReflectKBSearchMediaTypes); v != nil {
-		raw = *v
-	}
-	seen := map[string]bool{}
-	var names, unknown []string
-	for _, part := range strings.Split(raw, ",") {
-		n := pyLower(pyStrip(part))
-		if n == "" || seen[n] {
+func (p *parser) customKBMaxFileMbByMediaType() map[string]int {
+	limits := map[string]int{}
+	for _, part := range strings.Split(p.envOr(envKBMaxFileMbByMediaType, ""), ",") {
+		part = pyStrip(part)
+		if part == "" {
 			continue
 		}
-		seen[n] = true
-		names = append(names, n)
-		if !slices.Contains(pyKBMediaTypes, n) {
-			unknown = append(unknown, n)
+		name, value, _ := strings.Cut(part, "=")
+		name, value = pyLower(pyStrip(name)), pyStrip(value)
+		mb := 0
+		if value != "" && strings.Trim(value, "0123456789") == "" {
+			mb = p.pyInt(value)
+		}
+		if !slices.Contains(pyKBMediaTypes, name) || mb < 1 {
+			p.fail(fmt.Sprintf("%s: expected <media type>=<MB> pairs with media types among %s, got %s",
+				envKBMaxFileMbByMediaType, strings.Join(pyKBMediaTypes, ", "), pyRepr(part)))
+			return nil
+		}
+		limits[name] = mb
+	}
+	return limits
+}
+
+func (p *parser) customReflectKBSearchBudget() string {
+	budget := "mid"
+	raw := p.env(envReflectKBSearchBudget)
+	if raw != nil && *raw != "" {
+		budget = *raw
+	}
+	budget = pyLower(pyStrip(budget))
+	if !slices.Contains([]string{"low", "mid", "high"}, budget) {
+		p.fail(fmt.Sprintf("%s: expected low, mid or high, got %s", envReflectKBSearchBudget, pyRepr(*raw)))
+	}
+	return budget
+}
+
+func (p *parser) customKBEmbedExcludeTags() *string {
+	raw := orNone(p.env(envKBEmbedExcludeTags))
+	if raw != nil {
+		if _, err := pyre.Compile(*raw); err != nil {
+			p.fail(fmt.Sprintf("%s is not a valid regular expression: %v", envKBEmbedExcludeTags, err))
+			return nil
 		}
 	}
-	if len(unknown) > 0 {
-		slices.Sort(unknown)
-		p.fail(fmt.Sprintf("%s: unknown media types %s (expected some of %s)", envReflectKBSearchMediaTypes,
-			strings.Join(unknown, ", "), strings.Join(pyKBMediaTypes, ", ")))
-		return nil
-	}
-	if len(names) == 0 {
-		return nil
-	}
+	return raw
+}
+
+// parseKBMediaTypes is _parse_kb_media_types, sorted.
+func (p *parser) parseKBMediaTypes(env string) []string {
+	names := splitStripLower(p.envOr(env, ""), ",")
 	slices.Sort(names)
-	return &names
+	names = slices.Compact(names)
+	unknown := slices.DeleteFunc(slices.Clone(names), func(n string) bool { return slices.Contains(pyKBMediaTypes, n) })
+	if len(unknown) > 0 {
+		p.fail(fmt.Sprintf("%s: unknown media types %s (expected some of %s)", env,
+			strings.Join(unknown, ", "), strings.Join(pyKBMediaTypes, ", ")))
+	}
+	return names
+}
+
+func (p *parser) customReflectKBSearchMediaTypes() *[]string {
+	return orNoneList(p.parseKBMediaTypes(envReflectKBSearchMediaTypes))
+}
+
+func (p *parser) customKBDisabledMediaTypes() []string {
+	return p.parseKBMediaTypes(envKBDisabledMediaTypes)
+}
+
+func (p *parser) customKBEmbeddingsDimensions() *int {
+	if v := p.env(envKBEmbeddingsDimensions); v != nil && *v != "" {
+		return ptr(p.pyInt(*v))
+	}
+	return nil
 }
 
 func (p *parser) customMentalModelMinRefreshIntervalSeconds() int {

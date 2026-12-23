@@ -29,6 +29,7 @@ const envFileStorageType = "HINDSIGHT_API_FILE_STORAGE_TYPE"
 var (
 	migrationOptions = []option{schemaOption, {"--embedding-dimension", "", false}, {"--skip-extension-reconcile", "", true}}
 	repairOptions    = []option{schemaOption, dryRunOption, {"--bank", "-b", false}, {"--all", "", true}, {"--attachments", "", true}}
+	repairKBOptions  = []option{schemaOption, dryRunOption, {"--all", "", true}}
 	renameOptions    = []option{schemaOption, dryRunOption, {"--from", "", false}, {"--to", "", false}}
 	reembedOptions   = []option{
 		schemaOption, {"--all-schemas", "", true}, {"--finish", "", true},
@@ -207,6 +208,60 @@ func (c *cli) repairBank(ctx context.Context, a args) error {
 	}
 	if x.Failed > 0 || len(sweep.Skipped) > 0 {
 		return exitError(1)
+	}
+	return nil
+}
+
+func (c *cli) repairKnowledgeBank(ctx context.Context, a args) error {
+	if !a.flags["all"] {
+		_, _ = fmt.Fprintln(c.errOut, "Error: pass --all (the repair covers every knowledge bank in a schema).")
+		return exitError(2)
+	}
+	cfg, err := c.config()
+	if err != nil {
+		return err
+	}
+	schemas, err := c.schemas(cfg, a)
+	if err != nil {
+		return err
+	}
+	uri, _, err := pg0.Resolve(ctx, cfg.Static.DatabaseURL)
+	if err != nil {
+		return err
+	}
+	dryRun := a.flags["dry-run"]
+	dropped, converted := "dropped", "converted"
+	if dryRun {
+		dropped, converted = "would be dropped", "would be converted"
+	}
+	c.echo("Backends: vector=%s, text search=%s", cfg.Static.VectorExtension, cfg.Static.TextSearchExtension)
+	var failed []string
+	for _, s := range schemas {
+		r, err := admin.RepairKnowledgeBanks(ctx, uri, s, dryRun)
+		switch {
+		case ctx.Err() != nil:
+			return ctx.Err()
+		case err != nil:
+			_, _ = fmt.Fprintf(c.errOut, "  %s: FAILED: %v\n", s, err)
+			failed = append(failed, s)
+		case r.NoTables:
+			c.echo("  %s: no knowledge-bank tables (migrations not run), skipped", s)
+		default:
+			textSearch := "already matching"
+			if r.TextSearchConverted {
+				textSearch = converted
+			}
+			c.echo("  %s: %d vector index(es) %s, text search %s", s, len(r.DroppedVectorIndexes), dropped, textSearch)
+		}
+	}
+	if len(failed) > 0 {
+		_, _ = fmt.Fprintf(c.errOut, "Failed on %d schema(s): %s. Re-run once the cause is cleared.\n", len(failed), strings.Join(failed, ", "))
+		return exitError(1)
+	}
+	if dryRun {
+		c.echo("Without --dry-run, every knowledge bank's missing vector index would then be built.")
+	} else {
+		c.echo("Done. Knowledge banks are on the configured backends; start the server.")
 	}
 	return nil
 }

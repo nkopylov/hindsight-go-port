@@ -29,7 +29,7 @@ type Endpoint string
 const (
 	Multi     Endpoint = Endpoint(catalog.Multi)
 	Single    Endpoint = Endpoint(catalog.Single)
-	Knowledge Endpoint = "knowledge"
+	Knowledge Endpoint = Endpoint(catalog.Knowledge)
 )
 
 const (
@@ -85,6 +85,8 @@ type Options struct {
 	DefaultBank string
 	Stateless   bool
 	Catalog     catalog.Options
+	// KnowledgeOff and SessionsOff hide the tools of a feature the server has turned off.
+	KnowledgeOff, SessionsOff bool
 	// Version is serverInfo.version.
 	Version string
 	Backend Backend
@@ -129,12 +131,10 @@ func New(o Options) *Handler {
 	}
 	h := &Handler{o: o, handlers: map[Endpoint]http.Handler{}, tools: map[Endpoint][]catalog.Tool{}, states: map[string]*state{}}
 	for _, ep := range []Endpoint{Multi, Single, Knowledge} {
-		if ep != Knowledge {
-			h.tools[ep] = catalog.Tools(catalog.Mode(ep), o.Catalog)
-			if len(h.tools[ep]) == 0 && o.Catalog.EnabledTools != nil {
-				slog.Warn(fmt.Sprintf("MCP enabled-tools allowlist %s matches no built-in tool this endpoint offers; no built-in MCP tools are registered",
-					pyStrList(*o.Catalog.EnabledTools)))
-			}
+		h.tools[ep] = catalog.Tools(catalog.Mode(ep), o.Catalog)
+		if len(h.tools[ep]) == 0 && o.Catalog.EnabledTools != nil {
+			slog.Warn(fmt.Sprintf("MCP enabled-tools allowlist %s matches no built-in tool this endpoint offers; no built-in MCP tools are registered",
+				pyStrList(*o.Catalog.EnabledTools)))
 		}
 		srv := h.newServer(ep)
 		h.handlers[ep] = mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return srv },

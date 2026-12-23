@@ -428,6 +428,34 @@ func TestUnpreparedStatements(t *testing.T) {
 	}
 }
 
+func TestPreparedOnlyOnADirectConnection(t *testing.T) {
+	ctx := context.Background()
+	p := openPool(t, Options{MinSize: 1, MaxSize: 1})
+	c, err := p.Acquire(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Release()
+	kept := func(sql string) (n int) {
+		t.Helper()
+		var v string
+		if err := c.Prepared(pgx.QueryExecModeExec).QueryRow(ctx, sql, "x").Scan(&v); err != nil || v != "x" {
+			t.Fatal(v, err)
+		}
+		if err := c.QueryRow(ctx, "SELECT count(*) FROM pg_prepared_statements WHERE statement = $1", sql).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		return n
+	}
+	if n := kept("SELECT $1::text AS direct"); n != 1 {
+		t.Errorf("direct: %d statements stay prepared", n)
+	}
+	delete(c.Raw().PgConn().CustomData(), tx.DirectKey)
+	if n := kept("SELECT $1::text AS pooled"); n != 0 {
+		t.Errorf("behind a pooler: %d statements stay prepared", n)
+	}
+}
+
 func TestRetryTx(t *testing.T) {
 	p := openPool(t, Options{MaxSize: 2})
 	calls := 0

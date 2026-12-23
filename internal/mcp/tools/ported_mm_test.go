@@ -166,7 +166,7 @@ func TestPortedMentalModelTools(t *testing.T) {
 				t.Errorf("%s not ported", tool.Name)
 			}
 		}
-		if len(all) != 44 {
+		if len(all) != 54 {
 			t.Errorf("multi catalogue has %d tools", len(all))
 		}
 	})

@@ -3,22 +3,22 @@
   "request": "GET /openapi.json gzip=false",
   "status": 200,
   "headers": {
-   "Content-Length": "521959",
+   "Content-Length": "522471",
    "Content-Type": "application/json",
    "Vary": "Accept-Encoding"
   },
-  "bytes": 521959
+  "bytes": 522471
  },
  {
   "request": "GET /openapi.json gzip=true",
   "status": 200,
   "headers": {
    "Content-Encoding": "gzip",
-   "Content-Length": "93141",
+   "Content-Length": "93236",
    "Content-Type": "application/json",
    "Vary": "Accept-Encoding"
   },
-  "bytes": 93141
+  "bytes": 93236
  },
  {
   "request": "GET /docs gzip=false",
@@ -81,22 +81,22 @@
   "request": "GET /hs/openapi.json gzip=false",
   "status": 200,
   "headers": {
-   "Content-Length": "521985",
+   "Content-Length": "522497",
    "Content-Type": "application/json",
    "Vary": "Accept-Encoding"
   },
-  "bytes": 521985
+  "bytes": 522497
  },
  {
   "request": "GET /hs/openapi.json gzip=true",
   "status": 200,
   "headers": {
    "Content-Encoding": "gzip",
-   "Content-Length": "93153",
+   "Content-Length": "93250",
    "Content-Type": "application/json",
    "Vary": "Accept-Encoding"
   },
-  "bytes": 93153
+  "bytes": 93250
  },
  {
   "request": "GET /hs/docs gzip=false",

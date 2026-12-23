@@ -195,10 +195,14 @@ func importTransfer(t *transfer.Service, r *http.Request, b *binding.Bound, bank
 
 var notPlainASCII = regexp.MustCompile(`[^A-Za-z0-9._-]`)
 
-func attachmentDisposition(filename string) string {
-	return fmt.Sprintf(`attachment; filename="%s"; filename*=UTF-8''%s`, notPlainASCII.ReplaceAllString(filename, "_"),
-		strings.ReplaceAll(url.QueryEscape(filename), "+", "%20"))
+func attachmentDisposition(filename string) string { return contentDisposition("attachment", filename) }
+
+func contentDisposition(kind, filename string) string {
+	return fmt.Sprintf(`%s; filename="%s"; filename*=UTF-8''%s`, kind, notPlainASCII.ReplaceAllString(filename, "_"), pyQuote(filename))
 }
+
+// pyQuote is urllib.parse.quote(s, safe="").
+func pyQuote(s string) string { return strings.ReplaceAll(url.QueryEscape(s), "+", "%20") }
 
 // downloadFile streams a stored archive to a caller who sees the bank its key names; anything
 // else is one and the same 404.

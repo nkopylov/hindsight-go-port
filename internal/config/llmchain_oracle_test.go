@@ -34,7 +34,7 @@ func compareChainEnv(t *testing.T, o *oracle.Pool, env []string) (accepted bool)
 			t.Errorf("%q:\n python %q\n go     %q", env, oe.Msg, gerr)
 		}
 	default:
-		for _, d := range compareValues(py, c, false) {
+		for _, d := range compareValues(py, c) {
 			t.Errorf("%q: %s", env, d)
 		}
 	}

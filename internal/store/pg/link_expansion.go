@@ -466,7 +466,7 @@ func (g *LinkExpansion) fetchExpansion(ctx context.Context, c *tx.Conn, st State
 		fired.Store(true)
 		_ = c.Raw().PgConn().CancelRequest(context.WithoutCancel(ctx))
 	})
-	recs, err = fetchRecall(ctx, c, st)
+	recs, err = fetchPrepared(ctx, c, st)
 	if !timer.Stop() {
 		<-done
 	}

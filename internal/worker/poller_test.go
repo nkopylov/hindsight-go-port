@@ -42,7 +42,7 @@ func TestAvailableSlots(t *testing.T) {
 
 func TestPortedOnly(t *testing.T) {
 	a := PortedOnly()
-	if !slices.Equal(a.OperationTypes, []string{"retain", "graph_maintenance", "consolidation", "refresh_mental_model", "webhook_delivery", "session_sync", "delete_documents", "export_documents", "import_documents", "export_bank", "import_bank", "clone_bank", "file_convert_retain"}) {
+	if !slices.Equal(a.OperationTypes, []string{"retain", "graph_maintenance", "consolidation", "refresh_mental_model", "webhook_delivery", "session_sync", "delete_documents", "export_documents", "import_documents", "export_bank", "import_bank", "clone_bank", "knowledge_ingest", "file_convert_retain"}) {
 		t.Errorf("%+v", a)
 	}
 	var types []string
@@ -72,6 +72,9 @@ func TestConsolidationWithoutRunnerIsNotPorted(t *testing.T) {
 	}
 	if err := x.runRefresh(context.Background(), &Task{}, ""); !errors.As(err, &np) || np.Type != "refresh_mental_model" {
 		t.Errorf("err %v, want NotPortedError(refresh_mental_model)", err)
+	}
+	if err := x.knowledgeIngest(context.Background(), &Task{}, ""); !errors.As(err, &np) || np.Type != "knowledge_ingest" {
+		t.Errorf("err %v, want NotPortedError(knowledge_ingest)", err)
 	}
 }
 

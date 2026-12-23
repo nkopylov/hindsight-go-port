@@ -5,7 +5,7 @@ in [`deviations.md`](../deviations.md).
 
 ## Same calls, both collectors
 
-`testdata/golden/metrics/calls.json` lists 24 calls. `tools/pyoracle/metrics_golden.py` replays them on Python's
+`testdata/golden/metrics/calls.json` lists 27 calls. `tools/pyoracle/metrics_golden.py` replays them on Python's
 collector, `internal/metrics` `TestExpositionGolden` on the port's. Names, HELP, TYPE, labels, bucket bounds and
 values are equal, with the default settings and with tenant, bank and backlog labels on and diagnostic phases off.
 

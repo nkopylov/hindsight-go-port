@@ -17,6 +17,9 @@ func init() {
 // FileRetainRequest is the model of the "request" form field of a file upload.
 const FileRetainRequest = "hindsight_api.api.http.FileRetainRequest"
 
+// KnowledgeIngestFilesOptions is the same field of a knowledge bank's file upload.
+const KnowledgeIngestFilesOptions = "hindsight_api.knowledge.routes.KnowledgeIngestFilesOptions"
+
 var perFileFields = []string{"context", "document_id", "metadata", "strategy", "tags", "timestamp"}
 
 func misplacedFileMetadata(_ *Function, in any) (any, []ErrorDetail) {

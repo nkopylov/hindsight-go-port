@@ -2,6 +2,7 @@ package reflect
 
 import (
 	"context"
+	"encoding/base64"
 	"fmt"
 	"math"
 	"math/big"
@@ -10,6 +11,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	knowledge "github.com/nkopylov/hindsight-go-port/internal/knowledge/service"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	reflectp "github.com/nkopylov/hindsight-go-port/internal/prompts/reflect"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
@@ -86,7 +88,17 @@ func messageValue(m llm.Message) *pyjson.OrderedMap {
 	case m.Role == "tool":
 		return object("role", "tool", "tool_call_id", m.ToolCallID, "content", m.Content)
 	}
-	return object("role", m.Role, "content", m.Content)
+	return object("role", m.Role, "content", m.ContentValue())
+}
+
+// pictureParts are knowledge-bank pictures as parts of a user turn, each after its label.
+func pictureParts(pictures []knowledge.Picture) []any {
+	parts := []any{object("type", "text", "text", reflectp.PicturesNote)}
+	for _, p := range pictures {
+		uri := "data:" + p.MediaType + ";base64," + base64.StdEncoding.EncodeToString(p.Data)
+		parts = append(parts, object("type", "text", "text", p.Label), object("type", "image_url", "image_url", object("url", uri)))
+	}
+	return parts
 }
 
 func getArg(args *pyjson.OrderedMap, key string, def any) any {
@@ -112,28 +124,28 @@ func expandMemoryIDs(args *pyjson.OrderedMap) []any {
 
 // executeTool runs one call by name with its resolved arguments; ceiling bounds the token
 // arguments the model supplies. A malformed call is an error output; err is a tool that raised.
-func (a *agent) executeTool(ctx context.Context, name string, args *pyjson.OrderedMap, ceiling int) (*pyjson.OrderedMap, error) {
+func (a *agent) executeTool(ctx context.Context, name string, args *pyjson.OrderedMap, ceiling int) (*pyjson.OrderedMap, []knowledge.Picture, error) {
 	f := a.p.Tools
 	name = normalizeToolName(name)
 	if !a.enabled[name] && name != "done" {
-		return errorOutput(reflectp.ToolNotAvailable(name)), nil
+		return errorOutput(reflectp.ToolNotAvailable(name)), nil, nil
 	}
 	lim := a.limits
 	switch name {
 	case "search_mental_models":
 		q := getArg(args, "query", nil)
 		if !pyval.Truthy(q) {
-			return errorOutput("search_mental_models requires a query parameter"), nil
+			return errorOutput("search_mental_models requires a query parameter"), nil, nil
 		}
 		n, msg := intArgOrError(args, "max_results", 5, nil, nil)
 		if msg != "" {
-			return errorOutput(msg), nil
+			return errorOutput(msg), nil, nil
 		}
 		v, err := int64Arg(n)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
-		return f.SearchMentalModels(ctx, q, v)
+		return textual(f.SearchMentalModels(ctx, q, v))
 	case "read_mental_models":
 		raw := getArg(args, "mental_model_ids", nil)
 		if !pyval.Truthy(raw) {
@@ -144,45 +156,49 @@ func (a *agent) executeTool(ctx context.Context, name string, args *pyjson.Order
 		}
 		ids, ok := raw.([]any)
 		if !ok || len(ids) == 0 {
-			return errorOutput("read_mental_models requires mental_model_ids"), nil
+			return errorOutput("read_mental_models requires mental_model_ids"), nil, nil
 		}
 		n, msg := intArgOrError(args, "max_tokens", lim.MentalModelsReadMaxTokens, ptr(toolArgMinTokens), &ceiling)
 		if msg != "" {
-			return errorOutput(msg), nil
+			return errorOutput(msg), nil, nil
 		}
-		return f.ReadMentalModels(ctx, ids, int(n.Int64()))
+		return textual(f.ReadMentalModels(ctx, ids, int(n.Int64())))
 	case "search_observations":
 		q := getArg(args, "query", nil)
 		if !pyval.Truthy(q) {
-			return errorOutput("search_observations requires a query parameter"), nil
+			return errorOutput("search_observations requires a query parameter"), nil, nil
 		}
 		n, msg := intArgOrError(args, "max_tokens", lim.ObservationsMaxTokens, ptr(toolArgMinTokens), &ceiling)
 		if msg != "" {
-			return errorOutput(msg), nil
+			return errorOutput(msg), nil, nil
 		}
-		return f.SearchObservations(ctx, q, int(n.Int64()))
+		return textual(f.SearchObservations(ctx, q, int(n.Int64())))
 	case "recall":
 		q := getArg(args, "query", nil)
 		if !pyval.Truthy(q) {
-			return errorOutput("recall requires a query parameter"), nil
+			return errorOutput("recall requires a query parameter"), nil, nil
 		}
 		n, msg := intArgOrError(args, "max_tokens", lim.RecallMaxTokens, ptr(toolArgMinTokens), &ceiling)
 		if msg != "" {
-			return errorOutput(msg), nil
+			return errorOutput(msg), nil, nil
 		}
 		c, msg := intArgOrError(args, "max_chunk_tokens", lim.RecallChunkMaxTokens, ptr(toolArgMinTokens), &ceiling)
 		if msg != "" {
-			return errorOutput(msg), nil
+			return errorOutput(msg), nil, nil
 		}
 		return f.Recall(ctx, q, int(n.Int64()), int(c.Int64()))
 	case "expand":
 		ids := expandMemoryIDs(args)
 		if len(ids) == 0 {
-			return errorOutput("expand requires memory_ids"), nil
+			return errorOutput("expand requires memory_ids"), nil, nil
 		}
-		return f.Expand(ctx, ids)
+		return textual(f.Expand(ctx, ids))
 	}
-	return errorOutput(reflectp.UnknownTool(name)), nil
+	return errorOutput(reflectp.UnknownTool(name)), nil, nil
+}
+
+func textual(out *pyjson.OrderedMap, err error) (*pyjson.OrderedMap, []knowledge.Picture, error) {
+	return out, nil, err
 }
 
 func ptr(n int) *int { return &n }

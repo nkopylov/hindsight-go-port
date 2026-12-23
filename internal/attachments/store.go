@@ -23,8 +23,9 @@ type Service struct {
 	store *pg.Store
 }
 
-func New(e *engine.Engine) *Service {
-	return &Service{e: e, banks: banks.New(e), store: pg.New(e.Names)}
+// New reads the banks through b, whose cache every write of a bank clears.
+func New(e *engine.Engine, b *banks.Service) *Service {
+	return &Service{e: e, banks: b, store: pg.New(e.Names)}
 }
 
 func (s *Service) acquire(ctx context.Context) (*pool.Conn, error) {

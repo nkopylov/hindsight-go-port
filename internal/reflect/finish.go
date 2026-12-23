@@ -12,6 +12,7 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/doc"
+	knowledge "github.com/nkopylov/hindsight-go-port/internal/knowledge/service"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/jsonparse"
 	reflectp "github.com/nkopylov/hindsight-go-port/internal/prompts/reflect"
@@ -460,13 +461,17 @@ func (a *agent) rewriteToLengthBudget(ctx context.Context, answer string, docume
 }
 
 // trackedCall is one tool-less LLM call with its usage and trace entry; the reply is stripped.
-func (a *agent) trackedCall(ctx context.Context, prompt, scope, system string, temperature *float64) (string, llm.TokenUsage, LLMCall, error) {
+func (a *agent) trackedCall(ctx context.Context, prompt, scope, system string, temperature *float64, pictures []knowledge.Picture) (string, llm.TokenUsage, LLMCall, error) {
 	if temperature == nil {
 		temperature = a.p.Temperature
 	}
+	user := llm.Message{Role: "user", Content: prompt}
+	if len(pictures) > 0 {
+		user = llm.Message{Role: "user", Parts: append([]any{object("type", "text", "text", prompt)}, pictureParts(pictures)...)}
+	}
 	start := clock.MonoNow()
 	r, err := a.llm.Call(ctx, llm.Request{
-		Messages: []llm.Message{{Role: "system", Content: system}, {Role: "user", Content: prompt}},
+		Messages: []llm.Message{{Role: "system", Content: system}, user},
 		Scope:    "reflect", Temperature: temperature, MaxCompletionTokens: a.p.MaxCompletionTokens,
 	})
 	if err != nil {
@@ -480,8 +485,8 @@ func (a *agent) trackedCall(ctx context.Context, prompt, scope, system string, t
 		InputTokens: r.Usage.InputTokens, OutputTokens: r.Usage.OutputTokens}, nil
 }
 
-func (a *agent) tracked(ctx context.Context, prompt, scope, system string, temperature *float64) (string, error) {
-	s, u, c, err := a.trackedCall(ctx, prompt, scope, system, temperature)
+func (a *agent) tracked(ctx context.Context, prompt, scope, system string, temperature *float64, pictures []knowledge.Picture) (string, error) {
+	s, u, c, err := a.trackedCall(ctx, prompt, scope, system, temperature, pictures)
 	if err != nil {
 		return "", err
 	}
@@ -512,7 +517,7 @@ func (a *agent) forcedFinalSynthesis(ctx context.Context, iterations int) (*Resu
 		}
 		prompt := reflectp.FinalPrompt(p.Encoding, p.Query, history, p.Profile, p.Context, p.MaxContextTokens,
 			p.MaxTokens, p.OutputLanguage, p.AnswerAsDocument)
-		if answer, err = a.tracked(ctx, prompt, "final", system, nil); err != nil {
+		if answer, err = a.tracked(ctx, prompt, "final", system, nil, a.pictures); err != nil {
 			return nil, err
 		}
 	} else {
@@ -534,7 +539,7 @@ func (a *agent) forcedFinalSynthesis(ctx context.Context, iterations int) (*Resu
 			wg.Go(func() {
 				var m mapped
 				m.text, m.usage, m.call, m.err = a.trackedCall(ctx, reflectp.ChunkClaimsPrompt(p.Query, chunk),
-					fmt.Sprintf("final_map_%d", i+1), reflectp.ClaimsSystemPrompt, temp)
+					fmt.Sprintf("final_map_%d", i+1), reflectp.ClaimsSystemPrompt, temp, nil)
 				out[i] = m
 			})
 		}
@@ -549,7 +554,7 @@ func (a *agent) forcedFinalSynthesis(ctx context.Context, iterations int) (*Resu
 			sections[i] = m.text
 		}
 		prompt := reflectp.ReducePrompt(p.Query, sections, p.Profile, p.Context, p.MaxTokens, p.OutputLanguage, p.AnswerAsDocument)
-		if answer, err = a.tracked(ctx, prompt, "final", system, nil); err != nil {
+		if answer, err = a.tracked(ctx, prompt, "final", system, nil, a.pictures); err != nil {
 			return nil, err
 		}
 	}

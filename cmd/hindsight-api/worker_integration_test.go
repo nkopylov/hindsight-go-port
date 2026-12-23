@@ -86,6 +86,11 @@ func startWorkerProc(t *testing.T, python bool, env []string, id string, wantHea
 		cmd = exec.Command(os.Args[0], append([]string{"worker"}, args...)...)
 		cmd.Env = append(env, runMainEnv+"=1")
 	}
+	return startProc(t, cmd, port, wantHealthy)
+}
+
+func startProc(t *testing.T, cmd *exec.Cmd, port int, wantHealthy bool) *workerProc {
+	t.Helper()
 	p := &workerProc{cmd: cmd, url: fmt.Sprintf("http://127.0.0.1:%d", port), out: &syncBuffer{}, done: make(chan struct{})}
 	cmd.Stdout, cmd.Stderr = p.out, p.out
 	if err := cmd.Start(); err != nil {
@@ -107,7 +112,7 @@ func startWorkerProc(t *testing.T, python bool, env []string, id string, wantHea
 	for {
 		select {
 		case <-p.done:
-			t.Fatalf("worker (python=%t) exited %d before it was healthy:\n%s", python, p.code, p.out.String())
+			t.Fatalf("%s exited %d before it was healthy:\n%s", cmd, p.code, p.out.String())
 		default:
 		}
 		if r, err := http.Get(p.url + "/health"); err == nil {
@@ -117,7 +122,7 @@ func startWorkerProc(t *testing.T, python bool, env []string, id string, wantHea
 			}
 		}
 		if time.Now().After(deadline) {
-			t.Fatalf("worker (python=%t) not healthy:\n%s", python, p.out.String())
+			t.Fatalf("%s not healthy:\n%s", cmd, p.out.String())
 		}
 		time.Sleep(100 * time.Millisecond)
 	}

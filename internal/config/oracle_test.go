@@ -123,19 +123,12 @@ func with(base []string, extra ...string) []string {
 	return append(slices.Clone(base), extra...)
 }
 
-// compareValues returns the field differences between the reference and Go, forced-off flags
-// excepted (they must be false in Go).
-func compareValues(py *pyConfig, c *Config, forced bool) []string {
+// compareValues returns the field differences between the reference and Go.
+func compareValues(py *pyConfig, c *Config) []string {
 	var diffs []string
 	got := c.Values()
 	for _, f := range Fields {
 		g := got[f.Name]
-		if forced && slices.Contains(ForcedOff, f.Name) {
-			if g.T != "bool" || string(g.V) != "false" {
-				diffs = append(diffs, fmt.Sprintf("%s: forced-off flag is %s %s", f.Name, g.T, g.V))
-			}
-			continue
-		}
 		w, ok := py.Fields[f.Name]
 		if !ok {
 			diffs = append(diffs, f.Name+": not a reference field")
@@ -214,7 +207,7 @@ func TestOracleProfiles(t *testing.T) {
 			t.Errorf("%s: Go refuses the profile: %v", pr.name, err)
 			continue
 		}
-		diffs := compareValues(py, c, true)
+		diffs := compareValues(py, c)
 		for _, d := range diffs {
 			t.Errorf("%s: %s", pr.name, d)
 		}
@@ -269,7 +262,8 @@ func TestOracleRefusals(t *testing.T) {
 		{"HINDSIGHT_API_MEMORY_DEFENSE_EXTENSION=hindsight_api.extensions.builtin.memory_defense_regex:MemoryDefenseRegexExtension"},
 		{"HINDSIGHT_API_HTTP_EXTENSION=mypkg.http:Ext"},
 		{"HINDSIGHT_API_EXTERNALLY_OWNED_ROUTINES=mental_models_with_cron"},
-		{"HINDSIGHT_API_KB_TEXT_EMBEDDINGS_OPENAI_MODEL=other-model"},
+		{"HINDSIGHT_API_KB_STORE_EXTENSION=mypkg.kb:Store"},
+		{`HINDSIGHT_API_KB_INGEST_STRATEGIES={"split": {".zip": "mypkg.kb:Split"}}`},
 		{"HINDSIGHT_API_LLM_PROVIDER=anthropic", "HINDSIGHT_API_LLM_API_KEY=", "ANTHROPIC_FEDERATION_RULE_ID=fdrl_1"},
 	} {
 		env := with(prodEnv, extra...)
@@ -283,7 +277,7 @@ func TestOracleRefusals(t *testing.T) {
 			t.Errorf("%v: Parse: %v", extra, err)
 			continue
 		}
-		for _, d := range compareValues(py, c, false) {
+		for _, d := range compareValues(py, c) {
 			t.Errorf("%v: %s", extra, d)
 		}
 		_, err = Load(env)
@@ -415,7 +409,7 @@ func TestOracleRerankerMembers(t *testing.T) {
 			continue
 		}
 		accepted++
-		for _, d := range compareValues(py, c, false) {
+		for _, d := range compareValues(py, c) {
 			t.Errorf("case %d %v: %s", i, extra, d)
 		}
 	}
@@ -452,7 +446,7 @@ func TestOracleRandomEnv(t *testing.T) {
 			mismatch++
 			t.Errorf("case %d %v: python err %v, go err %v", i, env[len(prodEnv):], perr, gerr)
 		case perr == nil:
-			if d := compareValues(py, c, false); len(d) > 0 {
+			if d := compareValues(py, c); len(d) > 0 {
 				mismatch++
 				t.Errorf("case %d %v: %v", i, env[len(prodEnv):], d)
 			}
@@ -464,7 +458,7 @@ func TestOracleRandomEnv(t *testing.T) {
 	t.Logf("random env: seed %d, cases %d, mismatches %d, NaN/Infinity JSON refused (DV-20) %d", seed, *oracleN, mismatch, refusedJSON)
 }
 
-// TestOracleEmbeddingsSides draws settings of the query and passage sides over the main embeddings ones.
+// TestOracleEmbeddingsSides draws settings of the query, passage and knowledge text sides over the main embeddings ones.
 func TestOracleEmbeddingsSides(t *testing.T) {
 	o := startOracle(t)
 	r := rand.New(rand.NewPCG(20261222, 1))
@@ -481,7 +475,7 @@ func TestOracleEmbeddingsSides(t *testing.T) {
 		env := slices.Clone(prodEnv)
 		for range 1 + r.IntN(4) {
 			x := names[r.IntN(len(names))]
-			env = append(env, "HINDSIGHT_API_"+[]string{"", "QUERY_", "PASSAGE_"}[r.IntN(3)]+"EMBEDDINGS_"+x+"="+values[r.IntN(len(values))])
+			env = append(env, "HINDSIGHT_API_"+[]string{"", "QUERY_", "PASSAGE_", "KB_TEXT_"}[r.IntN(4)]+"EMBEDDINGS_"+x+"="+values[r.IntN(len(values))])
 		}
 		py, perr := pyFromEnv(t, o, env)
 		_, gerr := Parse(env)
@@ -494,7 +488,7 @@ func TestOracleEmbeddingsSides(t *testing.T) {
 			continue
 		}
 		ok++
-		for _, side := range []string{QuerySide, PassageSide} {
+		for _, side := range []string{QuerySide, PassageSide, KBTextSide} {
 			s, err := EmbeddingsSide(env, side)
 			if err != nil || (s != nil) != (py.Sides[side] != nil) {
 				t.Errorf("case %d %v: %s side: go %v %v, python set %v", i, env[len(prodEnv):], side, s != nil, err, py.Sides[side] != nil)
@@ -544,7 +538,7 @@ func TestOracleReflectBudget(t *testing.T) {
 			continue
 		}
 		if perr == nil {
-			for _, d := range compareValues(py, c, false) {
+			for _, d := range compareValues(py, c) {
 				t.Errorf("case %d %v: %s", i, env, d)
 			}
 		}

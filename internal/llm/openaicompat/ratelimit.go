@@ -25,7 +25,8 @@ type apiStatus struct {
 	text    string
 }
 
-func statusClass(code int) string {
+// StatusClass is the openai exception class of an HTTP status.
+func StatusClass(code int) string {
 	switch {
 	case code == 400:
 		return "BadRequestError"
@@ -64,7 +65,7 @@ func newAPIStatus(code int, headers http.Header, raw []byte) (*apiStatus, *llm.S
 			}
 		}
 	}
-	return s, &llm.StatusError{Status: code, Class: statusClass(code), Msg: msg}
+	return s, &llm.StatusError{Status: code, Class: StatusClass(code), Msg: msg}
 }
 
 // bodyText is the body as the rate-limit parser reads it: JSON containers dumped, anything else

@@ -21,6 +21,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/dburl"
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings/dimension"
+	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kb"
 	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 )
@@ -89,9 +90,9 @@ type Pool struct {
 
 const (
 	descriptionCacheCapacity = 128
+	statementCacheCapacity   = 64
 
-	directKey = "hindsight.direct"
-	retryKey  = "hindsight.retry_settings"
+	retryKey = "hindsight.retry_settings"
 )
 
 // Open creates the pool and checks that a connection can be made.
@@ -107,7 +108,7 @@ func Open(ctx context.Context, opts Options) (*Pool, error) {
 	cfg.MinConns = int32(opts.MinSize)
 	cfg.MaxConns = int32(opts.MaxSize)
 	cfg.ConnConfig.DefaultQueryExecMode = pgx.QueryExecModeExec
-	cfg.ConnConfig.StatementCacheCapacity = 0
+	cfg.ConnConfig.StatementCacheCapacity = statementCacheCapacity
 	cfg.ConnConfig.DescriptionCacheCapacity = descriptionCacheCapacity
 	if opts.AcquireTimeout > 0 {
 		cfg.ConnConfig.ConnectTimeout = opts.AcquireTimeout
@@ -124,7 +125,7 @@ func Open(ctx context.Context, opts Options) (*Pool, error) {
 	}
 	if opts.SetupOnAcquire || p.appName != "" {
 		cfg.PrepareConn = func(ctx context.Context, c *pgx.Conn) (bool, error) {
-			if c.PgConn().CustomData()[directKey] != nil {
+			if c.PgConn().CustomData()[tx.DirectKey] != nil {
 				return true, nil
 			}
 			if err := p.setup(ctx, c, opts.SetupOnAcquire); err != nil {
@@ -176,7 +177,7 @@ func (p *Pool) markDirect(ctx context.Context, c *pgx.Conn) error {
 		return err
 	}
 	if pid == c.PgConn().PID() && c.PgConn().CustomData()[retryKey] == nil {
-		c.PgConn().CustomData()[directKey] = true
+		c.PgConn().CustomData()[tx.DirectKey] = true
 	}
 	return nil
 }
@@ -264,13 +265,15 @@ func (p *Pool) Acquire(ctx context.Context) (*Conn, error) {
 	m.BeginAcquire()
 	start := clock.MonoNow()
 	pc, err := p.pg.Acquire(actx)
-	m.EndAcquire(ctx, clock.Since(start), err == nil)
+	waited := clock.Since(start)
+	m.EndAcquire(ctx, waited, err == nil)
 	if err != nil {
 		if ctx.Err() == nil && errors.Is(err, context.DeadlineExceeded) {
 			return nil, fmt.Errorf("%w: %w", ErrAcquireTimeout, err)
 		}
 		return nil, err
 	}
+	kb.Record(ctx, "pg.acquire", waited.Seconds())
 	return &Conn{Conn: tx.New(pc.Conn(), p.commandTimeout), pc: pc}, nil
 }
 

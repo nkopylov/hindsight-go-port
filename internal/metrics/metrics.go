@@ -35,7 +35,7 @@ var (
 	httpDurationBuckets      = []float64{0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30}
 	operationDurationBuckets = []float64{0.1, 0.25, 0.5, 0.75, 1, 2, 3, 5, 7.5, 10, 15, 20, 30, 60, 120}
 	llmDurationBuckets       = []float64{0.1, 0.25, 0.5, 1, 2, 3, 5, 10, 15, 30, 60, 120}
-	recallPhaseBuckets       = []float64{0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1, 2.5, 5, 10}
+	phaseBuckets             = []float64{0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1, 2.5, 5, 10}
 	// defaultBuckets are OpenTelemetry's, made for milliseconds; the reference uses them for these seconds.
 	defaultBuckets = []float64{0, 5, 10, 25, 50, 75, 100, 250, 500, 750, 1000, 2500, 5000, 7500, 10000}
 )
@@ -68,6 +68,8 @@ type Registry struct {
 	httpDuration, operationDuration, llmDuration, retainPhaseDuration, recallPhaseDuration *prometheus.HistogramVec
 	httpTotal, operationTotal, llmTotal, retainDocuments, retainPhaseCalls, batchFailures  *prometheus.CounterVec
 	inputTokens, outputTokens, cachedTokens, thoughtsTokens                                *prometheus.CounterVec
+	knowledgeIngestPhaseDuration, knowledgeSearchPhaseDuration                             *prometheus.HistogramVec
+	knowledgeIngestPhaseCalls                                                              *prometheus.CounterVec
 	httpInProgress                                                                         *prometheus.GaugeVec
 	acquireWait                                                                            prometheus.Histogram
 	acquiring                                                                              atomic.Int64
@@ -145,8 +147,14 @@ func NewWith(o Options) *Registry {
 	r.retainPhaseCalls = counter("hindsight_retain_phase_calls_total",
 		"Number of times a retain phase ran -- the round-trip count per phase", retainPhase)
 	r.recallPhaseDuration = histogram("hindsight_recall_phase_duration_seconds",
-		"Time attributed to one phase of a recall (diagnostic phases are subsets, not siblings)", recallPhaseBuckets,
+		"Time attributed to one phase of a recall (diagnostic phases are subsets, not siblings)", phaseBuckets,
 		labels("phase", "diagnostic"))
+	r.knowledgeIngestPhaseDuration = histogram("hindsight_knowledge_ingest_phase_duration_seconds",
+		"Time attributed to one phase of a knowledge-bank ingest batch", defaultBuckets, retainPhase)
+	r.knowledgeIngestPhaseCalls = counter("hindsight_knowledge_ingest_phase_calls_total",
+		"Number of times a knowledge-ingest phase ran -- the round-trip count per phase", retainPhase)
+	r.knowledgeSearchPhaseDuration = histogram("hindsight_knowledge_search_phase_duration_seconds",
+		"Time attributed to one phase of a knowledge-bank search (store.* are parts of store.search)", phaseBuckets, retainPhase)
 	r.batchFailures = counter("hindsight_consolidation_batch_failures_calls_total",
 		"Consolidation LLM batch calls that failed, by failure class -- including those whose facts adaptive bisection later rescued",
 		labels("failure_class", "error_type"))

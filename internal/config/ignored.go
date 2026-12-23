@@ -19,7 +19,8 @@ var ignored = []struct {
 	{"there is no tracing", []string{"OTEL_*"}},
 	{"these diagnostics are not available", []string{"PROFILE", "LOOP_LAG_*", "LOOP_WATCHDOG_*", "LLM_HTTP_LOG_LEVEL", "LLM_DEBUG_DUMP_4XX",
 		"DB_ACQUIRE_WARN_THRESHOLD_MS"}},
-	{"knowledge banks are not available", []string{"ENABLE_KB", "KB_*", "REFLECT_KB_*", "REFLECT_LLM_VISION"}},
+	{"only the local embedder and the audio and video splitters of Hindsight's Python server read it", []string{"KB_EMBEDDINGS_DEVICE",
+		"KB_MAX_VIDEO_WORK_SECONDS", "KB_WORKER_MEMORY_MB"}},
 	{"only Postgres can store files here, so uploads, attachments and exports fail with another storage", []string{"FILE_STORAGE_[^T]*"}},
 	{"there is no Batch API client", []string{"RETAIN_BATCH_POLL_INTERVAL_SECONDS", "FIREWORKS_*"}},
 	{"prompt caching is not available for Gemini", []string{"LLM_PROMPT_CACHE_ENABLED"}},
@@ -88,9 +89,6 @@ func switchedOff(v string) bool {
 func IgnoredBankSetting(name, value string) string {
 	if switchedOff(value) {
 		return ""
-	}
-	if name == "knowledge_banks" {
-		return "knowledge banks are not available"
 	}
 	return ignoredReason("HINDSIGHT_API_" + strings.ToUpper(name))
 }

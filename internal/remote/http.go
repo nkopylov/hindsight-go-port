@@ -64,6 +64,23 @@ func IsTransient(err error) bool {
 // Post sends a JSON body and returns the body of an answer below 400. header adds to the request's
 // own Content-Type, User-Agent and Accept; timeout bounds each wait for data of the answer.
 func Post(ctx context.Context, hc *http.Client, url string, header http.Header, body []byte, timeout time.Duration) ([]byte, error) {
+	a, err := PostAnswer(ctx, hc, url, header, body, timeout)
+	if err != nil {
+		return nil, err
+	}
+	return a.Body, nil
+}
+
+// Answer is an answer below 400.
+type Answer struct {
+	Body   []byte
+	Status int
+	Header http.Header
+	URL    string
+}
+
+// PostAnswer is Post with the answer's status and headers.
+func PostAnswer(ctx context.Context, hc *http.Client, url string, header http.Header, body []byte, timeout time.Duration) (*Answer, error) {
 	reqCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	req, err := http.NewRequestWithContext(reqCtx, http.MethodPost, url, bytes.NewReader(body))
@@ -97,7 +114,7 @@ func Post(ctx context.Context, hc *http.Client, url string, header http.Header, 
 	if err != nil {
 		return nil, err
 	}
-	return data, nil
+	return &Answer{Body: data, Status: resp.StatusCode, Header: resp.Header, URL: resp.Request.URL.String()}, nil
 }
 
 // JSON is the value of an answer's body; nil for a blank one.

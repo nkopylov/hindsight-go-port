@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 2026-12-23, after v0.7.0. This is an order of work, not a promise: there are no dates, and it changes when
+Updated 2026-12-23, after v0.8.0. This is an order of work, not a promise: there are no dates, and it changes when
 users ask for something else.
 
 **The goal is that a Hindsight user can switch to this port without giving anything up.** The port uses the same
@@ -35,11 +35,19 @@ What is missing today: [Differences from Hindsight](README.md#differences-from-h
 
 [Plan](docs/plan/transfer-and-files-0.7.0.md).
 
+## 0.8.0: knowledge banks (done)
+
+- [x] Hindsight 1.4.1.
+- [x] Knowledge banks for text, Office files, PDF and images: documents, search, MCP tools, and the link to reflect. They
+      need a hosted embedder, or the memory banks' own for text; Hindsight's built-in default runs only in Python. Not
+      yet tried on the live services.
+
+[Plan](docs/plan/knowledge-banks-0.8.0.md).
+
 ## Later, one feature per release
 
 The order is open. Tell us which one you need.
 
-- [ ] Knowledge banks: text first, then PDF pages and images.
 - [ ] OpenTelemetry tracing.
 
 ## When someone asks

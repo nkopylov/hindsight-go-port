@@ -73,7 +73,7 @@ func CreateBankVectorIndexes(ctx context.Context, c *tx.Conn, schema, bankID, in
 		ddl := "CREATE INDEX IF NOT EXISTS " + BankIndexName(ft.suffix, internalID) + " " +
 			"ON " + table + " " + hnswUsing + " " +
 			"WHERE fact_type = '" + ft.factType + "' AND bank_id = '" + escaped + "'"
-		if err := createIndexWithoutQueueing(ctx, c, ddl); err != nil {
+		if err := CreateIndexWithoutQueueing(ctx, c, ddl); err != nil {
 			return err
 		}
 	}
@@ -99,9 +99,9 @@ func DropBankVectorIndexes(ctx context.Context, c Execer, schema, internalID str
 	return nil
 }
 
-// createIndexWithoutQueueing runs a CREATE INDEX on a shared table in a savepoint that waits for
+// CreateIndexWithoutQueueing runs a CREATE INDEX on a shared table in a savepoint that waits for
 // its lock at most twice deadlock_timeout, backing off between attempts so writers get through.
-func createIndexWithoutQueueing(ctx context.Context, c *tx.Conn, ddl string) error {
+func CreateIndexWithoutQueueing(ctx context.Context, c *tx.Conn, ddl string) error {
 	start := clock.MonoNow()
 	delay := indexBackoffStart
 	for {

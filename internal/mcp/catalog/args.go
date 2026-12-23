@@ -374,51 +374,128 @@ type DeletePageNodeArgs struct {
 	BankID *string `json:"bank_id" default:"null"`
 }
 
+type ListKnowledgeBanksArgs struct {
+	Query  *string `json:"query" default:"null"`
+	Limit  int     `json:"limit" default:"100"`
+	Offset int     `json:"offset" default:"0"`
+}
+
+type CreateKnowledgeBankArgs struct {
+	BankID string `json:"bank_id"`
+}
+
+type GetKnowledgeBankArgs struct {
+	BankID *string `json:"bank_id" default:"null"`
+}
+
+type DeleteKnowledgeBankArgs struct {
+	BankID *string `json:"bank_id" default:"null"`
+}
+
+type SearchKnowledgeBankArgs struct {
+	Query           string               `json:"query"`
+	MaxTokens       int                  `json:"max_tokens" default:"4096"`
+	Budget          string               `json:"budget" default:"\"mid\""`
+	Tags            []string             `json:"tags" default:"null"`
+	TagsMatch       string               `json:"tags_match" default:"\"any\""`
+	TagGroups       []*pyjson.OrderedMap `json:"tag_groups" default:"null"`
+	DocumentIDs     []string             `json:"document_ids" default:"null"`
+	MediaTypes      []string             `json:"media_types" default:"null"`
+	EnableReranking *bool                `json:"enable_reranking" default:"null"`
+	BankID          *string              `json:"bank_id" default:"null"`
+}
+
+type IngestKnowledgeTextArgs struct {
+	Text       string   `json:"text"`
+	DocumentID *string  `json:"document_id" default:"null"`
+	Filename   *string  `json:"filename" default:"null"`
+	Tags       []string `json:"tags" default:"null"`
+	Strategy   *string  `json:"strategy" default:"null"`
+	BankID     *string  `json:"bank_id" default:"null"`
+}
+
+type ListKnowledgeDocumentsArgs struct {
+	Q         *string  `json:"q" default:"null"`
+	Status    *string  `json:"status" default:"null"`
+	MediaType *string  `json:"media_type" default:"null"`
+	Tags      []string `json:"tags" default:"null"`
+	Limit     int      `json:"limit" default:"50"`
+	Offset    int      `json:"offset" default:"0"`
+	BankID    *string  `json:"bank_id" default:"null"`
+}
+
+type GetKnowledgeDocumentArgs struct {
+	DocumentID string  `json:"document_id"`
+	BankID     *string `json:"bank_id" default:"null"`
+}
+
+type DeleteKnowledgeDocumentArgs struct {
+	DocumentID string  `json:"document_id"`
+	BankID     *string `json:"bank_id" default:"null"`
+}
+
+type ListKnowledgeTagsArgs struct {
+	Q      *string `json:"q" default:"null"`
+	Limit  int     `json:"limit" default:"100"`
+	Offset int     `json:"offset" default:"0"`
+	BankID *string `json:"bank_id" default:"null"`
+}
+
 var argTypes = map[string]reflect.Type{
-	"retain":               reflect.TypeFor[RetainArgs](),
-	"sync_retain":          reflect.TypeFor[SyncRetainArgs](),
-	"recall":               reflect.TypeFor[RecallArgs](),
-	"reflect":              reflect.TypeFor[ReflectArgs](),
-	"list_banks":           reflect.TypeFor[ListBanksArgs](),
-	"create_bank":          reflect.TypeFor[CreateBankArgs](),
-	"list_mental_models":   reflect.TypeFor[ListMentalModelsArgs](),
-	"search_mental_models": reflect.TypeFor[SearchMentalModelsArgs](),
-	"get_mental_model":     reflect.TypeFor[GetMentalModelArgs](),
-	"create_mental_model":  reflect.TypeFor[CreateMentalModelArgs](),
-	"update_mental_model":  reflect.TypeFor[UpdateMentalModelArgs](),
-	"delete_mental_model":  reflect.TypeFor[DeleteMentalModelArgs](),
-	"refresh_mental_model": reflect.TypeFor[RefreshMentalModelArgs](),
-	"clear_mental_model":   reflect.TypeFor[ClearMentalModelArgs](),
-	"list_directives":      reflect.TypeFor[ListDirectivesArgs](),
-	"create_directive":     reflect.TypeFor[CreateDirectiveArgs](),
-	"delete_directive":     reflect.TypeFor[DeleteDirectiveArgs](),
-	"list_memories":        reflect.TypeFor[ListMemoriesArgs](),
-	"get_memory":           reflect.TypeFor[GetMemoryArgs](),
-	"update_memory":        reflect.TypeFor[UpdateMemoryArgs](),
-	"invalidate_memory":    reflect.TypeFor[InvalidateMemoryArgs](),
-	"list_documents":       reflect.TypeFor[ListDocumentsArgs](),
-	"get_document":         reflect.TypeFor[GetDocumentArgs](),
-	"update_document":      reflect.TypeFor[UpdateDocumentArgs](),
-	"delete_document":      reflect.TypeFor[DeleteDocumentArgs](),
-	"list_operations":      reflect.TypeFor[ListOperationsArgs](),
-	"get_operation":        reflect.TypeFor[GetOperationArgs](),
-	"cancel_operation":     reflect.TypeFor[CancelOperationArgs](),
-	"list_tags":            reflect.TypeFor[ListTagsArgs](),
-	"get_bank":             reflect.TypeFor[GetBankArgs](),
-	"get_bank_stats":       reflect.TypeFor[GetBankStatsArgs](),
-	"update_bank":          reflect.TypeFor[UpdateBankArgs](),
-	"delete_bank":          reflect.TypeFor[DeleteBankArgs](),
-	"clear_memories":       reflect.TypeFor[ClearMemoriesArgs](),
-	"get_page_tree":        reflect.TypeFor[GetPageTreeArgs](),
-	"search_pages":         reflect.TypeFor[SearchPagesArgs](),
-	"get_page":             reflect.TypeFor[GetPageArgs](),
-	"create_page_folder":   reflect.TypeFor[CreatePageFolderArgs](),
-	"create_page":          reflect.TypeFor[CreatePageArgs](),
-	"update_page_node":     reflect.TypeFor[UpdatePageNodeArgs](),
-	"delete_page_node":     reflect.TypeFor[DeletePageNodeArgs](),
-	"list_sessions":        reflect.TypeFor[ListSessionsArgs](),
-	"search_sessions":      reflect.TypeFor[SearchSessionsArgs](),
-	"get_session":          reflect.TypeFor[GetSessionArgs](),
+	"retain":                    reflect.TypeFor[RetainArgs](),
+	"sync_retain":               reflect.TypeFor[SyncRetainArgs](),
+	"recall":                    reflect.TypeFor[RecallArgs](),
+	"reflect":                   reflect.TypeFor[ReflectArgs](),
+	"list_banks":                reflect.TypeFor[ListBanksArgs](),
+	"create_bank":               reflect.TypeFor[CreateBankArgs](),
+	"list_mental_models":        reflect.TypeFor[ListMentalModelsArgs](),
+	"search_mental_models":      reflect.TypeFor[SearchMentalModelsArgs](),
+	"get_mental_model":          reflect.TypeFor[GetMentalModelArgs](),
+	"create_mental_model":       reflect.TypeFor[CreateMentalModelArgs](),
+	"update_mental_model":       reflect.TypeFor[UpdateMentalModelArgs](),
+	"delete_mental_model":       reflect.TypeFor[DeleteMentalModelArgs](),
+	"refresh_mental_model":      reflect.TypeFor[RefreshMentalModelArgs](),
+	"clear_mental_model":        reflect.TypeFor[ClearMentalModelArgs](),
+	"list_directives":           reflect.TypeFor[ListDirectivesArgs](),
+	"create_directive":          reflect.TypeFor[CreateDirectiveArgs](),
+	"delete_directive":          reflect.TypeFor[DeleteDirectiveArgs](),
+	"list_memories":             reflect.TypeFor[ListMemoriesArgs](),
+	"get_memory":                reflect.TypeFor[GetMemoryArgs](),
+	"update_memory":             reflect.TypeFor[UpdateMemoryArgs](),
+	"invalidate_memory":         reflect.TypeFor[InvalidateMemoryArgs](),
+	"list_documents":            reflect.TypeFor[ListDocumentsArgs](),
+	"get_document":              reflect.TypeFor[GetDocumentArgs](),
+	"update_document":           reflect.TypeFor[UpdateDocumentArgs](),
+	"delete_document":           reflect.TypeFor[DeleteDocumentArgs](),
+	"list_operations":           reflect.TypeFor[ListOperationsArgs](),
+	"get_operation":             reflect.TypeFor[GetOperationArgs](),
+	"cancel_operation":          reflect.TypeFor[CancelOperationArgs](),
+	"list_tags":                 reflect.TypeFor[ListTagsArgs](),
+	"get_bank":                  reflect.TypeFor[GetBankArgs](),
+	"get_bank_stats":            reflect.TypeFor[GetBankStatsArgs](),
+	"update_bank":               reflect.TypeFor[UpdateBankArgs](),
+	"delete_bank":               reflect.TypeFor[DeleteBankArgs](),
+	"clear_memories":            reflect.TypeFor[ClearMemoriesArgs](),
+	"get_page_tree":             reflect.TypeFor[GetPageTreeArgs](),
+	"search_pages":              reflect.TypeFor[SearchPagesArgs](),
+	"get_page":                  reflect.TypeFor[GetPageArgs](),
+	"create_page_folder":        reflect.TypeFor[CreatePageFolderArgs](),
+	"create_page":               reflect.TypeFor[CreatePageArgs](),
+	"update_page_node":          reflect.TypeFor[UpdatePageNodeArgs](),
+	"delete_page_node":          reflect.TypeFor[DeletePageNodeArgs](),
+	"list_knowledge_banks":      reflect.TypeFor[ListKnowledgeBanksArgs](),
+	"create_knowledge_bank":     reflect.TypeFor[CreateKnowledgeBankArgs](),
+	"get_knowledge_bank":        reflect.TypeFor[GetKnowledgeBankArgs](),
+	"delete_knowledge_bank":     reflect.TypeFor[DeleteKnowledgeBankArgs](),
+	"search_knowledge_bank":     reflect.TypeFor[SearchKnowledgeBankArgs](),
+	"ingest_knowledge_text":     reflect.TypeFor[IngestKnowledgeTextArgs](),
+	"list_knowledge_documents":  reflect.TypeFor[ListKnowledgeDocumentsArgs](),
+	"get_knowledge_document":    reflect.TypeFor[GetKnowledgeDocumentArgs](),
+	"delete_knowledge_document": reflect.TypeFor[DeleteKnowledgeDocumentArgs](),
+	"list_knowledge_tags":       reflect.TypeFor[ListKnowledgeTagsArgs](),
+	"list_sessions":             reflect.TypeFor[ListSessionsArgs](),
+	"search_sessions":           reflect.TypeFor[SearchSessionsArgs](),
+	"get_session":               reflect.TypeFor[GetSessionArgs](),
 }
 
 // ArgsType is the argument struct type of a canonical tool name.

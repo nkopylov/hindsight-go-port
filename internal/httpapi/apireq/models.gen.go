@@ -4348,9 +4348,12 @@ type KnowledgeDocumentDetailResponse struct {
 	DocumentId  string                       `json:"document_id"`
 
 	// DocumentUrl API path that streams the original file.
-	DocumentUrl  string                                   `json:"document_url"`
-	Error        nullable.Nullable[string]                `json:"error"`
-	Filename     nullable.Nullable[string]                `json:"filename"`
+	DocumentUrl string                    `json:"document_url"`
+	Error       nullable.Nullable[string] `json:"error"`
+	Filename    nullable.Nullable[string] `json:"filename"`
+
+	// HasOriginal Whether the original file is stored (``document_url`` serves it). False for a document whose ingest extension kept only its passages, and for one that failed for good.
+	HasOriginal  *bool                                    `json:"has_original,omitempty"`
 	MediaType    KnowledgeDocumentDetailResponseMediaType `json:"media_type"`
 	PassageCount int                                      `json:"passage_count"`
 	Passages     []KnowledgePassageResponse               `json:"passages"`
@@ -4382,9 +4385,12 @@ type KnowledgeDocumentResponse struct {
 	DocumentId  string                       `json:"document_id"`
 
 	// DocumentUrl API path that streams the original file.
-	DocumentUrl  string                             `json:"document_url"`
-	Error        nullable.Nullable[string]          `json:"error"`
-	Filename     nullable.Nullable[string]          `json:"filename"`
+	DocumentUrl string                    `json:"document_url"`
+	Error       nullable.Nullable[string] `json:"error"`
+	Filename    nullable.Nullable[string] `json:"filename"`
+
+	// HasOriginal Whether the original file is stored (``document_url`` serves it). False for a document whose ingest extension kept only its passages, and for one that failed for good.
+	HasOriginal  *bool                              `json:"has_original,omitempty"`
 	MediaType    KnowledgeDocumentResponseMediaType `json:"media_type"`
 	PassageCount int                                `json:"passage_count"`
 	SizeBytes    int                                `json:"size_bytes"`

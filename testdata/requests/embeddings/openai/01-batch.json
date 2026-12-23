@@ -5,7 +5,7 @@
   "accept": "application/json",
   "authorization": "Bearer <key>",
   "content-type": "application/json",
-  "user-agent": "hindsight/openai-compatible/1.4.0"
+  "user-agent": "hindsight/openai-compatible/1.4.1"
  },
  "body": {
   "model": "text-embedding-3-small",

@@ -127,10 +127,14 @@ func (c *Client) body(query string, docs []string) ([]byte, error) {
 		s, err := pyjson.Dumps(c.Body(query, docs), pyjson.Options{EnsureASCII: true})
 		return []byte(s), err
 	}
+	return c.cohereBody(query, Texts(docs))
+}
+
+func (c *Client) cohereBody(query any, docs []any) ([]byte, error) {
 	m := pyjson.NewOrderedMap()
 	m.Set("model", c.Model)
 	m.Set("query", query)
-	m.Set("documents", Texts(docs))
+	m.Set("documents", docs)
 	m.Set("return_documents", false)
 	if c.SendTopN {
 		m.Set("top_n", int64(len(docs)))
@@ -150,6 +154,20 @@ func (c *Client) scores(ctx context.Context, query string, docs []string) ([]flo
 	if err != nil {
 		return nil, err
 	}
+	return c.post(ctx, body, len(docs))
+}
+
+// Rerank is one Cohere request whose query and documents are texts or objects, for endpoints that read pictures.
+func (c *Client) Rerank(ctx context.Context, query any, docs []any) ([]float64, error) {
+	body, err := c.cohereBody(query, docs)
+	if err != nil {
+		return nil, err
+	}
+	return c.post(ctx, body, len(docs))
+}
+
+func (c *Client) post(ctx context.Context, body []byte, docs int) ([]float64, error) {
+	var err error
 	header := http.Header{"Authorization": {"Bearer " + c.APIKey}}
 	if c.Header != nil {
 		if header, err = c.Header(); err != nil {
@@ -169,7 +187,7 @@ func (c *Client) scores(ctx context.Context, query string, docs []string) ([]flo
 	if err != nil {
 		return nil, err
 	}
-	scores := make([]float64, len(docs))
+	scores := make([]float64, docs)
 	if c.Scores != nil {
 		return scores, c.Scores(v, scores)
 	}

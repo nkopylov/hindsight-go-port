@@ -6,14 +6,15 @@
 [![License: MIT](https://img.shields.io/github/license/nkopylov/hindsight-go-port)](LICENSE)
 
 An unofficial Go port (fork) of [Hindsight](https://github.com/hindsightai/hindsight), the agent memory server by
-Hindsight AI. It replaces Hindsight's API server (`hindsight-api-slim` 1.4.0) for agent memory: the same memory API
+Hindsight AI. It replaces Hindsight's API server (`hindsight-api-slim` 1.4.1): the same API
 and MCP tools and the same Postgres schema, in a smaller and faster server. It runs the same algorithms and the same
-prompts as the original. Some features, such as knowledge banks, are
-[not ported](#differences-from-hindsight) yet; the [roadmap](ROADMAP.md) says what comes next.
+prompts as the original. A few features are [not ported](#differences-from-hindsight); the [roadmap](ROADMAP.md) says
+what comes next.
 
 What it does: an agent stores what it learns with `retain`, finds it again with `recall`, and asks questions of
 its memory with `reflect`. Memories are kept per bank (one agent or one user), grouped into facts, observations
-and mental models. Upstream describes Hindsight as "an agent memory system built to create smarter agents that
+and mental models. Knowledge banks, a second kind of bank, keep documents word for word (text, Office files, PDF,
+images) and find the right passage in them. Upstream describes Hindsight as "an agent memory system built to create smarter agents that
 learn over time" and reports state-of-the-art results on the LongMemEval benchmark. Those are their claims, measured
 on their Python server; this port's own quality numbers are below.
 
@@ -22,20 +23,20 @@ on their Python server; this port's own quality numbers are below.
 
 ## Why use it
 
-Hindsight 1.3.3 and v0.7.0 of this port, with the same database, settings and limits (2 CPUs, 2 GB) on a GitHub runner
-(linux/amd64), and a fake model that answers at once. [All numbers](docs/benchmarks/v0.7.0/tables.md),
+Hindsight 1.3.3 and v0.8.0 of this port, with the same database, settings and limits (2 CPUs, 2 GB) on a GitHub runner
+(linux/amd64), and a fake model that answers at once. [All numbers](docs/benchmarks/v0.8.0/tables.md),
 [the method and how to repeat it](docs/benchmarks.md).
 
 | | Hindsight (Python) | This port |
 |---|---|---|
-| Memory after start / after load | 361 / 457 MB | 119 / 162 MB |
-| Start, until the first healthy answer | 3.6 s | 0.2 s |
-| Recall, median | 65.1 ms | 42.1 ms |
-| Recall with a date in the query, median | 74.9 ms | 48.4 ms |
-| Reflect, median | 151 ms | 96 ms |
-| Retain, synchronous, median | 64.3 ms | 45.6 ms |
-| Server CPU per recall / reflect / retain | 33.0 / 89.8 / 25.0 ms | 15.9 / 48.8 / 10.4 ms |
-| Installed size | 1.2 GB virtualenv | one static binary, 69 MB |
+| Memory after start / after load | 360 / 454 MB | 93 / 140 MB |
+| Start, until the first healthy answer | 4.4 s | 0.2 s |
+| Recall, median | 79.8 ms | 45.5 ms |
+| Recall with a date in the query, median | 93.1 ms | 54.4 ms |
+| Reflect, median | 181 ms | 102 ms |
+| Retain, synchronous, median | 80.0 ms | 53.1 ms |
+| Server CPU per recall / reflect / retain | 41.0 / 108.4 / 31.4 ms | 17.6 / 49.2 / 12.9 ms |
+| Installed size | 1.2 GB virtualenv | one static binary, 65 MB |
 | Retrieval quality, SciFact nDCG@10 (5 runs on 1.3.0, [report](docs/reports/phase-6/P6.15a.md)) | 0.5229 | 0.5229 |
 | LongMemEval, 50 questions ([report](docs/reports/quality-1.3.3.md)) | 42/50 | 43/50 |
 
@@ -44,9 +45,9 @@ What these numbers mean:
   ([numbers](docs/benchmarks.md#the-release-v030)).
 - **Speed with a real model.** A real model takes seconds for retain and reflect, and both servers wait for it equally.
   What you save is the server's own part, tens of milliseconds per request.
-- **Under load** (8 requests at once) the port answers 1.1 to 1.7 times as many requests per second. Postgres does most of
+- **Under load** (8 requests at once) the port answers 1.1 to 1.9 times as many requests per second. Postgres does most of
   the work and is the limit.
-- **Memory.** The first PDF after a start needs about 300 MB for a while.
+- **Memory.** The first PDF after a start takes the server to about 450 MB for a while.
 - **LongMemEval** shows no measurable difference: the verdicts agree on 49 of 50 questions. The questions are of one
   category, and a sample of 50 cannot show a gap of a few points. The port was given the facts that the model had
   extracted for Python. An earlier run on 20 questions with 1.3.0 gave 15 for Python and 13 for the port. The models used
@@ -57,10 +58,13 @@ What these numbers mean:
 
 The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/deviations.md).
 
-- **Not ported:** knowledge banks; file storage outside Postgres (S3, Google, Azure); the `llamacpp` provider (a chat model inside the server process); Oracle and other non-Postgres backends,
-  and Postgres extensions other than pgvector; the LLM provider LiteLLM and the subscription ones; the decision
+- **Not ported:** file storage outside Postgres (S3, Google, Azure); the `llamacpp` provider (a chat model inside the
+  server process); Oracle and other non-Postgres backends, and Postgres extensions other than pgvector; the LLM provider LiteLLM and the subscription ones; the decision
   model; Azure Entra sign-in; the Batch API; custom extensions (only the built-in API-key tenant). Their
   routes answer 404, or what Hindsight answers with the feature switched off ([`docs/routes.tsv`](docs/routes.tsv)).
+- **Knowledge banks need one setting.** Hindsight's default embedder for them, EmbeddingGemma 2, runs only in Python.
+  Set `HINDSIGHT_API_KB_EMBEDDINGS_PROVIDER` to `text` (the embeddings your memory banks use; text only) or to `openai`,
+  `gemini`, `vertex`, `voyage` or `cohere` ([how](docs/getting-started.md#knowledge-banks)). Audio and video are refused.
 - **Bedrock, Vertex AI, Fireworks and `openai-responses`** were checked against the requests the original sends, not
   against the live services. [Bedrock differs in some points](docs/migrate-from-hindsight.md#reranker-and-llm).
 - **Embeddings and reranker.** Upstream's default, `local`, works: the same two models run inside the server, on the
@@ -74,19 +78,18 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
   the decision model, a read replica, database password rotation, OpenTelemetry. The server and
   `check-config` name the ones you have set.
   [The list](docs/migrate-from-hindsight.md#settings-that-are-ignored).
-- **Schema.** A database from Hindsight 1.3.0 to 1.3.2 is migrated on start to the schema of 1.3.3 and 1.4.0 (one
+- **Schema.** A database from Hindsight 1.3.0 to 1.3.2 is migrated on start to the schema of 1.3.3 to 1.4.1 (one
   revision for both), and the step is one-way. An older one is refused (run Hindsight 1.3.0 once first), and so is
   one from a newer Hindsight.
-- **Background tasks.** The worker runs 13 of the 15 task types; the others are for knowledge banks and for vector indexes
-  built on demand.
+- **Background tasks.** The worker runs 14 of the 15 task types; the other builds vector indexes on demand.
 - **Text of uploaded files.** Hindsight converts files with a Python library, the port with its own code. Text, HTML and
   Office files give the same result. The text of a PDF can differ in spaces, line breaks and bullets
   ([details](docs/migrate-from-hindsight.md#uploaded-files)).
 - **Web UI.** Not ported: Hindsight's own runs beside the port, in the all-in-one image or as a Compose profile
   ([how](docs/getting-started.md#web-ui)). It hides what the port does not have.
 - **Admin commands.** `hindsight-admin` has backup, restore, `run-db-migration`, `repair-bank`, `rename-bank`,
-  `reembed`, `export-bank`, `import-bank` and the worker commands, with Hindsight's arguments and exit codes. It lacks
-  `repair-knowledge-bank` and the login commands.
+  `repair-knowledge-bank`, `reembed`, `export-bank`, `import-bank` and the worker commands, with Hindsight's arguments
+  and exit codes. It lacks the login commands.
 - **Monitoring and errors.** `/metrics` has the original's series, and its Grafana dashboards work; missing are only
   those of the Python runtime and of features not ported
   ([the list](docs/migrate-from-hindsight.md#metrics-and-logs)). JSON logs have the original's fields, but the texts
@@ -143,8 +146,9 @@ API keys, the SDKs, backup and upgrade. The API is open by default, as in the or
 ## Use from agents (MCP)
 
 The server speaks MCP over streamable HTTP on the API port:
-- `http://localhost:8888/mcp/{bank_id}/`: 41 tools bound to one bank;
-- `http://localhost:8888/mcp/`: 44 tools; each takes an optional `bank_id`.
+- `http://localhost:8888/mcp/{bank_id}/`: 41 tools bound to one memory bank;
+- `http://localhost:8888/mcp/`: 54 tools, 10 of them for knowledge banks; each takes a `bank_id`;
+- `http://localhost:8888/mcp/kb/{bank_id}/`: 8 tools bound to one knowledge bank.
 
 ```sh
 claude mcp add --transport http hindsight http://localhost:8888/mcp/my-agent/
@@ -170,10 +174,10 @@ is missing here.
 
 ## Status
 
-v0.7.0 (December 2026) follows Hindsight 1.4.0. Before each release the port is checked against the Python original:
+v0.8.0 (December 2026) follows Hindsight 1.4.1. Before each release the port is checked against the Python original:
 the same requests to both servers, the same scenarios with recorded model answers, and upstream's own system tests and
-SDK test suites. Of the 569 system tests of 1.4.0, the 490 that do not need a missing feature all pass
-([report](docs/reports/systest-1.4.0.md)); the SDK suites were last run with 1.3.3. One small production
+SDK test suites. Of the 572 system tests of 1.4.1, the 520 that do not need a missing feature all pass
+([report](docs/reports/systest-1.4.1.md)); the SDK suites were last run with 1.3.3. One small production
 deployment, a personal assistant with one bank on a 4 GB host, has run on it alone since 2026-12-18. Expect rough edges at
 higher load.
 

@@ -286,15 +286,15 @@ type tcase struct {
 }
 
 func genValidate(r *rand.Rand) tcase {
-	mode := pick(r, []catalog.Mode{catalog.Multi, catalog.Single})
+	mode := pick(r, []catalog.Mode{catalog.Multi, catalog.Single, catalog.Knowledge})
 	var names []string
 	for _, n := range catalog.Names {
-		if _, ok := decoders[key{mode, n}]; ok {
+		if _, ok := decoders()[key{mode, n}]; ok {
 			names = append(names, n)
 		}
 	}
 	tool := pick(r, names)
-	d := decoders[key{mode, tool}]
+	d := decoders()[key{mode, tool}]
 	in := om()
 	for _, p := range d.params {
 		keep := 3
@@ -580,7 +580,7 @@ func genTrigger(r *rand.Rand) tcase {
 		c := genValidate(r)
 		tool, _ := c.args.Get("tool")
 		mode, _ := c.args.Get("mode")
-		d := decoders[key{catalog.Mode(mode.(string)), tool.(string)}]
+		d := decoders()[key{catalog.Mode(mode.(string)), tool.(string)}]
 		var tp *param
 		for i := range d.params {
 			if d.params[i].kind == kModel {

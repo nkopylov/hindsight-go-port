@@ -45,7 +45,7 @@ type Options struct {
 	// Dim is the embedding dimension of the model (P1.35); 0 leaves the columns as they are, a new
 	// schema getting the migrations' own.
 	Dim int
-	// SkipReconcile leaves out the rebuild of missing text-search indexes.
+	// SkipReconcile leaves out the rebuild of missing text-search indexes and the check of the knowledge banks' backends.
 	SkipReconcile bool
 	// RunMigrations is HINDSIGHT_API_RUN_MIGRATIONS_ON_STARTUP; false verifies only (DV-17).
 	RunMigrations bool
@@ -202,8 +202,10 @@ func migrate(ctx context.Context, conn *pgx.Conn, schema string, o Options) (a A
 	if err := ov.apply(ctx, conn, schema, from, pending, ddl.Params{Schema: fq.Quote(schema), Dim: bootstrapDim(o.Dim)}, o.OnApply); err != nil {
 		return "", err
 	}
+	kbTextSearchOff := false
 	if a != Bootstrapped || len(pending) > 0 {
-		if err := verify(ctx, conn, schema, ov.Head()); err != nil {
+		err := verify(ctx, conn, schema, ov.Head())
+		if kbTextSearchOff = kbTextSearchOnly(err); err != nil && !kbTextSearchOff {
 			return "", err
 		}
 	}
@@ -214,6 +216,9 @@ func migrate(ctx context.Context, conn *pgx.Conn, schema string, o Options) (a A
 	}
 	if !o.SkipReconcile {
 		if err := ensureTextSearch(ctx, conn, schema); err != nil {
+			return "", err
+		}
+		if err := ensureKnowledgeBackends(ctx, conn, schema, kbTextSearchOff); err != nil {
 			return "", err
 		}
 	}
@@ -238,8 +243,15 @@ func verifyOnly(ctx context.Context, conn *pgx.Conn, schema string, dim int, ov 
 		}
 		return "", re
 	}
-	if err := verify(ctx, conn, schema, head); err != nil {
+	verr := verify(ctx, conn, schema, head)
+	if verr != nil && !kbTextSearchOnly(verr) {
+		return "", verr
+	}
+	if err := CheckKnowledgeBackends(ctx, conn, schema); err != nil {
 		return "", err
+	}
+	if verr != nil {
+		return "", verr
 	}
 	if err := checkReconciled(ctx, conn, schema, dim); err != nil {
 		return "", err

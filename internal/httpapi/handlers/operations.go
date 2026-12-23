@@ -82,8 +82,7 @@ func objectPtr(m *pyjson.OrderedMap) *apiresp.Object {
 	return &o
 }
 
-func (s *Server) listOperations(w http.ResponseWriter, r *http.Request, b *binding.Bound) {
-	bankID, _ := b.Values["bank_id"].(string)
+func operationsQuery(b *binding.Bound) operations.ListOptions {
 	o := operations.ListOptions{Limit: 20, Offset: bigValue(b.Values["offset"])}
 	o.Status, _ = b.Values["status"].(string)
 	o.Type, _ = b.Values["type"].(string)
@@ -91,11 +90,21 @@ func (s *Server) listOperations(w http.ResponseWriter, r *http.Request, b *bindi
 		o.Limit = l
 	}
 	o.ExcludeParents, _ = b.Values["exclude_parents"].(bool)
+	return o
+}
+
+func (s *Server) listOperations(w http.ResponseWriter, r *http.Request, b *binding.Bound) {
+	bankID, _ := b.Values["bank_id"].(string)
+	o := operationsQuery(b)
 	total, ops, err := s.ops.List(r.Context(), RequestContext(r), bankID, o)
 	if err != nil {
 		WriteError(w, err, "/v1/default/banks/"+bankID+"/operations")
 		return
 	}
+	writeModel(w, operationsList(bankID, o, total, ops))
+}
+
+func operationsList(bankID string, o operations.ListOptions, total int64, ops []operations.Operation) apiresp.OperationsListResponse {
 	resp := apiresp.OperationsListResponse{BankID: bankID, Total: int(total), Limit: int(o.Limit), Offset: int(o.Offset.Int64()),
 		Operations: make([]apiresp.OperationResponse, len(ops))}
 	for i, x := range ops {
@@ -107,7 +116,7 @@ func (s *Server) listOperations(w http.ResponseWriter, r *http.Request, b *bindi
 			RetryCount: &retries, NextRetryAt: x.NextRetryAt, Progress: progressResp(x.Progress),
 		}
 	}
-	writeModel(w, resp)
+	return resp
 }
 
 // operationID is the path's operation id, or false after answering 400 for one uuid.UUID refuses.
@@ -142,6 +151,10 @@ func (s *Server) getOperation(w http.ResponseWriter, r *http.Request, b *binding
 		WriteError(w, err, "GET /v1/default/banks/"+bankID+"/operations/"+id)
 		return
 	}
+	writeModel(w, operationStatus(st))
+}
+
+func operationStatus(st *operations.Status) apiresp.OperationStatusResponse {
 	resp := apiresp.OperationStatusResponse{OperationID: st.OperationID, Status: st.Status, ID: &st.OperationID}
 	if st.Type != nil {
 		resp.OperationType, resp.TaskType = st.Type, st.Type
@@ -159,7 +172,7 @@ func (s *Server) getOperation(w http.ResponseWriter, r *http.Request, b *binding
 			resp.ChildOperations = &children
 		}
 	}
-	writeModel(w, resp)
+	return resp
 }
 
 func (s *Server) cancelOperation(w http.ResponseWriter, r *http.Request, b *binding.Bound) {

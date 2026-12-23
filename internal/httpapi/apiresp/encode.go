@@ -1,6 +1,7 @@
 package apiresp
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"math"
@@ -8,6 +9,7 @@ import (
 	"reflect"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 	"unicode/utf8"
 
@@ -26,7 +28,24 @@ type Model interface {
 }
 
 // Marshal encodes v as the response body FastAPI would send.
-func Marshal(v Appender) ([]byte, error) { return v.AppendJSON(nil) }
+func Marshal(v Appender) ([]byte, error) {
+	buf := buffers.Get().(*[]byte)
+	b, err := v.AppendJSON((*buf)[:0])
+	if err != nil {
+		buffers.Put(buf)
+		return nil, err
+	}
+	out := bytes.Clone(b)
+	if cap(b) <= maxBuffer {
+		*buf = b
+		buffers.Put(buf)
+	}
+	return out, nil
+}
+
+const maxBuffer = 1 << 20
+
+var buffers = sync.Pool{New: func() any { return new([]byte) }}
 
 const hexDigits = "0123456789abcdef"
 

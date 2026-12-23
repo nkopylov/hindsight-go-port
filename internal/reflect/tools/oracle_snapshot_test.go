@@ -646,9 +646,10 @@ func (h *harness) run(t *testing.T, ctx context.Context, bank string, c map[stri
 			MaxTokens: c["max_tokens"].(int), PendingConsolidation: c["pending_consolidation"].(int),
 			SourceFactsMaxTokens: c["source_facts_max_tokens"].(int), IncludeEntities: c["include_entities"].(bool)})
 	case "recall":
-		return h.tools.Recall(ctx, rc, bank, c["query"].(string), tools.RecallOptions{Filter: filter,
+		out, _, err := h.tools.Recall(ctx, rc, bank, c["query"].(string), tools.RecallOptions{Filter: filter,
 			MaxTokens: c["max_tokens"].(int), ConnectionBudget: c["connection_budget"].(int),
 			MaxChunkTokens: c["max_chunk_tokens"].(int), FactTypes: strs(c["fact_types"]), IncludeChunks: c["include_chunks"].(bool)})
+		return out, err
 	case "expand":
 		return h.tools.Expand(ctx, conn.Conn, bank, strs(c["memory_ids"]), filter.Tags, filter.TagsMatch, filter.TagGroups)
 	}

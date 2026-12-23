@@ -1,0 +1,3 @@
+{"fn": "knowledge.embed", "args": {"env": {"HINDSIGHT_API_LLM_API_KEY": "k", "HINDSIGHT_API_KB_EMBEDDINGS_PROVIDER": "nope"}, "calls": []}, "expect": "ok"}
+{"fn": "knowledge.rerank", "args": {"env": {"HINDSIGHT_API_LLM_API_KEY": "k"}, "query": "q", "docs": ["a"]}, "expect": "ok"}
+{"fn": "knowledge.bank_config", "args": {"env": {"HINDSIGHT_API_LLM_API_KEY": "k"}, "stored": "{\"kb_pdf_bands\": true}", "updates": "{\"image_tokens\": 1}"}, "expect": "ok"}

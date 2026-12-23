@@ -9,7 +9,6 @@ import (
 	"strings"
 
 	"github.com/nkopylov/hindsight-go-port/internal/memorydefense"
-	prompts "github.com/nkopylov/hindsight-go-port/internal/prompts/retain"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
@@ -99,11 +98,7 @@ func (r *Resolver) Validate(ctx context.Context, bankID string, updates, project
 		return nil, err
 	}
 	if v, _ := norm.Get("entity_labels"); v != nil {
-		err := parseEntityLabels(v)
-		if err == nil {
-			err = prompts.CheckEntityLabels(v)
-		}
-		if err != nil {
+		if err := parseEntityLabels(v); err != nil {
 			return nil, pyval.ValueError("Invalid entity_labels format: " + err.Error())
 		}
 	}
