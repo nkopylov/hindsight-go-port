@@ -342,6 +342,20 @@ func (r *KnowledgeDeletedResponse) ApplyDefaults() {
 	}
 }
 
+// ApplyDefaults sets the schema defaults of KnowledgeDocumentDetailResponse on the fields the request left out.
+func (r *KnowledgeDocumentDetailResponse) ApplyDefaults() {
+	if r.HasOriginal == nil {
+		setDefault(&r.HasOriginal, "true")
+	}
+}
+
+// ApplyDefaults sets the schema defaults of KnowledgeDocumentResponse on the fields the request left out.
+func (r *KnowledgeDocumentResponse) ApplyDefaults() {
+	if r.HasOriginal == nil {
+		setDefault(&r.HasOriginal, "true")
+	}
+}
+
 // ApplyDefaults sets the schema defaults of KnowledgeIngestRequest on the fields the request left out.
 func (r *KnowledgeIngestRequest) ApplyDefaults() {
 	if r.Async == nil {

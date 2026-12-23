@@ -5144,6 +5144,7 @@ type KnowledgeDocumentDetailResponse struct {
 	CreatedAt        *PydanticTime              `json:"created_at"`
 	UpdatedAt        *PydanticTime              `json:"updated_at"`
 	DocumentURL      string                     `json:"document_url"`
+	HasOriginal      bool                       `json:"has_original"`
 	SourceDocumentID *string                    `json:"source_document_id"`
 	Passages         []KnowledgePassageResponse `json:"passages"`
 }
@@ -5217,6 +5218,8 @@ func (x KnowledgeDocumentDetailResponse) AppendJSON(b []byte) ([]byte, error) {
 	if b, err = appendString(b, x.DocumentURL); err != nil {
 		return nil, err
 	}
+	b = append(b, ",\"has_original\":"...)
+	b = strconv.AppendBool(b, x.HasOriginal)
 	b = append(b, ",\"source_document_id\":"...)
 	if x.SourceDocumentID == nil {
 		b = append(b, "null"...)
@@ -5269,6 +5272,8 @@ func (x *KnowledgeDocumentDetailResponse) UnmarshalJSON(data []byte) error {
 			return json.Unmarshal(raw, &x.UpdatedAt)
 		case "document_url":
 			return json.Unmarshal(raw, &x.DocumentURL)
+		case "has_original":
+			return json.Unmarshal(raw, &x.HasOriginal)
 		case "source_document_id":
 			return json.Unmarshal(raw, &x.SourceDocumentID)
 		case "passages":
@@ -5329,6 +5334,7 @@ type KnowledgeDocumentResponse struct {
 	CreatedAt        *PydanticTime `json:"created_at"`
 	UpdatedAt        *PydanticTime `json:"updated_at"`
 	DocumentURL      string        `json:"document_url"`
+	HasOriginal      bool          `json:"has_original"`
 	SourceDocumentID *string       `json:"source_document_id"`
 }
 
@@ -5401,6 +5407,8 @@ func (x KnowledgeDocumentResponse) AppendJSON(b []byte) ([]byte, error) {
 	if b, err = appendString(b, x.DocumentURL); err != nil {
 		return nil, err
 	}
+	b = append(b, ",\"has_original\":"...)
+	b = strconv.AppendBool(b, x.HasOriginal)
 	b = append(b, ",\"source_document_id\":"...)
 	if x.SourceDocumentID == nil {
 		b = append(b, "null"...)
@@ -5442,6 +5450,8 @@ func (x *KnowledgeDocumentResponse) UnmarshalJSON(data []byte) error {
 			return json.Unmarshal(raw, &x.UpdatedAt)
 		case "document_url":
 			return json.Unmarshal(raw, &x.DocumentURL)
+		case "has_original":
+			return json.Unmarshal(raw, &x.HasOriginal)
 		case "source_document_id":
 			return json.Unmarshal(raw, &x.SourceDocumentID)
 		}
