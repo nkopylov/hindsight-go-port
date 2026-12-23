@@ -19,7 +19,7 @@ Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 For the checks that run the original next to the port (oracle tests, HTTP diffs, phase gates):
 
 ```
-scripts/harness/setup-ref.sh      # .venv-ref: Python 3.12.3, hindsight-api-slim==1.4.1, Postgres via pg0, libfaketime
+scripts/harness/setup-ref.sh      # .venv-ref: Python 3.12.11, hindsight-api-slim==1.4.1, Postgres via pg0, libfaketime
 scripts/harness/setup-client.sh   # .venv-client: the Python SDK, for SDK-driven scenarios
 ```
 
