@@ -239,7 +239,8 @@ var (
 		"information_schema.tables", "pg_constraint WHERE conname", "FROM pg_class t JOIN pg_namespace n ON n.oid = t.relnamespace",
 		"FROM pg_stat_activity", "<schema>.schemas_with_expired_rows(", "<schema>.banks_needing_consolidation()",
 		"<schema>.mental_models_with_cron()", "<schema>.banks_with_attachments_in_window(",
-		"<schema>.alembic_version", "pg_get_expr(", "pg_get_constraintdef(", "FROM pg_indexes", "pg_get_function_identity_arguments("}
+		"<schema>.alembic_version", "pg_get_expr(", "pg_get_constraintdef(", "FROM pg_indexes", "pg_get_function_identity_arguments(",
+		"table_name = 'kb_passages' AND column_name = 'search_vector'"}
 	noiseExact = []string{"-- ping", "SELECT 1", "SELECT pg_backend_pid()",
 		"SELECT COUNT(*) FROM <schema>.memory_units WHERE embedding IS NOT NULL",
 		"SELECT COUNT(*) FROM <schema>.mental_models WHERE embedding IS NOT NULL"}
