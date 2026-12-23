@@ -5,6 +5,8 @@ import (
 	"log/slog"
 	"slices"
 	"strings"
+
+	"github.com/nkopylov/hindsight-go-port/internal/pyre"
 )
 
 // prelude holds the values resolved before the field list; their errors come first.
@@ -236,6 +238,17 @@ func (p *parser) customKBEmbeddingsDimensions() *int {
 		return ptr(p.pyInt(*v))
 	}
 	return nil
+}
+
+func (p *parser) customKBEmbedExcludeTags() *string {
+	raw := orNone(p.env(envKBEmbedExcludeTags))
+	if raw != nil {
+		if _, err := pyre.Compile(*raw); err != nil {
+			p.fail(fmt.Sprintf("%s is not a valid regular expression: %v", envKBEmbedExcludeTags, err))
+			return nil
+		}
+	}
+	return raw
 }
 
 func (p *parser) customMentalModelMinRefreshIntervalSeconds() int {

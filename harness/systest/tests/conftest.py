@@ -71,6 +71,11 @@ def hindsight_server(stub_server, tmp_path_factory: pytest.TempPathFactory) -> I
     asyncio.run(_delete_leftover_banks(server.url))
     yield server
     server.stop()
+    # The maintenance loop logs a crash and carries on, so no story sees it fail: 1.4.0 shipped with
+    # every tick raising before retention, reconcile and cleanup ran (#7781). The log is where it shows.
+    crashes = [line for line in server.logs().splitlines() if "Maintenance tick failed" in line]
+    if crashes:
+        pytest.fail(f"the server's maintenance loop crashed {len(crashes)} time(s); see {log_path}")
 
 
 @pytest.fixture(scope="session")
@@ -516,9 +521,9 @@ CARL_PREFIX = f"{BANK_PREFIX}carl-"
 CARL_MODEL = "carl-model"
 CARL_RETAIN_MODEL = "carl-retain-model"
 
-# Go-port harness: exported from the v1.3.3 tag by scripts/harness/setup-systest.sh.
+# Go-port harness: exported from the v1.4.1 tag by scripts/harness/setup-systest.sh.
 BANK_LLM_ROUTING_EXTENSION_DIR = (
-    Path(__file__).resolve().parents[3] / ".ref-v1.3.3" / "hindsight-extensions" / "bank-llm-routing"
+    Path(__file__).resolve().parents[3] / ".ref-v1.4.1" / "hindsight-extensions" / "bank-llm-routing"
 )
 
 

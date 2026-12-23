@@ -24,7 +24,7 @@ dependencies = [
 # snapshot of the client taken whenever the venv was last built — an endpoint
 # added or regenerated since then simply is not there. The whole point of driving
 # the published client is that it is the current one.
-hindsight-client = { path = "../../.ref-v1.3.3/hindsight-clients/python", editable = true }
+hindsight-client = { path = "../../.ref-v1.4.1/hindsight-clients/python", editable = true }
 
 [tool.hatch.build.targets.wheel]
 packages = ["hindsight_system_tests"]

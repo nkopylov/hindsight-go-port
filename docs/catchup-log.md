@@ -2,6 +2,27 @@
 
 One section per catch-up cycle (`docs/catchup.md`, step 2 and step 8).
 
+## v1.4.0..v1.4.1, 2026-12-23
+
+The `reference` submodule moves to `v1.4.1` (`7dcd90ed7`), one commit. `go run ./tools/upstreamdiff --from v1.4.0 --to v1.4.1`:
+10 server files +207/−33, 0 unknown files, 0 alembic revisions (head stays `987888d4c7fa`), 0 changed prompts, 2 openapi
+operations (knowledge banks).
+
+| Change | Decision | What the port did before |
+|---|---|---|
+| any `entity_labels` key works (#7779) | port | refused such a key with 400 when the bank config was saved |
+| a text over the token budget without `document_id` is one document (#7782) | port | the same, under a random id: now `uuid5(operation id, item index)`, so a rerun does not depend on the operation's metadata |
+| the session sweep reads the server's own retention (#7781) | nothing to port | deleted expired turns already (DV-S5) |
+| `KB_EMBED_EXCLUDE_TAGS` | port the setting, refused at startup when it does not compile | — |
+| `has_original` on a knowledge-bank document | the models and `openapi.json` | — |
+| `knowledge/**` | ported with the knowledge banks | — |
+| hermes plugin | defer | plugin; familyclaw runs 1.2.4 (D-R9) |
+
+#7776, #7777, #7778 and #7780 are not fixed in 1.4.1.
+
+The system tests move from v1.3.3 to v1.4.1 (`harness/systest`: 572 tests, 493 in scope); their Python baselines stay at
+1.3.3 (`baselines/python-1.3.3`). Reference patch 07 moves by 12 lines. No recording was touched.
+
 ## v1.3.3..v1.4.0, 2026-12-21
 
 One lane, no stages. The `reference` submodule moves to `v1.4.0` (`cdeaebc53`).

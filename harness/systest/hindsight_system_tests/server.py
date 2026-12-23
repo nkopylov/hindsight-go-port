@@ -62,7 +62,7 @@ def _env_patch() -> dict[str, str]:
 
 
 # Go-port harness: HINDSIGHT_SYSTEST_PG0=name:port gives a run an instance (and lock) of its own, on a
-# fixed port the gates and the invariants command know (upstream 1.3.3: per-checkout name, free port,
+# fixed port the gates and the invariants command know (upstream: per-checkout name, free port,
 # data dir in the checkout).
 PG0_INSTANCE, _, _pg0_port = os.environ.get("HINDSIGHT_SYSTEST_PG0", "hindsight-systest:15499").partition(":")
 PG0_PORT = int(_pg0_port)

@@ -20,7 +20,7 @@ var ignored = []struct {
 	{"these diagnostics are not available", []string{"PROFILE", "LOOP_LAG_*", "LOOP_WATCHDOG_*", "LLM_HTTP_LOG_LEVEL", "LLM_DEBUG_DUMP_4XX",
 		"DB_ACQUIRE_WARN_THRESHOLD_MS"}},
 	{"knowledge banks are not available", []string{"ENABLE_KB", "KB_EMBEDDINGS_DEVICE", "KB_RERANKER_MAX_TOKENS", "KB_RERANKER_TOKENIZER", "KB_RERANKER_*IMAGES", "KB_ENABLE_RERANKING",
-		"KB_MAX_FILE_MB*", "KB_MAX_IMAGE_MEGAPIXELS", "KB_MAX_VIDEO_WORK_SECONDS", "KB_WORKER_MEMORY_MB", "KB_PDF_TEXT_WEIGHT", "KB_KEYWORD_WEIGHT",
+		"KB_MAX_FILE_MB*", "KB_MAX_IMAGE_MEGAPIXELS", "KB_MAX_VIDEO_WORK_SECONDS", "KB_WORKER_MEMORY_MB", "KB_PDF_TEXT_WEIGHT", "KB_KEYWORD_WEIGHT", "KB_EMBED_EXCLUDE_TAGS",
 		"KB_INGEST_*", "KB_STORE_EXTENSION", "REFLECT_KB_*", "REFLECT_LLM_VISION"}},
 	{"only Postgres can store files here, so uploads, attachments and exports fail with another storage", []string{"FILE_STORAGE_[^T]*"}},
 	{"there is no Batch API client", []string{"RETAIN_BATCH_POLL_INTERVAL_SECONDS", "FIREWORKS_*"}},

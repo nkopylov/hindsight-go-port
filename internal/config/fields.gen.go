@@ -467,6 +467,7 @@ type StaticConfig struct {
 	KBIngestMemoryBudgetMb                     int            `py:"kb_ingest_memory_budget_mb"`
 	KBStoreExtension                           *string        `py:"kb_store_extension"`
 	KBIngestDefaultStrategy                    *string        `py:"kb_ingest_default_strategy"`
+	KBEmbedExcludeTags                         *string        `py:"kb_embed_exclude_tags"`
 	ReflectKBSearchImages                      bool           `py:"reflect_kb_search_images"`
 	ReflectKBSearchMaxImages                   int            `py:"reflect_kb_search_max_images"`
 	EnableFileUploadAPI                        bool           `py:"enable_file_upload_api"`
@@ -1114,6 +1115,7 @@ func (p *parser) readFields(c *Config) {
 	c.Static.KBIngestMemoryBudgetMb = p.intEnv("HINDSIGHT_API_KB_INGEST_MEMORY_BUDGET_MB", 128)
 	c.Static.KBStoreExtension = orNone(p.env("HINDSIGHT_API_KB_STORE_EXTENSION"))
 	c.Static.KBIngestDefaultStrategy = orNone(p.env("HINDSIGHT_API_KB_INGEST_DEFAULT_STRATEGY"))
+	c.Static.KBEmbedExcludeTags = p.customKBEmbedExcludeTags()
 	c.Bank.KnowledgeBanks = nil
 	c.Bank.ReflectKBSearchMediaTypes = p.customReflectKBSearchMediaTypes()
 	c.Static.ReflectKBSearchImages = (pyLower(p.envOr("HINDSIGHT_API_REFLECT_KB_SEARCH_IMAGES", "True")) == "true")
@@ -1891,6 +1893,7 @@ var Fields = []Field{
 	{Name: "kb_ingest_memory_budget_mb", Env: "HINDSIGHT_API_KB_INGEST_MEMORY_BUDGET_MB", Configurable: false, Credential: false},
 	{Name: "kb_store_extension", Env: "HINDSIGHT_API_KB_STORE_EXTENSION", Configurable: false, Credential: false},
 	{Name: "kb_ingest_default_strategy", Env: "HINDSIGHT_API_KB_INGEST_DEFAULT_STRATEGY", Configurable: false, Credential: false},
+	{Name: "kb_embed_exclude_tags", Env: "", Configurable: false, Credential: false},
 	{Name: "knowledge_banks", Env: "", Configurable: true, Credential: false},
 	{Name: "reflect_kb_search_media_types", Env: "", Configurable: true, Credential: false},
 	{Name: "reflect_kb_search_apply_tags", Env: "HINDSIGHT_API_REFLECT_KB_SEARCH_APPLY_TAGS", Configurable: true, Credential: false},
@@ -2322,6 +2325,7 @@ const (
 	envKBEmbeddingsModalities                          = "HINDSIGHT_API_KB_EMBEDDINGS_MODALITIES"
 	envKBEmbeddingsModel                               = "HINDSIGHT_API_KB_EMBEDDINGS_MODEL"
 	envKBEmbeddingsProvider                            = "HINDSIGHT_API_KB_EMBEDDINGS_PROVIDER"
+	envKBEmbedExcludeTags                              = "HINDSIGHT_API_KB_EMBED_EXCLUDE_TAGS"
 	envKBEnableReranking                               = "HINDSIGHT_API_KB_ENABLE_RERANKING"
 	envKBImageTokens                                   = "HINDSIGHT_API_KB_IMAGE_TOKENS"
 	envKBIngestChildBytes                              = "HINDSIGHT_API_KB_INGEST_CHILD_BYTES"
@@ -2753,6 +2757,7 @@ var CustomFields = []string{
 	"retain_chunking",
 	"kb_embeddings_dimensions",
 	"kb_disabled_media_types",
+	"kb_embed_exclude_tags",
 	"reflect_kb_search_media_types",
 	"mental_model_min_refresh_interval_seconds",
 	"migration_isolation",

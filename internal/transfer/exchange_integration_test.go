@@ -71,6 +71,7 @@ func openEnv(t *testing.T) *env {
 		"HINDSIGHT_API_ENABLE_AUTO_CONSOLIDATION=false",
 		"HINDSIGHT_API_WORKER_ENABLED=false",
 		"HINDSIGHT_API_LLM_TRACE_RETENTION_DAYS=-1",
+		"HINDSIGHT_API_SESSION_RETENTION_DAYS=0",
 		// Above the similarity of the unrelated seed texts: HNSW finds those neighbours in some runs only, with either side.
 		"HINDSIGHT_API_SEMANTIC_LINK_MIN_SIMILARITY=0.75",
 	}

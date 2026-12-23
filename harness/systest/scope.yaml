@@ -1,4 +1,4 @@
-# Scope of the system tests on the Go server (plan phase 5, P5.31; gate G5.6): every element the v1.3.3 suite collects.
+# Scope of the system tests on the Go server (plan phase 5, P5.31; gate G5.6): every element the v1.4.1 suite collects.
 # An out_of_scope element names its row in docs/deviations.md. Frozen by scope.lock before the first full Go run: an element
 # moves to out_of_scope only with a new deviation row. Read by tools/systestcmp.
 "tests/test_01_retain_and_recall.py::test_a_retained_memory_comes_back_from_recall": in_scope
@@ -123,6 +123,9 @@
 "tests/test_129_a_scan_append_reads_the_new_turns_with_the_ones_they_go_back_to.py::test_the_pick_call_reads_the_earlier_outline_and_the_new_turn": in_scope
 "tests/test_129_a_scan_append_reads_the_new_turns_with_the_ones_they_go_back_to.py::test_the_picked_turns_and_only_those_reach_the_new_turns_extraction": in_scope
 "tests/test_129_a_scan_append_reads_the_new_turns_with_the_ones_they_go_back_to.py::test_the_stored_chunk_and_its_facts_are_kept": in_scope
+"tests/test_130_a_long_text_without_a_document_id_is_one_document.py::test_a_long_text_without_a_document_id_is_one_document[False]": in_scope
+"tests/test_130_a_long_text_without_a_document_id_is_one_document.py::test_a_long_text_without_a_document_id_is_one_document[True]": in_scope
+"tests/test_130_any_label_key_survives_retain.py::test_a_label_key_the_schema_builder_refused_still_tags_its_facts": in_scope
 "tests/test_12_append_document.py::test_the_earlier_turn_survives_the_later_one": in_scope
 "tests/test_12_append_document.py::test_the_document_accumulates_the_text": in_scope
 "tests/test_12_append_document.py::test_appending_the_same_turn_twice_does_not_duplicate_the_fact": in_scope
