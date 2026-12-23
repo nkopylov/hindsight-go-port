@@ -376,6 +376,39 @@ HINDSIGHT_API_LLM_STRATEGY={"mode": "failover"}
 - The strategy and the numbered models are needed together. With only one of them, only model 0 is called, and as in
   Hindsight nothing warns about it.
 
+## Knowledge banks
+
+A knowledge bank keeps documents word for word and finds passages in them. No chat model is involved, only an embedder,
+and you must choose it: Hindsight's default runs only in Python. Until you do, the server works, and a request to a
+knowledge bank answers with an error that names the setting.
+
+| `HINDSIGHT_API_KB_EMBEDDINGS_PROVIDER` | Embeds | Needs |
+|---|---|---|
+| `text` | text, with the embedder of your memory banks | nothing |
+| `openai` | text; images if the server behind the URL takes them (`HINDSIGHT_API_KB_EMBEDDINGS_MODALITIES`) | `..._BASE_URL` and `..._MODEL`, and `..._API_KEY` if the server asks for one |
+| `gemini` | text and images | `..._API_KEY` |
+| `vertex` | text and images | `HINDSIGHT_API_EMBEDDINGS_VERTEXAI_PROJECT_ID` and a Google login, as for the `vertexai` chat provider |
+| `voyage`, `cohere` | text and images | `..._API_KEY` |
+
+`...` is `HINDSIGHT_API_KB_EMBEDDINGS`. All knowledge banks share one embedder. Vectors of different models cannot be
+mixed: after changing it, delete the knowledge banks and ingest the documents again. The hosted ones were checked against recorded requests, not on the
+live services.
+
+```sh
+B=http://localhost:8888/v1/default/knowledge-banks
+curl -X POST $B -H 'Content-Type: application/json' -d '{"bank_id":"handbook"}'
+curl -X POST $B/handbook/ingest -H 'Content-Type: application/json' \
+  -d '{"items":[{"document_id":"travel","text":"Flights over six hours may be booked in premium economy."}]}'
+curl -X POST $B/handbook/search -H 'Content-Type: application/json' -d '{"query":"Which class for a long flight?"}'
+```
+
+Files go to `$B/handbook/files/ingest`: text, Office files, PDF and images. With `text`, a PDF is found by its text
+only. Audio, video, HEIC and AVIF are refused. **Memory:** a PDF of 200 pages takes the server to about 500 MB, one of
+200 scanned pages to about 1.1 GB, and so does one very large picture.
+
+Over MCP, `http://localhost:8888/mcp/kb/handbook/` has the tools of one knowledge bank. A memory bank can be linked to
+knowledge banks; its `reflect` then searches them too.
+
 ## Web UI
 
 The all-in-one image has it. With Compose, add the `ui` profile:
@@ -390,7 +423,7 @@ It is on http://localhost:9999 (`HINDSIGHT_UI_PORT` changes the port). If the se
 
 This is Hindsight's own UI, unchanged, in the version that matches the server's API. Its pages and actions were
 compared on this server and on Hindsight 1.3.3 with the same data, and they show the same, except for the features
-the port does not have. The UI hides or disables those by itself: the knowledge banks pages.
+the port does not have. The UI hides those by itself.
 
 ## Require an API key
 
@@ -540,7 +573,7 @@ after a backup:
 - `hindsight-admin run-db-migration` applies the schema changes that the server otherwise applies at startup.
 
 **Upgrade.** The compose file runs the `latest` image unless `HINDSIGHT_VERSION` is set in `.env`. To control
-upgrades, pin a version (`HINDSIGHT_VERSION=0.7.0`). Then back up, change the version, and run
+upgrades, pin a version (`HINDSIGHT_VERSION=0.8.0`). Then back up, change the version, and run
 `docker compose pull && docker compose up -d --wait`. The server applies schema changes at startup. Release
 notes are on the [Releases](https://github.com/nkopylov/hindsight-go-port/releases) page.
 
@@ -558,7 +591,7 @@ README has [memory numbers](../README.md#why-use-it) in production.
 
 ## What is different from Hindsight
 
-The port serves the same API but leaves out some features, such as knowledge banks and
+The port serves the same API but leaves out some features, such as file storage outside Postgres and
 non-Postgres backends. The short list is in the README's
 [Differences from Hindsight](../README.md#differences-from-hindsight), and every behaviour difference is in
 [`deviations.md`](deviations.md). If you find a difference that is not listed there, open an issue with the

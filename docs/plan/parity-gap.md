@@ -51,9 +51,8 @@ done here before, low means a dependency or a quality question is open.
 | Metrics | 1,424 / 7 / 75 | done in 0.5.0; what is left out describes Python or features not ported (DV-MT1) | – | – |
 | OpenTelemetry tracing | 737 / 7 / 61 | everything; off by default | 3–5 | medium |
 | JSON logs | ≈40 | done in 0.5.0 (DV-MT3) | – | – |
-| Admin commands | ≈2,550 / 8 / 89 | `run-db-migration`, `repair-bank`, `rename-bank`, `reembed` done in 0.5.0 (`docs/reports/admin-commands.md`); left: logins | — | — |
-| Knowledge banks, text only | 8,446 + ≈360 shared / 10 / 258 (whole feature) | 22 routes, 10 MCP tools, `/mcp/kb/{id}/`, `knowledge_ingest` | 14–20 | medium |
-| – PDF pages and images | (same) | page rendering, multimodal embedders | +8–12 | low |
+| Admin commands | ≈2,550 / 8 / 89 | `run-db-migration`, `repair-bank`, `rename-bank`, `reembed` done in 0.5.0 (`docs/reports/admin-commands.md`); `repair-knowledge-bank` in 0.8.0; left: logins | — | — |
+| Knowledge banks: text, Office, PDF, images | 8,446 + ≈360 shared / 10 / 258 (whole feature) | done in 0.8.0 (DV-66 to DV-69). Left: the `local` embedder (EmbeddingGemma 2) | – | – |
 | – audio and video | (same) | cutting media, ffmpeg | +6–8 | low |
 | Decision model | ≈1,690 / 9 / 202 | off by default (`none`) | 6–9 | medium |
 | Batch API | ≈820 / 8 / 82 | off by default | 3–5 | medium |
@@ -68,8 +67,7 @@ done here before, low means a dependency or a quality question is open.
 | Oracle | 4,385 / 13 / 127 | everything | 25–40 | low |
 | Custom extensions, validators | 3,923 / 21 / 285 | Python classes cannot be loaded by Go | 10+ for a new mechanism | low |
 
-**The 2 missing task types** belong to these rows: `knowledge_ingest` (knowledge banks) and
-`vector_index_maintenance` (lazy indexes). At v0.3.1, of the 150 upstream routes 115 are served, 24 are deferred, 6 are answered
+**The missing task type** is `vector_index_maintenance` (lazy indexes). At v0.3.1, of the 150 upstream routes 115 are served, 24 are deferred, 6 are answered
 as switched off and 5 are gone upstream too.
 
 ### LLM providers, one by one
@@ -156,9 +154,8 @@ by a handful.
 | P2-DV-34 | Gemini context caching (saves users money) | 1.5–2.5 |
 | DV-53, DV-54, DV-55 | the settings under "Known problems" of v0.3.1 | fixed separately, not counted |
 
-**Rows that need a feature:** knowledge banks H-11, P5-DV-3; attachments P5-DV-6, P5-DV-23, DV-41, DV-44, P2-DV-6,
-P2-DV-27, P3-D14, P3-D17, DV4-7; several of files, transfer and knowledge banks DV-04, DV-52; export and import DV-39,
-FC5-4; providers DV-49, P5-DV-22; Ollama P2-DV-11, DV-L5C; embeddings and rerankers DV-23, P3-D8, P5-DV-19;
+**Rows that need a feature:** attachments P5-DV-6, P5-DV-23, DV-41, DV-44, P2-DV-6,
+P2-DV-27, P3-D14, P3-D17, DV4-7; lazy indexes DV-52; export and import FC5-4; providers DV-49, P5-DV-22; Ollama P2-DV-11, DV-L5C; embeddings and rerankers DV-23, P3-D8, P5-DV-19;
 decision model P5-DV-13, DV-L4M2, P3-D16; Batch API P2-DV-5; tracing DV-51, DV-L5A; metrics DV-11,
 DV4-11; Postgres and other extensions DV-09, P5-DV-15, DV-S1, DV-S3, DV-B1, P2-DV-30; admin commands DV6-16; old
 schemas DV-01; Chinese dates P3-D2.
@@ -207,7 +204,7 @@ sessions, pages and recall, which are ported.
 | **0. Now** | 1.4.0; the useful cheap rows | 5–8 | the port is a release behind; ignored settings are the worst surprise for a new user |
 | **1. Drop-in for the default install** | `local` models; upstream's UI in Compose and an all-in-one image; Ollama native | 8–14 | today the documented first command cannot be repeated with the port |
 | **2. On by default or widely documented** | export/import/clone; attachments and file conversion; tracing; admin commands | 50–76 | one feature at a time, each a release; start with export/import (backup, moving banks) |
-| **3. When someone asks** | text knowledge banks, then PDF and images; decision model; Batch API; subscription logins; `llamacpp`; Postgres extensions and lazy indexes; S3 storage; read replica, password rotation, Entra, workload identity; Windows; Chinese dates; the remaining cheap rows | 65–105 | large or narrow, and checking them needs accounts or machines we do not have |
+| **3. When someone asks** | the decision model; Batch API; subscription logins; `llamacpp`; Postgres extensions and lazy indexes; S3 storage; read replica, password rotation, Entra, workload identity; Windows; Chinese dates; the remaining cheap rows | 65–105 | large or narrow, and checking them needs accounts or machines we do not have |
 | **Skip for good** | see below | 45–65 or more saved | |
 
 **Stop after tier 1 and look at what users report.** Tiers 0 and 1 are about a tenth of the full work and remove the
