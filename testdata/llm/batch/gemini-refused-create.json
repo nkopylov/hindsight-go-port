@@ -1,0 +1,160 @@
+{
+ "env": {
+  "HINDSIGHT_API_LLM_PROVIDER": "gemini",
+  "HINDSIGHT_API_LLM_MODEL": "gemini-3.5-flash",
+  "GOOGLE_GEMINI_BASE_URL": "{url}"
+ },
+ "requests": [
+  [
+   "chunk_0",
+   {
+    "model": "m",
+    "messages": [
+     {
+      "role": "system",
+      "content": "Be brief — «è»."
+     },
+     {
+      "role": "user",
+      "content": "Zoë <b>   fixed it."
+     }
+    ],
+    "temperature": 0.1,
+    "max_completion_tokens": 100,
+    "response_format": {
+     "type": "json_schema",
+     "json_schema": {
+      "name": "facts",
+      "schema": {
+       "type": "object",
+       "properties": {
+        "facts": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       },
+       "required": [
+        "facts"
+       ],
+       "additionalProperties": false
+      },
+      "strict": false
+     }
+    }
+   }
+  ],
+  [
+   "chunk_1",
+   {
+    "model": "m",
+    "messages": [
+     {
+      "role": "system",
+      "content": "Be brief — «è»."
+     },
+     {
+      "role": "user",
+      "content": "Second\n\"one\""
+     }
+    ],
+    "response_format": {
+     "type": "json_schema",
+     "json_schema": {
+      "name": "facts",
+      "schema": {
+       "type": "object",
+       "properties": {
+        "facts": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       },
+       "required": [
+        "facts"
+       ],
+       "additionalProperties": false
+      },
+      "strict": false
+     }
+    }
+   }
+  ]
+ ],
+ "replies": [
+  {
+   "headers": {
+    "X-Goog-Upload-URL": "{url}/session"
+   },
+   "body": {}
+  },
+  {
+   "headers": {
+    "X-Goog-Upload-Status": "final"
+   },
+   "body": {
+    "file": {
+     "name": "files/f1",
+     "state": "ACTIVE"
+    }
+   }
+  },
+  {
+   "status": 429,
+   "body": {
+    "error": {
+     "code": 429,
+     "message": "Quota.",
+     "status": "RESOURCE_EXHAUSTED"
+    }
+   }
+  }
+ ],
+ "seen": [
+  {
+   "method": "POST",
+   "path": "/upload/v1beta/files",
+   "type": "application/json",
+   "headers": {
+    "x-goog-api-key": "secret",
+    "x-goog-upload-command": "start",
+    "x-goog-upload-header-content-length": "1290",
+    "x-goog-upload-header-content-type": "jsonl",
+    "x-goog-upload-protocol": "resumable"
+   },
+   "body": "{\"file\": {\"display_name\": \"hindsight-batch-input\", \"mime_type\": \"jsonl\", \"size_bytes\": 1290}}"
+  },
+  {
+   "method": "POST",
+   "path": "/session",
+   "type": "application/json",
+   "headers": {
+    "x-goog-upload-command": "upload, finalize",
+    "x-goog-upload-header-content-length": "1290",
+    "x-goog-upload-header-content-type": "jsonl",
+    "x-goog-upload-offset": "0",
+    "x-goog-upload-protocol": "resumable"
+   },
+   "body": "{\"key\": \"chunk_0\", \"request\": {\"contents\": [{\"role\": \"user\", \"parts\": [{\"text\": \"Zoë <b>   fixed it.\"}]}], \"systemInstruction\": {\"parts\": [{\"text\": \"Be brief — «è».\\n\\nYou must respond with valid JSON matching this schema:\\n{\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"facts\\\":{\\\"type\\\":\\\"array\\\",\\\"items\\\":{\\\"type\\\":\\\"string\\\"}}},\\\"required\\\":[\\\"facts\\\"],\\\"additionalProperties\\\":false}\"}]}, \"generationConfig\": {\"temperature\": 0.1, \"maxOutputTokens\": 100, \"responseMimeType\": \"application/json\", \"responseJsonSchema\": {\"type\": \"object\", \"properties\": {\"facts\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}}, \"required\": [\"facts\"], \"additionalProperties\": false}}}}\n{\"key\": \"chunk_1\", \"request\": {\"contents\": [{\"role\": \"user\", \"parts\": [{\"text\": \"Second\\n\\\"one\\\"\"}]}], \"systemInstruction\": {\"parts\": [{\"text\": \"Be brief — «è».\\n\\nYou must respond with valid JSON matching this schema:\\n{\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"facts\\\":{\\\"type\\\":\\\"array\\\",\\\"items\\\":{\\\"type\\\":\\\"string\\\"}}},\\\"required\\\":[\\\"facts\\\"],\\\"additionalProperties\\\":false}\"}]}, \"generationConfig\": {\"responseMimeType\": \"application/json\", \"responseJsonSchema\": {\"type\": \"object\", \"properties\": {\"facts\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}}, \"required\": [\"facts\"], \"additionalProperties\": false}}}}"
+  },
+  {
+   "method": "POST",
+   "path": "/v1beta/models/gemini-3.5-flash:batchGenerateContent",
+   "type": "application/json",
+   "headers": {
+    "x-goog-api-key": "secret"
+   },
+   "body": "{\"batch\": {\"inputConfig\": {\"fileName\": \"files/f1\"}, \"displayName\": \"hindsight-batch\"}}"
+  }
+ ],
+ "out": {
+  "account": "gemini||2bb80d537b1d",
+  "submit": {
+   "class": "ClientError",
+   "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Quota.', 'status': 'RESOURCE_EXHAUSTED'}}"
+  }
+ }
+}

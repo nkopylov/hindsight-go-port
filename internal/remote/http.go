@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net"
 	"net/http"
 	"net/url"
@@ -81,13 +82,19 @@ type Answer struct {
 
 // PostAnswer is Post with the answer's status and headers.
 func PostAnswer(ctx context.Context, hc *http.Client, url string, header http.Header, body []byte, timeout time.Duration) (*Answer, error) {
+	h := http.Header{"Content-Type": {"application/json"}}
+	maps.Copy(h, header)
+	return Send(ctx, hc, http.MethodPost, url, h, body, timeout)
+}
+
+// Send is PostAnswer for any method and content type.
+func Send(ctx context.Context, hc *http.Client, method, url string, header http.Header, body []byte, timeout time.Duration) (*Answer, error) {
 	reqCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	req, err := http.NewRequestWithContext(reqCtx, http.MethodPost, url, bytes.NewReader(body))
+	req, err := http.NewRequestWithContext(reqCtx, method, url, bytes.NewReader(body))
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("User-Agent", UserAgent)
 	req.Header.Set("Accept", "*/*")
 	for k, v := range header {

@@ -121,15 +121,9 @@ func (l *LLM) attempt(ctx context.Context, p llm.CallParams, name string, attemp
 }
 
 func (l *LLM) post(ctx context.Context, req request, payload []byte) (any, error) {
-	hr, err := http.NewRequestWithContext(ctx, http.MethodPost, l.endpoint(req.path), bytes.NewReader(payload))
+	hr, err := l.newRequest(ctx, http.MethodPost, req.path, "application/json", payload)
 	if err != nil {
 		return nil, err
-	}
-	hr.Header.Set("Accept", "application/json")
-	hr.Header.Set("Content-Type", "application/json")
-	hr.Header.Set("Authorization", "Bearer "+l.opts.APIKey)
-	for _, h := range l.headers {
-		hr.Header.Set(h[0], h[1])
 	}
 	for _, h := range req.headers {
 		hr.Header.Set(h[0], h[1])
@@ -140,22 +134,46 @@ func (l *LLM) post(ctx context.Context, req request, payload []byte) (any, error
 		data, err = io.ReadAll(resp.Body)
 		_ = resp.Body.Close()
 	}
-	if err != nil {
-		var ne net.Error
-		if errors.As(err, &ne) && ne.Timeout() {
-			return nil, &llm.TransportError{Class: "APITimeoutError", Msg: "Request timed out.", Err: err}
-		}
-		return nil, &llm.TransportError{Class: "APIConnectionError", Msg: "Connection error.", Err: err}
-	}
-	if resp.StatusCode >= 400 {
-		api, se := newAPIStatus(resp.StatusCode, resp.Header, data)
-		return nil, &statusFailure{api: api, err: se}
+	if err := failure(resp, data, err); err != nil {
+		return nil, err
 	}
 	v, err := pyjson.Loads(data)
 	if err != nil {
 		return nil, classed(err)
 	}
 	return v, nil
+}
+
+func (l *LLM) newRequest(ctx context.Context, method, path, contentType string, payload []byte) (*http.Request, error) {
+	hr, err := http.NewRequestWithContext(ctx, method, l.endpoint(path), bytes.NewReader(payload))
+	if err != nil {
+		return nil, err
+	}
+	hr.Header.Set("Accept", "application/json")
+	if contentType != "" {
+		hr.Header.Set("Content-Type", contentType)
+	}
+	hr.Header.Set("Authorization", "Bearer "+l.opts.APIKey)
+	for _, h := range l.headers {
+		hr.Header.Set(h[0], h[1])
+	}
+	return hr, nil
+}
+
+// failure is the SDK's error of an exchange; err is what sending the request or reading the answer gave.
+func failure(resp *http.Response, data []byte, err error) error {
+	if err != nil {
+		var ne net.Error
+		if errors.As(err, &ne) && ne.Timeout() {
+			return &llm.TransportError{Class: "APITimeoutError", Msg: "Request timed out.", Err: err}
+		}
+		return &llm.TransportError{Class: "APIConnectionError", Msg: "Connection error.", Err: err}
+	}
+	if resp.StatusCode >= 400 {
+		api, se := newAPIStatus(resp.StatusCode, resp.Header, data)
+		return &statusFailure{api: api, err: se}
+	}
+	return nil
 }
 
 // Call runs one request with up to MaxRetries retries: transport failures and retryable empty

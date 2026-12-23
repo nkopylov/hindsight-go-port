@@ -1,0 +1,156 @@
+{
+ "env": {
+  "HINDSIGHT_API_LLM_PROVIDER": "anthropic",
+  "HINDSIGHT_API_LLM_BASE_URL": "{url}",
+  "HINDSIGHT_API_LLM_MODEL": "claude-sonnet-5-6",
+  "HINDSIGHT_API_LLM_EXTRA_BODY": "{\"output_config\": {\"effort\": \"low\"}, \"top_k\": 5}"
+ },
+ "requests": [
+  [
+   "chunk_0",
+   {
+    "model": "m",
+    "messages": [
+     {
+      "role": "user",
+      "content": "x"
+     }
+    ],
+    "response_format": {
+     "type": "json_schema",
+     "json_schema": {
+      "name": "facts",
+      "schema": {
+       "type": "object",
+       "properties": {
+        "facts": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       },
+       "required": [
+        "facts"
+       ],
+       "additionalProperties": false
+      },
+      "strict": false
+     }
+    }
+   }
+  ]
+ ],
+ "replies": [
+  {
+   "id": "msgbatch_1",
+   "type": "message_batch",
+   "processing_status": "in_progress",
+   "request_counts": {
+    "processing": 1,
+    "succeeded": 2,
+    "errored": 3,
+    "canceled": 4,
+    "expired": 5
+   },
+   "ended_at": null,
+   "created_at": "2026-01-01T00:00:00Z",
+   "expires_at": "2026-01-01T00:00:00Z",
+   "archived_at": null,
+   "cancel_initiated_at": null,
+   "results_url": null
+  },
+  {
+   "id": "msgbatch_1",
+   "type": "message_batch",
+   "processing_status": "in_progress",
+   "request_counts": {
+    "processing": 1,
+    "succeeded": 2,
+    "errored": 3,
+    "canceled": 4,
+    "expired": 5
+   },
+   "ended_at": null,
+   "created_at": "2026-01-01T00:00:00Z",
+   "expires_at": "2026-01-01T00:00:00Z",
+   "archived_at": null,
+   "cancel_initiated_at": null,
+   "results_url": null
+  },
+  {
+   "id": "msgbatch_1",
+   "type": "message_batch",
+   "processing_status": "in_progress",
+   "request_counts": {
+    "processing": 1,
+    "succeeded": 2,
+    "errored": 3,
+    "canceled": 4,
+    "expired": 5
+   },
+   "ended_at": null,
+   "created_at": "2026-01-01T00:00:00Z",
+   "expires_at": "2026-01-01T00:00:00Z",
+   "archived_at": null,
+   "cancel_initiated_at": null,
+   "results_url": null
+  }
+ ],
+ "seen": [
+  {
+   "method": "POST",
+   "path": "/v1/messages/batches",
+   "type": "application/json",
+   "headers": {
+    "accept": "application/json",
+    "anthropic-version": "2026-10-21",
+    "authorization": "Bearer secret"
+   },
+   "body": "{\"requests\":[{\"custom_id\":\"chunk_0\",\"params\":{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"x\"}],\"max_tokens\":64000,\"system\":[{\"type\":\"text\",\"text\":\"You must respond with valid JSON matching this schema:\\n{\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"facts\\\":{\\\"type\\\":\\\"array\\\",\\\"items\\\":{\\\"type\\\":\\\"string\\\"}}},\\\"required\\\":[\\\"facts\\\"],\\\"additionalProperties\\\":false}\",\"cache_control\":{\"type\":\"ephemeral\"}}],\"output_config\":{\"effort\":\"low\"},\"top_k\":5}}]}"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/messages/batches/msgbatch_1",
+   "type": "",
+   "headers": {
+    "accept": "application/json",
+    "anthropic-version": "2026-10-21",
+    "authorization": "Bearer secret"
+   },
+   "body": ""
+  },
+  {
+   "method": "GET",
+   "path": "/v1/messages/batches/msgbatch_1",
+   "type": "",
+   "headers": {
+    "accept": "application/json",
+    "anthropic-version": "2026-10-21",
+    "authorization": "Bearer secret"
+   },
+   "body": ""
+  }
+ ],
+ "out": {
+  "account": "anthropic|{url}|2bb80d537b1d",
+  "submit": {
+   "batch_id": "msgbatch_1",
+   "status": "in_progress"
+  },
+  "status": {
+   "batch_id": "msgbatch_1",
+   "status": "in_progress",
+   "request_counts": {
+    "total": 15,
+    "completed": 14,
+    "failed": 3
+   },
+   "error": null
+  },
+  "results": {
+   "class": "ValueError",
+   "error": "Batch msgbatch_1 is not completed yet (status: in_progress)"
+  }
+ }
+}

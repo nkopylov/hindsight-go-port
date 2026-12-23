@@ -1,7 +1,6 @@
 package anthropic
 
 import (
-	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -9,7 +8,6 @@ import (
 	"log/slog"
 	"math"
 	"math/big"
-	"net"
 	"net/http"
 	"strings"
 	"time"
@@ -40,17 +38,9 @@ func (l *LLM) post(ctx context.Context, p llm.CallParams, req request, payload [
 	stage.Set(ctx, fmt.Sprintf("llm.%s.%s.attempt=%d/%d", provider, p.Scope, attempt+1, p.MaxRetries+1))
 	actx, cancel := context.WithTimeout(ctx, seconds(l.opts.Timeout))
 	defer cancel()
-	hr, err := http.NewRequestWithContext(actx, http.MethodPost, l.endpoint(), bytes.NewReader(payload))
+	hr, err := l.newRequest(actx, http.MethodPost, l.endpoint(), "application/json", payload)
 	if err != nil {
 		return nil, err
-	}
-	hr.Header.Set("Accept", "application/json")
-	hr.Header.Set("Content-Type", "application/json")
-	hr.Header.Set("User-Agent", userAgent)
-	hr.Header.Set("anthropic-version", apiVersion)
-	hr.Header.Set("Authorization", "Bearer "+l.opts.APIKey)
-	for _, h := range l.opts.DefaultHeaders {
-		hr.Header.Set(h[0], h[1])
 	}
 	for _, h := range req.headers {
 		hr.Header.Set(h[0], h[1])
@@ -68,14 +58,9 @@ func (l *LLM) post(ctx context.Context, p llm.CallParams, req request, payload [
 		if errors.Is(actx.Err(), context.DeadlineExceeded) {
 			return nil, &llm.TransportError{Class: "TimeoutError", Err: err}
 		}
-		var ne net.Error
-		if errors.As(err, &ne) && ne.Timeout() {
-			return nil, &llm.TransportError{Class: "APITimeoutError", Msg: timeoutMessage, Err: err}
-		}
-		return nil, &llm.TransportError{Class: "APIConnectionError", Msg: "Connection error.", Err: err}
 	}
-	if resp.StatusCode < 200 || resp.StatusCode > 299 {
-		return nil, newStatusError(resp.StatusCode, data)
+	if err := failure(resp, data, err); err != nil {
+		return nil, err
 	}
 	v, err := pyjson.Loads(data)
 	if err != nil {

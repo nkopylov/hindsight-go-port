@@ -173,22 +173,7 @@ func (l *LLM) content(resp any, scope string, rf llm.ResponseFormat) (string, an
 		return "", nil, &llm.OutputTooLongError{Msg: fmt.Sprintf("LLM output exceeded token limits (%s). "+
 			"Input may need to be split into smaller chunks.", where)}
 	}
-	var text string
-	var present bool
-	switch c := get(msg, "content").(type) {
-	case string:
-		text, present = c, true
-	case []any:
-		var b strings.Builder
-		for _, block := range c {
-			if get(block, "type") == "text" {
-				if t, ok := get(block, "text").(string); ok {
-					b.WriteString(t)
-				}
-			}
-		}
-		text, present = b.String(), true
-	}
+	text, present := messageText(msg)
 	if !present || text == "" {
 		_, toolTurn := rf.(*toolschema.Format)
 		if native := toolschema.NativeCallReply(toolTurn, get(msg, "tool_calls")); native != nil {
@@ -205,6 +190,25 @@ func (l *LLM) content(resp any, scope string, rf llm.ResponseFormat) (string, an
 		}
 	}
 	return text, choice, nil
+}
+
+// messageText is a message's content; of typed blocks only the text ones count.
+func messageText(msg any) (text string, ok bool) {
+	switch c := get(msg, "content").(type) {
+	case string:
+		return c, true
+	case []any:
+		var b strings.Builder
+		for _, block := range c {
+			if get(block, "type") == "text" {
+				if t, ok := get(block, "text").(string); ok {
+					b.WriteString(t)
+				}
+			}
+		}
+		return b.String(), true
+	}
+	return "", false
 }
 
 func pyBool(b bool) string {
