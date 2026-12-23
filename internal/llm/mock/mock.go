@@ -314,3 +314,6 @@ func mockQuery(msgs []llm.Message) string {
 	}
 	return "mock query"
 }
+
+// SupportsVision implements llm.VisionReporter.
+func (m *LLM) SupportsVision() *bool { yes := true; return &yes }

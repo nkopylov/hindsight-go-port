@@ -35,6 +35,7 @@ func (a tenantAuth) Authenticate(context.Context, *string) (string, error) { ret
 type webhookRig struct {
 	t    *testing.T
 	pool *pool.Pool
+	emb  *embeddings.Client
 	base string
 }
 
@@ -64,7 +65,7 @@ func newWebhookRig(t *testing.T, url string, extraEnv ...string) *webhookRig {
 	}
 	srv := httptest.NewServer(s.Handler())
 	t.Cleanup(srv.Close)
-	return &webhookRig{t: t, pool: p, base: srv.URL}
+	return &webhookRig{t: t, pool: p, emb: emb, base: srv.URL}
 }
 
 func webhookDB(t *testing.T) string {

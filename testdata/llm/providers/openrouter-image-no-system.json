@@ -1,0 +1,154 @@
+{
+ "args": {
+  "messages": [
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "Anna sent this:\n\n"
+     },
+     {
+      "type": "image_url",
+      "image_url": {
+       "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+      }
+     },
+     {
+      "type": "text",
+      "text": "\n\nand Вчера шёл дождь."
+     }
+    ]
+   }
+  ],
+  "max_retries": 2,
+  "format": {
+   "kind": "retain"
+  },
+  "scope": "retain_extract_facts",
+  "temperature": 0.1,
+  "max_completion_tokens": 64000,
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "openrouter",
+   "HINDSIGHT_API_LLM_API_KEY": "test-key",
+   "HINDSIGHT_API_LLM_BASE_URL": "{url}/v1",
+   "HINDSIGHT_API_LLM_MODEL": "m"
+  },
+  "replies": [
+   {
+    "body": {
+     "choices": [
+      {
+       "index": 0,
+       "message": {
+        "role": "assistant",
+        "content": "{\"facts\": []}"
+       },
+       "finish_reason": "stop"
+      }
+     ],
+     "usage": {
+      "prompt_tokens": 90,
+      "completion_tokens": 36,
+      "total_tokens": 126
+     }
+    }
+   }
+  ],
+  "strict": false
+ },
+ "want": {
+  "content": {
+   "facts": []
+  },
+  "usage": {
+   "input_tokens": 90,
+   "output_tokens": 36,
+   "total_tokens": 126,
+   "cached_tokens": 0,
+   "thoughts_tokens": 0
+  },
+  "error": null,
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/v1/chat/completions",
+    "headers": {
+     "authorization": "Bearer test-key",
+     "content-type": "application/json",
+     "http-referer": "https://github.com/vectorize-io/hindsight",
+     "user-agent": "hindsight/openai-compatible/1.4.0",
+     "x-openrouter-title": "Hindsight"
+    },
+    "body": {
+     "max_tokens": 64000,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Anna sent this:\n\n"
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+         }
+        },
+        {
+         "type": "text",
+         "text": "\n\nand Вчера шёл дождь.\n\nReturn valid json only."
+        }
+       ]
+      }
+     ],
+     "model": "m",
+     "provider": {
+      "require_parameters": true
+     },
+     "response_format": {
+      "type": "json_object"
+     },
+     "temperature": 0.1
+    }
+   }
+  ],
+  "sleeps": [],
+  "records": [
+   {
+    "provider": "openrouter",
+    "model": "m",
+    "scope": "retain_extract_facts",
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "Anna sent this:\n\n"
+       },
+       {
+        "type": "image_url",
+        "image_url": {
+         "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+        }
+       },
+       {
+        "type": "text",
+        "text": "\n\nand Вчера шёл дождь.\n\nReturn valid json only."
+       }
+      ]
+     }
+    ],
+    "response_content": "{\"facts\": []}",
+    "finish_reason": "stop",
+    "input_tokens": 90,
+    "output_tokens": 36,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0,
+    "error": null
+   }
+  ]
+ }
+}

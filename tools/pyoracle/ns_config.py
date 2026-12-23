@@ -337,6 +337,7 @@ _OPERATION_LLMS = {
     "reflect": "_reflect_llm_config",
     "consolidation": "_consolidation_llm_config",
     "mental_model_refresh": "_mental_model_refresh_llm_config",
+    "vision": "_vlm_config",
 }
 
 
@@ -362,11 +363,13 @@ def _engine(env):
 def _operation_llms(a):
     """The LLM settings MemoryEngine builds for each operation under exactly {"env": {...}} (D-5).
 
-    {op: {provider, model, base_url, api_key, reasoning_effort, extra_body, cache_affinity}}.
+    {op: {provider, model, base_url, api_key, reasoning_effort, extra_body, cache_affinity, the call defaults, supports_vision}}.
     """
-    keys = ("provider", "model", "base_url", "api_key", "reasoning_effort", "extra_body", "cache_affinity")
+    keys = ("provider", "model", "base_url", "api_key", "reasoning_effort", "extra_body", "cache_affinity", "timeout", "max_retries",
+            "initial_backoff", "max_backoff")
     with _engine(_arg(a, "env", dict)) as engine:
-        return {op: {k: to_json(getattr(getattr(engine, attr), k)) for k in keys} for op, attr in _OPERATION_LLMS.items()}
+        llms = {op: getattr(engine, attr) for op, attr in _OPERATION_LLMS.items()}
+        return {op: {k: to_json(getattr(m, k)) for k in keys} | {"supports_vision": m.supports_vision()} for op, m in llms.items()}
 
 
 @fn("config.operation_chains")

@@ -69,6 +69,12 @@ func lexEmbeddings(t *testing.T) string {
 // newLexRig is newWebhookRig with lexEmbeddings as the embeddings provider.
 func newLexRig(t *testing.T) *webhookRig {
 	t.Helper()
+	r, _ := newLexServer(t)
+	return r
+}
+
+func newLexServer(t *testing.T) (*webhookRig, *Server) {
+	t.Helper()
 	url := webhookDB(t)
 	env := []string{"HINDSIGHT_API_DATABASE_URL=" + url, "HINDSIGHT_API_EMBEDDINGS_PROVIDER=openai",
 		"HINDSIGHT_API_EMBEDDINGS_OPENAI_API_KEY=dummy", "HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL=" + lexEmbeddings(t),
@@ -94,7 +100,7 @@ func newLexRig(t *testing.T) *webhookRig {
 	}
 	srv := httptest.NewServer(s.Handler())
 	t.Cleanup(srv.Close)
-	return &webhookRig{t: t, pool: p, base: srv.URL}
+	return &webhookRig{t: t, pool: p, base: srv.URL}, s
 }
 
 type kbSeed struct {

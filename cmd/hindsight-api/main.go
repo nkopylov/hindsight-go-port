@@ -419,10 +419,10 @@ func startWorker(ctx context.Context, eng *engine.Engine, st *config.StaticConfi
 var stressHook func(x *worker.Executor, allow *queue.Allow) (*queue.Allow, func(context.Context, *worker.Task) error)
 
 func newPoller(eng *engine.Engine, srv *handlers.Server, workerID string, allow *queue.Allow, uniform worker.Uniform) (*worker.Poller, error) {
-	x := &worker.Executor{Engine: eng, Banks: srv.Banks(), Retain: srv.RetainEntry(),
+	x := &worker.Executor{Engine: eng, Banks: srv.Banks(), Retain: srv.RetainEntry(), Transfer: srv.Transfer(),
 		GraphMaint: &graphmaint.Job{Engine: eng, Store: storepg.New(eng.Names)},
 		Webhooks:   webhooks.NewClient(webhooks.ParseAllowlist(eng.Config.Static.WebhookAllowedHosts), nil),
-		Audit:      srv.Audit()}
+		Audit:      srv.Audit(), Parsers: srv.Parsers()}
 	if svc := srv.Sessions(); svc != nil {
 		x.SessionSync = svc.RunSync
 	}
@@ -440,8 +440,7 @@ func newPoller(eng *engine.Engine, srv *handlers.Server, workerID string, allow 
 	p.OnWallTimeout = x.OnWallTimeout
 	if allow != nil {
 		p.Allow = allow
-		slog.Info(fmt.Sprintf("Worker claims only operation types %s (payloads without %s)",
-			strings.Join(allow.OperationTypes, ", "), strings.Join(allow.WithoutPayloadKeys, ", ")))
+		slog.Info("Worker claims only operation types " + strings.Join(allow.OperationTypes, ", "))
 	}
 	return p, nil
 }

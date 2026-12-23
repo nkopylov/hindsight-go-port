@@ -10,6 +10,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
+	"github.com/nkopylov/hindsight-go-port/internal/attachments"
 	"github.com/nkopylov/hindsight-go-port/internal/db/fq"
 	dbschema "github.com/nkopylov/hindsight-go-port/internal/db/schema"
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
@@ -152,7 +153,7 @@ func repairSchema(ctx context.Context, c *tx.Conn, schema string, o RepairOption
 		}
 		done.OrphanObservations += n
 		if o.Attachments {
-			n, err := reclaimAttachments(ctx, c, schema, bank, o.Now.Add(-attachmentGrace), o.DryRun)
+			n, err := attachments.Reclaim(ctx, c, schema, bank, time.Time{}, o.Now.Add(-attachments.ReclaimGrace), o.DryRun)
 			done.Attachments += n
 			if err != nil {
 				return done, len(banks), err

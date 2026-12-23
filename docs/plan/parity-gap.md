@@ -40,12 +40,12 @@ done here before, low means a dependency or a quality question is open.
 |---|---|---|---|---|
 | **`local` embeddings and reranker** | ≈2,200 / 10 / 117 | the upstream default; done on 2026-12-21 for the two default models ([report](../reports/local-models.md)) | 4–7 for the two default models | medium |
 | **Web UI and all-in-one image** | ≈60,900 lines of TypeScript | no UI, no database in the image | 2–4 to *run* upstream's UI beside the port | medium |
-| Ollama native API | ≈300 / 4 / 14 | done, except images (they come with the attachments row) | – | – |
+| Ollama native API | ≈300 / 4 / 14 | done, with images since 0.7.0 | – | – |
 | Other embeddings and rerankers | ≈100–265 each | done, checked against recorded requests, not the live services (DV-23, P5-DV-19). Left: embeddings `openai-codex`, `onnx`, `litellm-sdk`; rerankers `typesafe` (with the decision model), `flashrank`, `onnx`, `jina-mlx`, `litellm-sdk` | – | – |
-| Export, import, clone | ≈6,500 / 9 / 115 | 5 routes, 5 task types, 2 admin commands | 14–18 | medium |
-| Attachments and images to the model | ≈2,300 / 30 / 262 (with conversion) | attachment route, image blocks in retain and reflect | 8–12 | medium |
-| File upload and conversion | ≈1,900 (tests above) | `files/retain`, `files/download`, `file_convert_retain` | 5–9 | low |
-| S3, GCS, Azure file storage | in the two rows above | the default store is Postgres | 2–3 | medium |
+| Export, import, clone | ≈6,500 / 9 / 115 | done in 0.7.0 (DV-63) | – | – |
+| Attachments and images to the model | ≈2,300 / 30 / 262 (with conversion) | done in 0.7.0 | – | – |
+| File upload and conversion | ≈1,900 (tests above) | done in 0.7.0 (DV-64) | – | – |
+| S3, GCS, Azure file storage | in the two rows above | only the default store, Postgres, is ported (DV-65) | 2–3 | medium |
 | LLM failover chains | 402 / 4 / 99 | done on 2026-12-22 for the providers the port has, except the Batch API of a chain (DV-58) | – | – |
 | Missing LLM providers | see below | 11 names and `module:Class`; `openai-responses`, `fireworks`, `vertexai` and `bedrock` done on 2026-12-22 | 13–22 | mixed |
 | Metrics | 1,424 / 7 / 75 | done in 0.5.0; what is left out describes Python or features not ported (DV-MT1) | – | – |
@@ -68,9 +68,8 @@ done here before, low means a dependency or a quality question is open.
 | Oracle | 4,385 / 13 / 127 | everything | 25–40 | low |
 | Custom extensions, validators | 3,923 / 21 / 285 | Python classes cannot be loaded by Go | 10+ for a new mechanism | low |
 
-**The 8 missing task types** belong to these rows: `import_documents`, `export_documents`, `export_bank`,
-`import_bank`, `clone_bank` (export and import), `file_convert_retain` (files), `knowledge_ingest` (knowledge banks),
-`vector_index_maintenance` (lazy indexes). Of the 150 upstream routes 115 are served, 24 are deferred, 6 are answered
+**The 2 missing task types** belong to these rows: `knowledge_ingest` (knowledge banks) and
+`vector_index_maintenance` (lazy indexes). At v0.3.1, of the 150 upstream routes 115 are served, 24 are deferred, 6 are answered
 as switched off and 5 are gone upstream too.
 
 ### LLM providers, one by one

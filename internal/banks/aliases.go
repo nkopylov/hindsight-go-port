@@ -12,9 +12,9 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
 )
 
-// refuseAliasAsBankID is the 409 for creating a bank under a name that is already an alias;
+// RefuseAliasAsBankID is the 409 for creating a bank under a name that is already an alias;
 // uncached, on the caller's connection.
-func (s *Service) refuseAliasAsBankID(ctx context.Context, c *tx.Conn, bankID string) error {
+func (s *Service) RefuseAliasAsBankID(ctx context.Context, c *tx.Conn, bankID string) error {
 	var one int
 	err := c.QueryRow(ctx, "SELECT 1 FROM "+s.e.Names.Table(ctx, "bank_aliases")+" WHERE alias = $1", bankID).Scan(&one)
 	if errors.Is(err, pgx.ErrNoRows) {

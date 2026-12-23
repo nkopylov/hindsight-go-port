@@ -39,7 +39,11 @@ func (l *LLM) ollamaURL() string {
 func (l *LLM) ollamaBody(p llm.CallParams) (*pyjson.OrderedMap, error) {
 	body := pyjson.NewOrderedMap()
 	body.Set("model", l.opts.Model)
-	body.Set("messages", bodyFromMessages(p.Messages))
+	messages, err := ollamaMessages(bodyFromMessages(p.Messages))
+	if err != nil {
+		return nil, err
+	}
+	body.Set("messages", messages)
 	body.Set("stream", false)
 	body.Set("think", false)
 	if sf, ok := p.ResponseFormat.(schemaFormat); ok {
@@ -73,6 +77,47 @@ func (l *LLM) ollamaBody(p llm.CallParams) (*pyjson.OrderedMap, error) {
 	}
 	body.Set("options", options)
 	return body, nil
+}
+
+// ollamaMessages is messages with each part list as Ollama's plain text and its list of base64 images.
+func ollamaMessages(messages []any) ([]any, error) {
+	for _, item := range messages {
+		m := item.(*pyjson.OrderedMap)
+		parts, ok := get(m, "content").([]any)
+		if !ok {
+			continue
+		}
+		var texts []string
+		var images []any
+		for _, part := range parts {
+			switch kind, _ := get(part, "type").(string); kind {
+			case "text":
+				if s, _ := get(part, "text").(string); s != "" {
+					texts = append(texts, s)
+				}
+			case "image_url":
+				url, _ := get(get(part, "image_url"), "url").(string)
+				_, data, ok := llm.ParseDataURI(url)
+				if !ok {
+					return nil, PyError("ValueError", "Ollama native API needs images as base64 data URIs, got a URL")
+				}
+				images = append(images, data)
+			default:
+				name := ""
+				if s, _ := get(get(part, "file"), "filename").(string); s != "" {
+					name = " (" + s + ")"
+				}
+				return nil, PyError("ValueError", "Ollama cannot read "+pyRepr(kind)+" attachments"+name+"; "+
+					"only images are supported. Use a provider with document input (e.g. Gemini, Anthropic) "+
+					"as the vision provider, or send the document's text instead.")
+			}
+		}
+		m.Set("content", strings.Join(texts, "\n\n"))
+		if images != nil {
+			m.Set("images", images)
+		}
+	}
+	return messages, nil
 }
 
 // callOllama is Call over /api/chat. It retries unusable replies, failed connections, 408, 429 and 5xx, with

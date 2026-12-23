@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
+	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/binding"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/errmap"
 	"github.com/nkopylov/hindsight-go-port/internal/mentalmodels"
@@ -66,32 +67,28 @@ func triggerResponse(v any) (*pyjson.OrderedMap, error) {
 	return out.(*binding.Model).Dump(), nil
 }
 
-func dropAttachmentIDs(rr any) {
-	m, ok := rr.(*pyjson.OrderedMap)
-	if !ok {
-		return
+// attach replaces the attachment ids in a refresh's stored evidence with the attachments themselves.
+func (m mmRoutes) attach(ctx context.Context, rc *engine.RequestContext, bankID string, rr any) error {
+	get := func(v any, key string) any {
+		if o, ok := v.(*pyjson.OrderedMap); ok {
+			v, _ := o.Get(key)
+			return v
+		}
+		return nil
 	}
-	basedOn, ok := m.Get("based_on")
-	if !ok {
-		return
-	}
-	groups, ok := basedOn.(*pyjson.OrderedMap)
-	if !ok {
-		return
-	}
+	groups := get(rr, "based_on")
+	var all []*pyjson.OrderedMap
 	for _, ft := range []string{"world", "experience", "observation"} {
-		list, _ := groups.Get(ft)
-		facts, _ := list.([]any)
+		facts, _ := get(groups, ft).([]any)
 		for i, f := range facts {
-			fm, ok := f.(*pyjson.OrderedMap)
-			if !ok {
-				continue
-			}
-			if _, has := fm.Get("attachment_ids"); has {
-				facts[i] = withoutKey(fm, "attachment_ids")
+			if fm, ok := f.(*pyjson.OrderedMap); ok {
+				fm = withoutKey(fm, "attachment_ids")
+				facts[i] = fm
+				all = append(all, fm)
 			}
 		}
 	}
+	return m.s.attachToMemories(ctx, rc, bankID, all)
 }
 
 func withoutKey(m *pyjson.OrderedMap, key string) *pyjson.OrderedMap {
@@ -200,7 +197,10 @@ func (m mmRoutes) get(w http.ResponseWriter, r *http.Request, b *binding.Bound) 
 		return
 	}
 	if rr, ok := got.Dict.Get("reflect_response"); ok {
-		dropAttachmentIDs(rr)
+		if err := m.attach(r.Context(), RequestContext(r), bankID, rr); err != nil {
+			WriteError(w, err, where)
+			return
+		}
 	}
 	m.write(w, got, where)
 }

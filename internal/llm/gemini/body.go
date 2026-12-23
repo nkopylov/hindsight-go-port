@@ -134,6 +134,35 @@ func textContent(role, text string) *pyjson.OrderedMap {
 	return c
 }
 
+// userContent is a user turn; its attachments go as inline data.
+func userContent(m llm.Message) *pyjson.OrderedMap {
+	if m.Parts == nil {
+		return textContent("user", m.Content)
+	}
+	parts := []any{}
+	for _, p := range m.Parts {
+		var url string
+		switch get(p, "type") {
+		case "text":
+			parts = append(parts, llm.Object("text", get(p, "text")))
+			continue
+		case "image_url":
+			url, _ = get(get(p, "image_url"), "url").(string)
+		case "file":
+			url, _ = get(get(p, "file"), "file_data").(string)
+		default:
+			continue
+		}
+		media, data, ok := llm.ParseDataURI(url)
+		if !ok {
+			parts = append(parts, llm.Object("text", "[image at "+url+"]"))
+			continue
+		}
+		parts = append(parts, llm.Object("inlineData", llm.Object("data", data, "mime_type", media)))
+	}
+	return llm.Object("parts", parts, "role", "user")
+}
+
 // buildBody is the request of one call; with schemaInPrompt the response schema goes into the
 // system instruction instead of the generation config.
 func (l *LLM) buildBody(ctx context.Context, p llm.CallParams, schemaInPrompt bool) (*pyjson.OrderedMap, error) {
@@ -148,7 +177,7 @@ func (l *LLM) buildBody(ctx context.Context, p llm.CallParams, schemaInPrompt bo
 		case m.Role == "assistant":
 			contents = append(contents, textContent("model", m.Content))
 		default:
-			contents = append(contents, textContent("user", m.Content))
+			contents = append(contents, userContent(m))
 		}
 	}
 
@@ -254,3 +283,6 @@ func safetySettings(v any) ([]any, error) {
 	}
 	return out, nil
 }
+
+// SupportsVision implements llm.VisionReporter.
+func (l *LLM) SupportsVision() *bool { yes := true; return &yes }

@@ -36,7 +36,7 @@ func (m member) provider(permits *llm.Permits, clk clock.Clock, rec llm.Recorder
 		return nil, fmt.Errorf("%sPROVIDER: %w", m.env, err)
 	}
 	return &llm.Provider{Name: name, Model: model, Impl: impl, Defaults: m.defaults,
-		StrictSchema: m.cfg.Static.LLMStrictSchema, Permits: permits, Recorder: rec}, nil
+		StrictSchema: m.cfg.Static.LLMStrictSchema, Permits: permits, Recorder: rec, Vision: m.cfg.Static.LLMVision}, nil
 }
 
 func primary(c *config.Config, op string) member {

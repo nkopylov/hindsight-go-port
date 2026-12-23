@@ -390,8 +390,7 @@ It is on http://localhost:9999 (`HINDSIGHT_UI_PORT` changes the port). If the se
 
 This is Hindsight's own UI, unchanged, in the version that matches the server's API. Its pages and actions were
 compared on this server and on Hindsight 1.3.3 with the same data, and they show the same, except for the features
-the port does not have. The UI hides or disables those by itself: the knowledge banks pages, "Upload Files", export
-and import of documents, and "Clone Bank".
+the port does not have. The UI hides or disables those by itself: the knowledge banks pages.
 
 ## Require an API key
 
@@ -541,7 +540,7 @@ after a backup:
 - `hindsight-admin run-db-migration` applies the schema changes that the server otherwise applies at startup.
 
 **Upgrade.** The compose file runs the `latest` image unless `HINDSIGHT_VERSION` is set in `.env`. To control
-upgrades, pin a version (`HINDSIGHT_VERSION=0.6.0`). Then back up, change the version, and run
+upgrades, pin a version (`HINDSIGHT_VERSION=0.7.0`). Then back up, change the version, and run
 `docker compose pull && docker compose up -d --wait`. The server applies schema changes at startup. Release
 notes are on the [Releases](https://github.com/nkopylov/hindsight-go-port/releases) page.
 
@@ -559,7 +558,7 @@ README has [memory numbers](../README.md#why-use-it) in production.
 
 ## What is different from Hindsight
 
-The port serves the same API but leaves out some features: file upload, knowledge banks, export and import, and
+The port serves the same API but leaves out some features, such as knowledge banks and
 non-Postgres backends. The short list is in the README's
 [Differences from Hindsight](../README.md#differences-from-hindsight), and every behaviour difference is in
 [`deviations.md`](deviations.md). If you find a difference that is not listed there, open an issue with the

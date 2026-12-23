@@ -11,6 +11,7 @@ import (
 	"math/rand/v2"
 	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/attachments"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
@@ -74,8 +75,10 @@ func appendRedoLog(ctx context.Context, docLabel string, attempt int) {
 
 // Runtime is one process's retain.
 type Runtime struct {
-	Engine   *engine.Engine
-	LLM      *llm.Provider
+	Engine *engine.Engine
+	LLM    *llm.Provider
+	// Vision answers the calls that carry attachments; LLM itself unless one is configured.
+	Vision   *llm.Provider
 	Recorder *llmtrace.Recorder
 	Pipeline *pipeline.Pipeline
 }
@@ -121,11 +124,15 @@ func New(e *engine.Engine, clk clock.Clock, emb *embeddings.Client, rec *llmtrac
 	if err != nil {
 		return nil, err
 	}
+	vision, err := providers.Vision(e.Config, p, clk, rec)
+	if err != nil {
+		return nil, err
+	}
 	pl, err := NewPipeline(e, clk, emb, rec, entities.NewResolver(e))
 	if err != nil {
 		return nil, err
 	}
-	return &Runtime{Engine: e, LLM: p, Recorder: rec, Pipeline: pl}, nil
+	return &Runtime{Engine: e, LLM: p, Vision: vision, Recorder: rec, Pipeline: pl}, nil
 }
 
 // Entry is the retain entry over this runtime.
@@ -168,6 +175,52 @@ func CloneItems(items []pipeline.Item) []pipeline.Item {
 	return out
 }
 
+func attachmentFilenames(items []pipeline.Item) map[string]string {
+	out := map[string]string{}
+	for _, it := range items {
+		v, _ := it.Get("attachment_filenames")
+		names, ok := v.(*pyjson.OrderedMap)
+		if !ok {
+			continue
+		}
+		for id, name := range names.All() {
+			out[id], _ = name.(string)
+		}
+	}
+	return out
+}
+
+// VisionNotSupportedError is content with attachments the configured models cannot read.
+type VisionNotSupportedError struct{ Msg string }
+
+func (e *VisionNotSupportedError) Error() string   { return e.Msg }
+func (e *VisionNotSupportedError) PyClass() string { return "VisionNotSupportedError" }
+
+// RequireVision fails unless attachments may be sent to the model that would read them.
+func (r *Runtime) RequireVision() error {
+	s := &r.Engine.Config.Static
+	if s.RetainBatchEnabled {
+		return &VisionNotSupportedError{Msg: "Inline image content is not supported while the batch API is enabled " +
+			"(HINDSIGHT_API_RETAIN_BATCH_ENABLED=true). Disable batch mode to retain images, or send the content as text only."}
+	}
+	sees := s.VLMVision
+	if sees == nil {
+		sees = r.Vision.SupportsVision()
+	}
+	model := r.Vision.Name + "/" + r.Vision.Model
+	switch {
+	case sees == nil:
+		return &VisionNotSupportedError{Msg: "Hindsight cannot tell whether the model configured to read attachments (" + model +
+			") can read images, and this retain carries inline image content. If that model is vision-capable, set " +
+			"HINDSIGHT_API_VLM_VISION=true; otherwise point HINDSIGHT_API_VLM_MODEL at one that is, or send the content as text only."}
+	case !*sees:
+		return &VisionNotSupportedError{Msg: "The model configured to read attachments (" + model + ") cannot read images, but this " +
+			"retain carries inline image content. Point HINDSIGHT_API_VLM_MODEL at a vision-capable model — attachment-bearing " +
+			"chunks alone use it, so the retain LLM can stay text-only — or send the content as text only."}
+	}
+	return nil
+}
+
 // Run is one internal retain pass: the bank's resolved configuration and strategy, one trace for
 // the call, the append retry, the pipeline, the created units mapped onto the trace.
 func (r *Runtime) Run(ctx context.Context, in entry.InternalRequest) (pipeline.Result, error) {
@@ -200,7 +253,8 @@ func (r *Runtime) Run(ctx context.Context, in entry.InternalRequest) (pipeline.R
 	storeText, _ := res.Get("store_document_text").(bool)
 	tz, _ := res.Get("default_timezone").(string)
 	set := &pipeline.Settings{
-		Extractor:          &extract.Extractor{LLM: r.LLM, Provider: r.LLM.Name, Model: r.LLM.Model, Settings: xs},
+		Extractor: &extract.Extractor{LLM: r.LLM, Provider: r.LLM.Name, Model: r.LLM.Model, Settings: xs,
+			Attachments: attachments.New(e).Loader(in.BankID, attachmentFilenames(in.Items)), Vision: r.Vision},
 		ChunkBatchSize:     int(batchSize),
 		StoreDocumentText:  storeText,
 		SemanticThreshold:  res.Static.SemanticLinkMinSimilarity,

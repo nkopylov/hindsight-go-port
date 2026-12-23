@@ -183,7 +183,8 @@ func (s *Service) RetainBatchAsync(ctx context.Context, req Request) (Result, er
 			seen[d] = true
 		}
 	}
-	if err := s.documentAttachmentKeys(ctx, req.BankID, explicit); err != nil {
+	attached, err := s.documentAttachmentKeys(ctx, req.BankID, explicit)
+	if err != nil {
 		return Result{}, err
 	}
 	var res Result
@@ -199,7 +200,10 @@ func (s *Service) RetainBatchAsync(ctx context.Context, req Request) (Result, er
 		return res, err
 	}
 	operations.WriteRetainOutcomeMetadata(ctx, e, req.OperationID, res.MemoryIDs)
-	if err := s.submitPostInsertMaintenance(ctx, req.BankID, req.RC); err != nil {
+	if err := s.deleteUnnamedAttachments(ctx, req.BankID, attached); err != nil {
+		return Result{}, err
+	}
+	if err := s.SubmitPostInsertMaintenance(ctx, req.BankID, req.RC); err != nil {
 		return Result{}, err
 	}
 	return res, nil
@@ -322,25 +326,35 @@ func (s *Service) ValidateRetainUpdateModes(ctx context.Context, bankID string, 
 	return nil
 }
 
-// documentAttachmentKeys reads where the documents' attachments are stored. Attachments are not
-// written by this port (D9), so the keys are only read, never reclaimed.
-func (s *Service) documentAttachmentKeys(ctx context.Context, bankID string, docs []string) error {
+// documentAttachmentKeys is where the documents' attachments are stored.
+func (s *Service) documentAttachmentKeys(ctx context.Context, bankID string, docs []string) ([]string, error) {
 	if len(docs) == 0 {
-		return nil
-	}
-	var unique []string
-	for _, d := range docs {
-		if !slices.Contains(unique, d) {
-			unique = append(unique, d)
-		}
+		return nil, nil
 	}
 	c, err := s.Engine.Pool.Acquire(ctx)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	defer c.Release()
-	_, err = pg.New(s.Engine.Names).AttachmentStorageKeys(ctx, c.Conn, bankID, unique)
-	return err
+	return pg.New(s.Engine.Names).AttachmentStorageKeys(ctx, c.Conn, bankID, docs)
+}
+
+// deleteUnnamedAttachments deletes the files of keys no attachment of the bank is stored under any more.
+func (s *Service) deleteUnnamedAttachments(ctx context.Context, bankID string, keys []string) error {
+	if len(keys) == 0 {
+		return nil
+	}
+	c, err := s.acquire(ctx)
+	if err != nil {
+		return err
+	}
+	gone, err := pg.New(s.Engine.Names).UnnamedStorageKeys(ctx, c.Conn, bankID, keys)
+	c.Release()
+	if err != nil {
+		return err
+	}
+	banks.New(s.Engine).DeleteFilesQuietly(ctx, gone, nil)
+	return nil
 }
 
 type group struct {
@@ -786,10 +800,10 @@ func autoConsolidates(cfg interface{ Get(string) any }) bool {
 	return pyval.Truthy(cfg.Get("enable_observations")) && pyval.Truthy(cfg.Get("enable_auto_consolidation"))
 }
 
-// submitPostInsertMaintenance queues what every fact insert queues: consolidation when the bank
+// SubmitPostInsertMaintenance queues what every fact insert queues: consolidation when the bank
 // has observations and auto-consolidation on, graph maintenance, and the vector-index plan.
 // Submit failures are logged; only reading the configuration can fail the retain.
-func (s *Service) submitPostInsertMaintenance(ctx context.Context, bankID string, rc *engine.RequestContext) error {
+func (s *Service) SubmitPostInsertMaintenance(ctx context.Context, bankID string, rc *engine.RequestContext) error {
 	e := s.Engine
 	res, err := e.Resolver.Resolve(ctx, bankID, true)
 	if err != nil {

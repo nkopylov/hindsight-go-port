@@ -38,11 +38,9 @@ type Reservation struct {
 	Limit int
 }
 
-// Allow restricts a claim to rows of the listed operation types whose task payload has none of
-// the listed top-level keys; a nil *Allow claims every row.
+// Allow restricts a claim to rows of the listed operation types; a nil *Allow claims every row.
 type Allow struct {
-	OperationTypes     []string
-	WithoutPayloadKeys []string
+	OperationTypes []string
 }
 
 func (a *Allow) admits(opType string) bool {
@@ -60,11 +58,7 @@ func (a *Allow) sql() string {
 	for i, t := range a.OperationTypes {
 		types[i] = literal(t)
 	}
-	s := " AND o.operation_type IN (" + strings.Join(types, ", ") + ")"
-	for _, k := range a.WithoutPayloadKeys {
-		s += " AND NOT (o.task_payload ? " + literal(k) + ")"
-	}
-	return s
+	return " AND o.operation_type IN (" + strings.Join(types, ", ") + ")"
 }
 
 func literal(s string) string { return "'" + strings.ReplaceAll(s, "'", "''") + "'" }

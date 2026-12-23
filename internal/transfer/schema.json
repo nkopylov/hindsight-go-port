@@ -1,0 +1,1138 @@
+{
+ "definitions": {},
+ "models": {
+  "TransferAttachment": {
+   "cls": "TransferAttachment",
+   "config": {
+    "title": "TransferAttachment"
+   },
+   "ref": "hindsight_api.engine.transfer.schema.TransferAttachment",
+   "schema": {
+    "fields": [
+     {
+      "name": "bank_id",
+      "schema": {
+       "type": "str"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "document_id",
+      "schema": {
+       "type": "str"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "attachment_hash",
+      "schema": {
+       "type": "str"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "short_id",
+      "schema": {
+       "type": "str"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "media_type",
+      "schema": {
+       "type": "str"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "byte_size",
+      "schema": {
+       "type": "int"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "kind",
+      "schema": {
+       "default": "image",
+       "schema": {
+        "type": "str"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "filename",
+      "schema": {
+       "default": null,
+       "schema": {
+        "schema": {
+         "type": "str"
+        },
+        "type": "nullable"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "created_at",
+      "schema": {
+       "default": null,
+       "schema": {
+        "schema": {
+         "microseconds_precision": "truncate",
+         "type": "datetime"
+        },
+        "type": "nullable"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "entry",
+      "schema": {
+       "type": "str"
+      },
+      "type": "model-field"
+     }
+    ],
+    "model_name": "TransferAttachment",
+    "type": "model-fields"
+   },
+   "type": "model"
+  },
+  "TransferDocument": {
+   "cls": "TransferDocument",
+   "config": {
+    "title": "TransferDocument"
+   },
+   "ref": "hindsight_api.engine.transfer.schema.TransferDocument",
+   "schema": {
+    "fields": [
+     {
+      "name": "id",
+      "schema": {
+       "type": "str"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "original_text",
+      "schema": {
+       "default": null,
+       "schema": {
+        "schema": {
+         "type": "str"
+        },
+        "type": "nullable"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "retain_params",
+      "schema": {
+       "default": null,
+       "schema": {
+        "schema": {
+         "keys_schema": {
+          "type": "any"
+         },
+         "type": "dict",
+         "values_schema": {
+          "type": "any"
+         }
+        },
+        "type": "nullable"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "tags",
+      "schema": {
+       "default_factory": "builtins.list",
+       "default_factory_takes_data": false,
+       "schema": {
+        "items_schema": {
+         "type": "str"
+        },
+        "type": "list"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "created_at",
+      "schema": {
+       "default": null,
+       "schema": {
+        "schema": {
+         "microseconds_precision": "truncate",
+         "type": "datetime"
+        },
+        "type": "nullable"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "chunks",
+      "schema": {
+       "default_factory": "builtins.list",
+       "default_factory_takes_data": false,
+       "schema": {
+        "items_schema": {
+         "cls": "TransferChunk",
+         "config": {
+          "title": "TransferChunk"
+         },
+         "ref": "hindsight_api.engine.transfer.schema.TransferChunk",
+         "schema": {
+          "fields": [
+           {
+            "name": "chunk_index",
+            "schema": {
+             "type": "int"
+            },
+            "type": "model-field"
+           },
+           {
+            "name": "chunk_text",
+            "schema": {
+             "type": "str"
+            },
+            "type": "model-field"
+           }
+          ],
+          "model_name": "TransferChunk",
+          "type": "model-fields"
+         },
+         "type": "model"
+        },
+        "type": "list"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "facts",
+      "schema": {
+       "default_factory": "builtins.list",
+       "default_factory_takes_data": false,
+       "schema": {
+        "items_schema": {
+         "cls": "TransferFact",
+         "config": {
+          "title": "TransferFact"
+         },
+         "ref": "hindsight_api.engine.transfer.schema.TransferFact",
+         "schema": {
+          "fields": [
+           {
+            "name": "text",
+            "schema": {
+             "type": "str"
+            },
+            "type": "model-field"
+           },
+           {
+            "name": "source_id",
+            "schema": {
+             "default": null,
+             "schema": {
+              "schema": {
+               "type": "str"
+              },
+              "type": "nullable"
+             },
+             "type": "default"
+            },
+            "type": "model-field"
+           },
+           {
+            "name": "fact_type",
+            "schema": {
+             "type": "str"
+            },
+            "type": "model-field"
+           },
+           {
+            "name": "context",
+            "schema": {
+             "default": null,
+             "schema": {
+              "schema": {
+               "type": "str"
+              },
+              "type": "nullable"
+             },
+             "type": "default"
+            },
+            "type": "model-field"
+           },
+           {
+            "name": "event_date",
+            "schema": {
+             "default": null,
+             "schema": {
+              "schema": {
+               "microseconds_precision": "truncate",
+               "type": "datetime"
+              },
+              "type": "nullable"
+             },
+             "type": "default"
+            },
+            "type": "model-field"
+           },
+           {
+            "name": "occurred_start",
+            "schema": {
+             "default": null,
+             "schema": {
+              "schema": {
+               "microseconds_precision": "truncate",
+               "type": "datetime"
+              },
+              "type": "nullable"
+             },
+             "type": "default"
+            },
+            "type": "model-field"
+           },
+           {
+            "name": "occurred_end",
+            "schema": {
+             "default": null,
+             "schema": {
+              "schema": {
+               "microseconds_precision": "truncate",
+               "type": "datetime"
+              },
+              "type": "nullable"
+             },
+             "type": "default"
+            },
+            "type": "model-field"
+           },
+           {
+            "name": "mentioned_at",
+            "schema": {
+             "default": null,
+             "schema": {
+              "schema": {
+               "microseconds_precision": "truncate",
+               "type": "datetime"
+              },
+              "type": "nullable"
+             },
+             "type": "default"
+            },
+            "type": "model-field"
+           },
+           {
+            "name": "metadata",
+            "schema": {
+             "default_factory": "builtins.dict",
+             "default_factory_takes_data": false,
+             "schema": {
+              "keys_schema": {
+               "type": "str"
+              },
+              "type": "dict",
+              "values_schema": {
+               "type": "str"
+              }
+             },
+             "type": "default"
+            },
+            "type": "model-field"
+           },
+           {
+            "name": "tags",
+            "schema": {
+             "default_factory": "builtins.list",
+             "default_factory_takes_data": false,
+             "schema": {
+              "items_schema": {
+               "type": "str"
+              },
+              "type": "list"
+             },
+             "type": "default"
+            },
+            "type": "model-field"
+           },
+           {
+            "name": "observation_scopes",
+            "schema": {
+             "default": null,
+             "schema": {
+              "schema": {
+               "choices": [
+                {
+                 "schema": {
+                  "expected": [
+                   "per_tag",
+                   "combined",
+                   "all_combinations",
+                   "shared"
+                  ],
+                  "type": "literal"
+                 }
+                },
+                {
+                 "schema": {
+                  "items_schema": {
+                   "items_schema": {
+                    "type": "str"
+                   },
+                   "type": "list"
+                  },
+                  "type": "list"
+                 }
+                }
+               ],
+               "type": "union"
+              },
+              "type": "nullable"
+             },
+             "type": "default"
+            },
+            "type": "model-field"
+           },
+           {
+            "name": "chunk_index",
+            "schema": {
+             "default": null,
+             "schema": {
+              "schema": {
+               "type": "int"
+              },
+              "type": "nullable"
+             },
+             "type": "default"
+            },
+            "type": "model-field"
+           },
+           {
+            "name": "entities",
+            "schema": {
+             "default_factory": "builtins.list",
+             "default_factory_takes_data": false,
+             "schema": {
+              "items_schema": {
+               "type": "str"
+              },
+              "type": "list"
+             },
+             "type": "default"
+            },
+            "type": "model-field"
+           },
+           {
+            "name": "causal_relations",
+            "schema": {
+             "default_factory": "builtins.list",
+             "default_factory_takes_data": false,
+             "schema": {
+              "items_schema": {
+               "cls": "TransferCausalRelation",
+               "config": {
+                "title": "TransferCausalRelation"
+               },
+               "ref": "hindsight_api.engine.transfer.schema.TransferCausalRelation",
+               "schema": {
+                "fields": [
+                 {
+                  "name": "relation_type",
+                  "schema": {
+                   "type": "str"
+                  },
+                  "type": "model-field"
+                 },
+                 {
+                  "name": "target_fact_index",
+                  "schema": {
+                   "type": "int"
+                  },
+                  "type": "model-field"
+                 }
+                ],
+                "model_name": "TransferCausalRelation",
+                "type": "model-fields"
+               },
+               "type": "model"
+              },
+              "type": "list"
+             },
+             "type": "default"
+            },
+            "type": "model-field"
+           },
+           {
+            "name": "created_at",
+            "schema": {
+             "default": null,
+             "schema": {
+              "schema": {
+               "microseconds_precision": "truncate",
+               "type": "datetime"
+              },
+              "type": "nullable"
+             },
+             "type": "default"
+            },
+            "type": "model-field"
+           },
+           {
+            "name": "consolidated_at",
+            "schema": {
+             "default": null,
+             "schema": {
+              "schema": {
+               "microseconds_precision": "truncate",
+               "type": "datetime"
+              },
+              "type": "nullable"
+             },
+             "type": "default"
+            },
+            "type": "model-field"
+           },
+           {
+            "name": "consolidation_failed_at",
+            "schema": {
+             "default": null,
+             "schema": {
+              "schema": {
+               "microseconds_precision": "truncate",
+               "type": "datetime"
+              },
+              "type": "nullable"
+             },
+             "type": "default"
+            },
+            "type": "model-field"
+           }
+          ],
+          "model_name": "TransferFact",
+          "type": "model-fields"
+         },
+         "type": "model"
+        },
+        "type": "list"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     }
+    ],
+    "model_name": "TransferDocument",
+    "type": "model-fields"
+   },
+   "type": "model"
+  },
+  "TransferManifest": {
+   "cls": "TransferManifest",
+   "config": {
+    "title": "TransferManifest"
+   },
+   "ref": "hindsight_api.engine.transfer.schema.TransferManifest",
+   "schema": {
+    "fields": [
+     {
+      "name": "schema_version",
+      "schema": {
+       "default": 1,
+       "schema": {
+        "type": "int"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "source_bank_id",
+      "schema": {
+       "type": "str"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "exported_at",
+      "schema": {
+       "default": null,
+       "schema": {
+        "schema": {
+         "microseconds_precision": "truncate",
+         "type": "datetime"
+        },
+        "type": "nullable"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "document_count",
+      "schema": {
+       "default": 0,
+       "schema": {
+        "type": "int"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "fact_count",
+      "schema": {
+       "default": 0,
+       "schema": {
+        "type": "int"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "observation_count",
+      "schema": {
+       "default": 0,
+       "schema": {
+        "type": "int"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "mental_model_count",
+      "schema": {
+       "default": 0,
+       "schema": {
+        "type": "int"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "knowledge_page_count",
+      "schema": {
+       "default": 0,
+       "schema": {
+        "type": "int"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "archive_type",
+      "schema": {
+       "default": "documents",
+       "schema": {
+        "expected": [
+         "documents",
+         "bank"
+        ],
+        "type": "literal"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "directive_count",
+      "schema": {
+       "default": 0,
+       "schema": {
+        "type": "int"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "webhook_count",
+      "schema": {
+       "default": 0,
+       "schema": {
+        "type": "int"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "includes_history",
+      "schema": {
+       "default": false,
+       "schema": {
+        "type": "bool"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "scope",
+      "schema": {
+       "default": null,
+       "schema": {
+        "schema": {
+         "cls": "TransferScopeManifest",
+         "config": {
+          "title": "TransferScopeManifest"
+         },
+         "ref": "hindsight_api.engine.transfer.schema.TransferScopeManifest",
+         "schema": {
+          "fields": [
+           {
+            "name": "data",
+            "schema": {
+             "default": true,
+             "schema": {
+              "type": "bool"
+             },
+             "type": "default"
+            },
+            "type": "model-field"
+           },
+           {
+            "name": "bank_config",
+            "schema": {
+             "default": true,
+             "schema": {
+              "type": "bool"
+             },
+             "type": "default"
+            },
+            "type": "model-field"
+           },
+           {
+            "name": "history",
+            "schema": {
+             "default": false,
+             "schema": {
+              "type": "bool"
+             },
+             "type": "default"
+            },
+            "type": "model-field"
+           }
+          ],
+          "model_name": "TransferScopeManifest",
+          "type": "model-fields"
+         },
+         "type": "model"
+        },
+        "type": "nullable"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "attachment_count",
+      "schema": {
+       "default": 0,
+       "schema": {
+        "type": "int"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "operation_count",
+      "schema": {
+       "default": 0,
+       "schema": {
+        "type": "int"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "invalidated_memory_count",
+      "schema": {
+       "default": 0,
+       "schema": {
+        "type": "int"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "bank_rows_json_encoding",
+      "schema": {
+       "default": null,
+       "schema": {
+        "schema": {
+         "expected": [
+          "decoded",
+          "serialized"
+         ],
+         "type": "literal"
+        },
+        "type": "nullable"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     }
+    ],
+    "model_name": "TransferManifest",
+    "type": "model-fields"
+   },
+   "type": "model"
+  },
+  "TransferObservation": {
+   "cls": "TransferObservation",
+   "config": {
+    "title": "TransferObservation"
+   },
+   "ref": "hindsight_api.engine.transfer.schema.TransferObservation",
+   "schema": {
+    "fields": [
+     {
+      "name": "source_id",
+      "schema": {
+       "default": null,
+       "schema": {
+        "schema": {
+         "type": "str"
+        },
+        "type": "nullable"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "text",
+      "schema": {
+       "type": "str"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "created_at",
+      "schema": {
+       "default": null,
+       "schema": {
+        "schema": {
+         "microseconds_precision": "truncate",
+         "type": "datetime"
+        },
+        "type": "nullable"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "tags",
+      "schema": {
+       "default_factory": "builtins.list",
+       "default_factory_takes_data": false,
+       "schema": {
+        "items_schema": {
+         "type": "str"
+        },
+        "type": "list"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "event_date",
+      "schema": {
+       "default": null,
+       "schema": {
+        "schema": {
+         "microseconds_precision": "truncate",
+         "type": "datetime"
+        },
+        "type": "nullable"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "occurred_start",
+      "schema": {
+       "default": null,
+       "schema": {
+        "schema": {
+         "microseconds_precision": "truncate",
+         "type": "datetime"
+        },
+        "type": "nullable"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "occurred_end",
+      "schema": {
+       "default": null,
+       "schema": {
+        "schema": {
+         "microseconds_precision": "truncate",
+         "type": "datetime"
+        },
+        "type": "nullable"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "mentioned_at",
+      "schema": {
+       "default": null,
+       "schema": {
+        "schema": {
+         "microseconds_precision": "truncate",
+         "type": "datetime"
+        },
+        "type": "nullable"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "observation_scopes",
+      "schema": {
+       "default": null,
+       "schema": {
+        "schema": {
+         "choices": [
+          {
+           "schema": {
+            "expected": [
+             "per_tag",
+             "combined",
+             "all_combinations",
+             "shared"
+            ],
+            "type": "literal"
+           }
+          },
+          {
+           "schema": {
+            "items_schema": {
+             "items_schema": {
+              "type": "str"
+             },
+             "type": "list"
+            },
+            "type": "list"
+           }
+          }
+         ],
+         "type": "union"
+        },
+        "type": "nullable"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "proof_count",
+      "schema": {
+       "default": 1,
+       "schema": {
+        "type": "int"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "sources",
+      "schema": {
+       "default_factory": "builtins.list",
+       "default_factory_takes_data": false,
+       "schema": {
+        "items_schema": {
+         "cls": "TransferObservationSource",
+         "config": {
+          "title": "TransferObservationSource"
+         },
+         "ref": "hindsight_api.engine.transfer.schema.TransferObservationSource",
+         "schema": {
+          "fields": [
+           {
+            "name": "document_id",
+            "schema": {
+             "type": "str"
+            },
+            "type": "model-field"
+           },
+           {
+            "name": "fact_index",
+            "schema": {
+             "type": "int"
+            },
+            "type": "model-field"
+           }
+          ],
+          "model_name": "TransferObservationSource",
+          "type": "model-fields"
+         },
+         "type": "model"
+        },
+        "type": "list"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     }
+    ],
+    "model_name": "TransferObservation",
+    "type": "model-fields"
+   },
+   "type": "model"
+  },
+  "TransferPage": {
+   "cls": "TransferPage",
+   "config": {
+    "title": "TransferPage"
+   },
+   "ref": "hindsight_api.engine.transfer.schema.TransferPage",
+   "schema": {
+    "fields": [
+     {
+      "name": "id",
+      "schema": {
+       "type": "str"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "parent_id",
+      "schema": {
+       "default": null,
+       "schema": {
+        "schema": {
+         "type": "str"
+        },
+        "type": "nullable"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "kind",
+      "schema": {
+       "expected": [
+        "folder",
+        "page"
+       ],
+       "type": "literal"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "name",
+      "schema": {
+       "type": "str"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "mental_model_id",
+      "schema": {
+       "default": null,
+       "schema": {
+        "schema": {
+         "type": "str"
+        },
+        "type": "nullable"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "sort_order",
+      "schema": {
+       "default": 0,
+       "schema": {
+        "type": "int"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "managed",
+      "schema": {
+       "default": false,
+       "schema": {
+        "type": "bool"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "created_at",
+      "schema": {
+       "default": null,
+       "schema": {
+        "schema": {
+         "microseconds_precision": "truncate",
+         "type": "datetime"
+        },
+        "type": "nullable"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "updated_at",
+      "schema": {
+       "default": null,
+       "schema": {
+        "schema": {
+         "microseconds_precision": "truncate",
+         "type": "datetime"
+        },
+        "type": "nullable"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     }
+    ],
+    "model_name": "TransferPage",
+    "type": "model-fields"
+   },
+   "type": "model"
+  }
+ }
+}

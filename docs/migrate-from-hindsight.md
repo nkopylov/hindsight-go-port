@@ -30,7 +30,7 @@ Each line starts with one of these words:
 | Word | Meaning |
 |---|---|
 | `STOP` | the port would refuse to start, or tasks would fail. Solve it first |
-| `LOSE` | something you use is missing here: a setting, knowledge banks, attachments, or an export, import, clone or file upload of the last 30 days |
+| `LOSE` | something you use is missing here: a setting, knowledge banks, or files outside Postgres |
 | `note` | worth knowing: a migration, or session turns that will be deleted |
 | `ok` | checked, nothing to do |
 
@@ -138,7 +138,7 @@ TEI's vectors for the default model are very close to Hindsight's too: on 7 test
 ### Features
 
 These are not ported; their routes answer 404, or what Hindsight answers with the feature switched off:
-knowledge banks; file upload, conversion and attachments; document and bank export, import and clone;
+knowledge banks; file storage outside Postgres (S3, Google, Azure);
 the decision model; Azure Entra sign-in; the Batch API; custom extensions (only the
 built-in API-key tenant, `ApiKeyTenantExtension`); Postgres extensions other than pgvector (`VECTOR_EXTENSION`,
 `TEXT_SEARCH_EXTENSION` other than the defaults); OpenTelemetry tracing; a read replica for recall; Oracle.
@@ -146,31 +146,45 @@ The full list is in [`deviations.md`](deviations.md), and each route's status in
 
 Some of these are refused at startup, and [others are ignored with a warning](#settings-that-are-ignored).
 
-`hindsight-admin` has `backup`, `restore`, `run-db-migration`, `repair-bank`, `rename-bank`, `reembed`,
+`hindsight-admin` has `backup`, `restore`, `run-db-migration`, `repair-bank`, `rename-bank`, `reembed`, `export-bank`, `import-bank`,
 `worker-status`, `decommission-worker` and `decommission-workers`, with the arguments, output and exit codes of
-Hindsight's. For `export-bank`, `import-bank` and `repair-knowledge-bank`, use the one of Hindsight 1.4.0. Also use
-Hindsight's for `rename-bank` and `repair-bank --attachments` if your files are in S3, GCS or Azure: the port refuses
-these two then, before it changes anything. The differences are in
+Hindsight's. For `repair-knowledge-bank`, use the one of Hindsight 1.4.0. Also use Hindsight's for
+`rename-bank`, `export-bank`, `import-bank` and `repair-bank --attachments` if your files are in S3, GCS or Azure: the
+port refuses these then, before it changes anything. The differences are in
 [`reports/admin-commands.md`](reports/admin-commands.md).
 
 `/metrics` and JSON logs keep the original's names and fields: see [Metrics and logs](#metrics-and-logs).
 
-The worker runs 7 of Hindsight's 15 task types: `retain` (`batch_retain`), `graph_maintenance`, `consolidation`,
-`refresh_mental_model`, `webhook_delivery`, `session_sync` and `delete_documents`. A queued task of another type
+The worker runs all of Hindsight's task types but two: `knowledge_ingest` (knowledge banks) and
+`vector_index_maintenance` (vector indexes built on demand). A queued task of these
 fails with `task type ... is not ported yet`. `check-switch` names the ones waiting in your queue, and so does this
 query; it should return no row before you switch:
 
 ```sql
 SELECT operation_type, status, count(*) FROM async_operations
 WHERE status IN ('pending', 'processing')
-  AND (operation_type NOT IN ('retain', 'graph_maintenance', 'consolidation', 'refresh_mental_model',
-                              'webhook_delivery', 'session_sync', 'delete_documents')
-       OR task_payload ? '_file_metadata')
+  AND operation_type IN ('knowledge_ingest', 'vector_index_maintenance')
 GROUP BY 1, 2;
 ```
 
 The web UI is Hindsight's own: it is in the port's all-in-one image, and a profile in its Compose file
 ([Web UI](getting-started.md#web-ui)).
+
+#### Uploaded files
+
+`markitdown`, the converter Hindsight uses by default, is a Python library. The port has its own code for the same file
+types. `iris` and `llama_parse` work as in Hindsight; they were tried on a stand-in, not on the live services.
+
+| Files | Compared with markitdown |
+|---|---|
+| text, Markdown, CSV, JSON, XML, HTML, notebooks, EPUB, ZIP, mail (`.eml`) | the same |
+| Word (`.docx`), PowerPoint (`.pptx`), Excel (`.xlsx`, `.xls`) | the same, but for whole numbers of 20 digits and more in Excel |
+| PDF | the same words; spaces, line breaks, bullets and ligatures can differ |
+| pictures | read by the model, if `FILE_PARSER_MARKITDOWN_OCR_ENABLED` is on |
+| `.doc`, `.ppt`, `.msg`, audio | refused by both |
+
+A damaged PDF is refused here; Hindsight may store its source as text. The first PDF after a start takes about 1.5
+seconds longer and the server needs about 300 MB for a while: plan for that in a small container.
 
 ### Configuration
 
@@ -244,7 +258,8 @@ have set, except those with their default value or switched off. All start with 
 | `DATABASE_CONNECT_HOOK` | no rotating database password (IAM, Entra): the password in the URL is used |
 | `OTEL_...` | no traces |
 | `LOOP_LAG_...`, `LOOP_WATCHDOG_...`, `PROFILE` | no such diagnostics |
-| `ENABLE_KB`, `KB_...`, `ENABLE_FILE_UPLOAD_API`, `FILE_...`, `VLM_...`, `ENABLE_DOCUMENT_EXPORT_API`, `ENABLE_DOCUMENT_IMPORT_API` | the features stay off |
+| `ENABLE_KB`, `KB_...`, `REFLECT_KB_...`, `REFLECT_LLM_VISION` | knowledge banks stay off |
+| `FILE_STORAGE_S3_...`, `FILE_STORAGE_GCS_...`, `FILE_STORAGE_AZURE_...` | files are kept in Postgres only. With `FILE_STORAGE_TYPE` set to another storage, uploads, attachments and exports fail |
 | `EMBEDDINGS_LOCAL_FORCE_CPU`, `..._TRUST_REMOTE_CODE`, `RERANKER_LOCAL_FP16`, `..._BUCKET_BATCHING`, `..._BATCH_SIZE`, `LOCAL_MODELS_SHARED` | local models always run on the CPU with the server's own code, without batches |
 | `EXTENSION_PASSTHROUGH_HEADERS`, `MIGRATION_ISOLATION`, `MIGRATION_CONCURRENCY` | nothing in the port uses them |
 
@@ -314,7 +329,7 @@ Your production database is not touched.
    ```
 
    With Docker, the same with `docker run --rm -p 8890:8888 --env-file hindsight.env -e HINDSIGHT_API_DATABASE_URL=...
-   -e HINDSIGHT_API_WORKER_ENABLED=false ghcr.io/nkopylov/hindsight-go-port:0.6.0`. If your database is below
+   -e HINDSIGHT_API_WORKER_ENABLED=false ghcr.io/nkopylov/hindsight-go-port:0.7.0`. If your database is below
    1.3.3, the log shows `Running upgrade ...` lines: the copy is now at 1.3.3.
 
 3. **Compare recall.** Put queries your agents ask in `queries.txt`, one per line, and compare the ids that each
@@ -383,7 +398,7 @@ If you run upstream's `external-pg` Compose file, change the `hindsight` service
 
 ```yaml
   hindsight:
-    image: ghcr.io/nkopylov/hindsight-go-port:0.6.0
+    image: ghcr.io/nkopylov/hindsight-go-port:0.7.0
     ports:
       - "8888:8888"          # for the UI on 9999, add the ui service of this repo's Compose file
     environment:

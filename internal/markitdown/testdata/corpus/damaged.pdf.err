@@ -1,0 +1,2 @@
+Failed to parse 'damaged.pdf': File conversion failed after 1 attempts:
+ - PdfConverter threw PSEOF with message: Unexpected EOF

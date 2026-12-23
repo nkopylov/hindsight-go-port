@@ -22,7 +22,9 @@ func TestCLI(t *testing.T) {
 		code        int
 		out, errOut string
 	}{
-		{"unknown command", "", []string{"export-bank"}, 2, "", "Error: No such command 'export-bank'."},
+		{"unknown command", "", []string{"copy-bank"}, 2, "", "Error: No such command 'copy-bank'."},
+		{"export-bank without a file", "", []string{"export-bank", "-b", "a"}, 2, "", "Error: Missing option '--output' / '-o'."},
+		{"import-bank without a file", "", []string{"import-bank"}, 2, "", "Error: Missing option '--archive' / '-a'."},
 		{"missing argument", "", []string{"backup"}, 2, "", "Error: expected 1 argument(s), got 0"},
 		{"unknown option", "", []string{"worker-status", "--yes"}, 2, "", "Error: No such option: --yes"},
 		{"restore of a missing file", "", []string{"restore", "/nonexistent/b.zip", "-y"}, 1, "", "Error: File not found: /nonexistent/b.zip\n"},

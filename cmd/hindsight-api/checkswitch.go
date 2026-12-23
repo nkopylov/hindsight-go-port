@@ -239,8 +239,8 @@ func embeddingModel(s *config.StaticConfig) (provider, model string, dim int) {
 func (r *switchReport) queue(ctx context.Context, tx pgx.Tx, table func(string) string, _ *config.Config) error {
 	p := worker.PortedOnly()
 	rows, err := tx.Query(ctx, `SELECT operation_type, count(*) FROM `+table("async_operations")+`
-		WHERE status IN ('pending', 'processing') AND (operation_type <> ALL($1) OR task_payload ?| $2)
-		GROUP BY 1 ORDER BY 1`, p.OperationTypes, p.WithoutPayloadKeys)
+		WHERE status IN ('pending', 'processing') AND operation_type <> ALL($1)
+		GROUP BY 1 ORDER BY 1`, p.OperationTypes)
 	if err != nil {
 		return err
 	}
@@ -256,7 +256,7 @@ func (r *switchReport) queue(ctx context.Context, tx pgx.Tx, table func(string) 
 	return nil
 }
 
-func (r *switchReport) features(ctx context.Context, tx pgx.Tx, table func(string) string, _ *config.Config) error {
+func (r *switchReport) features(ctx context.Context, tx pgx.Tx, table func(string) string, cfg *config.Config) error {
 	var kbs, docs, attachments int64
 	if err := tx.QueryRow(ctx, `SELECT (SELECT count(*) FROM `+table("banks")+` WHERE kind = 'knowledge'),
 		(SELECT count(*) FROM `+table("kb_documents")+`), (SELECT count(*) FROM `+table("attachments")+`)`).Scan(&kbs, &docs, &attachments); err != nil {
@@ -265,14 +265,11 @@ func (r *switchReport) features(ctx context.Context, tx pgx.Tx, table func(strin
 	if kbs > 0 {
 		r.loses("knowledge banks (%d, with %d documents): they stay in the database, but nothing here reads them", kbs, docs)
 	}
-	if attachments > 0 {
-		r.loses("attachments (%d): the memories made from them stay, but the files cannot be fetched or shown to the model", attachments)
+	if t := cfg.Static.FileStorageType; t != "native" {
+		r.loses("files in %q storage (%d attachments): only files in Postgres can be stored and read here", t, attachments)
 	}
-	rows, err := tx.Query(ctx, `SELECT operation_type, count(*) FROM (
-		SELECT operation_type FROM `+table("async_operations")+` WHERE operation_type = ANY($1) AND created_at > now() - make_interval(days => $3)
-		UNION ALL
-		SELECT action FROM `+table("audit_log")+` WHERE action = ANY($2) AND started_at > now() - make_interval(days => $3)
-		) used GROUP BY 1 ORDER BY 1`, worker.NotPorted(), []string{"import_bank_transfer", "file_retain"}, usedWithinDays)
+	rows, err := tx.Query(ctx, `SELECT operation_type, count(*) FROM `+table("async_operations")+`
+		WHERE operation_type = ANY($1) AND created_at > now() - make_interval(days => $2) GROUP BY 1 ORDER BY 1`, worker.NotPorted(), usedWithinDays)
 	if err != nil {
 		return err
 	}
@@ -283,8 +280,8 @@ func (r *switchReport) features(ctx context.Context, tx pgx.Tx, table func(strin
 	if len(used) > 0 {
 		r.loses("used in the last %d days and missing here: %s", usedWithinDays, strings.Join(used, ", "))
 	}
-	if kbs+attachments == 0 && len(used) == 0 {
-		r.ok("no trace of knowledge banks, attachments, file upload, export, import or clone")
+	if kbs == 0 && len(used) == 0 {
+		r.ok("no trace of knowledge banks")
 	}
 	return nil
 }

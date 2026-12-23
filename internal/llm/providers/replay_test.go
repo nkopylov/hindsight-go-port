@@ -27,6 +27,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/consolidation"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/llm/anthropic"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/bedrock"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/gemini"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/jsonschema"
@@ -328,6 +329,7 @@ func messagesOf(v any) []llm.Message {
 	list, _ := v.([]any)
 	for _, d := range list {
 		m := llm.Message{Role: strOf(get(d, "role")), Content: strOf(get(d, "content")), ToolCallID: strOf(get(d, "tool_call_id"))}
+		m.Parts, _ = get(d, "content").([]any)
 		calls, _ := get(d, "tool_calls").([]any)
 		for _, c := range calls {
 			args, _ := pyjson.LoadsString(strOf(get(get(c, "function"), "arguments")))
@@ -375,6 +377,8 @@ func setHooks(t *testing.T, impl llm.Interface, sleep func(context.Context, time
 	case *openaicompat.LLM:
 		l.Sleep, l.Rand = sleep, half
 	case *bedrock.LLM:
+		l.Sleep, l.Rand = sleep, half
+	case *anthropic.LLM:
 		l.Sleep, l.Rand = sleep, half
 	case *gemini.LLM:
 		l.Sleep, l.Rand = sleep, half

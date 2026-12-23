@@ -73,11 +73,11 @@ func TestClaimFilterSkipTypes(t *testing.T) {
 		skip string
 		want []string
 	}{
-		{"", []string{"retain", "graph_maintenance", "consolidation", "refresh_mental_model", "webhook_delivery", "session_sync", "delete_documents"}},
-		{" , ", []string{"retain", "graph_maintenance", "consolidation", "refresh_mental_model", "webhook_delivery", "session_sync", "delete_documents"}},
-		{"refresh_mental_model,webhook_delivery", []string{"retain", "graph_maintenance", "consolidation", "session_sync", "delete_documents"}},
-		{" consolidation , graph_maintenance ", []string{"retain", "refresh_mental_model", "webhook_delivery", "session_sync", "delete_documents"}},
-		{"retain,graph_maintenance,consolidation,refresh_mental_model,webhook_delivery,session_sync,delete_documents", []string{}},
+		{"", []string{"retain", "graph_maintenance", "consolidation", "refresh_mental_model", "webhook_delivery", "session_sync", "delete_documents", "export_documents", "import_documents", "export_bank", "import_bank", "clone_bank", "file_convert_retain"}},
+		{" , ", []string{"retain", "graph_maintenance", "consolidation", "refresh_mental_model", "webhook_delivery", "session_sync", "delete_documents", "export_documents", "import_documents", "export_bank", "import_bank", "clone_bank", "file_convert_retain"}},
+		{"refresh_mental_model,webhook_delivery", []string{"retain", "graph_maintenance", "consolidation", "session_sync", "delete_documents", "export_documents", "import_documents", "export_bank", "import_bank", "clone_bank", "file_convert_retain"}},
+		{" consolidation , graph_maintenance ", []string{"retain", "refresh_mental_model", "webhook_delivery", "session_sync", "delete_documents", "export_documents", "import_documents", "export_bank", "import_bank", "clone_bank", "file_convert_retain"}},
+		{"retain,graph_maintenance,consolidation,refresh_mental_model,webhook_delivery,session_sync,delete_documents,export_documents,import_documents,export_bank,import_bank,clone_bank,file_convert_retain", []string{}},
 	} {
 		env := []string{on, id, envSkipTypes + "=" + c.skip}
 		cfg := loadCfg(t, env...)
@@ -85,7 +85,7 @@ func TestClaimFilterSkipTypes(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%q: %v", c.skip, err)
 		}
-		if !slices.Equal(a.OperationTypes, c.want) || !slices.Equal(a.WithoutPayloadKeys, []string{"_file_metadata"}) {
+		if !slices.Equal(a.OperationTypes, c.want) {
 			t.Errorf("%q: claim %+v, want types %v", c.skip, a, c.want)
 		}
 	}

@@ -181,6 +181,57 @@ func ForOperation(c *config.Config, op string) *config.Config {
 	return &oc
 }
 
+func ownVision(s *config.StaticConfig) bool {
+	return or(s.VLMProvider, nil) != nil || or(s.VLMModel, nil) != nil || or(s.VLMAPIKey, nil) != nil || or(s.VLMBaseURL, nil) != nil
+}
+
+// vision is the model of HINDSIGHT_API_VLM_*: what is unset is retain's, except the base URL of a
+// provider named here.
+func vision(c *config.Config) member {
+	m := primary(c, Retain)
+	s, st := &c.Static, &m.cfg.Static
+	st.LLMProvider = deref(or(s.VLMProvider, &st.LLMProvider))
+	st.LLMAPIKey = or(s.VLMAPIKey, st.LLMAPIKey)
+	st.LLMModel = deref(or(s.VLMModel, &st.LLMModel))
+	if or(s.VLMProvider, nil) != nil {
+		st.LLMBaseURL = nil
+	}
+	st.LLMBaseURL = or(s.VLMBaseURL, st.LLMBaseURL)
+	st.LLMReasoningEffort = or(s.VLMReasoningEffort, st.LLMReasoningEffort)
+	st.LLMCacheAffinity = or(s.VLMCacheAffinity, st.LLMCacheAffinity)
+	if jsonTruthy(s.VLMExtraBody) {
+		st.LLMExtraBody = s.VLMExtraBody
+	}
+	d := &m.defaults
+	d.Timeout = first(s.VLMTimeout, d.Timeout)
+	d.MaxRetries = first(s.VLMMaxRetries, d.MaxRetries)
+	d.InitialBackoff = first(s.VLMInitialBackoff, d.InitialBackoff)
+	d.MaxBackoff = first(s.VLMMaxBackoff, d.MaxBackoff)
+	return m
+}
+
+func first[T any](v, fallback *T) *T {
+	if v != nil {
+		return v
+	}
+	return fallback
+}
+
+// Vision is the model that reads retained attachments: its own when HINDSIGHT_API_VLM_* names one,
+// without the fallbacks of retain's chain, else retain itself.
+func Vision(c *config.Config, retain *llm.Provider, clk clock.Clock, rec llm.Recorder) (*llm.Provider, error) {
+	if !ownVision(&c.Static) {
+		return retain, nil
+	}
+	permits, err := llm.SharedPermits(&c.Static)
+	if err != nil {
+		return nil, err
+	}
+	m := vision(c)
+	m.env = "HINDSIGHT_API_VLM_"
+	return m.provider(permits, clk, rec)
+}
+
 func or(v, fallback *string) *string {
 	if v != nil && *v != "" {
 		return v

@@ -82,6 +82,8 @@ func inputTypeName(v any) string {
 	switch v.(type) {
 	case string:
 		return "str"
+	case []byte:
+		return "bytes"
 	case int, int64, *big.Int:
 		return "int"
 	case float64:

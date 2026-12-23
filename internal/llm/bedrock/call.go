@@ -216,15 +216,16 @@ func (l *LLM) result(p llm.CallParams, r *reply) (any, error) {
 // exponentially, other transient failures with jitter; the rest fail at once.
 func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 	start := clock.MonoNow()
-	req, err := l.buildRequest(p)
-	if err != nil {
-		return llm.Result{}, err
-	}
+	req, buildErr := l.buildRequest(p)
 	for attempt := 0; ; attempt++ {
 		attemptStart := clock.MonoNow()
 		var usage llm.TokenUsage
 		var result any
-		r, err := l.attempt(ctx, p, req, attempt)
+		var r *reply
+		err := buildErr
+		if err == nil {
+			r, err = l.attempt(ctx, p, req, attempt)
+		}
 		if err == nil {
 			usage = r.usage
 			llm.SetResponseUsage(ctx, usage)

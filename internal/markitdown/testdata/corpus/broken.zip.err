@@ -1,0 +1,2 @@
+Failed to parse 'broken.zip': File conversion failed after 1 attempts:
+ - ZipConverter threw BadZipFile with message: File is not a zip file

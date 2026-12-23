@@ -7,6 +7,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/nkopylov/hindsight-go-port/internal/attachments"
 	"github.com/nkopylov/hindsight-go-port/internal/entitylabels"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/jsonschema"
@@ -52,6 +53,10 @@ type Extractor struct {
 	Provider string
 	Model    string
 	Settings Settings
+	// Attachments resolves placeholders in what a chunk's call shows; nil sends them as text.
+	Attachments attachments.Source
+	// Vision answers the calls that carry attachments.
+	Vision *llm.Provider
 }
 
 // Result is one extraction pass: facts in chunk order, one entry per chunk, summed usage.
@@ -174,13 +179,25 @@ func (x *Extractor) fromChunk(ctx context.Context, p *prepared, text string, in 
 	if err != nil {
 		return nil, usage, err
 	}
+	user := llm.Message{Role: "user", Content: parts.UserMessage}
+	if ids := attachments.PlaceholderIDs(parts.UserMessage); x.Attachments != nil && ids != nil {
+		loaded, err := x.Attachments.Load(ctx, ids)
+		if err != nil {
+			return nil, usage, err
+		}
+		user.Parts = attachments.PromptParts(parts.UserMessage, loaded)
+		seeing := *x
+		seeing.LLM, seeing.Provider, seeing.Model = x.Vision, x.Vision.Name, x.Vision.Model
+		x = &seeing
+		ctx = llm.WithSafetySettings(ctx, nil)
+	}
 	s := x.Settings
 	outer := s.MaxRetries + 1
 	expected := parts.Schema.FactKeys()
 	var hint *string
 	var refused any
 	for attempt := 0; attempt < outer; attempt++ {
-		messages := []llm.Message{{Role: "system", Content: parts.SystemPrompt}, {Role: "user", Content: parts.UserMessage}}
+		messages := []llm.Message{{Role: "system", Content: parts.SystemPrompt}, user}
 		if hint != nil {
 			if messages, err = llm.ReaskMessages(messages, refused, *hint); err != nil {
 				return nil, usage, err

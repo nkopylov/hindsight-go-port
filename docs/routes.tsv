@@ -119,13 +119,13 @@ index	method	path	handler	operation_id	in_schema	status_code	response_model	phas
 117	POST	/v1/default/banks/{bank_id}/import	api_import_bank_template	import_bank_template	true	200	BankTemplateImportResponse	5	implemented
 118	GET	/v1/default/banks/{bank_id}/export	api_export_bank_template	export_bank_template	true	200	BankTemplateManifest	5	implemented
 119	GET	/v1/default/banks/{bank_id}/document-transfer	api_export_documents_removed	export_documents_sync_removed	true	200		later	gone-410
-120	POST	/v1/default/banks/{bank_id}/document-transfer/export	api_export_documents	export_documents	true	202	DocumentExportSubmitResponse	later	flag-off
-121	POST	/v1/default/banks/{bank_id}/document-transfer	api_import_documents	import_documents	true	202	DocumentImportSubmitResponse	later	flag-off
-122	POST	/v1/default/banks/{bank_id}/transfer/export	api_bank_transfer_export	export_bank_transfer	true	202	BankTransferSubmitResponse	later	flag-off
-123	POST	/v1/default/banks/{bank_id}/transfer/import	api_bank_transfer_import	import_bank_transfer	true	202	BankTransferSubmitResponse	later	flag-off
-124	POST	/v1/default/banks/{bank_id}/clone	api_clone_bank	clone_bank	true	202	BankTransferSubmitResponse	later	flag-off
+120	POST	/v1/default/banks/{bank_id}/document-transfer/export	api_export_documents	export_documents	true	202	DocumentExportSubmitResponse	later	implemented
+121	POST	/v1/default/banks/{bank_id}/document-transfer	api_import_documents	import_documents	true	202	DocumentImportSubmitResponse	later	implemented
+122	POST	/v1/default/banks/{bank_id}/transfer/export	api_bank_transfer_export	export_bank_transfer	true	202	BankTransferSubmitResponse	later	implemented
+123	POST	/v1/default/banks/{bank_id}/transfer/import	api_bank_transfer_import	import_bank_transfer	true	202	BankTransferSubmitResponse	later	implemented
+124	POST	/v1/default/banks/{bank_id}/clone	api_clone_bank	clone_bank	true	202	BankTransferSubmitResponse	later	implemented
 125	GET	/v1/default/banks/{bank_id}/attachments/{attachment_id}	api_get_bank_attachment	get_bank_attachment	true	200		deferred	deferred-404
-126	GET	/v1/default/files/download/{key:path}	api_download_file	download_file	true	200		later	flag-off
+126	GET	/v1/default/files/download/{key:path}	api_download_file	download_file	true	200		later	implemented
 127	GET	/v1/bank-template-schema	api_get_bank_template_schema	get_bank_template_schema	true	200		1	implemented
 128	DELETE	/v1/default/banks/{bank_id}/observations	api_clear_observations	clear_observations	true	200	DeleteResponse	4	implemented
 129	GET	/v1/default/banks/{bank_id}/observations/scopes	api_list_observation_scopes	list_observation_scopes	true	200	ObservationScopesResponse	4	implemented
@@ -142,7 +142,7 @@ index	method	path	handler	operation_id	in_schema	status_code	response_model	phas
 140	PATCH	/v1/default/banks/{bank_id}/webhooks/{webhook_id}	api_update_webhook	update_webhook	true	200	WebhookResponse	4	implemented
 141	GET	/v1/default/banks/{bank_id}/webhooks/{webhook_id}/deliveries	api_list_webhook_deliveries	list_webhook_deliveries	true	200	WebhookDeliveryListResponse	4	implemented
 142	POST	/v1/default/banks/{bank_id}/memories	api_retain	retain_memories	true	200	RetainResponse	2	implemented
-143	POST	/v1/default/banks/{bank_id}/files/retain	api_file_retain	file_retain	true	200	FileRetainResponse	deferred	deferred-404
+143	POST	/v1/default/banks/{bank_id}/files/retain	api_file_retain	file_retain	true	200	FileRetainResponse	1.4.0	implemented
 144	DELETE	/v1/default/banks/{bank_id}/memories	api_clear_bank_memories	clear_bank_memories	true	200	DeleteResponse	1	implemented
 145	GET	/v1/default/banks/{bank_id}/audit-logs	api_list_audit_logs	list_audit_logs	true	200	AuditLogListResponse	1	implemented
 146	GET	/v1/default/banks/{bank_id}/audit-logs/stats	api_audit_log_stats	audit_log_stats	true	200	AuditLogStatsResponse	1	implemented

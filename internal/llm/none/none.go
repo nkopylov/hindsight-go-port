@@ -30,3 +30,6 @@ func (LLM) Call(context.Context, llm.CallParams) (llm.Result, error) {
 func (LLM) VerifyConnection(context.Context) error { return nil }
 func (LLM) SupportsAttemptScopedConcurrency() bool { return false }
 func (LLM) Cleanup() error                         { return nil }
+
+// SupportsVision implements llm.VisionReporter.
+func (LLM) SupportsVision() *bool { return new(bool) }

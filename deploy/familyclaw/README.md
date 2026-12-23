@@ -162,12 +162,10 @@ start, which sends it again under the same `X-Hindsight-Delivery-Id`, as Python 
 Pin both back to Python: the `worker.env` command above with
 `HINDSIGHT_GO_WORKER_SKIP_TYPES=refresh_mental_model,webhook_delivery`.
 
-Task types that only Python's worker runs: `file_convert_retain` and the retain it queues (`_file_metadata` in the
-payload), `import_documents`, `export_documents`, `export_bank`, `import_bank`, `clone_bank`,
-`vector_index_maintenance`, `knowledge_ingest`. No request to `:8888` queues one with the production env, as long as:
+Task types that only Python's worker runs: `vector_index_maintenance` and `knowledge_ingest`. No request to `:8888`
+queues one with the production env, as long as:
 
-- no route of theirs is pinned to Python (`pin.sh`): file retain, document transfer, bank transfer, clone, knowledge
-  banks. Go answers these 404; Python would queue the task;
+- no route of theirs is pinned to Python (`pin.sh`): knowledge banks. Go answers these 404; Python would queue the task;
 - `HINDSIGHT_API_KB_INGEST_STRATEGIES` stays unset. Go's MCP has no knowledge-bank tools, but with
   `HINDSIGHT_GO_SERVE_MCP=false` Python serves MCP, and its `ingest_knowledge_text` queues a
   `knowledge_ingest` only for a file that an ingestion strategy splits;
@@ -178,8 +176,7 @@ return no row:
 
 ```
 SELECT operation_type, status, count(*) FROM async_operations
-WHERE operation_type NOT IN ('retain', 'batch_retain', 'graph_maintenance', 'consolidation', 'refresh_mental_model', 'webhook_delivery')
-   OR task_payload ? '_file_metadata' GROUP BY 1, 2;
+WHERE operation_type IN ('knowledge_ingest', 'vector_index_maintenance') GROUP BY 1, 2;
 ```
 
 ## MCP (DF4.2)
