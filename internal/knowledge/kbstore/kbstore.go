@@ -119,10 +119,7 @@ func (s *Store) pinDimension(ctx context.Context, c *tx.Conn, schemaName, name, 
 	if _, err := c.Exec(ctx, "LOCK TABLE "+table+" IN SHARE ROW EXCLUSIVE MODE"); err != nil {
 		return err
 	}
-	var current int
-	err := c.QueryRow(ctx, `SELECT a.atttypmod FROM pg_attribute a
-        JOIN pg_class c ON a.attrelid = c.oid JOIN pg_namespace n ON c.relnamespace = n.oid
-        WHERE n.nspname = $1 AND c.relname = $2 AND a.attname = 'embedding'`, schemaName, name).Scan(&current)
+	current, err := storedDimension(ctx, c, schemaName, name)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return fmt.Errorf("%s is missing in schema %s; migrations have not run", name, schemaName)
 	}
@@ -196,6 +193,35 @@ func (s *Store) reconcileIndexes(ctx context.Context, c *tx.Conn, schemaName, na
 		}
 	}
 	return nil
+}
+
+// BuildVectorIndexes gives every knowledge bank of the schema its missing vector indexes now, which the first use of
+// knowledge banks would otherwise do under a table lock. A table that never held a vector has nothing to build.
+func BuildVectorIndexes(ctx context.Context, conn *pgx.Conn, schemaName string) error {
+	s, c := &Store{names: fq.Names{Configured: schemaName}}, tx.New(conn, 0)
+	for _, t := range vectorTables {
+		dimension, err := storedDimension(ctx, c, schemaName, t.name)
+		if errors.Is(err, pgx.ErrNoRows) || err == nil && dimension < 1 {
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		if err := c.Transaction(ctx, func(ctx context.Context) error {
+			return s.reconcileIndexes(ctx, c, schemaName, t.name, t.bankPrefix, t.tableIndex, dimension)
+		}); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// storedDimension is the size of the table's vector column, -1 before the first vector.
+func storedDimension(ctx context.Context, c *tx.Conn, schemaName, name string) (dimension int, err error) {
+	err = c.QueryRow(ctx, `SELECT a.atttypmod FROM pg_attribute a
+        JOIN pg_class c ON a.attrelid = c.oid JOIN pg_namespace n ON c.relnamespace = n.oid
+        WHERE n.nspname = $1 AND c.relname = $2 AND a.attname = 'embedding'`, schemaName, name).Scan(&dimension)
+	return dimension, err
 }
 
 // bankIndex hashes the bank id, which may be longer than a name or hold any character.

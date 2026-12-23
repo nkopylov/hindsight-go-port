@@ -14,6 +14,7 @@ import base64
 import hashlib
 import json
 import os
+import re
 import shlex
 import signal
 import struct
@@ -23,6 +24,7 @@ import tempfile
 import threading
 import time
 import urllib.request
+import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
@@ -148,6 +150,9 @@ class Bench:
         self.made.append(name)
         return self.url(name)
 
+    def psql_at(self, url, sql):
+        self.psql(urlsplit(url).path[1:].removeprefix(self.prefix), sql)
+
     def psql(self, name, sql, *args):
         cmd = [*shlex.split(os.environ.get("PSQL", "psql")), self.psql_url(name), "-qX", "-o", "/dev/null", "-v", "ON_ERROR_STOP=1", *args]
         subprocess.run(cmd, input=sql, text=True, check=True)
@@ -271,6 +276,80 @@ def cases(b):
             print(f"      {side}: {len(files)} of 3 knowledge-bank files left")
         if len(files) != 3 or not all("/banks/new/kb/" in l for l in files):
             b.failed.append("knowledge-bank files")
+
+    ivfflat = "CREATE INDEX idx_kbp_emb_0123456789abcdef ON kb_passages USING ivfflat (embedding vector_cosine_ops);"
+    textsearch = "ALTER TABLE kb_passages DROP COLUMN search_vector; ALTER TABLE kb_passages ADD COLUMN search_vector TEXT;"
+
+    def knowledge_template():
+        b.db("knowledge", "indexed")
+        for schema in ("public", "tenant_a"):
+            b.psql("knowledge", (HERE / "knowledge.sql").read_text(), "-v", "s=" + schema)
+
+    @case
+    def repair_knowledge():
+        knowledge_template()
+        both = ivfflat + textsearch
+        for name, args, before, extra in [
+            ("no --all", [], "", {}), ("--all", ["--all"], "", tenant), ("--all --dry-run", ["--all", "--dry-run"], "", tenant),
+            ("--schema", ["--all", "-s", "tenant_a"], "", {}), ("unknown schema", ["--all", "-s", "nosuch"], "", {}),
+            ("other backends", ["--all"], both, {}), ("other backends, dry run", ["--all", "--dry-run"], both, {}),
+            ("no text index", ["--all"], "DROP INDEX idx_kb_passages_search;", {}),
+            ("no text column", ["--all"], "ALTER TABLE kb_passages DROP COLUMN search_vector;", {}),
+            ("one index per table", ["--all"], "CREATE INDEX idx_kb_passages_embedding ON kb_passages USING ivfflat (embedding vector_cosine_ops);", {}),
+            ("no passages", ["--all"], "DELETE FROM kb_documents;" + both, {}),
+            ("one schema fails", ["--all"], "DROP TABLE kb_passage_vectors; ALTER TABLE kb_passages RENAME COLUMN embedding TO gone;" + textsearch
+             + "CREATE VIEW v AS SELECT search_vector FROM kb_passages;", tenant),
+        ]:
+            b.compare("repair-knowledge-bank, " + name, ["repair-knowledge-bank", *args], template="knowledge", before=before, **extra)
+        for dim in (3000, 5000):
+            b.compare(f"repair-knowledge-bank, {dim} dimensions", ["repair-knowledge-bank", "--all"], template="knowledge", before=f"DELETE FROM kb_documents; "
+                      f"ALTER TABLE kb_passages ALTER COLUMN embedding TYPE vector({dim}); ALTER TABLE kb_passage_vectors ALTER COLUMN embedding TYPE vector({dim});")
+        b.db("unused", "seed")
+        b.psql("unused", "INSERT INTO banks (bank_id, kind) VALUES ('k', 'knowledge');")
+        b.compare("repair-knowledge-bank, never a vector", ["repair-knowledge-bank", "--all"], template="unused")
+        for name, before in (("passages on another index", ivfflat), ("passages on another text search", textsearch), ("no text index", "DROP INDEX idx_kb_passages_search;"),
+                             ("other backends without passages", "DELETE FROM kb_documents;" + both)):
+            got = b.compare("run-db-migration, " + name, ["run-db-migration"], template="knowledge", before=before, TYPER_STANDARD_TRACEBACK="1")
+            said = {side: next((l[l.index("Cannot start: "):] for l in got[side][0][2].splitlines() if "Cannot start: " in l), "") for side in got}
+            b.report(f"run-db-migration, {name}: the refusal", [] if said["py"] == said["go"] else list(said.values()))
+
+        def repaired_by_the_other(side, url):
+            b.run("go" if side == "py" else "py", url, ["repair-knowledge-bank", "--all"])
+            return b.run(side, url, ["run-db-migration"])
+        b.compare("run-db-migration after the other's repair", [], template="knowledge", before=both, run=repaired_by_the_other)
+
+    @case
+    def knowledge():
+        """The other commands on a database with knowledge banks."""
+        knowledge_template()
+        for args in (["repair-bank", "--all"], ["repair-bank", "--bank", "kb'1"], ["repair-bank", "--all", "--attachments"], ["reembed", "-s", "public"],
+                     ["rename-bank", "--from", "kb'1", "--to", "new", "--dry-run"], ["rename-bank", "--from", "kb2", "--to", "new"], ["rename-bank", "--from", "kb2", "--to", "kb'1"]):
+            b.compare(" ".join(args) + ", with knowledge banks", args, template="knowledge")
+
+        def exported(side, url):
+            code, _, err = b.run(side, url, ["export-bank", "--bank", "kb'1", "--output", f"{side}.zip"])
+            with zipfile.ZipFile(Path(b.cwd) / f"{side}.zip") as z:
+                text = "\n".join(f"{n} {z.read(n).decode()}" for n in sorted(z.namelist()))
+            # The port's archives say that their jsonb is text (DV-63).
+            text = re.sub(r'"(\{.*?\})"', lambda m: m[1].replace('\\"', '"'), re.sub(r"20[0-9T:.-]+(Z|[+]00:00)", "NOW", text))
+            return code, re.sub(r',\s*"bank_rows_json_encoding": "\w+"', "", text), err
+        b.compare("export-bank of a knowledge bank", [], template="knowledge", run=exported)
+        repair = ["repair-knowledge-bank", "--all"]
+        b.compare("rename-bank kb2, then repair-knowledge-bank", [], template="knowledge",
+                  run=lambda s, u: [b.run(s, u, a) for a in (repair, ["rename-bank", "--from", "kb2", "--to", "new"], repair)][-1])
+        b.compare("import-bank into a knowledge bank", [], template="knowledge", run=lambda s, u: (
+            b.run(s, u, ["export-bank", "--bank", "alpha", "--output", f"{s}.zip"]), b.run(s, u, ["import-bank", "--archive", f"{s}.zip", "--target-bank", "kb2"]))[1],
+            expect=lambda p: [l for l in p if ".zip" not in l])
+
+        def restored(restores):
+            def run(side, url):
+                b.run(side, url, ["backup", f"{side}-backup.zip"])
+                b.psql_at(url, "DELETE FROM file_storage; DELETE FROM banks; DELETE FROM kb_documents;")
+                code, _, err = b.run(restores(side), url, ["restore", f"{side}-backup.zip", "--yes"])
+                return code, "", err
+            return run
+        b.compare("backup and restore of knowledge banks", [], template="knowledge", run=restored(lambda s: s))
+        b.compare("backup by the one, restore by the other", [], template="knowledge", run=restored(lambda s: "go" if s == "py" else "py"))
 
     def while_locked(url, table, start, stop):
         """Runs start while another session holds the table's rows, then stop on the process."""

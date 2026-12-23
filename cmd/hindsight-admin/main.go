@@ -1,5 +1,5 @@
 // Command hindsight-admin is the administrative CLI: backup, restore, run-db-migration, repair-bank,
-// rename-bank, export-bank, import-bank, reembed, decommission-worker, decommission-workers and worker-status.
+// repair-knowledge-bank, rename-bank, export-bank, import-bank, reembed, decommission-worker, decommission-workers and worker-status.
 package main
 
 import (
@@ -89,6 +89,9 @@ Commands:
                                              Run database migrations to the latest version.
   repair-bank (--bank ID | --all) [--schema S] [--dry-run] [--attachments]
                                              Repair vector indexes and remove orphan observations.
+  repair-knowledge-bank --all [--schema S] [--dry-run]
+                                             Move knowledge banks onto the configured backends and build
+                                             their missing vector indexes. Stop the server first.
   rename-bank --from ID --to ID [--schema S] [--dry-run]
                                              Rename a bank, keeping everything in it.
   export-bank --bank ID --output FILE [--schema S] [--include-history]
@@ -156,17 +159,18 @@ func run(argv, environ []string, stdin io.Reader, stdout, stderr io.Writer) int 
 		fn      func(context.Context, args) error
 	}
 	specs := map[string]spec{
-		"backup":               {1, []option{schemaOption}, c.backup},
-		"restore":              {1, []option{schemaOption, yesOption}, c.restore},
-		"decommission-worker":  {1, []option{schemaOption, yesOption}, c.decommissionWorker},
-		"decommission-workers": {0, []option{schemaOption, yesOption}, c.decommissionWorkers},
-		"worker-status":        {0, []option{schemaOption}, c.workerStatus},
-		"run-db-migration":     {0, migrationOptions, interruptible(c.runDBMigration)},
-		"repair-bank":          {0, repairOptions, interruptible(c.repairBank)},
-		"rename-bank":          {0, renameOptions, interruptible(c.renameBank)},
-		"export-bank":          {0, exportBankOptions, interruptible(c.exportBank)},
-		"import-bank":          {0, importBankOptions, interruptible(c.importBank)},
-		"reembed":              {0, reembedOptions, interruptible(c.reembed)},
+		"backup":                {1, []option{schemaOption}, c.backup},
+		"restore":               {1, []option{schemaOption, yesOption}, c.restore},
+		"decommission-worker":   {1, []option{schemaOption, yesOption}, c.decommissionWorker},
+		"decommission-workers":  {0, []option{schemaOption, yesOption}, c.decommissionWorkers},
+		"worker-status":         {0, []option{schemaOption}, c.workerStatus},
+		"run-db-migration":      {0, migrationOptions, interruptible(c.runDBMigration)},
+		"repair-bank":           {0, repairOptions, interruptible(c.repairBank)},
+		"repair-knowledge-bank": {0, repairKBOptions, interruptible(c.repairKnowledgeBank)},
+		"rename-bank":           {0, renameOptions, interruptible(c.renameBank)},
+		"export-bank":           {0, exportBankOptions, interruptible(c.exportBank)},
+		"import-bank":           {0, importBankOptions, interruptible(c.importBank)},
+		"reembed":               {0, reembedOptions, interruptible(c.reembed)},
 	}
 	sp, ok := specs[cmd]
 	if !ok {

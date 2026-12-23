@@ -41,14 +41,15 @@ const (
 var (
 	vectorTypmodRe = regexp.MustCompile(`\bvector\(\d+\)`)
 	// What Hindsight changes at run time once a knowledge bank exists: the size of the passage
-	// vectors, and two vector indexes per knowledge bank.
+	// vectors, and two vector indexes per knowledge bank (AlloyDB ScaNN: one per table).
 	kbVectorRe    = regexp.MustCompile(`^(column\tkb_passage(?:s|_vectors)\tembedding\tvector)\(N\)`)
-	kbBankIndexRe = regexp.MustCompile(`^index\tidx_kb[pv]_emb_[0-9a-f]{16}\t`)
+	kbBankIndexRe = regexp.MustCompile(`^index\tidx_kb(?:[pv]_emb_[0-9a-f]{16}|_passages_embedding|_passage_vectors_embedding)\t`)
 	// What `hindsight-admin reembed` adds until --finish: the column being filled, indexes on it, the
 	// index of the rows still to do and the trigger functions.
 	reembedRe = regexp.MustCompile(`^(column\t(memory_units|mental_models)\tembedding_next\t|index\thindsight_reembed_todo_|index\t[^\t]+\t.*\(embedding_next |routine\thindsight_reembed_(memory_units|mental_models)\(\)\t)`)
-	// The swap of a re-embed leaves the new embedding column at the end of its table.
-	embeddingRe = regexp.MustCompile(`^column\t(memory_units|mental_models)\tembedding\t`)
+	// The swap of a re-embed leaves the new embedding column at the end of its table, repair-knowledge-bank the
+	// new search_vector.
+	movedColumnRe = regexp.MustCompile(`^column\t(?:(memory_units|mental_models)\tembedding|kb_passages\tsearch_vector)\t`)
 	// rename-bank makes the bank_id keys deferrable while it runs; one that was killed leaves them so.
 	deferrableRe = regexp.MustCompile(`^(constraint\t.*\tFOREIGN KEY .*) DEFERRABLE$`)
 	// Lines a schema at head may lack: the FK only the first migrated schema gets (DV-03), the
@@ -231,7 +232,7 @@ func diffFingerprint(e expected, fp string) []string {
 			got = append(got, line)
 		}
 	}
-	if !slices.Equal(embeddingLast(got), embeddingLast(e.required)) {
+	if !slices.Equal(movedLast(got), movedLast(e.required)) {
 		diff = sortedDiff(e.required, got)
 		if len(diff) == 0 {
 			diff = []string{"+(same catalog lines in a different order, e.g. column positions)"}
@@ -243,17 +244,17 @@ func diffFingerprint(e expected, fp string) []string {
 	return diff
 }
 
-// embeddingLast is lines with the embedding columns after all others: their position is free.
-func embeddingLast(lines []string) []string {
-	var rest, embedding []string
+// movedLast is lines with the columns that may move after all others: their position is free.
+func movedLast(lines []string) []string {
+	var rest, moved []string
 	for _, l := range lines {
-		if embeddingRe.MatchString(l) {
-			embedding = append(embedding, l)
+		if movedColumnRe.MatchString(l) {
+			moved = append(moved, l)
 		} else {
 			rest = append(rest, l)
 		}
 	}
-	return append(rest, embedding...)
+	return append(rest, moved...)
 }
 
 func sortedDiff(want, got []string) []string {
