@@ -66,7 +66,7 @@ func utcPtr(t *time.Time) *time.Time {
 // ReadDocumentBase is the document's body and hash; nil when there is no row.
 func (s *Store) ReadDocumentBase(ctx context.Context, c *tx.Conn, bankID, documentID string) (*DocumentBase, error) {
 	var b DocumentBase
-	err := c.QueryRow(ctx, "SELECT original_text, content_hash FROM "+s.Table(ctx, "documents")+" WHERE id = $1 AND bank_id = $2",
+	err := c.Prepared(pgx.QueryExecModeExec).QueryRow(ctx, "SELECT original_text, content_hash FROM "+s.Table(ctx, "documents")+" WHERE id = $1 AND bank_id = $2",
 		documentID, bankID).Scan(&b.OriginalText, &b.ContentHash)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
@@ -81,7 +81,7 @@ func (s *Store) ReadDocumentBase(ctx context.Context, c *tx.Conn, bankID, docume
 // DocumentUpdatedAt is the document row's updated_at; nil when there is no row.
 func (s *Store) DocumentUpdatedAt(ctx context.Context, c *tx.Conn, bankID, documentID string) (*time.Time, error) {
 	var t time.Time
-	err := c.QueryRow(ctx, "SELECT updated_at FROM "+s.Table(ctx, "documents")+" WHERE id = $1 AND bank_id = $2",
+	err := c.Prepared(pgx.QueryExecModeExec).QueryRow(ctx, "SELECT updated_at FROM "+s.Table(ctx, "documents")+" WHERE id = $1 AND bank_id = $2",
 		documentID, bankID).Scan(&t)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
@@ -101,7 +101,7 @@ func (s *Store) LoadExistingChunks(ctx context.Context, c *tx.Conn, bankID, docu
 		only = "AND chunk_index = ANY($3::integer[])"
 		args = append(args, chunkIndices)
 	}
-	rows, err := c.Query(ctx, `
+	rows, err := c.Prepared(pgx.QueryExecModeExec).Query(ctx, `
         SELECT chunk_id, chunk_index, content_hash
         FROM `+s.Table(ctx, "chunks")+`
         WHERE document_id = $1 AND bank_id = $2 `+only+`
@@ -128,7 +128,7 @@ func (s *Store) LoadExistingChunks(ctx context.Context, c *tx.Conn, bankID, docu
 // chunkIndices (non-nil) limits the read to those positions.
 func (s *Store) RecoveryChunkHashes(ctx context.Context, c *tx.Conn, bankID, documentID, contentHash string, chunkIndices []int) ([]string, error) {
 	var stored *string
-	err := c.QueryRow(ctx, "SELECT content_hash FROM "+s.Table(ctx, "documents")+" WHERE id = $1 AND bank_id = $2",
+	err := c.Prepared(pgx.QueryExecModeExec).QueryRow(ctx, "SELECT content_hash FROM "+s.Table(ctx, "documents")+" WHERE id = $1 AND bank_id = $2",
 		documentID, bankID).Scan(&stored)
 	if errors.Is(err, pgx.ErrNoRows) || err == nil && (stored == nil || *stored != contentHash) {
 		return nil, nil
@@ -156,7 +156,7 @@ func (s *Store) RecoveryChunkHashes(ctx context.Context, c *tx.Conn, bankID, doc
 func (s *Store) LockDocumentForWrite(ctx context.Context, c *tx.Conn, bankID, documentID string) (*string, error) {
 	t := s.Table(ctx, "documents")
 	var h *string
-	err := c.QueryRow(ctx, "INSERT INTO "+t+" (id, bank_id, original_text, content_hash) "+
+	err := c.Prepared(pgx.QueryExecModeExec).QueryRow(ctx, "INSERT INTO "+t+" (id, bank_id, original_text, content_hash) "+
 		"VALUES ($1, $2, '', '__pending__') "+
 		"ON CONFLICT (id, bank_id) DO UPDATE SET content_hash = "+t+".content_hash "+
 		"RETURNING content_hash", documentID, bankID).Scan(&h)
@@ -166,7 +166,7 @@ func (s *Store) LockDocumentForWrite(ctx context.Context, c *tx.Conn, bankID, do
 // LockPendingDocument inserts a '__pending__' row if none exists, then row-locks the row.
 func (s *Store) LockPendingDocument(ctx context.Context, c *tx.Conn, bankID, documentID string) error {
 	t := s.Table(ctx, "documents")
-	if _, err := c.Exec(ctx, "INSERT INTO "+t+" (id, bank_id, original_text, content_hash) "+
+	if _, err := c.Prepared(pgx.QueryExecModeExec).Exec(ctx, "INSERT INTO "+t+" (id, bank_id, original_text, content_hash) "+
 		"VALUES ($1, $2, '', '__pending__') "+
 		"ON CONFLICT (id, bank_id) DO NOTHING", documentID, bankID); err != nil {
 		return err
@@ -178,7 +178,7 @@ func (s *Store) LockPendingDocument(ctx context.Context, c *tx.Conn, bankID, doc
 // LockDocumentHash row-locks the document and reads its hash; nil when there is no row.
 func (s *Store) LockDocumentHash(ctx context.Context, c *tx.Conn, bankID, documentID string) (*string, error) {
 	var h *string
-	err := c.QueryRow(ctx, "SELECT content_hash FROM "+s.Table(ctx, "documents")+" WHERE id = $1 AND bank_id = $2 FOR UPDATE",
+	err := c.Prepared(pgx.QueryExecModeExec).QueryRow(ctx, "SELECT content_hash FROM "+s.Table(ctx, "documents")+" WHERE id = $1 AND bank_id = $2 FOR UPDATE",
 		documentID, bankID).Scan(&h)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
@@ -199,7 +199,7 @@ func (s *Store) LoadDocumentChunks(ctx context.Context, c *tx.Conn, bankID, docu
 	if includeText {
 		dest = append(dest, &st.OriginalText)
 	}
-	err := c.QueryRow(ctx, "SELECT "+cols+" "+
+	err := c.Prepared(pgx.QueryExecModeExec).QueryRow(ctx, "SELECT "+cols+" "+
 		"FROM "+s.Table(ctx, "documents")+" WHERE id = $1 AND bank_id = $2", documentID, bankID).Scan(dest...)
 	switch {
 	case errors.Is(err, pgx.ErrNoRows):
@@ -217,7 +217,7 @@ func (s *Store) LoadDocumentChunks(ctx context.Context, c *tx.Conn, bankID, docu
 // CurrentDocumentHash is the document's content_hash, unlocked; nil when there is no row.
 func (s *Store) CurrentDocumentHash(ctx context.Context, c *tx.Conn, bankID, documentID string) (*string, error) {
 	var h *string
-	err := c.QueryRow(ctx, "SELECT content_hash FROM "+s.Table(ctx, "documents")+" WHERE id = $1 AND bank_id = $2",
+	err := c.Prepared(pgx.QueryExecModeExec).QueryRow(ctx, "SELECT content_hash FROM "+s.Table(ctx, "documents")+" WHERE id = $1 AND bank_id = $2",
 		documentID, bankID).Scan(&h)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
@@ -228,7 +228,7 @@ func (s *Store) CurrentDocumentHash(ctx context.Context, c *tx.Conn, bankID, doc
 // DocumentOriginalText is the document's original_text; nil when there is no row or no text.
 func (s *Store) DocumentOriginalText(ctx context.Context, c *tx.Conn, bankID, documentID string) (*string, error) {
 	var t *string
-	err := c.QueryRow(ctx, "SELECT original_text FROM "+s.Table(ctx, "documents")+" WHERE id = $1 AND bank_id = $2",
+	err := c.Prepared(pgx.QueryExecModeExec).QueryRow(ctx, "SELECT original_text FROM "+s.Table(ctx, "documents")+" WHERE id = $1 AND bank_id = $2",
 		documentID, bankID).Scan(&t)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
@@ -239,7 +239,7 @@ func (s *Store) DocumentOriginalText(ctx context.Context, c *tx.Conn, bankID, do
 // CountDocumentMemories is how many memory units the document owns.
 func (s *Store) CountDocumentMemories(ctx context.Context, c *tx.Conn, bankID, documentID string) (int64, error) {
 	var n *int64
-	err := c.QueryRow(ctx, "SELECT COUNT(*) FROM "+s.Table(ctx, "memory_units")+" WHERE bank_id = $1 AND document_id = $2",
+	err := c.Prepared(pgx.QueryExecModeExec).QueryRow(ctx, "SELECT COUNT(*) FROM "+s.Table(ctx, "memory_units")+" WHERE bank_id = $1 AND document_id = $2",
 		bankID, documentID).Scan(&n)
 	if err != nil || n == nil {
 		return 0, err
@@ -269,7 +269,7 @@ func (s *Store) DeleteDocumentUnits(ctx context.Context, c *tx.Conn, bankID, doc
 	if err := s.lockMemoriesForDelete(ctx, c, bankID, "document_id = $2", documentID); err != nil {
 		return err
 	}
-	_, err := c.Exec(ctx, "DELETE FROM "+s.Table(ctx, "memory_units")+" WHERE document_id = $1 AND bank_id = $2", documentID, bankID)
+	_, err := c.Prepared(pgx.QueryExecModeExec).Exec(ctx, "DELETE FROM "+s.Table(ctx, "memory_units")+" WHERE document_id = $1 AND bank_id = $2", documentID, bankID)
 	return err
 }
 
@@ -286,7 +286,7 @@ func (s *Store) DeleteDocumentForReplace(ctx context.Context, c *tx.Conn, bankID
 		return nil, err
 	}
 	var created *time.Time
-	err := c.QueryRow(ctx, "DELETE FROM "+s.Table(ctx, "documents")+" WHERE id = $1 AND bank_id = $2 RETURNING created_at",
+	err := c.Prepared(pgx.QueryExecModeExec).QueryRow(ctx, "DELETE FROM "+s.Table(ctx, "documents")+" WHERE id = $1 AND bank_id = $2 RETURNING created_at",
 		documentID, bankID).Scan(&created)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
@@ -301,7 +301,7 @@ func (s *Store) UpsertDocumentRow(ctx context.Context, c *tx.Conn, bankID, docum
 	if documentTags == nil {
 		documentTags = []string{}
 	}
-	_, err := c.Exec(ctx, `
+	_, err := c.Prepared(pgx.QueryExecModeExec).Exec(ctx, `
         INSERT INTO `+s.Table(ctx, "documents")+` (id, bank_id, original_text, content_hash, retain_params, tags, created_at, updated_at)
         VALUES ($1, $2, $3, $4, $5, $6, COALESCE($7, NOW()), NOW())
         ON CONFLICT (id, bank_id) DO UPDATE
@@ -321,16 +321,16 @@ func (s *Store) SyncDocumentAttachments(ctx context.Context, c *tx.Conn, bankID,
 	att := s.Table(ctx, "attachments")
 	var err error
 	if len(referenced) > 0 {
-		_, err = c.Exec(ctx, "DELETE FROM "+att+" "+
+		_, err = c.Prepared(pgx.QueryExecModeExec).Exec(ctx, "DELETE FROM "+att+" "+
 			"WHERE bank_id = $1 AND document_id = $2 AND NOT (short_id = ANY($3::text[]))", bankID, documentID, referenced)
 	} else {
-		_, err = c.Exec(ctx, "DELETE FROM "+att+" WHERE bank_id = $1 AND document_id = $2", bankID, documentID)
+		_, err = c.Prepared(pgx.QueryExecModeExec).Exec(ctx, "DELETE FROM "+att+" WHERE bank_id = $1 AND document_id = $2", bankID, documentID)
 	}
 	if err != nil {
 		return err
 	}
 	for _, r := range restated {
-		if _, err := c.Exec(ctx, "UPDATE "+att+" SET filename = $4 "+
+		if _, err := c.Prepared(pgx.QueryExecModeExec).Exec(ctx, "UPDATE "+att+" SET filename = $4 "+
 			"WHERE bank_id = $1 AND document_id = $2 AND short_id = $3", bankID, documentID, r[0], r[1]); err != nil {
 			return err
 		}
@@ -368,7 +368,7 @@ func (s *Store) DeleteChunks(ctx context.Context, c *tx.Conn, bankID string, chu
 	if err := s.lockMemoriesForDelete(ctx, c, bankID, "chunk_id = ANY($2::text[])", chunkIDs); err != nil {
 		return err
 	}
-	if _, err := c.Exec(ctx, `
+	if _, err := c.Prepared(pgx.QueryExecModeExec).Exec(ctx, `
         WITH target_units AS MATERIALIZED (
             SELECT id
             FROM `+mu+`
@@ -404,7 +404,7 @@ func (s *Store) DeleteChunks(ctx context.Context, c *tx.Conn, bankID string, chu
         `, chunkIDs, bankID); err != nil {
 		return err
 	}
-	_, err := c.Exec(ctx, `
+	_, err := c.Prepared(pgx.QueryExecModeExec).Exec(ctx, `
         WITH ordered_chunks AS MATERIALIZED (
             SELECT chunk_id
             FROM `+ch+`
@@ -431,7 +431,7 @@ type ChunkRows struct {
 // same bank; a row of another bank fails the write with ChunkIDOwnedByAnotherBankError.
 func (s *Store) BulkUpsertChunks(ctx context.Context, c *tx.Conn, r ChunkRows) error {
 	table := s.Table(ctx, "chunks")
-	rows, err := c.Query(ctx, `
+	rows, err := c.Prepared(pgx.QueryExecModeExec).Query(ctx, `
             INSERT INTO `+table+` (chunk_id, document_id, bank_id, chunk_text, chunk_index, content_hash)
             SELECT * FROM unnest($1::text[], $2::text[], $3::text[], $4::text[], $5::integer[], $6::text[])
             ON CONFLICT (chunk_id) DO UPDATE SET
@@ -470,7 +470,7 @@ func (s *Store) BulkUpsertChunks(ctx context.Context, c *tx.Conn, r ChunkRows) e
 // UnitEmbeddings are (id, embedding as pgvector text, fact_type) of the bank's units in unitIDs,
 // by id.
 func (s *Store) UnitEmbeddings(ctx context.Context, c *tx.Conn, bankID string, unitIDs []string) ([]Record, error) {
-	rows, err := c.Query(ctx, `
+	rows, err := c.Prepared(pgx.QueryExecModeExec).Query(ctx, `
         SELECT id::text, embedding::text, fact_type
         FROM `+s.Table(ctx, "memory_units")+`
         WHERE bank_id = $1 AND id = ANY($2::uuid[])
@@ -529,7 +529,7 @@ func (s *Store) InsertFactsBatch(ctx context.Context, c *tx.Conn, bankID string,
 		svCol = ", search_vector"
 		svVal = ",\n                    " + searchVector
 	}
-	rows, err := c.Query(ctx, `
+	rows, err := c.Prepared(pgx.QueryExecModeExec).Query(ctx, `
             WITH input_data AS (
                 SELECT * FROM unnest(
                     $2::text[], $3::vector[], $4::timestamptz[], $5::timestamptz[], $6::timestamptz[], $7::timestamptz[],

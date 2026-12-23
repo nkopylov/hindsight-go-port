@@ -59,6 +59,43 @@ func (c *Conn) Query(ctx context.Context, sql string, args ...any) (pgx.Rows, er
 	return &boundRows{Rows: rows, cancel: cancel}, nil
 }
 
+// DirectKey is set in a connection's CustomData when it talks to its own server process, not to a
+// pooler: only there does a prepared statement stay where it was made.
+const DirectKey = "hindsight.direct"
+
+// Prepared runs statements that the server keeps parsed on this connection. After a few runs it may
+// also keep one plan for all values, so use it only for rows found by id, never for a search whose
+// index depends on the bank, nor where equal rows come in the order the plan gives them.
+type Prepared struct {
+	c    *Conn
+	mode pgx.QueryExecMode
+}
+
+// Prepared falls back to otherwise behind a pooler.
+func (c *Conn) Prepared(otherwise pgx.QueryExecMode) Prepared {
+	if c.raw.PgConn().CustomData()[DirectKey] != nil {
+		return Prepared{c, pgx.QueryExecModeCacheStatement}
+	}
+	return Prepared{c, otherwise}
+}
+
+func (p Prepared) args(args []any) []any { return append([]any{p.mode}, args...) }
+
+// Exec is Conn.Exec.
+func (p Prepared) Exec(ctx context.Context, sql string, args ...any) (pgconn.CommandTag, error) {
+	return p.c.Exec(ctx, sql, p.args(args)...)
+}
+
+// Query is Conn.Query.
+func (p Prepared) Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error) {
+	return p.c.Query(ctx, sql, p.args(args)...)
+}
+
+// QueryRow is Conn.QueryRow.
+func (p Prepared) QueryRow(ctx context.Context, sql string, args ...any) pgx.Row {
+	return p.c.QueryRow(ctx, sql, p.args(args)...)
+}
+
 // SendBatch sends b as one pipeline and discards its results.
 func (c *Conn) SendBatch(ctx context.Context, b *pgx.Batch) error {
 	ctx, cancel := c.bound(ctx)

@@ -11,6 +11,8 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/jackc/pgx/v5"
+
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/db/fq"
@@ -289,7 +291,7 @@ func hasCapacity(reserved []queue.Reservation, shared int) bool {
 func (p *Poller) scanActive(ctx context.Context, c *tx.Conn) (bool, error) {
 	if p.routine == nil {
 		var installed bool
-		if err := c.QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM pg_proc p "+
+		if err := c.Prepared(pgx.QueryExecModeExec).QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM pg_proc p "+
 			"JOIN pg_namespace n ON p.pronamespace = n.oid "+
 			"WHERE n.nspname = $1 AND p.proname = $2)", "public", "schemas_with_pending_work").Scan(&installed); err != nil {
 			return false, err
@@ -297,7 +299,7 @@ func (p *Poller) scanActive(ctx context.Context, c *tx.Conn) (bool, error) {
 		p.routine = &installed
 	}
 	if *p.routine {
-		rows, err := c.Query(ctx, "SELECT * FROM public.schemas_with_pending_work()")
+		rows, err := c.Prepared(pgx.QueryExecModeExec).Query(ctx, "SELECT * FROM public.schemas_with_pending_work()")
 		if err != nil {
 			return false, err
 		}
@@ -317,7 +319,7 @@ func (p *Poller) scanActive(ctx context.Context, c *tx.Conn) (bool, error) {
 		return found, rows.Err()
 	}
 	var has bool
-	err := c.QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM "+p.table()+" "+
+	err := c.Prepared(pgx.QueryExecModeExec).QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM "+p.table()+" "+
 		"WHERE status = 'pending' AND task_payload IS NOT NULL LIMIT 1)").Scan(&has)
 	return err == nil && has, nil
 }

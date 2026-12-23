@@ -7,6 +7,8 @@ import (
 	"slices"
 	"time"
 
+	"github.com/jackc/pgx/v5"
+
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 )
 
@@ -25,7 +27,7 @@ func (s *Store) BulkInsertLinks(ctx context.Context, c *tx.Conn, r LinkRows, ban
 		// A later chunk can need an id below one an earlier chunk holds: take every endpoint first.
 		all := slices.Concat(r.From, r.To)
 		slices.Sort(all)
-		if _, err := c.Exec(ctx, "SELECT id FROM "+mu+" WHERE id = ANY($1::uuid[]) ORDER BY id FOR KEY SHARE", slices.Compact(all)); err != nil {
+		if _, err := c.Prepared(pgx.QueryExecModeExec).Exec(ctx, "SELECT id FROM "+mu+" WHERE id = ANY($1::uuid[]) ORDER BY id FOR KEY SHARE", slices.Compact(all)); err != nil {
 			return err
 		}
 	}
@@ -42,7 +44,7 @@ func (s *Store) BulkInsertLinks(ctx context.Context, c *tx.Conn, r LinkRows, ban
 			}
 		}
 		slices.Sort(referenced)
-		if _, err := c.Exec(ctx, `
+		if _, err := c.Prepared(pgx.QueryExecModeExec).Exec(ctx, `
                 WITH locked AS (
                     SELECT id FROM `+mu+`
                     WHERE id = ANY($7::uuid[])
@@ -69,7 +71,7 @@ func (s *Store) BulkInsertLinks(ctx context.Context, c *tx.Conn, r LinkRows, ban
 // FetchUnitDates are (id, event_date, fact_type) of the units among unitIDs (only canonical
 // lowercase UUID text matches), in temporal tie-key order (RP-3a).
 func (s *Store) FetchUnitDates(ctx context.Context, c *tx.Conn, unitIDs []string) ([]Record, error) {
-	rows, err := c.Query(ctx, `
+	rows, err := c.Prepared(pgx.QueryExecModeExec).Query(ctx, `
             SELECT id, event_date, fact_type
             FROM `+s.Table(ctx, "memory_units")+`
             WHERE id = ANY(
@@ -96,7 +98,7 @@ func (s *Store) FetchTemporalNeighbors(ctx context.Context, c *tx.Conn, bankID s
 	out := []Record{}
 	for start := 0; start < len(unitIDs); start += batchSize {
 		end := min(start+batchSize, len(unitIDs))
-		rows, err := c.Query(ctx, `
+		rows, err := c.Prepared(pgx.QueryExecModeExec).Query(ctx, `
                 SELECT from_id, id, event_date, time_diff_hours FROM (
                     SELECT src.unit_id::text AS from_id, combined.*,
                            ROW_NUMBER() OVER (

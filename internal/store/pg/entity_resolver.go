@@ -46,7 +46,7 @@ type EntityCooccurrenceStat struct {
 // HasPgTrgm reports whether the pg_trgm extension is installed.
 func (s *Store) HasPgTrgm(ctx context.Context, c *tx.Conn) (bool, error) {
 	var ok bool
-	err := c.QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM pg_extension WHERE extname = 'pg_trgm')").Scan(&ok)
+	err := c.Prepared(pgx.QueryExecModeExec).QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM pg_extension WHERE extname = 'pg_trgm')").Scan(&ok)
 	return ok, err
 }
 
@@ -75,7 +75,7 @@ func scanCandidates(rows pgx.Rows, err error, withKind bool) ([]EntityCandidate,
 
 // ProbeExactEntities is the exact case-insensitive lookup of texts, with each row's entity_kind.
 func (s *Store) ProbeExactEntities(ctx context.Context, c *tx.Conn, bankID string, texts []string) ([]EntityCandidate, error) {
-	rows, err := c.Query(ctx, `
+	rows, err := c.Prepared(pgx.QueryExecModeExec).Query(ctx, `
                         SELECT e.id, e.canonical_name, e.metadata, e.last_seen, e.mention_count,
                                e.entity_kind, q.query_text
                         FROM unnest($2::text[]) AS q(query_text)
@@ -110,7 +110,7 @@ func (s *Store) ProbeTrigramEntities(ctx context.Context, c *tx.Conn, bankID str
 
 // EntityCooccurrencePairs are the co-occurrence rows touching any of ids.
 func (s *Store) EntityCooccurrencePairs(ctx context.Context, c *tx.Conn, ids []string) ([][2]string, error) {
-	rows, err := c.Query(ctx, `
+	rows, err := c.Prepared(pgx.QueryExecModeExec).Query(ctx, `
                     SELECT ec.entity_id_1, ec.entity_id_2
                     FROM `+s.Table(ctx, "entity_cooccurrences")+` ec
                     WHERE ec.entity_id_1 = ANY($1::uuid[])
@@ -134,7 +134,7 @@ func (s *Store) EntityCooccurrencePairs(ctx context.Context, c *tx.Conn, ids []s
 // BulkInsertEntities inserts the names that do not exist yet (mention_count 0, first/last seen
 // the date or now()) and maps LOWER(canonical_name) of each inserted row to its id.
 func (s *Store) BulkInsertEntities(ctx context.Context, c *tx.Conn, bankID string, names []string, dates []*time.Time, kinds []string) (map[string]string, error) {
-	rows, err := c.Query(ctx, `
+	rows, err := c.Prepared(pgx.QueryExecModeExec).Query(ctx, `
             INSERT INTO `+s.Table(ctx, "entities")+` (bank_id, canonical_name, first_seen, last_seen, mention_count, entity_kind)
             SELECT $1, name, COALESCE(event_date, now()), COALESCE(event_date, now()), 0, kind
             FROM unnest($2::text[], $3::timestamptz[], $4::text[]) AS t(name, event_date, kind)
@@ -162,7 +162,7 @@ func (s *Store) BulkInsertEntities(ctx context.Context, c *tx.Conn, bankID strin
 // FetchMissingEntityIDs returns the bank's entities whose lowercased name equals that of one of
 // names, each with the input name it matched.
 func (s *Store) FetchMissingEntityIDs(ctx context.Context, c *tx.Conn, bankID string, names []string) ([]MissingEntity, error) {
-	rows, err := c.Query(ctx, `
+	rows, err := c.Prepared(pgx.QueryExecModeExec).Query(ctx, `
             SELECT e.id, e.canonical_name, LOWER(e.canonical_name) AS name_lower, inputs.input_name
             FROM `+s.Table(ctx, "entities")+` e
             JOIN (
@@ -192,7 +192,7 @@ func (s *Store) FetchMissingEntityIDs(ctx context.Context, c *tx.Conn, bankID st
 // re-creates the ones already deleted, with their resolved name and kind.
 func (s *Store) BulkReassertEntities(ctx context.Context, c *tx.Conn, bankID string, ids, names, kinds []string) error {
 	table := s.Table(ctx, "entities")
-	_, err := c.Exec(ctx, `
+	_, err := c.Prepared(pgx.QueryExecModeExec).Exec(ctx, `
             WITH locked AS (
                 SELECT id FROM `+table+`
                 WHERE id = ANY($2::uuid[])
@@ -210,7 +210,7 @@ func (s *Store) BulkReassertEntities(ctx context.Context, c *tx.Conn, bankID str
 
 // BulkInsertUnitEntities inserts the (unit, entity) postings, existing ones ignored.
 func (s *Store) BulkInsertUnitEntities(ctx context.Context, c *tx.Conn, unitIDs, entityIDs []string) error {
-	_, err := c.Exec(ctx, `
+	_, err := c.Prepared(pgx.QueryExecModeExec).Exec(ctx, `
             INSERT INTO `+s.Table(ctx, "unit_entities")+` (unit_id, entity_id)
             SELECT u, e FROM unnest($1::uuid[], $2::uuid[]) AS t(u, e)
             ON CONFLICT DO NOTHING
@@ -264,6 +264,6 @@ func (s *Store) FlushEntityCooccurrences(ctx context.Context, c *tx.Conn, pairs 
 
 // LockEntitiesForUpdate locks the entities ids, ascending, FOR NO KEY UPDATE.
 func (s *Store) LockEntitiesForUpdate(ctx context.Context, c *tx.Conn, ids []string) error {
-	_, err := c.Exec(ctx, "SELECT id FROM "+s.Table(ctx, "entities")+" WHERE id = ANY($1::uuid[]) ORDER BY id FOR NO KEY UPDATE", ids)
+	_, err := c.Prepared(pgx.QueryExecModeExec).Exec(ctx, "SELECT id FROM "+s.Table(ctx, "entities")+" WHERE id = ANY($1::uuid[]) ORDER BY id FOR NO KEY UPDATE", ids)
 	return err
 }

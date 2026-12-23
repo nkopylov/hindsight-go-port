@@ -90,9 +90,9 @@ type Pool struct {
 
 const (
 	descriptionCacheCapacity = 128
+	statementCacheCapacity   = 64
 
-	directKey = "hindsight.direct"
-	retryKey  = "hindsight.retry_settings"
+	retryKey = "hindsight.retry_settings"
 )
 
 // Open creates the pool and checks that a connection can be made.
@@ -108,7 +108,7 @@ func Open(ctx context.Context, opts Options) (*Pool, error) {
 	cfg.MinConns = int32(opts.MinSize)
 	cfg.MaxConns = int32(opts.MaxSize)
 	cfg.ConnConfig.DefaultQueryExecMode = pgx.QueryExecModeExec
-	cfg.ConnConfig.StatementCacheCapacity = 0
+	cfg.ConnConfig.StatementCacheCapacity = statementCacheCapacity
 	cfg.ConnConfig.DescriptionCacheCapacity = descriptionCacheCapacity
 	if opts.AcquireTimeout > 0 {
 		cfg.ConnConfig.ConnectTimeout = opts.AcquireTimeout
@@ -125,7 +125,7 @@ func Open(ctx context.Context, opts Options) (*Pool, error) {
 	}
 	if opts.SetupOnAcquire || p.appName != "" {
 		cfg.PrepareConn = func(ctx context.Context, c *pgx.Conn) (bool, error) {
-			if c.PgConn().CustomData()[directKey] != nil {
+			if c.PgConn().CustomData()[tx.DirectKey] != nil {
 				return true, nil
 			}
 			if err := p.setup(ctx, c, opts.SetupOnAcquire); err != nil {
@@ -177,7 +177,7 @@ func (p *Pool) markDirect(ctx context.Context, c *pgx.Conn) error {
 		return err
 	}
 	if pid == c.PgConn().PID() && c.PgConn().CustomData()[retryKey] == nil {
-		c.PgConn().CustomData()[directKey] = true
+		c.PgConn().CustomData()[tx.DirectKey] = true
 	}
 	return nil
 }
