@@ -2,11 +2,13 @@ package admin
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"slices"
 	"strings"
 
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
+	"github.com/nkopylov/hindsight-go-port/internal/filestore"
 )
 
 // fileRefs are the columns that hold the keys of a bank's stored files. Hindsight deletes an
@@ -34,8 +36,9 @@ type FilesElsewhereError struct {
 }
 
 func (e *FilesElsewhereError) Error() string {
-	return fmt.Sprintf("%d stored file(s) are not in this database (the first: %s). If they are in S3, GCS or Azure, "+
-		"run this command with Hindsight's own hindsight-admin; nothing was changed. If their bytes are lost, "+
+	return fmt.Sprintf("%d stored file(s) are not in this database (the first: %s). If they are in S3, set "+
+		"HINDSIGHT_API_FILE_STORAGE_TYPE=s3 and its settings; if they are in GCS or Azure, run this command with Hindsight's "+
+		"own hindsight-admin. Nothing was changed. If their bytes are lost, "+
 		"set HINDSIGHT_API_FILE_STORAGE_TYPE=native to go on without them", e.Files, e.First)
 }
 
@@ -84,22 +87,34 @@ func refuseMissing(refs []fileRef) error {
 // moveBankFiles re-keys the files the bank's rows name from one prefix to the other, points the
 // rows at them and deletes what is left under the old prefix (export and import archives). A row
 // whose file has no bytes keeps its key and is returned in lost. bankID is the id the rows have now.
-func moveBankFiles(ctx context.Context, c *tx.Conn, schema, bankID, oldPrefix, newPrefix string) (moved int64, lost []string, err error) {
+// Files in bucket, if it is not nil, are only copied: the caller deletes the old ones after the commit.
+func moveBankFiles(ctx context.Context, c *tx.Conn, bucket *filestore.S3, schema, bankID, oldPrefix, newPrefix string) (moved int64, lost []string, err error) {
 	refs, err := bankFileRefs(ctx, c, schema, bankID, oldPrefix)
 	if err != nil {
 		return 0, nil, err
 	}
 	var from, to []string
-	for _, r := range refs {
+	for i, r := range refs {
+		target := newPrefix + strings.TrimPrefix(r.key, oldPrefix)
+		if bucket != nil {
+			if i > 0 && refs[i-1].key == r.key {
+				continue
+			}
+			var missing *filestore.NotFoundError
+			err := bucket.Copy(ctx, r.key, target)
+			if r.stored = err == nil; err != nil && !errors.As(err, &missing) {
+				return 0, nil, err
+			}
+		}
 		if !r.stored {
 			lost = append(lost, r.key)
 			continue
 		}
 		from = append(from, r.key)
-		to = append(to, newPrefix+strings.TrimPrefix(r.key, oldPrefix))
+		to = append(to, target)
 	}
 	files := storeTable(schema, "file_storage")
-	if len(from) > 0 {
+	if len(from) > 0 && bucket == nil {
 		// Leftovers of an earlier bank of the new id would collide.
 		if _, err := c.Exec(ctx, "DELETE FROM "+files+" WHERE starts_with(storage_key, $1) AND (storage_key = ANY($2::text[]) OR "+
 			chunkBase+" = ANY($2::text[]))", newPrefix, to); err != nil {
@@ -110,6 +125,8 @@ func moveBankFiles(ctx context.Context, c *tx.Conn, schema, bankID, oldPrefix, n
 			newPrefix, oldPrefix, from); err != nil {
 			return 0, nil, err
 		}
+	}
+	if len(from) > 0 {
 		for _, r := range fileRefs {
 			n, err := c.RowsAffected(ctx, "UPDATE "+storeTable(schema, r.table)+" SET "+r.column+" = $1::text || substr("+r.column+
 				", length($2::text) + 1) WHERE bank_id = $3 AND "+r.column+" = ANY($4::text[])", newPrefix, oldPrefix, bankID, from)
@@ -118,6 +135,9 @@ func moveBankFiles(ctx context.Context, c *tx.Conn, schema, bankID, oldPrefix, n
 			}
 			moved += n
 		}
+	}
+	if bucket != nil {
+		return moved, lost, nil
 	}
 	_, err = c.Exec(ctx, "DELETE FROM "+files+" WHERE starts_with(storage_key, $1)", oldPrefix)
 	return moved, lost, err

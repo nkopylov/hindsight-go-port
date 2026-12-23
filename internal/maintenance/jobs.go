@@ -18,6 +18,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/fq"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/filestore"
 	"github.com/nkopylov/hindsight-go-port/internal/operations/submit"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
@@ -579,5 +580,6 @@ func (l *Loop) sweepBank(ctx context.Context, schema, bankID string, after, befo
 		return 0, err
 	}
 	defer c.Release()
-	return attachments.Reclaim(ctx, c.Conn, schema, bankID, after, before, false)
+	bucket, _ := l.Engine.Files.(*filestore.S3)
+	return attachments.Reclaim(ctx, c.Conn, bucket, schema, bankID, after, before, false)
 }

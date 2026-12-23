@@ -22,6 +22,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pg0"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
+	"github.com/nkopylov/hindsight-go-port/internal/filestore"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/errmap"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/handlers"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/agentcli"
@@ -307,7 +308,8 @@ func runWorker(args, environ []string, stdout, stderr io.Writer) int {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return 1
 	}
-	if err := errors.Join(checkModels(cfg, allow)...); err != nil {
+	_, err = filestore.Check(&cfg.Static, environ)
+	if err := errors.Join(append(checkModels(cfg, allow), err)...); err != nil {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return exitStartup
 	}

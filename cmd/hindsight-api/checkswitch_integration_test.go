@@ -5,6 +5,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"net/http"
 	"strings"
 	"testing"
 
@@ -12,6 +13,7 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/db/dbtest"
 	"github.com/nkopylov/hindsight-go-port/internal/db/schema"
+	"github.com/nkopylov/hindsight-go-port/internal/filestore/s3test"
 )
 
 const switchDim = 1536
@@ -85,8 +87,23 @@ func TestCheckSwitchDatabase(t *testing.T) {
 	want(code, out, 1, "STOP  tasks wait in the queue that would fail here: knowledge_ingest (1), vector_index_maintenance (1). Let Hindsight finish them", "solve the 1 STOP")
 	exec(`DELETE FROM async_operations`)
 
+	code, out = check("HINDSIGHT_API_FILE_STORAGE_TYPE=azure")
+	want(code, out, 0, `LOSE  files in "azure" storage (0 attachments and documents)`)
+	bucket := s3test.New(t)
+	code, out = check(bucket.Environ()...)
+	want(code, out, 0, "ok    files are kept in S3; there is none yet to try the bucket with")
+	exec(`INSERT INTO attachments (bank_id, document_id, short_id, storage_key, media_type, byte_size, attachment_hash) VALUES ('a', 'd', 's', 'k', 'image/png', 1, 'h')`)
+	code, out = check(bucket.Environ()...)
+	want(code, out, 0, "the file k is not in the bucket. Files stored before the change to S3 stay in Postgres")
+	bucket.Put("k", "x")
+	code, out = check(append(bucket.Environ(), "AWS_PROXY_URL=http://p")...)
+	want(code, out, 0, "ok    the S3 bucket with 1 attachments and documents can be read", "AWS_PROXY_URL set without effect")
+	bucket.Before = func(w http.ResponseWriter, _ *http.Request) bool { w.WriteHeader(http.StatusForbidden); return true }
+	code, out = check(bucket.Environ()...)
+	want(code, out, 1, "STOP  the S3 bucket with 1 attachments and documents cannot be read: The operation lacked the necessary privileges")
 	code, out = check("HINDSIGHT_API_FILE_STORAGE_TYPE=s3")
-	want(code, out, 0, `LOSE  files in "s3" storage (0 attachments)`)
+	want(code, out, 1, "HINDSIGHT_API_FILE_STORAGE_S3_BUCKET is required for S3 storage")
+	exec(`DELETE FROM attachments`)
 
 	exec(`INSERT INTO memory_units (bank_id, text, event_date, fact_type, embedding) VALUES ('a', 'x', now(), 'world', array_fill(0.1, ARRAY[1536])::vector)`)
 	code, out = check("HINDSIGHT_API_EMBEDDINGS_PROVIDER=local")

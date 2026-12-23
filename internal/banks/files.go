@@ -3,7 +3,6 @@ package banks
 import (
 	"context"
 	"fmt"
-	"github.com/nkopylov/hindsight-go-port/internal/db/like"
 	"log/slog"
 	"strings"
 )
@@ -33,33 +32,17 @@ func (s *Service) bankStoragePrefix(ctx context.Context, bankID string) string {
 	return StoragePrefix(s.e.Names.Schema(ctx), bankID)
 }
 
-func likePattern(prefix string) string {
-	return like.Escape(prefix)
-}
-
 // DeleteFilesQuietly removes stored files whose rows are already gone: every key under the
-// prefixes, then each key with its chunk rows. Failures are logged, never returned.
+// prefixes, then each key. Failures are logged, never returned.
 func (s *Service) DeleteFilesQuietly(ctx context.Context, keys, prefixes []string) {
-	if s.e.Config.Static.FileStorageType != "native" {
-		return
-	}
-	table := s.e.Names.Table(ctx, "file_storage")
-	run := func(sql, what string, args ...any) {
-		c, err := s.acquire(ctx)
-		if err == nil {
-			_, err = c.Exec(ctx, sql, args...)
-			c.Release()
-		}
-		if err != nil {
-			slog.WarnContext(ctx, what+": "+err.Error())
-		}
-	}
 	for _, p := range prefixes {
-		run("DELETE FROM "+table+" WHERE storage_key LIKE $1 ESCAPE '!'",
-			"Could not delete stored files under "+p+"; rows are gone", likePattern(p)+"%")
+		if _, err := s.e.Files.DeletePrefix(ctx, p); err != nil {
+			slog.WarnContext(ctx, "Could not delete stored files under "+p+"; rows are gone: "+err.Error())
+		}
 	}
 	for _, k := range keys {
-		run("DELETE FROM "+table+" WHERE storage_key = $1 OR storage_key LIKE $2 ESCAPE '!'",
-			"Could not delete stored file "+k+"; row is gone", k, likePattern(k+"#chunk=")+"%")
+		if err := s.e.Files.Delete(ctx, k); err != nil {
+			slog.WarnContext(ctx, "Could not delete stored file "+k+"; row is gone: "+err.Error())
+		}
 	}
 }

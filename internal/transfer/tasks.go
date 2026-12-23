@@ -4,7 +4,6 @@ import (
 	"context"
 	"io"
 	"os"
-	"strings"
 
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
@@ -66,8 +65,11 @@ func (s *Service) storeExport(ctx context.Context, bankID, operationID, filename
 	if err := <-stored; err != nil {
 		return err
 	}
-	return s.recordResult(ctx, operationID, object("storage_key", key,
-		"download_url", "/v1/default/files/download/"+strings.ReplaceAll(key, "%", "%25"), "byte_size", out.n, "filename", filename))
+	url, err := s.Engine.Files.DownloadURL(ctx, key)
+	if err != nil {
+		return err
+	}
+	return s.recordResult(ctx, operationID, object("storage_key", key, "download_url", url, "byte_size", out.n, "filename", filename))
 }
 
 // RunExportDocuments runs an export_documents task.

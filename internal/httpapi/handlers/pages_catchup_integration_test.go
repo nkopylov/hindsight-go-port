@@ -73,13 +73,13 @@ func newLexRig(t *testing.T) *webhookRig {
 	return r
 }
 
-func newLexServer(t *testing.T) (*webhookRig, *Server) {
+func newLexServer(t *testing.T, extraEnv ...string) (*webhookRig, *Server) {
 	t.Helper()
 	url := webhookDB(t)
-	env := []string{"HINDSIGHT_API_DATABASE_URL=" + url, "HINDSIGHT_API_EMBEDDINGS_PROVIDER=openai",
+	env := append([]string{"HINDSIGHT_API_DATABASE_URL=" + url, "HINDSIGHT_API_EMBEDDINGS_PROVIDER=openai",
 		"HINDSIGHT_API_EMBEDDINGS_OPENAI_API_KEY=dummy", "HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL=" + lexEmbeddings(t),
 		"HINDSIGHT_API_EMBEDDINGS_OPENAI_DIMENSIONS=1536", "HINDSIGHT_API_RERANKER_PROVIDER=rrf",
-		"HINDSIGHT_API_LLM_API_KEY=dummy", "HINDSIGHT_API_LLM_BASE_URL=http://127.0.0.1:1/v1"}
+		"HINDSIGHT_API_LLM_API_KEY=dummy", "HINDSIGHT_API_LLM_BASE_URL=http://127.0.0.1:1/v1"}, extraEnv...)
 	cfg, err := config.Load(env)
 	if err != nil {
 		t.Fatal(err)

@@ -75,6 +75,10 @@ func openEnv(t *testing.T) *env {
 		// Above the similarity of the unrelated seed texts: HNSW finds those neighbours in some runs only, with either side.
 		"HINDSIGHT_API_SEMANTIC_LINK_MIN_SIMILARITY=0.75",
 	}
+	if s3 := os.Getenv("HS_S3_URL"); s3 != "" {
+		environ = append(environ, "HINDSIGHT_API_FILE_STORAGE_TYPE=s3", "HINDSIGHT_API_FILE_STORAGE_S3_BUCKET=hs-test", "HINDSIGHT_API_FILE_STORAGE_S3_ENDPOINT="+s3,
+			"HINDSIGHT_API_FILE_STORAGE_S3_ACCESS_KEY_ID=test_access_key", "HINDSIGHT_API_FILE_STORAGE_S3_SECRET_ACCESS_KEY=test_secret_key")
+	}
 	cfg, err := config.Load(environ)
 	if err != nil {
 		t.Fatal(err)
@@ -269,7 +273,10 @@ func (v *env) export(side, typ string, payload map[string]any) []byte {
 	data, err := v.svc.Engine.Files.Get(context.Background(), key)
 	v.check(err)
 	wantName := map[string]string{"export_documents": "src-documents.zip", "export_bank": "src-bank.zip"}[typ]
-	if md["download_url"] != "/v1/default/files/download/"+key || md["byte_size"] != float64(len(data)) || md["filename"] != wantName || len(md) != 4 {
+	url, err := v.svc.Engine.Files.DownloadURL(context.Background(), key)
+	v.check(err)
+	unsigned, _, _ := strings.Cut(url, "&X-Amz-Date=")
+	if !strings.HasPrefix(md["download_url"].(string), unsigned) || md["byte_size"] != float64(len(data)) || md["filename"] != wantName || len(md) != 4 {
 		v.Errorf("%s %s result: %v", side, typ, md)
 	}
 	return data

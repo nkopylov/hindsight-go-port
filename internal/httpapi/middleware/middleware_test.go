@@ -179,3 +179,14 @@ func TestDisconnect(t *testing.T) {
 		}
 	}
 }
+
+func TestGZipStreamsWhatItLeavesAlone(t *testing.T) {
+	w := httptest.NewRecorder()
+	GZip(1)(http.HandlerFunc(func(rw http.ResponseWriter, _ *http.Request) {
+		rw.Header().Set("Content-Type", "application/zip")
+		_, _ = rw.Write([]byte("one"))
+		if w.Body.String() != "one" || w.Header().Get("Content-Type") != "application/zip" {
+			t.Errorf("held back: %q, %v", w.Body, w.Header())
+		}
+	})).ServeHTTP(w, httptest.NewRequest("GET", "/", nil))
+}

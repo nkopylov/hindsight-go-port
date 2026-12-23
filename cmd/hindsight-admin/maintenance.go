@@ -22,6 +22,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/pg0"
 	dbschema "github.com/nkopylov/hindsight-go-port/internal/db/schema"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
+	"github.com/nkopylov/hindsight-go-port/internal/filestore"
 )
 
 const envFileStorageType = "HINDSIGHT_API_FILE_STORAGE_TYPE"
@@ -105,19 +106,23 @@ func (c *cli) schemas(cfg *config.Config, a args) ([]string, error) {
 	return out, nil
 }
 
-// fileStorage refuses stored files outside the database. lost: the operator says they are in the
-// database, so a file without bytes is lost.
-func (c *cli) fileStorage(cfg *config.Config, command string) (lost bool, err error) {
+// fileStorage is the bucket of the stored files, nil if they are in the database, and refuses files elsewhere. lost: the
+// operator says they are in the database, so a file without bytes is lost.
+func (c *cli) fileStorage(cfg *config.Config, command string) (bucket *filestore.S3, lost bool, err error) {
 	s := &cfg.Static
 	if s.FileStorageExtension != nil && *s.FileStorageExtension != "" {
-		return false, fmt.Errorf("%s handles files stored in PostgreSQL only, and HINDSIGHT_API_FILE_STORAGE_EXTENSION is set; "+
+		return nil, false, fmt.Errorf("%s handles files stored in PostgreSQL or S3 only, and HINDSIGHT_API_FILE_STORAGE_EXTENSION is set; "+
 			"run this command with Hindsight's own hindsight-admin. Nothing was changed", command)
 	}
-	if s.FileStorageType != "native" {
-		return false, fmt.Errorf("%s handles files stored in PostgreSQL only, and %s=%s; "+
-			"run this command with Hindsight's own hindsight-admin. Nothing was changed", command, envFileStorageType, s.FileStorageType)
+	switch s.FileStorageType {
+	case "native":
+		return nil, slices.Contains(c.environ, envFileStorageType+"=native"), nil
+	case "s3":
+		bucket, err = filestore.OpenS3(s, c.environ)
+		return bucket, false, err
 	}
-	return slices.Contains(c.environ, envFileStorageType+"=native"), nil
+	return nil, false, fmt.Errorf("%s handles files stored in PostgreSQL or S3 only, and %s=%s; "+
+		"run this command with Hindsight's own hindsight-admin. Nothing was changed", command, envFileStorageType, s.FileStorageType)
 }
 
 func (c *cli) runDBMigration(ctx context.Context, a args) error {
@@ -170,7 +175,7 @@ func (c *cli) repairBank(ctx context.Context, a args) error {
 		MinRows: cfg.Static.VectorIndexMinRows, Now: clock.Real{}.Now(), Out: c.out, ErrOut: c.errOut,
 	}
 	if o.Attachments {
-		if o.FilesLost, err = c.fileStorage(cfg, "repair-bank --attachments"); err != nil {
+		if o.Bucket, o.FilesLost, err = c.fileStorage(cfg, "repair-bank --attachments"); err != nil {
 			return err
 		}
 	}
@@ -288,7 +293,7 @@ func (c *cli) renameBank(ctx context.Context, a args) error {
 	if o.Schema == "" {
 		o.Schema = baseSchema(cfg)
 	}
-	if o.FilesLost, err = c.fileStorage(cfg, "rename-bank"); err != nil {
+	if o.Bucket, o.FilesLost, err = c.fileStorage(cfg, "rename-bank"); err != nil {
 		return err
 	}
 	c.echo("Renaming bank '%s' -> '%s' in schema '%s'...", from, to, o.Schema)

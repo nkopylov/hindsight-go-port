@@ -1,5 +1,5 @@
-// Package filestore keeps files in the file_storage table, in the layout of Hindsight's
-// PostgreSQLFileStorage: one row per file, or 4 MiB chunk rows and a manifest row.
+// Package filestore keeps the files of the banks: in Postgres or in S3, in the layout of Hindsight's
+// engine/storage.
 package filestore
 
 import (
@@ -10,10 +10,13 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"os"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
 
+	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/db/fq"
 	"github.com/nkopylov/hindsight-go-port/internal/db/like"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
@@ -35,26 +38,93 @@ type manifest struct {
 	ChunkSize  int    `json:"chunk_size"`
 }
 
-// Store reads and writes the files of the tenant schema in the context.
-type Store struct {
-	pool        *pool.Pool
-	names       fq.Names
-	storageType string
-	slowAcquire time.Duration
+// Store reads and writes files. A key without a file is a *NotFoundError, except to Delete.
+type Store interface {
+	Put(ctx context.Context, key string, data []byte) error
+	PutStream(ctx context.Context, key string, r io.Reader) error
+	Get(ctx context.Context, key string) ([]byte, error)
+	GetMany(ctx context.Context, keys []string) (map[string][]byte, error)
+	CopyTo(ctx context.Context, key string, w io.Writer) error
+	Size(ctx context.Context, key string) (int64, error)
+	Delete(ctx context.Context, key string) error
+	DeletePrefix(ctx context.Context, prefix string) (int64, error)
+	// DownloadURL is where a client gets the file: a path of this server or an address that needs no key of it.
+	DownloadURL(ctx context.Context, key string) (string, error)
 }
 
-// New returns the store; every call on it fails if storageType is not "native", the only one here.
-func New(p *pool.Pool, names fq.Names, storageType string, slowAcquire time.Duration) *Store {
-	return &Store{pool: p, names: names, storageType: storageType, slowAcquire: slowAcquire}
+// Open returns the store the settings and the AWS_ variables of the process ask for. If there is none, every call on
+// it fails with the reason; Check tells it before.
+func Open(cfg *config.StaticConfig, p *pool.Pool, names fq.Names) Store {
+	db := New(p, names, time.Duration(cfg.DBPoolSlowAcquireThresholdSeconds*float64(time.Second)))
+	switch cfg.FileStorageType {
+	case "native":
+	case "s3":
+		s, warnings, err := newS3(cfg, os.Environ())
+		for _, w := range warnings {
+			slog.Warn(w)
+		}
+		if err == nil {
+			slog.Info(fmt.Sprintf("Initialized S3 file storage: bucket=%s, region=%s, endpoint=%s", s.bucket, s.region, s.endpoint))
+			return s
+		}
+		db.unusable = err
+	case "gcs", "azure":
+		db.unusable = fmt.Errorf("file storage %q is not supported by this server: only native (Postgres) and s3 are", cfg.FileStorageType)
+	default:
+		db.unusable = unknownType(cfg.FileStorageType)
+	}
+	return db
+}
+
+// OpenS3 returns the bucket the settings and the AWS_ variables in environ name. It sends no request.
+func OpenS3(cfg *config.StaticConfig, environ []string) (*S3, error) {
+	s, _, err := newS3(cfg, environ)
+	return s, err
+}
+
+// Check is why the server cannot start with these settings, and a warning for each AWS_ variable that has no effect.
+func Check(cfg *config.StaticConfig, environ []string) (warnings []string, err error) {
+	switch cfg.FileStorageType {
+	case "native", "gcs", "azure":
+		return nil, nil
+	case "s3":
+		_, warnings, err = newS3(cfg, environ)
+		return warnings, err
+	}
+	return nil, unknownType(cfg.FileStorageType)
+}
+
+func unknownType(t string) error {
+	return fmt.Errorf("Unknown storage type: %s. Supported: 'native', 's3', 'gcs', 'azure'. "+ //nolint:staticcheck // Hindsight's text
+		"External backends load through HINDSIGHT_API_FILE_STORAGE_EXTENSION.", t)
+}
+
+// Postgres keeps the files of the tenant schema in the context in its file_storage table: one row per file, or 4 MiB
+// chunk rows and a manifest row.
+type Postgres struct {
+	pool        *pool.Pool
+	names       fq.Names
+	slowAcquire time.Duration
+	unusable    error // fails every call
+}
+
+// New returns the files of the database.
+func New(p *pool.Pool, names fq.Names, slowAcquire time.Duration) *Postgres {
+	return &Postgres{pool: p, names: names, slowAcquire: slowAcquire}
+}
+
+// DownloadURL is the download route of this server, which asks for its key.
+func (s *Postgres) DownloadURL(_ context.Context, key string) (string, error) {
+	return "/v1/default/files/download/" + strings.ReplaceAll(key, "%", "%25"), s.unusable
 }
 
 func chunkKey(key string, i int) string { return fmt.Sprintf("%s#chunk=%06d", key, i) }
 
-func (s *Store) table(ctx context.Context) string { return s.names.Table(ctx, "file_storage") }
+func (s *Postgres) table(ctx context.Context) string { return s.names.Table(ctx, "file_storage") }
 
-func (s *Store) with(ctx context.Context, fn func(c *pool.Conn) error) error {
-	if s.storageType != "native" {
-		return fmt.Errorf("file storage %q is not supported by this server: only native (Postgres) is", s.storageType)
+func (s *Postgres) with(ctx context.Context, fn func(c *pool.Conn) error) error {
+	if s.unusable != nil {
+		return s.unusable
 	}
 	c, err := s.pool.AcquireWithRetry(ctx, s.slowAcquire)
 	if err != nil {
@@ -64,7 +134,7 @@ func (s *Store) with(ctx context.Context, fn func(c *pool.Conn) error) error {
 	return fn(c)
 }
 
-func (s *Store) upsert(ctx context.Context, c *pool.Conn, key string, data []byte) error {
+func (s *Postgres) upsert(ctx context.Context, c *pool.Conn, key string, data []byte) error {
 	if data == nil {
 		data = []byte{}
 	}
@@ -87,7 +157,7 @@ func parseManifest(ctx context.Context, key string, data []byte) *manifest {
 }
 
 // probe is the length of the key's row and, for a chunked file, its manifest.
-func (s *Store) probe(ctx context.Context, c *pool.Conn, key string) (int64, *manifest, error) {
+func (s *Postgres) probe(ctx context.Context, c *pool.Conn, key string) (int64, *manifest, error) {
 	var length int64
 	var head []byte
 	err := c.QueryRow(ctx, "SELECT length(data), substring(data from 1 for $2) FROM "+s.table(ctx)+" WHERE storage_key = $1",
@@ -106,7 +176,7 @@ func (s *Store) probe(ctx context.Context, c *pool.Conn, key string) (int64, *ma
 }
 
 // drop deletes the chunk rows of key and, unless keepKey, its own row. It reports whether key existed.
-func (s *Store) drop(ctx context.Context, c *pool.Conn, key string, keepKey bool) (bool, error) {
+func (s *Postgres) drop(ctx context.Context, c *pool.Conn, key string, keepKey bool) (bool, error) {
 	_, m, err := s.probe(ctx, c, key)
 	var missing *NotFoundError
 	if errors.As(err, &missing) {
@@ -131,7 +201,7 @@ func (s *Store) drop(ctx context.Context, c *pool.Conn, key string, keepKey bool
 }
 
 // Put stores data under key, replacing what was there.
-func (s *Store) Put(ctx context.Context, key string, data []byte) error {
+func (s *Postgres) Put(ctx context.Context, key string, data []byte) error {
 	return s.with(ctx, func(c *pool.Conn) error {
 		if _, err := s.drop(ctx, c, key, true); err != nil {
 			return err
@@ -141,7 +211,7 @@ func (s *Store) Put(ctx context.Context, key string, data []byte) error {
 }
 
 // PutStream stores what r yields, holding one chunk in memory and no connection while r is read.
-func (s *Store) PutStream(ctx context.Context, key string, r io.Reader) (err error) {
+func (s *Postgres) PutStream(ctx context.Context, key string, r io.Reader) (err error) {
 	if err := s.with(ctx, func(c *pool.Conn) error {
 		_, err := s.drop(ctx, c, key, true)
 		return err
@@ -198,7 +268,7 @@ func (s *Store) PutStream(ctx context.Context, key string, r io.Reader) (err err
 }
 
 // Get is the whole file.
-func (s *Store) Get(ctx context.Context, key string) ([]byte, error) {
+func (s *Postgres) Get(ctx context.Context, key string) ([]byte, error) {
 	var data []byte
 	err := s.with(ctx, func(c *pool.Conn) error {
 		return c.QueryRow(ctx, "SELECT data FROM "+s.table(ctx)+" WHERE storage_key = $1", key).Scan(&data)
@@ -217,7 +287,7 @@ func (s *Store) Get(ctx context.Context, key string) ([]byte, error) {
 }
 
 // GetMany is every key's file, read in one statement; a chunked one is then put together by Get.
-func (s *Store) GetMany(ctx context.Context, keys []string) (map[string][]byte, error) {
+func (s *Postgres) GetMany(ctx context.Context, keys []string) (map[string][]byte, error) {
 	found := map[string][]byte{}
 	if len(keys) == 0 {
 		return found, nil
@@ -257,7 +327,7 @@ func (s *Store) GetMany(ctx context.Context, keys []string) (map[string][]byte, 
 
 // CopyTo writes the file to w at most 4 MiB at a time. A missing key is a *NotFoundError before
 // the first write.
-func (s *Store) CopyTo(ctx context.Context, key string, w io.Writer) error {
+func (s *Postgres) CopyTo(ctx context.Context, key string, w io.Writer) error {
 	var length int64
 	var m *manifest
 	if err := s.with(ctx, func(c *pool.Conn) (err error) {
@@ -297,7 +367,7 @@ func (s *Store) CopyTo(ctx context.Context, key string, w io.Writer) error {
 }
 
 // Size is the file's length in bytes.
-func (s *Store) Size(ctx context.Context, key string) (int64, error) {
+func (s *Postgres) Size(ctx context.Context, key string) (int64, error) {
 	var size int64
 	err := s.with(ctx, func(c *pool.Conn) error {
 		n, m, err := s.probe(ctx, c, key)
@@ -311,7 +381,7 @@ func (s *Store) Size(ctx context.Context, key string) (int64, error) {
 }
 
 // Delete removes the file; a missing one is logged.
-func (s *Store) Delete(ctx context.Context, key string) error {
+func (s *Postgres) Delete(ctx context.Context, key string) error {
 	return s.with(ctx, func(c *pool.Conn) error {
 		found, err := s.drop(ctx, c, key, false)
 		if err == nil && !found {
@@ -322,7 +392,7 @@ func (s *Store) Delete(ctx context.Context, key string) error {
 }
 
 // DeletePrefix removes every row whose key starts with prefix and counts them.
-func (s *Store) DeletePrefix(ctx context.Context, prefix string) (int64, error) {
+func (s *Postgres) DeletePrefix(ctx context.Context, prefix string) (int64, error) {
 	var n int64
 	err := s.with(ctx, func(c *pool.Conn) (err error) {
 		n, err = c.RowsAffected(ctx, "DELETE FROM "+s.table(ctx)+" WHERE storage_key LIKE $1 ESCAPE '!'", like.Escape(prefix)+"%")

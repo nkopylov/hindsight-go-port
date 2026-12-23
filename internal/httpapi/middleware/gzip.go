@@ -22,29 +22,43 @@ var excludedContentTypes = map[string]bool{
 }
 
 type bufferWriter struct {
+	w      http.ResponseWriter
 	header http.Header
 	status int
+	direct bool // the response goes to w as it comes
 	body   bytes.Buffer
 }
 
 func (b *bufferWriter) Header() http.Header { return b.header }
 
 func (b *bufferWriter) WriteHeader(code int) {
-	if b.status == 0 {
-		b.status = code
+	if b.status != 0 {
+		return
+	}
+	b.status = code
+	if b.direct = passThrough(b); b.direct {
+		b.send()
 	}
 }
 
+func (b *bufferWriter) send() {
+	for k, v := range b.header {
+		b.w.Header()[k] = v
+	}
+	b.w.WriteHeader(b.status)
+}
+
 func (b *bufferWriter) Write(p []byte) (int, error) {
-	if b.status == 0 {
-		b.status = http.StatusOK
+	b.WriteHeader(http.StatusOK)
+	if b.direct {
+		return b.w.Write(p)
 	}
 	return b.body.Write(p)
 }
 
 // GZip compresses complete responses of at least minSize bytes when Accept-Encoding
 // contains "gzip"; such a response gets "Vary: Accept-Encoding" whether or not it is compressed.
-// A response that already has Content-Encoding, a 206 and excluded media types pass untouched. A
+// A response that already has Content-Encoding, a 206 and excluded media types pass untouched, as they are written. A
 // negative minSize turns the middleware off.
 func GZip(minSize int) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
@@ -52,13 +66,14 @@ func GZip(minSize int) func(http.Handler) http.Handler {
 			return next
 		}
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			buf := &bufferWriter{header: http.Header{}}
+			buf := &bufferWriter{w: w, header: http.Header{}}
 			next.ServeHTTP(buf, r)
-			if buf.status == 0 {
-				buf.status = http.StatusOK
+			buf.WriteHeader(http.StatusOK)
+			if buf.direct {
+				return
 			}
 			body := buf.body.Bytes()
-			if !passThrough(buf) && len(body) >= minSize {
+			if len(body) >= minSize {
 				addVary(buf.header, "Accept-Encoding")
 				if strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") {
 					var z bytes.Buffer
@@ -72,10 +87,7 @@ func GZip(minSize int) func(http.Handler) http.Handler {
 					buf.header.Set("Content-Length", strconv.Itoa(len(body)))
 				}
 			}
-			for k, v := range buf.header {
-				w.Header()[k] = v
-			}
-			w.WriteHeader(buf.status)
+			buf.send()
 			_, _ = w.Write(body)
 		})
 	}

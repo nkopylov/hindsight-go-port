@@ -34,6 +34,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/dotenv"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/filestore"
 	"github.com/nkopylov/hindsight-go-port/internal/graphmaint"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/handlers"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/middleware"
@@ -206,7 +207,8 @@ func run(args, environ []string, stderr io.Writer) int {
 		return 1
 	}
 
-	if err := errors.Join(checkModels(cfg, allow)...); err != nil {
+	_, err = filestore.Check(&cfg.Static, environ)
+	if err := errors.Join(append(checkModels(cfg, allow), err)...); err != nil {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return exitStartup
 	}
