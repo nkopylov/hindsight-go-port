@@ -4471,7 +4471,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"test\"]}"
@@ -4481,7 +4481,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"]}"
@@ -4491,7 +4491,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"where?\"]}"
@@ -4565,7 +4565,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"test\"]}"
@@ -4575,7 +4575,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"]}"
@@ -4585,7 +4585,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"where?\"]}"
@@ -4645,7 +4645,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"test\"]}"
@@ -4655,7 +4655,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"]}"
@@ -4665,7 +4665,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"]}"
@@ -4722,7 +4722,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"test\"]}"
@@ -4732,7 +4732,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"]}"
@@ -4773,7 +4773,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"test\"]}"
@@ -4783,7 +4783,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"]}"
@@ -4793,7 +4793,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"]}"
@@ -4803,7 +4803,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"]}"
@@ -4875,7 +4875,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"test\"]}"
@@ -4885,7 +4885,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"]}"
@@ -4926,7 +4926,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"test\"]}"
@@ -4936,7 +4936,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"]}"
@@ -4996,7 +4996,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"test\"]}"
@@ -5006,7 +5006,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"passage: Anna \\\"\", \"passage: \\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\"]}"
@@ -5016,7 +5016,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"query: where?\"]}"
@@ -5100,7 +5100,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"test\"]}"
@@ -5110,7 +5110,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"]}"
@@ -5120,7 +5120,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"]}"
@@ -5130,7 +5130,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"]}"
@@ -5140,7 +5140,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"where?\"]}"
@@ -5150,7 +5150,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"where?\"]}"
@@ -5255,7 +5255,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"test\"]}"
@@ -5276,7 +5276,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"test\"]}"
@@ -5286,7 +5286,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"test\"]}"
@@ -5296,7 +5296,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"test\"]}"
@@ -5306,7 +5306,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"test\"]}"
@@ -5316,7 +5316,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"test\"]}"
@@ -5342,7 +5342,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"test\"]}"
@@ -5387,7 +5387,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"test\"]}"
@@ -5397,7 +5397,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"test\"]}"
@@ -5407,7 +5407,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"]}"
@@ -5417,7 +5417,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"where?\"]}"
@@ -5484,7 +5484,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"test\"]}"
@@ -5494,7 +5494,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"]}"
@@ -5542,7 +5542,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"test\"]}"
@@ -5552,7 +5552,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"]}"
@@ -5562,7 +5562,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"]}"
@@ -5637,7 +5637,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"]}"
@@ -5648,7 +5648,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"where?\"]}"
@@ -5723,7 +5723,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"]}"
@@ -5734,7 +5734,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"where?\"]}"
@@ -5795,7 +5795,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"]}"
@@ -5806,7 +5806,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"]}"
@@ -5864,7 +5864,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"]}"
@@ -5906,7 +5906,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"]}"
@@ -5917,7 +5917,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"]}"
@@ -5928,7 +5928,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"]}"
@@ -6001,7 +6001,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"]}"
@@ -6043,7 +6043,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"]}"
@@ -6104,7 +6104,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"passage: Anna \\\"\", \"passage: \\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\"]}"
@@ -6115,7 +6115,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"query: where?\"]}"
@@ -6200,7 +6200,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"]}"
@@ -6211,7 +6211,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"]}"
@@ -6222,7 +6222,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"]}"
@@ -6233,7 +6233,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"where?\"]}"
@@ -6244,7 +6244,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"where?\"]}"
@@ -6355,7 +6355,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"]}"
@@ -6404,7 +6404,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"]}"
@@ -6415,7 +6415,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"]}"
@@ -6471,7 +6471,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"a\"]}"
@@ -6531,7 +6531,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-embed-vl-1b-v2\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"], \"input_type\": \"passage\", \"dimensions\": 2, \"encoding_format\": \"float\", \"truncate\": \"END\"}"
@@ -6542,7 +6542,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-embed-vl-1b-v2\", \"input\": [\"where?\"], \"input_type\": \"query\", \"dimensions\": 2, \"encoding_format\": \"float\", \"truncate\": \"END\"}"
@@ -6617,7 +6617,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-embed-vl-1b-v2\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"], \"input_type\": \"passage\", \"dimensions\": 2, \"encoding_format\": \"float\", \"truncate\": \"END\"}"
@@ -6628,7 +6628,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-embed-vl-1b-v2\", \"input\": [\"where?\"], \"input_type\": \"query\", \"dimensions\": 2, \"encoding_format\": \"float\", \"truncate\": \"END\"}"
@@ -6689,7 +6689,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-embed-vl-1b-v2\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"], \"input_type\": \"passage\", \"dimensions\": 2, \"encoding_format\": \"float\", \"truncate\": \"END\"}"
@@ -6700,7 +6700,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-embed-vl-1b-v2\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"], \"input_type\": \"passage\", \"dimensions\": 2, \"encoding_format\": \"float\", \"truncate\": \"END\"}"
@@ -6758,7 +6758,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-embed-vl-1b-v2\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"], \"input_type\": \"passage\", \"dimensions\": 2, \"encoding_format\": \"float\", \"truncate\": \"END\"}"
@@ -6800,7 +6800,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-embed-vl-1b-v2\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"], \"input_type\": \"passage\", \"dimensions\": 2, \"encoding_format\": \"float\", \"truncate\": \"END\"}"
@@ -6811,7 +6811,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-embed-vl-1b-v2\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"], \"input_type\": \"passage\", \"dimensions\": 2, \"encoding_format\": \"float\", \"truncate\": \"END\"}"
@@ -6822,7 +6822,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-embed-vl-1b-v2\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"], \"input_type\": \"passage\", \"dimensions\": 2, \"encoding_format\": \"float\", \"truncate\": \"END\"}"
@@ -6895,7 +6895,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-embed-vl-1b-v2\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"], \"input_type\": \"passage\", \"dimensions\": 2, \"encoding_format\": \"float\", \"truncate\": \"END\"}"
@@ -6937,7 +6937,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-embed-vl-1b-v2\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"], \"input_type\": \"passage\", \"dimensions\": 2, \"encoding_format\": \"float\", \"truncate\": \"END\"}"
@@ -6998,7 +6998,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-embed-vl-1b-v2\", \"input\": [\"Anna \\\"1\\\" \", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"], \"input_type\": \"passage\", \"dimensions\": 2, \"encoding_format\": \"float\", \"truncate\": \"END\"}"
@@ -7009,7 +7009,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-embed-vl-1b-v2\", \"input\": [\"where?\"], \"input_type\": \"query\", \"dimensions\": 2, \"encoding_format\": \"float\", \"truncate\": \"END\"}"
@@ -7094,7 +7094,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-embed-vl-1b-v2\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"], \"input_type\": \"passage\", \"dimensions\": 2, \"encoding_format\": \"float\", \"truncate\": \"END\"}"
@@ -7105,7 +7105,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-embed-vl-1b-v2\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"], \"input_type\": \"passage\", \"dimensions\": 2, \"encoding_format\": \"float\", \"truncate\": \"END\"}"
@@ -7116,7 +7116,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-embed-vl-1b-v2\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"], \"input_type\": \"passage\", \"dimensions\": 2, \"encoding_format\": \"float\", \"truncate\": \"END\"}"
@@ -7127,7 +7127,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-embed-vl-1b-v2\", \"input\": [\"where?\"], \"input_type\": \"query\", \"dimensions\": 2, \"encoding_format\": \"float\", \"truncate\": \"END\"}"
@@ -7138,7 +7138,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-embed-vl-1b-v2\", \"input\": [\"where?\"], \"input_type\": \"query\", \"dimensions\": 2, \"encoding_format\": \"float\", \"truncate\": \"END\"}"
@@ -7249,7 +7249,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-embed-vl-1b-v2\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"], \"input_type\": \"passage\", \"dimensions\": 2, \"encoding_format\": \"float\", \"truncate\": \"END\"}"
@@ -7298,7 +7298,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-embed-vl-1b-v2\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"], \"input_type\": \"passage\", \"dimensions\": 2, \"encoding_format\": \"float\", \"truncate\": \"END\"}"
@@ -7309,7 +7309,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-embed-vl-1b-v2\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"], \"input_type\": \"passage\", \"dimensions\": 2, \"encoding_format\": \"float\", \"truncate\": \"END\"}"
@@ -7377,7 +7377,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-embed-vl-1b-v2\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"], \"input_type\": \"passage\", \"dimensions\": 2, \"encoding_format\": \"float\", \"truncate\": \"END\"}"
@@ -7503,7 +7503,7 @@
     "path": "/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"test\"]}"
@@ -7541,7 +7541,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-embed-vl-1b-v2\", \"input\": [\"one two three four\"], \"input_type\": \"passage\", \"dimensions\": 2, \"encoding_format\": \"float\", \"truncate\": \"END\"}"
@@ -7552,7 +7552,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"small\", \"input\": [\"one two\"], \"input_type\": \"query\", \"dimensions\": 2, \"encoding_format\": \"float\", \"truncate\": \"END\"}"
@@ -7616,7 +7616,7 @@
     "path": "/main/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"test\"]}"
@@ -7627,7 +7627,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-embed-vl-1b-v2\", \"input\": [\"a\"], \"input_type\": \"passage\", \"dimensions\": 2, \"encoding_format\": \"float\", \"truncate\": \"END\"}"
@@ -7637,7 +7637,7 @@
     "path": "/main/embeddings",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"text-embedding-3-small\", \"input\": [\"q: b\"]}"
@@ -8160,7 +8160,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"zembed-1\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"], \"input_type\": \"document\", \"dimensions\": 1280, \"encoding_format\": \"float\"}",
@@ -8172,7 +8172,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"zembed-1\", \"input\": [\"where?\"], \"input_type\": \"query\", \"dimensions\": 1280, \"encoding_format\": \"float\"}",
@@ -8246,7 +8246,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"zembed-1\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"], \"input_type\": \"document\", \"dimensions\": 1280, \"encoding_format\": \"float\"}",
@@ -8258,7 +8258,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"zembed-1\", \"input\": [\"where?\"], \"input_type\": \"query\", \"dimensions\": 1280, \"encoding_format\": \"float\"}",
@@ -8314,7 +8314,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"zembed-1\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"], \"input_type\": \"document\", \"dimensions\": 1280, \"encoding_format\": \"float\"}",
@@ -8326,7 +8326,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"zembed-1\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"], \"input_type\": \"document\", \"dimensions\": 1280, \"encoding_format\": \"float\"}",
@@ -8385,7 +8385,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"zembed-1\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"], \"input_type\": \"document\", \"dimensions\": 1280, \"encoding_format\": \"float\"}",
@@ -8428,7 +8428,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"zembed-1\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"], \"input_type\": \"document\", \"dimensions\": 1280, \"encoding_format\": \"float\"}",
@@ -8440,7 +8440,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"zembed-1\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"], \"input_type\": \"document\", \"dimensions\": 1280, \"encoding_format\": \"float\"}",
@@ -8452,7 +8452,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"zembed-1\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"], \"input_type\": \"document\", \"dimensions\": 1280, \"encoding_format\": \"float\"}",
@@ -8526,7 +8526,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"zembed-1\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"], \"input_type\": \"document\", \"dimensions\": 1280, \"encoding_format\": \"float\"}",
@@ -8569,7 +8569,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"zembed-1\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"], \"input_type\": \"document\", \"dimensions\": 1280, \"encoding_format\": \"float\"}",
@@ -8623,7 +8623,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"zembed-1\", \"input\": [\"Anna \\\"1\\\" \", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"], \"input_type\": \"document\", \"dimensions\": 1280, \"encoding_format\": \"float\"}",
@@ -8635,7 +8635,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"zembed-1\", \"input\": [\"where?\"], \"input_type\": \"query\", \"dimensions\": 1280, \"encoding_format\": \"float\"}",
@@ -8713,7 +8713,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"zembed-1\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"], \"input_type\": \"document\", \"dimensions\": 1280, \"encoding_format\": \"float\"}",
@@ -8725,7 +8725,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"zembed-1\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"], \"input_type\": \"document\", \"dimensions\": 1280, \"encoding_format\": \"float\"}",
@@ -8737,7 +8737,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"zembed-1\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"], \"input_type\": \"document\", \"dimensions\": 1280, \"encoding_format\": \"float\"}",
@@ -8749,7 +8749,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"zembed-1\", \"input\": [\"where?\"], \"input_type\": \"query\", \"dimensions\": 1280, \"encoding_format\": \"float\"}",
@@ -8761,7 +8761,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"zembed-1\", \"input\": [\"where?\"], \"input_type\": \"query\", \"dimensions\": 1280, \"encoding_format\": \"float\"}",
@@ -8873,7 +8873,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"zembed-1\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"], \"input_type\": \"document\", \"dimensions\": 1280, \"encoding_format\": \"float\"}",
@@ -8923,7 +8923,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"zembed-1\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"], \"input_type\": \"document\", \"dimensions\": 1280, \"encoding_format\": \"float\"}",
@@ -8935,7 +8935,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"zembed-1\", \"input\": [\"Anna \\\"1\\\" \\ud83e\\udde0\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\\n\"], \"input_type\": \"document\", \"dimensions\": 1280, \"encoding_format\": \"float\"}",
@@ -8992,7 +8992,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"zembed-1\", \"input\": [\"a\"], \"input_type\": \"document\", \"dimensions\": 1280, \"encoding_format\": \"float\"}",
@@ -9034,7 +9034,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"zembed-1\", \"input\": [\"a\"], \"input_type\": \"document\", \"dimensions\": 1280, \"encoding_format\": \"base64\", \"latency\": \"fast\"}",
@@ -9088,7 +9088,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"zembed-1\", \"input\": [\"a\"], \"input_type\": \"document\", \"dimensions\": 1280, \"encoding_format\": \"float\"}"
@@ -9099,7 +9099,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "accept": "*/*"
     },
     "body": "{\"model\": \"zembed-1\", \"input\": [\"b\"], \"input_type\": \"document\", \"dimensions\": 1280, \"encoding_format\": \"float\"}"

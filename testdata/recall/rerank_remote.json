@@ -22,7 +22,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"qwen3-rerank\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2, \"return_documents\": false, \"instruct\": \"rank \\u00e9\"}",
     "origin": "https://dashscope.aliyuncs.com"
@@ -77,7 +77,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"qwen3-rerank\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2, \"return_documents\": false, \"instruct\": \"rank \\u00e9\"}",
     "origin": "https://dashscope.aliyuncs.com"
@@ -127,7 +127,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "x-hindsight-bank-id": "family"
     },
     "body": "{\"model\": \"qwen3-rerank\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2, \"return_documents\": false, \"instruct\": \"rank \\u00e9\"}",
@@ -187,7 +187,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"qwen3-rerank\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2, \"return_documents\": false, \"instruct\": \"rank \\u00e9\"}",
     "origin": "https://dashscope.aliyuncs.com"
@@ -242,7 +242,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"qwen3-rerank\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2, \"return_documents\": false, \"instruct\": \"rank \\u00e9\"}",
     "origin": "https://dashscope.aliyuncs.com"
@@ -253,7 +253,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"qwen3-rerank\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2, \"return_documents\": false, \"instruct\": \"rank \\u00e9\"}",
     "origin": "https://dashscope.aliyuncs.com"
@@ -322,7 +322,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"return_documents\": false, \"top_n\": 2}"
    },
@@ -332,7 +332,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"qwen3-rerank\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2, \"return_documents\": false, \"instruct\": \"rank \\u00e9\"}",
     "origin": "https://dashscope.aliyuncs.com"
@@ -420,7 +420,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"qwen3-rerank\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2, \"return_documents\": false, \"instruct\": \"rank \\u00e9\"}",
     "origin": "https://dashscope.aliyuncs.com"
@@ -475,7 +475,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"qwen3-rerank\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2, \"return_documents\": false, \"instruct\": \"rank \\u00e9\"}",
     "origin": "https://dashscope.aliyuncs.com"
@@ -521,7 +521,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"qwen3-rerank\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2, \"return_documents\": false, \"instruct\": \"rank \\u00e9\"}",
     "origin": "https://dashscope.aliyuncs.com"
@@ -567,7 +567,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"qwen3-rerank\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2, \"return_documents\": false, \"instruct\": \"rank \\u00e9\"}",
     "origin": "https://dashscope.aliyuncs.com"
@@ -617,7 +617,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"qwen3-rerank\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2, \"return_documents\": false, \"instruct\": \"rank \\u00e9\"}",
     "origin": "https://dashscope.aliyuncs.com"
@@ -676,7 +676,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"qwen3-rerank\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2, \"return_documents\": false, \"instruct\": \"rank \\u00e9\"}",
     "origin": "https://dashscope.aliyuncs.com"
@@ -687,7 +687,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"qwen3-rerank\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2, \"return_documents\": false, \"instruct\": \"rank \\u00e9\"}",
     "origin": "https://dashscope.aliyuncs.com"
@@ -698,7 +698,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"qwen3-rerank\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2, \"return_documents\": false, \"instruct\": \"rank \\u00e9\"}",
     "origin": "https://dashscope.aliyuncs.com"
@@ -709,7 +709,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"qwen3-rerank\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2, \"return_documents\": false, \"instruct\": \"rank \\u00e9\"}",
     "origin": "https://dashscope.aliyuncs.com"
@@ -819,7 +819,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"qwen3-rerank\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2, \"return_documents\": false, \"instruct\": \"rank \\u00e9\"}",
     "origin": "https://dashscope.aliyuncs.com"
@@ -883,7 +883,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"qwen3-rerank\", \"query\": \"a\", \"documents\": [\"1\", \"2\", \"3\", \"5\"], \"top_n\": 4, \"return_documents\": false, \"instruct\": \"rank \\u00e9\"}",
     "origin": "https://dashscope.aliyuncs.com"
@@ -894,7 +894,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"qwen3-rerank\", \"query\": \"b\", \"documents\": [\"4\"], \"top_n\": 1, \"return_documents\": false, \"instruct\": \"rank \\u00e9\"}",
     "origin": "https://dashscope.aliyuncs.com"
@@ -980,7 +980,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"gte-rerank-v2\", \"input\": {\"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"]}, \"parameters\": {\"top_n\": 2}}"
    }
@@ -1034,7 +1034,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"gte-rerank-v2\", \"input\": {\"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"]}, \"parameters\": {\"top_n\": 2}}"
    }
@@ -1083,7 +1083,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "x-hindsight-bank-id": "family"
     },
     "body": "{\"model\": \"gte-rerank-v2\", \"input\": {\"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"]}, \"parameters\": {\"top_n\": 2}}"
@@ -1142,7 +1142,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"gte-rerank-v2\", \"input\": {\"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"]}, \"parameters\": {\"top_n\": 2}}"
    }
@@ -1196,7 +1196,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"gte-rerank-v2\", \"input\": {\"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"]}, \"parameters\": {\"top_n\": 2}}"
    },
@@ -1206,7 +1206,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"gte-rerank-v2\", \"input\": {\"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"]}, \"parameters\": {\"top_n\": 2}}"
    }
@@ -1274,7 +1274,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"return_documents\": false, \"top_n\": 2}"
    },
@@ -1284,7 +1284,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"gte-rerank-v2\", \"input\": {\"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"]}, \"parameters\": {\"top_n\": 2}}"
    }
@@ -1367,7 +1367,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"gte-rerank-v2\", \"input\": {\"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"]}, \"parameters\": {\"top_n\": 2}}"
    }
@@ -1412,7 +1412,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"gte-rerank-v2\", \"input\": {\"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"]}, \"parameters\": {\"top_n\": 2}}"
    }
@@ -1457,7 +1457,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"gte-rerank-v2\", \"input\": {\"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"]}, \"parameters\": {\"top_n\": 2}}"
    }
@@ -1502,7 +1502,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"gte-rerank-v2\", \"input\": {\"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"]}, \"parameters\": {\"top_n\": 2}}"
    }
@@ -1551,7 +1551,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"gte-rerank-v2\", \"input\": {\"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"]}, \"parameters\": {\"top_n\": 2}}"
    }
@@ -1609,7 +1609,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"gte-rerank-v2\", \"input\": {\"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"]}, \"parameters\": {\"top_n\": 2}}"
    },
@@ -1619,7 +1619,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"gte-rerank-v2\", \"input\": {\"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"]}, \"parameters\": {\"top_n\": 2}}"
    },
@@ -1629,7 +1629,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"gte-rerank-v2\", \"input\": {\"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"]}, \"parameters\": {\"top_n\": 2}}"
    },
@@ -1639,7 +1639,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"gte-rerank-v2\", \"input\": {\"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"]}, \"parameters\": {\"top_n\": 2}}"
    }
@@ -1748,7 +1748,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"gte-rerank-v2\", \"input\": {\"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"]}, \"parameters\": {\"top_n\": 2}}"
    }
@@ -1811,7 +1811,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"gte-rerank-v2\", \"input\": {\"query\": \"a\", \"documents\": [\"1\", \"2\", \"3\", \"5\"]}, \"parameters\": {\"top_n\": 4}}"
    },
@@ -1821,7 +1821,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"gte-rerank-v2\", \"input\": {\"query\": \"b\", \"documents\": [\"4\"]}, \"parameters\": {\"top_n\": 1}}"
    }
@@ -1902,7 +1902,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    }
@@ -1951,7 +1951,7 @@
     "headers": {
      "authorization": "Bearer c",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"rerank-english-v3.0\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false}"
    }
@@ -2005,7 +2005,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    },
@@ -2015,7 +2015,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    }
@@ -2079,7 +2079,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    }
@@ -2132,7 +2132,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    },
@@ -2142,7 +2142,7 @@
     "headers": {
      "authorization": "Bearer c1",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"rerank-english-v3.0\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false}"
    },
@@ -2152,7 +2152,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    },
@@ -2162,7 +2162,7 @@
     "headers": {
      "authorization": "Bearer c1",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"rerank-english-v3.0\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false}"
    }
@@ -2286,7 +2286,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    },
@@ -2296,7 +2296,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    }
@@ -2371,7 +2371,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    },
@@ -2381,7 +2381,7 @@
     "headers": {
      "authorization": "Bearer s1",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"BAAI/bge-reranker-v2-m3\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442\"], \"return_documents\": false, \"top_n\": 2}"
    }
@@ -2456,7 +2456,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    }
@@ -2505,7 +2505,7 @@
     "headers": {
      "authorization": "Bearer stub-token",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"semantic-ranker-default-004\", \"query\": \"Where does \\\"Alice\\\" live?\", \"records\": [{\"id\": \"0\", \"content\": \"Berlin\"}, {\"id\": \"1\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"}], \"topN\": 2}",
     "origin": "https://discoveryengine.googleapis.com"
@@ -2567,7 +2567,7 @@
     "headers": {
      "authorization": "Bearer stub-token",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"semantic-ranker-default-004\", \"query\": \"Where does \\\"Alice\\\" live?\", \"records\": [{\"id\": \"0\", \"content\": \"Berlin\"}, {\"id\": \"1\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"}], \"topN\": 2}",
     "origin": "https://discoveryengine.googleapis.com"
@@ -2624,7 +2624,7 @@
     "headers": {
      "authorization": "Bearer stub-token",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"semantic-ranker-default-004\", \"query\": \"Where does \\\"Alice\\\" live?\", \"records\": [{\"id\": \"0\", \"content\": \"Berlin\"}, {\"id\": \"1\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"}], \"topN\": 2}",
     "origin": "https://discoveryengine.googleapis.com"
@@ -2690,7 +2690,7 @@
     "headers": {
      "authorization": "Bearer stub-token",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"semantic-ranker-default-004\", \"query\": \"Where does \\\"Alice\\\" live?\", \"records\": [{\"id\": \"0\", \"content\": \"Berlin\"}, {\"id\": \"1\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"}], \"topN\": 2}",
     "origin": "https://discoveryengine.googleapis.com"
@@ -2752,7 +2752,7 @@
     "headers": {
      "authorization": "Bearer stub-token",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"semantic-ranker-default-004\", \"query\": \"Where does \\\"Alice\\\" live?\", \"records\": [{\"id\": \"0\", \"content\": \"Berlin\"}, {\"id\": \"1\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"}], \"topN\": 2}",
     "origin": "https://discoveryengine.googleapis.com"
@@ -2763,7 +2763,7 @@
     "headers": {
      "authorization": "Bearer stub-token",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"semantic-ranker-default-004\", \"query\": \"Where does \\\"Alice\\\" live?\", \"records\": [{\"id\": \"0\", \"content\": \"Berlin\"}, {\"id\": \"1\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"}], \"topN\": 2}",
     "origin": "https://discoveryengine.googleapis.com"
@@ -2839,7 +2839,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"return_documents\": false, \"top_n\": 2}"
    },
@@ -2849,7 +2849,7 @@
     "headers": {
      "authorization": "Bearer stub-token",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"semantic-ranker-default-004\", \"query\": \"Where does \\\"Alice\\\" live?\", \"records\": [{\"id\": \"0\", \"content\": \"Berlin\"}, {\"id\": \"1\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"}], \"topN\": 2}",
     "origin": "https://discoveryengine.googleapis.com"
@@ -2944,7 +2944,7 @@
     "headers": {
      "authorization": "Bearer stub-token",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"semantic-ranker-default-004\", \"query\": \"Where does \\\"Alice\\\" live?\", \"records\": [{\"id\": \"0\", \"content\": \"Berlin\"}, {\"id\": \"1\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"}], \"topN\": 2}",
     "origin": "https://discoveryengine.googleapis.com"
@@ -3006,7 +3006,7 @@
     "headers": {
      "authorization": "Bearer stub-token",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"semantic-ranker-default-004\", \"query\": \"Where does \\\"Alice\\\" live?\", \"records\": [{\"id\": \"0\", \"content\": \"Berlin\"}, {\"id\": \"1\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"}], \"topN\": 2}",
     "origin": "https://discoveryengine.googleapis.com"
@@ -3059,7 +3059,7 @@
     "headers": {
      "authorization": "Bearer stub-token",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"semantic-ranker-default-004\", \"query\": \"Where does \\\"Alice\\\" live?\", \"records\": [{\"id\": \"0\", \"content\": \"Berlin\"}, {\"id\": \"1\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"}], \"topN\": 2}",
     "origin": "https://discoveryengine.googleapis.com"
@@ -3112,7 +3112,7 @@
     "headers": {
      "authorization": "Bearer stub-token",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"semantic-ranker-default-004\", \"query\": \"Where does \\\"Alice\\\" live?\", \"records\": [{\"id\": \"0\", \"content\": \"Berlin\"}, {\"id\": \"1\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"}], \"topN\": 2}",
     "origin": "https://discoveryengine.googleapis.com"
@@ -3169,7 +3169,7 @@
     "headers": {
      "authorization": "Bearer stub-token",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"semantic-ranker-default-004\", \"query\": \"Where does \\\"Alice\\\" live?\", \"records\": [{\"id\": \"0\", \"content\": \"Berlin\"}, {\"id\": \"1\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"}], \"topN\": 2}",
     "origin": "https://discoveryengine.googleapis.com"
@@ -3235,7 +3235,7 @@
     "headers": {
      "authorization": "Bearer stub-token",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"semantic-ranker-default-004\", \"query\": \"Where does \\\"Alice\\\" live?\", \"records\": [{\"id\": \"0\", \"content\": \"Berlin\"}, {\"id\": \"1\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"}], \"topN\": 2}",
     "origin": "https://discoveryengine.googleapis.com"
@@ -3246,7 +3246,7 @@
     "headers": {
      "authorization": "Bearer stub-token",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"semantic-ranker-default-004\", \"query\": \"Where does \\\"Alice\\\" live?\", \"records\": [{\"id\": \"0\", \"content\": \"Berlin\"}, {\"id\": \"1\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"}], \"topN\": 2}",
     "origin": "https://discoveryengine.googleapis.com"
@@ -3257,7 +3257,7 @@
     "headers": {
      "authorization": "Bearer stub-token",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"semantic-ranker-default-004\", \"query\": \"Where does \\\"Alice\\\" live?\", \"records\": [{\"id\": \"0\", \"content\": \"Berlin\"}, {\"id\": \"1\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"}], \"topN\": 2}",
     "origin": "https://discoveryengine.googleapis.com"
@@ -3268,7 +3268,7 @@
     "headers": {
      "authorization": "Bearer stub-token",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"semantic-ranker-default-004\", \"query\": \"Where does \\\"Alice\\\" live?\", \"records\": [{\"id\": \"0\", \"content\": \"Berlin\"}, {\"id\": \"1\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"}], \"topN\": 2}",
     "origin": "https://discoveryengine.googleapis.com"
@@ -3385,7 +3385,7 @@
     "headers": {
      "authorization": "Bearer stub-token",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"semantic-ranker-default-004\", \"query\": \"Where does \\\"Alice\\\" live?\", \"records\": [{\"id\": \"0\", \"content\": \"Berlin\"}, {\"id\": \"1\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"}], \"topN\": 2}",
     "origin": "https://discoveryengine.googleapis.com"
@@ -3456,7 +3456,7 @@
     "headers": {
      "authorization": "Bearer stub-token",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"semantic-ranker-default-004\", \"query\": \"a\", \"records\": [{\"id\": \"0\", \"content\": \"1\"}, {\"id\": \"1\", \"content\": \"2\"}, {\"id\": \"2\", \"content\": \"3\"}, {\"id\": \"3\", \"content\": \"5\"}], \"topN\": 4}",
     "origin": "https://discoveryengine.googleapis.com"
@@ -3467,7 +3467,7 @@
     "headers": {
      "authorization": "Bearer stub-token",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"semantic-ranker-default-004\", \"query\": \"b\", \"records\": [{\"id\": \"0\", \"content\": \"4\"}], \"topN\": 1}",
     "origin": "https://discoveryengine.googleapis.com"
@@ -4157,7 +4157,7 @@
     "headers": {
      "authorization": "Bearer stub-token",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"semantic-ranker-default-004\", \"query\": \"q\", \"records\": [{\"id\": \"0\", \"content\": \"0\"}, {\"id\": \"1\", \"content\": \"1\"}, {\"id\": \"2\", \"content\": \"2\"}, {\"id\": \"3\", \"content\": \"3\"}, {\"id\": \"4\", \"content\": \"4\"}, {\"id\": \"5\", \"content\": \"5\"}, {\"id\": \"6\", \"content\": \"6\"}, {\"id\": \"7\", \"content\": \"7\"}, {\"id\": \"8\", \"content\": \"8\"}, {\"id\": \"9\", \"content\": \"9\"}, {\"id\": \"10\", \"content\": \"10\"}, {\"id\": \"11\", \"content\": \"11\"}, {\"id\": \"12\", \"content\": \"12\"}, {\"id\": \"13\", \"content\": \"13\"}, {\"id\": \"14\", \"content\": \"14\"}, {\"id\": \"15\", \"content\": \"15\"}, {\"id\": \"16\", \"content\": \"16\"}, {\"id\": \"17\", \"content\": \"17\"}, {\"id\": \"18\", \"content\": \"18\"}, {\"id\": \"19\", \"content\": \"19\"}, {\"id\": \"20\", \"content\": \"20\"}, {\"id\": \"21\", \"content\": \"21\"}, {\"id\": \"22\", \"content\": \"22\"}, {\"id\": \"23\", \"content\": \"23\"}, {\"id\": \"24\", \"content\": \"24\"}, {\"id\": \"25\", \"content\": \"25\"}, {\"id\": \"26\", \"content\": \"26\"}, {\"id\": \"27\", \"content\": \"27\"}, {\"id\": \"28\", \"content\": \"28\"}, {\"id\": \"29\", \"content\": \"29\"}, {\"id\": \"30\", \"content\": \"30\"}, {\"id\": \"31\", \"content\": \"31\"}, {\"id\": \"32\", \"content\": \"32\"}, {\"id\": \"33\", \"content\": \"33\"}, {\"id\": \"34\", \"content\": \"34\"}, {\"id\": \"35\", \"content\": \"35\"}, {\"id\": \"36\", \"content\": \"36\"}, {\"id\": \"37\", \"content\": \"37\"}, {\"id\": \"38\", \"content\": \"38\"}, {\"id\": \"39\", \"content\": \"39\"}, {\"id\": \"40\", \"content\": \"40\"}, {\"id\": \"41\", \"content\": \"41\"}, {\"id\": \"42\", \"content\": \"42\"}, {\"id\": \"43\", \"content\": \"43\"}, {\"id\": \"44\", \"content\": \"44\"}, {\"id\": \"45\", \"content\": \"45\"}, {\"id\": \"46\", \"content\": \"46\"}, {\"id\": \"47\", \"content\": \"47\"}, {\"id\": \"48\", \"content\": \"48\"}, {\"id\": \"49\", \"content\": \"49\"}, {\"id\": \"50\", \"content\": \"50\"}, {\"id\": \"51\", \"content\": \"51\"}, {\"id\": \"52\", \"content\": \"52\"}, {\"id\": \"53\", \"content\": \"53\"}, {\"id\": \"54\", \"content\": \"54\"}, {\"id\": \"55\", \"content\": \"55\"}, {\"id\": \"56\", \"content\": \"56\"}, {\"id\": \"57\", \"content\": \"57\"}, {\"id\": \"58\", \"content\": \"58\"}, {\"id\": \"59\", \"content\": \"59\"}, {\"id\": \"60\", \"content\": \"60\"}, {\"id\": \"61\", \"content\": \"61\"}, {\"id\": \"62\", \"content\": \"62\"}, {\"id\": \"63\", \"content\": \"63\"}, {\"id\": \"64\", \"content\": \"64\"}, {\"id\": \"65\", \"content\": \"65\"}, {\"id\": \"66\", \"content\": \"66\"}, {\"id\": \"67\", \"content\": \"67\"}, {\"id\": \"68\", \"content\": \"68\"}, {\"id\": \"69\", \"content\": \"69\"}, {\"id\": \"70\", \"content\": \"70\"}, {\"id\": \"71\", \"content\": \"71\"}, {\"id\": \"72\", \"content\": \"72\"}, {\"id\": \"73\", \"content\": \"73\"}, {\"id\": \"74\", \"content\": \"74\"}, {\"id\": \"75\", \"content\": \"75\"}, {\"id\": \"76\", \"content\": \"76\"}, {\"id\": \"77\", \"content\": \"77\"}, {\"id\": \"78\", \"content\": \"78\"}, {\"id\": \"79\", \"content\": \"79\"}, {\"id\": \"80\", \"content\": \"80\"}, {\"id\": \"81\", \"content\": \"81\"}, {\"id\": \"82\", \"content\": \"82\"}, {\"id\": \"83\", \"content\": \"83\"}, {\"id\": \"84\", \"content\": \"84\"}, {\"id\": \"85\", \"content\": \"85\"}, {\"id\": \"86\", \"content\": \"86\"}, {\"id\": \"87\", \"content\": \"87\"}, {\"id\": \"88\", \"content\": \"88\"}, {\"id\": \"89\", \"content\": \"89\"}, {\"id\": \"90\", \"content\": \"90\"}, {\"id\": \"91\", \"content\": \"91\"}, {\"id\": \"92\", \"content\": \"92\"}, {\"id\": \"93\", \"content\": \"93\"}, {\"id\": \"94\", \"content\": \"94\"}, {\"id\": \"95\", \"content\": \"95\"}, {\"id\": \"96\", \"content\": \"96\"}, {\"id\": \"97\", \"content\": \"97\"}, {\"id\": \"98\", \"content\": \"98\"}, {\"id\": \"99\", \"content\": \"99\"}, {\"id\": \"100\", \"content\": \"100\"}, {\"id\": \"101\", \"content\": \"101\"}, {\"id\": \"102\", \"content\": \"102\"}, {\"id\": \"103\", \"content\": \"103\"}, {\"id\": \"104\", \"content\": \"104\"}, {\"id\": \"105\", \"content\": \"105\"}, {\"id\": \"106\", \"content\": \"106\"}, {\"id\": \"107\", \"content\": \"107\"}, {\"id\": \"108\", \"content\": \"108\"}, {\"id\": \"109\", \"content\": \"109\"}, {\"id\": \"110\", \"content\": \"110\"}, {\"id\": \"111\", \"content\": \"111\"}, {\"id\": \"112\", \"content\": \"112\"}, {\"id\": \"113\", \"content\": \"113\"}, {\"id\": \"114\", \"content\": \"114\"}, {\"id\": \"115\", \"content\": \"115\"}, {\"id\": \"116\", \"content\": \"116\"}, {\"id\": \"117\", \"content\": \"117\"}, {\"id\": \"118\", \"content\": \"118\"}, {\"id\": \"119\", \"content\": \"119\"}, {\"id\": \"120\", \"content\": \"120\"}, {\"id\": \"121\", \"content\": \"121\"}, {\"id\": \"122\", \"content\": \"122\"}, {\"id\": \"123\", \"content\": \"123\"}, {\"id\": \"124\", \"content\": \"124\"}, {\"id\": \"125\", \"content\": \"125\"}, {\"id\": \"126\", \"content\": \"126\"}, {\"id\": \"127\", \"content\": \"127\"}, {\"id\": \"128\", \"content\": \"128\"}, {\"id\": \"129\", \"content\": \"129\"}, {\"id\": \"130\", \"content\": \"130\"}, {\"id\": \"131\", \"content\": \"131\"}, {\"id\": \"132\", \"content\": \"132\"}, {\"id\": \"133\", \"content\": \"133\"}, {\"id\": \"134\", \"content\": \"134\"}, {\"id\": \"135\", \"content\": \"135\"}, {\"id\": \"136\", \"content\": \"136\"}, {\"id\": \"137\", \"content\": \"137\"}, {\"id\": \"138\", \"content\": \"138\"}, {\"id\": \"139\", \"content\": \"139\"}, {\"id\": \"140\", \"content\": \"140\"}, {\"id\": \"141\", \"content\": \"141\"}, {\"id\": \"142\", \"content\": \"142\"}, {\"id\": \"143\", \"content\": \"143\"}, {\"id\": \"144\", \"content\": \"144\"}, {\"id\": \"145\", \"content\": \"145\"}, {\"id\": \"146\", \"content\": \"146\"}, {\"id\": \"147\", \"content\": \"147\"}, {\"id\": \"148\", \"content\": \"148\"}, {\"id\": \"149\", \"content\": \"149\"}, {\"id\": \"150\", \"content\": \"150\"}, {\"id\": \"151\", \"content\": \"151\"}, {\"id\": \"152\", \"content\": \"152\"}, {\"id\": \"153\", \"content\": \"153\"}, {\"id\": \"154\", \"content\": \"154\"}, {\"id\": \"155\", \"content\": \"155\"}, {\"id\": \"156\", \"content\": \"156\"}, {\"id\": \"157\", \"content\": \"157\"}, {\"id\": \"158\", \"content\": \"158\"}, {\"id\": \"159\", \"content\": \"159\"}, {\"id\": \"160\", \"content\": \"160\"}, {\"id\": \"161\", \"content\": \"161\"}, {\"id\": \"162\", \"content\": \"162\"}, {\"id\": \"163\", \"content\": \"163\"}, {\"id\": \"164\", \"content\": \"164\"}, {\"id\": \"165\", \"content\": \"165\"}, {\"id\": \"166\", \"content\": \"166\"}, {\"id\": \"167\", \"content\": \"167\"}, {\"id\": \"168\", \"content\": \"168\"}, {\"id\": \"169\", \"content\": \"169\"}, {\"id\": \"170\", \"content\": \"170\"}, {\"id\": \"171\", \"content\": \"171\"}, {\"id\": \"172\", \"content\": \"172\"}, {\"id\": \"173\", \"content\": \"173\"}, {\"id\": \"174\", \"content\": \"174\"}, {\"id\": \"175\", \"content\": \"175\"}, {\"id\": \"176\", \"content\": \"176\"}, {\"id\": \"177\", \"content\": \"177\"}, {\"id\": \"178\", \"content\": \"178\"}, {\"id\": \"179\", \"content\": \"179\"}, {\"id\": \"180\", \"content\": \"180\"}, {\"id\": \"181\", \"content\": \"181\"}, {\"id\": \"182\", \"content\": \"182\"}, {\"id\": \"183\", \"content\": \"183\"}, {\"id\": \"184\", \"content\": \"184\"}, {\"id\": \"185\", \"content\": \"185\"}, {\"id\": \"186\", \"content\": \"186\"}, {\"id\": \"187\", \"content\": \"187\"}, {\"id\": \"188\", \"content\": \"188\"}, {\"id\": \"189\", \"content\": \"189\"}, {\"id\": \"190\", \"content\": \"190\"}, {\"id\": \"191\", \"content\": \"191\"}, {\"id\": \"192\", \"content\": \"192\"}, {\"id\": \"193\", \"content\": \"193\"}, {\"id\": \"194\", \"content\": \"194\"}, {\"id\": \"195\", \"content\": \"195\"}, {\"id\": \"196\", \"content\": \"196\"}, {\"id\": \"197\", \"content\": \"197\"}, {\"id\": \"198\", \"content\": \"198\"}, {\"id\": \"199\", \"content\": \"199\"}], \"topN\": 200}",
     "origin": "https://discoveryengine.googleapis.com"
@@ -4168,7 +4168,7 @@
     "headers": {
      "authorization": "Bearer stub-token",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"semantic-ranker-default-004\", \"query\": \"q\", \"records\": [{\"id\": \"0\", \"content\": \"200\"}], \"topN\": 1}",
     "origin": "https://discoveryengine.googleapis.com"
@@ -5030,7 +5030,7 @@
     "headers": {
      "authorization": "Bearer stub-token",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"semantic-ranker-default-004\", \"query\": \"Where does \\\"Alice\\\" live?\", \"records\": [{\"id\": \"0\", \"content\": \"Berlin\"}, {\"id\": \"1\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"}], \"topN\": 2}",
     "origin": "https://discoveryengine.googleapis.com"
@@ -5094,7 +5094,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"hs-rerank-1\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"return_documents\": false}",
     "origin": "https://inference.hindsight.ai"
@@ -5149,7 +5149,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"hs-rerank-1\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"return_documents\": false}",
     "origin": "https://inference.hindsight.ai"
@@ -5199,7 +5199,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "x-hindsight-bank-id": "family"
     },
     "body": "{\"model\": \"hs-rerank-1\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"return_documents\": false}",
@@ -5259,7 +5259,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"hs-rerank-1\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"return_documents\": false}",
     "origin": "https://inference.hindsight.ai"
@@ -5314,7 +5314,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"hs-rerank-1\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"return_documents\": false}",
     "origin": "https://inference.hindsight.ai"
@@ -5325,7 +5325,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"hs-rerank-1\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"return_documents\": false}",
     "origin": "https://inference.hindsight.ai"
@@ -5394,7 +5394,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"return_documents\": false, \"top_n\": 2}"
    },
@@ -5404,7 +5404,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"hs-rerank-1\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"return_documents\": false}",
     "origin": "https://inference.hindsight.ai"
@@ -5492,7 +5492,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"hs-rerank-1\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"return_documents\": false}",
     "origin": "https://inference.hindsight.ai"
@@ -5547,7 +5547,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"hs-rerank-1\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"return_documents\": false}",
     "origin": "https://inference.hindsight.ai"
@@ -5593,7 +5593,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"hs-rerank-1\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"return_documents\": false}",
     "origin": "https://inference.hindsight.ai"
@@ -5639,7 +5639,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"hs-rerank-1\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"return_documents\": false}",
     "origin": "https://inference.hindsight.ai"
@@ -5689,7 +5689,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"hs-rerank-1\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"return_documents\": false}",
     "origin": "https://inference.hindsight.ai"
@@ -5748,7 +5748,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"hs-rerank-1\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"return_documents\": false}",
     "origin": "https://inference.hindsight.ai"
@@ -5759,7 +5759,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"hs-rerank-1\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"return_documents\": false}",
     "origin": "https://inference.hindsight.ai"
@@ -5770,7 +5770,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"hs-rerank-1\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"return_documents\": false}",
     "origin": "https://inference.hindsight.ai"
@@ -5781,7 +5781,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"hs-rerank-1\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"return_documents\": false}",
     "origin": "https://inference.hindsight.ai"
@@ -5891,7 +5891,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"hs-rerank-1\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"return_documents\": false}",
     "origin": "https://inference.hindsight.ai"
@@ -5955,7 +5955,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"hs-rerank-1\", \"query\": \"a\", \"documents\": [\"1\", \"2\", \"3\", \"5\"], \"return_documents\": false}",
     "origin": "https://inference.hindsight.ai"
@@ -5966,7 +5966,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"hs-rerank-1\", \"query\": \"b\", \"documents\": [\"4\"], \"return_documents\": false}",
     "origin": "https://inference.hindsight.ai"
@@ -6052,7 +6052,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    }
@@ -6106,7 +6106,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    }
@@ -6151,7 +6151,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    }
@@ -6200,7 +6200,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"cohere/rerank-english-v3.0\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2}"
    }
@@ -6254,7 +6254,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"cohere/rerank-english-v3.0\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2}"
    }
@@ -6303,7 +6303,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "x-hindsight-bank-id": "family"
     },
     "body": "{\"model\": \"cohere/rerank-english-v3.0\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2}"
@@ -6362,7 +6362,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"cohere/rerank-english-v3.0\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2}"
    }
@@ -6416,7 +6416,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"cohere/rerank-english-v3.0\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2}"
    },
@@ -6426,7 +6426,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"cohere/rerank-english-v3.0\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2}"
    }
@@ -6494,7 +6494,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"return_documents\": false, \"top_n\": 2}"
    },
@@ -6504,7 +6504,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"cohere/rerank-english-v3.0\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2}"
    }
@@ -6575,7 +6575,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"return_documents\": false, \"top_n\": 2}"
    },
@@ -6584,7 +6584,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"cohere/rerank-english-v3.0\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2}",
     "origin": "http://localhost:4000"
@@ -6646,7 +6646,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"cohere/rerank-english-v3.0\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2}",
     "origin": "http://localhost:4000"
@@ -6696,7 +6696,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"cohere/rerank-english-v3.0\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2}"
    }
@@ -6754,7 +6754,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"cohere/rerank-english-v3.0\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2}"
    }
@@ -6808,7 +6808,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"cohere/rerank-english-v3.0\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2}"
    }
@@ -6853,7 +6853,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"cohere/rerank-english-v3.0\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2}"
    }
@@ -6902,7 +6902,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"cohere/rerank-english-v3.0\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2}"
    }
@@ -6960,7 +6960,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"cohere/rerank-english-v3.0\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2}"
    },
@@ -6970,7 +6970,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"cohere/rerank-english-v3.0\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2}"
    },
@@ -6980,7 +6980,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"cohere/rerank-english-v3.0\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2}"
    },
@@ -6990,7 +6990,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"cohere/rerank-english-v3.0\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2}"
    }
@@ -7099,7 +7099,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"cohere/rerank-english-v3.0\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2}"
    }
@@ -7162,7 +7162,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"cohere/rerank-english-v3.0\", \"query\": \"a\", \"documents\": [\"1\", \"2\", \"3\", \"5\"], \"top_n\": 4}"
    },
@@ -7172,7 +7172,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"cohere/rerank-english-v3.0\", \"query\": \"b\", \"documents\": [\"4\"], \"top_n\": 1}"
    }
@@ -7256,7 +7256,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"cohere/rerank-english-v3.0\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"top_n\": 2}"
    }
@@ -7310,7 +7310,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    },
@@ -7320,7 +7320,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    },
@@ -7330,7 +7330,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    },
@@ -7340,7 +7340,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    }
@@ -7470,7 +7470,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    }
@@ -7547,7 +7547,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    }
@@ -7601,7 +7601,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    }
@@ -7646,7 +7646,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    }
@@ -7695,7 +7695,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-rerank-vl-1b-v2\", \"query\": {\"text\": \"Where does \\\"Alice\\\" live?\"}, \"passages\": [{\"text\": \"Berlin\"}, {\"text\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"}]}"
    }
@@ -7749,7 +7749,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-rerank-vl-1b-v2\", \"query\": {\"text\": \"Where does \\\"Alice\\\" live?\"}, \"passages\": [{\"text\": \"Berlin\"}, {\"text\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"}]}"
    }
@@ -7798,7 +7798,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "x-hindsight-bank-id": "family"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-rerank-vl-1b-v2\", \"query\": {\"text\": \"Where does \\\"Alice\\\" live?\"}, \"passages\": [{\"text\": \"Berlin\"}, {\"text\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"}]}"
@@ -7857,7 +7857,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-rerank-vl-1b-v2\", \"query\": {\"text\": \"Where does \\\"Alice\\\" live?\"}, \"passages\": [{\"text\": \"Berlin\"}, {\"text\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"}]}"
    }
@@ -7911,7 +7911,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-rerank-vl-1b-v2\", \"query\": {\"text\": \"Where does \\\"Alice\\\" live?\"}, \"passages\": [{\"text\": \"Berlin\"}, {\"text\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"}]}"
    },
@@ -7921,7 +7921,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-rerank-vl-1b-v2\", \"query\": {\"text\": \"Where does \\\"Alice\\\" live?\"}, \"passages\": [{\"text\": \"Berlin\"}, {\"text\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"}]}"
    }
@@ -7989,7 +7989,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does \\\"Alice\\\" live?\", \"documents\": [\"Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"], \"return_documents\": false, \"top_n\": 2}"
    },
@@ -7999,7 +7999,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-rerank-vl-1b-v2\", \"query\": {\"text\": \"Where does \\\"Alice\\\" live?\"}, \"passages\": [{\"text\": \"Berlin\"}, {\"text\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"}]}"
    }
@@ -8082,7 +8082,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-rerank-vl-1b-v2\", \"query\": {\"text\": \"Where does \\\"Alice\\\" live?\"}, \"passages\": [{\"text\": \"Berlin\"}, {\"text\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"}]}"
    }
@@ -8127,7 +8127,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-rerank-vl-1b-v2\", \"query\": {\"text\": \"Where does \\\"Alice\\\" live?\"}, \"passages\": [{\"text\": \"Berlin\"}, {\"text\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"}]}"
    }
@@ -8172,7 +8172,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-rerank-vl-1b-v2\", \"query\": {\"text\": \"Where does \\\"Alice\\\" live?\"}, \"passages\": [{\"text\": \"Berlin\"}, {\"text\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"}]}"
    }
@@ -8217,7 +8217,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-rerank-vl-1b-v2\", \"query\": {\"text\": \"Where does \\\"Alice\\\" live?\"}, \"passages\": [{\"text\": \"Berlin\"}, {\"text\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"}]}"
    }
@@ -8266,7 +8266,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-rerank-vl-1b-v2\", \"query\": {\"text\": \"Where does \\\"Alice\\\" live?\"}, \"passages\": [{\"text\": \"Berlin\"}, {\"text\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"}]}"
    }
@@ -8324,7 +8324,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-rerank-vl-1b-v2\", \"query\": {\"text\": \"Where does \\\"Alice\\\" live?\"}, \"passages\": [{\"text\": \"Berlin\"}, {\"text\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"}]}"
    },
@@ -8334,7 +8334,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-rerank-vl-1b-v2\", \"query\": {\"text\": \"Where does \\\"Alice\\\" live?\"}, \"passages\": [{\"text\": \"Berlin\"}, {\"text\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"}]}"
    },
@@ -8344,7 +8344,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-rerank-vl-1b-v2\", \"query\": {\"text\": \"Where does \\\"Alice\\\" live?\"}, \"passages\": [{\"text\": \"Berlin\"}, {\"text\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"}]}"
    },
@@ -8354,7 +8354,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-rerank-vl-1b-v2\", \"query\": {\"text\": \"Where does \\\"Alice\\\" live?\"}, \"passages\": [{\"text\": \"Berlin\"}, {\"text\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"}]}"
    }
@@ -8463,7 +8463,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-rerank-vl-1b-v2\", \"query\": {\"text\": \"Where does \\\"Alice\\\" live?\"}, \"passages\": [{\"text\": \"Berlin\"}, {\"text\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0\\n\"}]}"
    }
@@ -8526,7 +8526,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-rerank-vl-1b-v2\", \"query\": {\"text\": \"a\"}, \"passages\": [{\"text\": \"1\"}, {\"text\": \"2\"}, {\"text\": \"3\"}, {\"text\": \"5\"}]}"
    },
@@ -8536,7 +8536,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"nvidia/llama-nemotron-rerank-vl-1b-v2\", \"query\": {\"text\": \"b\"}, \"passages\": [{\"text\": \"4\"}]}"
    }
@@ -8635,7 +8635,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"/a/b/\", \"query\": {\"text\": \"a\"}, \"passages\": [{\"text\": \"1\"}, {\"text\": \"2\"}]}"
    },
@@ -8645,7 +8645,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"/a/b/\", \"query\": {\"text\": \"a\"}, \"passages\": [{\"text\": \"3\"}, {\"text\": \"5\"}]}"
    },
@@ -8655,7 +8655,7 @@
     "headers": {
      "authorization": "Bearer k",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"/a/b/\", \"query\": {\"text\": \"b\"}, \"passages\": [{\"text\": \"4\"}]}"
    }
@@ -8740,7 +8740,7 @@
     "headers": {
      "authorization": "Bearer o",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"cohere/rerank-v3.5\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false}"
    }
@@ -8798,7 +8798,7 @@
     "headers": {
      "authorization": "Bearer o",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"m2\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"provider\": {\"zdr\": true, \"data_collection\": \"deny\"}}"
    }
@@ -8856,7 +8856,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    },
@@ -8866,7 +8866,7 @@
     "headers": {
      "authorization": "Bearer o",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"cohere/rerank-v3.5\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"provider\": {\"order\": [\"a\"]}}"
    }
@@ -8937,7 +8937,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    }
@@ -8982,7 +8982,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    }
@@ -9027,7 +9027,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    },
@@ -9037,7 +9037,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    },
@@ -9047,7 +9047,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    },
@@ -9057,7 +9057,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    }
@@ -9157,7 +9157,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    },
@@ -9167,7 +9167,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    },
@@ -9177,7 +9177,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    }
@@ -9263,7 +9263,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    },
@@ -9273,7 +9273,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    },
@@ -9283,7 +9283,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    }
@@ -9374,7 +9374,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    }
@@ -9423,7 +9423,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    }
@@ -9481,7 +9481,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "x-hindsight-bank-id": "family"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
@@ -9540,7 +9540,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date:\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \"], \"return_documents\": false, \"top_n\": 2}"
    }
@@ -9596,7 +9596,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -9605,7 +9605,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    }
@@ -9657,7 +9657,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -9666,7 +9666,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    }
@@ -9709,7 +9709,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -9718,7 +9718,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    }
@@ -9765,7 +9765,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -9774,7 +9774,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0",
+     "user-agent": "hindsight/1.4.1",
      "x-hindsight-bank-id": "family"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
@@ -9831,7 +9831,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    }
@@ -9883,7 +9883,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    }
@@ -9942,7 +9942,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -9951,7 +9951,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"a\", \"texts\": [\"1\", \"2\"], \"return_text\": false}"
    },
@@ -9960,7 +9960,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"a\", \"texts\": [\"3\", \"5\"], \"return_text\": false}"
    },
@@ -9969,7 +9969,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"a\", \"texts\": [\"6\"], \"return_text\": false}"
    },
@@ -9978,7 +9978,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"b\", \"texts\": [\"4\"], \"return_text\": false}"
    }
@@ -10047,7 +10047,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -10056,7 +10056,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    }
@@ -10099,7 +10099,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -10108,7 +10108,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    },
@@ -10117,7 +10117,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    },
@@ -10126,7 +10126,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    },
@@ -10135,7 +10135,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    }
@@ -10261,7 +10261,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -10269,7 +10269,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -10277,7 +10277,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -10286,7 +10286,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    },
@@ -10295,7 +10295,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    }
@@ -10379,7 +10379,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -10388,7 +10388,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    },
@@ -10397,7 +10397,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    },
@@ -10406,7 +10406,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    },
@@ -10415,7 +10415,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    }
@@ -10517,7 +10517,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -10526,7 +10526,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    }
@@ -10578,7 +10578,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -10587,7 +10587,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    }
@@ -10625,7 +10625,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    }
@@ -10645,7 +10645,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -10653,7 +10653,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -10661,7 +10661,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -10669,7 +10669,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -10677,7 +10677,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -10685,7 +10685,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -10693,7 +10693,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -10701,7 +10701,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    }
@@ -10725,7 +10725,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -10733,7 +10733,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -10741,7 +10741,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -10749,7 +10749,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    }
@@ -10782,7 +10782,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -10791,7 +10791,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    }
@@ -10838,7 +10838,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    }
@@ -10863,7 +10863,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -10872,7 +10872,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    }
@@ -10919,7 +10919,7 @@
     "method": "GET",
     "path": "/tei/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -10929,7 +10929,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    },
@@ -10938,7 +10938,7 @@
     "path": "/tei/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    }
@@ -11019,7 +11019,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -11028,7 +11028,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    }
@@ -11068,7 +11068,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    }
@@ -11108,7 +11108,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -11117,7 +11117,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    }
@@ -11160,7 +11160,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -11169,7 +11169,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    }
@@ -11212,7 +11212,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -11221,7 +11221,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    }
@@ -11268,7 +11268,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -11277,7 +11277,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    }
@@ -11329,7 +11329,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -11338,7 +11338,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    }
@@ -11381,7 +11381,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -11390,7 +11390,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    },
@@ -11399,7 +11399,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    },
@@ -11408,7 +11408,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    },
@@ -11417,7 +11417,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    }
@@ -11515,7 +11515,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -11524,7 +11524,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    },
@@ -11533,7 +11533,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    },
@@ -11542,7 +11542,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    },
@@ -11551,7 +11551,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    }
@@ -11653,7 +11653,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -11662,7 +11662,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    },
@@ -11671,7 +11671,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    },
@@ -11680,7 +11680,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    },
@@ -11689,7 +11689,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    }
@@ -11796,7 +11796,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -11805,7 +11805,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    },
@@ -11814,7 +11814,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    },
@@ -11823,7 +11823,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    },
@@ -11832,7 +11832,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    }
@@ -11930,7 +11930,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -11939,7 +11939,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    }
@@ -11986,7 +11986,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -11995,7 +11995,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
    }
@@ -12051,7 +12051,7 @@
     "method": "GET",
     "path": "/info",
     "headers": {
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": ""
    },
@@ -12060,7 +12060,7 @@
     "path": "/rerank",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date:\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \"], \"return_text\": false}"
    }
@@ -12114,7 +12114,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    }
@@ -12169,7 +12169,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"a\", \"documents\": [\"1\", \"4\"], \"return_documents\": false, \"top_n\": 2}"
    },
@@ -12179,7 +12179,7 @@
     "headers": {
      "authorization": "Bearer stub-key",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"stub-rerank\", \"query\": \"b\", \"documents\": [\"2\", \"3\"], \"return_documents\": false, \"top_n\": 2}"
    }
@@ -12252,7 +12252,7 @@
     "headers": {
      "authorization": "Bearer z",
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": "{\"model\": \"zerank-2\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
    }

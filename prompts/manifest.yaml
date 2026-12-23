@@ -1,4 +1,4 @@
-# Prompt texts of hindsight-api-slim 1.4.0 (PyPI wheel = tag v1.4.0), extracted by tools/prompts/extract.py.
+# Prompt texts of hindsight-api-slim 1.4.1 (PyPI wheel = tag v1.4.1), extracted by tools/prompts/extract.py.
 #
 # Entry fields:
 #   id      output path prompts/<id>.txt
@@ -16,7 +16,7 @@
 
 package:
   name: hindsight-api-slim
-  version: 1.4.0
+  version: 1.4.1
 
 min_bytes: 200
 
@@ -307,11 +307,11 @@ entries:
   - id: mcp/retain_description
     python: hindsight_api.config.DEFAULT_MCP_RETAIN_DESCRIPTION
     kind: literal
-    source: config.py:2693-2702
+    source: config.py:2708-2717
   - id: mcp/recall_description
     python: hindsight_api.config.DEFAULT_MCP_RECALL_DESCRIPTION
     kind: literal
-    source: config.py:2704-2710
+    source: config.py:2719-2725
   - id: mcp/edit_doc
     python: hindsight_api.mcp_tools._register_update_memory
     contains: "Edit a memory unit to correct what was extracted."

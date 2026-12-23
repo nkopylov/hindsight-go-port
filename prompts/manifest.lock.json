@@ -308,7 +308,7 @@
    "kind": "literal",
    "sha256": "c1e6fe6e504b2b491d3d479923a0f47c6a90ad8be224fecb05169b500d232350",
    "slots": [],
-   "source": "config.py:2704-2710"
+   "source": "config.py:2719-2725"
   },
   "prompts/mcp/retain_description.txt": {
    "bytes": 385,
@@ -317,7 +317,7 @@
    "kind": "literal",
    "sha256": "5f9e3c65ba91c6adeb827fdb6d5f56e6473b4f5ba771845aa54f1f210049ccac",
    "slots": [],
-   "source": "config.py:2693-2702"
+   "source": "config.py:2708-2717"
   },
   "prompts/mcp/tool-descriptions/multi.json": {
    "bytes": 15141,
@@ -2787,10 +2787,10 @@
    "source": "engine/retain/fact_extraction.py:1437-1451"
   }
  },
- "hindsight_api_version": "1.4.0",
- "manifest_sha256": "b4aaf61b3f1c9b188a77dd1ffa41153719f00ed92f06d9292d57c4e3d3c17f4a",
+ "hindsight_api_version": "1.4.1",
+ "manifest_sha256": "cf9038f28a0923f420679f208de176217623a95d679e1ee6b44de9ec5a4f8f3b",
  "package": {
   "name": "hindsight-api-slim",
-  "version": "1.4.0"
+  "version": "1.4.1"
  }
 }

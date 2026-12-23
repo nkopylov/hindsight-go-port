@@ -13,7 +13,7 @@
   order of common keys at tool.*.outputSchema (2x): ['additionalProperties', 'type'] -> ['type', 'additionalProperties']
   initialize.capabilities.experimental removed
   initialize.capabilities.extensions removed
-  initialize.serverInfo.version: "1.3.0" -> "1.4.0"
+  initialize.serverInfo.version: "1.3.0" -> "1.4.1"
   tool.retain.inputSchema.properties.observation_scopes added: {"anyOf": [{"enum": ["per_tag", "combined", "all_combinations", "shared"], "type": "string"}, {"items": {"items": {"type": "string"}, "type": "array"}, "type": "array"}, {"type": "null"}], "default": 
   tool.sync_retain.inputSchema.properties.observation_scopes added: {"anyOf": [{"enum": ["per_tag", "combined", "all_combinations", "shared"], "type": "string"}, {"items": {"items": {"type": "string"}, "type": "array"}, "type": "array"}, {"type": "null"}], "default": 
   tool.search_pages.inputSchema.properties.min_scores added: {"anyOf": [{"additionalProperties": true, "type": "object"}, {"type": "null"}], "default": null, "description": "Optional score floors as an object with \"semantic\" (minimum vector similarity,\n0-1) 
@@ -29,7 +29,7 @@
   order of common keys at tool.*.outputSchema (36x): ['additionalProperties', 'type'] -> ['type', 'additionalProperties']
   initialize.capabilities.experimental removed
   initialize.capabilities.extensions removed
-  initialize.serverInfo.version: "1.3.0" -> "1.4.0"
+  initialize.serverInfo.version: "1.3.0" -> "1.4.1"
   tool.retain.inputSchema.properties.observation_scopes added: {"anyOf": [{"enum": ["per_tag", "combined", "all_combinations", "shared"], "type": "string"}, {"items": {"items": {"type": "string"}, "type": "array"}, "type": "array"}, {"type": "null"}], "default": 
   tool.sync_retain.inputSchema.properties.observation_scopes added: {"anyOf": [{"enum": ["per_tag", "combined", "all_combinations", "shared"], "type": "string"}, {"items": {"items": {"type": "string"}, "type": "array"}, "type": "array"}, {"type": "null"}], "default": 
   tool.search_pages.inputSchema.properties.min_scores added: {"anyOf": [{"additionalProperties": true, "type": "object"}, {"type": "null"}], "default": null, "description": "Optional score floors as an object with \"semantic\" (minimum vector similarity,\n0-1) 
@@ -44,7 +44,7 @@
   order of common keys at tool.*.outputSchema (8x): ['additionalProperties', 'type'] -> ['type', 'additionalProperties']
   initialize.capabilities.experimental removed
   initialize.capabilities.extensions removed
-  initialize.serverInfo.version: "1.3.0" -> "1.4.0"
+  initialize.serverInfo.version: "1.3.0" -> "1.4.1"
 
 ## kb-off/multi: 44 tools (02: 49)
   tools missing vs 02: list_knowledge_banks, create_knowledge_bank, get_knowledge_bank, delete_knowledge_bank, search_knowledge_bank, ingest_knowledge_text, list_knowledge_documents, get_knowledge_document, delete_knowledge_document, list_knowledge_tags
@@ -59,7 +59,7 @@
   order of common keys at tool.*.outputSchema (2x): ['additionalProperties', 'type'] -> ['type', 'additionalProperties']
   initialize.capabilities.experimental removed
   initialize.capabilities.extensions removed
-  initialize.serverInfo.version: "1.3.0" -> "1.4.0"
+  initialize.serverInfo.version: "1.3.0" -> "1.4.1"
   tool.retain.inputSchema.properties.observation_scopes added: {"anyOf": [{"enum": ["per_tag", "combined", "all_combinations", "shared"], "type": "string"}, {"items": {"items": {"type": "string"}, "type": "array"}, "type": "array"}, {"type": "null"}], "default": 
   tool.sync_retain.inputSchema.properties.observation_scopes added: {"anyOf": [{"enum": ["per_tag", "combined", "all_combinations", "shared"], "type": "string"}, {"items": {"items": {"type": "string"}, "type": "array"}, "type": "array"}, {"type": "null"}], "default": 
   tool.search_pages.inputSchema.properties.min_scores added: {"anyOf": [{"additionalProperties": true, "type": "object"}, {"type": "null"}], "default": null, "description": "Optional score floors as an object with \"semantic\" (minimum vector similarity,\n0-1) 
@@ -75,7 +75,7 @@
   order of common keys at tool.*.outputSchema (36x): ['additionalProperties', 'type'] -> ['type', 'additionalProperties']
   initialize.capabilities.experimental removed
   initialize.capabilities.extensions removed
-  initialize.serverInfo.version: "1.3.0" -> "1.4.0"
+  initialize.serverInfo.version: "1.3.0" -> "1.4.1"
   tool.retain.inputSchema.properties.observation_scopes added: {"anyOf": [{"enum": ["per_tag", "combined", "all_combinations", "shared"], "type": "string"}, {"items": {"items": {"type": "string"}, "type": "array"}, "type": "array"}, {"type": "null"}], "default": 
   tool.sync_retain.inputSchema.properties.observation_scopes added: {"anyOf": [{"enum": ["per_tag", "combined", "all_combinations", "shared"], "type": "string"}, {"items": {"items": {"type": "string"}, "type": "array"}, "type": "array"}, {"type": "null"}], "default": 
   tool.search_pages.inputSchema.properties.min_scores added: {"anyOf": [{"additionalProperties": true, "type": "object"}, {"type": "null"}], "default": null, "description": "Optional score floors as an object with \"semantic\" (minimum vector similarity,\n0-1) 
@@ -84,7 +84,7 @@
   tools missing vs 02: get_knowledge_bank, delete_knowledge_bank, search_knowledge_bank, ingest_knowledge_text, list_knowledge_documents, get_knowledge_document, delete_knowledge_document, list_knowledge_tags
   initialize.capabilities.experimental removed
   initialize.capabilities.extensions removed
-  initialize.serverInfo.version: "1.3.0" -> "1.4.0"
+  initialize.serverInfo.version: "1.3.0" -> "1.4.1"
 
 ## kb-off/instructions/multi: 44 tools (02: 49)
   tools missing vs 02: list_knowledge_banks, create_knowledge_bank, get_knowledge_bank, delete_knowledge_bank, search_knowledge_bank, ingest_knowledge_text, list_knowledge_documents, get_knowledge_document, delete_knowledge_document, list_knowledge_tags
@@ -99,7 +99,7 @@
   order of common keys at tool.*.outputSchema (2x): ['additionalProperties', 'type'] -> ['type', 'additionalProperties']
   initialize.capabilities.experimental removed
   initialize.capabilities.extensions removed
-  initialize.serverInfo.version: "1.3.0" -> "1.4.0"
+  initialize.serverInfo.version: "1.3.0" -> "1.4.1"
   tool.retain.description: "Store important information to long-term memory.\n\nUse this tool PROACTIVELY whenever the user shares:\n- Personal facts, preferences, or interests\n- Important events or milestones\n- User history, -> "Store important information to long-term memory.\n\nUse this tool PROACTIVELY whenever the user shares:\n- Personal facts, preferences, or interests\n- Important events or milestones\n- User history,
   tool.retain.inputSchema.properties.observation_scopes added: {"anyOf": [{"enum": ["per_tag", "combined", "all_combinations", "shared"], "type": "string"}, {"items": {"items": {"type": "string"}, "type": "array"}, "type": "array"}, {"type": "null"}], "default": 
   tool.sync_retain.inputSchema.properties.observation_scopes added: {"anyOf": [{"enum": ["per_tag", "combined", "all_combinations", "shared"], "type": "string"}, {"items": {"items": {"type": "string"}, "type": "array"}, "type": "array"}, {"type": "null"}], "default": 
@@ -117,7 +117,7 @@
   order of common keys at tool.*.outputSchema (36x): ['additionalProperties', 'type'] -> ['type', 'additionalProperties']
   initialize.capabilities.experimental removed
   initialize.capabilities.extensions removed
-  initialize.serverInfo.version: "1.3.0" -> "1.4.0"
+  initialize.serverInfo.version: "1.3.0" -> "1.4.1"
   tool.retain.description: "Store important information to long-term memory.\n\nUse this tool PROACTIVELY whenever the user shares:\n- Personal facts, preferences, or interests\n- Important events or milestones\n- User history, -> "Store important information to long-term memory.\n\nUse this tool PROACTIVELY whenever the user shares:\n- Personal facts, preferences, or interests\n- Important events or milestones\n- User history,
   tool.retain.inputSchema.properties.observation_scopes added: {"anyOf": [{"enum": ["per_tag", "combined", "all_combinations", "shared"], "type": "string"}, {"items": {"items": {"type": "string"}, "type": "array"}, "type": "array"}, {"type": "null"}], "default": 
   tool.sync_retain.inputSchema.properties.observation_scopes added: {"anyOf": [{"enum": ["per_tag", "combined", "all_combinations", "shared"], "type": "string"}, {"items": {"items": {"type": "string"}, "type": "array"}, "type": "array"}, {"type": "null"}], "default": 
@@ -128,7 +128,7 @@
   tools missing vs 02: get_knowledge_bank, delete_knowledge_bank, search_knowledge_bank, ingest_knowledge_text, list_knowledge_documents, get_knowledge_document, delete_knowledge_document, list_knowledge_tags
   initialize.capabilities.experimental removed
   initialize.capabilities.extensions removed
-  initialize.serverInfo.version: "1.3.0" -> "1.4.0"
+  initialize.serverInfo.version: "1.3.0" -> "1.4.1"
 
 ## kb-off/enabled-tools/multi: 4 tools (02: 49)
   tools missing vs 02: sync_retain, reflect, create_bank, list_mental_models, get_mental_model, create_mental_model, update_mental_model, delete_mental_model, refresh_mental_model, clear_mental_model, list_directives, create_directive, delete_directive, list_memories, get_memory, update_memory, invalidate_memory, list_documents, get_document, delete_document, list_operations, get_operation, cancel_operation, list_tags, get_bank, get_bank_stats, update_bank, delete_bank, clear_memories, get_page_tree, get_page, create_page_folder, create_page, update_page_node, delete_page_node, list_knowledge_banks, create_knowledge_bank, get_knowledge_bank, delete_knowledge_bank, search_knowledge_bank, ingest_knowledge_text, list_knowledge_documents, get_knowledge_document, delete_knowledge_document, list_knowledge_tags
@@ -142,7 +142,7 @@
   order of common keys at tool.*.outputSchema (1x): ['additionalProperties', 'type'] -> ['type', 'additionalProperties']
   initialize.capabilities.experimental removed
   initialize.capabilities.extensions removed
-  initialize.serverInfo.version: "1.3.0" -> "1.4.0"
+  initialize.serverInfo.version: "1.3.0" -> "1.4.1"
   tool.retain.inputSchema.properties.observation_scopes added: {"anyOf": [{"enum": ["per_tag", "combined", "all_combinations", "shared"], "type": "string"}, {"items": {"items": {"type": "string"}, "type": "array"}, "type": "array"}, {"type": "null"}], "default": 
   tool.search_pages.inputSchema.properties.min_scores added: {"anyOf": [{"additionalProperties": true, "type": "object"}, {"type": "null"}], "default": null, "description": "Optional score floors as an object with \"semantic\" (minimum vector similarity,\n0-1) 
 
@@ -156,7 +156,7 @@
   order of common keys at tool.*.outputSchema (3x): ['additionalProperties', 'type'] -> ['type', 'additionalProperties']
   initialize.capabilities.experimental removed
   initialize.capabilities.extensions removed
-  initialize.serverInfo.version: "1.3.0" -> "1.4.0"
+  initialize.serverInfo.version: "1.3.0" -> "1.4.1"
   tool.retain.inputSchema.properties.observation_scopes added: {"anyOf": [{"enum": ["per_tag", "combined", "all_combinations", "shared"], "type": "string"}, {"items": {"items": {"type": "string"}, "type": "array"}, "type": "array"}, {"type": "null"}], "default": 
   tool.search_pages.inputSchema.properties.min_scores added: {"anyOf": [{"additionalProperties": true, "type": "object"}, {"type": "null"}], "default": null, "description": "Optional score floors as an object with \"semantic\" (minimum vector similarity,\n0-1) 
 
@@ -164,4 +164,4 @@
   tools missing vs 02: get_knowledge_bank, delete_knowledge_bank, search_knowledge_bank, ingest_knowledge_text, list_knowledge_documents, get_knowledge_document, delete_knowledge_document, list_knowledge_tags
   initialize.capabilities.experimental removed
   initialize.capabilities.extensions removed
-  initialize.serverInfo.version: "1.3.0" -> "1.4.0"
+  initialize.serverInfo.version: "1.3.0" -> "1.4.1"

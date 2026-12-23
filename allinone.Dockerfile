@@ -2,7 +2,7 @@
 # Built by GoReleaser (.goreleaser.yaml), like Dockerfile.
 
 # The UI must be of the Hindsight version the server answers as (internal/version).
-FROM ghcr.io/vectorize-io/hindsight-control-plane:1.4.0@sha256:39ddcb8db37ac7c94028b421b6fd3ea07fdbbebdd18e0397d738e11da53444b5 AS ui
+FROM ghcr.io/vectorize-io/hindsight-control-plane:1.4.1@sha256:2916acd0ef1c4a66c5f90e7ea76427a004970a68c74f5f6cf1806b36141f3d06 AS ui
 # The UI serves its images unscaled; sharp, the image scaler, is 36 MB of LGPL libraries.
 RUN rm -r /app/control-plane/node_modules/@img /app/control-plane/node_modules/sharp
 
