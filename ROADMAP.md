@@ -35,11 +35,18 @@ What is missing today: [Differences from Hindsight](README.md#differences-from-h
 
 [Plan](docs/plan/transfer-and-files-0.7.0.md).
 
+## 0.8.0: knowledge banks (in progress)
+
+- [ ] Hindsight 1.4.1.
+- [ ] Knowledge banks for text, Office files, PDF and images: documents, search, MCP tools, and the link to reflect. They
+      need a hosted embedder, or the memory banks' own for text; Hindsight's built-in default runs only in Python.
+
+[Plan](docs/plan/knowledge-banks-0.8.0.md).
+
 ## Later, one feature per release
 
 The order is open. Tell us which one you need.
 
-- [ ] Knowledge banks: text first, then PDF pages and images.
 - [ ] OpenTelemetry tracing.
 
 ## When someone asks
