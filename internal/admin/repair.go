@@ -14,6 +14,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/fq"
 	dbschema "github.com/nkopylov/hindsight-go-port/internal/db/schema"
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
+	"github.com/nkopylov/hindsight-go-port/internal/filestore"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
 )
 
@@ -23,6 +24,8 @@ type RepairOptions struct {
 	Bank        string // "" is every bank
 	DryRun      bool
 	Attachments bool // also delete attachments their document does not reference
+	// Bucket has the files of the attachments; nil means the database has them.
+	Bucket *filestore.S3
 	// FilesLost accepts attachments without bytes in the database.
 	FilesLost bool
 	// MinRows is HINDSIGHT_API_VECTOR_INDEX_MIN_ROWS.
@@ -134,7 +137,7 @@ func repairSchema(ctx context.Context, c *tx.Conn, schema string, o RepairOption
 			return done, 0, err
 		}
 	}
-	if o.Attachments && !o.FilesLost {
+	if o.Attachments && !o.FilesLost && o.Bucket == nil {
 		if err := refuseAttachmentsElsewhere(ctx, c, schema, o.Bank); err != nil {
 			return done, len(banks), err
 		}
@@ -153,7 +156,7 @@ func repairSchema(ctx context.Context, c *tx.Conn, schema string, o RepairOption
 		}
 		done.OrphanObservations += n
 		if o.Attachments {
-			n, err := attachments.Reclaim(ctx, c, schema, bank, time.Time{}, o.Now.Add(-attachments.ReclaimGrace), o.DryRun)
+			n, err := attachments.Reclaim(ctx, c, o.Bucket, schema, bank, time.Time{}, o.Now.Add(-attachments.ReclaimGrace), o.DryRun)
 			done.Attachments += n
 			if err != nil {
 				return done, len(banks), err

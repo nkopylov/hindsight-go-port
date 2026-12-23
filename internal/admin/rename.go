@@ -12,6 +12,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
 	dbschema "github.com/nkopylov/hindsight-go-port/internal/db/schema"
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
+	"github.com/nkopylov/hindsight-go-port/internal/filestore"
 )
 
 // RenameOptions configures RenameBank.
@@ -19,6 +20,8 @@ type RenameOptions struct {
 	Schema   string
 	From, To string
 	DryRun   bool
+	// Bucket has the files of the bank; nil means the database has them.
+	Bucket *filestore.S3
 	// FilesLost accepts attachments and knowledge-bank files without bytes in the database.
 	FilesLost bool
 	// MinRows is HINDSIGHT_API_VECTOR_INDEX_MIN_ROWS.
@@ -72,7 +75,9 @@ func setKeysDeferrable(ctx context.Context, conn *pgx.Conn, keys []foreignKey, c
 }
 
 // RenameBank moves every row and stored file of a bank to a new id in one transaction, then
-// rebuilds its vector indexes. It returns the rows moved per table; with DryRun it rolls back.
+// rebuilds its vector indexes. Files in a bucket are copied before the commit and deleted under the
+// old id after it, so that no row ever names a file that is not there. It returns the rows moved per
+// table; with DryRun it rolls back.
 //
 // The bank_id foreign keys are deferrable only while it runs: flipping them inside the transaction
 // would lock every bank of the schema for its whole length. They are put back even when ctx ends
@@ -85,7 +90,7 @@ func RenameBank(ctx context.Context, connect func(context.Context) (*pgx.Conn, e
 	defer func() { _ = conn.Close(context.WithoutCancel(ctx)) }()
 	c := tx.New(conn, 0)
 	oldPrefix := banks.StoragePrefix(o.Schema, o.From)
-	if !o.FilesLost {
+	if !o.FilesLost && o.Bucket == nil {
 		refs, err := bankFileRefs(ctx, c, o.Schema, o.From, oldPrefix)
 		if err != nil {
 			return nil, err
@@ -97,6 +102,11 @@ func RenameBank(ctx context.Context, connect func(context.Context) (*pgx.Conn, e
 	moved, files, lost, err := renameRows(ctx, connect, c, o, oldPrefix)
 	if err != nil || o.DryRun {
 		return moved, err
+	}
+	if o.Bucket != nil {
+		if _, err := o.Bucket.DeletePrefix(ctx, oldPrefix); err != nil {
+			_, _ = fmt.Fprintf(o.Out, "Warning: could not clear the old prefix %s (%v); its files are now orphans.\n", oldPrefix, err)
+		}
 	}
 	for _, key := range lost {
 		_, _ = fmt.Fprintf(o.Out, "Warning: %s has no stored bytes; its row keeps the old key.\n", key)
@@ -158,7 +168,7 @@ func renameRows(ctx context.Context, connect func(context.Context) (*pgx.Conn, e
 		if o.DryRun {
 			return errDryRun
 		}
-		files, lost, err = moveBankFiles(ctx, c, o.Schema, o.To, oldPrefix, banks.StoragePrefix(o.Schema, o.To))
+		files, lost, err = moveBankFiles(ctx, c, o.Bucket, o.Schema, o.To, oldPrefix, banks.StoragePrefix(o.Schema, o.To))
 		return err
 	})
 	if err != nil && !errors.Is(err, errDryRun) {

@@ -84,7 +84,7 @@ func (c *cli) exportBank(ctx context.Context, a args) error {
 	if err != nil {
 		return err
 	}
-	if _, err := c.fileStorage(cfg, "export-bank"); err != nil {
+	if _, _, err := c.fileStorage(cfg, "export-bank"); err != nil {
 		return err
 	}
 	schema := targetSchema(cfg, a)
@@ -149,7 +149,7 @@ func (c *cli) importBank(ctx context.Context, a args) error {
 	if err != nil {
 		return err
 	}
-	if _, err := c.fileStorage(cfg, "import-bank"); err != nil {
+	if _, _, err := c.fileStorage(cfg, "import-bank"); err != nil {
 		return err
 	}
 	schema := targetSchema(cfg, a)
