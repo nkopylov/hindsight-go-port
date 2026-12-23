@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"io"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"strings"
@@ -75,7 +76,7 @@ func TestCheckConfigRefusals(t *testing.T) {
 		"refresh llm":       {base + "HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_PROVIDER=litellm\n", "HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_PROVIDER: unsupported"},
 		"tokenizer":         {base + "HINDSIGHT_API_TOKENIZER_ENCODING=qwen3.5\n", "HINDSIGHT_API_TOKENIZER_ENCODING: Unknown tokenizer encoding 'qwen3.5'"},
 		"chain member":      {chain + "HINDSIGHT_API_LLM_1_PROVIDER=litellm\n", "HINDSIGHT_API_LLM_1_PROVIDER: unsupported configuration: LLM provider 'litellm'"},
-		"operation member": {base + "HINDSIGHT_API_RETAIN_LLM_1_PROVIDER=nous\nHINDSIGHT_API_RETAIN_LLM_1_API_KEY=k\n" +
+		"operation member": {base + "HINDSIGHT_API_RETAIN_LLM_1_PROVIDER=litellm\nHINDSIGHT_API_RETAIN_LLM_1_API_KEY=k\n" +
 			"HINDSIGHT_API_RETAIN_LLM_STRATEGY={\"mode\":\"failover\"}\n", "HINDSIGHT_API_RETAIN_LLM_1_PROVIDER: unsupported"},
 		"member tier":      {chain + "HINDSIGHT_API_LLM_1_PROVIDER=bedrock\nHINDSIGHT_API_LLM_1_BEDROCK_SERVICE_TIER=fast\n", "HINDSIGHT_API_LLM_1_BEDROCK_SERVICE_TIER: invalid service tier 'fast'"},
 		"member project":   {chain + "HINDSIGHT_API_LLM_1_PROVIDER=vertexai\n", "HINDSIGHT_API_LLM_1_VERTEXAI_PROJECT_ID is required"},
@@ -93,6 +94,43 @@ func TestCheckConfigRefusals(t *testing.T) {
 	}
 	if code, _ := checkConfig(t, "--env-file", filepath.Join(dir, "missing.env")); code == 0 {
 		t.Error("missing env file: exit 0")
+	}
+}
+
+// A subscription provider is accepted; a missing login is a warning, as at the start of the server, and a login that is
+// there is not printed.
+func TestCheckConfigSubscriptions(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("CODEX_HOME", "")
+	log := slog.Default()
+	defer slog.SetDefault(log)
+	files := map[string][2]string{
+		"openai-codex": {".codex/auth.json", `{"auth_mode":"chatgpt","tokens":{"access_token":"secret","refresh_token":"secret","account_id":"secret"}}`},
+		"chatgpt": {".hindsight/chatgpt/credentials.json", `{"email":"secret","client_id":"c","access_token":"secret","refresh_token":"secret",` +
+			`"expires_in":3600,"scopes":["chatgpt.tokens.use.direct"],"saved_at":"2026-12-07T11:00:00Z"}`},
+		"xai-oauth": {".hindsight/xai_oauth.json", `{"tokens":{"access_token":"secret","refresh_token":"secret"}}`},
+		"nous":      {".hermes/auth.json", `{"providers":{"nous":{"access_token":"secret","refresh_token":"secret"}}}`},
+	}
+	for provider, file := range files {
+		var logged bytes.Buffer
+		slog.SetDefault(slog.New(slog.NewTextHandler(&logged, nil)))
+		env := writeFile(t, filepath.Join(home, provider+".env"), "HINDSIGHT_API_DATABASE_URL=postgresql://h@127.0.0.1:1/x\nHINDSIGHT_API_LLM_PROVIDER="+provider+
+			"\nHINDSIGHT_API_RETAIN_LLM_1_PROVIDER="+provider+"\nHINDSIGHT_API_RETAIN_LLM_STRATEGY={\"mode\":\"failover\"}\n")
+		code, out := checkConfig(t, "--env-file", env)
+		// xai-oauth reads its store at every call, so it says nothing here.
+		if warned := strings.Contains(logged.String(), "is unavailable"); code != 0 || warned != (provider != "xai-oauth") {
+			t.Errorf("%s without a login: exit %d, warned %v\n%s", provider, code, warned, out)
+		}
+		logged.Reset()
+		path := filepath.Join(home, file[0])
+		if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		writeFile(t, path, file[1])
+		if code, out = checkConfig(t, "--env-file", env); code != 0 || logged.Len() > 0 || strings.Contains(out, "secret") {
+			t.Errorf("%s with a login: exit %d\n%s%s", provider, code, out, logged.String())
+		}
 	}
 }
 

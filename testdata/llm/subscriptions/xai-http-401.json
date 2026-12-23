@@ -1,0 +1,178 @@
+{
+ "args": {
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "xai-oauth"
+  },
+  "home": {
+   ".hindsight/xai_oauth.json": {
+    "auth_mode": "xai-oauth-device-code",
+    "tokens": {
+     "access_token": "xai-1",
+     "refresh_token": "refresh-1"
+    },
+    "expires_at": 1796648400,
+    "obtained_at": 1796641800.0,
+    "scope": "api:access",
+    "token_endpoint": "https://auth.x.ai/oauth2/token"
+   }
+  },
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": "Anna moved to Munich. Вчера шёл дождь."
+   }
+  ],
+  "replies": [
+   {
+    "status": 401,
+    "body": {
+     "error": {
+      "message": "it's down",
+      "type": "server_error",
+      "code": null
+     }
+    }
+   },
+   {
+    "body": {
+     "access_token": "xai-2",
+     "refresh_token": "refresh-2",
+     "expires_in": 21600,
+     "scope": "api:access more"
+    }
+   },
+   {
+    "body": {
+     "id": "c1",
+     "object": "chat.completion",
+     "created": 1,
+     "model": "m",
+     "choices": [
+      {
+       "index": 0,
+       "message": {
+        "role": "assistant",
+        "content": "ok"
+       },
+       "finish_reason": "stop"
+      }
+     ],
+     "usage": {
+      "prompt_tokens": 90,
+      "completion_tokens": 36,
+      "total_tokens": 126,
+      "prompt_tokens_details": {
+       "cached_tokens": 64
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 25
+      }
+     }
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": "ok",
+  "usage": {
+   "input_tokens": 90,
+   "output_tokens": 11,
+   "total_tokens": 101,
+   "cached_tokens": 64,
+   "thoughts_tokens": 25
+  },
+  "error": null,
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://api.x.ai/v1/chat/completions",
+    "headers": {
+     "accept": "application/json",
+     "authorization": "Bearer xai-1",
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.4.1",
+     "x-grok-conv-id": "a7d456b834b6fdeb7b05c38865fe5827"
+    },
+    "body": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "You extract facts."
+      },
+      {
+       "role": "user",
+       "content": "Anna moved to Munich. Вчера шёл дождь."
+      }
+     ],
+     "model": "grok-4.5"
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://auth.x.ai/oauth2/token",
+    "headers": {
+     "accept": "application/json",
+     "content-type": "application/x-www-form-urlencoded",
+     "user-agent": "hindsight/1.4.1"
+    },
+    "body": "grant_type=refresh_token&client_id=b1a00492-073a-47ea-816f-4c329264a828&refresh_token=refresh-1"
+   },
+   {
+    "method": "POST",
+    "url": "https://api.x.ai/v1/chat/completions",
+    "headers": {
+     "accept": "application/json",
+     "authorization": "Bearer xai-2",
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.4.1",
+     "x-grok-conv-id": "a7d456b834b6fdeb7b05c38865fe5827"
+    },
+    "body": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "You extract facts."
+      },
+      {
+       "role": "user",
+       "content": "Anna moved to Munich. Вчера шёл дождь."
+      }
+     ],
+     "model": "grok-4.5"
+    }
+   }
+  ],
+  "sleeps": [],
+  "records": [
+   {
+    "provider": "xai-oauth",
+    "model": "grok-4.5",
+    "scope": "memory",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": "Anna moved to Munich. Вчера шёл дождь."
+     }
+    ],
+    "response_content": "ok",
+    "finish_reason": "stop",
+    "input_tokens": 90,
+    "output_tokens": 11,
+    "cached_tokens": 64,
+    "thoughts_tokens": 25,
+    "error": null
+   }
+  ],
+  "home": {
+   ".hindsight/xai_oauth.json": "{\n  \"auth_mode\": \"xai-oauth-device-code\",\n  \"tokens\": {\n    \"access_token\": \"xai-2\",\n    \"refresh_token\": \"refresh-2\"\n  },\n  \"expires_at\": 1796666400.0,\n  \"obtained_at\": 1796644800.0,\n  \"scope\": \"api:access more\",\n  \"token_endpoint\": \"https://auth.x.ai/oauth2/token\"\n}"
+  }
+ }
+}

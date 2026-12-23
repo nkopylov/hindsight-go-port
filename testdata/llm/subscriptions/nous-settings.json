@@ -1,0 +1,140 @@
+{
+ "args": {
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "nous",
+   "HINDSIGHT_API_LLM_MODEL": "hermes-5",
+   "HINDSIGHT_API_LLM_REASONING_EFFORT": "low",
+   "HINDSIGHT_API_LLM_BASE_URL": "https://proxy.example/v1",
+   "HINDSIGHT_API_LLM_EXTRA_BODY": "{\"top_k\": 5}",
+   "HINDSIGHT_API_LLM_DEFAULT_HEADERS": "{\"X-Team\": \"memory\"}",
+   "HINDSIGHT_API_LLM_CACHE_AFFINITY": "openai_prompt_cache_key"
+  },
+  "home": {
+   ".hermes/auth.json": {
+    "version": 1,
+    "active_provider": "nous",
+    "providers": {
+     "nous": {
+      "access_token": "eyJhbGciOiAibm9uZSJ9.eyJleHAiOiAxNzk2NjQ4NDAwLCAic3ViIjogImZyZXNoIn0.c2ln",
+      "refresh_token": "refresh-1",
+      "client_id": "hermes-cli",
+      "scope": "inference"
+     },
+     "other": {
+      "key": "kept"
+     }
+    },
+    "updated_at": "2026-12-01T00:00:00Z"
+   }
+  },
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": "Anna moved to Munich. Вчера шёл дождь."
+   }
+  ],
+  "replies": [
+   {
+    "body": {
+     "id": "c1",
+     "object": "chat.completion",
+     "created": 1,
+     "model": "m",
+     "choices": [
+      {
+       "index": 0,
+       "message": {
+        "role": "assistant",
+        "content": "ok"
+       },
+       "finish_reason": "stop"
+      }
+     ],
+     "usage": {
+      "prompt_tokens": 90,
+      "completion_tokens": 36,
+      "total_tokens": 126,
+      "prompt_tokens_details": {
+       "cached_tokens": 64
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 25
+      }
+     }
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": "ok",
+  "usage": {
+   "input_tokens": 90,
+   "output_tokens": 11,
+   "total_tokens": 101,
+   "cached_tokens": 64,
+   "thoughts_tokens": 25
+  },
+  "error": null,
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://proxy.example/v1/chat/completions",
+    "headers": {
+     "accept": "application/json",
+     "authorization": "Bearer eyJhbGciOiAibm9uZSJ9.eyJleHAiOiAxNzk2NjQ4NDAwLCAic3ViIjogImZyZXNoIn0.c2ln",
+     "content-type": "application/json",
+     "user-agent": "hindsight/openai-compatible/1.4.1",
+     "x-team": "memory"
+    },
+    "body": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "You extract facts."
+      },
+      {
+       "role": "user",
+       "content": "Anna moved to Munich. Вчера шёл дождь."
+      }
+     ],
+     "model": "hermes-5",
+     "prompt_cache_key": "a7d456b834b6fdeb7b05c38865fe5827",
+     "reasoning_effort": "low",
+     "top_k": 5
+    }
+   }
+  ],
+  "sleeps": [],
+  "records": [
+   {
+    "provider": "openai",
+    "model": "hermes-5",
+    "scope": "memory",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": "Anna moved to Munich. Вчера шёл дождь."
+     }
+    ],
+    "response_content": "ok",
+    "finish_reason": "stop",
+    "input_tokens": 90,
+    "output_tokens": 11,
+    "cached_tokens": 64,
+    "thoughts_tokens": 25,
+    "error": null
+   }
+  ],
+  "home": {
+   ".hermes/auth.json": "{\"version\": 1, \"active_provider\": \"nous\", \"providers\": {\"nous\": {\"access_token\": \"eyJhbGciOiAibm9uZSJ9.eyJleHAiOiAxNzk2NjQ4NDAwLCAic3ViIjogImZyZXNoIn0.c2ln\", \"refresh_token\": \"refresh-1\", \"client_id\": \"hermes-cli\", \"scope\": \"inference\"}, \"other\": {\"key\": \"kept\"}}, \"updated_at\": \"2026-12-01T00:00:00Z\"}"
+  }
+ }
+}

@@ -1,0 +1,67 @@
+{
+ "args": {
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "none",
+   "HINDSIGHT_API_EMBEDDINGS_PROVIDER": "openai-codex",
+   "HINDSIGHT_API_EMBEDDINGS_OPENAI_DIMENSIONS": "2"
+  },
+  "home": {
+   ".codex/auth.json": {
+    "auth_mode": "chatgpt",
+    "OPENAI_API_KEY": null,
+    "tokens": {
+     "id_token": "id-1",
+     "access_token": "eyJhbGciOiAibm9uZSJ9.eyJleHAiOiAxNzk2NjQ0ODMwLCAic3ViIjogInN0YWxlIn0.c2ln",
+     "refresh_token": "refresh-1",
+     "account_id": "acct-1"
+    },
+    "last_refresh": "2026-12-01T00:00:00Z"
+   }
+  },
+  "embed": [
+   [
+    "one",
+    "two"
+   ]
+  ],
+  "replies": [
+   {
+    "status": 401,
+    "body": {
+     "error": {
+      "code": "refresh_token_reused"
+     }
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": null,
+  "usage": null,
+  "error": {
+   "class": "Exception",
+   "message": "Failed to generate batch embeddings: Codex refresh_token is permanently invalid (error.code=refresh_token_reused). Run 'codex auth login' to re-authenticate."
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://auth.openai.com/oauth/token",
+    "headers": {
+     "accept": "*/*",
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.4.1"
+    },
+    "body": {
+     "client_id": "app_EMoamEEZ73f0CkXaXp7hrann",
+     "grant_type": "refresh_token",
+     "refresh_token": "refresh-1"
+    }
+   }
+  ],
+  "sleeps": [],
+  "records": [],
+  "home": {
+   ".codex/auth.json": "{\"auth_mode\": \"chatgpt\", \"OPENAI_API_KEY\": null, \"tokens\": {\"id_token\": \"id-1\", \"access_token\": \"eyJhbGciOiAibm9uZSJ9.eyJleHAiOiAxNzk2NjQ0ODMwLCAic3ViIjogInN0YWxlIn0.c2ln\", \"refresh_token\": \"refresh-1\", \"account_id\": \"acct-1\"}, \"last_refresh\": \"2026-12-01T00:00:00Z\"}"
+  }
+ }
+}

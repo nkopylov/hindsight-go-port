@@ -1,0 +1,90 @@
+{
+ "args": {
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "nous"
+  },
+  "home": {
+   ".hermes/auth.json": {
+    "version": 1,
+    "active_provider": "nous",
+    "providers": {
+     "nous": {
+      "access_token": "eyJhbGciOiAibm9uZSJ9.eyJleHAiOiAxNzk2NjQ0OTAwLCAic3ViIjogInN0YWxlIn0.c2ln",
+      "refresh_token": "refresh-1",
+      "client_id": "hermes-cli",
+      "scope": "inference"
+     },
+     "other": {
+      "key": "kept"
+     }
+    },
+    "updated_at": "2026-12-01T00:00:00Z"
+   }
+  },
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": "Anna moved to Munich. Вчера шёл дождь."
+   }
+  ],
+  "replies": [
+   {
+    "status": 401,
+    "body": "no"
+   }
+  ]
+ },
+ "want": {
+  "content": null,
+  "usage": null,
+  "error": {
+   "class": "NousRefreshExpiredError",
+   "message": "Nous refresh_token is no longer valid (status=401, error=none). Run 'hermes portal' to re-authenticate."
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://portal.nousresearch.com/api/oauth/token",
+    "headers": {
+     "accept": "*/*",
+     "content-type": "application/x-www-form-urlencoded",
+     "user-agent": "hindsight/1.4.1",
+     "x-nous-refresh-token": "refresh-1"
+    },
+    "body": "grant_type=refresh_token&client_id=hermes-cli"
+   }
+  ],
+  "sleeps": [],
+  "records": [
+   {
+    "provider": "nous",
+    "model": "deepseek/deepseek-v4-flash",
+    "scope": "memory",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": "Anna moved to Munich. Вчера шёл дождь."
+     }
+    ],
+    "response_content": null,
+    "finish_reason": null,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0,
+    "error": "NousRefreshExpiredError"
+   }
+  ],
+  "home": {
+   ".hermes/auth.json": "{\"version\": 1, \"active_provider\": \"nous\", \"providers\": {\"nous\": {\"access_token\": \"eyJhbGciOiAibm9uZSJ9.eyJleHAiOiAxNzk2NjQ0OTAwLCAic3ViIjogInN0YWxlIn0.c2ln\", \"refresh_token\": \"refresh-1\", \"client_id\": \"hermes-cli\", \"scope\": \"inference\"}, \"other\": {\"key\": \"kept\"}}, \"updated_at\": \"2026-12-01T00:00:00Z\"}"
+  }
+ }
+}

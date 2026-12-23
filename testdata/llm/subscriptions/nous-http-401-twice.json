@@ -1,0 +1,160 @@
+{
+ "args": {
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "nous"
+  },
+  "home": {
+   ".hermes/auth.json": {
+    "version": 1,
+    "active_provider": "nous",
+    "providers": {
+     "nous": {
+      "access_token": "eyJhbGciOiAibm9uZSJ9.eyJleHAiOiAxNzk2NjQ4NDAwLCAic3ViIjogImZyZXNoIn0.c2ln",
+      "refresh_token": "refresh-1",
+      "client_id": "hermes-cli",
+      "scope": "inference"
+     },
+     "other": {
+      "key": "kept"
+     }
+    },
+    "updated_at": "2026-12-01T00:00:00Z"
+   }
+  },
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": "Anna moved to Munich. Вчера шёл дождь."
+   }
+  ],
+  "replies": [
+   {
+    "status": 401,
+    "body": {
+     "error": {
+      "message": "it's down",
+      "type": "server_error",
+      "code": null
+     }
+    }
+   },
+   {
+    "body": {
+     "access_token": "eyJhbGciOiAibm9uZSJ9.eyJleHAiOiAxNzk2NjUyMDAwLCAic3ViIjogIm5ldyJ9.c2ln",
+     "refresh_token": "refresh-2",
+     "expires_in": 7200,
+     "token_type": "Bearer"
+    }
+   },
+   {
+    "status": 401,
+    "body": {
+     "error": {
+      "message": "it's down",
+      "type": "server_error",
+      "code": null
+     }
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": null,
+  "usage": null,
+  "error": {
+   "class": "AuthenticationError",
+   "message": "Error code: 401 - it's down"
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://inference-api.nousresearch.com/v1/chat/completions",
+    "headers": {
+     "accept": "application/json",
+     "authorization": "Bearer eyJhbGciOiAibm9uZSJ9.eyJleHAiOiAxNzk2NjQ4NDAwLCAic3ViIjogImZyZXNoIn0.c2ln",
+     "content-type": "application/json",
+     "user-agent": "hindsight/openai-compatible/1.4.1"
+    },
+    "body": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "You extract facts."
+      },
+      {
+       "role": "user",
+       "content": "Anna moved to Munich. Вчера шёл дождь."
+      }
+     ],
+     "model": "deepseek/deepseek-v4-flash"
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://portal.nousresearch.com/api/oauth/token",
+    "headers": {
+     "accept": "*/*",
+     "content-type": "application/x-www-form-urlencoded",
+     "user-agent": "hindsight/1.4.1",
+     "x-nous-refresh-token": "refresh-1"
+    },
+    "body": "grant_type=refresh_token&client_id=hermes-cli"
+   },
+   {
+    "method": "POST",
+    "url": "https://inference-api.nousresearch.com/v1/chat/completions",
+    "headers": {
+     "accept": "application/json",
+     "authorization": "Bearer eyJhbGciOiAibm9uZSJ9.eyJleHAiOiAxNzk2NjUyMDAwLCAic3ViIjogIm5ldyJ9.c2ln",
+     "content-type": "application/json",
+     "user-agent": "hindsight/openai-compatible/1.4.1"
+    },
+    "body": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "You extract facts."
+      },
+      {
+       "role": "user",
+       "content": "Anna moved to Munich. Вчера шёл дождь."
+      }
+     ],
+     "model": "deepseek/deepseek-v4-flash"
+    }
+   }
+  ],
+  "sleeps": [],
+  "records": [
+   {
+    "provider": "nous",
+    "model": "deepseek/deepseek-v4-flash",
+    "scope": "memory",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": "Anna moved to Munich. Вчера шёл дождь."
+     }
+    ],
+    "response_content": null,
+    "finish_reason": null,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0,
+    "error": "AuthenticationError"
+   }
+  ],
+  "home": {
+   ".hermes/auth.json": "{\n  \"version\": 1,\n  \"active_provider\": \"nous\",\n  \"providers\": {\n    \"nous\": {\n      \"access_token\": \"eyJhbGciOiAibm9uZSJ9.eyJleHAiOiAxNzk2NjUyMDAwLCAic3ViIjogIm5ldyJ9.c2ln\",\n      \"refresh_token\": \"refresh-2\",\n      \"client_id\": \"hermes-cli\",\n      \"scope\": \"inference\",\n      \"expires_at\": \"2026-12-07T14:00:00+00:00\",\n      \"agent_key\": \"eyJhbGciOiAibm9uZSJ9.eyJleHAiOiAxNzk2NjUyMDAwLCAic3ViIjogIm5ldyJ9.c2ln\"\n    },\n    \"other\": {\n      \"key\": \"kept\"\n    }\n  },\n  \"updated_at\": \"2026-12-07T12:00:00Z\"\n}"
+  }
+ }
+}
