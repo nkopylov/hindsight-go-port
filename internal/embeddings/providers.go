@@ -26,7 +26,7 @@ import (
 const (
 	cohereBaseURL      = "https://api.cohere.com"
 	cohereBatchSize    = 96
-	geminiBaseURL      = "https://generativelanguage.googleapis.com"
+	GeminiBaseURL      = "https://generativelanguage.googleapis.com"
 	litellmBatchSize   = 100
 	zeroentropyBaseURL = "https://api.zeroentropy.dev"
 	// geminiIPv4Timeout goes with HINDSIGHT_API_EMBEDDINGS_GEMINI_FORCE_IPV4.
@@ -292,7 +292,7 @@ func googleBackend(s *config.StaticConfig, retry remote.Retry, environ []string)
 		if !strings.HasPrefix(model, "models/") && !strings.HasPrefix(model, "tunedModels/") {
 			path = "models/" + model
 		}
-		base := cmp.Or(environValue(environ, "GOOGLE_GEMINI_BASE_URL"), geminiBaseURL)
+		base := cmp.Or(environValue(environ, "GOOGLE_GEMINI_BASE_URL"), GeminiBaseURL)
 		b.url = strings.TrimRight(base, "/") + "/v1beta/" + path + ":batchEmbedContents"
 		h := http.Header{"X-Goog-Api-Key": {key}}
 		if s.EmbeddingsGeminiForceIpv4 {
@@ -313,7 +313,7 @@ func googleBackend(s *config.StaticConfig, retry remote.Retry, environ []string)
 		}
 	} else {
 		one := strings.Contains(model, "gemini") && model != "gemini-embedding-001" || strings.Contains(model, "maas")
-		b.url = vertexURL(project, cmp.Or(deref(s.EmbeddingsVertexaiRegion), "us-central1"), model, environValue(environ, "GOOGLE_VERTEX_BASE_URL"))
+		b.url = VertexURL(project, cmp.Or(deref(s.EmbeddingsVertexaiRegion), "us-central1"), model, environValue(environ, "GOOGLE_VERTEX_BASE_URL"))
 		if one {
 			b.url, batch = b.url+":embedContent", 1
 		} else {
@@ -366,7 +366,8 @@ func googleBackend(s *config.StaticConfig, retry remote.Retry, environ []string)
 	return b, batch, nil
 }
 
-func vertexURL(project, region, model, base string) string {
+// VertexURL is the model's address on Vertex AI without the method; base replaces the region's own when set.
+func VertexURL(project, region, model, base string) string {
 	switch {
 	case base != "":
 	case region == "global":
