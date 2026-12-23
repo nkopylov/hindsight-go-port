@@ -47,7 +47,7 @@ What these numbers mean:
   What you save is the server's own part, tens of milliseconds per request.
 - **Under load** (8 requests at once) the port answers 1.1 to 1.9 times as many requests per second. Postgres does most of
   the work and is the limit.
-- **Memory.** The first PDF after a start needs about 300 MB for a while.
+- **Memory.** The first PDF after a start takes the server to about 450 MB for a while.
 - **LongMemEval** shows no measurable difference: the verdicts agree on 49 of 50 questions. The questions are of one
   category, and a sample of 50 cannot show a gap of a few points. The port was given the facts that the model had
   extracted for Python. An earlier run on 20 questions with 1.3.0 gave 15 for Python and 13 for the port. The models used
