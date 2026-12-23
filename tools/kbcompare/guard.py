@@ -14,7 +14,9 @@ import re
 import sys
 import tempfile
 import threading
+import time
 import urllib.parse
+import uuid
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
@@ -89,7 +91,7 @@ def contents(pg):
         finally:
             await c.close()
 
-    volatile = ("internal_id", "embedding", "search_vector", "data", "worker_id", "serial_id", "seq", "payload")
+    volatile = ("internal_id", "embedding", "search_vector", "data", "worker_id", "serial_id", "seq", "payload", "event_date")
     out = {}
     for table, found in asyncio.run(rows()).items():
         shown = [json.dumps({k: v for k, v in r.items() if k not in volatile and not k.endswith("_at")}, sort_keys=True) for r in found]
@@ -145,6 +147,56 @@ def calls(s, spec):
         yield f"{r[0]} {r[1]} on the knowledge bank", ask(s, r, KNOWLEDGE)
 
 
+def files(s, pg):
+    """The files left after the delete of one of two knowledge banks, with files of both that no row names."""
+    for bank in ("files", "files2"):
+        s("POST", KB, {"bank_id": bank})
+        s("POST", f"{KB}/{bank}/ingest", {}, [("a.txt", b"Anna keeps bees.", "text/plain")])
+        for key in ("kb/files/stray/a.txt", "kb/media/stray/0/1.jpg", "attachments/a"):
+            asyncio.run(query(pg, "INSERT INTO file_storage (storage_key, data) VALUES ($1, 'x')", f"tenants/public/banks/{bank}/{key}"))
+    yield "delete a bank with files", s("DELETE", f"{KB}/files")
+    left = [r[0] for r in asyncio.run(query(pg, "SELECT storage_key FROM file_storage WHERE storage_key LIKE '%/banks/files%' ORDER BY 1"))]
+    yield "files left", (200, {}, json.dumps(sorted(re.sub(r"[0-9a-f-]{32,36}", "<id>", k) for k in left)).encode())
+
+
+TASKS = {
+    "batch_retain": ("retain", {"contents": [{"content": "Anna keeps bees."}]}), "consolidation": ("consolidation", {}), "graph_maintenance": ("graph_maintenance", {}),
+    "refresh_mental_model": ("refresh_mental_model", {"mental_model_id": "mm-x"}), "delete_documents": ("delete_documents", {"selector": {"document_ids": ["d"]}}),
+    "export_bank": ("export_bank", {}), "export_documents": ("export_documents", {}), "clone_bank": ("clone_bank", {}),
+    "knowledge_ingest": ("knowledge_ingest", {"documents": [{"document_id": "d", "storage_key": None, "was_split": False}]}),
+}  # fmt: skip
+
+
+def queue_tasks(pg):
+    """Tasks for the wrong kind of bank, as no route would queue them."""
+
+    async def insert():
+        import asyncpg
+
+        c = await asyncpg.connect(pg)
+        try:
+            await c.execute("DELETE FROM async_operations")
+            for bank in ("files2", MEMORY):
+                for task, (operation, extra) in TASKS.items():
+                    id = uuid.uuid5(uuid.NAMESPACE_URL, bank + task)
+                    payload = {"type": task, "operation_type": operation, "operation_id": str(id), "bank_id": bank, "target_bank_id": f"{bank}-clone", **extra}
+                    await c.execute("INSERT INTO async_operations (operation_id, bank_id, operation_type, status, task_payload) VALUES ($1, $2, $3, 'pending', $4)",
+                                    id, bank, operation, json.dumps(payload))  # fmt: skip
+        finally:
+            await c.close()
+
+    asyncio.run(insert())
+
+
+def outcomes(pg):
+    for _ in range(300):
+        rows = asyncio.run(query(pg, "SELECT bank_id, task_payload->>'type', status, coalesce(error_message, '') FROM async_operations WHERE task_payload->>'type' = ANY($1)", list(TASKS)))
+        if all(r[2] not in ("pending", "processing") for r in rows):
+            break
+        time.sleep(0.2)
+    return {f"task {r[1]} on {r[0]}": [r[2], r[3].strip().splitlines()[-1:]] for r in rows}
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for name in ("--pg", "--python", "--go"):
@@ -153,7 +205,7 @@ def main():
     o = p.parse_args()
     models = ThreadingHTTPServer(("127.0.0.1", 0), Models)
     threading.Thread(target=models.serve_forever, daemon=True).start()
-    report, answers, left, made, spec = Report(), {}, {}, [], None
+    report, answers, left, tasks, rows, made, spec = Report(), {}, {}, {}, {}, [], None
     with tempfile.TemporaryDirectory() as dir:
         dir = o.keep or dir
         try:
@@ -169,6 +221,14 @@ def main():
                     n = Ids()
                     answers[name] = [(what, n.answer(*answer)) for what, answer in calls(s, spec)]
                     left[name] = contents(url)
+                    answers[name] += [(what, n.answer(*answer)) for what, answer in files(s, url)]
+                finally:
+                    s.stop()
+                queue_tasks(url)
+                s = Server(name, command, url, models.server_port, "text", dir, worker=True)
+                try:
+                    tasks[name] = outcomes(url)
+                    rows[name] = contents(url)
                 finally:
                     s.stop()
         finally:
@@ -178,7 +238,12 @@ def main():
             report.compare(what, a, b)
         for table in TABLES:
             report.compare(f"rows of {table}", left["python"][table], left["go"][table])
+        for task in sorted(tasks["python"].keys() | tasks["go"].keys()):
+            report.compare(task, tasks["python"].get(task), tasks["go"].get(task))
+        for table in ("banks", "documents", "memory_units", "kb_documents", "kb_passages"):
+            report.compare(f"rows of {table} after the tasks", rows["python"][table], rows["go"][table])
         if o.keep:
+            Path(dir, "tasks.json").write_text(json.dumps(tasks, indent=1))
             Path(dir, "answers.json").write_text(json.dumps(answers, indent=1, ensure_ascii=False))
     refused = [w for w, a in answers["go"] if w.endswith("on a knowledge bank") and a[0] != 400]
     print(f"{report.checks} comparisons, {report.bad} differ; memory-bank routes that do not refuse a knowledge bank: {refused or 'none'}")
