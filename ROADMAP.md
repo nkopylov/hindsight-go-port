@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 2026-12-22, after v0.6.0. This is an order of work, not a promise: there are no dates, and it changes when
+Updated 2026-12-23, after v0.7.0. This is an order of work, not a promise: there are no dates, and it changes when
 users ask for something else.
 
 **The goal is that a Hindsight user can switch to this port without giving anything up.** The port uses the same
@@ -26,11 +26,11 @@ What is missing today: [Differences from Hindsight](README.md#differences-from-h
 - [x] The hosted embeddings and rerankers that were missing, such as Cohere and Gemini embeddings. Not yet tried on the
       live services either.
 
-## 0.7.0: moving banks, attachments and files (in progress)
+## 0.7.0: moving banks, attachments and files (done)
 
-- [ ] Export, import and clone of banks and documents, with archives that Hindsight can read and write.
-- [ ] Attachments and images for the model.
-- [ ] File upload. Text extracted from PDF files will differ from Hindsight's, because its converter is a Python
+- [x] Export, import and clone of banks and documents, with archives that Hindsight can read and write.
+- [x] Attachments and images for the model. Not yet tried with a real model.
+- [x] File upload. The text of a PDF can differ a little from Hindsight's, because its converter is a Python
       library.
 
 [Plan](docs/plan/transfer-and-files-0.7.0.md).
