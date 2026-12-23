@@ -52,6 +52,16 @@ type UnavailableError struct{ Msg string }
 func (e *UnavailableError) Error() string   { return e.Msg }
 func (e *UnavailableError) PyClass() string { return "ProviderUnavailableError" }
 
+// RuntimeError is a RuntimeError raised from Err.
+type RuntimeError struct {
+	Msg string
+	Err error
+}
+
+func (e *RuntimeError) Error() string   { return e.Msg }
+func (e *RuntimeError) Unwrap() error   { return e.Err }
+func (e *RuntimeError) PyClass() string { return "RuntimeError" }
+
 // RateLimitResetError: the upstream said its quota reopens at RetryAt.
 type RateLimitResetError struct {
 	RetryAt time.Time
