@@ -212,6 +212,53 @@ func (p *parser) customMCPEnabledTools() *[]string {
 	return nil
 }
 
+func (p *parser) customKBMaxFileMbByMediaType() map[string]int {
+	limits := map[string]int{}
+	for _, part := range strings.Split(p.envOr(envKBMaxFileMbByMediaType, ""), ",") {
+		part = pyStrip(part)
+		if part == "" {
+			continue
+		}
+		name, value, _ := strings.Cut(part, "=")
+		name, value = pyLower(pyStrip(name)), pyStrip(value)
+		mb := 0
+		if value != "" && strings.Trim(value, "0123456789") == "" {
+			mb = p.pyInt(value)
+		}
+		if !slices.Contains(pyKBMediaTypes, name) || mb < 1 {
+			p.fail(fmt.Sprintf("%s: expected <media type>=<MB> pairs with media types among %s, got %s",
+				envKBMaxFileMbByMediaType, strings.Join(pyKBMediaTypes, ", "), pyRepr(part)))
+			return nil
+		}
+		limits[name] = mb
+	}
+	return limits
+}
+
+func (p *parser) customReflectKBSearchBudget() string {
+	budget := "mid"
+	raw := p.env(envReflectKBSearchBudget)
+	if raw != nil && *raw != "" {
+		budget = *raw
+	}
+	budget = pyLower(pyStrip(budget))
+	if !slices.Contains([]string{"low", "mid", "high"}, budget) {
+		p.fail(fmt.Sprintf("%s: expected low, mid or high, got %s", envReflectKBSearchBudget, pyRepr(*raw)))
+	}
+	return budget
+}
+
+func (p *parser) customKBEmbedExcludeTags() *string {
+	raw := orNone(p.env(envKBEmbedExcludeTags))
+	if raw != nil {
+		if _, err := pyre.Compile(*raw); err != nil {
+			p.fail(fmt.Sprintf("%s is not a valid regular expression: %v", envKBEmbedExcludeTags, err))
+			return nil
+		}
+	}
+	return raw
+}
+
 // parseKBMediaTypes is _parse_kb_media_types, sorted.
 func (p *parser) parseKBMediaTypes(env string) []string {
 	names := splitStripLower(p.envOr(env, ""), ",")
@@ -238,17 +285,6 @@ func (p *parser) customKBEmbeddingsDimensions() *int {
 		return ptr(p.pyInt(*v))
 	}
 	return nil
-}
-
-func (p *parser) customKBEmbedExcludeTags() *string {
-	raw := orNone(p.env(envKBEmbedExcludeTags))
-	if raw != nil {
-		if _, err := pyre.Compile(*raw); err != nil {
-			p.fail(fmt.Sprintf("%s is not a valid regular expression: %v", envKBEmbedExcludeTags, err))
-			return nil
-		}
-	}
-	return raw
 }
 
 func (p *parser) customMentalModelMinRefreshIntervalSeconds() int {

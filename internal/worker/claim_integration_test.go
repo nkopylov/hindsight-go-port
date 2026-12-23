@@ -51,7 +51,8 @@ func TestPortedOnlyLeavesTheRestPending(t *testing.T) {
 		"b-model":  {"refresh_mental_model", `{"type": "refresh_mental_model", "mental_model_id": "m"}`},
 		"b-hook":   {"webhook_delivery", `{"type": "webhook_delivery", "url": "http://x", "event_type": "e", "payload": "{}"}`},
 		"b-conv":   {"file_convert_retain", `{"type": "file_convert_retain", "storage_key": "k"}`},
-		"b-export": {"knowledge_ingest", `{"type": "knowledge_ingest"}`},
+		"b-know":   {"knowledge_ingest", `{"type": "knowledge_ingest"}`},
+		"b-index":  {"vector_index_maintenance", `{"type": "vector_index_maintenance"}`},
 	}
 	for bank, r := range rows {
 		exec(`INSERT INTO `+fq.TableExplicit("banks", allowSchema)+` (bank_id) VALUES ($1) ON CONFLICT DO NOTHING`, bank)
@@ -97,11 +98,11 @@ func TestPortedOnlyLeavesTheRestPending(t *testing.T) {
 		return out
 	}
 
-	if got := claim("go-worker", PortedOnly()); !slices.Equal(got, []string{"b-cons", "b-conv", "b-file", "b-graph", "b-hook", "b-model", "b-retain"}) {
+	if got := claim("go-worker", PortedOnly()); !slices.Equal(got, []string{"b-cons", "b-conv", "b-file", "b-graph", "b-hook", "b-know", "b-model", "b-retain"}) {
 		t.Fatalf("ported-only claimed %v", got)
 	}
 	for bank, want := range map[string]string{"b-retain": "processing/go-worker", "b-graph": "processing/go-worker",
-		"b-cons": "processing/go-worker", "b-model": "processing/go-worker", "b-hook": "processing/go-worker", "b-file": "processing/go-worker", "b-conv": "processing/go-worker", "b-export": "pending/"} {
+		"b-cons": "processing/go-worker", "b-model": "processing/go-worker", "b-hook": "processing/go-worker", "b-file": "processing/go-worker", "b-conv": "processing/go-worker", "b-know": "processing/go-worker", "b-index": "pending/"} {
 		if got := owners()[bank]; got != want {
 			t.Errorf("%s after the ported-only claim: %s, want %s", bank, got, want)
 		}
@@ -109,7 +110,7 @@ func TestPortedOnlyLeavesTheRestPending(t *testing.T) {
 	if got := claim("go-worker", PortedOnly()); len(got) != 0 {
 		t.Errorf("second ported-only claim took %v", got)
 	}
-	if got := claim("py-worker", nil); !slices.Equal(got, []string{"b-export"}) {
+	if got := claim("py-worker", nil); !slices.Equal(got, []string{"b-index"}) {
 		t.Errorf("unfiltered claim took %v", got)
 	}
 }

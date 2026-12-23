@@ -281,6 +281,7 @@ func startRef(ctx context.Context, root, runDir, refPy, dbURL, upstream string, 
 		return nil, err
 	}
 	envv := []string{"PATH=/usr/bin:/bin"}
+	vals = append(vals, "HINDSIGHT_API_ENABLE_KB=true", "HINDSIGHT_API_KB_EMBEDDINGS_PROVIDER=text")
 	if h, err := os.UserHomeDir(); err == nil {
 		envv = append(envv, "HOME="+h)
 	}

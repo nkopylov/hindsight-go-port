@@ -2,7 +2,7 @@
 // writes their terminal state.
 //
 // Left for phase 4:
-//   - the task types out of scope (NotPortedError): vector_index_maintenance, knowledge_ingest;
+//   - the task type out of scope (NotPortedError): vector_index_maintenance;
 //   - tenant schemas: one schema is polled, there is no schema rotation;
 //   - the stage stamps of consolidation and of tool-calling LLM calls (the ceilings and the stage holder exist);
 //   - progress and stats logging, pool and database-wait logging, metrics;

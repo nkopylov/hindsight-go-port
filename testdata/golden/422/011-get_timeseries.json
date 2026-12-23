@@ -1,0 +1,153 @@
+{
+ "route": 11,
+ "name": "get_timeseries",
+ "methods": [
+  "GET"
+ ],
+ "path": "/v1/default/knowledge-banks/{bank_id}/stats/timeseries",
+ "cases": [
+  {
+   "name": "valid",
+   "method": "GET",
+   "path": "/v1/default/knowledge-banks/g4bank/stats/timeseries",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"knowledge bank 'g4bank' not found\"}"
+   }
+  },
+  {
+   "name": "unknown-query",
+   "method": "GET",
+   "path": "/v1/default/knowledge-banks/g4bank/stats/timeseries",
+   "query": "zz_unknown=1\u0026zz_unknown=2\u0026zz_other",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"knowledge bank 'g4bank' not found\"}"
+   }
+  },
+  {
+   "name": "query:period=bogus",
+   "method": "GET",
+   "path": "/v1/default/knowledge-banks/g4bank/stats/timeseries",
+   "query": "period=bogus",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"literal_error\",\"loc\":[\"query\",\"period\"],\"msg\":\"Input should be '1d', '7d', '30d' or '90d'\",\"input\":\"bogus\",\"ctx\":{\"expected\":\"'1d', '7d', '30d' or '90d'\"}}]}"
+   }
+  },
+  {
+   "name": "query:period=empty",
+   "method": "GET",
+   "path": "/v1/default/knowledge-banks/g4bank/stats/timeseries",
+   "query": "period=",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"literal_error\",\"loc\":[\"query\",\"period\"],\"msg\":\"Input should be '1d', '7d', '30d' or '90d'\",\"input\":\"\",\"ctx\":{\"expected\":\"'1d', '7d', '30d' or '90d'\"}}]}"
+   }
+  },
+  {
+   "name": "query:period=upper",
+   "method": "GET",
+   "path": "/v1/default/knowledge-banks/g4bank/stats/timeseries",
+   "query": "period=1D",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"literal_error\",\"loc\":[\"query\",\"period\"],\"msg\":\"Input should be '1d', '7d', '30d' or '90d'\",\"input\":\"1D\",\"ctx\":{\"expected\":\"'1d', '7d', '30d' or '90d'\"}}]}"
+   }
+  },
+  {
+   "name": "query:media_type=bogus",
+   "method": "GET",
+   "path": "/v1/default/knowledge-banks/g4bank/stats/timeseries",
+   "query": "media_type=bogus",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"literal_error\",\"loc\":[\"query\",\"media_type\"],\"msg\":\"Input should be 'document', 'image', 'audio', 'video' or 'text'\",\"input\":\"bogus\",\"ctx\":{\"expected\":\"'document', 'image', 'audio', 'video' or 'text'\"}}]}"
+   }
+  },
+  {
+   "name": "query:media_type=empty",
+   "method": "GET",
+   "path": "/v1/default/knowledge-banks/g4bank/stats/timeseries",
+   "query": "media_type=",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"literal_error\",\"loc\":[\"query\",\"media_type\"],\"msg\":\"Input should be 'document', 'image', 'audio', 'video' or 'text'\",\"input\":\"\",\"ctx\":{\"expected\":\"'document', 'image', 'audio', 'video' or 'text'\"}}]}"
+   }
+  },
+  {
+   "name": "query:media_type=upper",
+   "method": "GET",
+   "path": "/v1/default/knowledge-banks/g4bank/stats/timeseries",
+   "query": "media_type=DOCUMENT",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"literal_error\",\"loc\":[\"query\",\"media_type\"],\"msg\":\"Input should be 'document', 'image', 'audio', 'video' or 'text'\",\"input\":\"DOCUMENT\",\"ctx\":{\"expected\":\"'document', 'image', 'audio', 'video' or 'text'\"}}]}"
+   }
+  },
+  {
+   "name": "query:all-invalid",
+   "method": "GET",
+   "path": "/v1/default/knowledge-banks/g4bank/stats/timeseries",
+   "query": "period=bogus\u0026media_type=bogus",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"literal_error\",\"loc\":[\"query\",\"period\"],\"msg\":\"Input should be '1d', '7d', '30d' or '90d'\",\"input\":\"bogus\",\"ctx\":{\"expected\":\"'1d', '7d', '30d' or '90d'\"}},{\"type\":\"literal_error\",\"loc\":[\"query\",\"media_type\"],\"msg\":\"Input should be 'document', 'image', 'audio', 'video' or 'text'\",\"input\":\"bogus\",\"ctx\":{\"expected\":\"'document', 'image', 'audio', 'video' or 'text'\"}}]}"
+   }
+  },
+  {
+   "name": "routing:trailing-slash",
+   "method": "GET",
+   "path": "/v1/default/knowledge-banks/g4bank/stats/timeseries/",
+   "routing": true,
+   "response": {
+    "status": 307,
+    "headers": {
+     "location": "http://testserver/v1/default/knowledge-banks/g4bank/stats/timeseries"
+    },
+    "body": ""
+   }
+  },
+  {
+   "name": "routing:wrong-method",
+   "method": "POST",
+   "path": "/v1/default/knowledge-banks/g4bank/stats/timeseries",
+   "routing": true,
+   "response": {
+    "status": 405,
+    "headers": {
+     "allow": "GET",
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Method Not Allowed\"}"
+   }
+  }
+ ]
+}

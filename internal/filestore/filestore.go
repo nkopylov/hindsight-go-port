@@ -216,6 +216,45 @@ func (s *Store) Get(ctx context.Context, key string) ([]byte, error) {
 	return b.Bytes(), nil
 }
 
+// GetMany is every key's file, read in one statement; a chunked one is then put together by Get.
+func (s *Store) GetMany(ctx context.Context, keys []string) (map[string][]byte, error) {
+	found := map[string][]byte{}
+	if len(keys) == 0 {
+		return found, nil
+	}
+	err := s.with(ctx, func(c *pool.Conn) error {
+		rows, err := c.Query(ctx, "SELECT storage_key, data FROM "+s.table(ctx)+" WHERE storage_key = ANY($1)", keys)
+		if err != nil {
+			return err
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var key string
+			var data []byte
+			if err := rows.Scan(&key, &data); err != nil {
+				return err
+			}
+			found[key] = data
+		}
+		return rows.Err()
+	})
+	if err != nil {
+		return nil, err
+	}
+	for _, key := range keys {
+		data, ok := found[key]
+		if !ok {
+			return nil, &NotFoundError{Key: key}
+		}
+		if bytes.HasPrefix(data, manifestSignature) {
+			if found[key], err = s.Get(ctx, key); err != nil {
+				return nil, err
+			}
+		}
+	}
+	return found, nil
+}
+
 // CopyTo writes the file to w at most 4 MiB at a time. A missing key is a *NotFoundError before
 // the first write.
 func (s *Store) CopyTo(ctx context.Context, key string, w io.Writer) error {

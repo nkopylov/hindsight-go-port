@@ -78,8 +78,10 @@ func (r *remoteAPI) request(ctx context.Context, body *pyjson.OrderedMap) (any, 
 	return remote.Do(ctx, r.retry, r.retry.Budget(), "knowledge-"+r.provider, func() (any, error) {
 		// A slot is held per attempt: a request that waits for its next one leaves it to others.
 		if r.slots != nil {
+			acquired := kb.Timed(ctx, "embed.wait_slot")
 			select {
 			case r.slots <- struct{}{}:
+				acquired()
 				defer func() { <-r.slots }()
 			case <-ctx.Done():
 				return nil, ctx.Err()

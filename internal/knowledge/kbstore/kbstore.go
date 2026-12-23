@@ -60,7 +60,9 @@ func New(p *pool.Pool, names fq.Names, slowAcquire time.Duration) *Store {
 func (s *Store) table(ctx context.Context, name string) string { return s.names.Table(ctx, name) }
 
 func (s *Store) with(ctx context.Context, fn func(c *pool.Conn) error) error {
+	acquired := kb.Timed(ctx, "pg.acquire")
 	c, err := s.pool.AcquireWithRetry(ctx, s.slowAcquire)
+	acquired()
 	if err != nil {
 		return err
 	}

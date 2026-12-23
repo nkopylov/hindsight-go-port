@@ -74,6 +74,7 @@ func (o *openai) EmbedDocuments(ctx context.Context, items []kb.Input) ([][]floa
 			select {
 			case slots <- struct{}{}:
 				defer func() { <-slots }()
+				defer kb.Timed(ctx, "embed.request")()
 				return job()
 			case <-ctx.Done():
 				return ctx.Err()

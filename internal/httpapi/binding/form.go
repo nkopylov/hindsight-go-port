@@ -229,6 +229,10 @@ func multipartForm(body []byte, ctOpts map[string]string) (form, error) {
 			cur.data = append(cur.data, b...)
 			return nil
 		}
+		if cur.file.Data == nil {
+			cur.file.Data = b[:len(b):len(b)]
+			return nil
+		}
 		cur.file.Data = append(cur.file.Data, b...)
 		return nil
 	}

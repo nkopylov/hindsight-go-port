@@ -1,0 +1,458 @@
+{
+ "route": 4,
+ "name": "create_bank",
+ "methods": [
+  "POST"
+ ],
+ "path": "/v1/default/knowledge-banks",
+ "cases": [
+  {
+   "name": "valid",
+   "method": "POST",
+   "path": "/v1/default/knowledge-banks",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"bank_id\": \"g4\"}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "unknown-query",
+   "method": "POST",
+   "path": "/v1/default/knowledge-banks",
+   "query": "zz_unknown=1\u0026zz_unknown=2\u0026zz_other",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"bank_id\": \"g4\"}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:unknown-key",
+   "method": "POST",
+   "path": "/v1/default/knowledge-banks",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"bank_id\": \"g4\", \"zz_unknown\": 1}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:malformed",
+   "method": "POST",
+   "path": "/v1/default/knowledge-banks",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"a\": ",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"json_invalid\",\"loc\":[\"body\",6],\"msg\":\"JSON decode error\",\"input\":{},\"ctx\":{\"error\":\"Expecting value\"}}]}"
+   }
+  },
+  {
+   "name": "body:trailing-data",
+   "method": "POST",
+   "path": "/v1/default/knowledge-banks",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"bank_id\": \"g4\"} x",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"json_invalid\",\"loc\":[\"body\",18],\"msg\":\"JSON decode error\",\"input\":{},\"ctx\":{\"error\":\"Extra data\"}}]}"
+   }
+  },
+  {
+   "name": "body:empty",
+   "method": "POST",
+   "path": "/v1/default/knowledge-banks",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
+   }
+  },
+  {
+   "name": "body:no-content-type",
+   "method": "POST",
+   "path": "/v1/default/knowledge-banks",
+   "body": "{\"bank_id\": \"g4\"}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":\"{\\\"bank_id\\\": \\\"g4\\\"}\"}]}"
+   }
+  },
+  {
+   "name": "body:text-plain",
+   "method": "POST",
+   "path": "/v1/default/knowledge-banks",
+   "headers": [
+    [
+     "Content-Type",
+     "text/plain"
+    ]
+   ],
+   "body": "{\"bank_id\": \"g4\"}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":\"{\\\"bank_id\\\": \\\"g4\\\"}\"}]}"
+   }
+  },
+  {
+   "name": "body:vnd-json",
+   "method": "POST",
+   "path": "/v1/default/knowledge-banks",
+   "headers": [
+    [
+     "Content-Type",
+     "application/vnd.api+json"
+    ]
+   ],
+   "body": "{\"bank_id\": \"g4\"}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:json-charset",
+   "method": "POST",
+   "path": "/v1/default/knowledge-banks",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=utf-8"
+    ]
+   ],
+   "body": "{\"bank_id\": \"g4\"}",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "body:array",
+   "method": "POST",
+   "path": "/v1/default/knowledge-banks",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "[]",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":[]}]}"
+   }
+  },
+  {
+   "name": "body:string",
+   "method": "POST",
+   "path": "/v1/default/knowledge-banks",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "\"x\"",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":\"x\"}]}"
+   }
+  },
+  {
+   "name": "body:null",
+   "method": "POST",
+   "path": "/v1/default/knowledge-banks",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "null",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":null}]}"
+   }
+  },
+  {
+   "name": "body:number",
+   "method": "POST",
+   "path": "/v1/default/knowledge-banks",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "5",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":5}]}"
+   }
+  },
+  {
+   "name": "body:invalid-utf8",
+   "method": "POST",
+   "path": "/v1/default/knowledge-banks",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body_b64": "eyJhIjogIv8ifQ==",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"There was an error parsing the body\"}"
+   }
+  },
+  {
+   "name": "body:missing:bank_id",
+   "method": "POST",
+   "path": "/v1/default/knowledge-banks",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"bank_id\"],\"msg\":\"Field required\",\"input\":{}}]}"
+   }
+  },
+  {
+   "name": "body:bank_id=null",
+   "method": "POST",
+   "path": "/v1/default/knowledge-banks",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"bank_id\": null}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"bank_id\"],\"msg\":\"Input should be a valid string\",\"input\":null}]}"
+   }
+  },
+  {
+   "name": "body:bank_id=int",
+   "method": "POST",
+   "path": "/v1/default/knowledge-banks",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"bank_id\": 5}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"bank_id\"],\"msg\":\"Input should be a valid string\",\"input\":5}]}"
+   }
+  },
+  {
+   "name": "body:bank_id=bool",
+   "method": "POST",
+   "path": "/v1/default/knowledge-banks",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"bank_id\": true}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"bank_id\"],\"msg\":\"Input should be a valid string\",\"input\":true}]}"
+   }
+  },
+  {
+   "name": "body:bank_id=list",
+   "method": "POST",
+   "path": "/v1/default/knowledge-banks",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"bank_id\": [\"a\"]}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"bank_id\"],\"msg\":\"Input should be a valid string\",\"input\":[\"a\"]}]}"
+   }
+  },
+  {
+   "name": "body:bank_id=empty",
+   "method": "POST",
+   "path": "/v1/default/knowledge-banks",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"bank_id\": \"\"}",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Bank id must not be empty\"}"
+   }
+  },
+  {
+   "name": "body:all-invalid",
+   "method": "POST",
+   "path": "/v1/default/knowledge-banks",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"bank_id\": null}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"bank_id\"],\"msg\":\"Input should be a valid string\",\"input\":null}]}"
+   }
+  },
+  {
+   "name": "routing:trailing-slash",
+   "method": "POST",
+   "path": "/v1/default/knowledge-banks/",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"bank_id\": \"g4\"}",
+   "routing": true,
+   "response": {
+    "status": 307,
+    "headers": {
+     "location": "http://testserver/v1/default/knowledge-banks"
+    },
+    "body": ""
+   }
+  },
+  {
+   "name": "routing:wrong-method",
+   "method": "PUT",
+   "path": "/v1/default/knowledge-banks",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"bank_id\": \"g4\"}",
+   "routing": true,
+   "response": {
+    "status": 405,
+    "headers": {
+     "allow": "POST",
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Method Not Allowed\"}"
+   }
+  }
+ ]
+}

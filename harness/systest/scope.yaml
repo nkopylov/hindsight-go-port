@@ -46,18 +46,18 @@
 "tests/test_10_documents.py::test_the_listing_search_matches_the_text_and_says_where": in_scope
 "tests/test_10_documents.py::test_a_cursor_walk_reads_every_document_once_with_the_first_total": in_scope
 "tests/test_10_documents.py::test_the_listing_takes_the_same_tag_tree_as_recall": in_scope
-"tests/test_110_knowledge_banks.py::test_a_sync_ingest_returns_once_every_document_is_searchable": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_110_knowledge_banks.py::test_an_async_ingest_is_one_operation_the_worker_finishes_even_split_into_children": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_110_knowledge_banks.py::test_a_text_hit_comes_back_with_the_passages_around_it_as_the_budget_allows": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_110_knowledge_banks.py::test_a_traced_search_explains_its_words_its_candidates_and_how_the_budget_filled": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_110_knowledge_banks.py::test_reingesting_skips_what_is_unchanged_and_replaces_what_is_not": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_110_knowledge_banks.py::test_a_banks_own_passage_size_splits_what_it_ingests_and_a_reset_puts_the_servers_back": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_110_knowledge_banks.py::test_one_bad_document_fails_alone": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_110_knowledge_banks.py::test_one_document_twice_in_a_request_is_refused_before_anything_is_stored": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_110_knowledge_banks.py::test_files_are_ingested_and_served_back": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_110_knowledge_banks.py::test_a_file_that_fails_for_good_is_dropped_and_uploading_it_again_starts_over": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_110_knowledge_banks.py::test_deleting_a_document_removes_it_from_search": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_110_knowledge_banks.py::test_a_document_with_a_path_like_id_can_be_read_downloaded_and_deleted": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
+"tests/test_110_knowledge_banks.py::test_a_sync_ingest_returns_once_every_document_is_searchable": in_scope
+"tests/test_110_knowledge_banks.py::test_an_async_ingest_is_one_operation_the_worker_finishes_even_split_into_children": in_scope
+"tests/test_110_knowledge_banks.py::test_a_text_hit_comes_back_with_the_passages_around_it_as_the_budget_allows": in_scope
+"tests/test_110_knowledge_banks.py::test_a_traced_search_explains_its_words_its_candidates_and_how_the_budget_filled": in_scope
+"tests/test_110_knowledge_banks.py::test_reingesting_skips_what_is_unchanged_and_replaces_what_is_not": in_scope
+"tests/test_110_knowledge_banks.py::test_a_banks_own_passage_size_splits_what_it_ingests_and_a_reset_puts_the_servers_back": in_scope
+"tests/test_110_knowledge_banks.py::test_one_bad_document_fails_alone": in_scope
+"tests/test_110_knowledge_banks.py::test_one_document_twice_in_a_request_is_refused_before_anything_is_stored": in_scope
+"tests/test_110_knowledge_banks.py::test_files_are_ingested_and_served_back": in_scope
+"tests/test_110_knowledge_banks.py::test_a_file_that_fails_for_good_is_dropped_and_uploading_it_again_starts_over": in_scope
+"tests/test_110_knowledge_banks.py::test_deleting_a_document_removes_it_from_search": in_scope
+"tests/test_110_knowledge_banks.py::test_a_document_with_a_path_like_id_can_be_read_downloaded_and_deleted": in_scope
 "tests/test_111_knowledge_bank_in_reflect.py::test_reflect_hands_the_model_the_linked_documents_as_the_authority": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
 "tests/test_111_knowledge_bank_in_reflect.py::test_recall_never_returns_the_linked_documents": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
 "tests/test_111_knowledge_bank_in_reflect.py::test_unlinking_takes_the_documents_out_of_reflect": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
@@ -65,10 +65,10 @@
 "tests/test_111_knowledge_bank_in_reflect.py::test_reflect_reads_each_hit_with_its_neighbours_from_every_linked_bank": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
 "tests/test_111_knowledge_bank_in_reflect.py::test_a_tagged_reflect_reads_only_the_linked_documents_its_tags_allow": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
 "tests/test_111_knowledge_bank_in_reflect.py::test_the_banks_media_types_limit_what_reflect_reads": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_112_knowledge_and_memory_banks_stay_apart.py::test_the_two_kinds_of_bank_refuse_each_others_api": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_113_knowledge_search_reranked.py::test_the_rerankers_order_reaches_the_client_and_a_page_goes_with_its_picture": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_113_knowledge_search_reranked.py::test_a_search_can_skip_the_reranker": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_113_knowledge_search_reranked.py::test_a_server_can_make_the_reranker_opt_in": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
+"tests/test_112_knowledge_and_memory_banks_stay_apart.py::test_the_two_kinds_of_bank_refuse_each_others_api": in_scope
+"tests/test_113_knowledge_search_reranked.py::test_the_rerankers_order_reaches_the_client_and_a_page_goes_with_its_picture": in_scope
+"tests/test_113_knowledge_search_reranked.py::test_a_search_can_skip_the_reranker": in_scope
+"tests/test_113_knowledge_search_reranked.py::test_a_server_can_make_the_reranker_opt_in": in_scope
 "tests/test_113_knowledge_search_reranked.py::test_an_agents_mcp_search_asks_for_the_rerank_like_an_http_search": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
 "tests/test_114_mcp_server_instructions.py::test_a_connecting_client_receives_the_banks_instructions": in_scope
 "tests/test_114_mcp_server_instructions.py::test_a_bank_without_instructions_sends_none": in_scope
@@ -86,7 +86,7 @@
 "tests/test_116_page_unsays_a_deleted_memory.py::test_a_failed_new_facts_edit_keeps_the_page_and_the_next_refresh_does_both": in_scope
 "tests/test_117_an_oversized_page_is_trimmed.py::test_an_oversized_limit_returns_one_full_page_and_the_rest_is_reachable": in_scope
 "tests/test_118_an_operation_says_when_it_ran.py::test_an_async_retain_says_when_it_ran": in_scope
-"tests/test_118_an_operation_says_when_it_ran.py::test_an_async_ingest_lists_once_and_says_when_it_ran": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
+"tests/test_118_an_operation_says_when_it_ran.py::test_an_async_ingest_lists_once_and_says_when_it_ran": in_scope
 "tests/test_119_model_calls_join_the_callers_trace.py::test_model_calls_are_found_by_the_callers_trace": {out_of_scope: DV-L5A, reason: "OpenTelemetry tracing (D9)"}
 "tests/test_11_replace_document.py::test_the_starting_point": in_scope
 "tests/test_11_replace_document.py::test_a_replaced_fact_is_gone_and_its_successor_is_present": in_scope

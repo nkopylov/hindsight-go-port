@@ -369,6 +369,7 @@ def field_type(f):
         "bool": B,
         "bool | None": OB,
         "list[str]": L,
+        "frozenset[str]": L,
         "list[str] | None": OL,
         "dict | None": J,
         "list | None": J,

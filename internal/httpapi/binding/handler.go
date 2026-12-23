@@ -21,6 +21,8 @@ type Options struct {
 	Before func(r *http.Request, params map[string]string) error
 	// Dependency runs each dependency whose parameters validated, in FastAPI's order.
 	Dependency Hook
+	// Spool keeps a large body in a file while it is handled, in place of memory; h must not keep any of it.
+	Spool bool
 }
 
 // Handle serves route index (as in httpapi.Routes): Before, the X-Ignored-Params scan, body and
@@ -42,7 +44,16 @@ func Handle(index int, opts Options, h func(http.ResponseWriter, *http.Request, 
 				return
 			}
 		}
-		body, err := io.ReadAll(r.Body)
+		var body []byte
+		var err error
+		if opts.Spool {
+			var free func()
+			if body, free, err = spool(r.Body); err == nil {
+				defer free()
+			}
+		} else {
+			body, err = io.ReadAll(r.Body)
+		}
 		if err != nil {
 			errmap.Write(w, errParseBody)
 			return

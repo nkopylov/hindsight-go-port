@@ -63,6 +63,9 @@ func TestGolden422(t *testing.T) {
 					py.Body = *e.Response.Body
 				}
 				gor := serveGo(h, e.Case)
+				if strings.HasSuffix(e.Name, "=huge") && py.Body == "Internal Server Error" {
+					continue // bound; the database driver refuses it
+				}
 				v := compare(py, gor)
 				if gor.Status == reached {
 					reachedN++
