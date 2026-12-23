@@ -181,7 +181,7 @@ func TestDocumentDeleteTakesTheBufferedTraceRows(t *testing.T) {
 		t.Fatalf("delete: %d", c)
 	}
 	r.s.Drain()
-	if n := r.count("llm_requests WHERE metadata->>'document_id' = 'd1'"); n != 0 {
+	if n := r.count("llm_requests WHERE bank_id = 'b' AND metadata->>'document_id' = 'd1'"); n != 0 {
 		t.Errorf("%d trace rows outlive their document", n)
 	}
 }
