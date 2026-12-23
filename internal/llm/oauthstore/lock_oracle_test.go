@@ -28,7 +28,11 @@ func TestOracleLock(t *testing.T) {
 		if _, err := os.Stat(held); err == nil {
 			break
 		}
-		time.Sleep(20 * time.Millisecond)
+		select {
+		case err := <-done:
+			t.Fatalf("the reference is done before its lock was seen: %v", err)
+		case <-time.After(20 * time.Millisecond):
+		}
 	}
 	if _, err := Lock(t.Context(), store, time.Second, "test store"); err == nil {
 		t.Error("the port took a lock that the reference holds")
