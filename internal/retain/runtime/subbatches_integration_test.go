@@ -9,7 +9,6 @@ import (
 	"testing"
 
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
-	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/entry"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/pipeline"
 )
@@ -65,15 +64,16 @@ func TestSubBatchesKeepEveryDocument(t *testing.T) {
 	}
 }
 
-// TestSubBatchesWithoutDocumentID: a queued item over the budget and without a document id is one document.
+// TestSubBatchesWithoutDocumentID: queued items over the budget and without a document id are one document each,
+// under the ids Hindsight gives them, also when the operation runs again.
 func TestSubBatchesWithoutDocumentID(t *testing.T) {
 	a := openAppendEnv(t, "HINDSIGHT_API_RETAIN_BATCH_TOKENS=100", "HINDSIGHT_API_RETAIN_CHUNK_SIZE=200")
 	bankID := a.bank("sub_batches_unnamed")
-	body := lines("Queued", 30)
+	bodies := []string{lines("Queued", 30), lines("Second", 25)}
 	if err := a.retain(bankID, item("content", "Bob is happy.", "document_id", "seed")); err != nil {
 		t.Fatal(err)
 	}
-	op := ids.NewUUID().String()
+	op := "6f1b0f0e-52a5-4c39-9d5c-6d0a1f1b7f10"
 	c, err := a.e.Pool.Acquire(t.Context())
 	if err != nil {
 		t.Fatal(err)
@@ -84,19 +84,26 @@ func TestSubBatchesWithoutDocumentID(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := a.entry.RetainBatchAsync(context.Background(), entry.Request{BankID: bankID, Items: []pipeline.Item{item("content", body)},
-		OperationID: op, RC: &engine.RequestContext{Internal: true}}); err != nil {
-		t.Fatal(err)
+	for range 2 {
+		if _, err := a.entry.RetainBatchAsync(context.Background(), entry.Request{BankID: bankID,
+			Items:       []pipeline.Item{item("content", bodies[0]), item("content", "Short.", "document_id", "short"), item("content", bodies[1])},
+			OperationID: op, RC: &engine.RequestContext{Internal: true}}); err != nil {
+			t.Fatal(err)
+		}
 	}
+	// str(uuid.uuid5(operation, str(index)))
+	want := map[string]string{"a33278bc-fe0d-500c-8ad9-1c6a57dbeb86": bodies[0], "c0057796-d5f4-5239-8984-24eb7a7c84ea": bodies[1], "short": "Short."}
 	docs := a.otherDocuments(bankID, "seed")
-	if len(docs) != 1 {
-		t.Fatalf("%d documents, want 1", len(docs))
+	if len(docs) != len(want) {
+		t.Fatalf("documents %v, want %d", docs, len(want))
 	}
-	if got := a.documentBody(bankID, docs[0]); got != body {
-		t.Errorf("stored text has %d characters, want %d", len(got), len(body))
-	}
-	if got := a.storedChunks(bankID, docs[0]); squash(got) != squash(body) {
-		t.Errorf("chunks hold %d characters, want %d", len(squash(got)), len(squash(body)))
+	for id, body := range want {
+		if got := a.documentBody(bankID, id); got != body {
+			t.Errorf("%s: stored text has %d characters, want %d", id, len(got), len(body))
+		}
+		if got := a.storedChunks(bankID, id); squash(got) != squash(body) {
+			t.Errorf("%s: chunks hold %d characters, want %d", id, len(squash(got)), len(squash(body)))
+		}
 	}
 }
 

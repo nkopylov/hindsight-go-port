@@ -3,7 +3,7 @@
 ## Hindsight
 
 This project is a port of Hindsight (https://github.com/hindsightai/hindsight),
-`hindsight-api-slim` 1.4.0, commit cdeaebc53b7fbdc609f885ae00a013625675b684.
+`hindsight-api-slim` 1.4.1, commit 7dcd90ed76fe565b22fbc47a520b71963196f09f.
 LLM prompts, schema and API contract are taken from it unchanged.
 
 Copyright (c) 2025 Vectorize AI, Inc. Licensed under the MIT License
@@ -26,7 +26,7 @@ and a small cut of the two models' tokenizer files.
 
 `ghcr.io/nkopylov/hindsight-go-port-allinone` also contains, unchanged:
 
-- Hindsight's web UI (`hindsight-control-plane` 1.4.0, from Hindsight's own image, without the unused `sharp`
+- Hindsight's web UI (`hindsight-control-plane` 1.4.1, from Hindsight's own image, without the unused `sharp`
   library). Copyright (c) 2025 Vectorize AI, Inc. MIT License, the text in `LICENSE`.
 - pg0 0.18.1 (https://github.com/vectorize-io/pg0), MIT License. It carries PostgreSQL 18.7 (PostgreSQL License) and
   pgvector 0.8.5 (PostgreSQL License), and unpacks them with their notices to `~/.pg0/installation/`.

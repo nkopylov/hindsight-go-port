@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Prepares harness/systest (plan P0.18): exports the v1.3.3 Python client to .ref-v1.3.3, checks that the
-# copy differs from `git archive v1.3.3 hindsight-system-tests` only in the files the harness owns, and
+# Prepares harness/systest (plan P0.18): exports the v1.4.1 Python client to .ref-v1.4.1, checks that the
+# copy differs from `git archive v1.4.1 hindsight-system-tests` only in the files the harness owns, and
 # syncs the suite's own venv (harness/systest/.venv) from its lock.
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root"
 
-TAG=v1.3.3
+TAG=v1.4.1
 ref=.ref-$TAG
 scratch=runs/setup-systest
 rm -rf "$scratch" && mkdir -p "$scratch/tag"

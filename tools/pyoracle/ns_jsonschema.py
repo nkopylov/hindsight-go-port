@@ -86,7 +86,7 @@ def seeds():
         {"key": "default", "type": "multi-values", "values": [{"value": "a"}, {"value": "a"}]},
     ]
     out.append(("jsonschema.retain", {**base, "entity_labels": labels, "free_form": False}, "ok"))
-    out.append(("jsonschema.retain", {**base, "entity_labels": [{"key": "_x", "type": "text"}]}, "PydanticUserError"))
+    out.append(("jsonschema.retain", {**base, "entity_labels": [{"key": "_x", "type": "text"}]}, "ok"))
     out.append(("jsonschema.consolidation_facts", {"fact_ids": ["F1", "aü"]}, "ok"))
     nested = {"type": "object", "properties": {"n": {"type": "string"}}, "required": ["n"]}
     out.append(("jsonschema.structured_response", {"schema": {"properties": {"a": nested, "b": {"type": "array", "items": nested}}}}, "ok"))

@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/github/license/nkopylov/hindsight-go-port)](LICENSE)
 
 An unofficial Go port (fork) of [Hindsight](https://github.com/hindsightai/hindsight), the agent memory server by
-Hindsight AI. It replaces Hindsight's API server (`hindsight-api-slim` 1.4.0) for agent memory: the same memory API
+Hindsight AI. It replaces Hindsight's API server (`hindsight-api-slim` 1.4.1) for agent memory: the same memory API
 and MCP tools and the same Postgres schema, in a smaller and faster server. It runs the same algorithms and the same
 prompts as the original. Some features, such as knowledge banks, are
 [not ported](#differences-from-hindsight) yet; the [roadmap](ROADMAP.md) says what comes next.
@@ -74,7 +74,7 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
   the decision model, a read replica, database password rotation, OpenTelemetry. The server and
   `check-config` name the ones you have set.
   [The list](docs/migrate-from-hindsight.md#settings-that-are-ignored).
-- **Schema.** A database from Hindsight 1.3.0 to 1.3.2 is migrated on start to the schema of 1.3.3 and 1.4.0 (one
+- **Schema.** A database from Hindsight 1.3.0 to 1.3.2 is migrated on start to the schema of 1.3.3 to 1.4.1 (one
   revision for both), and the step is one-way. An older one is refused (run Hindsight 1.3.0 once first), and so is
   one from a newer Hindsight.
 - **Background tasks.** The worker runs 13 of the 15 task types; the others are for knowledge banks and for vector indexes

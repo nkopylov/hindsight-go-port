@@ -13,6 +13,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/google/uuid"
+
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
 	"github.com/nkopylov/hindsight-go-port/internal/configresolver"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
@@ -574,23 +576,21 @@ func named(it pipeline.Item) bool {
 }
 
 // nameSlicedItems gives each item that will be cut into slices a document id when it has none, so
-// that its slices are one document. A rerun of an operation keeps the id of the earlier run.
-func (s *Service) nameSlicedItems(ctx context.Context, operationID string, items []pipeline.Item, budget int) error {
-	for _, it := range items {
+// that its slices are one document. The id of an operation's item is the same in every run of it.
+func (s *Service) nameSlicedItems(operationID string, items []pipeline.Item, budget int) error {
+	for i, it := range items {
 		if content, _ := get(it, "content").(string); named(it) || s.Tokens.Count(content) <= budget {
 			continue
 		}
-		id := ""
-		if operationID != "" && len(items) == 1 {
-			var err error
-			if id, _, err = retainstore.New(s.Engine).RecoveredDocumentID(ctx, operationID); err != nil {
+		id := ids.NewUUID
+		if operationID != "" {
+			op, err := uuid.Parse(operationID)
+			if err != nil {
 				return err
 			}
+			id = func() uuid.UUID { return uuid.NewSHA1(op, []byte(strconv.Itoa(i))) }
 		}
-		if id == "" {
-			id = ids.NewUUID().String()
-		}
-		it.Set("document_id", id)
+		it.Set("document_id", id().String())
 	}
 	return nil
 }
@@ -600,12 +600,14 @@ func (s *Service) runSubBatches(ctx context.Context, req Request, items []pipeli
 	if err != nil {
 		return Result{}, err
 	}
-	if err := s.nameSlicedItems(ctx, req.OperationID, items, budget); err != nil {
-		return Result{}, err
-	}
 	prepend, base, err := s.appendBases(ctx, req.BankID, items, c)
 	if err != nil {
 		return Result{}, err
+	}
+	if req.DocumentID == "" {
+		if err := s.nameSlicedItems(req.OperationID, items, budget); err != nil {
+			return Result{}, err
+		}
 	}
 	concurrency := max(1, s.Engine.Config.Static.RetainSubbatchConcurrency)
 	runCtx, cancel := context.WithCancel(ctx)

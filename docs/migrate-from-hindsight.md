@@ -48,17 +48,17 @@ psql "$HINDSIGHT_API_DATABASE_URL" -c 'SELECT version_num FROM alembic_version'
 
 | Revision | Hindsight version | What this port does on start |
 |---|---|---|
-| `987888d4c7fa` | 1.3.3, 1.4.0 | uses it as it is |
-| `d4f8b2e6a1c9` | 1.3.1, 1.3.2 | migrates it to the schema of 1.3.3 and 1.4.0 |
-| `kbtok1a2b3c4` | 1.3.0 | migrates it to the schema of 1.3.3 and 1.4.0 (8 upstream migrations in one transaction) |
+| `987888d4c7fa` | 1.3.3 to 1.4.1 | uses it as it is |
+| `d4f8b2e6a1c9` | 1.3.1, 1.3.2 | migrates it to the schema of 1.3.3 to 1.4.1 |
+| `kbtok1a2b3c4` | 1.3.0 | migrates it to the schema of 1.3.3 to 1.4.1 (8 upstream migrations in one transaction) |
 | older | before 1.3.0 | refuses to start: run Hindsight 1.3.0 or later once on it first |
-| any other | after 1.4.0 | refuses to start ("which this server does not know"): wait for a port release that follows that version |
+| any other | after 1.4.1 | refuses to start ("which this server does not know"): wait for a port release that follows that version |
 
 **The migration is one-way.** Hindsight below 1.3.3 only warns about a schema it does not know and runs on it
 anyway, so do not point an older Hindsight at a migrated database. Port releases before v0.3.0 refuse it.
 
 **Coming from 1.4.0, check the retention of session turns.** Hindsight 1.4.0 never deletes them, because of a bug
-([#7781](https://github.com/hindsightai/hindsight/issues/7781)). The port deletes turns older than `HINDSIGHT_API_SESSION_RETENTION_DAYS` (7 by default) soon
+([#7781](https://github.com/hindsightai/hindsight/issues/7781), fixed in 1.4.1). The port deletes turns older than `HINDSIGHT_API_SESSION_RETENTION_DAYS` (7 by default) soon
 after it starts, as 1.3.3 did. Set it to `0` first to keep them.
 
 The port reads one schema, `public` unless `HINDSIGHT_API_DATABASE_SCHEMA` says otherwise. Custom tenant
@@ -276,19 +276,17 @@ Two more, without a warning: an API key set to `azure-entra` is sent as it is, n
 
 ### Bugs of Hindsight that are fixed here
 
-These are reported and were still open upstream at 1.4.0. The port behaves differently on purpose:
+These are reported and are still open upstream at 1.4.1. The port behaves differently on purpose:
 
 | In Hindsight | Here |
 |---|---|
-| A text over `HINDSIGHT_API_RETAIN_BATCH_TOKENS` (10,000 tokens) sent with `async: true` and no `document_id` loses most of its facts, and the operation still completes. Sent synchronously, it is stored as several documents ([#7782](https://github.com/hindsightai/hindsight/issues/7782)) | one document with all its facts |
 | A synchronous request with several documents, together over the same limit: later documents lose the stored text on `append` and keep outdated facts on replace ([#7776](https://github.com/hindsightai/hindsight/issues/7776)) | every document is updated as if it were sent alone |
 | When a reply of the model is too long and the text is split, causal links point at the wrong facts ([#7777](https://github.com/hindsightai/hindsight/issues/7777)) | they point at the right ones |
 | `retain.completed` is sent several times for one changed document, even if storing it then fails ([#7778](https://github.com/hindsightai/hindsight/issues/7778)) | sent once, when the document is stored |
-| Some `entity_labels` names (`_mood`, `model_config`) are accepted, and then every retain of the bank fails ([#7779](https://github.com/hindsightai/hindsight/issues/7779)) | the config update answers 400 and names the label |
 | One malformed entry in a consolidation reply rejects the whole reply and repeats the calls ([#7780](https://github.com/hindsightai/hindsight/issues/7780)) | only that entry is dropped |
-| 1.4.0 never deletes expired session turns, whatever `HINDSIGHT_API_SESSION_RETENTION_DAYS` says ([#7781](https://github.com/hindsightai/hindsight/issues/7781), reported by others) | they are deleted, as in 1.3.3 |
 
-Data that Hindsight already stored this way is not repaired. If you have sent long texts without a `document_id`,
+Data that Hindsight already stored this way is not repaired. Hindsight before 1.4.1 also lost most facts of a text over
+10,000 tokens sent with `async: true` and no `document_id` ([#7782](https://github.com/hindsightai/hindsight/issues/7782)). If you have sent long texts without a `document_id`,
 `POST /v1/default/banks/{bank_id}/documents/{document_id}/reprocess` extracts their facts again.
 
 ### Where your data lives
@@ -365,7 +363,7 @@ queue and claim tasks with `SKIP LOCKED`. Give the port `HINDSIGHT_GO_WORKER_CLA
 `HINDSIGHT_API_WORKER_ID`, so that it leaves the task types it does not run to Hindsight. `hsfront` (in the release
 archives) can sit in front of both: it sends each request to the port, and the routes you list with `-python-routes`
 straight to Hindsight. The one production deployment ran this way for nine days, with Hindsight 1.3.0 and earlier port
-releases, before it switched. Hindsight must be 1.4.0 or 1.3.3: an older version on the database the port migrated
+releases, before it switched. Hindsight must be 1.3.3 or later: an older version on the database the port migrated
 runs on a schema it was not written for. Hindsight caches bank settings for a while, so change them through one server
 or restart both.
 
@@ -471,7 +469,7 @@ absolute path (or put it in `~/.local/bin/`). The production deployment runs thi
 
 - **The database was already at 1.3.3 or 1.4.0** (no `Running upgrade` lines in the port's first log): stop the port and
   start Hindsight again on the same database. What the port wrote is in the same tables and format.
-- **The port migrated the database** from 1.3.0–1.3.2: either upgrade Hindsight to 1.4.0 and start it on the
+- **The port migrated the database** from 1.3.0–1.3.2: either upgrade Hindsight to 1.4.1 and start it on the
   migrated database (the port's migrations produce the same schema as Hindsight 1.4.0's, which is checked by
   comparing the two catalogs), or restore the dump taken before the switch into an empty database and start your
   old version. A restore loses everything written after the dump.

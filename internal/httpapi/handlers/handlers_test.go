@@ -66,7 +66,7 @@ func do(t *testing.T, h http.Handler, method, path, auth, body string) answer {
 
 func TestVersionFeatures(t *testing.T) {
 	s := newServer(t, "HINDSIGHT_API_ENABLE_KB=true", "HINDSIGHT_API_AUDIT_LOG_ENABLED=true")
-	want := `{"api_version":"1.4.0","features":{"observations":true,"mcp":true,"worker":true,` +
+	want := `{"api_version":"1.4.1","features":{"observations":true,"mcp":true,"worker":true,` +
 		`"bank_config_api":true,"bank_llm_health":false,"file_upload_api":true,"document_export_api":true,` +
 		`"document_import_api":true,"knowledge_banks":true,"sessions":true,"audit_log":true,"llm_trace":true,"store_document_text":true}}`
 	for _, p := range []string{"/version", "/v1/version"} {
@@ -86,7 +86,7 @@ func TestLiveness(t *testing.T) {
 	if err := json.Unmarshal([]byte(a.body), &got); err != nil || a.status != 200 {
 		t.Fatalf("%d %s", a.status, a.body)
 	}
-	if !strings.HasPrefix(a.body, `{"status":"alive","version":"1.4.0","uptime_seconds":`) {
+	if !strings.HasPrefix(a.body, `{"status":"alive","version":"1.4.1","uptime_seconds":`) {
 		t.Fatalf("body %s", a.body)
 	}
 }

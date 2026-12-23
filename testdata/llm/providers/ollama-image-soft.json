@@ -72,7 +72,7 @@
     "path": "/api/chat",
     "headers": {
      "content-type": "application/json",
-     "user-agent": "hindsight/1.4.0"
+     "user-agent": "hindsight/1.4.1"
     },
     "body": {
      "format": {

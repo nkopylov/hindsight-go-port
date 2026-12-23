@@ -37,7 +37,7 @@ What is missing today: [Differences from Hindsight](README.md#differences-from-h
 
 ## 0.8.0: knowledge banks (in progress)
 
-- [ ] Hindsight 1.4.1.
+- [x] Hindsight 1.4.1.
 - [ ] Knowledge banks for text, Office files, PDF and images: documents, search, MCP tools, and the link to reflect. They
       need a hosted embedder, or the memory banks' own for text; Hindsight's built-in default runs only in Python.
 

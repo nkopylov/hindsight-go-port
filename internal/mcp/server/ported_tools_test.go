@@ -293,7 +293,7 @@ func TestPortedServerInstructionsOnInitialize(t *testing.T) {
 		hs := append([][2]string{{"Accept", "application/json, text/event-stream"}, {"Content-Type", "application/json"}}, tc.header...)
 		st, _, body := r.send("POST", tc.path, hs, init, false)
 		msg := string(sseMessage(t, body))
-		if st != 200 || !strings.HasSuffix(msg, `"serverInfo":{"name":"hindsight-mcp-server","version":"1.4.0"}`+tc.want+`}}`) {
+		if st != 200 || !strings.HasSuffix(msg, `"serverInfo":{"name":"hindsight-mcp-server","version":"1.4.1"}`+tc.want+`}}`) {
 			t.Errorf("%s: %d %s", tc.path, st, msg)
 		}
 	}
@@ -314,7 +314,7 @@ func TestPortedServerInstructionsInitializeResult(t *testing.T) {
 		}
 		return string(sseMessage(t, body))
 	}
-	plain := `"serverInfo":{"name":"hindsight-mcp-server","version":"1.4.0"}}}`
+	plain := `"serverInfo":{"name":"hindsight-mcp-server","version":"1.4.1"}}}`
 	t.Run("test_initialize_result_returned_by_the_middleware_carries_the_instructions", func(t *testing.T) {
 		if msg := initialize("/mcp/withinstr/"); !strings.HasSuffix(msg, `,"instructions":"Bank instr — для withinstr"}}`) {
 			t.Errorf("%s", msg)

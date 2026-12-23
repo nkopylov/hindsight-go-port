@@ -1,6 +1,6 @@
 {"fn": "jsonschema.retain", "args": {"mode": "concise", "causal": true, "pattern": false, "optdims": false}, "expect": "ok"}
 {"fn": "jsonschema.retain", "args": {"mode": "verbatim", "causal": true, "pattern": true, "optdims": true}, "expect": "ok"}
 {"fn": "jsonschema.retain", "args": {"mode": "concise", "causal": true, "pattern": false, "optdims": false, "entity_labels": [{"key": "x", "type": "map", "fields": {"y": {"type": "text"}}}, {"key": "X", "type": "map", "fields": {"z": {"type": "text"}}}, {"key": "default", "type": "multi-values", "values": [{"value": "a"}, {"value": "a"}]}], "free_form": false}, "expect": "ok"}
-{"fn": "jsonschema.retain", "args": {"mode": "concise", "causal": true, "pattern": false, "optdims": false, "entity_labels": [{"key": "_x", "type": "text"}]}, "expect": "PydanticUserError"}
+{"fn": "jsonschema.retain", "args": {"mode": "concise", "causal": true, "pattern": false, "optdims": false, "entity_labels": [{"key": "_x", "type": "text"}]}, "expect": "ok"}
 {"fn": "jsonschema.consolidation_facts", "args": {"fact_ids": ["F1", "a\u00fc"]}, "expect": "ok"}
 {"fn": "jsonschema.structured_response", "args": {"schema": {"properties": {"a": {"type": "object", "properties": {"n": {"type": "string"}}, "required": ["n"]}, "b": {"type": "array", "items": {"type": "object", "properties": {"n": {"type": "string"}}, "required": ["n"]}}}}}, "expect": "ok"}
