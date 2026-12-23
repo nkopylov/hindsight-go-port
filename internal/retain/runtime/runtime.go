@@ -253,6 +253,10 @@ func (r *Runtime) Run(ctx context.Context, in entry.InternalRequest) (pipeline.R
 	batchSize, _ := res.Get("retain_chunk_batch_size").(int64)
 	storeText, _ := res.Get("store_document_text").(bool)
 	tz, _ := res.Get("default_timezone").(string)
+	concurrency := LLMCap(res.Static)
+	if xs.BatchEnabled {
+		concurrency = 0 // a chunk waits for its batch and calls no model
+	}
 	set := &pipeline.Settings{
 		Extractor: &extract.Extractor{LLM: r.LLM, Provider: r.LLM.Name, Model: r.LLM.Model, Settings: xs,
 			Attachments: attachments.New(e, banks.New(e)).Loader(in.BankID, attachmentFilenames(in.Items)), Vision: r.Vision},
@@ -261,8 +265,11 @@ func (r *Runtime) Run(ctx context.Context, in entry.InternalRequest) (pipeline.R
 		SemanticThreshold:  res.Static.SemanticLinkMinSimilarity,
 		EntityLabels:       labels,
 		MemoryDefense:      res.Get("memory_defense"),
-		ExtractConcurrency: LLMCap(res.Static),
+		ExtractConcurrency: concurrency,
 		MemoryBudgetBytes:  int64(res.Static.RetainMemoryBudgetMb) * 1024 * 1024,
+	}
+	if in.OperationID != "" {
+		set.Extractor.Operation = store.Operation{Store: r.Pipeline.Store, ID: in.OperationID}
 	}
 	req := pipeline.Request{BankID: in.BankID, DocumentID: in.DocumentID, IsFirstBatch: in.IsFirstBatch, DocumentTags: in.DocumentTags,
 		OperationID: in.OperationID, FullDocumentBody: in.FullDocumentBody, DefaultTimezone: tz, Settings: set,

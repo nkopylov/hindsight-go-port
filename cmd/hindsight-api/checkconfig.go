@@ -168,6 +168,15 @@ func checkModels(cfg *config.Config, allow *queue.Allow) (errs []error) {
 			errs = append(errs, err)
 		}
 	}
+	if s := &cfg.Static; len(errs) == 0 && s.RetainBatchEnabled && !s.SkipLLMVerification && s.LLMProvider != "none" {
+		retain, err := providers.LLM(cfg, providers.Retain, clock.Real{}, nil)
+		if err == nil {
+			err = retain.CheckBatch()
+		}
+		if err != nil {
+			errs = append(errs, err)
+		}
+	}
 	if _, err := tokenizer.Get(cfg.Static.TokenizerEncoding); err != nil {
 		errs = append(errs, fmt.Errorf("HINDSIGHT_API_TOKENIZER_ENCODING: %w", err))
 	}

@@ -282,9 +282,6 @@ func checkSupported(c *Config, environ []string) error {
 	if s.DatabaseBackend != "postgresql" {
 		return &UnsupportedError{Msg: fmt.Sprintf("HINDSIGHT_API_DATABASE_BACKEND=%s (only postgresql)", s.DatabaseBackend)}
 	}
-	if s.RetainBatchEnabled {
-		return &UnsupportedError{Msg: "HINDSIGHT_API_RETAIN_BATCH_ENABLED=true (no Batch API client)"}
-	}
 	if s.RetainEntityLookup != "trigram" {
 		return &UnsupportedError{Msg: fmt.Sprintf("HINDSIGHT_API_RETAIN_ENTITY_LOOKUP=%s (only trigram)", s.RetainEntityLookup)}
 	}

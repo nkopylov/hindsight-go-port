@@ -251,10 +251,6 @@ func TestFromContentsNoLLMPaths(t *testing.T) {
 	if err != nil || len(res.Facts) != 1 || res.Facts[0].FactText != "Alice met Bob." {
 		t.Fatalf("chunks: %v %+v", err, res.Facts)
 	}
-	x.Settings.Mode, x.Settings.BatchEnabled = "concise", true
-	if _, err := x.FromContents(context.Background(), []Content{{Content: "x", Metadata: pyjson.NewOrderedMap()}}); !errors.Is(err, ErrBatchAPI) {
-		t.Fatalf("batch: %v", err)
-	}
 	if b.calls != 0 {
 		t.Fatalf("%d LLM calls", b.calls)
 	}
