@@ -21,6 +21,7 @@ NAMES = [
     "ns_jsonschema",
     "ns_llmtrace",
     "ns_embeddings",
+    "ns_kbembed",
     "ns_openaicompat",
     "ns_admin",
     "ns_worker",
