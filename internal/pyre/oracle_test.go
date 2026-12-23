@@ -343,7 +343,7 @@ func genLookaround(r *rand.Rand) oracleCase {
 				}
 			}
 			gd := map[string]any{}
-			for name, i := range re.names {
+			for name, i := range re.get().names {
 				if g, ok := m.Group(i); ok {
 					gd[name] = g
 				} else {
