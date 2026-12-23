@@ -167,7 +167,7 @@ TASKS = {
 }  # fmt: skip
 
 
-def queue_tasks(pg):
+def queue_tasks(pg, tasks):
     """Tasks for the wrong kind of bank, as no route would queue them."""
 
     async def insert():
@@ -175,9 +175,9 @@ def queue_tasks(pg):
 
         c = await asyncpg.connect(pg)
         try:
-            await c.execute("DELETE FROM async_operations")
             for bank in ("files2", MEMORY):
-                for task, (operation, extra) in TASKS.items():
+                for task in tasks:
+                    operation, extra = TASKS[task]
                     id = uuid.uuid5(uuid.NAMESPACE_URL, bank + task)
                     payload = {"type": task, "operation_type": operation, "operation_id": str(id), "bank_id": bank, "target_bank_id": f"{bank}-clone", **extra}
                     await c.execute("INSERT INTO async_operations (operation_id, bank_id, operation_type, status, task_payload) VALUES ($1, $2, $3, 'pending', $4)",
@@ -224,9 +224,12 @@ def main():
                     answers[name] += [(what, n.answer(*answer)) for what, answer in files(s, url)]
                 finally:
                     s.stop()
-                queue_tasks(url)
+                asyncio.run(query(url, "DELETE FROM async_operations"))
+                queue_tasks(url, TASKS.keys() - {"clone_bank"})
                 s = Server(name, command, url, models.server_port, "text", dir, worker=True)
                 try:
+                    outcomes(url)
+                    queue_tasks(url, ["clone_bank"])  # a copy made during the retain may lack its text
                     tasks[name] = outcomes(url)
                     rows[name] = contents(url)
                 finally:
