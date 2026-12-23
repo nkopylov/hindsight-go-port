@@ -30,7 +30,7 @@ func (m member) provider(permits *llm.Permits, clk clock.Clock, rec llm.Recorder
 		if m.env == "" {
 			return nil, err
 		}
-		if setting, ok := strings.CutPrefix(err.Error(), "HINDSIGHT_API_LLM_"); ok {
+		if setting, ok := strings.CutPrefix(err.Error(), "HINDSIGHT_API_LLM_"); ok && !strings.HasPrefix(setting, "CLAUDE_CODE_") {
 			return nil, errors.New(m.env + setting)
 		}
 		return nil, fmt.Errorf("%sPROVIDER: %w", m.env, err)

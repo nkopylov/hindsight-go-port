@@ -208,3 +208,32 @@ func TestSharedQueueKeepsConsolidationWarning(t *testing.T) {
 		t.Error("own queue: no error")
 	}
 }
+
+// The providers of a vendor's program are accepted when the program is there; one that is missing stops the start.
+func TestCheckConfigAgentProviders(t *testing.T) {
+	bin := t.TempDir()
+	t.Setenv("PATH", bin)
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("COPILOT_CLI_PATH", bin+"/copilot-runtime")
+	t.Setenv("GH_TOKEN", "invented-token")
+	env := func(p string) string {
+		return writeFile(t, filepath.Join(t.TempDir(), "env"), "HINDSIGHT_API_LLM_PROVIDER="+p+"\nHINDSIGHT_API_EMBEDDINGS_PROVIDER=openrouter\n"+
+			"HINDSIGHT_API_EMBEDDINGS_OPENROUTER_API_KEY=k\nHINDSIGHT_API_RERANKER_PROVIDER=rrf\n")
+	}
+	for _, p := range []string{"cursor", "antigravity"} {
+		if code, out := checkConfig(t, "--env-file", env(p)); code == 0 || !strings.Contains(out, "CLI not found on PATH.") {
+			t.Errorf("%s without its program: exit %d\n%s", p, code, out)
+		}
+	}
+	for _, p := range []string{"cursor-agent", "agy"} {
+		writeFile(t, filepath.Join(bin, p), "#!/bin/sh\n")
+		if err := os.Chmod(filepath.Join(bin, p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, p := range []string{"claude-code", "cursor", "antigravity", "github-copilot"} {
+		if code, out := checkConfig(t, "--env-file", env(p)); code != 0 || strings.Contains(out, "invented-token") {
+			t.Errorf("%s: exit %d\n%s", p, code, out)
+		}
+	}
+}
