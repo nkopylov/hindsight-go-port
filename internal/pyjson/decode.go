@@ -181,8 +181,9 @@ func (d *decoder[C]) number(start int) (any, int, error) {
 			"Exceeds the limit (%d digits) for integer string conversion: value has %d digits; use sys.set_int_max_str_digits() to increase the limit",
 			maxIntDigits, digits)}
 	}
-	if v, err := strconv.ParseInt(lit, 10, 64); err == nil {
-		return v, i, nil
+	// Atoi, not ParseInt: callers convert the value to int, so what does not fit an int must be a *big.Int.
+	if v, err := strconv.Atoi(lit); err == nil {
+		return int64(v), i, nil
 	}
 	b, _ := new(big.Int).SetString(lit, 10)
 	return b, i, nil
