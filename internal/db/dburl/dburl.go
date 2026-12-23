@@ -203,9 +203,7 @@ func split(url string) (parts, error) {
 			return parts{}, &ValueError{"Invalid IPv6 URL"}
 		}
 		if open {
-			_, after, _ := strings.Cut(p.netloc, "[")
-			host, _, _ := strings.Cut(after, "]")
-			if err := checkBracketedHost(host); err != nil {
+			if err := checkBracketedNetloc(p.netloc); err != nil {
 				return parts{}, err
 			}
 		}
@@ -213,6 +211,20 @@ func split(url string) (parts, error) {
 	url, p.fragment, _ = strings.Cut(url, "#")
 	p.path, p.query, _ = strings.Cut(url, "?")
 	return p, nil
+}
+
+func checkBracketedNetloc(netloc string) error {
+	hostPort := netloc[strings.LastIndexByte(netloc, '@')+1:]
+	before, bracketed, ok := strings.Cut(hostPort, "[")
+	if !ok {
+		host, _, _ := strings.Cut(hostPort, ":")
+		return checkBracketedHost(host)
+	}
+	host, port, _ := strings.Cut(bracketed, "]")
+	if before != "" || port != "" && port[0] != ':' {
+		return &ValueError{"Invalid IPv6 URL"}
+	}
+	return checkBracketedHost(host)
 }
 
 func checkBracketedHost(host string) error {
@@ -239,6 +251,8 @@ func (p parts) join() string {
 			url = "/" + url
 		}
 		url = "//" + p.netloc + url
+	} else if strings.HasPrefix(url, "//") {
+		url = "//" + url
 	}
 	if p.scheme != "" {
 		url = p.scheme + ":" + url

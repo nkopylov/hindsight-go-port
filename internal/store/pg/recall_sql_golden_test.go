@@ -9,12 +9,12 @@ import (
 	"path/filepath"
 	"regexp"
 	"strconv"
-	"strings"
 	"testing"
 	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/db/fq"
+	"github.com/nkopylov/hindsight-go-port/internal/harness/sqlequiv"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
@@ -95,20 +95,6 @@ var quotedSchema = regexp.MustCompile(`"([a-z_][a-z0-9_]*)"\.`)
 // schema name.
 func dv07(sql string) string { return quotedSchema.ReplaceAllString(sql, "$1.") }
 
-var distanceSubquery = regexp.MustCompile(`\s+FROM \(\s*SELECT [a-z_,\s]+, ?\s*embedding <=> \$1::vector AS distance\s+FROM `)
-
-// twoDistances maps the statements that compute each distance once (DV-62) back to upstream's text.
-func twoDistances(sql string) string {
-	sql = strings.ReplaceAll(sql, "1 - distance AS similarity", "1 - (embedding <=> $1::vector) AS similarity")
-	sql = distanceSubquery.ReplaceAllStringFunc(sql, func(m string) string {
-		return m[strings.LastIndex(m, "distance")+len("distance"):]
-	})
-	sql = strings.ReplaceAll(sql, "ORDER BY distance", "ORDER BY embedding <=> $1::vector")
-	sql = strings.ReplaceAll(sql, ") AS nearest) AS semantic_", ") AS semantic_")
-	sql = strings.ReplaceAll(sql, "\n            ) by_distance\n", "\n")
-	return strings.ReplaceAll(sql, "\n        ) nearest\n        ) temporal_", "\n        ) temporal_")
-}
-
 func encodeArg(v any) any {
 	switch x := v.(type) {
 	case nil, bool, int, int64, string:
@@ -149,7 +135,7 @@ func compareStatement(t *testing.T, i int, want goldenStatement, kind string, go
 	if want.Kind != kind {
 		t.Fatalf("statement %d: golden %s, Go %s", i, want.Kind, kind)
 	}
-	if g := twoDistances(dv07(got.SQL)); g != want.SQL {
+	if g := sqlequiv.TwoDistances(dv07(got.SQL)); g != want.SQL {
 		t.Errorf("statement %d (%s) SQL differs\npython %q\n    go %q", i, kind, want.SQL, g)
 	}
 	var wantArgs any

@@ -330,7 +330,7 @@ func report(t *testing.T, name string, mism []string, total int) {
 }
 
 // TestOracleClassification compares the address classification, the literal parsers and the
-// host-literal check (allowlists included) with Python 3.12.3. The macOS oracle's inet_aton is
+// host-literal check (allowlists included) with Python 3.12.11. The macOS oracle's inet_aton is
 // BSD libc; hosts on which BSD and glibc disagree are compared against glibc in a Linux container.
 func TestOracleClassification(t *testing.T) {
 	r := oracletest.Rand(t)

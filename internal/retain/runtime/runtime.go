@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/attachments"
+	"github.com/nkopylov/hindsight-go-port/internal/banks"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
@@ -254,7 +255,7 @@ func (r *Runtime) Run(ctx context.Context, in entry.InternalRequest) (pipeline.R
 	tz, _ := res.Get("default_timezone").(string)
 	set := &pipeline.Settings{
 		Extractor: &extract.Extractor{LLM: r.LLM, Provider: r.LLM.Name, Model: r.LLM.Model, Settings: xs,
-			Attachments: attachments.New(e).Loader(in.BankID, attachmentFilenames(in.Items)), Vision: r.Vision},
+			Attachments: attachments.New(e, banks.New(e)).Loader(in.BankID, attachmentFilenames(in.Items)), Vision: r.Vision},
 		ChunkBatchSize:     int(batchSize),
 		StoreDocumentText:  storeText,
 		SemanticThreshold:  res.Static.SemanticLinkMinSimilarity,

@@ -2,6 +2,7 @@ package pg
 
 import (
 	"context"
+	"errors"
 
 	"github.com/jackc/pgx/v5"
 
@@ -101,7 +102,7 @@ func (s *Store) DocumentAttachments(ctx context.Context, c *tx.Conn, bankID stri
 
 // MemoryAttachmentRefs are the attachments the memories were extracted from; a memory with none is left out.
 func (s *Store) MemoryAttachmentRefs(ctx context.Context, c *tx.Conn, bankID string, unitIDs []string) (map[string]AttachmentRef, error) {
-	rows, err := c.Query(ctx, "SELECT id::text, document_id, attachment_ids FROM "+s.Table(ctx, "memory_units")+
+	rows, err := c.Query(ctx, "SELECT id::text AS id, document_id, attachment_ids FROM "+s.Table(ctx, "memory_units")+
 		" WHERE bank_id = $1 AND id = ANY($2::uuid[])", bankID, unitIDs)
 	if err != nil {
 		return nil, err
@@ -120,8 +121,12 @@ func (s *Store) MemoryAttachmentRefs(ctx context.Context, c *tx.Conn, bankID str
 
 // ObservationAttachmentRefs are the attachments behind each observation: those of its source memories.
 func (s *Store) ObservationAttachmentRefs(ctx context.Context, c *tx.Conn, bankID string, observationIDs []string) (map[string][]AttachmentRef, error) {
-	var has bool
-	if err := c.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM "+s.Table(ctx, "attachments")+" WHERE bank_id = $1)", bankID).Scan(&has); err != nil || !has {
+	var one int
+	err := c.QueryRow(ctx, "SELECT 1 WHERE EXISTS (SELECT 1 FROM "+s.Table(ctx, "attachments")+" WHERE bank_id = $1)", bankID).Scan(&one)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
 		return nil, err
 	}
 	rows, err := c.Query(ctx, "SELECT id::text, source_memory_ids::text[] FROM "+s.Table(ctx, "memory_units")+

@@ -15,7 +15,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
 )
 
-func (s *Server) attachments() *attachments.Service { return attachments.New(s.d.Engine) }
+func (s *Server) attachments() *attachments.Service { return attachments.New(s.d.Engine, s.banks) }
 
 // attachmentModels are stored attachments as the API lists them; nil when there are none.
 func attachmentModels(bankID string, stored []pg.Attachment) *[]apiresp.ChunkAttachment {

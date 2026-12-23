@@ -35,7 +35,7 @@ func TestFromISOFormat(t *testing.T) {
 		{"T1", "Invalid isoformat string: 'T1'"},
 		{"2024-01-01T00:00+24:00", "offset must be a timedelta strictly between -timedelta(hours=24) and " +
 			"timedelta(hours=24), not datetime.timedelta(days=1)."},
-		{"0000-W01-1", "month must be in 1..12"},
+		{"0000-W01-1", "Invalid isoformat string: '0000-W01-1'"},
 		{"9999-W52-7", "year 10000 is out of range"},
 		{"2024-02-30", "day is out of range for month"},
 		{"2024-01-01T1234567", "Invalid isoformat string: '2024-01-01T1234567'"},
