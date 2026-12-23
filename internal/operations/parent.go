@@ -209,7 +209,7 @@ func maybeUpdateParent(ctx context.Context, table string, c *tx.Conn, childID uu
 	case "failed":
 		_, err = c.Exec(ctx, `
                     UPDATE `+table+`
-                    SET status = $2, error_message = $3, updated_at = NOW()
+                    SET status = $2, error_message = $3, updated_at = NOW(), completed_at = NOW()
                     WHERE operation_id = $1
                     `, parentUUID.String(), up.Status, up.ErrorMessage)
 	case "cancelled":

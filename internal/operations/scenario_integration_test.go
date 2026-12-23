@@ -206,9 +206,11 @@ func TestScenarioVsPython(t *testing.T) {
 	p.check(t, ctx, "self-heal")
 
 	next()
+	parentAfter := te("parent-after", "GET", opPath("ops", ids.batch1), ``)
+	parentAfter.ignore = []string{"completed_at"} // Hindsight leaves it empty (P2-FC-8)
 	p.replay(t, ctx, "cancel",
 		te("processing-child", "DELETE", opPath("ops", c3), ``),
-		te("parent-after", "GET", opPath("ops", ids.batch1), ``),
+		parentAfter,
 		te("completed", "DELETE", opPath("ops", c1), ``),
 		te("again", "DELETE", opPath("ops", c3), ``),
 		te("deferred", "DELETE", opPath("ops", deferred), ``),
@@ -216,6 +218,7 @@ func TestScenarioVsPython(t *testing.T) {
 		te("other-bank", "DELETE", opPath("ops", otherBank), ``),
 		te("invalid", "DELETE", opPath("ops", "nope"), ``),
 		te("alias", "DELETE", opPath("ops-alias", fileConvert), ``))
+	p.exec(t, ctx, `UPDATE public.async_operations SET completed_at = updated_at WHERE operation_id = $1`, ids.batch1)
 	p.check(t, ctx, "cancel")
 
 	next()

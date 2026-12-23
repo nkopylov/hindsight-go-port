@@ -139,6 +139,9 @@ func TestParentAggregation(t *testing.T) {
 			ties[c.parent] = allowed
 			get2.ignore = []string{"error_message"}
 		}
+		if slices.Contains(final, "failed") {
+			get2.ignore = append(get2.ignore, "completed_at") // Hindsight leaves it empty (P2-FC-8)
+		}
 		entries = append(entries, get2)
 		p.replay(t, ctx, fmt.Sprintf("case%02d-%s", i, strings.Join(c.states, "-")), entries...)
 	}
@@ -173,6 +176,7 @@ func TestParentAggregation(t *testing.T) {
 		}
 		p.exec(t, ctx, "UPDATE public.async_operations SET error_message = $2 WHERE operation_id = $1", id, allowed[0])
 	}
+	p.exec(t, ctx, "UPDATE public.async_operations SET completed_at = updated_at WHERE operation_type = 'batch_retain' AND status = 'failed' AND completed_at IS NULL")
 	t.Logf("%d combinations, %d with a tie between child messages", len(cases), len(ties))
 	p.check(t, ctx, "after-rollups")
 
