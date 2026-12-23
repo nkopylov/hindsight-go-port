@@ -25,6 +25,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
+	"github.com/nkopylov/hindsight-go-port/internal/tracing"
 )
 
 // pipelineVersion is part of every content hash; it follows the original's _PIPELINE_VERSION.
@@ -376,6 +377,7 @@ func (s *Service) queue(ctx context.Context, bankID string, todo []work) (string
 			payload.Set("operation_id", childID)
 			payload.Set("bank_id", bankID)
 			payload.Set("documents", documents)
+			tracing.InjectTask(ctx, payload)
 			meta := pyjson.NewOrderedMap()
 			meta.Set("parent_operation_id", parentID)
 			meta.Set("sub_batch_index", int64(i+1))

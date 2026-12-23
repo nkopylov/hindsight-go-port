@@ -37,6 +37,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/tags"
 	"github.com/nkopylov/hindsight-go-port/internal/temporal"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
+	"github.com/nkopylov/hindsight-go-port/internal/tracing"
 )
 
 // ValidFactTypes are the fact types a recall may ask for, sorted.
@@ -391,6 +392,16 @@ func (s *Service) Recall(ctx context.Context, req Request) (result *Result, err 
 		slog.DebugContext(ctx, trace.QueryPreviewLine(st.recallID, req.Query))
 	}
 
+	ctx, span := tracing.Start(ctx, "hindsight.recall")
+	defer span.End()
+	if span.Recording() {
+		span.SetStr("hindsight.bank_id", req.BankID)
+		span.SetStr("hindsight.query", pyfmt.Slice(req.Query, 0, spanQueryChars))
+		span.SetStr("hindsight.fact_types", strings.Join(factTypes, ","))
+		span.SetInt("hindsight.thinking_budget", int64(thinking))
+		span.SetInt("hindsight.max_tokens", int64(req.MaxTokens))
+	}
+
 	if req.Alongside != nil {
 		beside, cancel := context.WithCancel(ctx)
 		done := make(chan struct{})
@@ -513,6 +524,17 @@ func recordPhases(ctx context.Context, tr *trace.Tracer) {
 	}
 }
 
+// spanQueryChars is how much of the query the spans of a recall show.
+const spanQueryChars = 100
+
+func endRerankSpan(span *tracing.Span, scored, dropped int) {
+	span.SetInt("hindsight.scored_count", int64(scored))
+	if dropped > 0 {
+		span.SetInt("hindsight.pre_filtered_count", int64(dropped))
+	}
+	span.End()
+}
+
 func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) (*Result, error) {
 	req, cfg, tr := st.req, s.d.Static, st.tracer
 	defer recordPhases(ctx, tr)
@@ -524,6 +546,11 @@ func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) 
 		mark = clock.MonoNow()
 	}
 
+	span := tracing.StartLeaf(ctx, "hindsight.recall_embedding")
+	if span.Recording() {
+		span.SetStr("hindsight.bank_id", req.BankID)
+		span.SetStr("hindsight.query", pyfmt.Slice(req.Query, 0, spanQueryChars))
+	}
 	var embedding []float64
 	var window *temporal.Window
 	g, gctx := errgroup.WithContext(ctx)
@@ -540,7 +567,9 @@ func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) 
 		window = s.temporalWindow(st)
 		return nil
 	})
-	if err := g.Wait(); err != nil {
+	err := g.Wait()
+	span.End()
+	if err != nil {
 		return nil, err
 	}
 	tr.Embedding(embedding)
@@ -563,7 +592,13 @@ func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) 
 	}
 	extraction := clock.Since(extractStart)
 	storeStart := clock.MonoNow()
+	if span = tracing.StartLeaf(ctx, "hindsight.recall_retrieval"); span.Recording() {
+		span.SetStr("hindsight.bank_id", req.BankID)
+		span.SetStr("hindsight.fact_types", strings.Join(st.factTypes, ","))
+		span.SetInt("hindsight.thinking_budget", int64(st.thinkingBudget))
+	}
 	arms, err := recall.RetrieveAll(ctx, s.d.Memories, s.d.Pool, recall.ConnectionBudget(req.ConnectionBudget, cfg.RecallConnectionBudget), cfg, q, graph)
+	span.End()
 	if err != nil {
 		return nil, err
 	}
@@ -593,15 +628,26 @@ func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) 
 	if len(arms.Temporal) > 0 {
 		lists = append(lists, arms.Temporal)
 	}
+	span = tracing.StartLeaf(ctx, "hindsight.recall_fusion")
+	span.SetStr("hindsight.bank_id", req.BankID)
+	span.SetInt("hindsight.semantic_count", int64(len(arms.Semantic)))
+	span.SetInt("hindsight.bm25_count", int64(len(arms.BM25)))
+	span.SetInt("hindsight.graph_count", int64(len(arms.Graph)))
+	span.SetInt("hindsight.temporal_count", int64(len(arms.Temporal)))
 	var merged []*recall.MergedCandidate
 	if st.reranking == Interleave {
 		merged = fusion.InterleaveFusion(lists)
 	} else {
 		merged = fusion.ReciprocalRankFusion(lists, fusion.DefaultK)
 	}
+	span.SetInt("hindsight.merged_count", int64(len(merged)))
+	span.End()
 	tr.Merged(merged)
 	boosts := strategyBoosts(cfg.RecallStrategyBoosts)
 	phase("rrf_merge", "candidates_merged", len(merged))
+	span = tracing.StartLeaf(ctx, "hindsight.recall_rerank")
+	span.SetStr("hindsight.bank_id", req.BankID)
+	span.SetInt("hindsight.candidates_count", int64(len(merged)))
 	trimmed := fusion.TrimMergedCandidates(merged, st.rerankerMaxCandidates, boosts)
 	merged = trimmed.Kept
 	if trimmed.Dropped > 0 {
@@ -615,6 +661,7 @@ func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) 
 	if st.reranking == CrossEncoder {
 		r, err := s.d.Reranker.Rerank(ctx, req.Query, merged)
 		if err != nil {
+			endRerankSpan(span, 0, trimmed.Dropped)
 			return nil, err
 		}
 		scored, served = r.Results, r.Provider
@@ -634,6 +681,8 @@ func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) 
 			scored[i] = recall.NewScoredResult(mc)
 		}
 	}
+
+	endRerankSpan(span, len(scored), trimmed.Dropped)
 
 	rerankKind := "cross-encoder"
 	if st.reranking != CrossEncoder {

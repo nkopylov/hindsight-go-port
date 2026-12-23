@@ -22,6 +22,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/pipeline"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/split"
+	"github.com/nkopylov/hindsight-go-port/internal/tracing"
 )
 
 // RetainOperationConflictError is a caller-chosen operation_id that already names another bank's
@@ -173,6 +174,7 @@ func (s *Service) SubmitAsyncRetain(ctx context.Context, req AsyncRequest) (*Asy
 			if strategy != "" {
 				full.Set("strategy", strategy)
 			}
+			tracing.InjectTask(ctx, full)
 			var childDocs []string
 			for _, it := range sub {
 				if d := get(it, "document_id"); pyval.Truthy(d) {

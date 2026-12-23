@@ -31,6 +31,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/retain/pipeline"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/store"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
+	"github.com/nkopylov/hindsight-go-port/internal/tracing"
 	"github.com/nkopylov/hindsight-go-port/internal/webhooks/outbox"
 )
 
@@ -224,7 +225,7 @@ func (r *Runtime) RequireVision() error {
 
 // Run is one internal retain pass: the bank's resolved configuration and strategy, one trace for
 // the call, the append retry, the pipeline, the created units mapped onto the trace.
-func (r *Runtime) Run(ctx context.Context, in entry.InternalRequest) (pipeline.Result, error) {
+func (r *Runtime) Run(ctx context.Context, in entry.InternalRequest) (_ pipeline.Result, err error) {
 	e := r.Engine
 	res, err := e.Resolver.Resolve(ctx, in.BankID, true)
 	if err != nil {
@@ -269,6 +270,8 @@ func (r *Runtime) Run(ctx context.Context, in entry.InternalRequest) (pipeline.R
 		FactTypeOverride: in.FactTypeOverride, DocumentBodyHash: in.DocumentBodyHash, ChunkIndexOffset: in.ChunkIndexOffset,
 		Outbox: in.Outbox, OutboxFactory: in.OutboxFactory}
 
+	ctx, span := tracing.StartOperation(ctx, "retain", in.BankID)
+	defer func() { span.Finish(err) }()
 	bankID := in.BankID
 	op := "retain"
 	tc := llm.OperationTraceContext(ctx, &bankID, &op, nil)
