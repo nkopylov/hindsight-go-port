@@ -51,18 +51,17 @@ func CollectRecords(rows pgx.Rows) ([]Record, error) {
 			return nil, err
 		}
 		raw := rows.RawValues()
-		rec := Record{names: names, values: make([]any, len(vals))}
-		for i, fd := range fds {
-			if rec.values[i], err = pyValue(fd, vals[i], raw[i]); err != nil {
-				return nil, fmt.Errorf("column %s: %w", fd.Name, err)
+		for i := range fds {
+			if vals[i], err = pyValue(&fds[i], vals[i], raw[i]); err != nil {
+				return nil, fmt.Errorf("column %s: %w", fds[i].Name, err)
 			}
 		}
-		out = append(out, rec)
+		out = append(out, Record{names: names, values: vals})
 	}
 	return out, rows.Err()
 }
 
-func pyValue(fd pgconn.FieldDescription, v any, raw []byte) (any, error) {
+func pyValue(fd *pgconn.FieldDescription, v any, raw []byte) (any, error) {
 	if raw == nil {
 		return nil, nil
 	}
@@ -97,15 +96,17 @@ func normalize(v any) any {
 	case float32:
 		return float64(x)
 	case time.Time:
+		if x.Location() == time.UTC {
+			return v
+		}
 		return x.UTC()
 	case [16]byte:
 		return uuid.UUID(x)
 	case []any:
-		out := make([]any, len(x))
 		for i, e := range x {
-			out[i] = normalize(e)
+			x[i] = normalize(e)
 		}
-		return out
+		return v
 	}
 	return v
 }

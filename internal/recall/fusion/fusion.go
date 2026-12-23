@@ -32,45 +32,38 @@ func CapPerSource(results []*recall.RetrievalResult, cap int) []*recall.Retrieva
 	return results[:cap:cap]
 }
 
-type accum struct {
-	ids        []string
-	retrievals map[string]*recall.RetrievalResult
-	ranks      map[string]*recall.SourceRanks
-	arms       map[string]*recall.ArmScores
-}
-
-func collect(lists [][]*recall.RetrievalResult) *accum {
-	a := &accum{
-		retrievals: map[string]*recall.RetrievalResult{},
-		ranks:      map[string]*recall.SourceRanks{},
-		arms:       map[string]*recall.ArmScores{},
+// collect merges the lists into one candidate per document, in first-seen order.
+func collect(lists [][]*recall.RetrievalResult) ([]*recall.MergedCandidate, map[string]*recall.MergedCandidate) {
+	n := 0
+	for _, results := range lists {
+		n += len(results)
 	}
+	order := make([]*recall.MergedCandidate, 0, n)
+	byID := make(map[string]*recall.MergedCandidate, n)
 	for i, results := range lists {
 		name := sourceName(i)
+		key := name + "_rank"
 		for j, r := range results {
-			rank := j + 1
-			id := r.ID
-			if kept, ok := a.retrievals[id]; ok {
-				a.retrievals[id] = mergeRetrieval(kept, r)
+			c, ok := byID[r.ID]
+			if ok {
+				c.Retrieval = mergeRetrieval(c.Retrieval, r)
 			} else {
-				a.ids = append(a.ids, id)
-				a.retrievals[id] = r
-				a.ranks[id] = &recall.SourceRanks{}
-				a.arms[id] = &recall.ArmScores{}
+				c = &recall.MergedCandidate{Retrieval: r}
+				byID[r.ID] = c
+				order = append(order, c)
 			}
-			a.ranks[id].Set(name+"_rank", rank)
-			arm := a.arms[id]
+			c.SourceRanks.Set(key, j+1)
 			switch {
 			case name == "semantic" && r.Similarity != nil:
 				v := *r.Similarity
-				arm.Semantic = &v
+				c.ArmScores.Semantic = &v
 			case name == "bm25" && r.BM25Score != nil:
 				v := *r.BM25Score
-				arm.Keyword = &v
+				c.ArmScores.Keyword = &v
 			}
 		}
 	}
-	return a
+	return order, byID
 }
 
 // mergeRetrieval fills the fields kept lacks from another arm's row of the same document, first
@@ -120,31 +113,18 @@ func fillSlice[T any](dst *[]T, src []T) bool {
 	return true
 }
 
-func (a *accum) candidate(id string, score float64, rank int) *recall.MergedCandidate {
-	return &recall.MergedCandidate{
-		Retrieval:   a.retrievals[id],
-		RRFScore:    score,
-		RRFRank:     rank,
-		SourceRanks: *a.ranks[id],
-		ArmScores:   *a.arms[id],
-	}
-}
-
 // ReciprocalRankFusion sums 1/(k+rank) over the lists in list order and orders documents by that
 // sum, descending, ties in first-seen order. Each document's row carries every arm's fields.
 func ReciprocalRankFusion(lists [][]*recall.RetrievalResult, k int) []*recall.MergedCandidate {
-	scores := map[string]float64{}
+	out, byID := collect(lists)
 	for _, results := range lists {
 		for j, r := range results {
-			scores[r.ID] += 1.0 / float64(k+j+1)
+			byID[r.ID].RRFScore += 1.0 / float64(k+j+1)
 		}
 	}
-	a := collect(lists)
-	order := slices.Clone(a.ids)
-	slices.SortStableFunc(order, func(x, y string) int { return cmp.Compare(scores[y], scores[x]) })
-	out := make([]*recall.MergedCandidate, len(order))
-	for i, id := range order {
-		out[i] = a.candidate(id, scores[id], i+1)
+	slices.SortStableFunc(out, func(x, y *recall.MergedCandidate) int { return cmp.Compare(y.RRFScore, x.RRFScore) })
+	for i, c := range out {
+		c.RRFRank = i + 1
 	}
 	return out
 }
@@ -152,25 +132,24 @@ func ReciprocalRankFusion(lists [][]*recall.RetrievalResult, k int) []*recall.Me
 // InterleaveFusion takes every list's first result, then every list's second, and so on in list
 // order, skipping documents already placed; rrf_score is n - position.
 func InterleaveFusion(lists [][]*recall.RetrievalResult) []*recall.MergedCandidate {
-	a := collect(lists)
+	found, byID := collect(lists)
 	maxLen := 0
 	for _, results := range lists {
 		maxLen = max(maxLen, len(results))
 	}
-	var order []string
-	seen := map[string]bool{}
+	n := len(found)
+	out := make([]*recall.MergedCandidate, 0, n)
 	for r := range maxLen {
 		for _, results := range lists {
-			if r < len(results) && !seen[results[r].ID] {
-				seen[results[r].ID] = true
-				order = append(order, results[r].ID)
+			if r >= len(results) {
+				continue
+			}
+			if c := byID[results[r].ID]; c.RRFRank == 0 {
+				c.RRFScore = float64(n - len(out))
+				out = append(out, c)
+				c.RRFRank = len(out)
 			}
 		}
-	}
-	n := len(order)
-	out := make([]*recall.MergedCandidate, n)
-	for pos, id := range order {
-		out[pos] = a.candidate(id, float64(n-pos), pos+1)
 	}
 	return out
 }
