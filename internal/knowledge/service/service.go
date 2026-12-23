@@ -15,11 +15,13 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
+	"github.com/nkopylov/hindsight-go-port/internal/embeddings/dimension"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/embed"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kb"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/media"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/reranker"
+	"github.com/nkopylov/hindsight-go-port/internal/llm/openaicompat"
 	"github.com/nkopylov/hindsight-go-port/internal/operations"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
@@ -131,6 +133,7 @@ func (s *Service) theEmbedder() (kb.Embedder, error) {
 }
 
 func (s *Service) acquire(ctx context.Context) (*pool.Conn, error) {
+	defer kb.Timed(ctx, "pg.acquire")()
 	return s.Engine.Pool.AcquireWithRetry(ctx, time.Duration(s.cfg.DBPoolSlowAcquireThresholdSeconds*float64(time.Second)))
 }
 
@@ -227,7 +230,19 @@ func IsTimeout(err error) bool {
 
 // pyRepr is repr() of the exception err stands for.
 func pyRepr(err error) string {
-	return pyerrors.Class(err) + "(" + pyval.Repr(pyerrors.Str(err)) + ")"
+	class := pyerrors.Class(err)
+	var status *dimension.StatusError
+	var connection *dimension.ConnectionError
+	switch {
+	case class != "Exception":
+	case errors.As(err, &status):
+		class = openaicompat.StatusClass(status.Code)
+	case errors.As(err, &connection) && connection.Timeout:
+		class = "APITimeoutError"
+	case errors.As(err, &connection):
+		class = "APIConnectionError"
+	}
+	return class + "(" + pyval.Repr(pyerrors.Str(err)) + ")"
 }
 
 func deref[T any](p *T) T {
