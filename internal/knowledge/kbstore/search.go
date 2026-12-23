@@ -256,21 +256,23 @@ func (s *Store) Search(ctx context.Context, bankID string, q kb.Search) (kb.Sear
 	}
 	mark := clock.MonoNow()
 	timed := func(phase string) {
+		seconds := clock.Since(mark).Seconds()
+		kb.Record(ctx, phase, seconds)
 		if q.Trace != nil {
 			if q.Trace.Seconds == nil {
 				q.Trace.Seconds = map[string]float64{}
 			}
-			q.Trace.Seconds[phase] += clock.Since(mark).Seconds()
+			q.Trace.Seconds[phase] += seconds
 		}
 		mark = clock.MonoNow()
 	}
 	err = s.with(ctx, func(c *pool.Conn) error {
 		mark = clock.MonoNow()
 		found, terms, err := candidates(ctx, c.Conn, sql, args)
+		timed("store.candidates_sql")
 		if err != nil {
 			return err
 		}
-		timed("store.candidates_sql")
 		if q.Trace != nil {
 			q.Trace.KeywordTerms, q.Trace.Candidates, q.Trace.KeywordWeight = terms, len(found), q.KeywordWeight
 			traceArms(q.Trace, found)
@@ -287,10 +289,11 @@ func (s *Store) Search(ctx context.Context, bankID string, q kb.Search) (kb.Sear
 		top := slices.DeleteFunc(order[:min(n, max(q.TopK, rescorePool))], func(i int) bool { return found[i].passage.Page == nil })
 		if len(top) > 0 {
 			timed("store.score")
-			if err := s.rescoreSentences(ctx, c.Conn, bankID, vector, dimension, found, top); err != nil {
+			err := s.rescoreSentences(ctx, c.Conn, bankID, vector, dimension, found, top)
+			timed("store.sentences_sql")
+			if err != nil {
 				return err
 			}
-			timed("store.sentences_sql")
 			for _, i := range top {
 				first[i] = PageScore(found[i].similarity, found[i].roles, q.TextWeight)
 			}

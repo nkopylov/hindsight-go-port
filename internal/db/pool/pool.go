@@ -21,6 +21,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/dburl"
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings/dimension"
+	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kb"
 	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 )
@@ -264,13 +265,15 @@ func (p *Pool) Acquire(ctx context.Context) (*Conn, error) {
 	m.BeginAcquire()
 	start := clock.MonoNow()
 	pc, err := p.pg.Acquire(actx)
-	m.EndAcquire(ctx, clock.Since(start), err == nil)
+	waited := clock.Since(start)
+	m.EndAcquire(ctx, waited, err == nil)
 	if err != nil {
 		if ctx.Err() == nil && errors.Is(err, context.DeadlineExceeded) {
 			return nil, fmt.Errorf("%w: %w", ErrAcquireTimeout, err)
 		}
 		return nil, err
 	}
+	kb.Record(ctx, "pg.acquire", waited.Seconds())
 	return &Conn{Conn: tx.New(pc.Conn(), p.commandTimeout), pc: pc}, nil
 }
 

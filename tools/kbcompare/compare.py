@@ -467,10 +467,27 @@ class Report:
                 print(f"      {line}")
 
 
+def phases(text):
+    """The knowledge-bank series of /metrics: labels and bucket bounds, with the counts that do not depend on the moment."""
+    out = {}
+    for line in text.splitlines():
+        if not re.match(r'hindsight_(knowledge_|\w+\{.*"(knowledge_\w+|kb_search)")', line) or "_sum{" in line or "_created{" in line:
+            continue
+        series, value = line.rsplit(" ", 1)
+        # Connections and waiting for a turn differ with the course of a run.
+        counted = re.search(r'_(count|calls_total)\{', series) and not re.search(r'phase="(pg\.acquire|[a-z]+\.wait_\w+)"', series)
+        series = re.sub(r'le="([^"]+)"', lambda m: f'le="{float(m[1])}"', series)
+        name, labels = series.rstrip("}").split("{", 1)
+        out[name + "{" + ",".join(sorted(re.findall(r'\w+="[^"]+"', labels))) + "}"] = float(value) if counted else "seen"
+    return out
+
+
 def side_by_side(report, python, go, provider):
     left, right = Normal(), Normal()
     for (name, a), (_, b) in zip(scenario(python, provider), scenario(go, provider), strict=True):
         report.compare(f"[{provider}] {name}", left.answer(*a), right.answer(*b))
+    series = [phases(s("GET", "/metrics")[2].decode()) for s in (python, go)]
+    report.compare(f"[{provider}] metrics of the phases", *series)
     sent = [sorted(set(left.text(t) for t in Models.seen.get(n, []))) for n in ("python", "go")]
     report.compare(f"[{provider}] what the models were sent", sent[0], sent[1])
     if sent[0] != sent[1]:

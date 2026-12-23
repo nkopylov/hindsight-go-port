@@ -133,7 +133,6 @@ func (s *Service) theEmbedder() (kb.Embedder, error) {
 }
 
 func (s *Service) acquire(ctx context.Context) (*pool.Conn, error) {
-	defer kb.Timed(ctx, "pg.acquire")()
 	return s.Engine.Pool.AcquireWithRetry(ctx, time.Duration(s.cfg.DBPoolSlowAcquireThresholdSeconds*float64(time.Second)))
 }
 
