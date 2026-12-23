@@ -123,6 +123,8 @@ func (s *Service) processBatch(ctx context.Context, bankID string, todo []work, 
 // process splits stored documents into passages, embeds them and commits them as one batch. A ValueError fails its
 // document alone; any other error commits nothing more and is returned for a retry, which skips what is ready.
 func (s *Service) process(ctx context.Context, bankID string, todo []work, unsupported map[string]error, retriesLeft bool) error {
+	ctx, timing := kb.WithTiming(ctx)
+	defer func() { emitTiming(ctx, opIngest, bankID, len(todo), timing) }()
 	b, err := s.newBatch(ctx, bankID, todo)
 	if err != nil || len(b.docs) == 0 {
 		return err

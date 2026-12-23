@@ -87,6 +87,10 @@ func replay(t *testing.T, r *Registry, backlogOn bool) {
 			r.EndAcquire(ctx, secs(c.WaitSeconds), true)
 		case "record_retain_phase":
 			r.recordRetainPhase(ctx, c.Phase, secs(c.Seconds), c.Calls)
+		case "record_knowledge_ingest_phase":
+			r.RecordKnowledgeIngestPhase(ctx, c.Phase, secs(c.Seconds), c.Calls)
+		case "record_knowledge_search_phase":
+			r.RecordKnowledgeSearchPhase(ctx, c.Phase, secs(c.Seconds))
 		case "record_recall_phase":
 			r.RecordRecallPhase(ctx, c.Phase, secs(c.Seconds), c.Diagnostic)
 		case "record_consolidation_batch_failure":

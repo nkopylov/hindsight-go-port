@@ -358,7 +358,8 @@ func runWorker(args, environ []string, stdout, stderr io.Writer) int {
 	_, _ = fmt.Fprintf(stdout, "Database connected: %s\n", cfg.Static.DatabaseURL)
 	_, _ = fmt.Fprintf(stdout, "No tenant extension configured, using schema: %s\n", cfg.Static.DatabaseSchema)
 
-	srv, err := handlers.New(handlers.Deps{Engine: eng, Config: cfg, Metrics: reg, Started: started, Embeddings: emb, Reranker: ce})
+	srv, err := handlers.New(handlers.Deps{Engine: eng, Config: cfg, Metrics: reg, Started: started, Embeddings: emb, Reranker: ce,
+		NewKnowledge: newKnowledge(eng, environ, emb)})
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return exitStartup

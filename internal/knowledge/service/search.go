@@ -3,10 +3,7 @@ package service
 import (
 	"context"
 	"errors"
-	"fmt"
-	"log/slog"
 	"math"
-	"strings"
 
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kb"
@@ -100,6 +97,7 @@ func refOf(h *kb.SearchHit) kb.PassageRef {
 // Search ranks the bank's passages for the request and answers those the token budget holds.
 func (s *Service) Search(ctx context.Context, rc *engine.RequestContext, bankID string, req SearchRequest, trace *SearchTrace) ([]*ResultItem, error) {
 	ctx, timing := kb.WithTiming(ctx)
+	defer func() { emitTiming(ctx, opSearch, bankID, 0, timing) }()
 	if req.text() == "" && req.QueryImage == nil && req.QueryVideo == nil {
 		return nil, refuse(400, "search needs a query, a query_image or a query_video")
 	}
@@ -126,34 +124,24 @@ func (s *Service) Search(ctx context.Context, rc *engine.RequestContext, bankID 
 	done = kb.Timed(ctx, "rerank")
 	if rerank {
 		var reranked hits
-		if reranked, err = s.reranked(ctx, &req, found, nearby); err != nil {
-			return nil, err
-		}
-		if reranked != nil {
+		if reranked, err = s.reranked(ctx, &req, found, nearby); reranked != nil {
 			found = reranked
 		}
 	}
 	done()
+	if err != nil {
+		return nil, err
+	}
 	done = kb.Timed(ctx, "context")
 	items, err := s.withinBudget(found, nearby, req.MaxTokens, trace)
 	done()
 	if err != nil {
 		return nil, err
 	}
-	phases := timing.Phases()
 	if trace != nil {
-		trace.Phases = phases
+		trace.Phases = timing.Phases()
 	}
-	logTiming(ctx, bankID, phases)
 	return items, nil
-}
-
-func logTiming(ctx context.Context, bankID string, phases []kb.Phase) {
-	var b strings.Builder
-	for _, p := range phases {
-		_, _ = fmt.Fprintf(&b, " %s=%.3fs", p.Name, p.Seconds)
-	}
-	slog.InfoContext(ctx, "[knowledge_search-timing] bank="+bankID+b.String())
 }
 
 // openAndEmbed opens the bank while the query is embedded. A refused caller learns of the refusal only.
@@ -236,15 +224,7 @@ func (s *Service) rank(ctx context.Context, bankID string, req *SearchRequest, v
 			trace.Store = kb.SearchTrace{}
 			q.Trace = &trace.Store
 		}
-		found, err := s.Store.Search(ctx, bankID, q)
-		if trace != nil {
-			for _, phase := range []string{"store.candidates_sql", "store.score", "store.sentences_sql", "store.context_sql"} {
-				if seconds, ok := trace.Store.Seconds[phase]; ok {
-					kb.Record(ctx, phase, seconds)
-				}
-			}
-		}
-		return found, err
+		return s.Store.Search(ctx, bankID, q)
 	}
 	found, err := ask(depth)
 	if err != nil {

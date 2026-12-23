@@ -18,6 +18,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/dotenv"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/handlers"
+	"github.com/nkopylov/hindsight-go-port/internal/knowledge/embed"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/providers"
 	"github.com/nkopylov/hindsight-go-port/internal/queue"
 	"github.com/nkopylov/hindsight-go-port/internal/rerank"
@@ -41,6 +42,12 @@ func runCheckConfig(args, environ []string, stdout, stderr io.Writer) int {
 	}
 	for _, w := range config.Ignored(environ) {
 		_, _ = fmt.Fprintf(stderr, "check-config: warning: %s\n", w)
+	}
+	// The default embedder is not available either: only one that was chosen is worth a warning.
+	if cfg, err := loadConfig(environ); err == nil && cfg.Static.EnableKB && lastValue(environ, "HINDSIGHT_API_KB_EMBEDDINGS_PROVIDER") != "" {
+		if err := embed.Check(&cfg.Static, environ); err != nil {
+			_, _ = fmt.Fprintf(stderr, "check-config: warning: %v\n", err)
+		}
 	}
 	_, _ = fmt.Fprintf(stdout, "check-config: ok (%d variables)\n", len(environ))
 	return 0

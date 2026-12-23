@@ -16,6 +16,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
+	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kb"
@@ -328,7 +329,8 @@ func (s *Service) deleteKeys(ctx context.Context, keys []string) {
 	if len(keys) == 0 {
 		return
 	}
-	defer kb.Timed(ctx, "file.delete")()
+	start := clock.MonoNow()
+	defer func() { kb.RecordCalls(ctx, "file.delete", clock.Since(start).Seconds(), len(keys)) }()
 	for _, key := range keys {
 		if err := s.Files.Delete(ctx, key); err != nil {
 			slog.WarnContext(ctx, fmt.Sprintf("Could not delete knowledge file %s: %v", key, err))

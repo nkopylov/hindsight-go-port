@@ -100,7 +100,8 @@ func (e *ErrValidation) Error() string { return "Operation validation failed: " 
 // ErrValue is invalid input found by the engine: the API answers 400 with Msg.
 type ErrValue struct{ Msg string }
 
-func (e *ErrValue) Error() string { return e.Msg }
+func (e *ErrValue) Error() string   { return e.Msg }
+func (e *ErrValue) PyClass() string { return "ValueError" }
 
 // ErrNotFound is an engine lookup that found nothing; each route answers its own 404 text.
 var ErrNotFound = errors.New("engine: not found")
