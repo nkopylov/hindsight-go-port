@@ -281,6 +281,9 @@ type MediaError struct{ Msg string }
 
 func (e *MediaError) Error() string { return e.Msg }
 
+// PyClass names the exception for the worker's classification of a failed task.
+func (e *MediaError) PyClass() string { return "MediaError" }
+
 // Input is EmbedInput: one passage to embed.
 type Input struct {
 	Modality    Modality
@@ -303,6 +306,8 @@ type QueryInput struct {
 type UnsupportedModalityError struct{ Msg string }
 
 func (e *UnsupportedModalityError) Error() string { return e.Msg }
+
+func (e *UnsupportedModalityError) PyClass() string { return "UnsupportedModalityError" }
 
 // Embedder is KnowledgeEmbedder. Dimension may need the backend's answer first, so it takes ctx.
 type Embedder interface {
