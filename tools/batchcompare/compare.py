@@ -207,6 +207,7 @@ STORED = {
 }  # fmt: skip
 
 
+DATASET = r"hs-batch-(in|out)-[0-9a-f]{32}"
 PARTS = ["said", "requests", *STORED]
 
 
@@ -239,7 +240,7 @@ def plain(v, side):
     text = json.dumps(v, indent=1, sort_keys=True, ensure_ascii=False)
     text = text.replace(side.url, "{url}")
     text = re.sub(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", "<uuid>", text)
-    text = re.sub(r"hs-batch-(in|out)-[0-9a-f]{32}", r"hs-batch-\1-<id>", text)
+    text = re.sub(DATASET, r"hs-batch-\1-<id>", text)
     text = re.sub(r'"(created_at|updated_at|completed_at|claimed_at|at|started_at|next_retry_at)": "[^"]*"', r'"\1": "<time>"', text)
     return text
 
@@ -253,7 +254,7 @@ def requests(name):
             continue
         seen.add(line)
         out.append(r)
-    return sorted(out, key=lambda r: json.dumps([r["method"], r["path"], r["body"]]))
+    return sorted(out, key=lambda r: re.sub(DATASET, "", json.dumps([r["method"], r["path"], r["body"], r["headers"]])))
 
 
 def main():

@@ -130,6 +130,7 @@ class Fake(BaseHTTPRequestHandler):
         if kind.startswith("multipart/"):
             boundary = re.search(r'boundary="?([^";]+)', kind)[1]
             body, kind = body.replace(boundary, "BOUNDARY"), kind.replace(boundary, "BOUNDARY")
+            body = re.sub(r"(Content-Type: \S+\r\n)(Content-Disposition: .*\r\n)", r"\2\1", body)  # aiohttp's order
         keep = {k.lower(): v for k, v in self.headers.items() if k.lower() not in ("host", "connection", "accept-encoding", "content-length", "content-type", "transfer-encoding")}
         base = f"http://{self.headers['Host']}/{who}"
         self.seen.setdefault(who, []).append(
