@@ -207,7 +207,7 @@ func hasProperty(tool map[string]any, name string) bool {
 }
 
 // test_mcp_routing.py::test_registered_tool_sets_match_the_allowlists: multi lists every tool,
-// single drops exactly the cross-bank ones, the knowledge-bank endpoint lists none (KB off).
+// single drops exactly the cross-bank and the knowledge ones, the knowledge-bank endpoint lists its own.
 func TestPortedToolSets(t *testing.T) {
 	h := testHandler(&echoBackend{})
 	multi := newClient(t, h, "/mcp/").toolNames()
@@ -218,7 +218,7 @@ func TestPortedToolSets(t *testing.T) {
 	}
 	var dropped []string
 	for _, n := range multi {
-		if !slices.Contains(single, n) {
+		if !slices.Contains(single, n) && !catalog.KnowledgeTools[n] {
 			dropped = append(dropped, n)
 		}
 	}
@@ -226,8 +226,14 @@ func TestPortedToolSets(t *testing.T) {
 	if !slices.Equal(dropped, []string{"create_bank", "get_bank_stats", "list_banks"}) {
 		t.Errorf("multi - single = %v", dropped)
 	}
-	if len(kb) != 0 {
+	if !slices.Equal(kb, []string{"get_knowledge_bank", "delete_knowledge_bank", "search_knowledge_bank", "ingest_knowledge_text",
+		"list_knowledge_documents", "get_knowledge_document", "delete_knowledge_document", "list_knowledge_tags"}) {
 		t.Errorf("knowledge endpoint %v", kb)
+	}
+	for _, n := range single {
+		if catalog.KnowledgeTools[n] {
+			t.Errorf("single lists %s", n)
+		}
 	}
 }
 
@@ -297,6 +303,9 @@ type bankTools struct {
 }
 
 func (b *bankTools) EnabledTools(_ context.Context, _ *engine.RequestContext, bank string) ([]string, error) {
+	if bank == "k" {
+		bank = "kb/k"
+	}
 	return b.tools[bank], nil
 }
 
@@ -308,6 +317,7 @@ func TestPortedBankEnabledTools(t *testing.T) {
 		"open":    nil,
 		"ceiling": {"recall", "reflect"},
 		"renamed": {"get_knowledge_base_tree", "recall"},
+		"kb/k":    {"recall", "search_knowledge_bank", "create_knowledge_bank"},
 	}}
 	o := optionsFor("", &b.echoBackend, nil)
 	o.Backend = b
@@ -316,6 +326,7 @@ func TestPortedBankEnabledTools(t *testing.T) {
 		"open":    nil,
 		"ceiling": {"recall", "reflect"},
 		"renamed": {"recall", "get_page_tree"},
+		"kb/k":    {"search_knowledge_bank"},
 	} {
 		got := newClient(t, h, "/mcp/"+bank+"/").toolNames()
 		if bank == "open" {

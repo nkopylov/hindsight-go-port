@@ -1,6 +1,6 @@
-// Package catalog is the MCP tool catalogue: the frozen tools/list of the multi-bank (/mcp/) and
-// single-bank (/mcp/{bank}/) endpoints with knowledge banks off, the tool sets that drive
-// annotations, auditing and allowlists, and the argument structs of every tool.
+// Package catalog is the MCP tool catalogue: the frozen tools/list of the multi-bank (/mcp/),
+// single-bank (/mcp/{bank}/) and knowledge-bank (/mcp/kb/{bank}/) endpoints, the tool sets that
+// drive annotations, auditing and allowlists, and the argument structs of every tool.
 package catalog
 
 import (
@@ -13,7 +13,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 )
 
-//go:generate cp ../../../testdata/mcp/kb-off/multi-tools-list.wire.json ../../../testdata/mcp/kb-off/single-tools-list.wire.json golden/
+//go:generate cp ../../../testdata/mcp/prod/multi-tools-list.wire.json ../../../testdata/mcp/prod/single-tools-list.wire.json ../../../testdata/mcp/prod/kb-tools-list.wire.json golden/
 
 //go:embed golden/*.wire.json
 var goldenFS embed.FS
@@ -21,8 +21,9 @@ var goldenFS embed.FS
 type Mode string
 
 const (
-	Multi  Mode = "multi"
-	Single Mode = "single"
+	Multi     Mode = "multi"
+	Single    Mode = "single"
+	Knowledge Mode = "knowledge"
 )
 
 // Tool is one tools/list entry. Raw is the whole object with the golden key order; the other
@@ -57,22 +58,38 @@ var Names = []string{
 	"get_bank", "get_bank_stats", "update_bank", "delete_bank", "clear_memories",
 	"get_page_tree", "search_pages", "get_page", "create_page_folder", "create_page",
 	"update_page_node", "delete_page_node",
+	"list_knowledge_banks", "create_knowledge_bank", "get_knowledge_bank", "delete_knowledge_bank",
+	"search_knowledge_bank", "ingest_knowledge_text", "list_knowledge_documents", "get_knowledge_document",
+	"delete_knowledge_document", "list_knowledge_tags",
 	"list_sessions", "search_sessions", "get_session",
 }
 
-// MultiOnly are the tools the single-bank endpoint does not offer.
-var MultiOnly = set("list_banks", "create_bank", "get_bank_stats")
+// KnowledgeTools work on knowledge banks; every other tool works on memory banks.
+var KnowledgeTools = set(
+	"list_knowledge_banks", "create_knowledge_bank", "get_knowledge_bank", "delete_knowledge_bank",
+	"search_knowledge_bank", "ingest_knowledge_text", "list_knowledge_documents", "get_knowledge_document",
+	"delete_knowledge_document", "list_knowledge_tags",
+)
+
+// SessionTools are hidden while live sessions are off.
+var SessionTools = set("list_sessions", "search_sessions", "get_session")
+
+// MultiOnly are the tools an endpoint of one bank does not offer.
+var MultiOnly = set("list_banks", "create_bank", "get_bank_stats", "list_knowledge_banks", "create_knowledge_bank")
 
 var ReadOnly = set(
 	"recall", "reflect", "list_banks", "get_bank", "get_bank_stats", "list_mental_models",
 	"search_mental_models", "get_mental_model", "list_directives", "list_memories", "get_memory", "list_documents",
 	"get_document", "list_operations", "get_operation", "list_tags", "get_page_tree",
 	"search_pages", "get_page", "list_sessions", "search_sessions", "get_session",
+	"list_knowledge_banks", "get_knowledge_bank", "search_knowledge_bank", "list_knowledge_documents",
+	"get_knowledge_document", "list_knowledge_tags",
 )
 
 var Destructive = set(
 	"delete_bank", "clear_memories", "clear_mental_model", "delete_mental_model",
 	"delete_directive", "delete_document", "update_document", "invalidate_memory", "delete_page_node",
+	"delete_knowledge_bank", "delete_knowledge_document",
 )
 
 // Unaudited tools get no audit_log row; every other tool does.
@@ -81,6 +98,8 @@ var Unaudited = set(
 	"get_mental_model", "get_operation", "list_banks", "list_directives", "list_documents",
 	"list_memories", "list_mental_models", "search_mental_models", "list_operations", "list_tags", "search_pages",
 	"list_sessions", "search_sessions", "get_session",
+	"list_knowledge_banks", "get_knowledge_bank", "search_knowledge_bank", "list_knowledge_documents",
+	"get_knowledge_document", "list_knowledge_tags",
 )
 
 // Renamed maps the old page-tool names to the current ones. Old names are never listed, but they
@@ -119,13 +138,13 @@ func CanonicalSet(names []string) map[string]bool {
 }
 
 // InSingle reports whether the single-bank endpoint offers the (canonical) tool.
-func InSingle(name string) bool { return !MultiOnly[name] && Known(name) }
+func InSingle(name string) bool { return !MultiOnly[name] && !KnowledgeTools[name] && Known(name) }
 
 var known = set(Names...)
 
 func Known(name string) bool { return known[name] }
 
-var catalogs = map[Mode][]Tool{Multi: load("multi"), Single: load("single")}
+var catalogs = map[Mode][]Tool{Multi: load("multi"), Single: load("single"), Knowledge: load("kb")}
 
 func load(mode string) []Tool {
 	b, err := goldenFS.ReadFile("golden/" + mode + "-tools-list.wire.json")

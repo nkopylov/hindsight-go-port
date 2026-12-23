@@ -209,11 +209,13 @@ func TestPortedLegacyTokenRefusesTenantKey(t *testing.T) {
 	srv := httptest.NewServer(h)
 	defer srv.Close()
 	r := &replayer{t: t, base: srv.URL, client: srv.Client()}
-	st, _, body := r.send("POST", "/mcp/", [][2]string{{"Authorization", "Bearer tenant-secret-key"},
-		{"Content-Type", "application/json"}, {"Accept", "application/json, text/event-stream"}},
-		[]byte(`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}`), false)
-	if st != 401 {
-		t.Fatalf("status %d %s", st, body)
+	for _, path := range []string{"/mcp/", "/mcp/kb/k/"} {
+		st, _, body := r.send("POST", path, [][2]string{{"Authorization", "Bearer tenant-secret-key"},
+			{"Content-Type", "application/json"}, {"Accept", "application/json, text/event-stream"}},
+			[]byte(`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}`), false)
+		if st != 401 {
+			t.Fatalf("%s: status %d %s", path, st, body)
+		}
 	}
 }
 

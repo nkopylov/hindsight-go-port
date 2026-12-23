@@ -153,7 +153,7 @@ func TestDecodeErrors(t *testing.T) {
 
 // TestEveryToolDecodes decodes each tool of both endpoints with only its required arguments.
 func TestEveryToolDecodes(t *testing.T) {
-	for k, d := range decoders {
+	for k, d := range decoders() {
 		args := map[string]string{}
 		for _, p := range d.params {
 			if p.required {
@@ -165,8 +165,8 @@ func TestEveryToolDecodes(t *testing.T) {
 			t.Errorf("%s %s: %v", k.mode, k.tool, err)
 		}
 	}
-	if len(decoders) != 44+41 {
-		t.Fatalf("%d decoders, want 85", len(decoders))
+	if len(decoders()) != 54+41+8 {
+		t.Fatalf("%d decoders, want 103", len(decoders()))
 	}
 }
 

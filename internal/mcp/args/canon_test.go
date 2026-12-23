@@ -23,7 +23,7 @@ func om(kv ...any) *pyjson.OrderedMap {
 // canon is the decoded struct in the oracle's normal form: the bound keyword arguments in schema
 // order, the trigger model as {"$model", "set", "data"}, non-finite floats as {"$f64": bits}.
 func canon(mode catalog.Mode, tool string, v any) *pyjson.OrderedMap {
-	d := decoders[key{mode, tool}]
+	d := decoders()[key{mode, tool}]
 	return canonParams(d.params, reflect.ValueOf(v).Elem())
 }
 

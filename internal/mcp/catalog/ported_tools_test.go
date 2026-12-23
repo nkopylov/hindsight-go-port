@@ -77,7 +77,6 @@ func TestPortedToolRegistration(t *testing.T) {
 			t.Errorf("registered %v", got)
 		}
 	})
-	// The reference counts 54 with knowledge banks on; the port serves the catalogue with them off.
 	t.Run("test_mental_model_tools_in_default_set", func(t *testing.T) {
 		got := names(Tools(Multi, Options{}))
 		for _, n := range []string{"list_mental_models", "create_mental_model", "refresh_mental_model", "list_directives",
@@ -88,12 +87,12 @@ func TestPortedToolRegistration(t *testing.T) {
 				t.Errorf("default set lacks %s", n)
 			}
 		}
-		if len(got) != 44 {
-			t.Errorf("default set has %d tools, want 44 (54 minus the 10 knowledge-bank tools)", len(got))
+		if len(got) != 54 {
+			t.Errorf("default set has %d tools, want 54", len(got))
 		}
 	})
 	t.Run("test_all_tools_have_nonempty_descriptions", func(t *testing.T) {
-		for _, mode := range []Mode{Multi, Single} {
+		for _, mode := range []Mode{Multi, Single, Knowledge} {
 			for _, tl := range Tools(mode, Options{}) {
 				if strings.TrimSpace(tl.Description) == "" {
 					t.Errorf("%s %s has an empty description", mode, tl.Name)
@@ -201,7 +200,7 @@ func TestPortedToolSchemas(t *testing.T) {
 			}
 		}
 	})
-	for _, mode := range []Mode{Multi, Single} {
+	for _, mode := range []Mode{Multi, Single, Knowledge} {
 		t.Run("test_no_tool_wraps_its_json_text_in_structured_content/"+string(mode), func(t *testing.T) {
 			for _, tl := range Tools(mode, Options{}) {
 				if out := decode(t, tl.OutputSchema); out != nil && out["x-fastmcp-wrap-result"] != nil && out["x-fastmcp-wrap-result"] != false {
