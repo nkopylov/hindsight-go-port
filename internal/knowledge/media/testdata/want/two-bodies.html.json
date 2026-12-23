@@ -1,0 +1,13 @@
+{
+ "pixels": 512,
+ "bands": true,
+ "drafts": [
+  {
+   "text": "Title\nThe real text.",
+   "embed_text": null,
+   "mime": null,
+   "page": null,
+   "same": false
+  }
+ ]
+}

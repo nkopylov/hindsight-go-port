@@ -16,7 +16,8 @@ type nodeKind uint8
 const (
 	element nodeKind = iota
 	text
-	otherText // instructions, declarations, ruby and template text: shown, but not part of get_text
+	otherText   // ruby and template text: shown, but not part of get_text
+	instruction // instructions and declarations, shown like otherText
 	comment
 	doctype
 )
@@ -258,7 +259,7 @@ func (p *soup) goahead(i int, end bool) (int, error) {
 				k = p.parseComment(i)
 			case strings.HasPrefix(rest, "<?"):
 				if k = strings.IndexByte(raw[i+2:], '>'); k >= 0 {
-					p.special(raw[i+2:i+2+k], otherText)
+					p.special(raw[i+2:i+2+k], instruction)
 					k += i + 3
 				}
 			case strings.HasPrefix(rest, "<!"):
@@ -423,7 +424,7 @@ func (p *soup) parseDeclaration(i int) (int, error) {
 		if m == nil {
 			return -1, nil
 		}
-		body, kind := raw[i+3:i+3+m[0]], otherText
+		body, kind := raw[i+3:i+3+m[0]], instruction
 		if len(body) >= 6 && strings.EqualFold(body[:6], "CDATA[") {
 			body, kind = body[6:], text
 		}

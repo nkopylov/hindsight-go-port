@@ -1,0 +1,20 @@
+{
+ "pixels": 512,
+ "bands": true,
+ "drafts": [
+  {
+   "text": "Berths\r\nThe harbour master writes down every boat that leaves before the morning tide comes in.\r\nBoat Length Berth Paid until\r\nAnna 4.5 m B-4 2024-04-15\r\nSea Bird 5.5 m B-5 2024-05-15\r\nOld Tom 6.5 m B-6 2024-06-15\r\nLina 7.5 m B-7 2024-07-15\r\nPaid at the office.",
+   "embed_text": "Berths\nThe harbour master writes down every boat that leaves before the morning tide comes in.\nBoat Length Berth Paid until\nAnna 4.5 m B-4 2024-04-15\nSea Bird 5.5 m B-5 2024-05-15\nOld Tom 6.5 m B-6 2024-06-15\nLina 7.5 m B-7 2024-07-15\nPaid at the office.",
+   "mime": "image/png",
+   "page": 1,
+   "same": false
+  },
+  {
+   "text": "The harbour master writes down every boat that leaves before the morning tide comes in. The\r\nharbour master writes down every boat that leaves before the morning tide comes in. The harbour\r\nmaster writes down every boat that leaves before the morning tide comes in. The harbour master\r\nwrites down every boat that leaves before the morning tide comes in.",
+   "embed_text": "The harbour master writes down every boat that leaves before the morning tide comes in. The\nharbour master writes down every boat that leaves before the morning tide comes in. The harbour\nmaster writes down every boat that leaves before the morning tide comes in. The harbour master\nwrites down every boat that leaves before the morning tide comes in.",
+   "mime": "image/png",
+   "page": 2,
+   "same": false
+  }
+ ]
+}

@@ -49,66 +49,15 @@ const (
 	recString                   = 0x207
 )
 
+type xlsSheet struct {
+	name string
+	at   int
+}
+
 func convertXLS(j *job, f file) (string, error) {
-	data, err := oleStream(f.data, "Workbook", "Book")
+	b, list, err := openXLS(j, f.data)
 	if err != nil {
 		return "", err
-	}
-	b := &biff{j: j, data: data, enc: charmap.Windows1252, formats: map[int]bool{}}
-	code, r, ok := b.next()
-	if !ok || code != recBOF || len(r) < 4 {
-		return "", errors.New("Unsupported format, or corrupt file: Expected BOF record") //nolint:staticcheck // the reference's text
-	}
-	switch le.Uint16(r) {
-	case 0x600:
-		b.v8 = true
-	case 0x500:
-	default:
-		return "", errors.New("Excel files older than version 5 are not supported") //nolint:staticcheck // the reference's text
-	}
-	type sheet struct {
-		name string
-		at   int
-	}
-	var list []sheet
-	for {
-		code, r, ok := b.next()
-		if !ok || code == recEOF {
-			break
-		}
-		switch code {
-		case 0x2f:
-			return "", errors.New("Workbook is encrypted") //nolint:staticcheck // the reference's text
-		case 0x22:
-			b.from1904 = le.Uint16(r) == 1
-		case 0x42:
-			if cp := int(le.Uint16(r)); cp != 1200 {
-				b.enc = encodingNamed(fmt.Sprintf("windows-%d", cp))
-			}
-		case 0x85:
-			name, _ := b.str(r[6:], 1)
-			if r[5] == 0 {
-				list = append(list, sheet{name, int(le.Uint32(r))})
-			}
-		case 0xfc:
-			parts := [][]byte{r}
-			for b.peek() == recContinue {
-				_, c, _ := b.next()
-				parts = append(parts, c)
-			}
-			if b.strings, err = sharedStringTable(parts); err != nil {
-				return "", err
-			}
-		case 0x41e:
-			size := 2
-			if !b.v8 {
-				size = 1
-			}
-			s, _ := b.str(r[2:], size)
-			b.formats[int(le.Uint16(r))] = xlsDateFormat(s)
-		case 0xe0:
-			b.xfs = append(b.xfs, int(le.Uint16(r[2:])))
-		}
 	}
 	var names []string
 	var sheets [][][]any
@@ -122,6 +71,67 @@ func convertXLS(j *job, f file) (string, error) {
 		sheets = append(sheets, rows)
 	}
 	return j.sheetsMarkdown(names, sheets)
+}
+
+// openXLS reads what the sheets of a workbook share.
+func openXLS(j *job, file []byte) (*biff, []xlsSheet, error) {
+	data, err := oleStream(file, "Workbook", "Book")
+	if err != nil {
+		return nil, nil, err
+	}
+	b := &biff{j: j, data: data, enc: charmap.Windows1252, formats: map[int]bool{}}
+	code, r, ok := b.next()
+	if !ok || code != recBOF || len(r) < 4 {
+		return nil, nil, errors.New("Unsupported format, or corrupt file: Expected BOF record") //nolint:staticcheck // the reference's text
+	}
+	switch le.Uint16(r) {
+	case 0x600:
+		b.v8 = true
+	case 0x500:
+	default:
+		return nil, nil, errors.New("Excel files older than version 5 are not supported") //nolint:staticcheck // the reference's text
+	}
+	var list []xlsSheet
+	for {
+		code, r, ok := b.next()
+		if !ok || code == recEOF {
+			break
+		}
+		switch code {
+		case 0x2f:
+			return nil, nil, errors.New("Workbook is encrypted") //nolint:staticcheck // the reference's text
+		case 0x22:
+			b.from1904 = le.Uint16(r) == 1
+		case 0x42:
+			if cp := int(le.Uint16(r)); cp != 1200 {
+				b.enc = encodingNamed(fmt.Sprintf("windows-%d", cp))
+			}
+		case 0x85:
+			name, _ := b.str(r[6:], 1)
+			if r[5] == 0 {
+				list = append(list, xlsSheet{name, int(le.Uint32(r))})
+			}
+		case 0xfc:
+			parts := [][]byte{r}
+			for b.peek() == recContinue {
+				_, c, _ := b.next()
+				parts = append(parts, c)
+			}
+			if b.strings, err = sharedStringTable(parts); err != nil {
+				return nil, nil, err
+			}
+		case 0x41e:
+			size := 2
+			if !b.v8 {
+				size = 1
+			}
+			s, _ := b.str(r[2:], size)
+			b.formats[int(le.Uint16(r))] = xlsDateFormat(s)
+		case 0xe0:
+			b.xfs = append(b.xfs, int(le.Uint16(r[2:])))
+		}
+	}
+	return b, list, nil
 }
 
 // str reads a string whose length takes size bytes, and what follows it.
@@ -316,31 +326,58 @@ func rk(v uint32) float64 {
 }
 
 func (b *biff) sheet() ([][]any, error) {
-	if code, _, ok := b.next(); !ok || code != recBOF {
-		return nil, errors.New("Expected BOF record") //nolint:staticcheck // the reference's text
-	}
 	var rows [][]any
 	width, cells := 0, 0
-	var err error
-	put := func(r []byte, col int, v any) {
-		row := int(le.Uint16(r))
+	err := b.cells(func(row, col, xf int, v any) error {
+		switch x := v.(type) {
+		case float64:
+			v = b.number(x, xf)
+		case xlsError:
+			v = notANumber{}
+		}
 		for len(rows) <= row {
 			rows = append(rows, nil)
 		}
 		if cells += max(1, col+1-len(rows[row])); cells > maxCells {
-			err = limitf("the sheet has more than %d cells", maxCells)
-			return
+			return limitf("the sheet has more than %d cells", maxCells)
 		}
 		for len(rows[row]) <= col {
 			rows[row] = append(rows[row], nil)
 		}
 		rows[row][col] = v
 		width = max(width, col+1)
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	if len(rows)*width > maxCells {
+		return nil, limitf("the sheet is too large: %d rows of %d columns", len(rows), width)
+	}
+	for i, r := range rows {
+		rows[i] = append(r, make([]any, width-len(r))...)
+	}
+	return rows, nil
+}
+
+// xlsError is the code of an error cell.
+type xlsError byte
+
+// cells hands over the cells of the sheet at the position: float64, string, bool or xlsError.
+func (b *biff) cells(each func(row, col, xf int, v any) error) error {
+	if code, _, ok := b.next(); !ok || code != recBOF {
+		return errors.New("Expected BOF record") //nolint:staticcheck // the reference's text
+	}
+	var err error
+	put := func(r []byte, col, xf int, v any) {
+		if err == nil {
+			err = each(int(le.Uint16(r)), col, xf, v)
+		}
 	}
 	depth := 0
 	for n := 0; err == nil; n++ {
 		if n&4095 == 0 && b.j.ctx.Err() != nil {
-			return nil, b.j.ctx.Err()
+			return b.j.ctx.Err()
 		}
 		code, r, ok := b.next()
 		if !ok {
@@ -361,34 +398,34 @@ func (b *biff) sheet() ([][]any, error) {
 		}
 		switch code {
 		case 0x203:
-			put(r, int(le.Uint16(r[2:])), b.number(math.Float64frombits(le.Uint64(r[6:])), int(le.Uint16(r[4:]))))
+			put(r, int(le.Uint16(r[2:])), int(le.Uint16(r[4:])), math.Float64frombits(le.Uint64(r[6:])))
 		case 0x27e:
-			put(r, int(le.Uint16(r[2:])), b.number(rk(le.Uint32(r[6:])), int(le.Uint16(r[4:]))))
+			put(r, int(le.Uint16(r[2:])), int(le.Uint16(r[4:])), rk(le.Uint32(r[6:])))
 		case 0xbd:
 			col := int(le.Uint16(r[2:]))
 			for x := r[4:]; len(x) >= 8; x = x[6:] {
-				put(r, col, b.number(rk(le.Uint32(x[2:])), int(le.Uint16(x))))
+				put(r, col, int(le.Uint16(x)), rk(le.Uint32(x[2:])))
 				col++
 			}
 		case 0xfd:
 			i := int(le.Uint32(r[6:]))
 			if i >= len(b.strings) {
-				return nil, errors.New("list index out of range")
+				return errors.New("list index out of range")
 			}
-			put(r, int(le.Uint16(r[2:])), b.strings[i])
+			put(r, int(le.Uint16(r[2:])), 0, b.strings[i])
 		case 0x204, 0xd6:
 			s, _ := b.str(r[6:], 2)
-			put(r, int(le.Uint16(r[2:])), s)
+			put(r, int(le.Uint16(r[2:])), 0, s)
 		case 0x205:
 			var v any = r[6] != 0
 			if r[7] != 0 {
-				v = notANumber{}
+				v = xlsError(r[6])
 			}
-			put(r, int(le.Uint16(r[2:])), v)
+			put(r, int(le.Uint16(r[2:])), 0, v)
 		case 0x06, 0x206, 0x406:
 			col, xf := int(le.Uint16(r[2:])), int(le.Uint16(r[4:]))
 			if r[12] != 0xff || r[13] != 0xff {
-				put(r, col, b.number(math.Float64frombits(le.Uint64(r[6:])), xf))
+				put(r, col, xf, math.Float64frombits(le.Uint64(r[6:])))
 				continue
 			}
 			switch r[6] {
@@ -397,7 +434,7 @@ func (b *biff) sheet() ([][]any, error) {
 					b.next()
 				}
 				if b.peek() != recString {
-					return nil, errors.New("Expected STRING record") //nolint:staticcheck // the reference's text
+					return errors.New("Expected STRING record") //nolint:staticcheck // the reference's text
 				}
 				_, s, _ := b.next()
 				parts := slices.Clone(s)
@@ -409,24 +446,15 @@ func (b *biff) sheet() ([][]any, error) {
 					parts = append(parts, c...)
 				}
 				v, _ := b.str(parts, 2)
-				put(r, col, v)
+				put(r, col, xf, v)
 			case 1:
-				put(r, col, r[8] != 0)
+				put(r, col, xf, r[8] != 0)
 			case 2:
-				put(r, col, notANumber{})
+				put(r, col, xf, xlsError(r[8]))
 			case 3:
-				put(r, col, "")
+				put(r, col, xf, "")
 			}
 		}
 	}
-	if err != nil {
-		return nil, err
-	}
-	if len(rows)*width > maxCells {
-		return nil, limitf("the sheet is too large: %d rows of %d columns", len(rows), width)
-	}
-	for i, r := range rows {
-		rows[i] = append(r, make([]any, width-len(r))...)
-	}
-	return rows, nil
+	return err
 }

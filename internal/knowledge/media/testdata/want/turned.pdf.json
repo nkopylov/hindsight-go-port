@@ -1,0 +1,20 @@
+{
+ "pixels": 512,
+ "bands": true,
+ "drafts": [
+  {
+   "text": "A page scanned on its side\r\nwith a second line",
+   "embed_text": "A page scanned on its side\nwith a second line",
+   "mime": "image/png",
+   "page": 1,
+   "same": false
+  },
+  {
+   "text": "Upright, with a note at the edge\r\nNote",
+   "embed_text": "Upright, with a note at the edge\nNote",
+   "mime": "image/png",
+   "page": 2,
+   "same": false
+  }
+ ]
+}

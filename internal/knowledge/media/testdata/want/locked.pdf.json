@@ -1,0 +1,6 @@
+{
+ "pixels": 512,
+ "bands": true,
+ "drafts": [],
+ "error": "MediaError: unreadable PDF: Failed to load document (PDFium: Incorrect password error)."
+}
