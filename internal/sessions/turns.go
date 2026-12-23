@@ -9,6 +9,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
+	"github.com/nkopylov/hindsight-go-port/internal/db/idfsql"
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
@@ -17,14 +18,11 @@ import (
 
 // The turn store (engine/sessions/turns.py, PostgresTurnStore with the native text search).
 const (
-	droppedRole     = "dropped"
-	snippetWords    = 32
-	rankPool        = 2000
-	turnTextCap     = 8192
-	turnTextKeep    = 4096
-	dfCap           = 50_000
-	keywordIDFShare = "0.5"
-	keywordIDFFloor = "2.0"
+	droppedRole  = "dropped"
+	snippetWords = 32
+	rankPool     = 2000
+	turnTextCap  = 8192
+	turnTextKeep = 4096
 )
 
 // IndexedText is session_turns_indexed_text: a long turn's first and last 4096 characters.
@@ -232,24 +230,6 @@ type SearchHit struct {
 	Score     float64
 }
 
-func idfTermCTEs(table, bankParam, queryParam, nSQL string) []string {
-	return []string{
-		"n AS (SELECT (" + nSQL + ") AS n)",
-		fmt.Sprintf(`df AS (
-            SELECT w.w, df.df
-            FROM (SELECT DISTINCT unnest(tsvector_to_array(to_tsvector('simple', %s)))) AS w(w),
-              LATERAL (SELECT count(*)::float8 AS df FROM (
-                       SELECT 1 FROM %s x
-                       WHERE x.bank_id = %s AND x.search_vector @@ to_tsquery('simple', quote_literal(w.w))
-                       LIMIT %d) m) df
-            WHERE df.df > 0)`, queryParam, table, bankParam, dfCap),
-		"idf AS (SELECT df.w, ln(1 + greatest(n.n - df.df, 0) / (df.df + 0.5) + 0.5 / (df.df + 0.5)) AS idf FROM df, n)",
-		"terms AS (SELECT w, idf FROM idf WHERE idf >= least(" + keywordIDFShare + " * (SELECT max(idf) FROM idf), " +
-			keywordIDFFloor + "))",
-		"tq AS (SELECT to_tsquery('simple', string_agg(quote_literal(w), ' | ')) AS q FROM terms)",
-	}
-}
-
 func (s *Service) searchTurns(ctx context.Context, bankID string, q TurnSearch) ([]SearchHit, bool, error) {
 	tokens := pyre.TokenizeQuery(q.Query)
 	if len(tokens) == 0 {
@@ -257,7 +237,7 @@ func (s *Service) searchTurns(ctx context.Context, bankID string, q TurnSearch) 
 	}
 	turns := s.table(ctx, "session_turns")
 	args := []any{bankID, q.Query}
-	ctes := idfTermCTEs(turns, "$1", "$2",
+	ctes := idfsql.TermCTEs(turns, "$1", "$2",
 		"SELECT coalesce(sum(last_seq), 0)::float8 FROM "+s.table(ctx, "sessions")+" WHERE bank_id = $1")
 	orderBy := "(SELECT coalesce(sum(w.idf), 0) FROM terms w " +
 		"WHERE t.search_vector @@ to_tsquery('simple', quote_literal(w.w))) DESC, " +
