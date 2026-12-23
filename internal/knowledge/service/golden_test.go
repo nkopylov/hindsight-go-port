@@ -15,6 +15,7 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kb"
+	"github.com/nkopylov/hindsight-go-port/internal/knowledge/reranker"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 )
 
@@ -335,9 +336,9 @@ func jpegOf(t *testing.T, width, height int) []byte {
 
 func TestGoldenReranked(t *testing.T) {
 	pictures := map[string][]byte{"big": jpegOf(t, 300, 300), "small": jpegOf(t, 64, 64)}
-	shown := func(in RerankInput) map[string]any {
+	shown := func(in reranker.Item) map[string]any {
 		out := map[string]any{"text": in.Text}
-		if in.Picture != nil {
+		if in.JPEG != nil {
 			out["picture"] = true
 		}
 		return out
@@ -347,7 +348,7 @@ func TestGoldenReranked(t *testing.T) {
 		f.files.files = pictures
 		f.cfg.KBRerankerMaxTokens, f.cfg.KBRerankerImages, f.cfg.KBRerankerQueryImages = c.MaxTokens, c.Images, c.QueryImages
 		var query, sent any
-		f.Reranker = scoresFunc(func(q RerankInput, documents []RerankInput) ([]float64, error) {
+		f.Reranker = scoresFunc(func(q reranker.Item, documents []reranker.Item) ([]float64, error) {
 			query = shown(q)
 			all, scores := []any{}, []float64{}
 			for _, d := range documents {

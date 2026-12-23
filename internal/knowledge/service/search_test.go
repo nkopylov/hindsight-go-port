@@ -9,6 +9,7 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kb"
+	"github.com/nkopylov/hindsight-go-port/internal/knowledge/reranker"
 )
 
 func (f *fixture) search(t *testing.T, bankID string, req SearchRequest, trace *SearchTrace) ([]*ResultItem, error) {
@@ -122,7 +123,7 @@ func TestRerankIsAskedForOrConfigured(t *testing.T) {
 		f.store.hits = textHits("one", "two", "three")
 		f.store.nearby = nearbyOf(f.store.hits)
 		calls := 0
-		f.Reranker = scoresFunc(func(q RerankInput, documents []RerankInput) ([]float64, error) {
+		f.Reranker = scoresFunc(func(q reranker.Item, documents []reranker.Item) ([]float64, error) {
 			calls++
 			return []float64{0, 0.5, 1}, nil
 		})
@@ -152,7 +153,9 @@ func TestFailingRerankerIsReportedAsItself(t *testing.T) {
 	f := newFixture(t)
 	f.store.hits = textHits("one", "two")
 	f.store.nearby = nearbyOf(f.store.hits)
-	f.Reranker = scoresFunc(func(RerankInput, []RerankInput) ([]float64, error) { return nil, &upstreamError{"400: bad request"} })
+	f.Reranker = scoresFunc(func(reranker.Item, []reranker.Item) ([]float64, error) {
+		return nil, &reranker.UnavailableError{Err: errors.New("400: bad request")}
+	})
 	_, err := f.search(t, "kb", SearchRequest{Query: ptr("guide")}, nil)
 	wantStatus(t, err, 503, "knowledge reranker unavailable: 400: bad request")
 }

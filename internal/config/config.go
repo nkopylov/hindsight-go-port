@@ -75,7 +75,7 @@ func Parse(environ []string) (*Config, error) {
 		return nil, p.err
 	}
 	p.sizeReflectBudget(c)
-	for _, side := range []string{QuerySide, PassageSide} {
+	for _, side := range []string{QuerySide, PassageSide, KBTextSide} {
 		if _, err := EmbeddingsSide(environ, side); err != nil {
 			return nil, err
 		}

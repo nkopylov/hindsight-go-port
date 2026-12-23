@@ -433,6 +433,7 @@ type StaticConfig struct {
 	KBEmbeddingsProvider                       string         `py:"kb_embeddings_provider"`
 	KBEmbeddingsModel                          *string        `py:"kb_embeddings_model"`
 	KBEmbeddingsAPIKey                         *string        `py:"kb_embeddings_api_key"`
+	KBEmbeddingsDimensions                     *int           `py:"kb_embeddings_dimensions"`
 	KBEmbeddingsDevice                         *string        `py:"kb_embeddings_device"`
 	KBEmbeddingsBaseURL                        *string        `py:"kb_embeddings_base_url"`
 	KBEmbeddingsModalities                     string         `py:"kb_embeddings_modalities"`
@@ -1082,6 +1083,7 @@ func (p *parser) readFields(c *Config) {
 	c.Static.KBEmbeddingsProvider = pyLower(p.envOr("HINDSIGHT_API_KB_EMBEDDINGS_PROVIDER", "local"))
 	c.Static.KBEmbeddingsModel = orNone(p.env("HINDSIGHT_API_KB_EMBEDDINGS_MODEL"))
 	c.Static.KBEmbeddingsAPIKey = orNone(p.env("HINDSIGHT_API_KB_EMBEDDINGS_API_KEY"))
+	c.Static.KBEmbeddingsDimensions = p.customKBEmbeddingsDimensions()
 	c.Static.KBEmbeddingsDevice = orNone(p.env("HINDSIGHT_API_KB_EMBEDDINGS_DEVICE"))
 	c.Static.KBEmbeddingsBaseURL = orNone(p.env("HINDSIGHT_API_KB_EMBEDDINGS_BASE_URL"))
 	c.Static.KBEmbeddingsModalities = pyLower(p.envOr("HINDSIGHT_API_KB_EMBEDDINGS_MODALITIES", "text,image"))
@@ -1861,6 +1863,7 @@ var Fields = []Field{
 	{Name: "kb_embeddings_provider", Env: "HINDSIGHT_API_KB_EMBEDDINGS_PROVIDER", Configurable: false, Credential: false},
 	{Name: "kb_embeddings_model", Env: "HINDSIGHT_API_KB_EMBEDDINGS_MODEL", Configurable: false, Credential: false},
 	{Name: "kb_embeddings_api_key", Env: "HINDSIGHT_API_KB_EMBEDDINGS_API_KEY", Configurable: false, Credential: false},
+	{Name: "kb_embeddings_dimensions", Env: "", Configurable: false, Credential: false},
 	{Name: "kb_embeddings_base_url", Env: "HINDSIGHT_API_KB_EMBEDDINGS_BASE_URL", Configurable: false, Credential: false},
 	{Name: "kb_embeddings_modalities", Env: "HINDSIGHT_API_KB_EMBEDDINGS_MODALITIES", Configurable: false, Credential: false},
 	{Name: "kb_embeddings_device", Env: "HINDSIGHT_API_KB_EMBEDDINGS_DEVICE", Configurable: false, Credential: false},
@@ -1916,7 +1919,6 @@ var Dropped = []string{
 	"reranker_typesafe_max_concurrent",
 	"query_embeddings",
 	"passage_embeddings",
-	"kb_embeddings_dimensions",
 	"kb_text_embeddings",
 	"kb_ingest_strategies",
 }
@@ -2757,6 +2759,7 @@ var CustomFields = []string{
 	"decision_model_max_questions",
 	"mcp_enabled_tools",
 	"retain_chunking",
+	"kb_embeddings_dimensions",
 	"kb_disabled_media_types",
 	"kb_max_file_mb_by_media_type",
 	"kb_embed_exclude_tags",

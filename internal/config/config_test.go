@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"math"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -155,7 +156,6 @@ func TestLoadRefusals(t *testing.T) {
 		{"HINDSIGHT_API_VECTOR_INDEX_MIN_ROWS=500"},
 		{"HINDSIGHT_API_MCP_EXTENSION=a.b:C"},
 		{"HINDSIGHT_API_EXTERNALLY_OWNED_ROUTINES=banks_needing_consolidation"},
-		{"HINDSIGHT_API_KB_TEXT_EMBEDDINGS_PROVIDER=openai"},
 		{"HINDSIGHT_API_KB_STORE_EXTENSION=a.b:C"},
 		{`HINDSIGHT_API_KB_INGEST_STRATEGIES={"split": {".zip": "a.b:C"}}`},
 		{`HINDSIGHT_API_LLM_EXTRA_BODY={"t": Infinity}`},
@@ -192,5 +192,24 @@ func TestValuesRendering(t *testing.T) {
 	}
 	if !slices.Contains(CustomFields, "llm_provider") {
 		t.Errorf("CustomFields lacks llm_provider: %v", CustomFields)
+	}
+}
+
+func TestKnowledgeSettings(t *testing.T) {
+	c, err := Load([]string{"HINDSIGHT_API_LLM_API_KEY=k", "HINDSIGHT_API_KB_DISABLED_MEDIA_TYPES=video, IMAGE,", "HINDSIGHT_API_KB_EMBEDDINGS_DIMENSIONS=512",
+		"HINDSIGHT_API_KB_TEXT_EMBEDDINGS_PROVIDER=tei", "HINDSIGHT_API_KB_TEXT_EMBEDDINGS_TEI_URL=http://unused"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := c.Static.KBDisabledMediaTypes; !slices.Equal(got, []string{"image", "video"}) || *c.Static.KBEmbeddingsDimensions != 512 {
+		t.Errorf("media types %v, dimensions %v", got, c.Static.KBEmbeddingsDimensions)
+	}
+	for env, want := range map[string]string{
+		"HINDSIGHT_API_KB_DISABLED_MEDIA_TYPES=pictures":   "unknown media types pictures",
+		"HINDSIGHT_API_KB_TEXT_EMBEDDINGS_NOT_A_SETTING=x": "Unknown kb_text embeddings variable",
+	} {
+		if _, err := Load([]string{"HINDSIGHT_API_LLM_API_KEY=k", env}); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("%s: %v", env, err)
+		}
 	}
 }

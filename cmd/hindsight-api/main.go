@@ -24,6 +24,7 @@ import (
 	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
+	"github.com/nkopylov/hindsight-go-port/internal/banks"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/consolidation"
@@ -37,11 +38,17 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/handlers"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/middleware"
 	"github.com/nkopylov/hindsight-go-port/internal/jsonlog"
+	"github.com/nkopylov/hindsight-go-port/internal/knowledge/embed"
+	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kb"
+	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kbstore"
+	"github.com/nkopylov/hindsight-go-port/internal/knowledge/reranker"
+	knowledge "github.com/nkopylov/hindsight-go-port/internal/knowledge/service"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/providers"
 	"github.com/nkopylov/hindsight-go-port/internal/llmtrace"
 	"github.com/nkopylov/hindsight-go-port/internal/maintenance"
 	"github.com/nkopylov/hindsight-go-port/internal/mentalmodels/refresh"
 	"github.com/nkopylov/hindsight-go-port/internal/metrics"
+	"github.com/nkopylov/hindsight-go-port/internal/operations"
 	"github.com/nkopylov/hindsight-go-port/internal/queue"
 	"github.com/nkopylov/hindsight-go-port/internal/rerank"
 	storepg "github.com/nkopylov/hindsight-go-port/internal/store/pg"
@@ -237,7 +244,8 @@ func run(args, environ []string, stderr io.Writer) int {
 	probeTrace := llmtrace.NewRecorder(&cfg.Static, func() *pool.Pool { return eng.Pool }, eng.Names, clk)
 	providers.VerifyStartup(ctx, cfg, clk, probeTrace)
 
-	srv, err := handlers.New(handlers.Deps{Engine: eng, Config: cfg, Metrics: reg, Started: started, Embeddings: emb, Reranker: ce})
+	srv, err := handlers.New(handlers.Deps{Engine: eng, Config: cfg, Metrics: reg, Started: started, Embeddings: emb, Reranker: ce,
+		NewKnowledge: newKnowledge(eng, environ, emb)})
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return exitStartup
@@ -430,7 +438,8 @@ func newPoller(eng *engine.Engine, srv *handlers.Server, workerID string, allow 
 	allow = wireRefresh(x, allow, srv.MentalModelRefresh)
 	if svc := srv.Knowledge(); svc != nil {
 		x.KnowledgeIngest = svc.RunTask
-	} else {
+	}
+	if srv.Knowledge() == nil || eng.Config.Static.KBEmbeddingsProvider == "local" {
 		allow = without(allow, "knowledge_ingest")
 	}
 	exec := x.Execute
@@ -448,6 +457,20 @@ func newPoller(eng *engine.Engine, srv *handlers.Server, workerID string, allow 
 		slog.Info("Worker claims only operation types " + strings.Join(allow.OperationTypes, ", "))
 	}
 	return p, nil
+}
+
+// newKnowledge makes the knowledge-bank service; it loads nothing and asks nothing before its first use.
+func newKnowledge(eng *engine.Engine, environ []string, emb *embeddings.Client) func(*banks.Service, *operations.Service) *knowledge.Service {
+	st := &eng.Config.Static
+	return func(b *banks.Service, o *operations.Service) *knowledge.Service {
+		d := knowledge.Deps{Engine: eng, Banks: b, Operations: o, Files: eng.Files, Media: knowledge.FileMedia(st),
+			Store:    kbstore.New(eng.Pool, eng.Names, time.Duration(st.DBPoolSlowAcquireThresholdSeconds*float64(time.Second))),
+			Embedder: func() (kb.Embedder, error) { return embed.New(st, environ, emb) }}
+		if r := reranker.New(st); r != nil {
+			d.Reranker = r
+		}
+		return knowledge.New(d)
+	}
 }
 
 // wireConsolidation sets x's consolidation runner when the claim admits consolidation. A runner

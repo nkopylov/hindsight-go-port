@@ -17,9 +17,10 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/filestore"
+	"github.com/nkopylov/hindsight-go-port/internal/knowledge/bankconfig"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kb"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/media"
-	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/knowledge/reranker"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 )
 
@@ -542,9 +543,9 @@ func fakeMedia() Media {
 	}
 }
 
-type scoresFunc func(query RerankInput, documents []RerankInput) ([]float64, error)
+type scoresFunc func(query reranker.Item, documents []reranker.Item) ([]float64, error)
 
-func (f scoresFunc) Scores(_ context.Context, query RerankInput, documents []RerankInput) ([]float64, error) {
+func (f scoresFunc) Scores(_ context.Context, query reranker.Item, documents []reranker.Item) ([]float64, error) {
 	return f(query, documents)
 }
 
@@ -570,51 +571,9 @@ func fixtureOn(e *engine.Engine) *fixture {
 	f.Service = New(Deps{
 		Engine: e, Files: f.files, Store: f.store, Media: fakeMedia(),
 		Embedder: func() (kb.Embedder, error) { return f.embedder, nil },
-		BankConfig: BankConfig{
-			Stored: func(raw string) (Overrides, error) { return storedOverrides(raw), nil },
-			Resolve: func(o Overrides) kb.Settings {
-				s := kb.Settings{TextPassageTokens: 512, ImageTokens: 280, PDFBands: true, PDFPagePixels: 1024, MaxPDFPages: 500}
-				if o.TextPassageTokens != nil {
-					s.TextPassageTokens = *o.TextPassageTokens
-				}
-				if o.ImageTokens != nil {
-					s.ImageTokens = *o.ImageTokens
-				}
-				if o.DisabledMediaTypes != nil {
-					s.DisabledMediaTypes = *o.DisabledMediaTypes
-				}
-				return s
-			},
-			Validate: func(o Overrides, updates *pyjson.OrderedMap) (Overrides, error) {
-				if v, ok := updates.Get("text_passage_tokens"); ok {
-					o.TextPassageTokens = nil
-					if n, ok := v.(int64); ok {
-						if n < 16 {
-							return o, &engine.ErrValue{Msg: "text_passage_tokens: too small"}
-						}
-						o.TextPassageTokens = ptr(int(n))
-					}
-				}
-				return o, nil
-			},
-		},
 	})
-	f.storedConfig = func(context.Context, string) (string, error) { return "", nil }
+	f.storedConfig = func(context.Context, string) ([]byte, error) { return nil, nil }
 	return f
-}
-
-func storedOverrides(raw string) Overrides {
-	var o Overrides
-	if v, err := pyjson.LoadsString(raw); err == nil {
-		if m, ok := v.(*pyjson.OrderedMap); ok {
-			if n, ok := m.Get("kb_text_passage_tokens"); ok {
-				if n, ok := n.(int64); ok {
-					o.TextPassageTokens = ptr(int(n))
-				}
-			}
-		}
-	}
-	return o
 }
 
 // put stores texts by document id as pending documents, and answers their work.
@@ -625,7 +584,7 @@ func (f *fixture) put(t *testing.T, docs ...[2]string) []work {
 		item := &Item{Data: []byte(d[1]), ContentType: "text/markdown", DocumentID: &d[0]}
 		entries = append(entries, entry{d[0], item, media.KindText})
 	}
-	saved, err := f.save(t.Context(), "kb", entries, f.BankConfig.Resolve(Overrides{}))
+	saved, err := f.save(t.Context(), "kb", entries, bankconfig.ServerSettings(f.cfg))
 	if err != nil {
 		t.Fatal(err)
 	}

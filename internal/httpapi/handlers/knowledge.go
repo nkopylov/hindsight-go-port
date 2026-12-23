@@ -19,6 +19,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apiresp"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/binding"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/errmap"
+	"github.com/nkopylov/hindsight-go-port/internal/knowledge/bankconfig"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kb"
 	knowledge "github.com/nkopylov/hindsight-go-port/internal/knowledge/service"
 	"github.com/nkopylov/hindsight-go-port/internal/markitdown"
@@ -237,46 +238,28 @@ func writeKnowledgeConfig(w http.ResponseWriter, c *knowledge.Config, err error)
 	if err != nil {
 		return err
 	}
-	st, o := c.Settings, c.Overrides
+	st := c.Settings
 	config := apiresp.KnowledgeBankSettings{
 		TextPassageTokens: st.TextPassageTokens, PdfPagePixels: st.PDFPagePixels, PdfBands: st.PDFBands, ImageTokens: st.ImageTokens,
 		AudioWindowSeconds: st.AudioWindowSeconds, VideoWindowSeconds: st.VideoWindowSeconds, MediaOverlapSeconds: st.MediaOverlapSeconds,
 		MaxMediaSeconds: st.MaxMediaSeconds, MaxPdfPages: st.MaxPDFPages, DisabledMediaTypes: mediaTypes(st.DisabledMediaTypes),
 	}
-	overrides := apiresp.KnowledgeBankOverrides{
-		TextPassageTokens: o.TextPassageTokens, PdfPagePixels: o.PDFPagePixels, PdfBands: o.PDFBands, ImageTokens: o.ImageTokens,
-		AudioWindowSeconds: o.AudioWindowSeconds, VideoWindowSeconds: o.VideoWindowSeconds, MediaOverlapSeconds: o.MediaOverlapSeconds,
-		MaxMediaSeconds: o.MaxMediaSeconds, MaxPdfPages: o.MaxPDFPages,
-	}
-	if o.DisabledMediaTypes != nil {
-		types := mediaTypes(*o.DisabledMediaTypes)
-		overrides.DisabledMediaTypes = &types
-	}
-	all, err := overrides.AppendJSON(nil)
-	if err != nil {
-		return err
-	}
-	v, err := pyjson.Loads(all)
-	if err != nil {
-		return err
-	}
-	set := pyjson.NewOrderedMap()
-	for key, value := range v.(*pyjson.OrderedMap).All() {
-		if value != nil {
-			set.Set(key, value)
-		}
-	}
 	raw, err := config.AppendJSON(nil)
 	if err != nil {
 		return err
 	}
-	if v, err = pyjson.Loads(raw); err != nil {
+	v, err := pyjson.Loads(raw)
+	if err != nil {
 		return err
 	}
 	body := pyjson.NewOrderedMap()
 	body.Set("bank_id", c.BankID)
 	body.Set("config", v)
-	body.Set("overrides", set)
+	overrides := pyjson.NewOrderedMap()
+	for key, value := range bankconfig.ToStored(c.Overrides).All() {
+		overrides.Set(strings.TrimPrefix(key, bankconfig.StoredPrefix), value)
+	}
+	body.Set("overrides", overrides)
 	errmap.WriteJSON(w, http.StatusOK, body)
 	return nil
 }

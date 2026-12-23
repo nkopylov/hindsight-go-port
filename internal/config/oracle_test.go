@@ -262,7 +262,6 @@ func TestOracleRefusals(t *testing.T) {
 		{"HINDSIGHT_API_MEMORY_DEFENSE_EXTENSION=hindsight_api.extensions.builtin.memory_defense_regex:MemoryDefenseRegexExtension"},
 		{"HINDSIGHT_API_HTTP_EXTENSION=mypkg.http:Ext"},
 		{"HINDSIGHT_API_EXTERNALLY_OWNED_ROUTINES=mental_models_with_cron"},
-		{"HINDSIGHT_API_KB_TEXT_EMBEDDINGS_OPENAI_MODEL=other-model"},
 		{"HINDSIGHT_API_KB_STORE_EXTENSION=mypkg.kb:Store"},
 		{`HINDSIGHT_API_KB_INGEST_STRATEGIES={"split": {".zip": "mypkg.kb:Split"}}`},
 		{"HINDSIGHT_API_LLM_PROVIDER=anthropic", "HINDSIGHT_API_LLM_API_KEY=", "ANTHROPIC_FEDERATION_RULE_ID=fdrl_1"},
@@ -459,7 +458,7 @@ func TestOracleRandomEnv(t *testing.T) {
 	t.Logf("random env: seed %d, cases %d, mismatches %d, NaN/Infinity JSON refused (DV-20) %d", seed, *oracleN, mismatch, refusedJSON)
 }
 
-// TestOracleEmbeddingsSides draws settings of the query and passage sides over the main embeddings ones.
+// TestOracleEmbeddingsSides draws settings of the query, passage and knowledge text sides over the main embeddings ones.
 func TestOracleEmbeddingsSides(t *testing.T) {
 	o := startOracle(t)
 	r := rand.New(rand.NewPCG(20261222, 1))
@@ -476,7 +475,7 @@ func TestOracleEmbeddingsSides(t *testing.T) {
 		env := slices.Clone(prodEnv)
 		for range 1 + r.IntN(4) {
 			x := names[r.IntN(len(names))]
-			env = append(env, "HINDSIGHT_API_"+[]string{"", "QUERY_", "PASSAGE_"}[r.IntN(3)]+"EMBEDDINGS_"+x+"="+values[r.IntN(len(values))])
+			env = append(env, "HINDSIGHT_API_"+[]string{"", "QUERY_", "PASSAGE_", "KB_TEXT_"}[r.IntN(4)]+"EMBEDDINGS_"+x+"="+values[r.IntN(len(values))])
 		}
 		py, perr := pyFromEnv(t, o, env)
 		_, gerr := Parse(env)
@@ -489,7 +488,7 @@ func TestOracleEmbeddingsSides(t *testing.T) {
 			continue
 		}
 		ok++
-		for _, side := range []string{QuerySide, PassageSide} {
+		for _, side := range []string{QuerySide, PassageSide, KBTextSide} {
 			s, err := EmbeddingsSide(env, side)
 			if err != nil || (s != nil) != (py.Sides[side] != nil) {
 				t.Errorf("case %d %v: %s side: go %v %v, python set %v", i, env[len(prodEnv):], side, s != nil, err, py.Sides[side] != nil)

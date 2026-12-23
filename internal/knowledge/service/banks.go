@@ -12,6 +12,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/ids"
+	"github.com/nkopylov/hindsight-go-port/internal/knowledge/bankconfig"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kb"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 )
@@ -37,7 +38,7 @@ type BankPage struct {
 type Config struct {
 	BankID    string
 	Settings  kb.Settings
-	Overrides Overrides
+	Overrides bankconfig.Overrides
 }
 
 // CreateBank creates the bank, or answers the one that exists.
@@ -248,22 +249,22 @@ func (s *Service) deleteDocumentsInBatches(ctx context.Context, bankID string) e
 	return nil
 }
 
-func (s *Service) readStoredConfig(ctx context.Context, bankID string) (string, error) {
-	var raw *string
+func (s *Service) readStoredConfig(ctx context.Context, bankID string) ([]byte, error) {
+	var raw []byte
 	err := s.queryRow(ctx, "SELECT config::text FROM "+s.table(ctx, "banks")+" WHERE bank_id = $1 AND kind = $2",
 		[]any{bankID, kindKnowledge}, &raw)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return "", nil
+		return nil, nil
 	}
-	return deref(raw), err
+	return raw, err
 }
 
-func (s *Service) overrides(ctx context.Context, bankID string) (Overrides, error) {
+func (s *Service) overrides(ctx context.Context, bankID string) (bankconfig.Overrides, error) {
 	raw, err := s.storedConfig(ctx, bankID)
 	if err != nil {
-		return Overrides{}, err
+		return bankconfig.Overrides{}, err
 	}
-	return s.BankConfig.Stored(raw)
+	return bankconfig.Stored(raw)
 }
 
 func (s *Service) bankSettings(ctx context.Context, bankID string) (kb.Settings, error) {
@@ -271,11 +272,11 @@ func (s *Service) bankSettings(ctx context.Context, bankID string) (kb.Settings,
 	if err != nil {
 		return kb.Settings{}, err
 	}
-	return s.BankConfig.Resolve(o), nil
+	return bankconfig.Resolve(s.cfg, o), nil
 }
 
-func (s *Service) configOf(bankID string, o Overrides) *Config {
-	return &Config{BankID: bankID, Settings: s.BankConfig.Resolve(o), Overrides: o}
+func (s *Service) configOf(bankID string, o bankconfig.Overrides) *Config {
+	return &Config{BankID: bankID, Settings: bankconfig.Resolve(s.cfg, o), Overrides: o}
 }
 
 // GetConfig is the bank's ingest settings.
@@ -302,17 +303,17 @@ func (s *Service) UpdateConfig(ctx context.Context, rc *engine.RequestContext, b
 		return nil, err
 	}
 	defer c.Release()
-	var merged Overrides
+	var merged bankconfig.Overrides
 	err = c.Transaction(ctx, func(ctx context.Context) error {
-		var raw *string
+		var raw []byte
 		err := c.QueryRow(ctx, "SELECT config::text FROM "+s.table(ctx, "banks")+" WHERE bank_id = $1 AND kind = $2 FOR UPDATE",
 			bankID, kindKnowledge).Scan(&raw)
 		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 			return err
 		}
-		current, err := s.BankConfig.Stored(deref(raw))
+		current, err := bankconfig.Stored(raw)
 		if err == nil {
-			merged, err = s.BankConfig.Validate(current, updates)
+			merged, err = bankconfig.Validate(s.cfg, current, updates)
 		}
 		if err != nil {
 			if IsValueError(err) {
@@ -339,55 +340,19 @@ func (s *Service) ResetConfig(ctx context.Context, rc *engine.RequestContext, ba
 		return nil, err
 	}
 	defer c.Release()
-	if err := s.writeOverrides(ctx, c.Conn, bankID, Overrides{}); err != nil {
+	if err := s.writeOverrides(ctx, c.Conn, bankID, bankconfig.Overrides{}); err != nil {
 		return nil, err
 	}
-	return s.configOf(bankID, Overrides{}), nil
-}
-
-type storedSetting struct {
-	key   string
-	value any
-}
-
-// stored lists every setting a bank may override, by its key in banks.config; a nil value is not overridden.
-func (o Overrides) stored() []storedSetting {
-	number := func(p *int) any {
-		if p == nil {
-			return nil
-		}
-		return int64(*p)
-	}
-	var bands, disabled any
-	if o.PDFBands != nil {
-		bands = *o.PDFBands
-	}
-	if o.DisabledMediaTypes != nil {
-		list := []any{}
-		for _, t := range *o.DisabledMediaTypes {
-			list = append(list, string(t))
-		}
-		disabled = list
-	}
-	return []storedSetting{
-		{"kb_text_passage_tokens", number(o.TextPassageTokens)}, {"kb_pdf_page_pixels", number(o.PDFPagePixels)},
-		{"kb_pdf_bands", bands}, {"kb_image_tokens", number(o.ImageTokens)},
-		{"kb_audio_window_seconds", number(o.AudioWindowSeconds)}, {"kb_video_window_seconds", number(o.VideoWindowSeconds)},
-		{"kb_media_overlap_seconds", number(o.MediaOverlapSeconds)}, {"kb_max_media_seconds", number(o.MaxMediaSeconds)},
-		{"kb_max_pdf_pages", number(o.MaxPDFPages)}, {"kb_disabled_media_types", disabled},
-	}
+	return s.configOf(bankID, bankconfig.Overrides{}), nil
 }
 
 // writeOverrides replaces this bank's knowledge keys only: the rest of the column stays.
-func (s *Service) writeOverrides(ctx context.Context, c *tx.Conn, bankID string, o Overrides) error {
-	keys, set := []string{}, pyjson.NewOrderedMap()
-	for _, f := range o.stored() {
-		keys = append(keys, f.key)
-		if f.value != nil {
-			set.Set(f.key, f.value)
-		}
+func (s *Service) writeOverrides(ctx context.Context, c *tx.Conn, bankID string, o bankconfig.Overrides) error {
+	keys := make([]string, len(bankconfig.Fields))
+	for i, name := range bankconfig.Fields {
+		keys[i] = bankconfig.StoredPrefix + name
 	}
-	text, err := pyjson.Dumps(set, pyjson.Options{EnsureASCII: true})
+	text, err := pyjson.Dumps(bankconfig.ToStored(o), pyjson.Options{EnsureASCII: true})
 	if err != nil {
 		return err
 	}

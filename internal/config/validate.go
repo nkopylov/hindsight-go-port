@@ -310,9 +310,6 @@ func checkSupported(c *Config, environ []string) error {
 	slices.Sort(names)
 	for _, k := range names {
 		v := p.vars[k]
-		if strings.HasPrefix(k, "HINDSIGHT_API_KB_TEXT_EMBEDDINGS_") {
-			return &UnsupportedError{Msg: k + " (knowledge banks)"}
-		}
 		if !strings.HasPrefix(k, "HINDSIGHT_API_") || !strings.HasSuffix(k, "_EXTENSION") || v == "" || slices.Contains(inertExtensions, k) {
 			continue
 		}

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"cmp"
 	"context"
+	"errors"
 	"image"
 	_ "image/jpeg" // the decoder of the pictures below
 	"math"
@@ -11,9 +12,9 @@ import (
 	"strconv"
 
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kb"
+	"github.com/nkopylov/hindsight-go-port/internal/knowledge/reranker"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
-	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors"
 )
 
 // Measured by the original (knowledge/service.py) and part of what a search answers.
@@ -107,10 +108,11 @@ func (s *Service) reranked(ctx context.Context, req *SearchRequest, found hits, 
 	if err != nil || len(sent) < 2 {
 		return nil, err
 	}
-	scores, err := s.Reranker.Scores(ctx, RerankInput{Text: text, Picture: picture}, documents)
+	scores, err := s.Reranker.Scores(ctx, reranker.Item{Text: text, JPEG: picture}, documents)
 	if err != nil {
-		if ctx.Err() == nil && (IsUpstreamError(err) || IsTimeout(err)) {
-			return nil, refuse(503, "knowledge reranker unavailable: %s", pyerrors.Str(err))
+		var down *reranker.UnavailableError
+		if ctx.Err() == nil && errors.As(err, &down) {
+			return nil, refuse(503, "%s", down)
 		}
 		return nil, err
 	}
@@ -189,7 +191,7 @@ func (s *Service) candidates(pool hits, texts []string, groups [][]int, enc *tok
 
 // rerankDocuments are the documents of the request, and the candidates they stand for: one whose picture the reranker
 // cannot take is judged by its text, and left out without any.
-func (s *Service) rerankDocuments(ctx context.Context, pool hits, groups [][]int, shown []candidate) ([]RerankInput, []candidate, error) {
+func (s *Service) rerankDocuments(ctx context.Context, pool hits, groups [][]int, shown []candidate) ([]reranker.Item, []candidate, error) {
 	keyOf := func(c candidate) string { return deref(pool[groups[c.group][0]].Passage.MediaKey) }
 	var keys []string
 	for _, c := range shown {
@@ -217,13 +219,13 @@ func (s *Service) rerankDocuments(ctx context.Context, pool hits, groups [][]int
 	if err := together(passageFileConcurrency, steps); err != nil {
 		return nil, nil, err
 	}
-	var documents []RerankInput
+	var documents []reranker.Item
 	var sent []candidate
 	for i, c := range shown {
 		if pictures[i] == nil && pyfmt.Strip(c.text) == "" {
 			continue
 		}
-		documents = append(documents, RerankInput{Text: c.text, Picture: pictures[i]})
+		documents = append(documents, reranker.Item{Text: c.text, JPEG: pictures[i]})
 		sent = append(sent, c)
 	}
 	return documents, sent, nil

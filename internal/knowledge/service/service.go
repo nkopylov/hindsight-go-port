@@ -16,10 +16,11 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/knowledge/embed"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kb"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/media"
+	"github.com/nkopylov/hindsight-go-port/internal/knowledge/reranker"
 	"github.com/nkopylov/hindsight-go-port/internal/operations"
-	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors"
@@ -68,38 +69,9 @@ type Media struct {
 	QueryPicture func(data []byte, low, high int) ([]byte, error)
 }
 
-// Overrides is KnowledgeBankOverrides: the settings a bank sets itself; nil follows the server.
-type Overrides struct {
-	TextPassageTokens   *int
-	PDFPagePixels       *int
-	PDFBands            *bool
-	ImageTokens         *int
-	AudioWindowSeconds  *int
-	VideoWindowSeconds  *int
-	MediaOverlapSeconds *int
-	MaxMediaSeconds     *int
-	MaxPDFPages         *int
-	DisabledMediaTypes  *[]kb.MediaType
-}
-
-// BankConfig are the functions of knowledge/bank_config.py the service calls.
-type BankConfig struct {
-	// Stored reads the overrides out of banks.config; raw is its JSON text, "" for NULL.
-	Stored  func(raw string) (Overrides, error)
-	Resolve func(o Overrides) kb.Settings
-	// Validate merges updates (a null value clears one) into current; its error is a ValueError.
-	Validate func(current Overrides, updates *pyjson.OrderedMap) (Overrides, error)
-}
-
-// RerankInput is what the reranker reads: a text, or a picture (JPEG) with its text, which may be empty.
-type RerankInput struct {
-	Text    string
-	Picture []byte
-}
-
 // Reranker is the knowledge reranker. Scores retries by the reranker's policy and answers one score per document.
 type Reranker interface {
-	Scores(ctx context.Context, query RerankInput, documents []RerankInput) ([]float64, error)
+	Scores(ctx context.Context, query reranker.Item, documents []reranker.Item) ([]float64, error)
 }
 
 // Files is the file storage; a missing file is a *filestore.NotFoundError.
@@ -123,17 +95,16 @@ type Deps struct {
 	// Embedder makes the embedder on first use; an error is tried again on the next.
 	Embedder func() (kb.Embedder, error)
 	// Reranker is nil when none is configured.
-	Reranker   Reranker
-	Media      Media
-	BankConfig BankConfig
+	Reranker Reranker
+	Media    Media
 }
 
 // Service is KnowledgeService.
 type Service struct {
 	Deps
 	cfg *config.StaticConfig
-	// storedConfig reads banks.config of a knowledge bank, "" for none.
-	storedConfig func(ctx context.Context, bankID string) (string, error)
+	// storedConfig reads banks.config of a knowledge bank, nil for none.
+	storedConfig func(ctx context.Context, bankID string) ([]byte, error)
 
 	mu       sync.Mutex
 	embedder kb.Embedder
@@ -233,9 +204,14 @@ func IsValueError(err error) bool {
 	return errors.As(err, &ev) || errors.As(err, &pv) && pv.Class == "ValueError" || pyerrors.IsInstance(err, "ValueError")
 }
 
-// IsUpstreamError reports an aiohttp.ClientError or UpstreamHTTPError: a remote embedder or reranker that failed.
+// IsUpstreamError reports an aiohttp.ClientError or UpstreamHTTPError, a remote embedder or reranker that failed, or
+// an embedder this server does not have.
 func IsUpstreamError(err error) bool {
 	var ue *url.Error
+	var unavailable *embed.UnavailableError
+	if errors.As(err, &unavailable) {
+		return true
+	}
 	return pyerrors.IsInstance(err, "ClientError") || pyerrors.IsInstance(err, "UpstreamHTTPError") ||
 		errors.As(err, &ue) && !ue.Timeout()
 }

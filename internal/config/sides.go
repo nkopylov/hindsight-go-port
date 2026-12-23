@@ -9,10 +9,12 @@ import (
 
 const embeddingsPrefix = "HINDSIGHT_API_EMBEDDINGS_"
 
-// The sides of split embeddings: QUERY embeds recall queries, PASSAGE everything that is stored.
+// The sides of split embeddings: QUERY embeds recall queries, PASSAGE everything a memory bank stores. KB_TEXT is
+// the "text" provider of knowledge banks.
 const (
 	QuerySide   = "QUERY"
 	PassageSide = "PASSAGE"
+	KBTextSide  = "KB_TEXT"
 )
 
 func sidePrefix(side string) string { return "HINDSIGHT_API_" + side + "_EMBEDDINGS_" }

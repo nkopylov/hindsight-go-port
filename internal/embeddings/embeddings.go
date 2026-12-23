@@ -198,6 +198,9 @@ func teiFromConfig(s *config.StaticConfig) (*Client, error) {
 	}, nil
 }
 
+// FromSide builds the client of one embeddings side, s being what config.EmbeddingsSide returned.
+func FromSide(s *config.StaticConfig, environ []string) (*Client, error) { return oneSide(s, environ) }
+
 // Open is FromConfig followed by Initialize.
 func Open(ctx context.Context, s *config.StaticConfig, environ []string) (*Client, error) {
 	c, err := FromConfig(s, environ)
@@ -335,6 +338,18 @@ func (c *Client) Embed(ctx context.Context, texts []string, inputType InputType)
 		}
 	}
 	return vecs, nil
+}
+
+// Encode is encode_query or encode_documents: Embed without the token cap, the trace, the health note and the checks of
+// the vectors.
+func (c *Client) Encode(ctx context.Context, texts []string, inputType InputType) ([][]float64, error) {
+	if c.dim == 0 {
+		return nil, errors.New("Embeddings not initialized. Call initialize() first.") //nolint:staticcheck // ST1005: the text reaches callers
+	}
+	if inputType == Query && c.Query != nil {
+		c = c.Query
+	}
+	return c.encode(ctx, texts, inputType, new(atomic.Int64))
 }
 
 // EnsureReachable fails fast while the health note is set and a ["ping"] probe still fails
