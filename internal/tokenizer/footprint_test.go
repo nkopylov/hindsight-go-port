@@ -5,8 +5,8 @@ import (
 	"testing"
 )
 
-// maxFootprint bounds the live heap the two vocabularies add (P6.1: VmHWM ≤ 256 MB in total).
-const maxFootprint = 32 << 20
+// maxFootprint bounds the live heap the two vocabularies add.
+const maxFootprint = 4 << 20
 
 func liveHeap() (live, allocated uint64) {
 	runtime.GC()
@@ -30,7 +30,7 @@ func TestTokenizerFootprint(t *testing.T) {
 		d := after - min(after, before)
 		total += d
 		t.Logf("footprint %s: %.1f MiB live heap, %.1f MiB allocated while loading, %d ranks", name,
-			float64(d)/(1<<20), float64(allocAfter-allocBefore)/(1<<20), len(e.ranks))
+			float64(d)/(1<<20), float64(allocAfter-allocBefore)/(1<<20), e.ranks.len())
 	}
 	t.Logf("footprint total: %.1f MiB live heap", float64(total)/(1<<20))
 	if total > maxFootprint {
