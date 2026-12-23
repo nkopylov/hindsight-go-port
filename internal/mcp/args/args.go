@@ -10,6 +10,7 @@ import (
 	"math/big"
 	"reflect"
 	"strings"
+	"sync"
 
 	"github.com/nkopylov/hindsight-go-port/internal/mcp/catalog"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
@@ -52,7 +53,7 @@ type param struct {
 	def      any
 	kind     kind
 	enum     []string
-	min      *big.Int
+	min, max *big.Int
 	trim     *big.Int
 	array    bool
 	object   bool
@@ -77,11 +78,11 @@ type key struct {
 	tool string
 }
 
-var decoders = buildAll()
+var decoders = sync.OnceValue(buildAll)
 
 func buildAll() map[key]*decoder {
 	out := map[key]*decoder{}
-	for _, mode := range []catalog.Mode{catalog.Multi, catalog.Single} {
+	for _, mode := range []catalog.Mode{catalog.Multi, catalog.Single, catalog.Knowledge} {
 		for _, name := range catalog.Names {
 			t, ok := catalog.Get(mode, name)
 			if !ok {
@@ -98,7 +99,7 @@ func buildAll() map[key]*decoder {
 // endpoint, and returns a pointer to the tool's catalog argument struct (*catalog.RecallArgs for
 // recall). A refusal is an *Error.
 func Decode(mode catalog.Mode, tool string, raw json.RawMessage) (any, error) {
-	d, ok := decoders[key{mode, tool}]
+	d, ok := decoders()[key{mode, tool}]
 	if !ok {
 		return nil, fmt.Errorf("mcp args: no tool %q on the %s endpoint", tool, mode)
 	}
@@ -227,13 +228,19 @@ func describe(p *param, tool string, body *pyjson.OrderedMap, ft reflect.Type) {
 		p.kind = kInt
 		if m, ok := body.Get("minimum"); ok {
 			p.min = big.NewInt(m.(int64))
-			// A paged limit over the cap is lowered to it (trim_to); operations cap at 100.
+			// A paged limit over the cap is lowered to it (trim_to), which the schema does not tell.
 			if p.name == "limit" {
 				p.trim = big.NewInt(1000)
-				if tool == "list_operations" {
+				switch tool {
+				case "list_operations":
 					p.trim = big.NewInt(100)
+				case "list_knowledge_documents":
+					p.trim = big.NewInt(500)
 				}
 			}
+		}
+		if m, ok := body.Get("maximum"); ok {
+			p.max = big.NewInt(m.(int64))
 		}
 	case "boolean":
 		p.kind = kBool
@@ -403,6 +410,9 @@ func assign(f reflect.Value, p param, v any, present bool, loc string) (string, 
 		}
 		if p.min != nil && n.Cmp(p.min) < 0 {
 			return "Input should be greater than or equal to " + p.min.String(), loc
+		}
+		if p.max != nil && n.Cmp(p.max) > 0 {
+			return "Input should be less than or equal to " + p.max.String(), loc
 		}
 		if p.trim != nil && n.Cmp(p.trim) > 0 {
 			n = p.trim

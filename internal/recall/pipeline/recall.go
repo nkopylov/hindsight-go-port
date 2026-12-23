@@ -100,6 +100,9 @@ type Request struct {
 	// QueryEmbedding is the query already embedded for retrieval; nil embeds Query.
 	QueryEmbedding []float64
 	Trace          bool
+	// Alongside runs beside the search, with the query as searched and the bank's configuration. Recall waits for it;
+	// one that fails, or that searches nothing, cancels it or never starts it.
+	Alongside func(ctx context.Context, query string, cfg *pyjson.OrderedMap)
 }
 
 // Scores are a fact's per-stage scores; Reranker is nil when no cross-encoder scored it.
@@ -319,11 +322,11 @@ type settings struct {
 }
 
 // Recall runs one recall.
-func (s *Service) Recall(ctx context.Context, req Request) (*Result, error) {
+func (s *Service) Recall(ctx context.Context, req Request) (result *Result, err error) {
 	m := metrics.Default()
 	started := clock.MonoNow()
 	defer func() { m.RecordRecallPhase(ctx, "recall_async_body", clock.Since(started), true) }()
-	ctx, err := s.d.Authenticate(ctx, req.RC)
+	ctx, err = s.d.Authenticate(ctx, req.RC)
 	if err != nil {
 		return nil, err
 	}
@@ -388,6 +391,21 @@ func (s *Service) Recall(ctx context.Context, req Request) (*Result, error) {
 		slog.DebugContext(ctx, trace.QueryPreviewLine(st.recallID, req.Query))
 	}
 
+	if req.Alongside != nil {
+		beside, cancel := context.WithCancel(ctx)
+		done := make(chan struct{})
+		go func() {
+			defer close(done)
+			req.Alongside(beside, req.Query, cfg)
+		}()
+		defer func() {
+			if err != nil {
+				cancel()
+			}
+			<-done
+			cancel()
+		}()
+	}
 	semStart := clock.MonoNow()
 	select {
 	case s.sem <- struct{}{}:

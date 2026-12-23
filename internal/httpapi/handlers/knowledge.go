@@ -206,12 +206,16 @@ func (k *knowledgeRoutes) listBanks(w http.ResponseWriter, r *http.Request, b *b
 	if err != nil {
 		return err
 	}
-	resp := apiresp.KnowledgeBankListResponse{Total: page.Total, Limit: limit, Offset: offset}
-	for i := range page.Banks {
-		resp.Banks = append(resp.Banks, knowledgeBank(&page.Banks[i]))
-	}
-	writeModel(w, resp)
+	writeModel(w, knowledgeBankList(page, limit, offset))
 	return nil
+}
+
+func knowledgeBankList(page *knowledge.BankPage, limit, offset int) apiresp.KnowledgeBankListResponse {
+	out := apiresp.KnowledgeBankListResponse{Total: page.Total, Limit: limit, Offset: offset}
+	for i := range page.Banks {
+		out.Banks = append(out.Banks, knowledgeBank(&page.Banks[i]))
+	}
+	return out
 }
 
 func writeDeleted(w http.ResponseWriter, err error) error {
@@ -440,12 +444,16 @@ func (k *knowledgeRoutes) listDocuments(w http.ResponseWriter, r *http.Request, 
 	if err != nil {
 		return err
 	}
-	resp := apiresp.KnowledgeDocumentListResponse{Total: page.Total}
-	for i := range page.Documents {
-		resp.Documents = append(resp.Documents, knowledgeDocument(bankID, &page.Documents[i]))
-	}
-	writeModel(w, resp)
+	writeModel(w, knowledgeDocumentList(bankID, &page))
 	return nil
+}
+
+func knowledgeDocumentList(bankID string, page *kb.DocumentPage) apiresp.KnowledgeDocumentListResponse {
+	out := apiresp.KnowledgeDocumentListResponse{Total: page.Total}
+	for i := range page.Documents {
+		out.Documents = append(out.Documents, knowledgeDocument(bankID, &page.Documents[i]))
+	}
+	return out
 }
 
 func (k *knowledgeRoutes) getDocument(w http.ResponseWriter, r *http.Request, b *binding.Bound) error {
@@ -454,17 +462,21 @@ func (k *knowledgeRoutes) getDocument(w http.ResponseWriter, r *http.Request, b 
 	if err != nil {
 		return err
 	}
-	x := knowledgeDocument(bankID, &d)
-	resp := apiresp.KnowledgeDocumentDetailResponse{
+	writeModel(w, knowledgeDocumentDetail(bankID, &d, passages))
+	return nil
+}
+
+func knowledgeDocumentDetail(bankID string, d *kb.Document, passages []kb.Passage) apiresp.KnowledgeDocumentDetailResponse {
+	x := knowledgeDocument(bankID, d)
+	out := apiresp.KnowledgeDocumentDetailResponse{
 		DocumentID: x.DocumentID, Filename: x.Filename, ContentType: x.ContentType, MediaType: x.MediaType, SizeBytes: x.SizeBytes,
 		Status: x.Status, Error: x.Error, PassageCount: x.PassageCount, Tags: x.Tags, CreatedAt: x.CreatedAt, UpdatedAt: x.UpdatedAt,
 		DocumentURL: x.DocumentURL, HasOriginal: x.HasOriginal, SourceDocumentID: x.SourceDocumentID,
 	}
 	for i := range passages {
-		resp.Passages = append(resp.Passages, knowledgePassage(bankID, &d, &passages[i]))
+		out.Passages = append(out.Passages, knowledgePassage(bankID, d, &passages[i]))
 	}
-	writeModel(w, resp)
-	return nil
+	return out
 }
 
 func (k *knowledgeRoutes) deleteDocument(w http.ResponseWriter, r *http.Request, b *binding.Bound) error {
@@ -594,12 +606,16 @@ func (k *knowledgeRoutes) listTags(w http.ResponseWriter, r *http.Request, b *bi
 	if err != nil {
 		return err
 	}
-	resp := apiresp.KnowledgeTagsResponse{Total: page.Total, Limit: limit, Offset: offset}
-	for _, t := range page.Tags {
-		resp.Items = append(resp.Items, apiresp.KnowledgeTagItem{Tag: t.Tag, Count: t.Documents})
-	}
-	writeModel(w, resp)
+	writeModel(w, knowledgeTagList(&page, limit, offset))
 	return nil
+}
+
+func knowledgeTagList(page *kb.TagPage, limit, offset int) apiresp.KnowledgeTagsResponse {
+	out := apiresp.KnowledgeTagsResponse{Total: page.Total, Limit: limit, Offset: offset}
+	for _, t := range page.Tags {
+		out.Items = append(out.Items, apiresp.KnowledgeTagItem{Tag: t.Tag, Count: t.Documents})
+	}
+	return out
 }
 
 // base64Field is base64.b64decode(value, validate=True) of a body field, nil when it is empty.

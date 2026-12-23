@@ -73,8 +73,8 @@ func TestCheckSwitchDatabase(t *testing.T) {
 	exec(`INSERT INTO async_operations (bank_id, operation_type, status, created_at) VALUES
 		('a', 'file_convert_retain', 'completed', now()), ('a', 'vector_index_maintenance', 'completed', now()), ('a', 'knowledge_ingest', 'completed', now() - interval '60 days'), ('a', 'export_bank', 'completed', now())`)
 	code, out = check()
-	want(code, out, 0, "LOSE  knowledge banks (1, with 0 documents)", "vector_index_maintenance (1)", "bank setting knowledge_banks does nothing (banks that set it: 1)",
-		"session turns past their retention (2)", "You can switch, without the 3 LOSE above.")
+	want(code, out, 0, "LOSE  knowledge banks (1, with 0 documents)", "vector_index_maintenance (1)",
+		"session turns past their retention (2)", "You can switch, without the 2 LOSE above.")
 	if strings.Contains(out, "knowledge_ingest") || strings.Contains(out, "export_bank") || strings.Contains(out, "file_convert_retain") || strings.Contains(out, "retain_mission") {
 		t.Errorf("names what is not used or is supported\n%s", out)
 	}

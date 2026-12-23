@@ -34,7 +34,7 @@ type api struct {
 
 func newAPI(t *testing.T, p *pool.Pool, env ...string) *api {
 	t.Helper()
-	cfg, err := config.Load(append([]string{"HINDSIGHT_API_LLM_PROVIDER=none"}, env...))
+	cfg, err := config.Load(append([]string{"HINDSIGHT_API_LLM_PROVIDER=none", "HINDSIGHT_API_MCP_ENABLED=false"}, env...))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -45,7 +45,11 @@ func newAPI(t *testing.T, p *pool.Pool, env ...string) *api {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return &api{Rig: rig, t: t, h: s.Handler()}
+	h, err := s.WithMCP(env, s.Handler())
+	if err != nil {
+		t.Fatal(err)
+	}
+	return &api{Rig: rig, t: t, h: h}
 }
 
 func (a *api) send(req *http.Request) *httptest.ResponseRecorder {

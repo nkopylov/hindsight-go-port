@@ -31,6 +31,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/harness/pgctl"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/proc"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/replay"
+	knowledge "github.com/nkopylov/hindsight-go-port/internal/knowledge/service"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/openaicompat"
 	"github.com/nkopylov/hindsight-go-port/internal/mentalmodels"
@@ -308,7 +309,7 @@ func replayParams(t *testing.T, ctx context.Context, environ []string, bank stri
 			return tl.SearchObservations(ctx, rc, bank, str(q), tools.ObservationsOptions{MaxTokens: n,
 				PendingConsolidation: int(fresh.Pending), SourceFactsMaxTokens: -1, IncludeEntities: true})
 		},
-		Recall: func(ctx context.Context, q any, n, chunks int) (*pyjson.OrderedMap, error) {
+		Recall: func(ctx context.Context, q any, n, chunks int) (*pyjson.OrderedMap, []knowledge.Picture, error) {
 			var fts []string
 			if factTypes != nil {
 				fts = recallTypes

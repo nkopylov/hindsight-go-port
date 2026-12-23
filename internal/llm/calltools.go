@@ -243,7 +243,7 @@ func messageDict(m Message) *pyjson.OrderedMap {
 	case m.Role == "tool":
 		return objectOf("role", "tool", "tool_call_id", m.ToolCallID, "content", m.Content)
 	}
-	return objectOf("role", m.Role, "content", m.Content)
+	return objectOf("role", m.Role, "content", m.ContentValue())
 }
 
 func textMessages(raw []any) ([]Message, error) {

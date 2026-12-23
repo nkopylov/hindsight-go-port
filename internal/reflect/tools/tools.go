@@ -8,6 +8,7 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/db/fq"
+	knowledge "github.com/nkopylov/hindsight-go-port/internal/knowledge/service"
 	"github.com/nkopylov/hindsight-go-port/internal/mentalmodels"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
@@ -37,6 +38,8 @@ type Tools struct {
 	Recaller     *pipeline.Service
 	Encoding     *tokenizer.Encoding
 	Static       *config.StaticConfig
+	// Knowledge is searched for the banks a memory bank links; nil without knowledge banks.
+	Knowledge *knowledge.Service
 }
 
 // PageSnippet is the first PageSnippetChars code points of content, stripped, or EmptyPageNotice.

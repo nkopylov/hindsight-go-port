@@ -24,12 +24,11 @@ from oracle_fns import OracleArgError, _arg, _f64_bits, _hs, fn
 
 @lru_cache(maxsize=None)
 def _tools(mode):
-    os.environ.setdefault("HINDSIGHT_API_ENABLE_KB", "false")
     with contextlib.redirect_stdout(sys.stderr):
         from unittest.mock import MagicMock
 
         mcp = _hs("api.mcp")
-        server = mcp.create_mcp_server(MagicMock(), multi_bank=(mode == "multi"))
+        server = mcp.create_mcp_server(MagicMock(), multi_bank=(mode == "multi"), knowledge_bank=(mode == "knowledge"))
         return mcp._get_mcp_tools(server)
 
 

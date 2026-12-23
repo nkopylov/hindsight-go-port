@@ -21,6 +21,8 @@ type Tools struct {
 	Engine Engine
 	// Sessions backs list_sessions, search_sessions and get_session.
 	Sessions *SessionTools
+	// Knowledge backs the knowledge-bank tools; nil while knowledge banks are off.
+	Knowledge KnowledgeBanks
 	// Logger receives the failure log lines; slog.Default when nil.
 	Logger *slog.Logger
 }
@@ -75,8 +77,8 @@ func (x *call) log() *slog.Logger {
 }
 
 // resolveBank is the target bank: a bank id passed as an argument goes through alias resolution
-// (the session bank already did at the transport), and a knowledge bank is refused. ok is false
-// when there is no bank at all.
+// (the session bank already did at the transport), and a memory tool refuses a knowledge bank. ok is
+// false when there is no bank at all.
 func (x *call) resolveBank(ctx context.Context, explicit *string) (bank string, ok bool, err error) {
 	bank = x.c.Bank
 	switch {
@@ -87,7 +89,7 @@ func (x *call) resolveBank(ctx context.Context, explicit *string) (bank string, 
 	case bank == "":
 		return "", false, nil
 	}
-	if bank != "" {
+	if bank != "" && !catalog.KnowledgeTools[x.c.Tool] {
 		if err := x.Engine.RefuseKnowledgeBank(ctx, x.rc(), bank); err != nil {
 			return "", true, err
 		}

@@ -127,8 +127,9 @@ Captured from a running reference server (`.venv-ref`, `-m hindsight_api.main`) 
 cache `runs/cache/flashrank` (H-14), `PYTHONHASHSEED=0`, `TZ=UTC`, real clock. Client: Python `urllib`
 (it sends `Connection: close`, hence the second `connection` header).
 
-* `prod/`: production defaults (knowledge banks on: 49 tools on multi).
-* `kb-off/`: `HINDSIGHT_API_ENABLE_KB=false`. It is the Go contract only together with deviation H-11.
+* `prod/`: production defaults (knowledge banks on: 54 tools on multi).
+* `prod/instructions/`, `prod/enabled-tools/`: as the two variants of `kb-off/` below, with two knowledge tools on the allowlist.
+* `kb-off/`: `HINDSIGHT_API_ENABLE_KB=false`.
 * `kb-off/instructions/`: as `kb-off/` plus `HINDSIGHT_API_MCP_INSTRUCTIONS` (padded, non-ASCII; 02 §4 item 7).
 * `kb-off/enabled-tools/`: as `kb-off/` plus `HINDSIGHT_API_MCP_ENABLED_TOOLS` with spaces, an empty entry, a renamed
   name, a multi-only tool and an unknown name (02 §5 item 2).
@@ -858,6 +859,10 @@ def build_requests(out: Path, stale_prompts: bool = False) -> int:
 MCP_ENDPOINTS = (("multi", "/mcp/"), ("single", "/mcp/b1/"), ("kb", "/mcp/kb/k1/"))
 MCP_VARIANTS = {
     "prod": {},
+    "prod/instructions": {"HINDSIGHT_API_MCP_INSTRUCTIONS": "  Всегда сначала recall — then retain.\n"},
+    "prod/enabled-tools": {
+        "HINDSIGHT_API_MCP_ENABLED_TOOLS": " recall, retain ,,search_knowledge_base,list_banks,no_such_tool,search_knowledge_bank,list_knowledge_banks",
+    },
     "kb-off": {"HINDSIGHT_API_ENABLE_KB": "false"},
     "kb-off/instructions": {
         "HINDSIGHT_API_ENABLE_KB": "false",
