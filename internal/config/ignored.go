@@ -24,7 +24,6 @@ var ignored = []struct {
 	{"there is no Batch API client", []string{"RETAIN_BATCH_POLL_INTERVAL_SECONDS", "FIREWORKS_*"}},
 	{"prompt caching is not available for Gemini", []string{"LLM_PROMPT_CACHE_ENABLED"}},
 	{"this LLM provider is not available", []string{"LLM_LITELLMROUTER_CONFIG", "*_LLM_LITELLMROUTER_CONFIG", "LLM_[0-9]*_LITELLMROUTER_CONFIG",
-		"LLM_CLAUDE_CODE_SETTINGS",
 		"LLAMACPP_CHAT_FORMAT", "LLAMACPP_CONTEXT_SIZE", "LLAMACPP_EXTRA_ARGS", "LLAMACPP_GPU_LAYERS", "LLAMACPP_MODEL_PATH"}},
 	{"this embeddings provider is not available", []string{"EMBEDDINGS_ONNX_*", "EMBEDDINGS_LITELLM_SDK_[^M]*", "EMBEDDINGS_LITELLM_SDK_MODEL*"}},
 	{"this reranker is not available", []string{"RERANKER_FLASHRANK_*", "RERANKER_LITELLM_SDK_*", "RERANKER_TYPESAFE_*"}},

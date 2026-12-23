@@ -21,13 +21,12 @@ import (
 // Supported are the LLM provider names New builds.
 func Supported() []string {
 	all := append(slices.Clone(openaicompat.Providers), "anthropic", bedrock.Provider, gemini.Provider, gemini.VertexProvider, "mock", none.Provider)
-	return append(all, subscriptions...)
+	return append(append(all, subscriptions...), agents...)
 }
 
 // notPorted are the providers Hindsight has and this port does not (DV-49); its custom
 // "package.module:ClassName" ones are told by their colon.
-var notPorted = []string{"llamacpp", "claude-code", "cursor",
-	"antigravity", "github-copilot", "litellm", "litellmrouter"}
+var notPorted = []string{"llamacpp", "litellm", "litellmrouter"}
 
 func checkProvider(name string) error {
 	works := Supported()
@@ -51,6 +50,9 @@ func New(c *config.Config, timeout *float64, clk clock.Clock, rec llm.Recorder) 
 	}
 	if slices.Contains(subscriptions, s.LLMProvider) {
 		return newSubscription(s, timeout, clk, rec)
+	}
+	if slices.Contains(agents, s.LLMProvider) {
+		return newAgent(s, timeout, rec)
 	}
 	switch s.LLMProvider {
 	case "mock":

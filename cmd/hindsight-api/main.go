@@ -43,6 +43,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kbstore"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/reranker"
 	knowledge "github.com/nkopylov/hindsight-go-port/internal/knowledge/service"
+	"github.com/nkopylov/hindsight-go-port/internal/llm/agentcli"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/providers"
 	"github.com/nkopylov/hindsight-go-port/internal/llmtrace"
 	"github.com/nkopylov/hindsight-go-port/internal/maintenance"
@@ -246,6 +247,7 @@ func run(args, environ []string, stderr io.Writer) int {
 		}
 	}
 	probeTrace := llmtrace.NewRecorder(&cfg.Static, func() *pool.Pool { return eng.Pool }, eng.Names, clk)
+	defer agentcli.Shutdown()
 	providers.VerifyStartup(ctx, cfg, clk, probeTrace)
 
 	srv, err := handlers.New(handlers.Deps{Engine: eng, Config: cfg, Metrics: reg, Started: started, Embeddings: emb, Reranker: ce,
