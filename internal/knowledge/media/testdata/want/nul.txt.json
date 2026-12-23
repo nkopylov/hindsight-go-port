@@ -1,0 +1,13 @@
+{
+ "pixels": 512,
+ "bands": true,
+ "drafts": [
+  {
+   "text": "ab\r\nc",
+   "embed_text": null,
+   "mime": null,
+   "page": null,
+   "same": false
+  }
+ ]
+}
