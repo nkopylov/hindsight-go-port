@@ -17,6 +17,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kb"
+	"github.com/nkopylov/hindsight-go-port/internal/knowledge/media"
 	"github.com/nkopylov/hindsight-go-port/internal/operations"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
@@ -45,15 +46,7 @@ func refuse(status int, format string, args ...any) error {
 func bankNotFound(bankID string) error { return refuse(404, "knowledge bank '%s' not found", bankID) }
 
 // Kind is how a file is split; "" is a type nothing here splits.
-type Kind string
-
-const (
-	KindPDF   Kind = "pdf"
-	KindImage Kind = "image"
-	KindAudio Kind = "audio"
-	KindVideo Kind = "video"
-	KindText  Kind = "text"
-)
+type Kind = media.Kind
 
 // Drafts yields the passages of one file; Next returns nil at the end. Close may come before the end.
 type Drafts interface {
@@ -67,8 +60,8 @@ type Media struct {
 	MediaTypeOf func(kind Kind, filename *string) kb.MediaType
 	// Split opens the file at path, which stays there until the Drafts are closed.
 	Split     func(ctx context.Context, kind Kind, path string, filename *string, s kb.Settings) (Drafts, error)
-	PackLines func(text string, tokens int) []string
-	Sentences func(text string) []string
+	PackLines func(enc *tokenizer.Encoding, text string, tokens int) []string
+	Sentences func(enc *tokenizer.Encoding, text string) []string
 	// JudgePicture is the JPEG a reranker judges a picture by.
 	JudgePicture func(data []byte) ([]byte, error)
 	// QueryPicture is JudgePicture of a query image, its sides within low and high; nil when they cannot be.

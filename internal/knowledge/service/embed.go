@@ -74,8 +74,8 @@ func (b *batch) pageText(text string, title *string) []embedding {
 	if text == "" {
 		return nil
 	}
-	return append(textVectors("unit", b.s.Media.PackLines(text, pdfTextUnitTokens), title),
-		textVectors("sentence", b.s.Media.Sentences(text), title)...)
+	return append(textVectors("unit", b.s.Media.PackLines(b.enc, text, pdfTextUnitTokens), title),
+		textVectors("sentence", b.s.Media.Sentences(b.enc, text), title)...)
 }
 
 // inputKey is equal for equal inputs: the passages of one window share its input, which is embedded once.

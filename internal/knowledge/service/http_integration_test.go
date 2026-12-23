@@ -28,6 +28,11 @@ type dbAPI struct {
 
 func newDBAPI(t *testing.T, env ...string) *dbAPI {
 	t.Helper()
+	return newDBAPIWith(t, func(*dbAPI) {}, env...)
+}
+
+func newDBAPIWith(t *testing.T, change func(*dbAPI), env ...string) *dbAPI {
+	t.Helper()
 	url := dbtest.URL(t)
 	ctx := fq.WithSchema(context.Background(), schema)
 	if _, err := dbschema.Startup(ctx, url, dbschema.Options{Schemas: []string{schema}, Configured: schema, Dim: 384, RunMigrations: true}); err != nil {
@@ -43,6 +48,7 @@ func newDBAPI(t *testing.T, env ...string) *dbAPI {
 	}
 	t.Cleanup(p.Close)
 	a := &dbAPI{api: newAPI(t, p, env...), pool: p, bank: "kb-" + ids.NewUUID().String()[:8]}
+	change(a)
 	a.ok("POST", "", `{"bank_id":"`+a.bank+`"}`)
 	t.Cleanup(func() {
 		a.exec("DELETE FROM "+table("async_operations")+" WHERE bank_id = $1", a.bank)
@@ -218,7 +224,9 @@ func TestFileIngest(t *testing.T) {
 	if len(operation) != 2 || operation[0] != operation[1] {
 		t.Fatalf("operations %v", operation)
 	}
-	a.run()
+	if err := a.run(); err != nil {
+		t.Fatal(err)
+	}
 	doc := a.ok("GET", "/"+a.bank+"/documents/photo", "")
 	same(t, "typed by its name", pick(doc, "content_type", "media_type", "status", "tags"), []any{"image/png", "image", "ready", []any{"b"}})
 	url := doc["passages"].([]any)[0].(map[string]any)["passage_url"].(string)
@@ -247,8 +255,8 @@ type unreachable struct{ error }
 
 func (unreachable) PyClass() string { return "ClientConnectorError" }
 
-// run executes the bank's pending children as the worker would.
-func (a *dbAPI) run() {
+// run executes the bank's pending children as the worker would, and answers the last failure.
+func (a *dbAPI) run() (failure error) {
 	a.t.Helper()
 	for _, raw := range a.column("SELECT task_payload::text FROM "+table("async_operations")+
 		" WHERE bank_id = $1 AND task_payload IS NOT NULL AND status = 'pending' ORDER BY created_at", a.bank) {
@@ -258,10 +266,11 @@ func (a *dbAPI) run() {
 		}
 		ctx := fq.WithSchema(context.Background(), schema)
 		if err := a.RunTask(ctx, v.(*pyjson.OrderedMap), 0); err != nil {
-			a.t.Fatal(err)
+			failure = err
 		}
 	}
 	a.exec("UPDATE "+table("async_operations")+" SET status = 'completed' WHERE bank_id = $1", a.bank)
+	return failure
 }
 
 func TestOperationRoutes(t *testing.T) {

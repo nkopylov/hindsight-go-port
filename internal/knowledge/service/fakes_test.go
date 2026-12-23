@@ -18,7 +18,9 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/filestore"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kb"
+	"github.com/nkopylov/hindsight-go-port/internal/knowledge/media"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 )
 
 func ptr[T any](v T) *T { return &v }
@@ -510,13 +512,13 @@ func fakeSplit(_ context.Context, kind Kind, path string, _ *string, _ kb.Settin
 func fakeClassify(contentType string, filename *string) Kind {
 	switch {
 	case strings.HasPrefix(contentType, "text/"):
-		return KindText
+		return media.KindText
 	case contentType == "application/pdf" || strings.HasSuffix(deref(filename), ".pdf"):
-		return KindPDF
+		return media.KindPDF
 	case strings.HasPrefix(contentType, "image/"):
-		return KindImage
+		return media.KindImage
 	case strings.HasPrefix(contentType, "video/"):
-		return KindVideo
+		return media.KindVideo
 	}
 	return ""
 }
@@ -525,14 +527,14 @@ func fakeMedia() Media {
 	return Media{
 		Classify: fakeClassify,
 		MediaTypeOf: func(kind Kind, _ *string) kb.MediaType {
-			if kind == KindPDF {
+			if kind == media.KindPDF {
 				return kb.MediaDocument
 			}
 			return kb.MediaType(kind)
 		},
 		Split:     fakeSplit,
-		PackLines: func(text string, _ int) []string { return strings.Split(text, "\n") },
-		Sentences: func(text string) []string { return strings.SplitAfter(text, ".") },
+		PackLines: func(_ *tokenizer.Encoding, text string, _ int) []string { return strings.Split(text, "\n") },
+		Sentences: func(_ *tokenizer.Encoding, text string) []string { return strings.SplitAfter(text, ".") },
 		JudgePicture: func(data []byte) ([]byte, error) {
 			return data, nil
 		},
@@ -571,7 +573,7 @@ func fixtureOn(e *engine.Engine) *fixture {
 		BankConfig: BankConfig{
 			Stored: func(raw string) (Overrides, error) { return storedOverrides(raw), nil },
 			Resolve: func(o Overrides) kb.Settings {
-				s := kb.Settings{TextPassageTokens: 512, ImageTokens: 280, PDFBands: true}
+				s := kb.Settings{TextPassageTokens: 512, ImageTokens: 280, PDFBands: true, PDFPagePixels: 1024, MaxPDFPages: 500}
 				if o.TextPassageTokens != nil {
 					s.TextPassageTokens = *o.TextPassageTokens
 				}
@@ -621,7 +623,7 @@ func (f *fixture) put(t *testing.T, docs ...[2]string) []work {
 	var entries []entry
 	for _, d := range docs {
 		item := &Item{Data: []byte(d[1]), ContentType: "text/markdown", DocumentID: &d[0]}
-		entries = append(entries, entry{d[0], item, KindText})
+		entries = append(entries, entry{d[0], item, media.KindText})
 	}
 	saved, err := f.save(t.Context(), "kb", entries, f.BankConfig.Resolve(Overrides{}))
 	if err != nil {

@@ -19,6 +19,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kb"
+	"github.com/nkopylov/hindsight-go-port/internal/knowledge/media"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
@@ -194,7 +195,7 @@ func (s *Service) checkKind(kind Kind, mediaType kb.MediaType, item *Item, setti
 	}
 	embeds := e.Modalities()
 	// A PDF takes either: its page images, or its text layer alone with a text-only model.
-	if embeds[kb.Modality(kind)] || kind == KindPDF && (embeds[kb.Image] || embeds[kb.Text]) {
+	if embeds[kb.Modality(kind)] || kind == media.KindPDF && (embeds[kb.Image] || embeds[kb.Text]) {
 		return nil
 	}
 	var names []string

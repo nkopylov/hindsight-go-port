@@ -236,7 +236,15 @@ func (s *Service) rank(ctx context.Context, bankID string, req *SearchRequest, v
 			trace.Store = kb.SearchTrace{}
 			q.Trace = &trace.Store
 		}
-		return s.Store.Search(ctx, bankID, q)
+		found, err := s.Store.Search(ctx, bankID, q)
+		if trace != nil {
+			for _, phase := range []string{"store.candidates_sql", "store.score", "store.sentences_sql", "store.context_sql"} {
+				if seconds, ok := trace.Store.Seconds[phase]; ok {
+					kb.Record(ctx, phase, seconds)
+				}
+			}
+		}
+		return found, err
 	}
 	found, err := ask(depth)
 	if err != nil {

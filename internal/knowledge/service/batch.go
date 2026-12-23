@@ -15,10 +15,12 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/filestore"
 	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kb"
+	"github.com/nkopylov/hindsight-go-port/internal/knowledge/media"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyre"
 	"github.com/nkopylov/hindsight-go-port/internal/tasks"
+	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors"
 )
 
@@ -67,6 +69,7 @@ type batch struct {
 	bankID   string
 	settings kb.Settings
 	embedder kb.Embedder
+	enc      *tokenizer.Encoding
 	// imageTokens is set only when the bank overrides the server's.
 	imageTokens *int
 	excludeTags *pyre.Regexp
@@ -168,8 +171,12 @@ func (s *Service) newBatch(ctx context.Context, bankID string, todo []work) (*ba
 	if err != nil {
 		return nil, err
 	}
+	enc, err := s.tokens()
+	if err != nil {
+		return nil, err
+	}
 	b := &batch{
-		s: s, bankID: bankID, settings: settings, embedder: embedder, committed: map[string]bool{},
+		s: s, bankID: bankID, settings: settings, embedder: embedder, enc: enc, committed: map[string]bool{},
 		budget:     newMemoryBudget(s.cfg.KBIngestMemoryBudgetMb * bytesPerMegabyte),
 		roundSlots: make(semaphore, embedRoundsInFlight), fileSlots: make(semaphore, passageFileConcurrency),
 	}
@@ -609,7 +616,7 @@ func (b *batch) open(ctx context.Context, d *inFlight) (Drafts, error) {
 	defer kb.Timed(ctx, "split")()
 	kind := b.s.Media.Classify(d.document.ContentType, d.document.Filename)
 	if kind == "" {
-		kind = KindText
+		kind = media.KindText
 	}
 	drafts, err := b.s.Media.Split(ctx, kind, path, d.document.Filename, b.settings)
 	if err != nil {

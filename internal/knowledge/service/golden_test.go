@@ -301,12 +301,12 @@ func TestGoldenVectorsToEmbed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	media := fakeMedia()
-	media.Sentences = func(text string) []string {
+	functions := fakeMedia()
+	functions.Sentences = func(_ *tokenizer.Encoding, text string) []string {
 		return slices.DeleteFunc(strings.Split(text, "."), func(s string) bool { return s == "" })
 	}
 	for i, c := range readGolden(t).Plans {
-		b := &batch{s: &Service{Deps: Deps{Media: media}}, embedder: &fakeEmbedder{modalities: c.Modalities}, imageTokens: c.ImageTokens, excludeTags: exclude}
+		b := &batch{s: &Service{Deps: Deps{Media: functions}}, embedder: &fakeEmbedder{modalities: c.Modalities}, imageTokens: c.ImageTokens, excludeTags: exclude}
 		d := &kb.Draft{Modality: c.Draft.Modality, Text: c.Draft.Text, MIME: c.Draft.MIME, Page: c.Draft.Page,
 			EmbedText: c.Draft.EmbedText, WindowText: c.Draft.WindowText}
 		if c.Draft.Data != nil {

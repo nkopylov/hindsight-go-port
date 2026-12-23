@@ -29,12 +29,18 @@ func WithTiming(ctx context.Context) (context.Context, *Timing) {
 
 // Timed starts a phase of the operation timed in ctx, if any; the returned func ends it.
 func Timed(ctx context.Context, phase string) func() {
-	t, _ := ctx.Value(timingKey{}).(*Timing)
-	if t == nil {
+	if ctx.Value(timingKey{}) == nil {
 		return func() {}
 	}
 	start := clock.MonoNow()
-	return func() { t.add(phase, clock.Since(start).Seconds()) }
+	return func() { Record(ctx, phase, clock.Since(start).Seconds()) }
+}
+
+// Record adds seconds to a phase of the operation timed in ctx, if any.
+func Record(ctx context.Context, phase string, seconds float64) {
+	if t, ok := ctx.Value(timingKey{}).(*Timing); ok {
+		t.add(phase, seconds)
+	}
 }
 
 func (t *Timing) add(name string, seconds float64) {

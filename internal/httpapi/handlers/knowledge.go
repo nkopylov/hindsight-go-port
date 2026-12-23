@@ -788,8 +788,12 @@ func traceHit(h *kb.SearchHit) apiresp.KnowledgeSearchTraceHit {
 			roles = append(roles, role)
 		}
 		slices.Sort(roles)
-		for _, role := range roles {
-			out.Roles.Set(role, apiresp.Float(x.Roles[role]))
+		for _, last := range []bool{false, true} { // the store adds the sentence role after the others
+			for _, role := range roles {
+				if (role == "sentence") == last {
+					out.Roles.Set(role, apiresp.Float(x.Roles[role]))
+				}
+			}
 		}
 	}
 	return out
