@@ -15,6 +15,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/doc"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/ids"
+	knowledge "github.com/nkopylov/hindsight-go-port/internal/knowledge/service"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	reflectp "github.com/nkopylov/hindsight-go-port/internal/prompts/reflect"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
@@ -457,6 +458,7 @@ func (s *Service) toolFuncs(req Request, bankID string, filter tools.Filter, req
 	}
 	recallFilter := filter
 	recallFilter.TagGroups = requestedTagGroups
+	refresh, maxPictures := strings.HasSuffix(req.OperationLabel, "refresh_mental_model"), s.maxPictures()
 	return ToolFuncs{
 		SearchMentalModels: func(ctx context.Context, q any, n int) (*pyjson.OrderedMap, error) {
 			vec, err := s.EmbedQuery(ctx, pyStr(q))
@@ -486,9 +488,10 @@ func (s *Service) toolFuncs(req Request, bankID string, filter tools.Filter, req
 				MaxTokens: n, PendingConsolidation: int(fresh.Pending), SourceFactsMaxTokens: sourceFactsMaxTokens,
 				IncludeEntities: obsEntities})
 		},
-		Recall: func(ctx context.Context, q any, n, chunks int) (*pyjson.OrderedMap, error) {
+		Recall: func(ctx context.Context, q any, n, chunks int) (*pyjson.OrderedMap, []knowledge.Picture, error) {
 			return s.Tools.Recall(ctx, req.RC, bankID, pyStr(q), tools.RecallOptions{Filter: recallFilter, MaxTokens: n,
-				ConnectionBudget: 1, MaxChunkTokens: chunks, FactTypes: recallTypes, IncludeChunks: includeChunks})
+				ConnectionBudget: 1, MaxChunkTokens: chunks, FactTypes: recallTypes, IncludeChunks: includeChunks,
+				IncludeDocuments: !refresh, MaxPictures: maxPictures})
 		},
 		Expand: func(ctx context.Context, idList []any) (*pyjson.OrderedMap, error) {
 			return withConn(ctx, func(c *pool.Conn) (*pyjson.OrderedMap, error) {
@@ -496,6 +499,23 @@ func (s *Service) toolFuncs(req Request, bankID string, filter tools.Filter, req
 			})
 		},
 	}
+}
+
+// maxPictures is how many pictures of linked knowledge banks one recall may show the model: none unless it is known to
+// read images.
+func (s *Service) maxPictures() int {
+	cfg := s.Tools.Static
+	if !cfg.ReflectKBSearchImages {
+		return 0
+	}
+	vision := cfg.ReflectLLMVision
+	if vision == nil {
+		vision = s.LLM.SupportsVision()
+	}
+	if vision == nil || !*vision {
+		return 0
+	}
+	return cfg.ReflectKBSearchMaxImages
 }
 
 type timelineMark struct {

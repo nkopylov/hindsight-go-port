@@ -10,9 +10,12 @@ import (
 	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
+	"github.com/nkopylov/hindsight-go-port/internal/config"
+	knowledge "github.com/nkopylov/hindsight-go-port/internal/knowledge/service"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	reflectp "github.com/nkopylov/hindsight-go-port/internal/prompts/reflect"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/reflect/tools"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 )
 
@@ -127,13 +130,13 @@ func (f *fakeTools) funcs() ToolFuncs {
 			return object("query", q, "count", 1, "observations", []any{o}, "source_facts", pyjson.NewOrderedMap(),
 				"is_stale", false, "freshness", "up_to_date"), nil
 		},
-		Recall: func(_ context.Context, q any, n, c int) (*pyjson.OrderedMap, error) {
+		Recall: func(_ context.Context, q any, n, c int) (*pyjson.OrderedMap, []knowledge.Picture, error) {
 			f.note(fmt.Sprintf("recall(%v,%d,%d)", q, n, c))
 			if f.recallErr != nil {
-				return nil, f.recallErr
+				return nil, nil, f.recallErr
 			}
 			m := object("id", memID, "text", "Ilse gave a pumpkin away.", "fact_type", "world")
-			return object("query", q, "memories", []any{m}, "chunks", pyjson.NewOrderedMap()), nil
+			return object("query", q, "memories", []any{m}, "chunks", pyjson.NewOrderedMap()), nil, nil
 		},
 		Expand: func(_ context.Context, ids []any) (*pyjson.OrderedMap, error) {
 			f.note(fmt.Sprintf("expand(%v)", ids))
@@ -501,7 +504,7 @@ func TestToolArguments(t *testing.T) {
 	}
 	for _, c := range cases {
 		ft.calls = nil
-		out, err := a.executeTool(context.Background(), c.tool, c.args, 3000)
+		out, _, err := a.executeTool(context.Background(), c.tool, c.args, 3000)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -540,6 +543,96 @@ func TestNormalizeToolName(t *testing.T) {
 		"done<|channel|>commentary": "done", "recall": "recall"} {
 		if got := normalizeToolName(in); got != want {
 			t.Errorf("%q -> %q", in, got)
+		}
+	}
+}
+
+var keysPicture = []knowledge.Picture{{Label: "Picture of keys.png", MediaType: "image/png", Data: []byte{0, 0, 0}}}
+
+func pictureRecall(pictures []knowledge.Picture) func(context.Context, any, int, int) (*pyjson.OrderedMap, []knowledge.Picture, error) {
+	return func(_ context.Context, q any, _, _ int) (*pyjson.OrderedMap, []knowledge.Picture, error) {
+		d := object("source", "keys.png", "text", "[image passage: no text]", "picture", "Picture of keys.png")
+		return object("documents", []any{d}, "query", q, "memories", []any{}), pictures, nil
+	}
+}
+
+const keysParts = `[{"type": "text", "text": "Picture of keys.png"}, {"type": "image_url", "image_url": {"url": "data:image/png;base64,AAAA"}}]`
+
+func dumped(t *testing.T, v any) string {
+	t.Helper()
+	s, err := pyjson.Dumps(v, pyjson.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return s
+}
+
+// test_reflect_knowledge_pictures.py::test_knowledge_pictures_follow_the_results_as_images.
+func TestPicturesFollowTheResults(t *testing.T) {
+	for _, pictures := range [][]knowledge.Picture{keysPicture, nil} {
+		s := &scripted{turns: []turn{{calls: []llm.ToolCall{recallCall("0")}}, {calls: []llm.ToolCall{done("1")}}, {calls: []llm.ToolCall{done("2")}}}}
+		p := newParams(s, &fakeTools{})
+		p.IncludeObservations = false
+		p.Tools.Recall = pictureRecall(pictures)
+		res, err := Run(context.Background(), p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		msgs := s.seen[len(s.seen)-1].messages
+		var at []int
+		for i, m := range msgs {
+			if m.Role == "user" && m.Parts != nil {
+				at = append(at, i)
+			}
+		}
+		if len(at) != len(pictures) {
+			t.Fatalf("%d turns with pictures, want %d", len(at), len(pictures))
+		}
+		for _, i := range at {
+			if got := dumped(t, msgs[i].Parts[1:]); got != keysParts || msgs[i-1].Role != "tool" {
+				t.Errorf("after %s: %s", msgs[i-1].Role, got)
+			}
+		}
+		text := lastToolContent(msgs)
+		if !strings.Contains(text, "Picture of keys.png") || strings.Contains(text, "base64") {
+			t.Errorf("tool result %s", text)
+		}
+		for _, c := range res.ToolTrace {
+			if strings.Contains(dumped(t, c.Output), "base64") {
+				t.Errorf("the trace of %s holds the picture", c.Tool)
+			}
+		}
+	}
+}
+
+// test_reflect_knowledge_pictures.py::test_the_standalone_synthesis_gets_the_pictures_back.
+func TestSynthesisGetsThePicturesBack(t *testing.T) {
+	s := &scripted{turns: []turn{{calls: []llm.ToolCall{recallCall("0")}}, {text: "prose"}, {text: "prose again"}}, plain: []any{"4817"}}
+	p := newParams(s, &fakeTools{})
+	p.IncludeObservations = false
+	p.Tools.Recall = pictureRecall(keysPicture)
+	res, err := Run(context.Background(), p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	last := s.calls[len(s.calls)-1].Messages
+	parts := last[len(last)-1].Parts
+	if res.Text != "4817" || len(parts) != 4 || dumped(t, parts[2:]) != keysParts {
+		t.Errorf("%q, asked with %s", res.Text, dumped(t, parts))
+	}
+}
+
+func TestMaxPictures(t *testing.T) {
+	yes, no := true, false
+	for _, c := range []struct {
+		images           bool
+		setting, reports *bool
+		want             int
+	}{{true, nil, &yes, 4}, {true, nil, &no, 0}, {true, nil, nil, 0}, {true, &yes, nil, 4}, {true, &no, &yes, 0}, {false, &yes, &yes, 0}} {
+		s := &Service{LLM: &llm.Provider{Impl: &scripted{}, Vision: c.reports}, Tools: &tools.Tools{Static: &config.StaticConfig{
+			ReflectKBSearchImages: c.images, ReflectLLMVision: c.setting, ReflectKBSearchMaxImages: 4}}}
+		if got := s.maxPictures(); got != c.want {
+			t.Errorf("%+v: %d", c, got)
 		}
 	}
 }

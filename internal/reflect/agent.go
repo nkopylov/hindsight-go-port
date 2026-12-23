@@ -13,6 +13,7 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/doc"
+	knowledge "github.com/nkopylov/hindsight-go-port/internal/knowledge/service"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/toolschema"
 	reflectp "github.com/nkopylov/hindsight-go-port/internal/prompts/reflect"
@@ -62,7 +63,7 @@ type ToolFuncs struct {
 	SearchMentalModels func(ctx context.Context, query any, maxResults int) (*pyjson.OrderedMap, error)
 	ReadMentalModels   func(ctx context.Context, ids []any, maxTokens int) (*pyjson.OrderedMap, error)
 	SearchObservations func(ctx context.Context, query any, maxTokens int) (*pyjson.OrderedMap, error)
-	Recall             func(ctx context.Context, query any, maxTokens, maxChunkTokens int) (*pyjson.OrderedMap, error)
+	Recall             func(ctx context.Context, query any, maxTokens, maxChunkTokens int) (*pyjson.OrderedMap, []knowledge.Picture, error)
 	Expand             func(ctx context.Context, ids []any) (*pyjson.OrderedMap, error)
 }
 
@@ -216,7 +217,9 @@ type agent struct {
 	toolSummary       []summaryEntry
 	llmTrace          []LLMCall
 	contextHistory    []historyEntry
-	usage             llm.TokenUsage
+	// pictures are all the knowledge-bank pictures the model was shown.
+	pictures []knowledge.Picture
+	usage    llm.TokenUsage
 
 	availableMemoryIDs      map[string]bool
 	availableMentalModelIDs map[string]bool
@@ -613,6 +616,7 @@ func (a *agent) noCallError(result *llm.ToolCallResult, iteration int, choice ll
 
 type toolOutcome struct {
 	output     *pyjson.OrderedMap
+	pictures   []knowledge.Picture
 	durationMS int64
 	err        error
 }
@@ -653,12 +657,14 @@ func (a *agent) runTools(ctx context.Context, iteration int, calls []llm.ToolCal
 		go func() {
 			defer wg.Done()
 			start := clock.MonoNow()
-			out, err := a.executeTool(ctx, tc.Name, resolved[i], ceiling)
-			outcomes[i] = toolOutcome{output: out, durationMS: clock.Since(start).Milliseconds(), err: err}
+			o := &outcomes[i]
+			o.output, o.pictures, o.err = a.executeTool(ctx, tc.Name, resolved[i], ceiling)
+			o.durationMS = clock.Since(start).Milliseconds()
 		}()
 	}
 	wg.Wait()
 	a.totalToolsCalled += len(allowed)
+	var pictures []knowledge.Picture
 
 	for i, tc := range allowed {
 		o := outcomes[i]
@@ -673,9 +679,14 @@ func (a *agent) runTools(ctx context.Context, iteration int, calls []llm.ToolCal
 		if err := a.takeResult(iteration, allowedPos[i], tc, o, ceiling, startedAt, outputs); err != nil {
 			return err
 		}
+		pictures = append(pictures, o.pictures...)
 	}
 	for i, out := range outputs {
 		a.messages = append(a.messages, llm.Message{Role: "tool", ToolCallID: wire[i], Content: out})
+	}
+	if len(pictures) > 0 {
+		a.pictures = append(a.pictures, pictures...)
+		a.messages = append(a.messages, llm.Message{Role: "user", Parts: pictureParts(pictures)})
 	}
 	return nil
 }
