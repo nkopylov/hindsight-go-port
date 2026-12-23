@@ -58,25 +58,25 @@
 "tests/test_110_knowledge_banks.py::test_a_file_that_fails_for_good_is_dropped_and_uploading_it_again_starts_over": in_scope
 "tests/test_110_knowledge_banks.py::test_deleting_a_document_removes_it_from_search": in_scope
 "tests/test_110_knowledge_banks.py::test_a_document_with_a_path_like_id_can_be_read_downloaded_and_deleted": in_scope
-"tests/test_111_knowledge_bank_in_reflect.py::test_reflect_hands_the_model_the_linked_documents_as_the_authority": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_111_knowledge_bank_in_reflect.py::test_recall_never_returns_the_linked_documents": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_111_knowledge_bank_in_reflect.py::test_unlinking_takes_the_documents_out_of_reflect": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_111_knowledge_bank_in_reflect.py::test_a_deleted_linked_bank_is_skipped_not_an_error": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_111_knowledge_bank_in_reflect.py::test_reflect_reads_each_hit_with_its_neighbours_from_every_linked_bank": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_111_knowledge_bank_in_reflect.py::test_a_tagged_reflect_reads_only_the_linked_documents_its_tags_allow": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_111_knowledge_bank_in_reflect.py::test_the_banks_media_types_limit_what_reflect_reads": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
+"tests/test_111_knowledge_bank_in_reflect.py::test_reflect_hands_the_model_the_linked_documents_as_the_authority": in_scope
+"tests/test_111_knowledge_bank_in_reflect.py::test_recall_never_returns_the_linked_documents": in_scope
+"tests/test_111_knowledge_bank_in_reflect.py::test_unlinking_takes_the_documents_out_of_reflect": in_scope
+"tests/test_111_knowledge_bank_in_reflect.py::test_a_deleted_linked_bank_is_skipped_not_an_error": in_scope
+"tests/test_111_knowledge_bank_in_reflect.py::test_reflect_reads_each_hit_with_its_neighbours_from_every_linked_bank": in_scope
+"tests/test_111_knowledge_bank_in_reflect.py::test_a_tagged_reflect_reads_only_the_linked_documents_its_tags_allow": in_scope
+"tests/test_111_knowledge_bank_in_reflect.py::test_the_banks_media_types_limit_what_reflect_reads": in_scope
 "tests/test_112_knowledge_and_memory_banks_stay_apart.py::test_the_two_kinds_of_bank_refuse_each_others_api": in_scope
 "tests/test_113_knowledge_search_reranked.py::test_the_rerankers_order_reaches_the_client_and_a_page_goes_with_its_picture": in_scope
 "tests/test_113_knowledge_search_reranked.py::test_a_search_can_skip_the_reranker": in_scope
 "tests/test_113_knowledge_search_reranked.py::test_a_server_can_make_the_reranker_opt_in": in_scope
-"tests/test_113_knowledge_search_reranked.py::test_an_agents_mcp_search_asks_for_the_rerank_like_an_http_search": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
+"tests/test_113_knowledge_search_reranked.py::test_an_agents_mcp_search_asks_for_the_rerank_like_an_http_search": in_scope
 "tests/test_114_mcp_server_instructions.py::test_a_connecting_client_receives_the_banks_instructions": in_scope
 "tests/test_114_mcp_server_instructions.py::test_a_bank_without_instructions_sends_none": in_scope
 "tests/test_114_mcp_server_instructions.py::test_the_multi_bank_endpoint_does_not_speak_for_one_bank": in_scope
 "tests/test_114_mcp_server_instructions.py::test_an_oversized_text_is_refused_and_the_old_one_stays": in_scope
-"tests/test_115_knowledge_bank_over_mcp.py::test_an_agent_on_the_banks_endpoint_gets_only_knowledge_tools": {out_of_scope: H-11, reason: "knowledge banks over MCP (D9)"}
+"tests/test_115_knowledge_bank_over_mcp.py::test_an_agent_on_the_banks_endpoint_gets_only_knowledge_tools": in_scope
 "tests/test_115_knowledge_bank_over_mcp.py::test_a_memory_banks_endpoint_has_no_knowledge_tools": in_scope
-"tests/test_115_knowledge_bank_over_mcp.py::test_http_and_mcp_read_and_write_the_same_documents": {out_of_scope: H-11, reason: "knowledge banks over MCP (D9)"}
+"tests/test_115_knowledge_bank_over_mcp.py::test_http_and_mcp_read_and_write_the_same_documents": in_scope
 "tests/test_115_retried_replace_keeps_the_newer_version.py::test_a_retried_older_replace_leaves_the_newer_version_in_place": in_scope
 "tests/test_116_a_blocked_retain_fails_once.py::test_a_blocked_retain_answers_422": in_scope
 "tests/test_116_a_blocked_retain_fails_once.py::test_a_blocked_async_retain_fails_without_a_retry": in_scope
