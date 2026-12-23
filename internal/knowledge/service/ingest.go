@@ -7,7 +7,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"io"
+	"iter"
 	"log/slog"
 	"slices"
 	"strings"
@@ -30,34 +30,24 @@ const pipelineVersion = 10
 
 const fileChunk = 4 * 1024 * 1024
 
-// Item is one document to ingest: a file, or a text in Data.
+// Item is one document to ingest: an uploaded file, or a text.
 type Item struct {
-	Data []byte
-	// File is an uploaded file, read in pieces in place of Data.
-	File        io.ReadSeeker
+	// Data is only read, a piece at a time for an Upload: it may be a mapped file.
+	Data        []byte
+	Upload      bool
 	Filename    *string
 	ContentType string
 	DocumentID  *string
 	Tags        []string
 	Strategy    *string
-
-	size int64
 }
 
-func (i *Item) open() (io.Reader, error) {
-	if i.File == nil {
-		return bytes.NewReader(i.Data), nil
+// chunks is the item's content, fileChunk at a time for an upload.
+func (i *Item) chunks() iter.Seq[[]byte] {
+	if !i.Upload {
+		return slices.Values([][]byte{i.Data})
 	}
-	_, err := i.File.Seek(0, io.SeekStart)
-	return i.File, err
-}
-
-func (i *Item) measure() (err error) {
-	i.size = int64(len(i.Data))
-	if i.File != nil {
-		i.size, err = i.File.Seek(0, io.SeekEnd)
-	}
-	return err
+	return slices.Chunk(i.Data, fileChunk)
 }
 
 // IngestResult names what an ingest took in.
@@ -158,9 +148,6 @@ func pyName(p *string) string {
 
 // checkItem refuses what cannot be ingested and tells how the rest will be split.
 func (s *Service) checkItem(item *Item, settings kb.Settings) (Kind, error) {
-	if err := item.measure(); err != nil {
-		return "", err
-	}
 	kind := s.Media.Classify(item.ContentType, item.Filename)
 	var mediaType kb.MediaType
 	if kind != "" {
@@ -170,11 +157,12 @@ func (s *Service) checkItem(item *Item, settings kb.Settings) (Kind, error) {
 	if typed := s.cfg.KBMaxFileMbByMediaType[string(mediaType)]; typed > 0 {
 		limit, env, what = typed, "HINDSIGHT_API_KB_MAX_FILE_MB_BY_MEDIA_TYPE", " for "+string(mediaType)
 	}
-	if item.size > int64(limit)*bytesPerMegabyte {
+	size := len(item.Data)
+	if size > limit*bytesPerMegabyte {
 		return "", refuse(413, "'%s' is %.1fMB; the limit%s is %dMB (%s)",
-			pyName(item.Filename), float64(item.size)/bytesPerMegabyte, what, limit, env)
+			pyName(item.Filename), float64(size)/bytesPerMegabyte, what, limit, env)
 	}
-	if item.size == 0 {
+	if size == 0 {
 		return "", refuse(400, "'%s' is empty", pyName(item.Filename))
 	}
 	strategy := deref(item.Strategy)
@@ -230,13 +218,9 @@ func (s *Service) contentHash(ctx context.Context, e entry, st kb.Settings) (str
 	if err != nil {
 		return "", err
 	}
-	r, err := e.item.open()
-	if err != nil {
-		return "", err
-	}
 	digest := sha256.New()
-	if _, err := io.Copy(digest, r); err != nil {
-		return "", err
+	for chunk := range e.item.chunks() {
+		_, _ = digest.Write(chunk)
 	}
 	bands := "False"
 	if st.PDFBands {
@@ -249,30 +233,15 @@ func (s *Service) contentHash(ctx context.Context, e entry, st kb.Settings) (str
 }
 
 // contentTokens is a document's billable size: a text's tokens, any other file's size.
-func contentTokens(item *Item, enc *tokenizer.Encoding) (int, error) {
+func contentTokens(item *Item, enc *tokenizer.Encoding) int {
 	if !strings.HasPrefix(item.ContentType, "text/") {
-		return int((item.size + mediaBytesPerContentToken - 1) / mediaBytesPerContentToken), nil
+		return (len(item.Data) + mediaBytesPerContentToken - 1) / mediaBytesPerContentToken
 	}
-	r, err := item.open()
-	if err != nil {
-		return 0, err
+	total := 0
+	for chunk := range item.chunks() {
+		total += enc.Count(strings.ToValidUTF8(string(chunk), ""))
 	}
-	total, buf := 0, make([]byte, min(item.size, fileChunk))
-	if item.File == nil {
-		buf = make([]byte, item.size)
-	}
-	for {
-		n, err := io.ReadFull(r, buf)
-		if n > 0 {
-			total += enc.Count(strings.ToValidUTF8(string(buf[:n]), ""))
-		}
-		if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) {
-			return total, nil
-		}
-		if err != nil {
-			return 0, err
-		}
-	}
+	return total
 }
 
 func sameTags(a, b []string) bool {
@@ -318,19 +287,15 @@ func (s *Service) save(ctx context.Context, bankID string, entries []entry, sett
 			deref(before.Filename) == *item.Filename && before.ContentType == item.ContentType {
 			continue
 		}
-		tokens, err := contentTokens(item, enc)
-		if err != nil {
-			return nil, err
-		}
 		key := s.storagePrefix(ctx, bankID) + "files/" + ids.NewUUID().String() + "/" + banks.KeySegment(*item.Filename)
 		files = append(files, func() error { return s.putItem(ctx, key, item) })
 		// A ready document without passages is one a strategy split into files.
-		saved[i] = &work{documentID: e.documentID, storageKey: key, size: item.size,
+		saved[i] = &work{documentID: e.documentID, storageKey: key, size: int64(len(item.Data)),
 			wasSplit: exists && before.Status == kb.Ready && before.PassageCount == 0}
 		rows = append(rows, kb.Document{
 			ID: e.documentID, Filename: item.Filename, ContentType: item.ContentType, MediaType: s.Media.MediaTypeOf(e.kind, item.Filename),
-			SizeBytes: item.size, StorageKey: &key, ContentHash: hash, Status: kb.Pending, PassageCount: before.PassageCount,
-			Tags: item.Tags, ContentTokens: tokens,
+			SizeBytes: int64(len(item.Data)), StorageKey: &key, ContentHash: hash, Status: kb.Pending, PassageCount: before.PassageCount,
+			Tags: item.Tags, ContentTokens: contentTokens(item, enc),
 		})
 	}
 	if err := together(fileSaveConcurrency, files); err != nil {
@@ -351,14 +316,10 @@ func (s *Service) save(ctx context.Context, bankID string, entries []entry, sett
 }
 
 func (s *Service) putItem(ctx context.Context, key string, item *Item) error {
-	if item.File == nil {
+	if !item.Upload {
 		return s.Files.Put(ctx, key, item.Data)
 	}
-	r, err := item.open()
-	if err != nil {
-		return err
-	}
-	return s.Files.PutStream(ctx, key, r)
+	return s.Files.PutStream(ctx, key, bytes.NewReader(item.Data))
 }
 
 // deleteKeys drops stored files; one left behind is harmless, so a failure is only logged.

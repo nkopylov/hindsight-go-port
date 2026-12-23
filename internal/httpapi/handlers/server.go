@@ -25,6 +25,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/errmap"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/middleware"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/router"
+	knowledge "github.com/nkopylov/hindsight-go-port/internal/knowledge/service"
 	"github.com/nkopylov/hindsight-go-port/internal/mentalmodels/refresh"
 	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	"github.com/nkopylov/hindsight-go-port/internal/operations"
@@ -49,6 +50,9 @@ type Deps struct {
 	Embeddings *embeddings.Client
 	// Reranker is the process's initialized reranker; nil builds one from the config.
 	Reranker *rerank.CrossEncoder
+	// NewKnowledge makes the knowledge-bank service over the server's banks and operations; without it their
+	// routes answer as with HINDSIGHT_API_ENABLE_KB=false.
+	NewKnowledge func(*banks.Service, *operations.Service) *knowledge.Service
 }
 
 // Server is the router with every implemented route registered.
@@ -68,6 +72,7 @@ type Server struct {
 	recallSvc  *pipeline.Service
 	reflectSvc *reflect.Service
 	refresh    *refresh.Service
+	knowledge  *knowledge.Service
 }
 
 // New builds the router for the configured base path and registers the routes.
@@ -89,6 +94,9 @@ func New(d Deps) (*Server, error) {
 			s.d.BankBefore = s.bankBefore
 		}
 	}
+	if d.NewKnowledge != nil {
+		s.knowledge = d.NewKnowledge(s.banks, s.ops)
+	}
 	for _, reg := range []func() error{s.registerMonitoring, s.registerGone, s.registerBanks, s.registerAliases, s.registerBankConfig, s.registerFlagOff, s.registerOperations} {
 		if err := reg(); err != nil {
 			return nil, err
@@ -105,6 +113,9 @@ func New(d Deps) (*Server, error) {
 // registrars are route groups that add themselves from their own file's init, so parallel route
 // work does not edit New.
 var registrars []func(*Server) error
+
+// Knowledge is the server's knowledge-bank service, or nil.
+func (s *Server) Knowledge() *knowledge.Service { return s.knowledge }
 
 // Handler is the full HTTP stack: middleware around the router.
 func (s *Server) Handler() http.Handler {
@@ -132,6 +143,10 @@ const memoryBankPath = "/v1/default/banks/{bank_id}"
 
 // handleWith is Handle with a hook run on each of the route's dependencies.
 func (s *Server) handleWith(method, path string, dep binding.Hook, h func(http.ResponseWriter, *http.Request, *binding.Bound)) error {
+	return s.handleOptions(method, path, binding.Options{Dependency: dep}, h)
+}
+
+func (s *Server) handleOptions(method, path string, opts binding.Options, h func(http.ResponseWriter, *http.Request, *binding.Bound)) error {
 	idx := -1
 	for i := range httpapi.Routes {
 		r := &httpapi.Routes[i]
@@ -144,7 +159,6 @@ func (s *Server) handleWith(method, path string, dep binding.Hook, h func(http.R
 		return fmt.Errorf("no route %s %s", method, path)
 	}
 	rt := &httpapi.Routes[idx]
-	opts := binding.Options{Dependency: dep}
 	if before := s.d.BankBefore; before != nil && rt.Kind == "UnknownParamsRoute" && slices.Contains(rt.PathParams, "bank_id") {
 		memoryBank := strings.HasPrefix(rt.Path, memoryBankPath)
 		opts.Before = func(r *http.Request, params map[string]string) error { return before(r, params, memoryBank) }
@@ -205,11 +219,13 @@ func WriteError(w http.ResponseWriter, err error, where string) {
 }
 
 // writeModel answers 200 with a response model.
-func writeModel(w http.ResponseWriter, v apiresp.Appender) {
+func writeModel(w http.ResponseWriter, v apiresp.Appender) { writeModelStatus(w, http.StatusOK, v) }
+
+func writeModelStatus(w http.ResponseWriter, status int, v apiresp.Appender) {
 	b, err := apiresp.Marshal(v)
 	if err != nil {
 		errmap.WriteEscaped(w, err)
 		return
 	}
-	errmap.WriteBody(w, http.StatusOK, "application/json", b)
+	errmap.WriteBody(w, status, "application/json", b)
 }

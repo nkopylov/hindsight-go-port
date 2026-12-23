@@ -34,8 +34,9 @@ func (s *Service) DocumentsForMemoryBank(ctx context.Context, rc *engine.Request
 	ranked := make([][]*ResultItem, len(linked))
 	steps := make([]func() error, len(linked))
 	for i, id := range linked {
+		own := *rc // Authenticate writes to it
 		steps[i] = func() error {
-			items, err := s.Search(ctx, rc, id, req, nil)
+			items, err := s.Search(ctx, &own, id, req, nil)
 			if err != nil {
 				slog.WarnContext(ctx, fmt.Sprintf("Linked knowledge bank '%s' of '%s' skipped: %s", id, bankID, pyRepr(err)))
 			}

@@ -90,7 +90,7 @@ func Internal(err error, where string) *HTTPError {
 	if ove, ok := err.(*OperationValidationError); ok {
 		return New(ove.Status, ove.Reason)
 	}
-	if e := storeUnavailable(err); e != nil {
+	if e := StoreUnavailable(err); e != nil {
 		slog.Warn(fmt.Sprintf("Store unavailable in %s, answering 503: %s", where, pyStr(err)))
 		return e
 	}
@@ -107,7 +107,7 @@ func Internal(err error, where string) *HTTPError {
 
 // Expected is the 503, 400 or 422 for a failure that is not a server bug, or nil.
 func Expected(err error) *HTTPError {
-	if e := storeUnavailable(err); e != nil {
+	if e := StoreUnavailable(err); e != nil {
 		return e
 	}
 	if e := unstorableText(err); e != nil {
@@ -116,7 +116,8 @@ func Expected(err error) *HTTPError {
 	return contentRefused(err)
 }
 
-func storeUnavailable(err error) *HTTPError {
+// StoreUnavailable is the 503 for a store that sheds writes or is being re-embedded, or nil.
+func StoreUnavailable(err error) *HTTPError {
 	var out *HTTPError
 	chain(err, func(cur error) bool {
 		if s, ok := cur.(*StoreWriteUnavailable); ok {

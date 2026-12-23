@@ -190,11 +190,7 @@ func TestGoldenNamesAndSizes(t *testing.T) {
 	enc := encoding(t)
 	for i, c := range g.ContentTokens {
 		data, _ := hex.DecodeString(c.Data)
-		n, err := contentTokens(&Item{Data: data, ContentType: c.ContentType, size: int64(len(data))}, enc)
-		if err != nil {
-			t.Fatal(err)
-		}
-		equal(t, "content tokens", i, n, c.Tokens)
+		equal(t, "content tokens", i, contentTokens(&Item{Data: data, ContentType: c.ContentType}, enc), c.Tokens)
 	}
 }
 

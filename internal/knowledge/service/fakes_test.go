@@ -12,10 +12,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
-	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
 	"github.com/nkopylov/hindsight-go-port/internal/filestore"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kb"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
@@ -621,9 +621,6 @@ func (f *fixture) put(t *testing.T, docs ...[2]string) []work {
 	var entries []entry
 	for _, d := range docs {
 		item := &Item{Data: []byte(d[1]), ContentType: "text/markdown", DocumentID: &d[0]}
-		if err := item.measure(); err != nil {
-			t.Fatal(err)
-		}
 		entries = append(entries, entry{d[0], item, KindText})
 	}
 	saved, err := f.save(t.Context(), "kb", entries, f.BankConfig.Resolve(Overrides{}))

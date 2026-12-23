@@ -64,11 +64,11 @@ func do(t *testing.T, h http.Handler, method, path, auth, body string) answer {
 	return answer{w.Code, w.Header(), w.Body.String()}
 }
 
-func TestVersionFeaturesForcedOff(t *testing.T) {
+func TestVersionFeatures(t *testing.T) {
 	s := newServer(t, "HINDSIGHT_API_ENABLE_KB=true", "HINDSIGHT_API_AUDIT_LOG_ENABLED=true")
 	want := `{"api_version":"1.4.0","features":{"observations":true,"mcp":true,"worker":true,` +
 		`"bank_config_api":true,"bank_llm_health":false,"file_upload_api":true,"document_export_api":true,` +
-		`"document_import_api":true,"knowledge_banks":false,"sessions":true,"audit_log":true,"llm_trace":true,"store_document_text":true}}`
+		`"document_import_api":true,"knowledge_banks":true,"sessions":true,"audit_log":true,"llm_trace":true,"store_document_text":true}}`
 	for _, p := range []string{"/version", "/v1/version"} {
 		a := do(t, s.Handler(), "GET", p, "", "")
 		if a.status != 200 || a.body != want || a.header.Get("Content-Type") != "application/json" {

@@ -3,9 +3,7 @@ package handlers
 import (
 	_ "embed"
 	"net/http"
-	"strings"
 
-	"github.com/nkopylov/hindsight-go-port/internal/httpapi"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apiresp"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/binding"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/errmap"
@@ -19,17 +17,8 @@ import (
 //go:embed assets/bank-template-schema.json
 var bankTemplateSchema []byte
 
-const knowledgeRequireEnabled = "hindsight_api.knowledge.routes._require_enabled"
-
-// registerFlagOff registers the routes of switched-off features (their flags are forced off, so
-// they answer as the reference does with the flag off), the attachment read, the bank template
-// schema and the LLM health probe.
+// registerFlagOff registers the attachment read, the bank template schema and the LLM health probe.
 func (s *Server) registerFlagOff() error {
-	notFound := func(detail string) func(http.ResponseWriter, *http.Request, *binding.Bound) {
-		return func(w http.ResponseWriter, _ *http.Request, _ *binding.Bound) {
-			errmap.Write(w, errmap.New(http.StatusNotFound, detail))
-		}
-	}
 	routes := []struct {
 		method, path string
 		h            func(http.ResponseWriter, *http.Request, *binding.Bound)
@@ -43,22 +32,6 @@ func (s *Server) registerFlagOff() error {
 	for _, r := range routes {
 		if err := s.Handle(r.method, r.path, r.h); err != nil {
 			return err
-		}
-	}
-	kbOff := func(call string, _ map[string]any) error {
-		if call == knowledgeRequireEnabled {
-			return errmap.New(http.StatusNotFound, "Not Found")
-		}
-		return nil
-	}
-	for _, rt := range httpapi.Routes {
-		if !strings.HasPrefix(rt.Path, "/v1/default/knowledge-banks") {
-			continue
-		}
-		for _, m := range rt.Methods {
-			if err := s.handleWith(m, rt.Path, kbOff, notFound("Not Found")); err != nil {
-				return err
-			}
 		}
 	}
 	return nil

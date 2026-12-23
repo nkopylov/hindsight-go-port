@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"time"
 
@@ -224,5 +225,10 @@ func (s *Service) changeOperation(ctx context.Context, rc *engine.RequestContext
 	if err != nil {
 		return "", err
 	}
-	return change(ctx, rc, bankID, operationID)
+	message, err := change(ctx, rc, bankID, operationID)
+	var missing *operations.NotFoundError
+	if errors.As(err, &missing) || err != nil && IsValueError(err) {
+		return "", refuse(404, "%s", err)
+	}
+	return message, err
 }
