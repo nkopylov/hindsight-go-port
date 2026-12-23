@@ -1,19 +1,29 @@
 package pyjson
 
 import (
+	"bytes"
+	"errors"
 	"fmt"
 	"math"
 	"math/big"
 	"strconv"
+	"unicode/utf8"
 )
 
 const maxIntDigits = 4300
+
+var errBytes = errors.New("pyjson: not JSON")
 
 // Loads is json.loads(bytes): the encoding is detected as Python does (UTF-8 with or without BOM,
 // UTF-16, UTF-32) and decoded with surrogatepass. Values: nil, bool, string, int64 (or *big.Int
 // when it does not fit), float64, []any, *OrderedMap. Errors: *DecodeError, or *Error with Class
 // UnicodeDecodeError (bad bytes) or ValueError (an integer over 4300 digits).
 func Loads(data []byte) (any, error) {
+	if detectEncoding(data) == "utf-8" && utf8.Valid(data) {
+		if v, err := decode(data); err == nil {
+			return v, nil
+		}
+	}
 	s, err := decodeBytes(data)
 	if err != nil {
 		return nil, err
@@ -23,7 +33,13 @@ func Loads(data []byte) (any, error) {
 
 // LoadsString is json.loads(str).
 func LoadsString(text string) (any, error) {
-	s, err := decodeUTF8([]byte(text), "utf-8")
+	data := []byte(text)
+	if utf8.Valid(data) && !bytes.HasPrefix(data, []byte("\ufeff")) {
+		if v, err := decode(data); err == nil {
+			return v, nil
+		}
+	}
+	s, err := decodeUTF8(data, "utf-8")
 	if err != nil {
 		return nil, err
 	}
@@ -33,10 +49,14 @@ func LoadsString(text string) (any, error) {
 	return decode(s)
 }
 
-type decoder struct{ s []rune }
+// char is an element of the text: a code point, or a byte of valid UTF-8, which is four times
+// smaller. Positions in errors count code points, so a text that fails as bytes is read again.
+type char interface{ byte | rune }
 
-func decode(s []rune) (any, error) {
-	d := decoder{s}
+type decoder[C char] struct{ s []C }
+
+func decode[C char](s []C) (any, error) {
+	d := decoder[C]{s}
 	v, end, err := d.scan(d.ws(0))
 	if err != nil {
 		return nil, err
@@ -47,28 +67,33 @@ func decode(s []rune) (any, error) {
 	return v, nil
 }
 
-func (d *decoder) fail(msg string, pos int) error { return newDecodeError(msg, d.s, pos) }
+func (d *decoder[C]) fail(msg string, pos int) error {
+	if s, ok := any(d.s).([]rune); ok {
+		return newDecodeError(msg, s, pos)
+	}
+	return errBytes
+}
 
-func (d *decoder) ws(i int) int {
+func (d *decoder[C]) ws(i int) int {
 	for i < len(d.s) && (d.s[i] == ' ' || d.s[i] == '\t' || d.s[i] == '\n' || d.s[i] == '\r') {
 		i++
 	}
 	return i
 }
 
-func (d *decoder) has(i int, word string) bool {
+func (d *decoder[C]) has(i int, word string) bool {
 	if i+len(word) > len(d.s) {
 		return false
 	}
 	for j := range len(word) {
-		if d.s[i+j] != rune(word[j]) {
+		if d.s[i+j] != C(word[j]) {
 			return false
 		}
 	}
 	return true
 }
 
-func (d *decoder) scan(i int) (any, int, error) {
+func (d *decoder[C]) scan(i int) (any, int, error) {
 	if i >= len(d.s) {
 		return nil, 0, d.fail("Expecting value", i)
 	}
@@ -107,9 +132,9 @@ func (d *decoder) scan(i int) (any, int, error) {
 	return d.number(i)
 }
 
-func isDigit(c rune) bool { return c >= '0' && c <= '9' }
+func isDigit[C char](c C) bool { return c >= '0' && c <= '9' }
 
-func (d *decoder) number(start int) (any, int, error) {
+func (d *decoder[C]) number(start int) (any, int, error) {
 	s, n, i := d.s, len(d.s), start
 	if s[i] == '-' {
 		if i++; i >= n {
@@ -146,7 +171,7 @@ func (d *decoder) number(start int) (any, int, error) {
 			i = eStart
 		}
 	}
-	lit := string(s[start:i])
+	lit := string(appendChars(make([]byte, 0, 32), s[start:i]))
 	if isFloat {
 		f, _ := strconv.ParseFloat(lit, 64)
 		return f, i, nil
@@ -184,15 +209,27 @@ func hexVal(c rune) rune {
 
 var shortEscapes = map[rune]rune{'"': '"', '\\': '\\', '/': '/', 'b': '\b', 'f': '\f', 'n': '\n', 'r': '\r', 't': '\t'}
 
+func appendChars[C char](out []byte, s []C) []byte {
+	switch s := any(s).(type) {
+	case []byte:
+		return append(out, s...)
+	case []rune:
+		for _, r := range s {
+			out = appendRune(out, r)
+		}
+	}
+	return out
+}
+
 // str scans a string body starting after its opening quote, with the C scanner's error positions.
-func (d *decoder) str(end int) (any, int, error) {
+func (d *decoder[C]) str(end int) (any, int, error) {
 	s, n, begin := d.s, len(d.s), end-1
 	var out []byte
 	for {
 		next := end
 		var c rune
 		for ; next < n; next++ {
-			c = s[next]
+			c = rune(s[next])
 			if c == '"' || c == '\\' {
 				break
 			}
@@ -203,9 +240,10 @@ func (d *decoder) str(end int) (any, int, error) {
 		if next >= n {
 			return nil, 0, d.fail("Unterminated string starting at", begin)
 		}
-		for _, r := range s[end:next] {
-			out = appendRune(out, r)
+		if b, ok := any(s).([]byte); ok && c == '"' && out == nil {
+			return string(b[end:next]), next + 1, nil
 		}
+		out = appendChars(out, s[end:next])
 		next++
 		if c == '"' {
 			return string(out), next, nil
@@ -213,7 +251,7 @@ func (d *decoder) str(end int) (any, int, error) {
 		if next == n {
 			return nil, 0, d.fail("Unterminated string starting at", begin)
 		}
-		if c = s[next]; c != 'u' {
+		if c = rune(s[next]); c != 'u' {
 			end = next + 1
 			var ok bool
 			if c, ok = shortEscapes[c]; !ok {
@@ -244,10 +282,10 @@ func (d *decoder) str(end int) (any, int, error) {
 	}
 }
 
-func (d *decoder) hex4(from, end int) (rune, error) {
+func (d *decoder[C]) hex4(from, end int) (rune, error) {
 	var c rune
 	for i := from; i < end; i++ {
-		h := hexVal(d.s[i])
+		h := hexVal(rune(d.s[i]))
 		if h < 0 {
 			return 0, d.fail(`Invalid \uXXXX escape`, end-5)
 		}
@@ -256,7 +294,7 @@ func (d *decoder) hex4(from, end int) (rune, error) {
 	return c, nil
 }
 
-func (d *decoder) object(i int) (any, int, error) {
+func (d *decoder[C]) object(i int) (any, int, error) {
 	s, n := d.s, len(d.s)
 	m := NewOrderedMap()
 	if i = d.ws(i); i < n && s[i] == '}' {
@@ -288,7 +326,7 @@ func (d *decoder) object(i int) (any, int, error) {
 	}
 }
 
-func (d *decoder) array(i int) (any, int, error) {
+func (d *decoder[C]) array(i int) (any, int, error) {
 	s, n := d.s, len(d.s)
 	l := []any{}
 	if i = d.ws(i); i < n && s[i] == ']' {
