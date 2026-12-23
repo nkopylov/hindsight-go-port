@@ -7,6 +7,7 @@ import (
 	"image/jpeg"
 	"image/png"
 	"math"
+	"sync"
 
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kb"
 )
@@ -18,9 +19,20 @@ const (
 	JudgeSide = 1024
 )
 
+type pngBuffers struct{ sync.Pool }
+
+func (p *pngBuffers) Get() *png.EncoderBuffer {
+	b, _ := p.Pool.Get().(*png.EncoderBuffer)
+	return b
+}
+
+func (p *pngBuffers) Put(b *png.EncoderBuffer) { p.Pool.Put(b) }
+
+var pngEncoder = png.Encoder{BufferPool: &pngBuffers{}}
+
 func encodePNG(img *image.NRGBA) ([]byte, error) {
 	var b bytes.Buffer
-	err := png.Encode(&b, img)
+	err := pngEncoder.Encode(&b, img)
 	return b.Bytes(), err
 }
 

@@ -7,6 +7,7 @@ import (
 	"iter"
 	"math"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/klippa-app/go-pdfium"
@@ -23,6 +24,8 @@ const (
 	pdfBandPixels = 2048
 	// pdfChunk is how many pages are rendered, and held, at a time.
 	pdfChunk = 8
+	// pdfPackers is how many drawn pages may wait for their PNG.
+	pdfPackers = 2
 	// pdfMaxText bounds the text layer of one file, which is held whole.
 	pdfMaxText = 64 << 20
 )
@@ -68,16 +71,9 @@ func SplitPDF(ctx context.Context, src Source, o PDFOptions) iter.Seq2[kb.Draft,
 		for start := 0; start < len(texts); start += pdfChunk {
 			var pages []renderedPage
 			err := withPDF(ctx, src, func(f pdfFile) error {
-				for n := start; n < min(start+pdfChunk, len(texts)); n++ {
-					p, err := f.render(n, o)
-					if pdfpool.Crashed(err) {
-						return err
-					}
-					if err == nil {
-						pages = append(pages, p)
-					}
-				}
-				return nil
+				var err error
+				pages, err = f.render(start, min(start+pdfChunk, len(texts)), o)
+				return err
 			})
 			if err != nil {
 				yield(kb.Draft{}, err)
@@ -227,16 +223,48 @@ func (f pdfFile) text(number int) (string, error) {
 	return strip(strings.ReplaceAll(got.Text, "\ufffe", "")), nil
 }
 
-func (f pdfFile) render(number int, o PDFOptions) (renderedPage, error) {
+// render draws the pages from start to end, and packs each while the next ones are drawn.
+func (f pdfFile) render(start, end int, o PDFOptions) ([]renderedPage, error) {
 	longest := o.PagePixels
 	if o.Bands {
 		longest = max(longest, pdfBandPixels)
 	}
-	sharp, err := f.picture(number, longest)
-	if err != nil {
-		return renderedPage{}, err
+	pages := make([]renderedPage, end-start)
+	packed := make([]bool, end-start)
+	var wg sync.WaitGroup
+	defer wg.Wait()
+	slots := make(chan struct{}, pdfPackers)
+	for i := range pages {
+		slots <- struct{}{}
+		sharp, err := f.picture(start+i, longest)
+		if err != nil {
+			<-slots
+			if pdfpool.Crashed(err) {
+				return nil, err
+			}
+			continue
+		}
+		wg.Go(func() {
+			defer func() { <-slots }()
+			var err error
+			pages[i], err = encodePage(sharp, start+i, o)
+			packed[i] = err == nil
+			pixels.Put(&sharp.Pix)
+		})
 	}
+	wg.Wait()
+	out := pages[:0]
+	for i, p := range pages {
+		if packed[i] {
+			out = append(out, p)
+		}
+	}
+	return out, nil
+}
+
+func encodePage(sharp *image.NRGBA, number int, o PDFOptions) (renderedPage, error) {
 	out := renderedPage{number: number}
+	var err error
 	if out.png, err = encodePNG(thumbnail(sharp, o.PagePixels)); err != nil || !o.Bands {
 		return out, err
 	}
@@ -250,6 +278,17 @@ func (f pdfFile) render(number int, o PDFOptions) (renderedPage, error) {
 		out.bands = append(out.bands, data)
 	}
 	return out, nil
+}
+
+var pixels sync.Pool
+
+// blankPicture has pixels of any colour.
+func blankPicture(width, height int) *image.NRGBA {
+	n := 4 * width * height
+	if p, ok := pixels.Get().(*[]uint8); ok && cap(*p) >= n {
+		return &image.NRGBA{Pix: (*p)[:n], Stride: 4 * width, Rect: image.Rect(0, 0, width, height)}
+	}
+	return image.NewNRGBA(image.Rect(0, 0, width, height))
 }
 
 // picture is a page on white, its longest side as many pixels.
@@ -286,8 +325,14 @@ func (f pdfFile) picture(number, longest int) (*image.NRGBA, error) {
 	if stride.Stride < 3*width {
 		return nil, errors.New("no memory for the picture of the page")
 	}
-	if _, err := f.FPDFBitmap_FillRect(&requests.FPDFBitmap_FillRect{Bitmap: bitmap, Width: width, Height: height, Color: 0xffffffff}); err != nil {
+	// The buffer is a view of the module's memory, which moves when it grows: it is asked for again
+	// after the page is drawn.
+	paper, err := f.FPDFBitmap_GetBuffer(&requests.FPDFBitmap_GetBuffer{Bitmap: bitmap})
+	if err != nil {
 		return nil, err
+	}
+	for i := range paper.Buffer {
+		paper.Buffer[i] = 0xff
 	}
 	if _, err := f.FPDF_RenderPageBitmap(&requests.FPDF_RenderPageBitmap{Bitmap: bitmap, Page: page, SizeX: width, SizeY: height, Flags: enums.FPDF_RENDER_FLAG_ANNOT}); err != nil {
 		return nil, err
@@ -296,12 +341,13 @@ func (f pdfFile) picture(number, longest int) (*image.NRGBA, error) {
 	if err != nil {
 		return nil, err
 	}
-	out := image.NewNRGBA(image.Rect(0, 0, width, height))
+	out := blankPicture(width, height)
 	for y := range height {
-		row := buffer.Buffer[y*stride.Stride:]
-		to := out.Pix[y*out.Stride:]
-		for x := range width {
-			to[4*x], to[4*x+1], to[4*x+2], to[4*x+3] = row[3*x+2], row[3*x+1], row[3*x], 0xff
+		row := buffer.Buffer[y*stride.Stride:][:3*width]
+		to := out.Pix[y*out.Stride:][:4*width]
+		for len(row) >= 3 && len(to) >= 4 {
+			to[0], to[1], to[2], to[3] = row[2], row[1], row[0], 0xff
+			row, to = row[3:], to[4:]
 		}
 	}
 	return out, nil
