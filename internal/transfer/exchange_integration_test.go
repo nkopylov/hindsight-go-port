@@ -26,6 +26,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/db/dbtest"
+	"github.com/nkopylov/hindsight-go-port/internal/db/fq"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/db/schema"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
@@ -243,7 +244,7 @@ func (v *env) run(side, bank, typ string, payload map[string]any) (map[string]an
 		v.check(err)
 		fn := map[string]func(context.Context, *pyjson.OrderedMap, string) error{"export_documents": v.svc.RunExportDocuments, "export_bank": v.svc.RunExportBank,
 			"import_documents": v.svc.RunImportDocuments, "import_bank": v.svc.RunImportBank, "clone_bank": v.svc.RunCloneBank}[typ]
-		f = failureOf(fn(context.Background(), d.(*pyjson.OrderedMap), op))
+		f = failureOf(fn(fq.WithSchema(context.Background(), itSchema), d.(*pyjson.OrderedMap), op))
 	}
 	var md map[string]any
 	v.check(json.Unmarshal([]byte(v.records("SELECT COALESCE(result_metadata, '{}')::text FROM "+itSchema+".async_operations WHERE operation_id = $1", op)[0]), &md))
