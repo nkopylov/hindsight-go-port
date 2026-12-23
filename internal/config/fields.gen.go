@@ -433,6 +433,7 @@ type StaticConfig struct {
 	KBEmbeddingsProvider                       string         `py:"kb_embeddings_provider"`
 	KBEmbeddingsModel                          *string        `py:"kb_embeddings_model"`
 	KBEmbeddingsAPIKey                         *string        `py:"kb_embeddings_api_key"`
+	KBEmbeddingsDimensions                     *int           `py:"kb_embeddings_dimensions"`
 	KBEmbeddingsDevice                         *string        `py:"kb_embeddings_device"`
 	KBEmbeddingsBaseURL                        *string        `py:"kb_embeddings_base_url"`
 	KBEmbeddingsModalities                     string         `py:"kb_embeddings_modalities"`
@@ -447,6 +448,7 @@ type StaticConfig struct {
 	KBRerankerQueryImages                      bool           `py:"kb_reranker_query_images"`
 	KBEnableReranking                          bool           `py:"kb_enable_reranking"`
 	KBImageTokens                              int            `py:"kb_image_tokens"`
+	KBDisabledMediaTypes                       []string       `py:"kb_disabled_media_types"`
 	KBMaxFileMb                                int            `py:"kb_max_file_mb"`
 	KBMaxImageMegapixels                       int            `py:"kb_max_image_megapixels"`
 	KBWorkerMemoryMb                           int            `py:"kb_worker_memory_mb"`
@@ -1078,6 +1080,7 @@ func (p *parser) readFields(c *Config) {
 	c.Static.KBEmbeddingsProvider = pyLower(p.envOr("HINDSIGHT_API_KB_EMBEDDINGS_PROVIDER", "local"))
 	c.Static.KBEmbeddingsModel = orNone(p.env("HINDSIGHT_API_KB_EMBEDDINGS_MODEL"))
 	c.Static.KBEmbeddingsAPIKey = orNone(p.env("HINDSIGHT_API_KB_EMBEDDINGS_API_KEY"))
+	c.Static.KBEmbeddingsDimensions = p.customKBEmbeddingsDimensions()
 	c.Static.KBEmbeddingsDevice = orNone(p.env("HINDSIGHT_API_KB_EMBEDDINGS_DEVICE"))
 	c.Static.KBEmbeddingsBaseURL = orNone(p.env("HINDSIGHT_API_KB_EMBEDDINGS_BASE_URL"))
 	c.Static.KBEmbeddingsModalities = pyLower(p.envOr("HINDSIGHT_API_KB_EMBEDDINGS_MODALITIES", "text,image"))
@@ -1092,6 +1095,7 @@ func (p *parser) readFields(c *Config) {
 	c.Static.KBRerankerQueryImages = p.parseBooleanEnv("HINDSIGHT_API_KB_RERANKER_QUERY_IMAGES", false)
 	c.Static.KBEnableReranking = p.parseBooleanEnv("HINDSIGHT_API_KB_ENABLE_RERANKING", true)
 	c.Static.KBImageTokens = p.intEnv("HINDSIGHT_API_KB_IMAGE_TOKENS", 280)
+	c.Static.KBDisabledMediaTypes = p.customKBDisabledMediaTypes()
 	c.Static.KBMaxFileMb = p.intEnv("HINDSIGHT_API_KB_MAX_FILE_MB", 500)
 	c.Static.KBMaxImageMegapixels = p.intEnv("HINDSIGHT_API_KB_MAX_IMAGE_MEGAPIXELS", 178)
 	c.Static.KBWorkerMemoryMb = p.intEnv("HINDSIGHT_API_KB_WORKER_MEMORY_MB", 0)
@@ -1853,6 +1857,7 @@ var Fields = []Field{
 	{Name: "kb_embeddings_provider", Env: "HINDSIGHT_API_KB_EMBEDDINGS_PROVIDER", Configurable: false, Credential: false},
 	{Name: "kb_embeddings_model", Env: "HINDSIGHT_API_KB_EMBEDDINGS_MODEL", Configurable: false, Credential: false},
 	{Name: "kb_embeddings_api_key", Env: "HINDSIGHT_API_KB_EMBEDDINGS_API_KEY", Configurable: false, Credential: false},
+	{Name: "kb_embeddings_dimensions", Env: "", Configurable: false, Credential: false},
 	{Name: "kb_embeddings_base_url", Env: "HINDSIGHT_API_KB_EMBEDDINGS_BASE_URL", Configurable: false, Credential: false},
 	{Name: "kb_embeddings_modalities", Env: "HINDSIGHT_API_KB_EMBEDDINGS_MODALITIES", Configurable: false, Credential: false},
 	{Name: "kb_embeddings_device", Env: "HINDSIGHT_API_KB_EMBEDDINGS_DEVICE", Configurable: false, Credential: false},
@@ -1866,6 +1871,7 @@ var Fields = []Field{
 	{Name: "kb_reranker_images", Env: "HINDSIGHT_API_KB_RERANKER_IMAGES", Configurable: false, Credential: false},
 	{Name: "kb_reranker_query_images", Env: "HINDSIGHT_API_KB_RERANKER_QUERY_IMAGES", Configurable: false, Credential: false},
 	{Name: "kb_enable_reranking", Env: "HINDSIGHT_API_KB_ENABLE_RERANKING", Configurable: false, Credential: false},
+	{Name: "kb_disabled_media_types", Env: "", Configurable: false, Credential: false},
 	{Name: "kb_image_tokens", Env: "HINDSIGHT_API_KB_IMAGE_TOKENS", Configurable: false, Credential: false},
 	{Name: "kb_max_file_mb", Env: "HINDSIGHT_API_KB_MAX_FILE_MB", Configurable: false, Credential: false},
 	{Name: "kb_max_image_megapixels", Env: "HINDSIGHT_API_KB_MAX_IMAGE_MEGAPIXELS", Configurable: false, Credential: false},
@@ -1904,8 +1910,6 @@ var Dropped = []string{
 	"reranker_typesafe_max_concurrent",
 	"query_embeddings",
 	"passage_embeddings",
-	"kb_embeddings_dimensions",
-	"kb_disabled_media_types",
 	"kb_text_embeddings",
 	"kb_max_file_mb_by_media_type",
 	"kb_ingest_strategies",
@@ -2747,6 +2751,8 @@ var CustomFields = []string{
 	"decision_model_max_questions",
 	"mcp_enabled_tools",
 	"retain_chunking",
+	"kb_embeddings_dimensions",
+	"kb_disabled_media_types",
 	"reflect_kb_search_media_types",
 	"mental_model_min_refresh_interval_seconds",
 	"migration_isolation",

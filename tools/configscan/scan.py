@@ -375,6 +375,7 @@ def field_type(f):
         "dict": J,
         "list": J,
         "str | list | None": J,
+        "frozenset[str]": L,
         "dict[str, int]": M,
         "dict[str, str]": J,
         "list[hindsight_api.config.RerankerMemberConfig]": RM,
