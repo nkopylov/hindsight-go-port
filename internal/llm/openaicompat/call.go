@@ -286,7 +286,7 @@ func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 		}
 		l.record(ctx, llm.CallRecord{
 			Scope: p.Scope, Messages: traced, ResponseContent: spanText(result), Usage: usage,
-			Duration: clock.Since(start), FinishReason: finish,
+			Duration: clock.Since(start), FinishReason: finish, ServedBy: servedBy(resp),
 		})
 		return llm.Result{Content: result, Usage: usage}, nil
 	}

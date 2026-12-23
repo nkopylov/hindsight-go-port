@@ -22,6 +22,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/tracing"
 )
 
 const insertColumns = `
@@ -208,6 +209,7 @@ func errorClass(err error) string {
 }
 
 func (r *Recorder) record(ctx context.Context, c llm.CallRecord, inputCount *int, structured any) {
+	recordSpan(ctx, c)
 	if !r.IsEnabled(c.Scope) {
 		return
 	}
@@ -228,6 +230,9 @@ func (r *Recorder) record(ctx context.Context, c llm.CallRecord, inputCount *int
 	}
 	if op := llm.BackgroundOperationFrom(ctx); op != "" {
 		metadata.Set("operation_id", op)
+	}
+	if id := tracing.TraceID(ctx); id != "" {
+		metadata.Set("otel_trace_id", id)
 	}
 	info := pyjson.NewOrderedMap()
 	if req := llm.RequestParamsFrom(ctx); req != nil && req.Len() > 0 && !r.metadataOnly {
