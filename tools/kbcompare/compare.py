@@ -118,8 +118,8 @@ def free_port():
 
 
 class Server:
-    def __init__(self, name, command, db, stub, provider, dir, worker=True, **extra):
-        self.name, self.port = name, free_port()
+    def __init__(self, name, command, db, stub, provider, dir, worker=True, port=None, **extra):
+        self.name, self.port = name, port or free_port()
         self.base = f"http://127.0.0.1:{self.port}"
         url = f"http://127.0.0.1:{stub}/{name}"
         env = {
@@ -522,6 +522,22 @@ def handover(report, api, worker, url, start):
         w.stop()
 
 
+def worker_process(name, worker_command, url, start):
+    """The series of a separate worker after it ran the tasks an API without a worker queued."""
+    port = free_port()
+    a = start(name, url, worker=False)
+    w = start(name, url, command=worker_command, port=port, HINDSIGHT_API_WORKER_HTTP_PORT=str(port))
+    try:
+        a("POST", KB, {"bank_id": "b"})
+        a("POST", f"{KB}/b/ingest", {"async": True, "items": TEXTS})
+        a.settle("b")
+        time.sleep(1)  # the metric follows the status
+        return phases(w("GET", "/metrics")[2].decode())
+    finally:
+        a.stop()
+        w.stop()
+
+
 async def query(url, sql, *args):
     c = await asyncpg.connect(url)
     try:
@@ -535,6 +551,7 @@ def main():
     p.add_argument("--pg", required=True)
     p.add_argument("--python", required=True)
     p.add_argument("--go", required=True)
+    p.add_argument("--python-worker", help="command of Hindsight's hindsight-worker: compare the separate workers too")
     p.add_argument("--provider", choices=("text", "openai"))
     p.add_argument("--keep", help="directory for the server logs")
     o = p.parse_args()
@@ -557,14 +574,18 @@ def main():
                 Models.seen.clear()
                 servers = []
 
-                def start(name, url, **kwargs):
-                    servers.append(Server(name, commands[name], url, models.server_port, provider, dir, **kwargs))  # noqa: B023
+                def start(name, url, command=None, **kwargs):
+                    servers.append(Server(name, command or commands[name], url, models.server_port, provider, dir, **kwargs))  # noqa: B023
                     return servers[-1]
 
                 try:
                     side_by_side(report, start("python", database(f"{provider}_py")), start("go", database(f"{provider}_go")), provider)
                     for s in servers:
                         s.stop()
+                    if o.python_worker:
+                        series = [worker_process(name, command, database(f"{provider}_worker_{name}"), start)
+                                  for name, command in (("python", o.python_worker), ("go", o.go + " worker"))]  # fmt: skip
+                        report.compare(f"[{provider}] metrics of a separate worker", *series)
                     shared = database(f"{provider}_both")
                     ran = [handover(report, *pair, shared, start) for pair in (("python", "go"), ("go", "python"))]
                     for (path, x), (_, y) in zip(*ran, strict=True):
