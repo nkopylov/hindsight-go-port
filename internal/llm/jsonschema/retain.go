@@ -1,6 +1,7 @@
 package jsonschema
 
 import (
+	"errors"
 	"slices"
 	"strings"
 
@@ -324,7 +325,7 @@ func (b *labelsBuilder) labels(cfg *entitylabels.Config) (*model, error) {
 	if len(m.fields) == 0 {
 		return nil, nil
 	}
-	return m, checkFieldNames(m)
+	return m, nil
 }
 
 func (b *labelsBuilder) mapModel(fields []entitylabels.Field, name string) (*model, error) {
@@ -369,7 +370,10 @@ func (b *labelsBuilder) mapModel(fields []entitylabels.Field, name string) (*mod
 	if len(m.fields) == 0 {
 		return nil, nil
 	}
-	return m, checkFieldNames(m)
+	if strings.Contains(name, "\x00") {
+		return nil, errors.New("ValueError: type name must not contain null characters")
+	}
+	return m, nil
 }
 
 func nonEmpty(values []string) []string {

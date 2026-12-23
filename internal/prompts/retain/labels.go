@@ -401,40 +401,13 @@ func labelsSection(cfg *EntityLabels, freeForm bool) string {
 	return strings.Join(lines, "\n")
 }
 
-// protectedFieldNames are the BaseModel members a field name may not shadow.
-var protectedFieldNames = map[string]bool{
-	"model_dump": true, "model_dump_json": true, "model_validate": true, "model_validate_json": true,
-	"model_validate_strings": true,
-}
-
-// modelError is the exception building one response model with these field names raises. A
-// name containing NUL cannot name a class.
-func modelError(fieldNames []string, nameHasNUL bool) error {
-	for _, n := range fieldNames {
-		if n == "model_config" {
-			return &pyval.Exception{Class: "TypeError", Msg: "'model_config' cannot be used as a name"}
-		}
-	}
-	for _, n := range fieldNames {
-		if strings.HasPrefix(n, "_") {
-			return &pyval.Exception{Class: "PydanticUserError", Msg: "names must not start with an underscore: " + pyval.Repr(n)}
-		}
-	}
-	if nameHasNUL {
-		return pyval.ValueError("type name must not contain null characters")
-	}
-	for _, n := range fieldNames {
-		if protectedFieldNames[n] {
-			return pyval.ValueError(pyval.Repr(n) + " cannot be used as a name")
-		}
-	}
-	return nil
-}
+// errNULModelName is create_model's refusal of a class name that contains NUL.
+var errNULModelName = pyval.ValueError("type name must not contain null characters")
 
 // labelsModel reports whether the labels config yields a "labels" object with at least one field,
-// failing where building its models fails: models are built nested maps first, in config order.
+// failing where building its models fails.
 func labelsModel(cfg *EntityLabels) (bool, error) {
-	var names []string
+	found := false
 	for _, g := range cfg.Attributes {
 		if g.Key == "" {
 			continue
@@ -445,50 +418,31 @@ func labelsModel(cfg *EntityLabels) (bool, error) {
 			if err != nil {
 				return false, err
 			}
-			if ok {
-				names = append(names, g.Key)
-			}
+			found = found || ok
 		case "text", "multi-text":
-			names = append(names, g.Key)
+			found = true
 		default:
-			if joinValues(g.Values) != "" {
-				names = append(names, g.Key)
-			}
+			found = found || joinValues(g.Values) != ""
 		}
 	}
-	if len(names) == 0 {
-		return false, nil
-	}
-	return true, modelError(names, false)
-}
-
-// CheckEntityLabels reports why extraction could not run with a raw entity_labels value.
-func CheckEntityLabels(raw any) error {
-	cfg, err := ParseEntityLabels(raw)
-	if err != nil || cfg == nil {
-		return err
-	}
-	_, err = labelsModel(cfg)
-	return err
+	return found, nil
 }
 
 func mapModel(fs []MapField, nameHasNUL bool) (bool, error) {
-	var names []string
+	found := false
 	for _, f := range fs {
 		if f.Type != "map" {
-			names = append(names, f.Name)
+			found = true
 			continue
 		}
 		ok, err := mapModel(f.Fields, nameHasNUL || strings.Contains(f.Name, "\x00"))
 		if err != nil {
 			return false, err
 		}
-		if ok {
-			names = append(names, f.Name)
-		}
+		found = found || ok
 	}
-	if len(names) == 0 {
-		return false, nil
+	if found && nameHasNUL {
+		return false, errNULModelName
 	}
-	return true, modelError(names, nameHasNUL)
+	return found, nil
 }

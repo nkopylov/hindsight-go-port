@@ -67,36 +67,6 @@ func (m *model) set(f *field) {
 	m.fields = append(m.fields, f)
 }
 
-var reservedFieldNames = map[string]bool{
-	"model_dump": true, "model_dump_json": true, "model_validate": true, "model_validate_json": true,
-	"model_validate_strings": true,
-}
-
-// checkFieldNames is create_model's refusal of a model: a "model_config" field first, then a
-// field with a leading underscore, a NUL in the model name, a field shadowing a protected member.
-func checkFieldNames(m *model) error {
-	for _, f := range m.fields {
-		if f.name == "model_config" {
-			return fmt.Errorf("TypeError: 'FieldInfo' object is not iterable")
-		}
-	}
-	for _, f := range m.fields {
-		if strings.HasPrefix(f.name, "_") {
-			return fmt.Errorf("PydanticUserError: Fields must not use names with leading underscores; e.g., use %q instead of %q",
-				strings.TrimLeft(f.name, "_"), f.name)
-		}
-	}
-	if strings.Contains(m.name, "\x00") {
-		return fmt.Errorf("ValueError: type name must not contain null characters")
-	}
-	for _, f := range m.fields {
-		if reservedFieldNames[f.name] {
-			return fmt.Errorf("ValueError: Field %q conflicts with member of protected namespace", f.name)
-		}
-	}
-	return nil
-}
-
 // generator renders one model as pydantic's GenerateJsonSchema (validation mode) does, with
 // OpenAIStrictSchemaGenerator's changes when strict.
 type generator struct {
