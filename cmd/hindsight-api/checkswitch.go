@@ -179,10 +179,16 @@ func (r *switchReport) schema(ctx context.Context, tx pgx.Tx, cfg *config.Config
 	default:
 		r.ok("schema %q is at revision %s: nothing to migrate", name, st.Revision)
 	}
-	for _, f := range []func(context.Context, pgx.Tx, func(string) string, *config.Config) error{
-		r.embeddings, r.queue, r.features, r.bankSettings, r.sessions,
+	table := func(t string) string { return fq.Quote(name) + "." + t }
+	for _, check := range []func() error{
+		func() error { return r.embeddings(ctx, tx, table, cfg) },
+		func() error { return r.queue(ctx, tx, table, runnable(cfg, environ)) },
+		func() error { return r.knowledge(ctx, tx, name, table, cfg, environ) },
+		func() error { return r.features(ctx, tx, table, cfg) },
+		func() error { return r.bankSettings(ctx, tx, table) },
+		func() error { return r.sessions(ctx, tx, table, cfg) },
 	} {
-		if err := f(ctx, tx, func(t string) string { return fq.Quote(name) + "." + t }, cfg); err != nil {
+		if err := check(); err != nil {
 			return err
 		}
 	}
@@ -236,11 +242,10 @@ func embeddingModel(s *config.StaticConfig) (provider, model string, dim int) {
 	return provider, b.Model, dim
 }
 
-func (r *switchReport) queue(ctx context.Context, tx pgx.Tx, table func(string) string, _ *config.Config) error {
-	p := worker.PortedOnly()
+func (r *switchReport) queue(ctx context.Context, tx pgx.Tx, table func(string) string, runs []string) error {
 	rows, err := tx.Query(ctx, `SELECT operation_type, count(*) FROM `+table("async_operations")+`
 		WHERE status IN ('pending', 'processing') AND operation_type <> ALL($1)
-		GROUP BY 1 ORDER BY 1`, p.OperationTypes)
+		GROUP BY 1 ORDER BY 1`, runs)
 	if err != nil {
 		return err
 	}
@@ -257,13 +262,9 @@ func (r *switchReport) queue(ctx context.Context, tx pgx.Tx, table func(string) 
 }
 
 func (r *switchReport) features(ctx context.Context, tx pgx.Tx, table func(string) string, cfg *config.Config) error {
-	var kbs, docs, attachments int64
-	if err := tx.QueryRow(ctx, `SELECT (SELECT count(*) FROM `+table("banks")+` WHERE kind = 'knowledge'),
-		(SELECT count(*) FROM `+table("kb_documents")+`), (SELECT count(*) FROM `+table("attachments")+`)`).Scan(&kbs, &docs, &attachments); err != nil {
+	var attachments int64
+	if err := tx.QueryRow(ctx, "SELECT count(*) FROM "+table("attachments")).Scan(&attachments); err != nil {
 		return err
-	}
-	if kbs > 0 {
-		r.loses("knowledge banks (%d, with %d documents): they stay in the database, but nothing here reads them", kbs, docs)
 	}
 	if t := cfg.Static.FileStorageType; t != "native" {
 		r.loses("files in %q storage (%d attachments): only files in Postgres can be stored and read here", t, attachments)
@@ -280,13 +281,10 @@ func (r *switchReport) features(ctx context.Context, tx pgx.Tx, table func(strin
 	if len(used) > 0 {
 		r.loses("used in the last %d days and missing here: %s", usedWithinDays, strings.Join(used, ", "))
 	}
-	if kbs == 0 && len(used) == 0 {
-		r.ok("no trace of knowledge banks")
-	}
 	return nil
 }
 
-func (r *switchReport) bankSettings(ctx context.Context, tx pgx.Tx, table func(string) string, _ *config.Config) error {
+func (r *switchReport) bankSettings(ctx context.Context, tx pgx.Tx, table func(string) string) error {
 	rows, err := tx.Query(ctx, `SELECT s.key, COALESCE(s.value #>> '{}', ''), count(*) FROM `+table("banks")+` b,
 		jsonb_each(CASE jsonb_typeof(b.config) WHEN 'object' THEN b.config ELSE '{}' END) s GROUP BY 1, 2`)
 	if err != nil {
