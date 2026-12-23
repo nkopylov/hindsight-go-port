@@ -1,0 +1,120 @@
+{
+ "args": {
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "xai-oauth"
+  },
+  "home": {
+   ".hindsight/xai_oauth.json": {
+    "auth_mode": "xai-oauth-device-code",
+    "tokens": {
+     "access_token": "xai-1",
+     "refresh_token": "refresh-1"
+    },
+    "expires_at": 1796648400,
+    "obtained_at": 1796641800.0,
+    "scope": "api:access",
+    "token_endpoint": "https://auth.x.ai/oauth2/token"
+   }
+  },
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": "Anna moved to Munich. Вчера шёл дождь."
+   }
+  ],
+  "replies": [
+   {
+    "body": {
+     "id": "c1",
+     "object": "chat.completion",
+     "created": 1,
+     "model": "m",
+     "choices": [
+      {
+       "index": 0,
+       "message": {
+        "role": "assistant",
+        "content": "ok"
+       },
+       "finish_reason": "stop"
+      }
+     ],
+     "usage": {
+      "prompt_tokens": 9,
+      "completion_tokens": 3,
+      "total_tokens": 12
+     }
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": "ok",
+  "usage": {
+   "input_tokens": 9,
+   "output_tokens": 3,
+   "total_tokens": 12,
+   "cached_tokens": 0,
+   "thoughts_tokens": 0
+  },
+  "error": null,
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://api.x.ai/v1/chat/completions",
+    "headers": {
+     "accept": "application/json",
+     "authorization": "Bearer xai-1",
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.4.1",
+     "x-grok-conv-id": "a7d456b834b6fdeb7b05c38865fe5827"
+    },
+    "body": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "You extract facts."
+      },
+      {
+       "role": "user",
+       "content": "Anna moved to Munich. Вчера шёл дождь."
+      }
+     ],
+     "model": "grok-4.5"
+    }
+   }
+  ],
+  "sleeps": [],
+  "records": [
+   {
+    "provider": "xai-oauth",
+    "model": "grok-4.5",
+    "scope": "memory",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": "Anna moved to Munich. Вчера шёл дождь."
+     }
+    ],
+    "response_content": "ok",
+    "finish_reason": "stop",
+    "input_tokens": 9,
+    "output_tokens": 3,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0,
+    "error": null
+   }
+  ],
+  "home": {
+   ".hindsight/xai_oauth.json": "{\"auth_mode\": \"xai-oauth-device-code\", \"tokens\": {\"access_token\": \"xai-1\", \"refresh_token\": \"refresh-1\"}, \"expires_at\": 1796648400, \"obtained_at\": 1796641800.0, \"scope\": \"api:access\", \"token_endpoint\": \"https://auth.x.ai/oauth2/token\"}"
+  }
+ }
+}

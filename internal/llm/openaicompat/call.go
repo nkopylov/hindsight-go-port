@@ -121,13 +121,35 @@ func (l *LLM) attempt(ctx context.Context, p llm.CallParams, name string, attemp
 }
 
 func (l *LLM) post(ctx context.Context, req request, payload []byte) (any, error) {
+	if l.login != nil {
+		return l.askPlan(ctx, req, payload)
+	}
+	token := l.opts.APIKey
+	if l.Token != nil {
+		token = l.Token()
+	}
+	return l.send(ctx, req, payload, token, func(resp *http.Response) (any, error) {
+		data, err := io.ReadAll(resp.Body)
+		if err != nil {
+			return nil, transportFailure(err)
+		}
+		v, err := pyjson.Loads(data)
+		if err != nil {
+			return nil, classed(err)
+		}
+		return v, nil
+	})
+}
+
+// send posts payload; read reads a successful answer.
+func (l *LLM) send(ctx context.Context, req request, payload []byte, token string, read func(*http.Response) (any, error)) (any, error) {
 	hr, err := http.NewRequestWithContext(ctx, http.MethodPost, l.endpoint(req.path), bytes.NewReader(payload))
 	if err != nil {
 		return nil, err
 	}
 	hr.Header.Set("Accept", "application/json")
 	hr.Header.Set("Content-Type", "application/json")
-	hr.Header.Set("Authorization", "Bearer "+l.opts.APIKey)
+	hr.Header.Set("Authorization", "Bearer "+token)
 	for _, h := range l.headers {
 		hr.Header.Set(h[0], h[1])
 	}
@@ -135,27 +157,27 @@ func (l *LLM) post(ctx context.Context, req request, payload []byte) (any, error
 		hr.Header.Set(h[0], h[1])
 	}
 	resp, err := l.client().Do(hr)
-	var data []byte
-	if err == nil {
-		data, err = io.ReadAll(resp.Body)
-		_ = resp.Body.Close()
-	}
 	if err != nil {
-		var ne net.Error
-		if errors.As(err, &ne) && ne.Timeout() {
-			return nil, &llm.TransportError{Class: "APITimeoutError", Msg: "Request timed out.", Err: err}
-		}
-		return nil, &llm.TransportError{Class: "APIConnectionError", Msg: "Connection error.", Err: err}
+		return nil, transportFailure(err)
 	}
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode >= 400 {
+		data, err := io.ReadAll(resp.Body)
+		if err != nil {
+			return nil, transportFailure(err)
+		}
 		api, se := newAPIStatus(resp.StatusCode, resp.Header, data)
 		return nil, &statusFailure{api: api, err: se}
 	}
-	v, err := pyjson.Loads(data)
-	if err != nil {
-		return nil, classed(err)
+	return read(resp)
+}
+
+func transportFailure(err error) error {
+	var ne net.Error
+	if errors.As(err, &ne) && ne.Timeout() {
+		return &llm.TransportError{Class: "APITimeoutError", Msg: "Request timed out.", Err: err}
 	}
-	return v, nil
+	return &llm.TransportError{Class: "APIConnectionError", Msg: "Connection error.", Err: err}
 }
 
 // Call runs one request with up to MaxRetries retries: transport failures and retryable empty
@@ -167,7 +189,7 @@ func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 		return l.callOllama(ctx, p)
 	}
 	start := clock.MonoNow()
-	responses := l.opts.Provider == responsesProvider
+	responses := l.opts.Provider == responsesProvider || l.login != nil
 	var req request
 	var traced []llm.Message
 	if responses {
@@ -177,6 +199,9 @@ func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 	} else {
 		req = l.buildRequest(ctx, p)
 		traced = bodyMessages(req.body, "messages")
+	}
+	if l.login != nil {
+		req.body = planBody(req.body)
 	}
 	text, err := pyjson.Dumps(req.body, pyjson.Options{Separators: &[2]string{",", ":"}})
 	if err != nil {

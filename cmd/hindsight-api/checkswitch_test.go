@@ -15,7 +15,7 @@ func TestCheckSwitchNamesEverySetting(t *testing.T) {
 		"HINDSIGHT_API_EMBEDDINGS_PROVIDER=onnx",
 		"HINDSIGHT_API_EMBEDDINGS_ONNX_MODEL=secretmodel",
 		"HINDSIGHT_API_RETAIN_LLM_API_KEY=azure-entra",
-		"HINDSIGHT_API_LLM_1_PROVIDER=chatgpt",
+		"HINDSIGHT_API_LLM_1_PROVIDER=llamacpp",
 		`HINDSIGHT_API_LLM_STRATEGY={"mode":"failover"}`,
 	}, &out, &out)
 	got := out.String()

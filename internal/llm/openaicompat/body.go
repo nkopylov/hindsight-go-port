@@ -365,7 +365,7 @@ func appendText(content any, text string) any {
 
 // SupportsVision is unknown for every provider but OpenAI: the others serve models of both kinds.
 func (l *LLM) SupportsVision() *bool {
-	if l.opts.Provider != "openai" && l.opts.Provider != responsesProvider {
+	if l.opts.Provider != "openai" && l.opts.Provider != responsesProvider && l.login == nil {
 		return nil
 	}
 	yes := true

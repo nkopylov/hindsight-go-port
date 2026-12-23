@@ -175,7 +175,7 @@ func TestIgnored(t *testing.T) {
 	want := []string{
 		"HINDSIGHT_API_DECISION_MODEL_PROVIDER set without effect: decision models are not available",
 		"HINDSIGHT_API_KB_EMBEDDINGS_DEVICE set without effect: only the local embedder and the audio and video splitters of Hindsight's Python server read it",
-		"HINDSIGHT_API_LLM_2_LITELLMROUTER_CONFIG, HINDSIGHT_API_RETAIN_LLM_1_CODEX_HOME set without effect: this LLM provider is not available",
+		"HINDSIGHT_API_LLM_2_LITELLMROUTER_CONFIG set without effect: this LLM provider is not available",
 		"HINDSIGHT_API_RERANKER_LOCAL_FP16 set without effect: local models always run on the CPU with the server's own code, without batches",
 	}
 	if !slices.Equal(got, want) {

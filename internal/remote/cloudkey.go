@@ -6,8 +6,7 @@ import (
 	"path/filepath"
 )
 
-// CloudKey is key, or without one the Hindsight Cloud key `hindsight-admin cloud login` of the
-// original saved, or "".
+// CloudKey is key, or without one the Hindsight Cloud key `hindsight-admin cloud login` saved, or "".
 func CloudKey(key *string) string {
 	if key != nil && *key != "" {
 		return *key

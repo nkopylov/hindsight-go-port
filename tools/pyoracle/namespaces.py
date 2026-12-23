@@ -41,4 +41,5 @@ NAMES = [
     "ns_gemini",
     "ns_providers",
     "ns_text2date",
+    "ns_signin",
 ]

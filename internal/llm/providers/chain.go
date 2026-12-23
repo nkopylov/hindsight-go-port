@@ -72,6 +72,7 @@ func extra(c *config.Config, m config.LLMMember, d llm.CallDefaults) member {
 	s.LLMVertexaiProjectID = or(m.VertexaiProject, s.LLMVertexaiProjectID)
 	s.LLMVertexaiRegion = deref(or(m.VertexaiRegion, &s.LLMVertexaiRegion))
 	s.LLMVertexaiServiceAccountKey = or(m.VertexaiKeyFile, s.LLMVertexaiServiceAccountKey)
+	s.LLMCodexHome = or(m.CodexHome, s.LLMCodexHome)
 	if m.Timeout != nil {
 		d.Timeout = m.Timeout
 	}

@@ -156,7 +156,11 @@ func (b *Backend) post(ctx context.Context, body []byte) ([]byte, error) {
 		if err != nil {
 			return nil, err
 		}
-		req.Header.Set("Authorization", "Bearer "+b.APIKey)
+		token := b.APIKey
+		if b.Login != nil {
+			token, _ = b.Login.Token()
+		}
+		req.Header.Set("Authorization", "Bearer "+token)
 		req.Header.Set("User-Agent", userAgent)
 		req.Header.Set("Content-Type", "application/json")
 		req.Header.Set("Accept", "application/json")

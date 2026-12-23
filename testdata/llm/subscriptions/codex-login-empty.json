@@ -1,0 +1,68 @@
+{
+ "args": {
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "openai-codex"
+  },
+  "home": {
+   ".codex/auth.json": {
+    "auth_mode": "chatgpt",
+    "tokens": {}
+   }
+  },
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": "Anna moved to Munich. Вчера шёл дождь."
+   }
+  ],
+  "replies": [
+   {
+    "headers": {
+     "Content-Type": "text/event-stream"
+    },
+    "body": "event: response.created\ndata: {\"type\": \"response.created\", \"response\": {\"id\": \"resp_1\", \"object\": \"response\", \"status\": \"in_progress\", \"output\": [], \"usage\": {\"input_tokens\": 1200, \"output_tokens\": 90, \"total_tokens\": 1290, \"input_tokens_details\": {\"cached_tokens\": 1000}, \"output_tokens_details\": {\"reasoning_tokens\": 60}}}}\n\nevent: response.output_text.delta\ndata: {\"type\": \"response.output_text.delta\", \"output_index\": 0, \"item_id\": \"msg_1\", \"delta\": \"ok\"}\n\nevent: response.output_item.done\ndata: {\"type\": \"response.output_item.done\", \"output_index\": 0, \"item\": {\"type\": \"message\", \"id\": \"msg_1\", \"role\": \"assistant\", \"status\": \"completed\", \"content\": [{\"type\": \"output_text\", \"text\": \"ok\", \"annotations\": []}]}}\n\nevent: response.completed\ndata: {\"type\": \"response.completed\", \"response\": {\"id\": \"resp_1\", \"object\": \"response\", \"status\": \"completed\", \"output\": [{\"type\": \"message\", \"id\": \"msg_1\", \"role\": \"assistant\", \"status\": \"completed\", \"content\": [{\"type\": \"output_text\", \"text\": \"ok\", \"annotations\": []}]}], \"usage\": {\"input_tokens\": 1200, \"output_tokens\": 90, \"total_tokens\": 1290, \"input_tokens_details\": {\"cached_tokens\": 1000}, \"output_tokens_details\": {\"reasoning_tokens\": 60}}}}\n\n"
+   }
+  ]
+ },
+ "want": {
+  "content": null,
+  "usage": null,
+  "error": {
+   "class": "ProviderUnavailableError",
+   "message": "Failed to load Codex OAuth credentials from {home}/.codex/auth.json: No access_token found in Codex auth file. Run 'codex auth login' again.\n\nTo set up Codex authentication:\n1. Install Codex CLI: npm install -g @openai/codex\n2. Login: codex auth login\n3. Verify: ls {home}/.codex/auth.json\n\n(Set CODEX_HOME to use a credentials directory other than ~/.codex.)\n\nOr use a different provider (openai, anthropic, gemini) with API keys."
+  },
+  "requests": [],
+  "sleeps": [],
+  "records": [
+   {
+    "provider": "openai-codex",
+    "model": "gpt-5.6-luna",
+    "scope": "memory",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": "Anna moved to Munich. Вчера шёл дождь."
+     }
+    ],
+    "response_content": null,
+    "finish_reason": null,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0,
+    "error": "ProviderUnavailableError"
+   }
+  ],
+  "home": {
+   ".codex/auth.json": "{\"auth_mode\": \"chatgpt\", \"tokens\": {}}"
+  }
+ }
+}

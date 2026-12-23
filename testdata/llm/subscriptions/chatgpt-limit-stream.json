@@ -1,0 +1,110 @@
+{
+ "args": {
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "chatgpt"
+  },
+  "home": {
+   ".hindsight/chatgpt/credentials.json": {
+    "email": "a@example.com",
+    "issuer": "https://auth.openai.com",
+    "subject": "user-1",
+    "client_id": "client-1",
+    "ext_agent_host_id": "urn:uuid:1",
+    "id_token": "id-1",
+    "access_token": "eyJhbGciOiAibm9uZSJ9.eyJleHAiOiAxNzk2NjQ4NDAwLCAic3ViIjogImZyZXNoIn0.c2ln",
+    "refresh_token": "refresh-1",
+    "token_type": "Bearer",
+    "expires_in": 3600,
+    "scopes": [
+     "chatgpt.tokens.use.direct",
+     "email",
+     "openid"
+    ],
+    "saved_at": "2026-12-07T11:00:00Z"
+   }
+  },
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": "Anna moved to Munich. Вчера шёл дождь."
+   }
+  ],
+  "replies": [
+   {
+    "headers": {
+     "Content-Type": "text/event-stream"
+    },
+    "body": "event: response.failed\ndata: {\"type\": \"response.failed\", \"response\": {\"id\": \"resp_1\", \"object\": \"response\", \"status\": \"failed\", \"output\": [], \"usage\": {\"input_tokens\": 1200, \"output_tokens\": 90, \"total_tokens\": 1290, \"input_tokens_details\": {\"cached_tokens\": 1000}, \"output_tokens_details\": {\"reasoning_tokens\": 60}}, \"error\": {\"code\": \"subscription_sharing_usage_limit_exceeded\", \"message\": \"nope\"}}}\n\n"
+   }
+  ]
+ },
+ "want": {
+  "content": null,
+  "usage": null,
+  "error": {
+   "class": "ProviderRateLimitResetError",
+   "message": "ChatGPT plan usage limit reached (chatgpt/gpt-6-luna); pausing until 2026-12-07T12:30:00+00:00. Check https://chatgpt.com/settings/usage. nope",
+   "retry_at": "2026-12-07T12:30:00+00:00"
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://api.openai.com/v1/responses",
+    "headers": {
+     "accept": "application/json",
+     "authorization": "Bearer eyJhbGciOiAibm9uZSJ9.eyJleHAiOiAxNzk2NjQ4NDAwLCAic3ViIjogImZyZXNoIn0.c2ln",
+     "content-type": "application/json",
+     "user-agent": "hindsight/openai-compatible/1.4.1"
+    },
+    "body": {
+     "input": [
+      {
+       "role": "developer",
+       "content": "You extract facts."
+      },
+      {
+       "role": "user",
+       "content": "Anna moved to Munich. Вчера шёл дождь."
+      }
+     ],
+     "model": "gpt-6-luna",
+     "prompt_cache_key": "a7d456b834b6fdeb7b05c38865fe5827",
+     "store": false,
+     "stream": true
+    }
+   }
+  ],
+  "sleeps": [],
+  "records": [
+   {
+    "provider": "chatgpt",
+    "model": "gpt-6-luna",
+    "scope": "memory",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": "Anna moved to Munich. Вчера шёл дождь."
+     }
+    ],
+    "response_content": null,
+    "finish_reason": null,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0,
+    "error": "ProviderRateLimitResetError"
+   }
+  ],
+  "home": {
+   ".hindsight/chatgpt/credentials.json": "{\"email\": \"a@example.com\", \"issuer\": \"https://auth.openai.com\", \"subject\": \"user-1\", \"client_id\": \"client-1\", \"ext_agent_host_id\": \"urn:uuid:1\", \"id_token\": \"id-1\", \"access_token\": \"eyJhbGciOiAibm9uZSJ9.eyJleHAiOiAxNzk2NjQ4NDAwLCAic3ViIjogImZyZXNoIn0.c2ln\", \"refresh_token\": \"refresh-1\", \"token_type\": \"Bearer\", \"expires_in\": 3600, \"scopes\": [\"chatgpt.tokens.use.direct\", \"email\", \"openid\"], \"saved_at\": \"2026-12-07T11:00:00Z\"}"
+  }
+ }
+}
