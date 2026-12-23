@@ -447,7 +447,9 @@ type StaticConfig struct {
 	KBRerankerQueryImages                      bool           `py:"kb_reranker_query_images"`
 	KBEnableReranking                          bool           `py:"kb_enable_reranking"`
 	KBImageTokens                              int            `py:"kb_image_tokens"`
+	KBDisabledMediaTypes                       []string       `py:"kb_disabled_media_types"`
 	KBMaxFileMb                                int            `py:"kb_max_file_mb"`
+	KBMaxFileMbByMediaType                     map[string]int `py:"kb_max_file_mb_by_media_type"`
 	KBMaxImageMegapixels                       int            `py:"kb_max_image_megapixels"`
 	KBWorkerMemoryMb                           int            `py:"kb_worker_memory_mb"`
 	KBMaxMediaSeconds                          int            `py:"kb_max_media_seconds"`
@@ -465,7 +467,9 @@ type StaticConfig struct {
 	KBIngestMemoryBudgetMb                     int            `py:"kb_ingest_memory_budget_mb"`
 	KBStoreExtension                           *string        `py:"kb_store_extension"`
 	KBIngestDefaultStrategy                    *string        `py:"kb_ingest_default_strategy"`
+	KBEmbedExcludeTags                         *string        `py:"kb_embed_exclude_tags"`
 	ReflectKBSearchImages                      bool           `py:"reflect_kb_search_images"`
+	ReflectKBSearchBudget                      string         `py:"reflect_kb_search_budget"`
 	ReflectKBSearchMaxImages                   int            `py:"reflect_kb_search_max_images"`
 	EnableFileUploadAPI                        bool           `py:"enable_file_upload_api"`
 	FileDeleteAfterRetain                      bool           `py:"file_delete_after_retain"`
@@ -1092,7 +1096,9 @@ func (p *parser) readFields(c *Config) {
 	c.Static.KBRerankerQueryImages = p.parseBooleanEnv("HINDSIGHT_API_KB_RERANKER_QUERY_IMAGES", false)
 	c.Static.KBEnableReranking = p.parseBooleanEnv("HINDSIGHT_API_KB_ENABLE_RERANKING", true)
 	c.Static.KBImageTokens = p.intEnv("HINDSIGHT_API_KB_IMAGE_TOKENS", 280)
+	c.Static.KBDisabledMediaTypes = p.customKBDisabledMediaTypes()
 	c.Static.KBMaxFileMb = p.intEnv("HINDSIGHT_API_KB_MAX_FILE_MB", 500)
+	c.Static.KBMaxFileMbByMediaType = p.customKBMaxFileMbByMediaType()
 	c.Static.KBMaxImageMegapixels = p.intEnv("HINDSIGHT_API_KB_MAX_IMAGE_MEGAPIXELS", 178)
 	c.Static.KBWorkerMemoryMb = p.intEnv("HINDSIGHT_API_KB_WORKER_MEMORY_MB", 0)
 	c.Static.KBMaxMediaSeconds = p.intEnv("HINDSIGHT_API_KB_MAX_MEDIA_SECONDS", 7200)
@@ -1110,9 +1116,11 @@ func (p *parser) readFields(c *Config) {
 	c.Static.KBIngestMemoryBudgetMb = p.intEnv("HINDSIGHT_API_KB_INGEST_MEMORY_BUDGET_MB", 128)
 	c.Static.KBStoreExtension = orNone(p.env("HINDSIGHT_API_KB_STORE_EXTENSION"))
 	c.Static.KBIngestDefaultStrategy = orNone(p.env("HINDSIGHT_API_KB_INGEST_DEFAULT_STRATEGY"))
+	c.Static.KBEmbedExcludeTags = p.customKBEmbedExcludeTags()
 	c.Bank.KnowledgeBanks = nil
 	c.Bank.ReflectKBSearchMediaTypes = p.customReflectKBSearchMediaTypes()
 	c.Static.ReflectKBSearchImages = (pyLower(p.envOr("HINDSIGHT_API_REFLECT_KB_SEARCH_IMAGES", "True")) == "true")
+	c.Static.ReflectKBSearchBudget = p.customReflectKBSearchBudget()
 	c.Bank.MCPServerInstructions = orNone(p.env("HINDSIGHT_API_MCP_SERVER_INSTRUCTIONS"))
 	c.Static.ReflectKBSearchMaxImages = p.intEnv("HINDSIGHT_API_REFLECT_KB_SEARCH_MAX_IMAGES", 4)
 	c.Bank.ReflectKBSearchApplyTags = (pyLower(p.envOr("HINDSIGHT_API_REFLECT_KB_SEARCH_APPLY_TAGS", "True")) == "true")
@@ -1866,8 +1874,10 @@ var Fields = []Field{
 	{Name: "kb_reranker_images", Env: "HINDSIGHT_API_KB_RERANKER_IMAGES", Configurable: false, Credential: false},
 	{Name: "kb_reranker_query_images", Env: "HINDSIGHT_API_KB_RERANKER_QUERY_IMAGES", Configurable: false, Credential: false},
 	{Name: "kb_enable_reranking", Env: "HINDSIGHT_API_KB_ENABLE_RERANKING", Configurable: false, Credential: false},
+	{Name: "kb_disabled_media_types", Env: "", Configurable: false, Credential: false},
 	{Name: "kb_image_tokens", Env: "HINDSIGHT_API_KB_IMAGE_TOKENS", Configurable: false, Credential: false},
 	{Name: "kb_max_file_mb", Env: "HINDSIGHT_API_KB_MAX_FILE_MB", Configurable: false, Credential: false},
+	{Name: "kb_max_file_mb_by_media_type", Env: "", Configurable: false, Credential: false},
 	{Name: "kb_max_image_megapixels", Env: "HINDSIGHT_API_KB_MAX_IMAGE_MEGAPIXELS", Configurable: false, Credential: false},
 	{Name: "kb_worker_memory_mb", Env: "HINDSIGHT_API_KB_WORKER_MEMORY_MB", Configurable: false, Credential: false},
 	{Name: "kb_max_media_seconds", Env: "HINDSIGHT_API_KB_MAX_MEDIA_SECONDS", Configurable: false, Credential: false},
@@ -1885,11 +1895,13 @@ var Fields = []Field{
 	{Name: "kb_ingest_memory_budget_mb", Env: "HINDSIGHT_API_KB_INGEST_MEMORY_BUDGET_MB", Configurable: false, Credential: false},
 	{Name: "kb_store_extension", Env: "HINDSIGHT_API_KB_STORE_EXTENSION", Configurable: false, Credential: false},
 	{Name: "kb_ingest_default_strategy", Env: "HINDSIGHT_API_KB_INGEST_DEFAULT_STRATEGY", Configurable: false, Credential: false},
+	{Name: "kb_embed_exclude_tags", Env: "", Configurable: false, Credential: false},
 	{Name: "knowledge_banks", Env: "", Configurable: true, Credential: false},
 	{Name: "reflect_kb_search_media_types", Env: "", Configurable: true, Credential: false},
 	{Name: "reflect_kb_search_apply_tags", Env: "HINDSIGHT_API_REFLECT_KB_SEARCH_APPLY_TAGS", Configurable: true, Credential: false},
 	{Name: "reflect_kb_search_images", Env: "HINDSIGHT_API_REFLECT_KB_SEARCH_IMAGES", Configurable: false, Credential: false},
 	{Name: "reflect_kb_search_max_images", Env: "HINDSIGHT_API_REFLECT_KB_SEARCH_MAX_IMAGES", Configurable: false, Credential: false},
+	{Name: "reflect_kb_search_budget", Env: "", Configurable: false, Credential: false},
 	{Name: "mcp_server_instructions", Env: "HINDSIGHT_API_MCP_SERVER_INSTRUCTIONS", Configurable: true, Credential: false},
 }
 
@@ -1905,11 +1917,8 @@ var Dropped = []string{
 	"query_embeddings",
 	"passage_embeddings",
 	"kb_embeddings_dimensions",
-	"kb_disabled_media_types",
 	"kb_text_embeddings",
-	"kb_max_file_mb_by_media_type",
 	"kb_ingest_strategies",
-	"reflect_kb_search_budget",
 }
 
 // CredentialFields are never exposed or accepted through the API, sorted.
@@ -2318,6 +2327,7 @@ const (
 	envKBEmbeddingsModalities                          = "HINDSIGHT_API_KB_EMBEDDINGS_MODALITIES"
 	envKBEmbeddingsModel                               = "HINDSIGHT_API_KB_EMBEDDINGS_MODEL"
 	envKBEmbeddingsProvider                            = "HINDSIGHT_API_KB_EMBEDDINGS_PROVIDER"
+	envKBEmbedExcludeTags                              = "HINDSIGHT_API_KB_EMBED_EXCLUDE_TAGS"
 	envKBEnableReranking                               = "HINDSIGHT_API_KB_ENABLE_RERANKING"
 	envKBImageTokens                                   = "HINDSIGHT_API_KB_IMAGE_TOKENS"
 	envKBIngestChildBytes                              = "HINDSIGHT_API_KB_INGEST_CHILD_BYTES"
@@ -2747,7 +2757,11 @@ var CustomFields = []string{
 	"decision_model_max_questions",
 	"mcp_enabled_tools",
 	"retain_chunking",
+	"kb_disabled_media_types",
+	"kb_max_file_mb_by_media_type",
+	"kb_embed_exclude_tags",
 	"reflect_kb_search_media_types",
+	"reflect_kb_search_budget",
 	"mental_model_min_refresh_interval_seconds",
 	"migration_isolation",
 	"worker_slot_reservations",

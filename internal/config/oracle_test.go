@@ -123,19 +123,12 @@ func with(base []string, extra ...string) []string {
 	return append(slices.Clone(base), extra...)
 }
 
-// compareValues returns the field differences between the reference and Go, forced-off flags
-// excepted (they must be false in Go).
-func compareValues(py *pyConfig, c *Config, forced bool) []string {
+// compareValues returns the field differences between the reference and Go.
+func compareValues(py *pyConfig, c *Config) []string {
 	var diffs []string
 	got := c.Values()
 	for _, f := range Fields {
 		g := got[f.Name]
-		if forced && slices.Contains(ForcedOff, f.Name) {
-			if g.T != "bool" || string(g.V) != "false" {
-				diffs = append(diffs, fmt.Sprintf("%s: forced-off flag is %s %s", f.Name, g.T, g.V))
-			}
-			continue
-		}
 		w, ok := py.Fields[f.Name]
 		if !ok {
 			diffs = append(diffs, f.Name+": not a reference field")
@@ -214,7 +207,7 @@ func TestOracleProfiles(t *testing.T) {
 			t.Errorf("%s: Go refuses the profile: %v", pr.name, err)
 			continue
 		}
-		diffs := compareValues(py, c, true)
+		diffs := compareValues(py, c)
 		for _, d := range diffs {
 			t.Errorf("%s: %s", pr.name, d)
 		}
@@ -270,6 +263,8 @@ func TestOracleRefusals(t *testing.T) {
 		{"HINDSIGHT_API_HTTP_EXTENSION=mypkg.http:Ext"},
 		{"HINDSIGHT_API_EXTERNALLY_OWNED_ROUTINES=mental_models_with_cron"},
 		{"HINDSIGHT_API_KB_TEXT_EMBEDDINGS_OPENAI_MODEL=other-model"},
+		{"HINDSIGHT_API_KB_STORE_EXTENSION=mypkg.kb:Store"},
+		{`HINDSIGHT_API_KB_INGEST_STRATEGIES={"split": {".zip": "mypkg.kb:Split"}}`},
 		{"HINDSIGHT_API_LLM_PROVIDER=anthropic", "HINDSIGHT_API_LLM_API_KEY=", "ANTHROPIC_FEDERATION_RULE_ID=fdrl_1"},
 	} {
 		env := with(prodEnv, extra...)
@@ -283,7 +278,7 @@ func TestOracleRefusals(t *testing.T) {
 			t.Errorf("%v: Parse: %v", extra, err)
 			continue
 		}
-		for _, d := range compareValues(py, c, false) {
+		for _, d := range compareValues(py, c) {
 			t.Errorf("%v: %s", extra, d)
 		}
 		_, err = Load(env)
@@ -415,7 +410,7 @@ func TestOracleRerankerMembers(t *testing.T) {
 			continue
 		}
 		accepted++
-		for _, d := range compareValues(py, c, false) {
+		for _, d := range compareValues(py, c) {
 			t.Errorf("case %d %v: %s", i, extra, d)
 		}
 	}
@@ -452,7 +447,7 @@ func TestOracleRandomEnv(t *testing.T) {
 			mismatch++
 			t.Errorf("case %d %v: python err %v, go err %v", i, env[len(prodEnv):], perr, gerr)
 		case perr == nil:
-			if d := compareValues(py, c, false); len(d) > 0 {
+			if d := compareValues(py, c); len(d) > 0 {
 				mismatch++
 				t.Errorf("case %d %v: %v", i, env[len(prodEnv):], d)
 			}
@@ -544,7 +539,7 @@ func TestOracleReflectBudget(t *testing.T) {
 			continue
 		}
 		if perr == nil {
-			for _, d := range compareValues(py, c, false) {
+			for _, d := range compareValues(py, c) {
 				t.Errorf("case %d %v: %s", i, env, d)
 			}
 		}

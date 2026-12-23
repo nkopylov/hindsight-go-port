@@ -127,7 +127,8 @@ func envsOfFields(t *testing.T) (byField map[string][]string, all []string) {
 func TestIgnoredListIsComplete(t *testing.T) {
 	names := portNames(t)
 	byField, all := envsOfFields(t)
-	used := map[string]bool{}
+	// Refused at startup, so nothing else reads them.
+	used := map[string]bool{"HINDSIGHT_API_KB_STORE_EXTENSION": true, "HINDSIGHT_API_KB_INGEST_STRATEGIES": true}
 	fields := 0
 	for _, part := range []reflect.Type{reflect.TypeFor[StaticConfig](), reflect.TypeFor[BankConfig]()} {
 		for i := range part.NumField() {
@@ -136,7 +137,7 @@ func TestIgnoredListIsComplete(t *testing.T) {
 			fields++
 			// profile, graph_retriever: other things in the port have these names too. file_storage_extension: only
 			// hindsight-admin reads it, the server ignores it.
-			if slices.Contains(ForcedOff, py) || py == "profile" || py == "graph_retriever" || py == "file_storage_extension" || !names["."+f.Name] && !names[`"`+py+`"`] {
+			if py == "profile" || py == "graph_retriever" || py == "file_storage_extension" || !names["."+f.Name] && !names[`"`+py+`"`] {
 				continue
 			}
 			for _, e := range byField[f.Name] {

@@ -108,21 +108,16 @@ func TestFieldTables(t *testing.T) {
 	if conf != 70 {
 		t.Errorf("%d configurable fields, want 70", conf)
 	}
-	for _, name := range ForcedOff {
-		if _, ok := (&Config{}).Lookup(name); !ok {
-			t.Errorf("forced-off flag %s is not a field", name)
-		}
-	}
 }
 
-func TestLoadForcesFlagsOff(t *testing.T) {
+func TestLoadFlags(t *testing.T) {
 	c, err := Load([]string{"HINDSIGHT_API_ENABLE_KB=true", "HINDSIGHT_API_BASE_PATH=/hs"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	s := c.Static
-	if s.EnableKB {
-		t.Error("knowledge banks are on")
+	if !s.EnableKB {
+		t.Error("knowledge banks are off")
 	}
 	if !s.EnableFileUploadAPI || !s.EnableDocumentExportAPI || !s.EnableDocumentImportAPI {
 		t.Error("file upload, document export or import is off by default")
@@ -130,9 +125,8 @@ func TestLoadForcesFlagsOff(t *testing.T) {
 	if s.BasePath != "/hs" {
 		t.Errorf("BasePath = %q", s.BasePath)
 	}
-	p, err := Parse([]string{"HINDSIGHT_API_ENABLE_KB=true"})
-	if err != nil || !p.Static.EnableKB {
-		t.Errorf("Parse keeps the env value: %v %v", err, p)
+	if c, err = Load([]string{"HINDSIGHT_API_ENABLE_KB=false"}); err != nil || c.Static.EnableKB {
+		t.Errorf("knowledge banks turned off: %v %v", err, c)
 	}
 }
 
@@ -143,6 +137,8 @@ func TestLoadRefusals(t *testing.T) {
 		{"HINDSIGHT_API_VECTOR_INDEX_MIN_ROWS=1000000000"},
 		{"HINDSIGHT_API_TENANT_EXTENSION=" + apiKeyTenantExtension},
 		{"HINDSIGHT_API_RERANKER_PROVIDER=flashrank", "HINDSIGHT_API_ENABLE_RERANKING=false"},
+		{"HINDSIGHT_API_KB_STORE_EXTENSION=a.b:C", "HINDSIGHT_API_ENABLE_KB=false"},
+		{"HINDSIGHT_API_KB_INGEST_STRATEGIES={}"},
 		{"HINDSIGHT_API_FILE_STORAGE_EXTENSION=x.y:Z"},
 		{"HINDSIGHT_API_OPERATION_VALIDATOR_EXTENSION="},
 		{"HINDSIGHT_API_EXTERNALLY_OWNED_ROUTINES= , "},
@@ -160,6 +156,8 @@ func TestLoadRefusals(t *testing.T) {
 		{"HINDSIGHT_API_MCP_EXTENSION=a.b:C"},
 		{"HINDSIGHT_API_EXTERNALLY_OWNED_ROUTINES=banks_needing_consolidation"},
 		{"HINDSIGHT_API_KB_TEXT_EMBEDDINGS_PROVIDER=openai"},
+		{"HINDSIGHT_API_KB_STORE_EXTENSION=a.b:C"},
+		{`HINDSIGHT_API_KB_INGEST_STRATEGIES={"split": {".zip": "a.b:C"}}`},
 		{`HINDSIGHT_API_LLM_EXTRA_BODY={"t": Infinity}`},
 		{"HINDSIGHT_API_LLM_PROVIDER=anthropic", "ANTHROPIC_FEDERATION_RULE_ID=fdrl_1"},
 		{"HINDSIGHT_API_DATABASE_BACKEND=Oracle"},
