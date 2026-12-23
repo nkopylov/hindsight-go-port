@@ -141,12 +141,16 @@ func splitScore(item string) (armScore, error) {
 	return armScore{name, v}, err
 }
 
-func candidates(ctx context.Context, c *tx.Conn, sql string, args []any) (found []candidate, terms []kb.KeywordTerm, err error) {
+func candidates(ctx context.Context, c *tx.Conn, sql string, args []any) (found []*candidate, terms []kb.KeywordTerm, err error) {
 	rows, err := c.Query(ctx, sql, args...)
 	if err != nil {
 		return nil, nil, err
 	}
 	defer rows.Close()
+	var r candidate
+	var arms, extra []string
+	dest := append([]any{nil, nil}, docDest(&r.document)...)
+	dest = append(append(dest, passageDest(&r.passage)...), &r.similarity, &r.keyword, &arms, &extra)
 	bank := false
 	for rows.Next() {
 		if !bank {
@@ -165,14 +169,12 @@ func candidates(ctx context.Context, c *tx.Conn, sql string, args []any) (found 
 		if rows.RawValues()[2] == nil {
 			continue
 		}
-		var r candidate
-		var arms, extra []string
-		dest := append([]any{nil, nil}, docDest(&r.document)...)
-		dest = append(dest, passageDest(&r.passage)...)
-		if err := rows.Scan(append(dest, &r.similarity, &r.keyword, &arms, &extra)...); err != nil {
+		r = candidate{}
+		if err := rows.Scan(dest...); err != nil {
 			return nil, nil, err
 		}
 		normalizeDoc(&r.document)
+		r.found = make([]armScore, 0, len(arms))
 		for _, a := range arms {
 			s, err := splitScore(a)
 			if err != nil {
@@ -180,7 +182,7 @@ func candidates(ctx context.Context, c *tx.Conn, sql string, args []any) (found 
 			}
 			r.found = append(r.found, s)
 		}
-		r.roles = map[string][]float64{}
+		r.roles = make(map[string][]float64, len(extra))
 		for _, e := range extra {
 			s, err := splitScore(e)
 			if err != nil {
@@ -188,7 +190,8 @@ func candidates(ctx context.Context, c *tx.Conn, sql string, args []any) (found 
 			}
 			r.roles[s.arm] = append(r.roles[s.arm], s.score)
 		}
-		found = append(found, r)
+		row := r
+		found = append(found, &row)
 	}
 	if err := rows.Err(); err != nil {
 		return nil, nil, err
@@ -198,13 +201,13 @@ func candidates(ctx context.Context, c *tx.Conn, sql string, args []any) (found 
 	}
 	// The statement returns rows in its plan's order; every later sort is stable, so ties go to the
 	// earlier passage.
-	slices.SortFunc(found, func(a, b candidate) int {
+	slices.SortFunc(found, func(a, b *candidate) int {
 		return cmp.Or(cmp.Compare(a.document.ID, b.document.ID), cmp.Compare(a.passage.Index, b.passage.Index))
 	})
 	return found, terms, nil
 }
 
-func traceArms(t *kb.SearchTrace, found []candidate) {
+func traceArms(t *kb.SearchTrace, found []*candidate) {
 	if t.Arms == nil {
 		t.Arms = map[string][]kb.ArmHit{}
 	}
@@ -219,7 +222,7 @@ func traceArms(t *kb.SearchTrace, found []candidate) {
 }
 
 // rescoreSentences adds the best sentence vector of each page in top to its roles.
-func (s *Store) rescoreSentences(ctx context.Context, c *tx.Conn, bankID, vector string, dimension int, found []candidate, top []int) error {
+func (s *Store) rescoreSentences(ctx context.Context, c *tx.Conn, bankID, vector string, dimension int, found []*candidate, top []int) error {
 	ids, idx := make([]string, len(top)), make([]int32, len(top))
 	at := make(map[kb.PassageRef]int, len(top))
 	for i, t := range top {
@@ -298,7 +301,11 @@ func (s *Store) Search(ctx context.Context, bankID string, q kb.Search) (kb.Sear
 				first[i] = PageScore(found[i].similarity, found[i].roles, q.TextWeight)
 			}
 		}
-		hits := scoreHits(found, first, q.KeywordWeight)
+		most := q.TopK
+		if q.Trace != nil {
+			most = n
+		}
+		hits := scoreHits(found, first, q.KeywordWeight, most)
 		if q.Trace != nil {
 			q.Trace.Scored = hits
 		}
@@ -323,7 +330,8 @@ func (s *Store) Search(ctx context.Context, bankID string, q kb.Search) (kb.Sear
 	return out, err
 }
 
-func scoreHits(found []candidate, first []float64, keywordWeight float64) []kb.SearchHit {
+// scoreHits is the most best hits.
+func scoreHits(found []*candidate, first []float64, keywordWeight float64, most int) []kb.SearchHit {
 	n := len(found)
 	ids, keyword, hasText := make([]string, n), make([]float64, n), make([]bool, n)
 	for i, r := range found {
@@ -332,8 +340,14 @@ func scoreHits(found []candidate, first []float64, keywordWeight float64) []kb.S
 	}
 	dense := WithDocumentPrior(ids, first)
 	scores := FuseKeyword(dense, keyword, keywordWeight, hasText)
-	hits := make([]kb.SearchHit, n)
-	for i, r := range found {
+	order := make([]int, n)
+	for i := range order {
+		order[i] = i
+	}
+	slices.SortStableFunc(order, func(a, b int) int { return cmp.Compare(scores[b], scores[a]) })
+	hits := make([]kb.SearchHit, max(0, min(n, most)))
+	for at, i := range order[:len(hits)] {
+		r := found[i]
 		foundBy := map[string]bool{}
 		for _, a := range r.found {
 			foundBy[a.arm] = true
@@ -342,11 +356,10 @@ func scoreHits(found []candidate, first []float64, keywordWeight float64) []kb.S
 		for role, v := range r.roles {
 			roles[role] = maxOf(v[0], v[1:]...)
 		}
-		hits[i] = kb.SearchHit{Passage: r.passage, Document: r.document, Score: scores[i], Explain: &kb.ScoreExplain{
+		hits[at] = kb.SearchHit{Passage: r.passage, Document: r.document, Score: scores[i], Explain: &kb.ScoreExplain{
 			FoundBy: slices.Sorted(maps.Keys(foundBy)), Similarity: r.similarity, Roles: roles,
 			PassageScore: first[i], WithDocument: dense[i], Keyword: r.keyword,
 		}}
 	}
-	slices.SortStableFunc(hits, func(a, b kb.SearchHit) int { return cmp.Compare(b.Score, a.Score) })
 	return hits
 }
