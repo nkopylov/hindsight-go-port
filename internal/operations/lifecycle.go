@@ -89,7 +89,7 @@ func markFailed(ctx context.Context, e *engine.Engine, operationID, errorMessage
 		var got string
 		err = c.QueryRow(ctx, `
                         UPDATE `+table+`
-                        SET status = 'failed', error_message = $2, updated_at = NOW()
+                        SET status = 'failed', error_message = $2, updated_at = NOW(), completed_at = NOW()
                         WHERE operation_id = $1 AND status <> 'cancelled'
                         RETURNING operation_id
                         `, id.String(), truncated).Scan(&got)

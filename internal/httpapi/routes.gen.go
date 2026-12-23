@@ -633,7 +633,7 @@ var Routes = []Route{
 		Path: "/v1/default/banks/{bank_id}/attachments/{attachment_id}", Template: "/v1/default/banks/{bank_id}/attachments/{attachment_id}", Regex: "^/v1/default/banks/(?P<bank_id>[^/]+)/attachments/(?P<attachment_id>[^/]+)$", InSchema: true, StatusCode: 0,
 		ResponseModel: "", BodyModel: "", Query: nil, PathParams: []string{"attachment_id", "bank_id"},
 		Body: nil, HasBodyModel: false, ReportsUnknown: true, Admission: "", Precheck: "",
-		Phase: "deferred", Status: "deferred-404"},
+		Phase: "8", Status: "implemented"},
 	{Index: 126, Kind: "UnknownParamsRoute", Name: "api_download_file", OperationID: "download_file", Methods: []string{"GET"}, Allow: "GET",
 		Path: "/v1/default/files/download/{key:path}", Template: "/v1/default/files/download/{key}", Regex: "^/v1/default/files/download/(?P<key>.*)$", InSchema: true, StatusCode: 0,
 		ResponseModel: "", BodyModel: "", Query: nil, PathParams: []string{"key"},

@@ -111,7 +111,7 @@ POST	/v1/default/banks/{bank_id}/document-transfer	later	implemented
 POST	/v1/default/banks/{bank_id}/transfer/export	later	implemented
 POST	/v1/default/banks/{bank_id}/transfer/import	later	implemented
 POST	/v1/default/banks/{bank_id}/clone	later	implemented
-GET	/v1/default/banks/{bank_id}/attachments/{attachment_id}	deferred	deferred-404
+GET	/v1/default/banks/{bank_id}/attachments/{attachment_id}	8	implemented
 GET	/v1/default/files/download/{key:path}	later	implemented
 GET	/v1/bank-template-schema	1	implemented
 DELETE	/v1/default/banks/{bank_id}/observations	4	implemented

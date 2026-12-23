@@ -143,6 +143,9 @@ func TestGoldenSQLTerminalWrites(t *testing.T) {
 			}
 			for i, w := range want {
 				g := got[i]
+				if c.name == "mark_failed_parent_failed" && i == 4 { // P2-FC-8
+					w.SQL = strings.Replace(w.SQL, "updated_at = now()", "updated_at = now(), completed_at = now()", 1)
+				}
 				if gs, ws := collapse(strings.ReplaceAll(g.SQL, table, "async_operations")), collapse(w.SQL); gs != ws {
 					t.Errorf("statement %d SQL:\n go     %s\n golden %s", i+1, gs, ws)
 				}

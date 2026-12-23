@@ -124,7 +124,7 @@ index	method	path	handler	operation_id	in_schema	status_code	response_model	phas
 122	POST	/v1/default/banks/{bank_id}/transfer/export	api_bank_transfer_export	export_bank_transfer	true	202	BankTransferSubmitResponse	later	implemented
 123	POST	/v1/default/banks/{bank_id}/transfer/import	api_bank_transfer_import	import_bank_transfer	true	202	BankTransferSubmitResponse	later	implemented
 124	POST	/v1/default/banks/{bank_id}/clone	api_clone_bank	clone_bank	true	202	BankTransferSubmitResponse	later	implemented
-125	GET	/v1/default/banks/{bank_id}/attachments/{attachment_id}	api_get_bank_attachment	get_bank_attachment	true	200		deferred	deferred-404
+125	GET	/v1/default/banks/{bank_id}/attachments/{attachment_id}	api_get_bank_attachment	get_bank_attachment	true	200		8	implemented
 126	GET	/v1/default/files/download/{key:path}	api_download_file	download_file	true	200		later	implemented
 127	GET	/v1/bank-template-schema	api_get_bank_template_schema	get_bank_template_schema	true	200		1	implemented
 128	DELETE	/v1/default/banks/{bank_id}/observations	api_clear_observations	clear_observations	true	200	DeleteResponse	4	implemented

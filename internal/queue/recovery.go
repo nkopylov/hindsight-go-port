@@ -365,7 +365,7 @@ func ReconcileOrphanedParentsCounted(ctx context.Context, p *pool.Pool, table st
 			case anyFailed:
 				_, err = c.Exec(ctx, `
                                 UPDATE `+table+`
-                                SET status = 'failed', error_message = $2, updated_at = now()
+                                SET status = 'failed', error_message = $2, updated_at = now(), completed_at = now()
                                 WHERE operation_id = $1
                                 `, pr.id.String(), operations.SummariseChildErrorMessages(siblings))
 			default:

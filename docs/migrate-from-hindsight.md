@@ -299,6 +299,10 @@ These are reported and are still open upstream at 1.4.1. The port behaves differ
 | When a reply of the model is too long and the text is split, causal links point at the wrong facts ([#7777](https://github.com/hindsightai/hindsight/issues/7777)) | they point at the right ones |
 | `retain.completed` is sent several times for one changed document, even if storing it then fails ([#7778](https://github.com/hindsightai/hindsight/issues/7778)) | sent once, when the document is stored |
 | One malformed entry in a consolidation reply rejects the whole reply and repeats the calls ([#7780](https://github.com/hindsightai/hindsight/issues/7780)) | only that entry is dropped |
+| A failed operation has no end time, so the web UI shows a duration that keeps growing ([#7855](https://github.com/hindsightai/hindsight/issues/7855)) | the end time is set |
+| `hindsight-admin rename-bank` deletes the stored files of a knowledge bank ([#7807](https://github.com/hindsightai/hindsight/issues/7807)) | they move with the bank |
+| `hindsight-admin reembed`, killed at one point of a second run, later reports `already swapped` and keeps the old vectors ([#7856](https://github.com/hindsightai/hindsight/issues/7856)) | the next run embeds everything |
+| With `gemini-embedding-2` on Vertex AI, a knowledge bank fails on a document of more than one passage ([#7854](https://github.com/hindsightai/hindsight/issues/7854)) | every passage is sent on its own |
 
 Data that Hindsight already stored this way is not repaired. Hindsight before 1.4.1 also lost most facts of a text over
 10,000 tokens sent with `async: true` and no `document_id` ([#7782](https://github.com/hindsightai/hindsight/issues/7782)). If you have sent long texts without a `document_id`,

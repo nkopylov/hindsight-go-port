@@ -94,9 +94,9 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
   those of the Python runtime and of features not ported
   ([the list](docs/migrate-from-hindsight.md#metrics-and-logs)). JSON logs have the original's fields, but the texts
   of log lines differ. There is no OpenTelemetry tracing. MCP error texts and SSE framing come from the Go MCP SDK.
-- **Fixed here, still open upstream.** Seven bugs of the original, two of which lose data without an error: long texts
-  queued without a `document_id` lose most of their facts, and a large synchronous retain of several documents loses
-  appended text or keeps outdated facts. [The list](docs/migrate-from-hindsight.md#bugs-of-hindsight-that-are-fixed-here).
+- **Fixed here, still open upstream.** Eight bugs of the original, two of which lose data without an error: a large
+  synchronous retain of several documents loses appended text or keeps outdated facts, and `rename-bank` deletes the
+  files of a knowledge bank. [The list](docs/migrate-from-hindsight.md#bugs-of-hindsight-that-are-fixed-here).
 - **Platforms.** Linux and macOS, amd64 and arm64. No Windows build.
 
 ## Quick start
