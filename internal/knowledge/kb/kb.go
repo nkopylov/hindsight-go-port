@@ -143,13 +143,15 @@ type KeywordTerm struct {
 	IDF  float64
 }
 
-// SearchTrace is filled by Store.Search when given. Arms has the keys vector, extra_vectors, keyword, document.
+// SearchTrace is filled by Store.Search when given. Arms has the keys vector, extra_vectors, keyword, document;
+// Seconds adds up the time of store.candidates_sql, store.score, store.sentences_sql and store.context_sql.
 type SearchTrace struct {
 	Candidates    int
 	KeywordWeight float64
 	KeywordTerms  []KeywordTerm
 	Arms          map[string][]ArmHit
 	Scored        []SearchHit
+	Seconds       map[string]float64
 }
 
 // PassageRef names one passage.

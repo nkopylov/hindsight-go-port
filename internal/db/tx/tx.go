@@ -59,6 +59,13 @@ func (c *Conn) Query(ctx context.Context, sql string, args ...any) (pgx.Rows, er
 	return &boundRows{Rows: rows, cancel: cancel}, nil
 }
 
+// SendBatch sends b as one pipeline and discards its results.
+func (c *Conn) SendBatch(ctx context.Context, b *pgx.Batch) error {
+	ctx, cancel := c.bound(ctx)
+	defer cancel()
+	return c.raw.SendBatch(ctx, b).Close()
+}
+
 // QueryRow runs a query expected to return at most one row.
 func (c *Conn) QueryRow(ctx context.Context, sql string, args ...any) pgx.Row {
 	rows, err := c.Query(ctx, sql, args...)

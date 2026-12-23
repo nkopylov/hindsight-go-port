@@ -1,0 +1,13 @@
+{
+ "pixels": 512,
+ "bands": true,
+ "drafts": [
+  {
+   "text": "Opens without a password",
+   "embed_text": "Opens without a password",
+   "mime": "image/png",
+   "page": 1,
+   "same": false
+  }
+ ]
+}

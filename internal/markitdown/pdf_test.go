@@ -10,7 +10,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/klippa-app/go-pdfium"
+
 	hsclock "github.com/nkopylov/hindsight-go-port/internal/clock"
+	"github.com/nkopylov/hindsight-go-port/internal/pdfpool"
 )
 
 // onePage is a PDF whose only page has the content, compressed.
@@ -109,7 +112,7 @@ func TestPDFScatteredText(t *testing.T) {
 }
 
 func TestPDFStopsAtTheDeadline(t *testing.T) {
-	if _, err := pdfPool(); err != nil {
+	if err := pdfpool.Run(context.Background(), time.Minute, func(pdfium.Pdfium) error { return nil }); err != nil {
 		t.Fatal(err)
 	}
 	data := onePage(t, func(write func(string)) {

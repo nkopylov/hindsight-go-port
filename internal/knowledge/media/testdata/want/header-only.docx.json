@@ -1,0 +1,13 @@
+{
+ "pixels": 512,
+ "bands": true,
+ "drafts": [
+  {
+   "text": "Letterhead of Acme\nPage 1",
+   "embed_text": null,
+   "mime": null,
+   "page": null,
+   "same": false
+  }
+ ]
+}

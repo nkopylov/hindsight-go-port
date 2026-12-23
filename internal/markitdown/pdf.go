@@ -2,15 +2,12 @@ package markitdown
 
 import (
 	"bytes"
-	"context"
 	"errors"
 	"fmt"
-	"io"
 	"math"
 	"regexp"
 	"slices"
 	"strings"
-	"sync"
 	"unicode/utf8"
 
 	"github.com/klippa-app/go-pdfium"
@@ -18,10 +15,8 @@ import (
 	pdferrors "github.com/klippa-app/go-pdfium/errors"
 	"github.com/klippa-app/go-pdfium/references"
 	"github.com/klippa-app/go-pdfium/requests"
-	"github.com/klippa-app/go-pdfium/webassembly"
-	"github.com/tetratelabs/wazero"
-	"github.com/tetratelabs/wazero/api"
-	"github.com/tetratelabs/wazero/experimental"
+
+	"github.com/nkopylov/hindsight-go-port/internal/pdfpool"
 )
 
 const (
@@ -29,24 +24,7 @@ const (
 	pdfPageChars   = 100_000
 	pdfTotalChars  = 2_000_000
 	pdfOutputChars = 10_000_000
-	// pdfMemoryPages is 512 MiB in pages of 64 KiB, for one file.
-	pdfMemoryPages = 8_192
-	pdfAtOnce      = 2
 )
-
-// pdfPool compiles PDFium at the first PDF. The module gets no file system.
-var pdfPool = sync.OnceValues(func() (pdfium.Pool, error) {
-	return webassembly.Init(webassembly.Config{
-		MaxTotal: pdfAtOnce,
-		FSConfig: wazero.NewFSConfig(),
-		RuntimeConfig: wazero.NewRuntimeConfig().
-			WithCoreFeatures(api.CoreFeaturesV2 | experimental.CoreFeaturesExceptionHandling).
-			WithCloseOnContextDone(true).
-			WithMemoryLimitPages(pdfMemoryPages),
-		Stdout: io.Discard,
-		Stderr: io.Discard,
-	})
-})
 
 func isPDF(_ *job, f file) bool {
 	return (f.ext == ".pdf" || strings.HasPrefix(f.mime, "application/pdf") || strings.HasPrefix(f.mime, "application/x-pdf")) &&
@@ -57,27 +35,18 @@ func convertPDF(j *job, f file) (string, error) {
 	if len(f.data) > pdfInput {
 		return "", limitf("PDF input byte limit exceeded")
 	}
-	pool, err := pdfPool()
-	if err != nil {
-		return "", err
-	}
-	in, err := pool.GetInstanceWithContext(j.ctx)
-	if err != nil {
-		return "", err
-	}
-	killed := make(chan struct{})
-	stop := context.AfterFunc(j.ctx, func() {
-		defer close(killed)
-		_ = in.Kill()
+	var text string
+	err := pdfpool.Run(j.ctx, convertTime, func(in pdfium.Pdfium) (err error) {
+		text, err = readPDF(in, f)
+		return err
 	})
-	defer func() {
-		if stop() {
-			_ = in.Close()
-		} else {
-			<-killed
-		}
-	}()
+	if err != nil {
+		return "", err
+	}
+	return text, nil
+}
 
+func readPDF(in pdfium.Pdfium, f file) (string, error) {
 	opened, err := in.OpenDocument(&requests.OpenDocument{File: &f.data})
 	if errors.Is(err, pdferrors.ErrPassword) {
 		return "", errors.New("the PDF is protected by a password")
