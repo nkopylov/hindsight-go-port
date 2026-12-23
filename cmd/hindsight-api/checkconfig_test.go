@@ -161,9 +161,9 @@ func TestCheckConfigReadsDotenvLikeStart(t *testing.T) {
 
 func TestCheckConfigNamesIgnoredSettings(t *testing.T) {
 	prod := filepath.Join("..", "..", "testdata", "prod.env")
-	extra := writeFile(t, filepath.Join(t.TempDir(), "x.env"), "HINDSIGHT_API_OTEL_EXPORTER_OTLP_HEADERS=secret-header\n")
+	extra := writeFile(t, filepath.Join(t.TempDir(), "x.env"), "HINDSIGHT_API_LLM_HTTP_LOG_LEVEL=secret-level\n")
 	code, out := checkConfig(t, "--env-file", prod, "--env-file", extra)
-	if code != 0 || !strings.Contains(out, "warning: HINDSIGHT_API_OTEL_EXPORTER_OTLP_HEADERS set without effect") || strings.Contains(out, "secret-header") {
+	if code != 0 || !strings.Contains(out, "warning: HINDSIGHT_API_LLM_HTTP_LOG_LEVEL set without effect") || strings.Contains(out, "secret-level") {
 		t.Errorf("exit %d\n%s", code, out)
 	}
 }

@@ -45,23 +45,23 @@ func TestStartReadsDotenv(t *testing.T) {
 	if err := os.Mkdir(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	writeFile(t, filepath.Join(root, ".env"), "HINDSIGHT_API_LLM_PROVIDER=nope\nHINDSIGHT_API_OTEL_SERVICE_NAME=hidden\n")
+	writeFile(t, filepath.Join(root, ".env"), "HINDSIGHT_API_LLM_PROVIDER=nope\nHINDSIGHT_API_LLM_HTTP_LOG_LEVEL=hidden\n")
 	for _, args := range [][]string{nil, {"worker"}} {
 		out, err := runMain(t, dir, "hindsight-api", args, noDatabase)
 		if err == nil {
 			t.Fatalf("%v: started\n%s", args, out)
 		}
-		for _, want := range []string{"level=WARN", filepath.Join(filepath.Base(root), ".env") + ": sets 2 variable(s) (HINDSIGHT_API_LLM_PROVIDER, HINDSIGHT_API_OTEL_SERVICE_NAME)",
+		for _, want := range []string{"level=WARN", filepath.Join(filepath.Base(root), ".env") + ": sets 2 variable(s) (HINDSIGHT_API_LLM_PROVIDER, HINDSIGHT_API_LLM_HTTP_LOG_LEVEL)",
 			"it replaces these values of the environment: HINDSIGHT_API_LLM_PROVIDER", "Invalid LLM provider: nope"} {
 			if !strings.Contains(out, want) {
 				t.Errorf("%v: output lacks %q:\n%s", args, want, out)
 			}
 		}
 	}
-	writeFile(t, filepath.Join(root, ".env"), "HINDSIGHT_API_OTEL_SERVICE_NAME=hidden\nHINDSIGHT_API_LLM_PROVIDER=mock\n")
+	writeFile(t, filepath.Join(root, ".env"), "HINDSIGHT_API_LLM_HTTP_LOG_LEVEL=hidden\nHINDSIGHT_API_LLM_PROVIDER=mock\n")
 	for _, args := range [][]string{nil, {"worker"}} {
 		out, _ := runMain(t, dir, "hindsight-api", args, noDatabase)
-		if !strings.Contains(out, "HINDSIGHT_API_OTEL_SERVICE_NAME set without effect") || strings.Contains(out, "hidden") {
+		if !strings.Contains(out, "HINDSIGHT_API_LLM_HTTP_LOG_LEVEL set without effect") || strings.Contains(out, "hidden") {
 			t.Errorf("%v: %s", args, out)
 		}
 	}

@@ -52,6 +52,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/queue"
 	"github.com/nkopylov/hindsight-go-port/internal/rerank"
 	storepg "github.com/nkopylov/hindsight-go-port/internal/store/pg"
+	"github.com/nkopylov/hindsight-go-port/internal/tracing"
 	"github.com/nkopylov/hindsight-go-port/internal/version"
 	"github.com/nkopylov/hindsight-go-port/internal/webhooks"
 	"github.com/nkopylov/hindsight-go-port/internal/worker"
@@ -226,6 +227,9 @@ func run(args, environ []string, stderr io.Writer) int {
 	defer stop()
 	reg := metrics.NewWith(metrics.FromConfig(metrics.ServiceAPI, &cfg.Static))
 	metrics.SetDefault(reg)
+	getenv := func(name string) string { return lastValue(environ, name) }
+	traced := tracing.Init(&cfg.Static, "hindsight-api", getenv, clk)
+	defer tracing.Shutdown()
 	eng, emb, ce, pg, err := startEngine(ctx, cfg, environ, auth, clk)
 	if err != nil {
 		slog.Error("Application startup failed", "error", err)
@@ -254,6 +258,9 @@ func run(args, environ []string, stderr io.Writer) int {
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return exitStartup
+	}
+	if traced {
+		h = middleware.Tracing(srv.SpanLabel, h)
 	}
 	poller, pollDone, err := startWorker(ctx, eng, &cfg.Static, srv, allow, uniform)
 	if err != nil {

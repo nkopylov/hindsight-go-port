@@ -13,7 +13,7 @@ import (
 // TestJSONLog: every log line of the server and the worker is JSON on stdout, the one about .env included.
 func TestJSONLog(t *testing.T) {
 	dir := t.TempDir()
-	writeFile(t, filepath.Join(dir, ".env"), "HINDSIGHT_API_LOG_FORMAT=JSON\nHINDSIGHT_API_OTEL_SERVICE_NAME=x\n")
+	writeFile(t, filepath.Join(dir, ".env"), "HINDSIGHT_API_LOG_FORMAT=JSON\nHINDSIGHT_API_LLM_HTTP_LOG_LEVEL=x\n")
 	for _, args := range [][]string{nil, {"worker"}} {
 		cmd := exec.Command(os.Args[0], args...)
 		cmd.Args[0] = "hindsight-api"

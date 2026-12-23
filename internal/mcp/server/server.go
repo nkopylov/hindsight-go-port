@@ -21,6 +21,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/mcp/catalog"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/tracing"
 )
 
 // Endpoint is the MCP server a request reaches.
@@ -116,6 +117,8 @@ type state struct {
 	schema   *string
 	// invalidParams marks an initialize or tools/call whose params the reference refuses.
 	invalidParams bool
+	// span is the request's span, nil with tracing off; the SDK's context need not descend from the request's.
+	span *tracing.Span
 }
 
 // New builds the handler and its three MCP servers.
@@ -251,9 +254,11 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	span := h.startSpan(r2, msg)
+	defer span.End()
 	key := ids.NewHex()
 	h.mu.Lock()
-	h.states[key] = &state{endpoint: endpoint, bank: bank, rc: rc, schema: schema, invalidParams: msg.invalidParams}
+	h.states[key] = &state{endpoint: endpoint, bank: bank, rc: rc, schema: schema, invalidParams: msg.invalidParams, span: span}
 	h.mu.Unlock()
 	defer func() {
 		h.mu.Lock()
@@ -264,7 +269,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	rw := &respWriter{ResponseWriter: w, sid: r.Header.Get("Mcp-Session-Id"), method: r.Method}
 	h.handlers[endpoint].ServeHTTP(rw, r2)
-	rw.finish(msg)
+	rw.finish(msg, span)
 }
 
 // route splits a path below the prefix: /kb/{bank}/... is a knowledge bank, /{bank}/... a

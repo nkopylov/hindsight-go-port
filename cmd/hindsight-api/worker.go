@@ -30,6 +30,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/tracing"
 	"github.com/nkopylov/hindsight-go-port/internal/version"
 )
 
@@ -330,6 +331,9 @@ func runWorker(args, environ []string, stdout, stderr io.Writer) int {
 
 	cfg.Static.RunMigrationsOnStartup = false
 	reg := metrics.NewWith(metrics.FromConfig(metrics.ServiceWorker, &cfg.Static))
+	getenv := func(name string) string { return lastValue(environ, name) }
+	tracing.Init(&cfg.Static, "hindsight-worker", getenv, clk)
+	defer tracing.Shutdown()
 	eng, emb, ce, started0, err := startEngine(ctx, cfg, environ, auth, clk)
 	if err != nil {
 		slog.Error("Worker startup failed", "error", err)
@@ -419,6 +423,7 @@ func runWorker(args, environ []string, stdout, stderr io.Writer) int {
 	srv.Drain()
 	engClosed = true
 	closeWithin(eng.Close, workerEngineClose, workerCloseGrace)
+	tracing.Shutdown()
 	_, _ = fmt.Fprintln(stdout, "Worker shutdown complete")
 	return 0
 }

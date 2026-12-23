@@ -16,7 +16,6 @@ var ignored = []struct {
 		[]string{"DECISION_MODEL_*", "*_DECISION_MODEL_*", "*_USE_DECISION_MODEL", "MENTAL_MODEL_DELTA_GATE_MAX_MEMORIES"}},
 	{"there is no read replica, recall reads from the main database", []string{"READ_DATABASE_URL", "READ_DB_POOL_*"}},
 	{"there is no hook for new connections, the password in the database URL is used", []string{"DATABASE_CONNECT_HOOK"}},
-	{"there is no tracing", []string{"OTEL_*"}},
 	{"these diagnostics are not available", []string{"PROFILE", "LOOP_LAG_*", "LOOP_WATCHDOG_*", "LLM_HTTP_LOG_LEVEL", "LLM_DEBUG_DUMP_4XX",
 		"DB_ACQUIRE_WARN_THRESHOLD_MS"}},
 	{"only the local embedder and the audio and video splitters of Hindsight's Python server read it", []string{"KB_EMBEDDINGS_DEVICE",
