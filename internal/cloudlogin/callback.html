@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Signed in · Hindsight</title>
+<style>
+:root{--bg:#F3F5F9;--card:#FFFFFF;--fg:#0D1117;--muted:#525866;--border:rgba(0,0,0,.08);--ok:#00BC7D;--ring:none}
+@media (prefers-color-scheme:dark){:root{--bg:#080C17;--card:#0F1724;--fg:#DCE8FF;--muted:#6E8AAF;
+--border:rgba(100,160,255,.10);--ok:#00D492;--ring:0 0 0 1px rgba(100,160,255,.07),0 1px 3px rgba(0,0,0,.5)}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;background:var(--bg);color:var(--fg);
+font:13px/19px Inter,ui-sans-serif,system-ui,sans-serif}
+main{width:100%;max-width:448px;padding:21px;text-align:center;background:var(--card);border:1px solid var(--border);
+border-radius:16px;box-shadow:var(--ring)}
+img{display:block;margin:0 auto;height:30px}
+svg{display:block;margin:20px auto 12px;color:var(--ok)}
+h1{margin:0 0 6px;font-size:20px;font-weight:600;letter-spacing:-.01em}
+p{margin:0;color:var(--muted)}.small{margin-top:12px;font-size:12px}
+</style></head><body><main>
+<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+<h1>{heading}</h1><p>{body}</p><p class="small">You can close this tab.</p>
+</main></body></html>
