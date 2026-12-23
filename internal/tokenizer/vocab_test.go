@@ -20,7 +20,7 @@ func TestVocabulariesAreTiktokens(t *testing.T) {
 		v := mustGet(t, name).ranks
 		h := sha256.New()
 		for r := range v.len() {
-			fmt.Fprintf(h, "%s %d\n", base64.StdEncoding.EncodeToString([]byte(v.token(r))), r)
+			_, _ = fmt.Fprintf(h, "%s %d\n", base64.StdEncoding.EncodeToString([]byte(v.token(r))), r)
 			if got, ok := v.rank(v.token(r)); !ok || got != r {
 				t.Fatalf("%s: rank(%q) = %d, %t, want %d", name, v.token(r), got, ok, r)
 			}
