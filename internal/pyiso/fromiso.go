@@ -7,7 +7,7 @@ import (
 	"unicode/utf8"
 )
 
-// FromISOFormat is datetime.fromisoformat(s) of CPython 3.12.3, including the C parser's
+// FromISOFormat is datetime.fromisoformat(s) of CPython 3.12.11, including the C parser's
 // leniencies (any separator character, "HH.f" fractions, a NUL ending the string early).
 func FromISOFormat(s string) (DateTime, error) {
 	rs := decodeChars(s)
@@ -322,6 +322,9 @@ func ymdToOrd(y, m, d int) int {
 func weekdayOf(y, m, d int) int { return (ymdToOrd(y, m, d) + 6) % 7 }
 
 func isoToYMD(year, week, wday int, d *DateTime) int {
+	if year < 1 {
+		return -4
+	}
 	if week <= 0 || week >= 53 {
 		fw := weekdayOf(year, 1, 1)
 		long := fw == 3 || (fw == 2 && isLeap(year))
@@ -342,12 +345,8 @@ func isoToYMD(year, week, wday int, d *DateTime) int {
 	return 0
 }
 
-// ordToYMD converts a day ordinal (0001-01-01 is 1). Ordinals below 1 come only from ISO year 0;
-// there CPython's arithmetic gives year 1 and a month below 1, so month 0 stands for it.
+// ordToYMD converts a day ordinal (0001-01-01 is 1).
 func ordToYMD(ord int) (int, int, int) {
-	if ord < 1 {
-		return 1, 0, 0
-	}
 	const di4y, di100y, di400y = 1461, 36524, 146097
 	n := ord - 1
 	n400, n := n/di400y, n%di400y
