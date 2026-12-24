@@ -66,7 +66,7 @@ behaviour inside and takes the same settings.
 - [x] The setting that names Hindsight's built-in memory defense no longer stops the start.
 - [x] An API key per user, each with a Postgres schema of their own (`static-keys-tenant`).
 - [ ] Keys that see and write only some tags of a bank.
-- [ ] Sign-in with Supabase (`supabase-tenant`).
+- [x] Sign-in with Supabase (`supabase-tenant`).
 
 ## When someone asks
 

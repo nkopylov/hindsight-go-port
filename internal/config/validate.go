@@ -266,7 +266,8 @@ const (
 // builtInExtensions are the extensions of Hindsight that this server has itself, by the variable that names them.
 var builtInExtensions = map[string][]string{
 	"HINDSIGHT_API_TENANT_EXTENSION": {apiKeyTenantExtension, defaultTenantExtension,
-		"hindsight_ext_static_keys_tenant:StaticKeysTenantExtension", "hindsight_ext_static_keys_tenant.extension:StaticKeysTenantExtension"},
+		"hindsight_ext_static_keys_tenant:StaticKeysTenantExtension", "hindsight_ext_static_keys_tenant.extension:StaticKeysTenantExtension",
+		"hindsight_ext_supabase_tenant:SupabaseTenantExtension", "hindsight_ext_supabase_tenant.extension:SupabaseTenantExtension"},
 	"HINDSIGHT_API_MEMORY_DEFENSE_EXTENSION": {"hindsight_api.extensions.builtin.memory_defense_regex:MemoryDefenseRegexExtension"},
 	envLLMRequestExtension:                   bankLLMRouting,
 }

@@ -1,5 +1,5 @@
 // Package apikey is tenant authentication: no authentication (the default), one API key from
-// HINDSIGHT_API_TENANT_API_KEY or keys per user, selected by HINDSIGHT_API_TENANT_EXTENSION.
+// HINDSIGHT_API_TENANT_API_KEY, keys per user or Supabase tokens, selected by HINDSIGHT_API_TENANT_EXTENSION.
 package apikey
 
 import (
@@ -40,6 +40,15 @@ type Tenant struct{ Schema, ID string }
 type Authenticator interface {
 	Authenticate(ctx context.Context, apiKey *string) (Caller, error)
 	Tenants() []Tenant
+}
+
+// PerUser reports whether a gives every user a schema of their own.
+func PerUser(a Authenticator) bool {
+	switch a.(type) {
+	case *StaticKeys, *Supabase:
+		return true
+	}
+	return false
 }
 
 type callerKey struct{}
@@ -107,6 +116,12 @@ func FromEnv(environ []string, schema string) (Authenticator, error) {
 		s, err := newStaticKeys(cfg)
 		if err != nil {
 			return nil, &LoadError{Msg: "Failed to instantiate extension 'StaticKeysTenantExtension': " + err.Error()}
+		}
+		return s, nil
+	case supabaseExtension[0], supabaseExtension[1]:
+		s, err := newSupabase(cfg)
+		if err != nil {
+			return nil, &LoadError{Msg: "Failed to instantiate extension 'SupabaseTenantExtension': " + err.Error()}
 		}
 		return s, nil
 	}

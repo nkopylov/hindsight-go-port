@@ -23,11 +23,14 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/jackc/pgx/v5"
+
 	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/consolidation"
+	"github.com/nkopylov/hindsight-go-port/internal/db/dburl"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pg0"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/db/schema"
@@ -526,6 +529,12 @@ func without(allow *queue.Allow, typ string) *queue.Allow {
 // under the model-init timeout, then the schema, the pool and the engine.
 func startEngine(ctx context.Context, cfg *config.Config, environ []string, auth apikey.Authenticator, clk clock.Clock) (*engine.Engine, *embeddings.Client, *rerank.CrossEncoder, *pg0.Instance, error) {
 	s := &cfg.Static
+	supabase, _ := auth.(*apikey.Supabase)
+	if supabase != nil {
+		if err := supabase.Start(ctx); err != nil {
+			return nil, nil, nil, nil, err
+		}
+	}
 	timeout := time.Duration(s.ModelInitTimeout * float64(time.Second))
 	ictx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
@@ -573,6 +582,13 @@ func startEngine(ctx context.Context, cfg *config.Config, environ []string, auth
 				opts.Schemas = append(opts.Schemas, t.Schema)
 			}
 		}
+		if supabase != nil {
+			var err error
+			if opts.Schemas, err = userSchemas(ctx, supabase, schema.URL(s, uri), opts.Schemas); err != nil {
+				stopPg0(started)
+				return nil, nil, nil, nil, err
+			}
+		}
 	}
 	actions, err := schema.Startup(ctx, schema.URL(s, uri), opts)
 	if err != nil {
@@ -585,6 +601,16 @@ func startEngine(ctx context.Context, cfg *config.Config, environ []string, auth
 		stopPg0(started)
 		return nil, nil, nil, nil, err
 	}
+	if supabase != nil {
+		supabase.Follow(func(ctx context.Context) ([]string, error) {
+			c, err := p.Acquire(ctx)
+			if err != nil {
+				return nil, err
+			}
+			defer c.Release()
+			return supabase.Schemas(ctx, c)
+		})
+	}
 	eng := engine.New(cfg, p, auth, clk)
 	eng.Provision = func(ctx context.Context, name string) error {
 		o := opts
@@ -593,6 +619,19 @@ func startEngine(ctx context.Context, cfg *config.Config, environ []string, auth
 		return err
 	}
 	return eng, emb, ce, started, nil
+}
+
+func userSchemas(ctx context.Context, s *apikey.Supabase, url string, names []string) ([]string, error) {
+	libpq, err := dburl.ToLibpqURL(url)
+	if err != nil {
+		return nil, err
+	}
+	conn, err := pgx.Connect(ctx, libpq)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = conn.Close(context.WithoutCancel(ctx)) }()
+	return s.Schemas(ctx, conn, names...)
 }
 
 type startupError struct{ msg string }
