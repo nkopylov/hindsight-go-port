@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// maxFootprint bounds the live heap the two vocabularies add.
+// maxFootprint bounds the live heap the vocabularies of OpenAI add.
 const maxFootprint = 4 << 20
 
 func liveHeap() (live, allocated uint64) {
@@ -18,7 +18,7 @@ func liveHeap() (live, allocated uint64) {
 
 func TestTokenizerFootprint(t *testing.T) {
 	var total uint64
-	for _, name := range supported {
+	for _, name := range []string{"o200k_base", "cl100k_base"} {
 		if encodings[name].enc != nil {
 			t.Skipf("%s already loaded in this test binary: run with -run TestTokenizerFootprint alone", name)
 		}

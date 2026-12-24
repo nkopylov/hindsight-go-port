@@ -15,6 +15,15 @@ Copyright (c) 2025 Vectorize AI, Inc. Licensed under the MIT License
 model weights (hs-date-1) and holiday table unchanged. Copyright (c) 2026 Vectorize AI, Inc. Licensed under the
 MIT License (full text in `third_party/text2date/LICENSE`).
 
+## toktok and the Qwen vocabulary
+
+`internal/tokenizer/jev.go` is a Go port of the Jev estimate of toktok 0.5.0
+(https://crates.io/crates/toktok-rs). Copyright (c) 2026 Vectorize. MIT License.
+
+`internal/tokenizer/vocab/qwen35.bin.gz` holds the tokens and merges of Qwen3.5's tokenizer
+(https://huggingface.co/Qwen) in another file layout. Copyright (c) Alibaba Cloud. Apache License 2.0
+(https://www.apache.org/licenses/LICENSE-2.0).
+
 ## Local models
 
 The server downloads `BAAI/bge-small-en-v1.5` (https://huggingface.co/BAAI/bge-small-en-v1.5) and

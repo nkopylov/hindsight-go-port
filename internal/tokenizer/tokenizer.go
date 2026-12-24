@@ -1,12 +1,15 @@
-// Package tokenizer counts and truncates text in the o200k_base and cl100k_base BPE
-// vocabularies, with no special-token handling.
+// Package tokenizer counts and truncates text in the BPE vocabularies of OpenAI and Qwen, with no
+// special-token handling, and estimates TypeSafe's Jev, which publishes no tokenizer.
 package tokenizer
 
 import (
 	"math"
+	"slices"
 	"strings"
 	"sync"
 	"unicode/utf8"
+
+	"golang.org/x/text/unicode/norm"
 
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 )
@@ -14,14 +17,20 @@ import (
 // Default is the encoding of HINDSIGHT_API_TOKENIZER_ENCODING when unset.
 const Default = "o200k_base"
 
-var supported = []string{"o200k_base", "cl100k_base"}
+// Jev is an upper bound of the token count of TypeSafe's Jev, not a vocabulary.
+const Jev = "jev"
+
+var supported = []string{"o200k_base", "cl100k_base", "o200k_harmony", "qwen3.5", "hs-decide-1-flash"}
 
 // UnknownEncodingError reports an encoding name the port does not bundle.
-type UnknownEncodingError struct{ Name string }
+type UnknownEncodingError struct {
+	Name      string
+	available []string
+}
 
 func (e *UnknownEncodingError) Error() string {
 	name, _ := pyfmt.Repr(e.Name)
-	return "Unknown tokenizer encoding " + name + ". Available: " + strings.Join(supported, ", ") + "."
+	return "Unknown tokenizer encoding " + name + ". Available: " + strings.Join(e.available, ", ") + "."
 }
 
 // Encoding is a loaded vocabulary, safe for concurrent use.
@@ -29,6 +38,9 @@ type Encoding struct {
 	name  string
 	ranks *vocab
 	split func(s string, i int) int
+	// nfc: the model reads normalized text, so a truncation starts from it.
+	nfc bool
+	jev bool
 }
 
 type loaded struct {
@@ -36,16 +48,30 @@ type loaded struct {
 	enc  *Encoding
 }
 
-var encodings = map[string]*loaded{"o200k_base": {}, "cl100k_base": {}}
+var encodings = map[string]*loaded{"o200k_base": {}, "cl100k_base": {}, "o200k_harmony": {}, "qwen3.5": {},
+	"hs-decide-1-flash": {}, Jev: {}}
 
 // Get returns the named encoding, loading its embedded vocabulary on first use.
 func Get(name string) (*Encoding, error) {
+	if name == Jev {
+		return nil, &UnknownEncodingError{Name: name, available: supported}
+	}
+	enc, err := GetModel(name)
+	if err != nil {
+		return nil, &UnknownEncodingError{Name: name, available: supported}
+	}
+	return enc, nil
+}
+
+// GetModel is Get, with Jev among the names: for a budget in one model's own tokens.
+func GetModel(name string) (*Encoding, error) {
 	l, ok := encodings[name]
 	if !ok {
-		return nil, &UnknownEncodingError{Name: name}
+		return nil, &UnknownEncodingError{Name: name, available: append(slices.Clone(supported), Jev)}
 	}
 	l.once.Do(func() {
-		l.enc = &Encoding{name: name, ranks: newVocab(vocabularies[name]), split: splitters[name]}
+		l.enc = &Encoding{name: name, ranks: vocabularies[name](), split: splitters[name], jev: name == Jev,
+			nfc: name == "qwen3.5" || name == "hs-decide-1-flash"}
 	})
 	return l.enc, nil
 }
@@ -65,6 +91,9 @@ func (e *Encoding) Name() string { return e.name }
 
 // Count returns the number of tokens in text.
 func (e *Encoding) Count(text string) int {
+	if e.jev {
+		return e.jevCount(normalize(text))
+	}
 	n := 0
 	e.encode(normalize(text), func(int) { n++ })
 	return n
@@ -95,24 +124,31 @@ func (e *Encoding) TruncateMany(texts []string, maxTokens int) []Truncation {
 
 func (e *Encoding) truncate(text string, maxTokens int, keepFitting bool) Truncation {
 	maxTokens = max(maxTokens, 0)
-	norm := normalize(text)
+	if e.nfc {
+		text = norm.NFC.String(text)
+	}
+	valid := normalize(text)
 	n, cut := 0, 0
-	e.encode(norm, func(end int) {
-		n++
-		if n <= maxTokens {
-			cut = end
-		}
-	})
+	if e.jev {
+		n, cut = e.jevTruncate(valid, maxTokens)
+	} else {
+		e.encode(valid, func(end int) {
+			n++
+			if n <= maxTokens {
+				cut = end
+			}
+		})
+	}
 	if n <= maxTokens {
 		if keepFitting {
 			return Truncation{Text: text, OriginalTokens: n}
 		}
-		return Truncation{Text: norm, OriginalTokens: n}
+		return Truncation{Text: valid, OriginalTokens: n}
 	}
-	for cut > 0 && !utf8.RuneStart(norm[cut]) {
+	for cut > 0 && !utf8.RuneStart(valid[cut]) {
 		cut--
 	}
-	return Truncation{Text: norm[:cut], OriginalTokens: n}
+	return Truncation{Text: valid[:cut], OriginalTokens: n}
 }
 
 // encode calls emit with the end byte offset of each token of the valid UTF-8 text s.
@@ -130,7 +166,7 @@ const shortPiece = 64
 // bytePairEncode merges the lowest-ranked adjacent pair of piece, leftmost first, until no
 // pair has a rank.
 func (e *Encoding) bytePairEncode(piece string, base int, emit func(end int)) {
-	if _, ok := e.ranks.rank(piece); ok {
+	if e.ranks.whole(piece) {
 		emit(base + len(piece))
 		return
 	}
@@ -149,7 +185,7 @@ func (e *Encoding) mergeLong(piece string, base int, emit func(end int)) {
 		if j == n {
 			return -1
 		}
-		if r, ok := e.ranks.rank(piece[i:next[j]]); ok {
+		if r, ok := e.ranks.merge(piece[i:next[j]], j-i); ok {
 			return r
 		}
 		return -1
@@ -198,7 +234,7 @@ func (e *Encoding) mergeShort(piece string, base int, emit func(end int)) {
 		if i+2 > n {
 			return none
 		}
-		if r, ok := e.ranks.rank(piece[starts[i]:starts[i+2]]); ok {
+		if r, ok := e.ranks.merge(piece[starts[i]:starts[i+2]], starts[i+1]-starts[i]); ok {
 			return int32(r)
 		}
 		return none
