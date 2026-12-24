@@ -90,7 +90,7 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
   embeddings `onnx` and `litellm-sdk`, the rerankers `flashrank`, `onnx`, `jina-mlx` and
   `litellm-sdk`.
 - **Decision model.** All five providers and every operation work ([how](docs/getting-started.md#a-decision-model)). They
-  were compared with Hindsight's own code against scripted answers, not on the live services.
+  were compared with Hindsight's own code against scripted answers. Only `typesafe` was tried live, through OpenRouter.
 - **Configuration** is the original's, `.env` file included. Settings of features that are not ported have no effect:
   for example a custom file store. The server and
   `check-config` name the ones you have set.
@@ -193,7 +193,7 @@ is missing here.
 
 v0.12.0 (December 2026) follows Hindsight 1.4.1. Before each release the port is checked against the Python original:
 the same requests to both servers, the same scenarios with recorded model answers, and upstream's own system tests and
-SDK test suites. Of the 572 system tests of 1.4.1, the 526 that do not need a missing feature all pass
+SDK test suites. Of the 572 system tests of 1.4.1, the 568 that do not need a missing feature all pass
 ([report](docs/reports/systest-1.4.1.md)); the SDK suites were last run with 1.3.3. One small production
 deployment, a personal assistant with one bank on a 4 GB host, has run on it alone since 2026-12-18. Expect rough edges at
 higher load.

@@ -444,8 +444,12 @@ HINDSIGHT_API_DECISION_MODEL_API_KEY=...
 - **Fewer results in recall.** `HINDSIGHT_API_RECALL_DECISION_MODEL_PRUNE=true` drops memories that are no help,
   `HINDSIGHT_API_RECALL_DECISION_MODEL_DEDUP=true` drops repeats. A request can choose for itself with `rerank.prune` and
   `rerank.dedup`.
-- **How this was tested.** Requests, answers and failures were compared with Hindsight's own code against scripted
-  answers, **not** on the live services.
+- **Through OpenRouter.** Use the provider `typesafe` with `HINDSIGHT_API_DECISION_MODEL_BASE_URL=https://openrouter.ai/api`
+  and `HINDSIGHT_API_DECISION_MODEL_MODEL=~typesafe/jev-latest`. The provider `openai` does not work there: OpenRouter's
+  `/v1/decisions` takes another format.
+- **How this was tested.** `typesafe` ran live, through OpenRouter, next to Hindsight 1.4.1. For all providers, requests,
+  answers and failures were compared with Hindsight's own code against scripted answers. `hindsight`, `cloudflare`,
+  `openai` and `gemini` were **not** tried live.
 
 ### Several chat models
 
