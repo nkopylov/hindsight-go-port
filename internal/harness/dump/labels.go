@@ -316,6 +316,7 @@ func renderRow(r *renderer, t *table, rw row, skip string) map[string]any {
 			sortArray(list)
 		}
 	}
+	maskFailedEnd(out)
 	for _, p := range t.pol.UnorderedPairs {
 		a, aok := out[p.Columns[0]].(string)
 		b, bok := out[p.Columns[1]].(string)

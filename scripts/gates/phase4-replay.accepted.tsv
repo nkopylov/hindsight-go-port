@@ -8,3 +8,9 @@ P5-DV-18	^M03b-	sql	^06-restart_server$	^7 vs 3: SELECT 1 FROM <schema>\.memory_
 P5-DV-18	^M03b-	sql	^06-restart_server$	^8 vs 3: SELECT MAX\(updated_at\) FROM <schema>\.memory_units WHERE bank_id = \$1$
 P5-DV-18	^M03b-	sql	^06-restart_server$	^5 vs 0: SELECT id, bank_id, name, source_query, content, tags, last_refreshed_at, .* AS is_page FROM <schema>\.mental_models mm WHERE bank_id = \$1 AND id = \$2$
 P5-DV-18	^M03b-	sql	^06-restart_server$	^0 vs 5: SELECT name FROM <schema>\.mental_models WHERE bank_id = \$1 AND id = \$2$
+P2-FC-8	^(Q04|Q08|Q08c|Q09|Q10|Q11b|Q14)-	sql	.	^1 vs 0: UPDATE async_operations SET status = 'failed', error_message = \$2, updated_at = now\(\) WHERE operation_id = \$1$
+P2-FC-8	^(Q04|Q08|Q08c|Q09|Q10|Q11b|Q14)-	sql	.	^0 vs 1: UPDATE async_operations SET status = 'failed', error_message = \$2, updated_at = now\(\), completed_at = now\(\) WHERE operation_id = \$1$
+P2-FC-8	^(Q04|Q08|Q08c|Q09|Q10|Q11b|Q14)-	sql	.	^1 vs 0: UPDATE <schema>\.async_operations SET status = \$2, error_message = \$3, updated_at = NOW\(\) WHERE operation_id = \$1$
+P2-FC-8	^(Q04|Q08|Q08c|Q09|Q10|Q11b|Q14)-	sql	.	^0 vs 1: UPDATE <schema>\.async_operations SET status = \$2, error_message = \$3, updated_at = NOW\(\), completed_at = NOW\(\) WHERE operation_id = \$1$
+P2-FC-8	^(Q04|Q08|Q08c|Q09|Q10|Q11b|Q14)-	sql	.	^1 vs 0: UPDATE <schema>\.async_operations SET status = 'failed', error_message = \$2, updated_at = NOW\(\) WHERE operation_id = \$1 AND status <> 'cancelled' RETURNING operation_id$
+P2-FC-8	^(Q04|Q08|Q08c|Q09|Q10|Q11b|Q14)-	sql	.	^0 vs 1: UPDATE <schema>\.async_operations SET status = 'failed', error_message = \$2, updated_at = NOW\(\), completed_at = NOW\(\) WHERE operation_id = \$1 AND status <> 'cancelled' RETURNING operation_id$

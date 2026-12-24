@@ -67,6 +67,8 @@ jobs:
             ~/go/pkg/mod
           key: go-race-${{ runner.os }}-${{ hashFiles('go.sum') }}-${{ matrix.shard }}-${{ github.sha }}
           restore-keys: go-race-${{ runner.os }}-${{ hashFiles('go.sum') }}-${{ matrix.shard }}-
+      # Without it the tests that cut audio and video are skipped.
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
       - name: go test -race
         run: |
           mapfile -t pkgs < <(scripts/ci/test-shard.sh ${{ matrix.shard }} 3)

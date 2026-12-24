@@ -181,7 +181,10 @@ Hindsight.
 
 With the same embedder, both servers can fill and search the same bank: the same files gave the same passages, and the
 same searches the same order and scores. What differs:
-- audio and video are refused, and so are HEIC, AVIF, JPEG 2000, ICO and TIFF pictures with JPEG compression or CMYK;
+- audio and video need the programs `ffmpeg` and `ffprobe` on the server, which the images do not contain
+  ([how to add them](getting-started.md#audio-and-video)); `check-switch` says so if you have such files. The pieces have
+  the same start and end times;
+- HEIC, AVIF, JPEG 2000, ICO and TIFF pictures with JPEG compression or CMYK are refused;
 - the picture of a PDF page can differ slightly where the PDF does not contain its fonts;
 - ingestion strategies and stores of your own (`KB_INGEST_STRATEGIES`, `KB_STORE_EXTENSION`) are Python classes and are
   refused at startup;
