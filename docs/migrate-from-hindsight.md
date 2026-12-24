@@ -86,7 +86,8 @@ psql "$HINDSIGHT_API_DATABASE_URL" -c "SELECT format_type(atttypid, atttypmod) F
 | `local` with another `HINDSIGHT_API_EMBEDDINGS_LOCAL_MODEL` | the same for BERT models that use the first token, such as `BAAI/bge-base-en-v1.5`. Other models are refused at startup: use `tei` with [Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference) serving that model |
 | `openai`, `openrouter`, `tei`, `cohere`, `google`, `zeroentropy`, `nvidia`, `litellm`, `requesty`, `hindsight` | the same, with the same model and settings. Those after `tei` were compared with recorded requests and not tried on the live services; see [Hosted embeddings and rerankers](getting-started.md#hosted-embeddings-and-rerankers) |
 | settings of their own for queries or stored texts (`HINDSIGHT_API_QUERY_EMBEDDINGS_*`, `HINDSIGHT_API_PASSAGE_EMBEDDINGS_*`) | the same. So are those of knowledge banks (`HINDSIGHT_API_KB_TEXT_EMBEDDINGS_*`) |
-| `openai-codex`, `onnx`, `litellm-sdk` | not supported; stay on Hindsight |
+| `openai-codex` | the same, with the login of the Codex CLI. Compared with recorded requests, not tried live |
+| `onnx`, `litellm-sdk` | not supported; stay on Hindsight |
 
 The port computes the default model's vectors itself. They differ from Hindsight's by at most 4e-7, and a database
 moves in both directions: in a test with 306 memories and 67 recalls, both servers gave the same results on one
@@ -106,11 +107,15 @@ TEI's vectors for the default model are very close to Hindsight's too: on 7 test
   `HINDSIGHT_API_ENABLE_RERANKING=false`.
 - **LLM provider.** These work: `openai`, `anthropic`, `gemini`, `openrouter`, `groq`, `ollama`, `ollama-cloud`,
   `lmstudio`, `deepseek`, `minimax`, `volcano`, `requesty`, `zai`, `opencode-go`, `atlas`, `meta`,
-  `openai-responses`, `fireworks`, `vertexai`, `bedrock`, and `none` (no LLM) and `mock`. Write them in lower case.
-  These are refused at startup: `litellm`, `litellmrouter`, `llamacpp` (a model in the process), the subscription
-  providers (`claude-code`, `openai-codex`, `chatgpt`, `github-copilot`, `cursor`, `antigravity`, `nous`,
-  `xai-oauth`) and a provider class of your own (`package.module:ClassName`). For a llama.cpp server, or another
+  `openai-responses`, `fireworks`, `vertexai`, `bedrock`, the subscription providers below, and `none` (no LLM) and
+  `mock`. Write them in lower case.
+  These are refused at startup: `litellm`, `litellmrouter`, `llamacpp` (a model in the process) and a provider class of your own (`package.module:ClassName`). For a llama.cpp server, or another
   server with an OpenAI-compatible chat API, use `openai` with its URL.
+- **Subscription providers.** `openai-codex`, `chatgpt`, `xai-oauth` and `nous` use the logins you have: both programs
+  read and write the same files and respect each other's lock. `claude-code`, `cursor`, `antigravity` and
+  `github-copilot` start the vendor's program. Hindsight's Python package brings `claude` along; here you install it on
+  the server's `PATH`, and the Docker images contain none of these programs. None of the eight was tried with a real
+  account. [Set-up and risks](getting-started.md#subscriptions).
 - **`openai-responses`, `fireworks`, `vertexai` and `bedrock`** take the settings they take in Hindsight. They were
   checked against recorded requests: the port sends what Hindsight sends and reads the same replies the same way.
   They were not tried against the live services. Try yours before you switch.
@@ -138,9 +143,9 @@ TEI's vectors for the default model are very close to Hindsight's too: on 7 test
 ### Features
 
 These are not ported; their routes answer 404, or what Hindsight answers with the feature switched off:
-file storage outside Postgres (S3, Google, Azure); the decision model; Azure Entra sign-in; the Batch API; custom extensions (only the
+file storage in Google Cloud Storage and Azure; the decision model; Azure Entra sign-in; custom extensions (only the
 built-in API-key tenant, `ApiKeyTenantExtension`); Postgres extensions other than pgvector (`VECTOR_EXTENSION`,
-`TEXT_SEARCH_EXTENSION` other than the defaults); OpenTelemetry tracing; a read replica for recall; Oracle.
+`TEXT_SEARCH_EXTENSION` other than the defaults); a read replica for recall; Oracle.
 The full list is in [`deviations.md`](deviations.md), and each route's status in [`routes.tsv`](routes.tsv).
 
 Some of these are refused at startup, and [others are ignored with a warning](#settings-that-are-ignored).
@@ -148,7 +153,7 @@ Some of these are refused at startup, and [others are ignored with a warning](#s
 `hindsight-admin` has `backup`, `restore`, `run-db-migration`, `repair-bank`, `repair-knowledge-bank`, `rename-bank`, `reembed`,
 `export-bank`, `import-bank`, `worker-status`, `decommission-worker` and `decommission-workers`, with the arguments, output and exit codes of
 Hindsight's. Use Hindsight's own for
-`rename-bank`, `export-bank`, `import-bank` and `repair-bank --attachments` if your files are in S3, GCS or Azure: the
+`rename-bank`, `export-bank`, `import-bank` and `repair-bank --attachments` if your files are in GCS or Azure: the
 port refuses these then, before it changes anything. The differences are in
 [`reports/admin-commands.md`](reports/admin-commands.md).
 
@@ -224,7 +229,6 @@ For a service, name its environment files and its working directory instead:
 
 These are refused, by `check-config` and at startup before the database is touched. Remove them:
 - `HINDSIGHT_API_DATABASE_BACKEND=oracle`: the port runs on Postgres only;
-- `HINDSIGHT_API_RETAIN_BATCH_ENABLED=true`: there is no Batch API client;
 - `HINDSIGHT_API_RETAIN_ENTITY_LOOKUP` other than `trigram`, the default;
 - `HINDSIGHT_API_TOKENIZER_ENCODING` other than `o200k_base`, the default, and `cl100k_base`;
 - `HINDSIGHT_API_RETAIN_MAX_CONCURRENT` below 1;
@@ -260,6 +264,17 @@ and, inside a request, `tenant`; `LOG_JSON_FIELDS` picks some of them. Three dif
 As in Hindsight, the worker's few start and stop messages stay plain text on stdout, and so does the reason of a
 failed start on stderr. Without the setting, logs are text (`time=... level=... msg=...`) on stderr.
 
+#### Tracing, files in S3 and the Batch API
+
+- **Tracing.** The `OTEL_...` settings work, over OTLP/HTTP as in Hindsight, with the same spans and attributes. What
+  differs is what names the software (`telemetry.sdk.*`, the user agent) and the stack trace of an error. The span of a
+  decision model does not exist, and `OTEL_PROPAGATORS` and span limits have no effect.
+- **S3.** A bucket is used as it is. As in Hindsight, changing `FILE_STORAGE_TYPE` does not move the files already
+  stored: they answer 404 afterwards. `check-switch` tries the bucket. Proxy and timeout variables of Hindsight's S3
+  library have no effect.
+- **Batch API.** Let running batch retains finish before you switch. The port does not take over a batch that Hindsight
+  has submitted: it submits those texts again, and you pay for them twice.
+
 #### Settings that are ignored
 
 The port starts with these settings and does nothing with them. `check-config` and the server's log name the ones you
@@ -267,14 +282,13 @@ have set, except those with their default value or switched off. All start with 
 
 | Setting | What you lose |
 |---|---|
-| `LLM_1_CODEX_HOME`, `LLM_1_LITELLMROUTER_CONFIG`, and the same for other numbers and operations | nothing by themselves: they belong to providers that do not work here. A chain with such a provider is refused at startup |
+| `LLM_1_LITELLMROUTER_CONFIG`, and the same for other numbers and operations | nothing by itself: it belongs to a provider that does not work here. A chain with such a provider is refused at startup |
 | `DECISION_MODEL_...`, `RECALL_DECISION_MODEL_...` and the other operations | the decision model is never called |
 | `READ_DATABASE_URL`, `READ_DB_POOL_...` | recall reads from the main database |
 | `DATABASE_CONNECT_HOOK` | no rotating database password (IAM, Entra): the password in the URL is used |
-| `OTEL_...` | no traces |
 | `LOOP_LAG_...`, `LOOP_WATCHDOG_...`, `PROFILE` | no such diagnostics |
 | `KB_EMBEDDINGS_DEVICE`, `KB_WORKER_MEMORY_MB`, `KB_MAX_VIDEO_WORK_SECONDS` | nothing: they belong to Hindsight's local embedder and to video |
-| `FILE_STORAGE_S3_...`, `FILE_STORAGE_GCS_...`, `FILE_STORAGE_AZURE_...` | files are kept in Postgres only. With `FILE_STORAGE_TYPE` set to another storage, uploads, attachments and exports fail |
+| `FILE_STORAGE_GCS_...`, `FILE_STORAGE_AZURE_...` | files are kept in Postgres or S3. With `FILE_STORAGE_TYPE` set to another storage, uploads, attachments and exports fail |
 | `EMBEDDINGS_LOCAL_FORCE_CPU`, `..._TRUST_REMOTE_CODE`, `RERANKER_LOCAL_FP16`, `..._BUCKET_BATCHING`, `..._BATCH_SIZE`, `LOCAL_MODELS_SHARED` | local models always run on the CPU with the server's own code, without batches |
 | `EXTENSION_PASSTHROUGH_HEADERS`, `MIGRATION_ISOLATION`, `MIGRATION_CONCURRENCY` | nothing in the port uses them |
 
@@ -291,7 +305,7 @@ Two more, without a warning: an API key set to `azure-entra` is sent as it is, n
 
 ### Bugs of Hindsight that are fixed here
 
-These are reported and are still open upstream at 1.4.1. The port behaves differently on purpose:
+These are open upstream at 1.4.1; those with a number are reported. The port behaves differently on purpose:
 
 | In Hindsight | Here |
 |---|---|
@@ -303,6 +317,8 @@ These are reported and are still open upstream at 1.4.1. The port behaves differ
 | `hindsight-admin rename-bank` deletes the stored files of a knowledge bank ([#7807](https://github.com/hindsightai/hindsight/issues/7807)) | they move with the bank |
 | `hindsight-admin reembed`, killed at one point of a second run, later reports `already swapped` and keeps the old vectors ([#7856](https://github.com/hindsightai/hindsight/issues/7856)) | the next run embeds everything |
 | With `gemini-embedding-2` on Vertex AI, a knowledge bank fails on a document of more than one passage ([#7854](https://github.com/hindsightai/hindsight/issues/7854)) | every passage is sent on its own |
+
+| With the Batch API, Hindsight remembers one batch per operation: a second document can get the facts of the first, a restart can lose facts of a long document, and a retry after a failed batch always fails | every batch is remembered by its texts |
 
 Data that Hindsight already stored this way is not repaired. Hindsight before 1.4.1 also lost most facts of a text over
 10,000 tokens sent with `async: true` and no `document_id` ([#7782](https://github.com/hindsightai/hindsight/issues/7782)). If you have sent long texts without a `document_id`,

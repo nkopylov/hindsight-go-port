@@ -87,7 +87,7 @@
 "tests/test_117_an_oversized_page_is_trimmed.py::test_an_oversized_limit_returns_one_full_page_and_the_rest_is_reachable": in_scope
 "tests/test_118_an_operation_says_when_it_ran.py::test_an_async_retain_says_when_it_ran": in_scope
 "tests/test_118_an_operation_says_when_it_ran.py::test_an_async_ingest_lists_once_and_says_when_it_ran": in_scope
-"tests/test_119_model_calls_join_the_callers_trace.py::test_model_calls_are_found_by_the_callers_trace": {out_of_scope: DV-L5A, reason: "OpenTelemetry tracing (D9)"}
+"tests/test_119_model_calls_join_the_callers_trace.py::test_model_calls_are_found_by_the_callers_trace": in_scope
 "tests/test_11_replace_document.py::test_the_starting_point": in_scope
 "tests/test_11_replace_document.py::test_a_replaced_fact_is_gone_and_its_successor_is_present": in_scope
 "tests/test_11_replace_document.py::test_the_document_text_is_replaced_too": in_scope
@@ -454,7 +454,7 @@
 "tests/test_65_provider_outages.py::test_a_failed_async_update_keeps_the_previous_version_until_its_retry": in_scope
 "tests/test_65_provider_outages.py::test_a_retain_deferred_to_a_quota_reset_runs_now_on_retry": in_scope
 "tests/test_65_provider_outages.py::test_a_retain_during_a_known_embeddings_outage_waits_without_paying_for_extraction": in_scope
-"tests/test_65c_logged_out_llm_failover.py::test_a_logged_out_primary_fails_over_to_the_next_member": {out_of_scope: DV-49, reason: "ChatGPT provider (D9)"}
+"tests/test_65c_logged_out_llm_failover.py::test_a_logged_out_primary_fails_over_to_the_next_member": in_scope
 "tests/test_65d_unusable_reply_failover.py::test_a_schema_echo_is_answered_by_the_next_member": in_scope
 "tests/test_70_entities_and_graph.py::test_every_named_entity_is_recorded": in_scope
 "tests/test_70_entities_and_graph.py::test_an_entity_named_by_two_documents_is_one_entity": in_scope

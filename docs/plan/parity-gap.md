@@ -41,21 +41,21 @@ done here before, low means a dependency or a quality question is open.
 | **`local` embeddings and reranker** | ≈2,200 / 10 / 117 | the upstream default; done on 2026-12-21 for the two default models ([report](../reports/local-models.md)) | 4–7 for the two default models | medium |
 | **Web UI and all-in-one image** | ≈60,900 lines of TypeScript | no UI, no database in the image | 2–4 to *run* upstream's UI beside the port | medium |
 | Ollama native API | ≈300 / 4 / 14 | done, with images since 0.7.0 | – | – |
-| Other embeddings and rerankers | ≈100–265 each | done, checked against recorded requests, not the live services (DV-23, P5-DV-19). Left: embeddings `openai-codex`, `onnx`, `litellm-sdk`; rerankers `typesafe` (with the decision model), `flashrank`, `onnx`, `jina-mlx`, `litellm-sdk` | – | – |
+| Other embeddings and rerankers | ≈100–265 each | done, checked against recorded requests, not the live services (DV-23, P5-DV-19). Left: embeddings `onnx`, `litellm-sdk`; rerankers `typesafe` (with the decision model), `flashrank`, `onnx`, `jina-mlx`, `litellm-sdk` | – | – |
 | Export, import, clone | ≈6,500 / 9 / 115 | done in 0.7.0 (DV-63) | – | – |
 | Attachments and images to the model | ≈2,300 / 30 / 262 (with conversion) | done in 0.7.0 | – | – |
 | File upload and conversion | ≈1,900 (tests above) | done in 0.7.0 (DV-64) | – | – |
-| S3, GCS, Azure file storage | in the two rows above | only the default store, Postgres, is ported (DV-65) | 2–3 | medium |
-| LLM failover chains | 402 / 4 / 99 | done on 2026-12-22 for the providers the port has, except the Batch API of a chain (DV-58) | – | – |
-| Missing LLM providers | see below | 11 names and `module:Class`; `openai-responses`, `fireworks`, `vertexai` and `bedrock` done on 2026-12-22 | 13–22 | mixed |
+| S3, GCS, Azure file storage | in the two rows above | Postgres, and S3 since 0.9.0 (DV-FS1). Left: Google Cloud Storage and Azure, about 400 and 500 lines | 1.5–2.5 | medium |
+| LLM failover chains | 402 / 4 / 99 | done on 2026-12-22 for the providers the port has, with the Batch API since 0.9.0 (DV-58) | – | – |
+| Missing LLM providers | see below | 3 names and `module:Class`; the subscription ones done in 0.9.0, checked against recorded requests, not real accounts (DV-80, DV-OA1) | 1–2, or skip | mixed |
 | Metrics | 1,424 / 7 / 75 | done in 0.5.0; what is left out describes Python or features not ported (DV-MT1) | – | – |
-| OpenTelemetry tracing | 737 / 7 / 61 | everything; off by default | 3–5 | medium |
+| OpenTelemetry tracing | 737 / 7 / 61 | done in 0.9.0 (DV-51) | – | – |
 | JSON logs | ≈40 | done in 0.5.0 (DV-MT3) | – | – |
-| Admin commands | ≈2,550 / 8 / 89 | `run-db-migration`, `repair-bank`, `rename-bank`, `reembed` done in 0.5.0 (`docs/reports/admin-commands.md`); `repair-knowledge-bank` in 0.8.0; left: logins | — | — |
+| Admin commands | ≈2,550 / 8 / 89 | `run-db-migration`, `repair-bank`, `rename-bank`, `reembed` done in 0.5.0 (`docs/reports/admin-commands.md`); `repair-knowledge-bank` in 0.8.0, the logins in 0.9.0 (DV-OA2) | — | — |
 | Knowledge banks: text, Office, PDF, images | 8,446 + ≈360 shared / 10 / 258 (whole feature) | done in 0.8.0 (DV-66 to DV-69). Left: the `local` embedder (EmbeddingGemma 2) | – | – |
 | – audio and video | (same) | cutting media, ffmpeg | +6–8 | low |
 | Decision model | ≈1,690 / 9 / 202 | off by default (`none`) | 6–9 | medium |
-| Batch API | ≈820 / 8 / 82 | off by default | 3–5 | medium |
+| Batch API | ≈820 / 8 / 82 | done in 0.9.0 (DV-BA1), checked against a fake provider | – | – |
 | Other Postgres extensions | ≈1,160 / 6 / 123 | vchord, pgvectorscale, ScaNN; pg_search, pg_textsearch, pgroonga | 6–10 | medium |
 | Lazy vector indexes | part of the row above | `vector_index_maintenance`; off by default | 1.5–2.5 | medium |
 | Read replica | ≈25 | recall reads from a second pool | 0.5–1 | high |
@@ -74,15 +74,15 @@ as switched off and 5 are gone upstream too.
 
 | Provider | Python lines | Effort, ad | Note |
 |---|---|---|---|
-| `openai-responses`, `fireworks`, `vertexai`, `bedrock` | – | done | checked against recorded requests, not the live services (DV-59 to DV-61); Fireworks without its Batch API |
-| `openai-codex` | 1,543 | 2–3 | subscription |
-| `claude-code` | 623 | 2–3 | subscription; needs the CLI beside the server |
-| `chatgpt` | 1,413 | 2–3 | subscription |
-| `xai-oauth` | 1,946 | 2–3 | subscription |
-| `github-copilot` | 711 | 1.5–2.5 | subscription; a Go SDK exists |
-| `cursor` | 478 | 1–2 | subscription |
-| `nous` | 592 | 1 | subscription |
-| `antigravity` | 199 | 0.5–1 | subscription |
+| `openai-responses`, `fireworks`, `vertexai`, `bedrock` | – | done | checked against recorded requests, not the live services (DV-59 to DV-61) |
+| `openai-codex` | 1,543 | done | subscription |
+| `claude-code` | 623 | done | subscription; needs the CLI beside the server |
+| `chatgpt` | 1,413 | done | subscription |
+| `xai-oauth` | 1,946 | done | subscription |
+| `github-copilot` | 711 | done | subscription; a Go SDK exists |
+| `cursor` | 478 | done | subscription |
+| `nous` | 592 | done | subscription |
+| `antigravity` | 199 | done | subscription |
 | `llamacpp` | 473 | 1–2, or skip | starts a llama.cpp server; users can start one and use `openai` with its URL |
 | `litellm` | 603 | skip | a Python library; its proxy works today through `openai` with a URL |
 | `litellmrouter`, `module:Class` | 194 | skip | Python configuration and classes |

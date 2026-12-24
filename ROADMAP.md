@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 2026-12-23, after v0.8.0. This is an order of work, not a promise: there are no dates, and it changes when
+Updated 2026-12-24, with v0.9.0. This is an order of work, not a promise: there are no dates, and it changes when
 users ask for something else.
 
 **The goal is that a Hindsight user can switch to this port without giving anything up.** The port uses the same
@@ -44,16 +44,18 @@ What is missing today: [Differences from Hindsight](README.md#differences-from-h
 
 [Plan](docs/plan/knowledge-banks-0.8.0.md).
 
-## Later, one feature per release
+## 0.9.0: tracing, S3, Batch API, subscriptions (done)
 
-The order is open. Tell us which one you need.
-
-- [ ] OpenTelemetry tracing.
+- [x] OpenTelemetry tracing over OTLP/HTTP, with Hindsight's spans.
+- [x] Files in S3 and compatible stores. Not yet tried on AWS.
+- [x] Retain through the Batch API of OpenAI, Groq, Anthropic, Gemini and Fireworks. Not yet tried on the live services.
+- [x] Providers that sign in with a subscription: Codex, ChatGPT, xAI, Nous, Claude Code, Cursor, Antigravity and GitHub
+      Copilot. Not yet tried with real accounts.
 
 ## When someone asks
 
-The port and the Python server side by side on one database, the decision model, the Batch API, providers that sign
-in with a subscription, `llamacpp`, other Postgres extensions, S3, Google and Azure file storage, a read replica,
+The port and the Python server side by side on one database, the decision model, `llamacpp`,
+other Postgres extensions, Google and Azure file storage, a read replica,
 database password rotation, Entra sign-in, and Windows.
 
 ## Not planned
