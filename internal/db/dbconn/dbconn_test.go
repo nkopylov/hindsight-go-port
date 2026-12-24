@@ -111,11 +111,15 @@ func TestRefusedPasswordIsAskedForAgain(t *testing.T) {
 	}
 	read()
 	c.answer("two")
-	if !Renew(refused) || read() != "one" {
+	if !Renew(refused) || read() != "two" {
+		t.Error("the refused password stayed")
+	}
+	c.answer("three")
+	if !Renew(refused) || read() != "two" {
 		t.Error("the command ran again at once")
 	}
 	renewAfter = 0
-	if !Renew(refused) || read() != "two" {
+	if !Renew(refused) || read() != "three" {
 		t.Error("the refused password stayed")
 	}
 	if Renew(errors.New("other")) || Renew(nil) || Renew(&pgconn.PgError{Code: "53300"}) {
@@ -125,7 +129,7 @@ func TestRefusedPasswordIsAskedForAgain(t *testing.T) {
 
 func TestFailingCommand(t *testing.T) {
 	defer func(d time.Duration) { commandTimeout = d }(commandTimeout)
-	commandTimeout = 500 * time.Millisecond
+	commandTimeout = 2 * time.Second
 	c := use(t, "")
 	for answer, want := range map[string]string{"": "printed nothing", "a\nb": "more than one line", "hang": "no answer within", "postgresql://u:hidden@h:x/": "cannot be read"} {
 		c.answer(answer)

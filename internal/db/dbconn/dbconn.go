@@ -42,6 +42,8 @@ type source struct {
 	flight singleflight.Group
 	mu     sync.Mutex
 	kept   map[string]output
+	// renewed is when a refused password last made kept empty.
+	renewed time.Time
 }
 
 type output struct {
@@ -118,10 +120,9 @@ func Renew(err error) bool {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	for k, o := range s.kept {
-		if clock.Since(o.at) >= renewAfter {
-			delete(s.kept, k)
-		}
+	if s.renewed.IsZero() || clock.Since(s.renewed) >= renewAfter {
+		clear(s.kept)
+		s.renewed = clock.MonoNow()
 	}
 	return true
 }
