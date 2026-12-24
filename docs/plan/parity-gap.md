@@ -1,6 +1,6 @@
 # What is left to full parity
 
-**Where it stands on 2026-12-24, with v0.12.0.** Tiers 0, 1 and 2 of the recommendation below are done, and from tier 3 the Batch
+**Where it stands on 2026-12-24, with v0.13.0.** Tiers 0, 1 and 2 of the recommendation below are done, and from tier 3 the Batch
 API, the subscriptions, S3, Google Cloud Storage and Azure, knowledge banks with audio and video, and Hindsight's three ready extensions. Every HTTP route of
 Hindsight 1.4.1 is there except the 5 that Hindsight itself has removed, and 14 of 15 task types run. What is left:
 
@@ -71,18 +71,18 @@ done here before, low means a dependency or a quality question is open.
 | Admin commands | ≈2,550 / 8 / 89 | `run-db-migration`, `repair-bank`, `rename-bank`, `reembed` done in 0.5.0 (`docs/reports/admin-commands.md`); `repair-knowledge-bank` in 0.8.0, the logins in 0.9.0 (DV-OA2) | — | — |
 | Knowledge banks: text, Office, PDF, images | 8,446 + ≈360 shared / 10 / 258 (whole feature) | done in 0.8.0 (DV-66 to DV-69). Left: the `local` embedder (EmbeddingGemma 2) | – | – |
 | – audio and video | (same) | done in 0.10.0 with the `ffmpeg` of the server (DV-KM1) | – | – |
-| Decision model, with the reranker `typesafe` | ≈1,690 / 9 / 202 | done; off by default (`none`); not tried on the live services | – | – |
+| Decision model, with the reranker `typesafe` | ≈1,690 / 9 / 202 | done in 0.13.0 (DV-DM1 to DV-DM5); off by default (`none`); only `typesafe` tried live | – | – |
 | Batch API | ≈820 / 8 / 82 | done in 0.9.0 (DV-BA1), checked against a fake provider | – | – |
 | Other Postgres extensions | ≈1,160 / 6 / 123 | vchord, pgvectorscale, ScaNN; pg_search, pg_textsearch, pgroonga | 6–10 | medium |
 | Lazy vector indexes | part of the row above | `vector_index_maintenance`; off by default | 1.5–2.5 | medium |
-| Read replica | ≈25 | done on 2026-12-24 | – | – |
-| Password rotation | small | done on 2026-12-24 with a command in place of the Python function (DV-DB1) | – | – |
-| Entra sign-in | 59 / – / 3 | done on 2026-12-24 (DV-AZ1), checked against recorded requests; so is Anthropic's workload identity (DV-WI1) | – | – |
+| Read replica | ≈25 | done in 0.13.0 | – | – |
+| Password rotation | small | done in 0.13.0 with a command in place of the Python function (DV-DB1) | – | – |
+| Entra sign-in | 59 / – / 3 | done in 0.13.0 (DV-AZ1), checked against recorded requests; so is Anthropic's workload identity (DV-WI1) | – | – |
 | Windows | – | the build fails in two packages at first try (`pg0`, `worker`: signals, `getrusage`) | 2–4 | low |
 | Chinese date rules | 1,845 | only for the optional `dateparser` analyzer; the default one reads Chinese already | 3–4 | medium |
 | Schemas older than 1.3.0 | 121 migrations | refused; running Hindsight 1.3.x once is the way round | 4–8 | medium |
 | Oracle | 4,385 / 13 / 127 | everything | 25–40 | low |
-| Custom extensions, validators | 3,923 / 21 / 285 | Python classes cannot be loaded by Go; `bank-llm-routing` (DV-81), `static-keys-tenant` (DV-82) and `supabase-tenant` (DV-83) are built in since 0.11.0; the tag scopes of a validator are a setting of the port since 0.12.0 (DV-84) | 10+ for a new mechanism | low |
+| Custom extensions, validators | 3,923 / 21 / 285 | done in 0.13.0 for six of the nine kinds, as Go packages compiled into the server (DV-85). Python classes cannot be loaded by Go | – | – |
 
 **The missing task type** is `vector_index_maintenance` (lazy indexes). At v0.3.1, of the 150 upstream routes 115 are served, 24 are deferred, 6 are answered
 as switched off and 5 are gone upstream too.
