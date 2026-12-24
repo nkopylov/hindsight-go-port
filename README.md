@@ -16,43 +16,40 @@ its memory with `reflect`. Memories are kept per bank (one agent or one user), g
 and mental models. Several people can share a server, each with [a key and memories of their own](docs/getting-started.md#a-key-per-user). Knowledge banks, a second kind of bank, keep documents word for word (text, Office files, PDF,
 images, audio and video) and find the right passage in them. Upstream describes Hindsight as "an agent memory system built to create smarter agents that
 learn over time" and reports state-of-the-art results on the LongMemEval benchmark. Those are their claims, measured
-on their Python server; this port's own quality numbers are below.
+on their Python server; what was measured on this port is below.
 
 > Not affiliated with Hindsight AI. For Hindsight itself (documentation, integrations, Hindsight Cloud), go to the
 > [original](https://github.com/hindsightai/hindsight).
 
 ## Why use it
 
-Hindsight 1.3.3 and v0.13.0 of this port, with the same database, settings and limits (2 CPUs, 2 GB) on a GitHub runner
-(linux/amd64), and a fake model that answers at once. [All numbers](docs/benchmarks/v0.13.0/tables.md),
+Hindsight 1.4.1 and v0.13.1 of this port, with the same database, settings and limits (2 CPUs, 2 GB) on a GitHub runner
+(linux/amd64), and a fake model that answers at once. [All numbers](docs/benchmarks/v0.13.1/tables.md),
 [the method and how to repeat it](docs/benchmarks.md).
 
-| | Hindsight (Python) | This port |
+| | Hindsight 1.4.1 (Python) | This port, v0.13.1 |
 |---|---|---|
-| Memory after start / after load | 361 / 458 MB | 95 / 142 MB |
-| Start, until the first healthy answer | 3.4 s | 0.1 s |
-| Recall, median | 50.0 ms | 30.1 ms |
-| Recall with a date in the query, median | 57.9 ms | 34.5 ms |
-| Reflect, median | 116 ms | 64.4 ms |
-| Retain, synchronous, median | 52.4 ms | 33.0 ms |
-| Server CPU per recall / reflect / retain | 24.9 / 70.0 / 21.6 ms | 10.4 / 30.6 / 7.1 ms |
+| Memory after start / after load | 361 / 459 MB | 94 / 143 MB |
+| Start, until the first healthy answer | 4.0 s | 0.2 s |
+| Recall, median | 63.5 ms | 35.3 ms |
+| Recall with a date in the query, median | 71.6 ms | 41.2 ms |
+| Reflect, median | 144 ms | 78.9 ms |
+| Retain, synchronous, median | 63.6 ms | 41.8 ms |
+| Server CPU per recall / reflect / retain | 32.0 / 87.5 / 25.2 ms | 12.6 / 38.0 / 9.1 ms |
 | Installed size | 1.2 GB virtualenv | one static binary, 68 MB |
-| Retrieval quality, SciFact nDCG@10 (5 runs on 1.3.0, [report](docs/reports/phase-6/P6.15a.md)) | 0.5229 | 0.5229 |
-| LongMemEval, 50 questions ([report](docs/reports/quality-1.3.3.md)) | 42/50 | 43/50 |
+| Retrieval quality, SciFact nDCG@10 ([report](docs/reports/quality-1.4.1.md)) | 0.5303 | 0.5303 |
+| Hindsight's own recall cases passed, of 19 (same report) | 11 | 11 |
 
 What these numbers mean:
-- **Use v0.3.1 or later.** v0.3.0 was slower than Python: 26% to 31% at recall and 50% at reflect
-  ([numbers](docs/benchmarks.md#the-release-v030)).
 - **Speed with a real model.** A real model takes seconds for retain and reflect, and both servers wait for it equally.
   What you save is the server's own part, tens of milliseconds per request.
-- **Under load** (8 requests at once) the port answers 1.3 to 2.1 times as many requests per second. Postgres does most of
+- **Under load** (8 requests at once) the port answers 1.2 to 2.1 times as many requests per second. Postgres does most of
   the work and is the limit.
 - **Memory.** The first PDF after a start takes the server to about 450 MB for a while.
-- **LongMemEval** shows no measurable difference: the verdicts agree on 49 of 50 questions. The questions are of one
-  category, and a sample of 50 cannot show a gap of a few points. The port was given the facts that the model had
-  extracted for Python. An earlier run on 20 questions with 1.3.0 gave 15 for Python and 13 for the port. The models used
-  are small, so the scores are not comparable with published ones.
-- **Not measured:** banks of more than a few thousand memories, runs of many hours on 1.3.3, LoCoMo's quality score on Go.
+- **Quality.** For each of the 50 SciFact queries both servers got the same score, the same rank of the first hit and the same
+  number of results, and they passed and failed the same recall cases. This compares the search, on stored embeddings and without a chat model.
+- **Not measured:** the quality of answers with a real model on this version, banks of more than a few thousand memories, and
+  runs of many hours.
 
 ## Differences from Hindsight
 
@@ -85,9 +82,8 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
 - **Embeddings and reranker.** Upstream's default, `local`, works: the same two models run inside the server, on the
   CPU only, and are downloaded on the first start. Other local models must be of the same two kinds; serve the rest
   with [Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference) and the `tei` providers.
-  The hosted providers work too ([the list](docs/getting-started.md#hosted-embeddings-and-rerankers)); those added in
-  v0.6.0 were not tried on the live services. Not ported: the
-  embeddings `onnx` and `litellm-sdk`, the rerankers `flashrank`, `onnx`, `jina-mlx` and
+  The hosted providers work too ([the list](docs/getting-started.md#hosted-embeddings-and-rerankers)); some of them were
+  not tried on the live services. Not ported: the embeddings `onnx` and `litellm-sdk`, the rerankers `flashrank`, `onnx`, `jina-mlx` and
   `litellm-sdk`.
 - **Decision model.** All five providers and every operation work ([how](docs/getting-started.md#a-decision-model)). They
   were compared with Hindsight's own code against scripted answers. Only `typesafe` was tried live, through OpenRouter.
@@ -95,9 +91,8 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
   for example a custom file store. The server and
   `check-config` name the ones you have set.
   [The list](docs/migrate-from-hindsight.md#settings-that-are-ignored).
-- **Schema.** A database from Hindsight 1.3.0 to 1.3.2 is migrated on start to the schema of 1.3.3 to 1.4.1 (one
-  revision for both), and the step is one-way. An older one is refused (run Hindsight 1.3.0 once first), and so is
-  one from a newer Hindsight.
+- **Schema.** The same as in Hindsight 1.4.1. A database of an older Hindsight, back to 1.3.0, is migrated on start, and
+  that step is one-way ([which versions](docs/migrate-from-hindsight.md#version-and-schema)). A newer one is refused.
 - **Background tasks.** The worker runs 14 of the 15 task types; the other builds vector indexes on demand.
 - **Text of uploaded files.** Hindsight converts files with a Python library, the port with its own code. Text, HTML and
   Office files give the same result. The text of a PDF can differ in spaces, line breaks and bullets
@@ -118,8 +113,8 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
 
 ## Quick start
 
-With an OpenAI key, one container with the server, a Postgres and the web UI (from release 0.4.0 on;
-[details and other models](docs/getting-started.md#one-command)):
+With an OpenAI key, one container with the server, a Postgres and the web UI
+([details and other models](docs/getting-started.md#one-command)):
 
 ```sh
 docker run -it --name hindsight --restart unless-stopped -p 8888:8888 -p 9999:9999 \
@@ -179,8 +174,8 @@ Clients that read an `mcpServers` file:
 
 The tools an agent uses most are `retain`, `recall` and `reflect`. Configs for other clients and for a server
 with an API key: [Connect an agent over MCP](docs/getting-started.md#connect-an-agent-over-mcp). The official
-Hindsight SDKs work unchanged: their Python, TypeScript and Go test suites, and one Rust test, pass against this
-server.
+Hindsight SDKs work unchanged: their Python, TypeScript and Go test suites give the same results here as on
+Hindsight.
 
 ## Coming from Hindsight
 
@@ -194,7 +189,8 @@ is missing here.
 v0.13.1 (December 2026) follows Hindsight 1.4.1. Before each release the port is checked against the Python original:
 the same requests to both servers, the same scenarios with recorded model answers, and upstream's own system tests and
 SDK test suites. Of the 572 system tests of 1.4.1, the 568 that do not need a missing feature all pass
-([report](docs/reports/systest-1.4.1.md)); the SDK suites were last run with 1.3.3. One small production
+([report](docs/reports/systest-1.4.1.md)). The [SDK suites of 1.4.1](docs/reports/sdk-1.4.1.md) give the
+same results on both servers. One small production
 deployment, a personal assistant with one bank on a 4 GB host, has run on it alone since 2026-12-18. Expect rough edges at
 higher load.
 
