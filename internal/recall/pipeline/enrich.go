@@ -72,8 +72,8 @@ func (s *Service) embeddings(ctx context.Context, bankID string, ids []string) m
 
 // parseVector reads the text of a pgvector value, "[1,-2.5,3e-05]".
 func parseVector(text string) ([]float32, error) {
-	list, ok := strings.CutPrefix(text, "[")
-	if list, ok = strings.CutSuffix(list, "]"); ok {
+	if len(text) > 1 && text[0] == '[' && text[len(text)-1] == ']' {
+		list := text[1 : len(text)-1]
 		v := make([]float32, 0, strings.Count(list, ",")+1)
 		for x := range strings.SplitSeq(list, ",") {
 			f, err := strconv.ParseFloat(x, 32)

@@ -12,7 +12,7 @@ import (
 
 func TestParseVectorIsThatOfJSON(t *testing.T) {
 	rnd := rand.New(rand.NewPCG(1, 2))
-	texts := []string{"[]", "", "[", "]", "null", "[1,]", "[1,x]", "1,2", "[1e99]", "[-0,1e-45,3.4028235e+38]", "[1, 2]", "[[1]]", "[1e]"}
+	texts := []string{"[]", "", "[", "]", "null", "[1,]", "[1,x]", "1,2", "1,2]", "[1,2", "[1e99]", "[-0,1e-45,3.4028235e+38]", "[1, 2]", "[[1]]", "[1e]"}
 	for range 200 {
 		var l []string
 		for range 1 + rnd.IntN(40) {

@@ -169,8 +169,11 @@ func decodeTime(bin, zoned bool, b []byte) (time.Time, bool) {
 // decodeArray reads an array of one dimension.
 func decodeArray(bin bool, b []byte, element func([]byte) (any, bool)) (any, bool) {
 	if !bin {
-		inner, ok := strings.CutPrefix(string(b), "{")
-		if inner, ok = strings.CutSuffix(inner, "}"); !ok || strings.ContainsAny(inner, `"\{`) || strings.Contains(strings.ToUpper(inner), "NULL") {
+		if len(b) < 2 || b[0] != '{' || b[len(b)-1] != '}' {
+			return nil, false
+		}
+		inner := string(b[1 : len(b)-1])
+		if strings.ContainsAny(inner, `"\{`) || strings.Contains(strings.ToUpper(inner), "NULL") {
 			return nil, false
 		}
 		if inner == "" {
