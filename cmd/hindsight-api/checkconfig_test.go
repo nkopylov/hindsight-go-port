@@ -75,7 +75,7 @@ func TestCheckConfigRefusals(t *testing.T) {
 		"reflect llm":       {base + "HINDSIGHT_API_REFLECT_LLM_PROVIDER=nope\n", "HINDSIGHT_API_REFLECT_LLM_PROVIDER: Invalid LLM provider: nope."},
 		"consolidation llm": {base + "HINDSIGHT_API_CONSOLIDATION_LLM_PROVIDER=litellm\n", "HINDSIGHT_API_CONSOLIDATION_LLM_PROVIDER: unsupported"},
 		"refresh llm":       {base + "HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_PROVIDER=litellm\n", "HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_PROVIDER: unsupported"},
-		"tokenizer":         {base + "HINDSIGHT_API_TOKENIZER_ENCODING=qwen3.5\n", "HINDSIGHT_API_TOKENIZER_ENCODING: Unknown tokenizer encoding 'qwen3.5'"},
+		"tokenizer":         {base + "HINDSIGHT_API_TOKENIZER_ENCODING=nope\n", "HINDSIGHT_API_TOKENIZER_ENCODING: Unknown tokenizer encoding 'nope'"},
 		"chain member":      {chain + "HINDSIGHT_API_LLM_1_PROVIDER=litellm\n", "HINDSIGHT_API_LLM_1_PROVIDER: unsupported configuration: LLM provider 'litellm'"},
 		"operation member": {base + "HINDSIGHT_API_RETAIN_LLM_1_PROVIDER=litellm\nHINDSIGHT_API_RETAIN_LLM_1_API_KEY=k\n" +
 			"HINDSIGHT_API_RETAIN_LLM_STRATEGY={\"mode\":\"failover\"}\n", "HINDSIGHT_API_RETAIN_LLM_1_PROVIDER: unsupported"},
@@ -243,7 +243,7 @@ func TestParseEnvFile(t *testing.T) {
 func TestStartRefusesBeforeDatabase(t *testing.T) {
 	base := []string{"HINDSIGHT_API_LLM_PROVIDER=mock", "HINDSIGHT_API_ENABLE_RERANKING=false", "HINDSIGHT_API_PORT=0",
 		"HINDSIGHT_API_DATABASE_URL=postgresql://127.0.0.1:1/none"}
-	for _, extra := range []string{"HINDSIGHT_API_CONSOLIDATION_LLM_PROVIDER=litellm", "HINDSIGHT_API_TOKENIZER_ENCODING=qwen3.5"} {
+	for _, extra := range []string{"HINDSIGHT_API_CONSOLIDATION_LLM_PROVIDER=litellm", "HINDSIGHT_API_TOKENIZER_ENCODING=nope"} {
 		name, _, _ := strings.Cut(extra, "=")
 		for _, args := range [][]string{nil, {"worker"}} {
 			var out bytes.Buffer
