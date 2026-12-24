@@ -25,6 +25,7 @@ import (
 type Engine struct {
 	Config   *config.Config
 	Pool     *pool.Pool
+	ReadPool *pool.Pool // where recall reads: the replica, or Pool without one
 	Names    fq.Names
 	Resolver *configresolver.Resolver
 	Clock    clock.Clock
@@ -53,6 +54,7 @@ func New(cfg *config.Config, p *pool.Pool, auth apikey.Authenticator, clk clock.
 	return &Engine{
 		Config:   cfg,
 		Pool:     p,
+		ReadPool: p,
 		Names:    names,
 		Resolver: configresolver.New(cfg, p, names),
 		Clock:    clk,
@@ -61,8 +63,11 @@ func New(cfg *config.Config, p *pool.Pool, auth apikey.Authenticator, clk clock.
 	}
 }
 
-// Close releases the pool.
+// Close releases the pools.
 func (e *Engine) Close() {
+	if e.ReadPool != nil && e.ReadPool != e.Pool {
+		e.ReadPool.Close()
+	}
 	if e.Pool != nil {
 		e.Pool.Close()
 	}

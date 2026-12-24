@@ -75,6 +75,13 @@ func OptionsFromConfig(s *config.StaticConfig, url, modelID string) Options {
 	}
 }
 
+// ReadOptionsFromConfig is OptionsFromConfig for the read replica.
+func ReadOptionsFromConfig(s *config.StaticConfig, url, modelID string) Options {
+	o := OptionsFromConfig(s, url, modelID)
+	o.MinSize, o.MaxSize = s.ReadDBPoolMinSize, s.ReadDBPoolMaxSize
+	return o
+}
+
 // ErrAcquireTimeout is returned when no connection became free within AcquireTimeout.
 var ErrAcquireTimeout = errors.New("pool: timed out waiting for a connection")
 
@@ -95,7 +102,7 @@ const (
 	retryKey = "hindsight.retry_settings"
 )
 
-// Open creates the pool and checks that a connection can be made.
+// Open creates the pool and, unless its minimum is 0, checks that a connection can be made.
 func Open(ctx context.Context, opts Options) (*Pool, error) {
 	url, err := dburl.ToLibpqURL(opts.URL)
 	if err != nil {
@@ -137,9 +144,11 @@ func Open(ctx context.Context, opts Options) (*Pool, error) {
 	if p.pg, err = pgxpool.NewWithConfig(ctx, cfg); err != nil {
 		return nil, err
 	}
-	if err := p.pg.Ping(ctx); err != nil {
-		p.pg.Close()
-		return nil, err
+	if opts.MinSize > 0 {
+		if err := p.pg.Ping(ctx); err != nil {
+			p.pg.Close()
+			return nil, err
+		}
 	}
 	slog.Info(fmt.Sprintf("PostgreSQL pool created (min=%d, max=%d, cmd_timeout=%gs, acquire_timeout=%gs, session_setup_on_acquire=%s)",
 		opts.MinSize, opts.MaxSize, opts.CommandTimeout.Seconds(), opts.AcquireTimeout.Seconds(), pyBool(opts.SetupOnAcquire)))

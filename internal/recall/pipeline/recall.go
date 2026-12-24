@@ -158,6 +158,7 @@ type Deps struct {
 	// BankConfig is the bank's resolved public configuration.
 	BankConfig func(ctx context.Context, bankID string) (*pyjson.OrderedMap, error)
 	Pool       *pool.Pool
+	ReadPool   *pool.Pool // a replica may lag behind Pool; nil: Pool
 	Memories   recall.Memories
 	Graph      recall.GraphRetriever
 	EmbedQuery func(ctx context.Context, query string) ([]float64, error)
@@ -179,6 +180,9 @@ type Service struct {
 }
 
 func New(d Deps) *Service {
+	if d.ReadPool == nil {
+		d.ReadPool = d.Pool
+	}
 	return &Service{d: d, sem: make(chan struct{}, max(d.Static.RecallMaxConcurrent, 1)), sleep: sleepCtx}
 }
 
@@ -598,7 +602,7 @@ func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) 
 		span.SetStr("hindsight.fact_types", strings.Join(st.factTypes, ","))
 		span.SetInt("hindsight.thinking_budget", int64(st.thinkingBudget))
 	}
-	arms, err := recall.RetrieveAll(ctx, s.d.Memories, s.d.Pool, recall.ConnectionBudget(req.ConnectionBudget, cfg.RecallConnectionBudget), cfg, q, graph)
+	arms, err := recall.RetrieveAll(ctx, s.d.Memories, s.d.ReadPool, recall.ConnectionBudget(req.ConnectionBudget, cfg.RecallConnectionBudget), cfg, q, graph)
 	span.End()
 	if err != nil {
 		return nil, err

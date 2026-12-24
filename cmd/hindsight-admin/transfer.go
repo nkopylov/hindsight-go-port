@@ -5,14 +5,13 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"net/url"
 	"os"
-	"strings"
 
 	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
+	"github.com/nkopylov/hindsight-go-port/internal/db/dburl"
 	"github.com/nkopylov/hindsight-go-port/internal/db/fq"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pg0"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
@@ -100,7 +99,7 @@ func (c *cli) exportBank(ctx context.Context, a args) error {
 	})
 	var missing *transfer.BankNotFoundError
 	if errors.As(err, &missing) {
-		_, _ = fmt.Fprintf(c.errOut, "Error: bank '%s' not found in schema '%s' of %s; no archive written.\n", bank, schema, maskURL(cfg.Static.DatabaseURL))
+		_, _ = fmt.Fprintf(c.errOut, "Error: bank '%s' not found in schema '%s' of %s; no archive written.\n", bank, schema, dburl.Mask(cfg.Static.DatabaseURL))
 		return exitError(1)
 	}
 	if err != nil {
@@ -125,19 +124,6 @@ func writeFile(path string, write func(io.Writer) error) (size int64, err error)
 		return 0, err
 	}
 	return size, os.Rename(tmp, path)
-}
-
-func maskURL(raw string) string {
-	u, err := url.Parse(raw)
-	if err != nil || u.Host == "" {
-		return "the configured database"
-	}
-	credentials := ""
-	if u.User != nil {
-		credentials = "***:***@"
-		u.User = nil
-	}
-	return strings.Replace(u.String(), "://", "://"+credentials, 1)
 }
 
 func (c *cli) importBank(ctx context.Context, a args) error {

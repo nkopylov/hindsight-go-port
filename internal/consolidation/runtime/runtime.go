@@ -65,7 +65,7 @@ func New(e *engine.Engine, emb *embeddings.Client, rec *llmtrace.Recorder, bs *b
 		BankConfig: func(ctx context.Context, bankID string) (*pyjson.OrderedMap, error) {
 			return e.Resolver.BankConfig(ctx, bankID, true)
 		},
-		Pool: e.Pool, Memories: store, Graph: pg.NewLinkExpansion(store, st),
+		Pool: e.Pool, ReadPool: e.ReadPool, Memories: store, Graph: pg.NewLinkExpansion(store, st),
 		EmbedQuery: func(ctx context.Context, q string) ([]float64, error) {
 			v, err := emb.Embed(ctx, []string{q}, embeddings.Query)
 			if err != nil {

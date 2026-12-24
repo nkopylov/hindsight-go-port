@@ -601,6 +601,15 @@ func startEngine(ctx context.Context, cfg *config.Config, environ []string, auth
 		stopPg0(started)
 		return nil, nil, nil, nil, err
 	}
+	var replica *pool.Pool
+	if u := s.ReadDatabaseURL; u != nil && *u != "" {
+		slog.Info(fmt.Sprintf("Opening read backend against %s for recall queries", dburl.Mask(*u)))
+		if replica, err = pool.Open(ctx, pool.ReadOptionsFromConfig(s, *u, emb.ModelID())); err != nil {
+			p.Close()
+			stopPg0(started)
+			return nil, nil, nil, nil, fmt.Errorf("read replica (HINDSIGHT_API_READ_DATABASE_URL): %w", err)
+		}
+	}
 	if supabase != nil {
 		supabase.Follow(func(ctx context.Context) ([]string, error) {
 			c, err := p.Acquire(ctx)
@@ -612,6 +621,9 @@ func startEngine(ctx context.Context, cfg *config.Config, environ []string, auth
 		})
 	}
 	eng := engine.New(cfg, p, auth, clk)
+	if replica != nil {
+		eng.ReadPool = replica
+	}
 	eng.Provision = func(ctx context.Context, name string) error {
 		o := opts
 		o.Schemas, o.RunMigrations = []string{name}, true
