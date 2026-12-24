@@ -67,7 +67,8 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
   `gemini`, `vertex`, `voyage` or `cohere` ([how](docs/getting-started.md#knowledge-banks)). Audio and video are refused.
 - **Subscriptions instead of an API key** (Codex, ChatGPT, xAI, Nous, Claude Code, Cursor, Antigravity, GitHub Copilot)
   work as in Hindsight, and so do the risks: some sign in under the name of the vendor's own program, which the vendor may
-  not allow ([read this first](docs/getting-started.md#subscriptions)). Tested against recorded requests, not with real accounts.
+  not allow ([read this first](docs/getting-started.md#subscriptions)). Claude and Codex were tried with
+  real accounts, the others only against recorded requests.
 - **The Batch API and files in S3, Google Cloud Storage or Azure** were tested against fake services and one S3-compatible
   store (SeaweedFS), not against the live services.
 - **Bedrock, Vertex AI, Fireworks and `openai-responses`** were checked against the requests the original sends, not

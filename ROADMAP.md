@@ -50,7 +50,7 @@ What is missing today: [Differences from Hindsight](README.md#differences-from-h
 - [x] Files in S3 and compatible stores. Not yet tried on AWS.
 - [x] Retain through the Batch API of OpenAI, Groq, Anthropic, Gemini and Fireworks. Not yet tried on the live services.
 - [x] Providers that sign in with a subscription: Codex, ChatGPT, xAI, Nous, Claude Code, Cursor, Antigravity and GitHub
-      Copilot. Not yet tried with real accounts.
+      Copilot. Claude and Codex were tried with real accounts, the others not yet.
 
 ## Next release
 
