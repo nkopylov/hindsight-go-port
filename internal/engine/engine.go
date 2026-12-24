@@ -19,6 +19,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/filestore"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // Engine holds the process-wide state the operations share.
@@ -29,6 +30,8 @@ type Engine struct {
 	Resolver *configresolver.Resolver
 	Clock    clock.Clock
 	Files    filestore.Store
+	// Defense screens what a retain stores in place of the built-in detector; nil without a plugin.
+	Defense plugin.MemoryDefense
 	// DefaultBankTemplate applies the server's default bank template to a bank this process has
 	// just created; nil when nothing installed it.
 	DefaultBankTemplate func(ctx context.Context, rc *RequestContext, bankID string)
@@ -76,6 +79,9 @@ type RequestContext struct {
 	Internal bool
 	// MCPAuthenticated marks an MCP request the transport already authenticated.
 	MCPAuthenticated bool
+	// MCP marks a request to the MCP endpoint. Headers are those a sign-in plugin may see.
+	MCP     bool
+	Headers map[string]string
 
 	caller *apikey.Caller
 }
@@ -95,7 +101,7 @@ func (e *Engine) authenticate(ctx context.Context, rc *RequestContext) (context.
 		return ctx, nil
 	}
 	if rc.caller == nil {
-		c, err := e.auth.Authenticate(ctx, rc.APIKey)
+		c, err := e.identify(ctx, rc)
 		if err == nil {
 			err = e.provision(ctx, c.Schema)
 		}
@@ -105,6 +111,13 @@ func (e *Engine) authenticate(ctx context.Context, rc *RequestContext) (context.
 		rc.caller = &c
 	}
 	return apikey.WithCaller(fq.WithSchema(ctx, rc.caller.Schema), *rc.caller), nil
+}
+
+func (e *Engine) identify(ctx context.Context, rc *RequestContext) (apikey.Caller, error) {
+	if p, ok := e.auth.(*apikey.Plugin); ok {
+		return p.AuthenticateRequest(ctx, apikey.Request{APIKey: rc.APIKey, Headers: rc.Headers, MCP: rc.MCP})
+	}
+	return e.auth.Authenticate(ctx, rc.APIKey)
 }
 
 // Tenants are the schemas whose background work this deployment does.

@@ -23,6 +23,7 @@ import (
 	dbschema "github.com/nkopylov/hindsight-go-port/internal/db/schema"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/filestore"
+	"github.com/nkopylov/hindsight-go-port/internal/plugins"
 )
 
 const envFileStorageType = "HINDSIGHT_API_FILE_STORAGE_TYPE"
@@ -100,6 +101,13 @@ func (c *cli) schemas(ctx context.Context, cfg *config.Config, a args) ([]string
 		return nil, err
 	}
 	out := []string{base}
+	if _, ok := auth.(*apikey.Plugin); ok {
+		uri, _, err := pg0.Resolve(ctx, cfg.Static.DatabaseURL)
+		if err != nil {
+			return nil, err
+		}
+		return plugins.AddSchemas(ctx, auth, uri, out)
+	}
 	for _, t := range auth.Tenants() {
 		if t.Schema != "" && !slices.Contains(out, t.Schema) {
 			out = append(out, t.Schema)

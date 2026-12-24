@@ -200,7 +200,7 @@ func run(args, environ []string, stderr io.Writer) int {
 		_, _ = fmt.Fprintf(stderr, "Error: cannot bind %s:%d: %v\n", o.host, o.port, err)
 		return 1
 	}
-	auth, err := apikey.FromEnv(environ, cfg.Static.DatabaseSchema)
+	auth, set, err := loadPlugins(environ, cfg)
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return 1
@@ -258,7 +258,7 @@ func run(args, environ []string, stderr io.Writer) int {
 	providers.VerifyStartup(ctx, cfg, clk, probeTrace)
 
 	srv, err := handlers.New(handlers.Deps{Engine: eng, Config: cfg, Metrics: reg, Started: started, Embeddings: emb, Reranker: ce,
-		NewKnowledge: newKnowledge(eng, environ, emb)})
+		NewKnowledge: newKnowledge(eng, environ, emb), Plugins: set})
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return exitStartup
@@ -271,6 +271,12 @@ func run(args, environ []string, stderr io.Writer) int {
 	if traced {
 		h = middleware.Tracing(srv.SpanLabel, h)
 	}
+	if err := startPlugins(ctx, set, auth, eng, h); err != nil {
+		slog.Error("Application startup failed", "error", err)
+		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
+		return exitStartup
+	}
+	defer set.Stop(context.WithoutCancel(ctx))
 	poller, pollDone, err := startWorker(ctx, eng, &cfg.Static, srv, allow, uniform)
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
@@ -578,9 +584,11 @@ func startEngine(ctx context.Context, cfg *config.Config, environ []string, auth
 	}
 	opts := schema.OptionsFromConfig(s, emb.Dimension())
 	if opts.RunMigrations {
-		for _, t := range auth.Tenants() {
-			if !slices.Contains(opts.Schemas, t.Schema) {
-				opts.Schemas = append(opts.Schemas, t.Schema)
+		if _, ok := auth.(*apikey.Plugin); !ok { // startPlugins asks a plugin, which first has to start
+			for _, t := range auth.Tenants() {
+				if !slices.Contains(opts.Schemas, t.Schema) {
+					opts.Schemas = append(opts.Schemas, t.Schema)
+				}
 			}
 		}
 		if supabase != nil {

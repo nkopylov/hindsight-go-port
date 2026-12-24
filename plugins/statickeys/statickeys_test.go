@@ -1,4 +1,4 @@
-package apikey
+package statickeys
 
 import (
 	"context"
@@ -6,6 +6,8 @@ import (
 	"os"
 	"strings"
 	"testing"
+
+	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
 )
 
 // TestStaticKeysUpstream compares with the answers of Hindsight's extension (testdata/gen_static_keys.py).
@@ -30,14 +32,14 @@ func TestStaticKeysUpstream(t *testing.T) {
 		t.Fatalf("%d cases", len(golden.Cases))
 	}
 	for _, c := range golden.Cases {
-		for _, ext := range staticKeysExtension {
+		for _, ext := range []string{"static-keys", "hindsight_ext_static_keys_tenant:StaticKeysTenantExtension"} {
 			env := []string{"HINDSIGHT_API_TENANT_EXTENSION=" + ext}
 			for k, v := range c.Config {
 				env = append(env, "HINDSIGHT_API_TENANT_"+strings.ToUpper(k)+"="+v)
 			}
-			a, err := FromEnv(env, "public")
+			a, err := apikey.FromEnv(env, "public")
 			if c.Error != nil {
-				if err == nil || err.Error() != "Failed to instantiate extension 'StaticKeysTenantExtension': "+*c.Error {
+				if err == nil || err.Error() != "Failed to instantiate extension '"+ext[strings.Index(ext, ":")+1:]+"': "+*c.Error {
 					t.Errorf("%q: %v\nwant %s", c.Config, err, *c.Error)
 				}
 				continue

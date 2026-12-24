@@ -39,11 +39,11 @@ func MCPAuthDisabled(environ []string) bool {
 	return false
 }
 
-func (b *EngineBackend) AuthenticateMCP(ctx context.Context, token *string) (string, error) {
+func (b *EngineBackend) AuthenticateMCP(ctx context.Context, rc *engine.RequestContext) (string, error) {
 	if b.MCPAuthDisabled {
 		return b.Engine.Config.Static.DatabaseSchema, nil
 	}
-	ctx, _, err := b.Engine.Scoped(ctx, &engine.RequestContext{APIKey: token})
+	ctx, _, err := b.Engine.Scoped(ctx, rc)
 	if err != nil {
 		return "", err
 	}

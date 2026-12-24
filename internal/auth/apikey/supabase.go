@@ -60,6 +60,11 @@ type Supabase struct {
 	tenants []Tenant
 }
 
+var schemaPrefix = regexp.MustCompile(`^[a-zA-Z_][a-zA-Z0-9_]*\n?$`)
+
+// maxSchemaLength is where Postgres cuts a name off: two longer ones could be the same schema.
+const maxSchemaLength = 63
+
 func newSupabase(cfg map[string]string) (*Supabase, error) {
 	prefix, ok := cfg["schema_prefix"]
 	if !ok {

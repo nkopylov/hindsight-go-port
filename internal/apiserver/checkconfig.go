@@ -12,7 +12,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/dotenv"
@@ -140,7 +139,7 @@ func checkEnviron(environ []string, stderr io.Writer) (errs []error) {
 	add(err)
 	_, err = parseFlags(nil, environ, cfg, stderr)
 	add(err)
-	_, err = apikey.FromEnv(environ, cfg.Static.DatabaseSchema)
+	_, _, err = loadPlugins(environ, cfg)
 	add(err)
 	errs = append(errs, checkModels(cfg, nil)...)
 	_, err = filestore.Check(&cfg.Static, environ)

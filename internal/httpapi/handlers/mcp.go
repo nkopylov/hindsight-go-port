@@ -67,8 +67,13 @@ func (s *Server) WithMCP(environ []string, next http.Handler) (http.Handler, err
 		return nil, err
 	}
 	c := s.d.Config
+	extra, run, err := s.pluginTools()
+	if err != nil {
+		return nil, err
+	}
 	return mcpserver.New(mcpserver.Options{
-		Prefix: mcpPrefix, AuthToken: c.Static.MCPAuthToken, DefaultBank: lookupEnv(environ, envMCPBank),
+		Extra: extra, ExtraTools: run,
+		Prefix: mcpPrefix, AuthToken: c.Static.MCPAuthToken, PassHeaders: c.Static.ExtensionPassthroughHeaders, DefaultBank: lookupEnv(environ, envMCPBank),
 		Stateless: c.Static.MCPStateless, Version: version.API,
 		Catalog:      catalog.Options{Instructions: c.Static.MCPInstructions, EnabledTools: c.Bank.MCPEnabledTools},
 		Backend:      &mcpserver.EngineBackend{Engine: s.d.Engine, Banks: s.banks, MCPAuthDisabled: mcpserver.MCPAuthDisabled(environ)},

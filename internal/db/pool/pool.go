@@ -146,6 +146,9 @@ func Open(ctx context.Context, opts Options) (*Pool, error) {
 	return p, nil
 }
 
+// Raw is the driver's own pool, for plugins.
+func (p *Pool) Raw() *pgxpool.Pool { return p.pg }
+
 func pyBool(b bool) string {
 	if b {
 		return "True"

@@ -22,6 +22,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings/dimension"
 	"github.com/nkopylov/hindsight-go-port/internal/filestore"
+	"github.com/nkopylov/hindsight-go-port/internal/plugins"
 	"github.com/nkopylov/hindsight-go-port/internal/worker"
 )
 
@@ -147,8 +148,14 @@ func (r *switchReport) schemas(ctx context.Context, tx pgx.Tx, cfg *config.Confi
 		if !apikey.PerUser(a) {
 			names = nil
 		}
-		for _, t := range a.Tenants() {
-			names = append(names, cmp.Or(t.Schema, "public"))
+		if _, ok := a.(*apikey.Plugin); ok {
+			if names, err = plugins.AddSchemas(ctx, a, tx.Conn().Config().ConnString(), names); err != nil {
+				return err
+			}
+		} else {
+			for _, t := range a.Tenants() {
+				names = append(names, cmp.Or(t.Schema, "public"))
+			}
 		}
 		if s, ok := a.(*apikey.Supabase); ok {
 			if names, err = s.Schemas(ctx, tx, names...); err != nil {

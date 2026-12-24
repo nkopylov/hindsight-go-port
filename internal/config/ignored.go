@@ -29,7 +29,7 @@ var ignored = []struct {
 		"RERANKER_LOCAL_FP16", "RERANKER_LOCAL_BUCKET_BATCHING", "RERANKER_LOCAL_BATCH_SIZE", "LOCAL_MODELS_SHARED"}},
 	{"this Postgres extension is not supported", []string{"TEXT_SEARCH_EXTENSION_PGROONGA_*", "TEXT_SEARCH_EXTENSION_PG_SEARCH_*"}},
 	{"there is only the link_expansion retriever", []string{"GRAPH_RETRIEVER"}},
-	{"nothing here corresponds to it", []string{"EXTENSION_PASSTHROUGH_HEADERS", "MIGRATION_ISOLATION", "MIGRATION_CONCURRENCY", "BANK_STATS_CACHE_MAX_ENTRIES",
+	{"nothing here corresponds to it", []string{"MIGRATION_ISOLATION", "MIGRATION_CONCURRENCY", "BANK_STATS_CACHE_MAX_ENTRIES",
 		"RETAIN_BATCH_DOCUMENT_WRITES", "RETAIN_STORE_MAX_CONCURRENT"}},
 }
 

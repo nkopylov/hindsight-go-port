@@ -30,6 +30,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	"github.com/nkopylov/hindsight-go-port/internal/operations"
 	"github.com/nkopylov/hindsight-go-port/internal/parsers"
+	"github.com/nkopylov/hindsight-go-port/internal/plugins"
 	"github.com/nkopylov/hindsight-go-port/internal/recall/pipeline"
 	"github.com/nkopylov/hindsight-go-port/internal/reflect"
 	"github.com/nkopylov/hindsight-go-port/internal/rerank"
@@ -53,6 +54,8 @@ type Deps struct {
 	// NewKnowledge makes the knowledge-bank service over the server's banks and operations; without it their
 	// routes answer as with HINDSIGHT_API_ENABLE_KB=false.
 	NewKnowledge func(*banks.Service, *operations.Service) *knowledge.Service
+	// Plugins add routes and MCP tools; nil without any.
+	Plugins *plugins.Set
 }
 
 // Server is the router with every implemented route registered.
@@ -107,6 +110,9 @@ func New(d Deps) (*Server, error) {
 			return nil, err
 		}
 	}
+	if d.Plugins != nil && d.Plugins.HTTP != nil {
+		rt.Fallback = pluginRoutes(d.Plugins.HTTP)
+	}
 	return s, nil
 }
 
@@ -119,7 +125,7 @@ func (s *Server) Knowledge() *knowledge.Service { return s.knowledge }
 
 // Handler is the full HTTP stack: middleware around the router.
 func (s *Server) Handler() http.Handler {
-	return withRequestContext(middleware.Stack(s.rt, s.d.Config.Static.GzipMinSize, s.d.Metrics, withCaller(s.d.Engine)))
+	return withRequestContext(s.d.Config.Static.ExtensionPassthroughHeaders, middleware.Stack(s.rt, s.d.Config.Static.GzipMinSize, s.d.Metrics, withCaller(s.d.Engine)))
 }
 
 // SpanLabel is the template of the route a request hits, for its span.
@@ -173,13 +179,16 @@ func (s *Server) handleOptions(method, path string, opts binding.Options, h func
 	return s.rt.Handle(method, path, bh)
 }
 
-type rcHolder struct{ rc *engine.RequestContext }
+type rcHolder struct {
+	rc      *engine.RequestContext
+	headers map[string]string
+}
 
 type rcKey struct{}
 
-func withRequestContext(next http.Handler) http.Handler {
+func withRequestContext(headers []string, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), rcKey{}, &rcHolder{})))
+		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), rcKey{}, &rcHolder{headers: apikey.PassHeaders(r.Header, headers)})))
 	})
 }
 
@@ -207,6 +216,7 @@ func RequestContext(r *http.Request) *engine.RequestContext {
 		rc.APIKey = &k
 	}
 	if h != nil {
+		rc.Headers = h.headers
 		h.rc = rc
 	}
 	return rc

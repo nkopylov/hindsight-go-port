@@ -444,15 +444,15 @@ func TestMCPAuthDisabled(t *testing.T) {
 	cfg.Static.DatabaseSchema = "public"
 	e := engine.New(cfg, nil, apikey.Key{Expected: "k", Schema: "tenant"}, nil)
 	bk := &EngineBackend{Engine: e}
-	if _, err := bk.AuthenticateMCP(context.Background(), nil); err == nil || err.Error() != "Authentication failed: Invalid API key" {
+	if _, err := bk.AuthenticateMCP(context.Background(), &engine.RequestContext{}); err == nil || err.Error() != "Authentication failed: Invalid API key" {
 		t.Errorf("no key: %v", err)
 	}
 	k := "k"
-	if s, err := bk.AuthenticateMCP(context.Background(), &k); err != nil || s != "tenant" {
+	if s, err := bk.AuthenticateMCP(context.Background(), &engine.RequestContext{APIKey: &k}); err != nil || s != "tenant" {
 		t.Errorf("key: %q %v", s, err)
 	}
 	bk.MCPAuthDisabled = true
-	if s, err := bk.AuthenticateMCP(context.Background(), nil); err != nil || s != "public" {
+	if s, err := bk.AuthenticateMCP(context.Background(), &engine.RequestContext{}); err != nil || s != "public" {
 		t.Errorf("disabled: %q %v", s, err)
 	}
 }

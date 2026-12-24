@@ -298,7 +298,7 @@ func runWorker(args, environ []string, stdout, stderr io.Writer) int {
 	slog.Info(fmt.Sprintf("Worker id: %s (source: %s)", workerID, source))
 	printWorkerBanner(stdout, &cfg.Static, workerID, o)
 
-	auth, err := apikey.FromEnv(environ, cfg.Static.DatabaseSchema)
+	auth, set, err := loadPlugins(environ, cfg)
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return 1
@@ -377,11 +377,16 @@ func runWorker(args, environ []string, stdout, stderr io.Writer) int {
 	}
 
 	srv, err := handlers.New(handlers.Deps{Engine: eng, Config: cfg, Metrics: reg, Started: started, Embeddings: emb, Reranker: ce,
-		NewKnowledge: newKnowledge(eng, environ, emb)})
+		NewKnowledge: newKnowledge(eng, environ, emb), Plugins: set})
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return exitStartup
 	}
+	if err := startPlugins(ctx, set, auth, eng, srv.Handler()); err != nil {
+		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
+		return exitStartup
+	}
+	defer set.Stop(context.WithoutCancel(ctx))
 	poller, err := newPoller(eng, srv, workerID, allow, uniform)
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
