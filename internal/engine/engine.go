@@ -80,9 +80,14 @@ type RequestContext struct {
 	caller *apikey.Caller
 }
 
-// Authenticate checks the caller and returns ctx with its tenant schema; the schema is cached
-// on rc, so the authenticator runs once per request.
+// Authenticate checks the caller and returns ctx with its tenant schema. It refuses a key limited to some tags, so that
+// an operation which does not look at tags is closed to it: use Scoped where it does.
 func (e *Engine) Authenticate(ctx context.Context, rc *RequestContext) (context.Context, error) {
+	return e.BankWide(ctx, rc, "do this")
+}
+
+// authenticate caches the caller on rc, so the authenticator runs once per request.
+func (e *Engine) authenticate(ctx context.Context, rc *RequestContext) (context.Context, error) {
 	if rc == nil {
 		return ctx, &apikey.AuthenticationError{Reason: "RequestContext is required"}
 	}
