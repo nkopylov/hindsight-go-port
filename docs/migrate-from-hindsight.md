@@ -55,7 +55,7 @@ psql "$HINDSIGHT_API_DATABASE_URL" -c 'SELECT version_num FROM alembic_version'
 | any other | after 1.4.1 | refuses to start ("which this server does not know"): wait for a port release that follows that version |
 
 **The migration is one-way.** Hindsight below 1.3.3 only warns about a schema it does not know and runs on it
-anyway, so do not point an older Hindsight at a migrated database. Port releases before v0.3.0 refuse it.
+anyway, so do not point an older Hindsight at a migrated database.
 
 **Coming from 1.4.0, check the retention of session turns.** Hindsight 1.4.0 never deletes them, because of a bug
 ([#7781](https://github.com/hindsightai/hindsight/issues/7781), fixed in 1.4.1). The port deletes turns older than `HINDSIGHT_API_SESSION_RETENTION_DAYS` (7 by default) soon
@@ -96,7 +96,7 @@ database, in the same order but for two pairs with nearly equal scores ([report]
 come from the same Hugging Face cache, so keep `HF_HOME` and the volume it is on, and nothing is downloaded again.
 
 TEI's vectors for the default model are very close to Hindsight's too: on 7 test texts the largest difference was
-1.7e-7, and in one test the port with TEI recalled from a database filled by Hindsight 1.3.0 in the same order for
+1.7e-7, and in one test the port with TEI recalled from a database filled by Hindsight in the same order for
 6 of 6 queries ([report](reports/tei-providers.md)).
 
 ### Reranker and LLM
@@ -189,7 +189,7 @@ Hindsight.
 
 With the same embedder, both servers can fill and search the same bank: the same files gave the same passages, and the
 same searches the same order and scores. What differs:
-- audio and video work from v0.10.0 on and need the programs `ffmpeg` and `ffprobe` on the server, which the images do not contain
+- audio and video need the programs `ffmpeg` and `ffprobe` on the server, which the images do not contain
   ([how to add them](getting-started.md#audio-and-video)); `check-switch` says so if you have such files. The pieces have
   the same start and end times;
 - HEIC, AVIF, JPEG 2000, ICO and TIFF pictures with JPEG compression or CMYK are refused;
@@ -276,8 +276,8 @@ failed start on stderr. Without the setting, logs are text (`time=... level=... 
 - **Tracing.** The `OTEL_...` settings work, over OTLP/HTTP as in Hindsight, with the same spans and attributes. What
   differs is what names the software (`telemetry.sdk.*`, the user agent) and the stack trace of an error. `OTEL_PROPAGATORS`
   and span limits have no effect.
-- **S3, Google Cloud Storage and Azure** (the last two from v0.10.0 on)**.** A bucket or container is used as it is. As in Hindsight, changing `FILE_STORAGE_TYPE` does not move the files already
-  stored: they answer 404 afterwards. `check-switch` tries the bucket. Proxy and timeout variables of Hindsight's
+- **S3, Google Cloud Storage and Azure.** A bucket or container is used as it is. As in Hindsight, changing
+  `FILE_STORAGE_TYPE` does not move the files already stored: they answer 404 afterwards. `check-switch` tries the bucket. Proxy and timeout variables of Hindsight's
   storage library have no effect. For Azure, `AZURE_USE_AZURE_CLI` and `AZURE_USE_FABRIC_ENDPOINT` are refused at startup.
 - **Batch API.** Let running batch retains finish before you switch. The port does not take over a batch that Hindsight
   has submitted: it submits those texts again, and you pay for them twice.
@@ -419,8 +419,7 @@ Hindsight 1.3.3 and the port can also share one live database (not tested with 1
 queue and claim tasks with `SKIP LOCKED`. Give the port `HINDSIGHT_GO_WORKER_CLAIM_PORTED_ONLY=true` and its own
 `HINDSIGHT_API_WORKER_ID`, so that it leaves the task types it does not run to Hindsight. `hsfront` (in the release
 archives) can sit in front of both: it sends each request to the port, and the routes you list with `-python-routes`
-straight to Hindsight. The one production deployment ran this way for nine days, with Hindsight 1.3.0 and earlier port
-releases, before it switched. Hindsight must be 1.3.3 or later: an older version on the database the port migrated
+straight to Hindsight. Hindsight must be 1.3.3 or later: an older version on the database the port migrated
 runs on a schema it was not written for. Hindsight caches bank settings for a while, so change them through one server
 or restart both.
 
@@ -472,7 +471,7 @@ leave the four `tei` lines out and set `HF_HOME` to a volume that user 10001 can
 
 #### All-in-one image
 
-The port's `ghcr.io/nkopylov/hindsight-go-port-allinone` (from release 0.4.0 on) reads the volume of Hindsight's
+The port's `ghcr.io/nkopylov/hindsight-go-port-allinone` reads the volume of Hindsight's
 all-in-one image as it is: same path, same user, same Postgres. Test it on a copy of the volume first:
 
 ```sh

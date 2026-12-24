@@ -1,14 +1,13 @@
 # Getting started
 
 This page takes you from nothing to an agent with long-term memory. It covers the models to configure, how
-to connect MCP clients and SDKs, and how to run the server. The examples were first run against v0.1.0 on macOS
-(arm64). The README's [quick start](../README.md#quick-start) has the shortest path to a running server. Moving
+to connect MCP clients and SDKs, and how to run the server. The README's [quick start](../README.md#quick-start) has the shortest path to a running server. Moving
 from a running Hindsight server: [`migrate-from-hindsight.md`](migrate-from-hindsight.md).
 
 ## One command
 
 With an OpenAI key, this starts everything in one container: the server, a Postgres and Hindsight's web UI. The
-image comes with releases from 0.4.0 on. The first start downloads two small models (400 MB) and takes longer.
+first start downloads two small models (400 MB) and takes longer.
 
 ```sh
 export OPENAI_API_KEY=sk-...
@@ -411,11 +410,11 @@ Other settings, with the original's defaults: `HINDSIGHT_API_EMBEDDINGS_TEI_BATC
 `HINDSIGHT_API_RERANKER_TEI_MAX_CONCURRENT` (8) and `HINDSIGHT_API_RERANKER_TEI_HTTP_TIMEOUT` (30 s). A reranker
 failover member takes the same settings as `HINDSIGHT_API_RERANKER_<n>_TEI_URL` and so on.
 
-A database that Hindsight 1.3.0 filled with its default `local` embeddings (`BAAI/bge-small-en-v1.5`, 384
+A database that Hindsight filled with its default `local` embeddings (`BAAI/bge-small-en-v1.5`, 384
 dimensions) works with `tei` and the same model: the dimension matches, so the server starts on it. TEI's
 vectors are not byte-equal to the original's sentence-transformers ones. On 7 test texts the largest difference
 was 1.7e-7 and the lowest cosine similarity 0.99999998. In one test, the port with TEI recalled from such a
-database in the same order as 1.3.0 for 6 of 6 queries ([report](reports/tei-providers.md)).
+database in the same order as Hindsight for 6 of 6 queries ([report](reports/tei-providers.md)).
 
 ### A decision model
 
@@ -491,7 +490,7 @@ HINDSIGHT_API_LLM_STRATEGY={"mode": "failover"}
 
 ### A model or key per bank
 
-From v0.11.0 on. Hindsight's `bank-llm-routing` extension is built in: it picks the model, or only the key, of each call by its bank and
+Hindsight's `bank-llm-routing` extension is built in: it picks the model, or only the key, of each call by its bank and
 operation. With an LLM gateway in front, a key per bank shows what each project spends.
 
 ```sh
@@ -552,7 +551,7 @@ knowledge banks; its `reflect` then searches them too.
 
 ### Audio and video
 
-From v0.10.0 on. The server needs the programs `ffmpeg` and `ffprobe` on its `PATH`; it starts them itself. With a binary, install them
+The server needs the programs `ffmpeg` and `ffprobe` on its `PATH`; it starts them itself. With a binary, install them
 with `apt-get install ffmpeg`, `apk add ffmpeg` or `brew install ffmpeg`. No setting and no restart is needed. The images
 do not contain them. Build your own from the small one:
 
@@ -618,8 +617,6 @@ not `~/.aws`. Tested with SeaweedFS, not with AWS.
 
 ### Google Cloud Storage
 
-From v0.10.0 on.
-
 ```sh
 HINDSIGHT_API_FILE_STORAGE_TYPE=gcs
 HINDSIGHT_API_FILE_STORAGE_GCS_BUCKET=my-bucket
@@ -633,8 +630,6 @@ service account, to sign their download links. If its key is not on the machine,
 *Service Account Token Creator* on itself.
 
 ### Azure Blob Storage
-
-From v0.10.0 on.
 
 ```sh
 HINDSIGHT_API_FILE_STORAGE_TYPE=azure
@@ -721,8 +716,8 @@ It is on http://localhost:9999 (`HINDSIGHT_UI_PORT` changes the port). If the se
 `HINDSIGHT_CP_DATAPLANE_API_KEY` in `.env`. `HINDSIGHT_CP_ACCESS_KEY` puts a password on the UI.
 
 This is Hindsight's own UI, unchanged, in the version that matches the server's API. Its pages and actions were
-compared on this server and on Hindsight 1.3.3 with the same data, and they show the same, except for the features
-the port does not have. The UI hides those by itself.
+compared on this server and on Hindsight with the same data, and they showed the same, except for the features
+the port does not have. The UI hides those by itself. The comparison was not repeated for the UI of 1.4.1.
 
 ## Require an API key
 
@@ -741,7 +736,7 @@ open.
 
 ### A key per user
 
-From v0.11.0 on. With one key everybody sees every bank. To separate people, give each of them a key of their own instead:
+With one key everybody sees every bank. To separate people, give each of them a key of their own instead:
 
 ```sh
 HINDSIGHT_API_TENANT_EXTENSION=hindsight_ext_static_keys_tenant:StaticKeysTenantExtension
@@ -764,7 +759,7 @@ A user can have several keys.
 
 ### Rights by tags
 
-From v0.12.0 on. People can also share one bank, where each key reads and writes only some tags. For example, everybody has notes of their own
+People can also share one bank, where each key reads and writes only some tags. For example, everybody has notes of their own
 and all read the team's rules:
 
 ```sh
@@ -796,7 +791,7 @@ back to Hindsight with this setting, it does not start, so nobody gets in withou
 
 ### Sign in with Supabase
 
-From v0.11.0 on. If your application already has users in [Supabase](https://supabase.com) Auth, they can use Hindsight with the token they
+If your application already has users in [Supabase](https://supabase.com) Auth, they can use Hindsight with the token they
 have:
 
 ```sh
@@ -902,10 +897,10 @@ The other tools manage banks, mental models, directives, documents and pages.
 ## Use the official SDKs
 
 The HTTP API is the original's, so the official clients work unchanged. The base URL is the server root,
-without `/v1`. These were run against v0.1.0: retain, recall and reflect, with and without an API key. The
-Go client's test suite and one Rust test pass against the server too.
+without `/v1`. The Python, TypeScript and Go clients of 1.4.1 were run against this server and against Hindsight, with
+the same results ([report](reports/sdk-1.4.1.md)).
 
-Python, `pip install hindsight-client` (1.3.2 tested):
+Python, `pip install hindsight-client`:
 
 ```python
 from hindsight_client import Hindsight
@@ -917,7 +912,7 @@ print(client.reflect(bank_id="my-agent", query="How should I answer this user?")
 client.close()
 ```
 
-TypeScript, `npm install @vectorize-io/hindsight-client` (1.3.2 tested):
+TypeScript, `npm install @vectorize-io/hindsight-client`:
 
 ```js
 import { HindsightClient } from '@vectorize-io/hindsight-client';
@@ -967,13 +962,6 @@ after a backup:
 upgrades, pin a version (`HINDSIGHT_VERSION=0.13.1`). Then back up, change the version, and run
 `docker compose pull && docker compose up -d --wait`. The server applies schema changes at startup. Release
 notes are on the [Releases](https://github.com/nkopylov/hindsight-go-port/releases) page.
-
-From 0.2.x to 0.3.x, take the `pg_dump` above first. 0.3.x migrates the schema to Hindsight 1.3.3 at startup, and
-0.2.x refuses the migrated schema: the way back is the dump restored into an empty volume with 0.2.x
-([release notes](releases/v0.3.0.md#upgrade)).
-
-From 0.1.0 to 0.1.1, also download the new `docker-compose.yml`: the 0.1.1 image has no shell, so the old
-file's `wget` healthchecks fail, and the demo fake LLM moved to its own image.
 
 **Resources.** The server takes about 95 MB after the start and 140 MB under load ([measurements](benchmarks.md)); models
 inside the server add about 0.6 GB. Large files need more for a while: see [Knowledge banks](#knowledge-banks).

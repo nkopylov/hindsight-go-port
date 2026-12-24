@@ -123,7 +123,8 @@ run with 50 questions added $5.53, for $18.47 ([report](reports/quality-1.3.3.md
 
 ## 2. Verification layers
 
-In short, for v0.3.0 against 1.3.3 ([final run](reports/catchup/stage3.md#final-run)):
+In short. Upstream's own tests are from the current version against 1.4.1, the other numbers from the last run of all gates
+together, v0.3.0 against 1.3.3 ([final run](reports/catchup/stage3.md#final-run)):
 
 - **Function oracles.** `tools/pyoracle` exposes 378 functions of the original. The standard run is 100,000
   generated cases per target, closing runs use 1,000,000, and every closing run had 0 mismatches.
@@ -133,8 +134,8 @@ In short, for v0.3.0 against 1.3.3 ([final run](reports/catchup/stage3.md#final-
   (`cmd/hsfakellm`); the resulting databases are dumped and compared row by row. The harness itself is
   deterministic: 1,395 of 1,395 repeated runs gave identical dumps.
 - **Upstream tests.** 392 of the original's queue and consolidation tests and 338 of its MCP tests are ported to
-  Go. The upstream system tests at v1.3.3 pass against Go: 446 of 446 required checks. The Python, TypeScript and
-  Go SDK suites and one Rust test pass.
+  Go. Of upstream's 572 system tests of 1.4.1, 568 run against Go and pass ([report](reports/systest-1.4.1.md)). The
+  Python, TypeScript and Go SDK suites give the same results on both servers ([report](reports/sdk-1.4.1.md)).
 - **Formal models.** The queue and consolidation protocols are modelled in TLA+ (`tla/`, 32 configurations, checked
   with TLC).
 - **Mixed fleet.** Python and Go workers share one queue while workers are killed (`cmd/hsstress`): 34 of 34
@@ -312,7 +313,7 @@ integrated branch with no LLM calls ([final run](reports/catchup/stage3.md#final
   (P6.0). Production use is a smoke test; the gates are the evidence.
 - **Speed was checked late.** Until December 2026 latency had been compared only with Python 1.3.0. The first side-by-side
   benchmark against 1.3.3 showed that v0.3.0 used more CPU than Python for recall and reflect. The causes (token
-  counting, a sort key, the date model) are fixed in v0.3.1 ([log](catchup-log.md), [benchmarks](benchmarks.md)).
+  counting, a sort key, the date model) are fixed in v0.3.1 ([log](catchup-log.md), [earlier benchmarks](benchmarks/history.md)).
 - **The models are bounded.** One bank, 2 workers with 2 slots, bounded crashes and retries; graph maintenance,
   Batch-API recovery and row deletion are not modelled ([MAPPING](../tla/MAPPING.md)). TLC proves the model, and
   `MAPPING.md` is the argument that the model matches the code.
@@ -323,7 +324,8 @@ integrated branch with no LLM calls ([final run](reports/catchup/stage3.md#final
   Code and Codex were tried with real accounts. The planned live confirmation recording of the phase-2 corpus was not made.
 - **Quality evidence is thin.** LongMemEval used 50 questions of one category: Python 1.3.3 42, Go 43, the same verdict on
   49 ([report](reports/quality-1.3.3.md)). With 1.3.0 and 20 questions it was 15 and 13 (P6.15b). LoCoMo and the judged
-  evals on Go are not run. The 19 recall cases pass 8 on both sides (P6.15a).
+  evals on Go are not run. The search itself was compared on 1.4.1: the same scores for each of 50 SciFact queries, and the same 11 of 19
+  recall cases passed ([report](reports/quality-1.4.1.md)).
 - **Platforms.** The phase-5 gate closed on the Mac; its Linux run was not made then (phase-5). For v0.3.0 the
   Linux platform workflow, the live hybrid run and the gates on the private corpus were not run
   ([stage 3](reports/catchup/stage3.md)).

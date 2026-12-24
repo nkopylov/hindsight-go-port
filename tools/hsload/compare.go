@@ -30,12 +30,13 @@ import (
 const (
 	pgImage       = "pgvector/pgvector:0.8.7-pg18"
 	toolImage     = "debian:trixie-slim"
-	pythonImage   = "hsload-python:1.3.3"
+	pythonVersion = "1.4.1"
+	pythonImage   = "hsload-python:" + pythonVersion
 	goImage       = "hsload-go-release:local"
 	templateDB    = "bench_template"
-	publishedPy   = "ghcr.io/vectorize-io/hindsight-api:1.3.3-slim"
-	publishedFull = "ghcr.io/vectorize-io/hindsight-api:1.3.3"
-	publishedGo   = "ghcr.io/nkopylov/hindsight-go-port:0.9.0"
+	publishedPy   = "ghcr.io/vectorize-io/hindsight-api:" + pythonVersion + "-slim"
+	publishedFull = "ghcr.io/vectorize-io/hindsight-api:" + pythonVersion
+	publishedGo   = "ghcr.io/nkopylov/hindsight-go-port:0.13.1"
 )
 
 type compareOpts struct {
@@ -109,7 +110,7 @@ type compare struct {
 func compareCmd(args []string) error {
 	c := &compare{compareOpts: compareOpts{sets: setFlag{}}, id: "hsload-" + strconv.Itoa(os.Getpid())}
 	fs := flag.NewFlagSet("hsload compare", flag.ExitOnError)
-	fs.StringVar(&c.out, "out", "docs/benchmarks/v1.3.3", "directory for raw.json and tables.md (with --quick: runs/hsload-compare/smoke)")
+	fs.StringVar(&c.out, "out", "runs/hsload-compare/full", "directory for raw.json and tables.md (with --quick: runs/hsload-compare/smoke)")
 	fs.StringVar(&c.rev, "rev", "", "build the Go server from this git revision instead of the working tree")
 	fs.StringVar(&c.seedFile, "seed-file", "runs/hsload-compare/bench-seed.dump", "pg_dump of the seeded bank: used when it exists, written after seeding otherwise")
 	fs.IntVar(&c.rounds, "rounds", 5, "load rounds; each starts every server once on a fresh copy of the bank")

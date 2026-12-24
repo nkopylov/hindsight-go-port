@@ -5,7 +5,7 @@ For users:
 - [`plugins.md`](plugins.md): your own code in the server, and how to port a Python extension.
 - [`migrate-from-hindsight.md`](migrate-from-hindsight.md): checks, a side-by-side test on a copy, the switch
   from a running Hindsight server and the way back.
-- [`benchmarks.md`](benchmarks.md): speed, memory and size next to Hindsight 1.3.3, and how to measure them again.
+- [`benchmarks.md`](benchmarks.md): speed, memory and size next to Hindsight 1.4.1, and how to measure them again.
 - [`deviations.md`](deviations.md): every known difference from Hindsight 1.4.1.
 - [`routes.tsv`](routes.tsv): each HTTP route of Hindsight and its state in the port.
 - [`releases/`](releases): release notes, from v0.3.0 on.

@@ -1,8 +1,8 @@
 # Hindsight's 1.4.1 system tests on the port
 
-Run on 2026-12-24 for v0.13.0, on macOS: **568 of 568 pass**. For v0.11.0 and v0.12.0 it was 526 of 526, without the decision
-model and extension classes. For v0.9.0 and v0.10.0 it was 522 of 522, without the four tests of a
-model or key per bank. For v0.8.0 it was 520 of 520; for v0.7.0 it was 490 of 490, with the [suite of 1.4.0](systest-1.4.0.md).
+Run on 2026-12-24 on macOS, last with v0.13.1: **567 of 568 pass in the full run, and the other one when repeated.**
+`test_119` waits until one of two records is written and then looks for both, and the server writes them in batches. In the run
+of v0.13.0 all 568 passed.
 
 The suite `hindsight-system-tests` of tag v1.4.1 has 572 tests. They start real servers and workers, answer for the model
 with a stub, and talk to the server only through Hindsight's Python client. 4 were not run, because they need features

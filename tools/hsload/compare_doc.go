@@ -122,7 +122,7 @@ func (f figure) show(v float64, ok bool) string {
 func results(r *compareRun) string {
 	var sum, faster strings.Builder
 	sum.WriteString("### Summary\n\nMedians of all rounds; p95 is over all requests of a kind.\n\n" +
-		"| | Hindsight (Python) 1.3.3 | Python, 2 workers | This port | Port against Python |\n|---|---|---|---|---|\n")
+		"| | Hindsight (Python) " + pythonVersion + " | Python, 2 workers | This port | Port against Python |\n|---|---|---|---|---|\n")
 	for _, f := range r.figures() {
 		py, okPy := f.of("python")
 		two, okTwo := f.of("python-2-workers")
