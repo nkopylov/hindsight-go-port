@@ -13,7 +13,7 @@ what comes next.
 
 What it does: an agent stores what it learns with `retain`, finds it again with `recall`, and asks questions of
 its memory with `reflect`. Memories are kept per bank (one agent or one user), grouped into facts, observations
-and mental models. Knowledge banks, a second kind of bank, keep documents word for word (text, Office files, PDF,
+and mental models. Several people can share a server, each with [a key and memories of their own](docs/getting-started.md#a-key-per-user). Knowledge banks, a second kind of bank, keep documents word for word (text, Office files, PDF,
 images, audio and video) and find the right passage in them. Upstream describes Hindsight as "an agent memory system built to create smarter agents that
 learn over time" and reports state-of-the-art results on the LongMemEval benchmark. Those are their claims, measured
 on their Python server; this port's own quality numbers are below.
@@ -23,19 +23,19 @@ on their Python server; this port's own quality numbers are below.
 
 ## Why use it
 
-Hindsight 1.3.3 and v0.10.0 of this port, with the same database, settings and limits (2 CPUs, 2 GB) on a GitHub runner
-(linux/amd64), and a fake model that answers at once. [All numbers](docs/benchmarks/v0.10.0/tables.md),
+Hindsight 1.3.3 and v0.11.0 of this port, with the same database, settings and limits (2 CPUs, 2 GB) on a GitHub runner
+(linux/amd64), and a fake model that answers at once. [All numbers](docs/benchmarks/v0.11.0/tables.md),
 [the method and how to repeat it](docs/benchmarks.md).
 
 | | Hindsight (Python) | This port |
 |---|---|---|
-| Memory after start / after load | 360 / 454 MB | 94 / 139 MB |
-| Start, until the first healthy answer | 4.5 s | 0.2 s |
-| Recall, median | 80.7 ms | 47.7 ms |
-| Recall with a date in the query, median | 94.1 ms | 54.5 ms |
-| Reflect, median | 185 ms | 104 ms |
-| Retain, synchronous, median | 81.1 ms | 53.8 ms |
-| Server CPU per recall / reflect / retain | 41.2 / 108.2 / 31.8 ms | 18.2 / 50.2 / 13.0 ms |
+| Memory after start / after load | 361 / 458 MB | 94 / 140 MB |
+| Start, until the first healthy answer | 4.3 s | 0.2 s |
+| Recall, median | 80.1 ms | 44.9 ms |
+| Recall with a date in the query, median | 92.7 ms | 53.5 ms |
+| Reflect, median | 182 ms | 100 ms |
+| Retain, synchronous, median | 77.8 ms | 54.7 ms |
+| Server CPU per recall / reflect / retain | 40.9 / 110.4 / 28.4 ms | 17.3 / 48.4 / 11.4 ms |
 | Installed size | 1.2 GB virtualenv | one static binary, 66 MB |
 | Retrieval quality, SciFact nDCG@10 (5 runs on 1.3.0, [report](docs/reports/phase-6/P6.15a.md)) | 0.5229 | 0.5229 |
 | LongMemEval, 50 questions ([report](docs/reports/quality-1.3.3.md)) | 42/50 | 43/50 |
@@ -63,7 +63,7 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
   model; Azure Entra sign-in; custom extensions (built in are one API key,
   [a key per user](docs/getting-started.md#a-key-per-user), [Supabase sign-in](docs/getting-started.md#sign-in-with-supabase),
   memory defense and
-  [a model and key per bank](docs/getting-started.md#a-model-or-key-per-bank)). Every HTTP route of Hindsight is
+  [a model or key per bank](docs/getting-started.md#a-model-or-key-per-bank)). Every HTTP route of Hindsight is
   there ([`docs/routes.tsv`](docs/routes.tsv)).
 - **Knowledge banks need one setting.** Hindsight's default embedder for them, EmbeddingGemma 2, runs only in Python.
   Set `HINDSIGHT_API_KB_EMBEDDINGS_PROVIDER` to `text` (the embeddings your memory banks use; text only) or to `openai`,
@@ -74,7 +74,7 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
   not allow ([read this first](docs/getting-started.md#subscriptions)). Claude and Codex were tried with
   real accounts, the others only against recorded requests.
 - **The Batch API and files in S3, Google Cloud Storage or Azure** were tested against fake services and one S3-compatible
-  store (SeaweedFS), not against the live services.
+  store (SeaweedFS), not against the live services. So was Supabase sign-in.
 - **Bedrock, Vertex AI, Fireworks and `openai-responses`** were checked against the requests the original sends, not
   against the live services. [Bedrock differs in some points](docs/migrate-from-hindsight.md#reranker-and-llm).
 - **Embeddings and reranker.** Upstream's default, `local`, works: the same two models run inside the server, on the
@@ -184,7 +184,7 @@ is missing here.
 
 ## Status
 
-v0.10.1 (December 2026) follows Hindsight 1.4.1. Before each release the port is checked against the Python original:
+v0.11.0 (December 2026) follows Hindsight 1.4.1. Before each release the port is checked against the Python original:
 the same requests to both servers, the same scenarios with recorded model answers, and upstream's own system tests and
 SDK test suites. Of the 572 system tests of 1.4.1, the 526 that do not need a missing feature all pass
 ([report](docs/reports/systest-1.4.1.md)); the SDK suites were last run with 1.3.3. One small production

@@ -8,12 +8,12 @@
     "source": "github",
     "id": "1501250938"
   },
-  "version": "0.10.1",
+  "version": "0.11.0",
   "websiteUrl": "https://github.com/nkopylov/hindsight-go-port#quick-start",
   "packages": [
     {
       "registryType": "oci",
-      "identifier": "ghcr.io/nkopylov/hindsight-go-port:0.10.1",
+      "identifier": "ghcr.io/nkopylov/hindsight-go-port:0.11.0",
       "runtimeHint": "docker",
       "runtimeArguments": [
         {
@@ -29,7 +29,7 @@
         "headers": [
           {
             "name": "Authorization",
-            "description": "Bearer <token>, needed only when HINDSIGHT_API_MCP_AUTH_TOKEN is set",
+            "description": "Bearer <token>, needed only when the server asks for one: HINDSIGHT_API_MCP_AUTH_TOKEN, an API key, or a key per user",
             "isSecret": true
           }
         ]
