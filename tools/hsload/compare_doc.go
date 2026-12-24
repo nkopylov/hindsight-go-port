@@ -169,7 +169,7 @@ func results(r *compareRun) string {
 	return b.String()
 }
 
-func fillDoc(path string, r *compareRun) error {
+func fillDoc(path, raw string, r *compareRun) error {
 	if r.Kind != "full" {
 		return fmt.Errorf("a %s run does not go into the document", r.Kind)
 	}
@@ -186,6 +186,6 @@ func fillDoc(path string, r *compareRun) error {
 		end := strings.Index(head[i+1:], "\n\n")
 		head = head[:i] + head[i+1+end+1:]
 	}
-	intro := "\nTables from `docs/benchmarks/v1.3.3/raw.json`, which holds every sample.\n\n"
+	intro := "\nTables from `" + raw + "`, which holds every sample.\n\n"
 	return os.WriteFile(path, []byte(head+"\n## Results\n"+intro+results(r)+"\n## Not measured\n"+tail), 0o644)
 }

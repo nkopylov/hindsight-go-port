@@ -1,5 +1,24 @@
 # What is left to full parity
 
+**Where it stands on 2026-12-24, after v0.9.0.** Tiers 0, 1 and 2 of the recommendation below are done, and from tier 3 the Batch
+API, the subscriptions, S3, Google Cloud Storage and Azure, and knowledge banks with audio and video. Every HTTP route of
+Hindsight 1.4.1 is there except the 5 that Hindsight itself has removed, and 14 of 15 task types run. What is left:
+
+| Left | Effort, ad |
+|---|---|
+| Decision model, with the reranker `typesafe` | 6–9 |
+| Other Postgres extensions, and vector indexes on demand | 7.5–12.5 |
+| Read replica, password rotation, Entra and Anthropic workload identity | 2.5–5 |
+| Chinese rules of the optional date analyzer | 3–4 |
+| Windows | 2–4 |
+| `llamacpp` | 1–2, or skip |
+| EmbeddingGemma 2 inside the server; HEIC and AVIF pictures | not estimated |
+
+That is about 22–37 ad without the last row, and none of it is on by default in Hindsight except EmbeddingGemma 2, the
+embedder of knowledge banks. The table in section 1 is kept up to date; the rest of this page is the estimate as it was written.
+
+---
+
 An estimate, written 2026-12-21 against the port at v0.3.1 and Hindsight 1.3.3. No code was changed for it. Work is
 measured in agent-days (ad), the unit of the other plans here.
 

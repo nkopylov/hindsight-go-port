@@ -121,7 +121,7 @@ func TestFillDoc(t *testing.T) {
 		t.Fatal(err)
 	}
 	for range 2 {
-		if err := fillDoc(doc, r); err != nil {
+		if err := fillDoc(doc, "raw.json", r); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -136,7 +136,7 @@ func TestFillDoc(t *testing.T) {
 		}
 	}
 	r.Kind = "smoke"
-	if fillDoc(doc, r) == nil {
+	if fillDoc(doc, "raw.json", r) == nil {
 		t.Error("a smoke run went into the document")
 	}
 }
