@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 2026-12-24, with v0.13.1. This is an order of work, not a promise: there are no dates, and it changes when
+Updated 2026-12-24, with v0.13.2. This is an order of work, not a promise: there are no dates, and it changes when
 users ask for something else.
 
 **The goal is that a Hindsight user can switch to this port without giving anything up.** The port uses the same

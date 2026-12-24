@@ -1,6 +1,6 @@
 # Hindsight's 1.4.1 SDK test suites on the port
 
-Run on 2026-12-24 with v0.13.1, on macOS. **Every test has the same outcome on Hindsight 1.4.1 and on the port.**
+Run on 2026-12-24 with v0.13.2, on macOS. **Every test has the same outcome on Hindsight 1.4.1 and on the port.**
 
 | Suite of tag v1.4.1 | Hindsight 1.4.1 | Port |
 |---|---|---|

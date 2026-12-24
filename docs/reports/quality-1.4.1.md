@@ -1,6 +1,6 @@
 # Retrieval quality: Hindsight 1.4.1 and the Go port
 
-Run on 2026-12-24 with v0.13.1, on macOS. **The two servers score the same.**
+Run on 2026-12-24 with v0.13.2, on macOS. **The two servers score the same.**
 
 | | Hindsight 1.4.1 | Port |
 |---|---|---|

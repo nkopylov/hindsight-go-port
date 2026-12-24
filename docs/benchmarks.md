@@ -1,6 +1,6 @@
 # Benchmarks: Hindsight (Python) and this port, side by side
 
-Hindsight 1.4.1 and v0.13.1 of this port run over the same database with the same settings, on the same machine, one
+Hindsight 1.4.1 and v0.13.2 of this port run over the same database with the same settings, on the same machine, one
 after the other. The benchmark measures start time, memory, latency, throughput, CPU time and disk size. It does
 not measure the quality of answers, and it uses no real model.
 
@@ -12,7 +12,7 @@ sent to a paid service.
 ```sh
 go run ./tools/hsload compare            # the full run, about 40 minutes; writes runs/hsload-compare/full/
 go run ./tools/hsload compare --quick    # 3 minutes; shows only that everything works
-go run ./tools/hsload compare-tables docs/benchmarks/v0.13.1/raw.json docs/benchmarks.md    # writes "Results" below
+go run ./tools/hsload compare-tables docs/benchmarks/v0.13.2/raw.json docs/benchmarks.md    # writes "Results" below
 ```
 
 The workflow [Benchmark](../.github/workflows/benchmark.yml) does the full run on a GitHub runner (linux/amd64, 4 CPUs) and
@@ -116,11 +116,11 @@ the measurement are pieces of six messages from the other conversations.
 - **A model that answers at once** makes the server's own time visible. With a real model, retain and reflect take
   seconds on both servers, and most of the difference disappears.
 
-Earlier versions, all measured against Hindsight 1.3.3, are in the [history](benchmarks/history.md).
+Earlier versions are in the [history](benchmarks/history.md).
 
 ## Results
 
-Tables from `docs/benchmarks/v0.13.1/raw.json`, which holds every sample.
+Tables from `docs/benchmarks/v0.13.2/raw.json`, which holds every sample.
 
 ### Summary
 
@@ -128,25 +128,25 @@ Medians of all rounds; p95 is over all requests of a kind.
 
 | | Hindsight (Python) 1.4.1 | Python, 2 workers | This port | Port against Python |
 |---|---|---|---|---|
-| Start, database ready | 4.01 s | – | 0.15 s | 26.1× better |
-| Memory, idle after start (all processes, RSS) | 361 MB | 876 MB | 94.2 MB | 3.8× better |
-| Memory, idle after the load (all processes, RSS) | 459 MB | 1048 MB | 143 MB | 3.2× better |
-| Recall, no date, p50 | 63.5 ms | 62.7 ms | 35.3 ms | 1.8× better |
-| Recall, no date, p95 | 72.4 ms | 71.8 ms | 43.7 ms | 1.7× better |
-| Recall, with a date, p50 | 71.6 ms | 71.2 ms | 41.2 ms | 1.7× better |
-| Recall, with a date, p95 | 86.3 ms | 87.4 ms | 52.8 ms | 1.6× better |
-| Reflect, p50 | 144 ms | 144 ms | 78.9 ms | 1.8× better |
-| Reflect, p95 | 181 ms | 171 ms | 92.8 ms | 2.0× better |
-| Retain, p50 | 63.6 ms | 64.3 ms | 41.8 ms | 1.5× better |
-| Retain, p95 | 78.5 ms | 80.2 ms | 49.3 ms | 1.6× better |
-| Recall, no date, 8 at a time, requests per second | 26.1 | 28.3 | 39.6 | 1.5× better |
-| Recall, with a date, 8 at a time, requests per second | 24.8 | 26.3 | 34.2 | 1.4× better |
-| Reflect, 8 at a time, requests per second | 10.7 | 13.3 | 22.5 | 2.1× better |
-| Retain, 8 at a time, requests per second | 27.6 | 27.6 | 33.7 | 1.2× better |
-| CPU time per request: recall, no date | 32.0 ms | 31.4 ms | 12.6 ms | 2.5× better |
-| CPU time per request: recall, with a date | 34.9 ms | 36.3 ms | 15.8 ms | 2.2× better |
-| CPU time per request: reflect | 87.5 ms | 87.5 ms | 38.0 ms | 2.3× better |
-| CPU time per request: retain | 25.2 ms | 25.3 ms | 9.07 ms | 2.8× better |
+| Start, database ready | 3.73 s | – | 0.14 s | 25.9× better |
+| Memory, idle after start (all processes, RSS) | 361 MB | 876 MB | 83.9 MB | 4.3× better |
+| Memory, idle after the load (all processes, RSS) | 457 MB | 1046 MB | 136 MB | 3.4× better |
+| Recall, no date, p50 | 66.2 ms | 65.5 ms | 35.7 ms | 1.9× better |
+| Recall, no date, p95 | 75.1 ms | 74.3 ms | 43.9 ms | 1.7× better |
+| Recall, with a date, p50 | 75.2 ms | 74.6 ms | 41.9 ms | 1.8× better |
+| Recall, with a date, p95 | 90.9 ms | 90.0 ms | 54.0 ms | 1.7× better |
+| Reflect, p50 | 149 ms | 148 ms | 79.1 ms | 1.9× better |
+| Reflect, p95 | 170 ms | 171 ms | 95.6 ms | 1.8× better |
+| Retain, p50 | 65.4 ms | 67.3 ms | 44.1 ms | 1.5× better |
+| Retain, p95 | 117 ms | 190 ms | 106 ms | 1.1× better |
+| Recall, no date, 8 at a time, requests per second | 25.9 | 28.0 | 38.0 | 1.5× better |
+| Recall, with a date, 8 at a time, requests per second | 24.1 | 25.8 | 33.0 | 1.4× better |
+| Reflect, 8 at a time, requests per second | 10.9 | 12.8 | 21.7 | 2.0× better |
+| Retain, 8 at a time, requests per second | 26.9 | 26.2 | 28.0 | about equal |
+| CPU time per request: recall, no date | 34.0 ms | 33.4 ms | 10.8 ms | 3.2× better |
+| CPU time per request: recall, with a date | 38.0 ms | 38.5 ms | 13.1 ms | 2.9× better |
+| CPU time per request: reflect | 90.2 ms | 89.1 ms | 34.2 ms | 2.6× better |
+| CPU time per request: retain | 25.2 ms | 25.1 ms | 9.39 ms | 2.7× better |
 | Installed size (virtualenv, binary) | 1186 MB | – | 68.1 MB | 17.4× better |
 | Image, compressed (upstream's `-slim`, ours) | 515 MB | – | 64.4 MB | 8.0× better |
 
@@ -154,139 +154,140 @@ Medians of all rounds; p95 is over all requests of a kind.
 
 Every figure where the port is behind, however little:
 
-In none of the figures of the summary, nor at p50 and p95 with several requests at a time.
+- Retain, 8 at a time, p95: Python 433 ms, the port 462 ms.
+- Retain, 8 at a time, p95: Python with 2 workers 458 ms, the port 462 ms.
 
 ### Machine and versions
 
-- Measured: 2026-12-24T20:12:50Z
-- CPU: AMD EPYC 9V45 96-Core Processor, amd64, 4 CPUs
+- Measured: 2026-12-24T22:07:24Z
+- CPU: AMD EPYC 9V74 80-Core Processor, amd64, 4 CPUs
 - CPUs of the server: 0,1
 - CPUs of Postgres, the fake model and the client: 2,3
 - System: Ubuntu 26.04.1 LTS 29.4.2, Linux 7.0.0-1024-azure
 - Python server: hindsight-api-slim 1.4.1 on Python 3.11.18
-- Port: 4ebc7301f02ed6bc140874d6f822f79b4407003f, go version go1.26.12 linux/amd64
+- Port: 3ee8b222a0a856c00acba4d95af8daf7c0a561bb, go version go1.26.12 linux/amd64
 - Postgres: PostgreSQL 18.7 (Debian 18.7-1.pgdg12+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
 
 ### All tables
 
-2026-12-24T20:12:50Z; hindsight-api-slim 1.4.1 on Python 3.11.18; Go port at `4ebc7301f02ed6bc140874d6f822f79b4407003f`.
-AMD EPYC 9V45 96-Core Processor, Docker with 4 CPUs; PostgreSQL 18.7 (Debian 18.7-1.pgdg12+2); 5 rounds.
-Bank: 1664 facts and 1118 observations. CPUs of the server: 0,1; of Postgres, the fake model and the client: 2,3. Other running containers: 0. Load average before each round: 1.61, 2.08, 2.84, 2.69, 2.49, 3.25, 3.24, 1.88, 4.48, 3.20, 2.63, 2.62, 2.26, 3.22, 2.66.
+2026-12-24T22:07:24Z; hindsight-api-slim 1.4.1 on Python 3.11.18; Go port at `3ee8b222a0a856c00acba4d95af8daf7c0a561bb`.
+AMD EPYC 9V74 80-Core Processor, Docker with 4 CPUs; PostgreSQL 18.7 (Debian 18.7-1.pgdg12+2); 5 rounds.
+Bank: 1664 facts and 1114 observations. CPUs of the server: 0,1; of Postgres, the fake model and the client: 2,3. Other running containers: 0. Load average before each round: 1.37, 2.17, 2.96, 2.01, 2.72, 2.74, 2.19, 3.91, 3.22, 2.57, 2.52, 2.28, 2.70, 1.87, 2.94.
 
 **Start to first answer on /health, seconds: median (min–max)**
 
 | | python | go | python-2-workers |
 |---|---|---|---|
-| seeded database, 12 starts | 4.01 (3.78–4.30) | 0.15 (0.15–0.17) | – |
-| empty database, 5 starts | 4.41 (4.33–4.54) | 0.25 (0.24–0.25) | – |
+| seeded database, 12 starts | 3.73 (3.65–3.78) | 0.14 (0.14–0.20) | – |
+| empty database, 5 starts | 4.17 (4.00–4.19) | 0.25 (0.24–0.26) | – |
 
 **Memory, MB (10^6 bytes): median of the rounds (min–max)**
 
 | | python | go | python-2-workers |
 |---|---|---|---|
-| idle after start, RSS, all processes | 361 (361–361) | 94 (93–96) | 876 (875–876) |
-| idle after start, RSS, main process | 303 (303–303) | 94 (93–96) | 141 (141–141) |
-| idle after start, PSS, all processes | 344 (344–345) | 94 (93–96) | 764 (763–764) |
-| after the first recall, RSS, all processes | 416 (415–416) | 97 (96–98) | 930 (930–931) |
-| after the first recall, RSS, main process | 356 (356–356) | 97 (96–98) | 141 (141–141) |
-| after the first recall, PSS, all processes | 399 (399–399) | 97 (96–98) | 819 (818–819) |
-| at the end of the load, RSS, all processes | 459 (458–459) | 143 (139–143) | 1048 (1047–1049) |
-| at the end of the load, RSS, main process | 398 (397–399) | 143 (139–143) | 141 (141–141) |
-| at the end of the load, PSS, all processes | 442 (441–443) | 143 (139–143) | 928 (927–929) |
-| idle after the load, RSS, all processes | 459 (458–459) | 143 (139–143) | 1048 (1047–1049) |
-| idle after the load, RSS, main process | 398 (397–399) | 143 (139–143) | 141 (141–141) |
-| idle after the load, PSS, all processes | 442 (441–443) | 143 (139–143) | 928 (927–929) |
+| idle after start, RSS, all processes | 361 (361–362) | 84 (83–84) | 876 (875–876) |
+| idle after start, RSS, main process | 303 (303–304) | 84 (83–84) | 141 (140–141) |
+| idle after start, PSS, all processes | 345 (344–345) | 84 (83–84) | 764 (763–764) |
+| after the first recall, RSS, all processes | 416 (415–416) | 90 (89–90) | 930 (930–931) |
+| after the first recall, RSS, main process | 356 (355–356) | 90 (89–90) | 141 (140–141) |
+| after the first recall, PSS, all processes | 399 (399–399) | 90 (89–90) | 818 (818–819) |
+| at the end of the load, RSS, all processes | 457 (455–457) | 136 (134–137) | 1046 (1045–1047) |
+| at the end of the load, RSS, main process | 396 (395–397) | 136 (134–137) | 141 (140–141) |
+| at the end of the load, PSS, all processes | 440 (439–441) | 136 (134–137) | 925 (925–926) |
+| idle after the load, RSS, all processes | 457 (455–457) | 136 (134–137) | 1046 (1045–1047) |
+| idle after the load, RSS, main process | 396 (395–397) | 136 (134–137) | 141 (140–141) |
+| idle after the load, PSS, all processes | 440 (439–441) | 136 (134–137) | 925 (925–926) |
 
 **Latency, one request at a time, ms**
 
 | | python | go | python-2-workers |
 |---|---|---|---|
-| recall, no date, p50 of 400 | 63.5 | 35.3 | 62.7 |
-| recall, no date, p95 of 400 | 72.4 | 43.7 | 71.8 |
-| recall, no date, max of 400 | 83.3 | 52.3 | 80.2 |
-| recall, no date, p50 of each round (min–max) | 63.9 (59.9–67.0) | 34.8 (34.1–37.6) | 61.7 (59.9–66.4) |
-| recall, with a date, p50 of 400 | 71.6 | 41.2 | 71.2 |
-| recall, with a date, p95 of 400 | 86.3 | 52.8 | 87.4 |
-| recall, with a date, max of 400 | 100.4 | 58.8 | 108.4 |
-| recall, with a date, p50 of each round (min–max) | 70.9 (69.9–75.0) | 41.4 (40.4–42.0) | 71.7 (68.2–74.3) |
-| reflect, p50 of 400 | 144.0 | 78.9 | 143.6 |
-| reflect, p95 of 400 | 181.3 | 92.8 | 171.4 |
-| reflect, max of 400 | 199.7 | 102.5 | 199.1 |
-| reflect, p50 of each round (min–max) | 144.1 (136.6–150.2) | 79.0 (77.4–81.0) | 144.1 (137.2–152.4) |
-| retain, p50 of 400 | 63.6 | 41.8 | 64.3 |
-| retain, p95 of 400 | 78.5 | 49.3 | 80.2 |
-| retain, max of 400 | 168.9 | 143.4 | 192.9 |
-| retain, p50 of each round (min–max) | 63.6 (61.0–66.0) | 42.0 (41.0–43.2) | 62.7 (61.3–68.0) |
-| first recall after a start | 234 (200–241) | 54 (52–57) | 213 (205–213) |
+| recall, no date, p50 of 400 | 66.2 | 35.7 | 65.5 |
+| recall, no date, p95 of 400 | 75.1 | 43.9 | 74.3 |
+| recall, no date, max of 400 | 81.1 | 52.0 | 83.2 |
+| recall, no date, p50 of each round (min–max) | 66.4 (65.2–67.5) | 35.8 (35.1–36.2) | 65.3 (63.4–68.1) |
+| recall, with a date, p50 of 400 | 75.2 | 41.9 | 74.6 |
+| recall, with a date, p95 of 400 | 90.9 | 54.0 | 90.0 |
+| recall, with a date, max of 400 | 116.7 | 66.3 | 105.6 |
+| recall, with a date, p50 of each round (min–max) | 75.1 (73.8–75.8) | 42.3 (41.2–42.9) | 74.7 (73.1–77.0) |
+| reflect, p50 of 400 | 149.3 | 79.1 | 147.8 |
+| reflect, p95 of 400 | 170.4 | 95.6 | 170.8 |
+| reflect, max of 400 | 207.3 | 105.4 | 202.1 |
+| reflect, p50 of each round (min–max) | 149.2 (147.9–150.8) | 79.2 (77.4–81.5) | 147.6 (143.3–154.2) |
+| retain, p50 of 400 | 65.4 | 44.1 | 67.3 |
+| retain, p95 of 400 | 117.0 | 106.1 | 189.6 |
+| retain, max of 400 | 220.5 | 306.2 | 420.2 |
+| retain, p50 of each round (min–max) | 65.3 (64.5–66.1) | 44.3 (42.9–45.6) | 64.9 (63.0–71.3) |
+| first recall after a start | 208 (206–214) | 57 (56–58) | 212 (202–222) |
 
 **Concurrency 8: requests per second, median of the rounds (min–max), and latency in ms**
 
 | | python | go | python-2-workers |
 |---|---|---|---|
-| recall, no date, requests/s | 26 (24–28) | 40 (39–40) | 28 (27–29) |
-| recall, no date, p50 | 298.6 | 193.8 | 272.0 |
-| recall, no date, p95 | 423.5 | 270.7 | 407.6 |
-| recall, with a date, requests/s | 25 (22–25) | 34 (33–35) | 26 (25–28) |
-| recall, with a date, p50 | 318.1 | 225.3 | 296.0 |
-| recall, with a date, p95 | 428.9 | 311.3 | 422.7 |
-| reflect, requests/s | 11 (10–11) | 23 (22–23) | 13 (12–14) |
-| reflect, p50 | 740.7 | 353.9 | 620.6 |
-| reflect, p95 | 900.5 | 447.0 | 878.9 |
-| retain, requests/s | 28 (26–28) | 34 (33–34) | 28 (26–30) |
-| retain, p50 | 292.6 | 236.5 | 280.0 |
-| retain, p95 | 377.6 | 292.9 | 383.1 |
+| recall, no date, requests/s | 26 (25–27) | 38 (38–39) | 28 (26–29) |
+| recall, no date, p50 | 294.6 | 203.1 | 270.1 |
+| recall, no date, p95 | 418.7 | 286.7 | 410.8 |
+| recall, with a date, requests/s | 24 (24–25) | 33 (32–33) | 26 (25–26) |
+| recall, with a date, p50 | 316.2 | 233.1 | 296.8 |
+| recall, with a date, p95 | 430.0 | 326.7 | 422.7 |
+| reflect, requests/s | 11 (10–11) | 22 (21–22) | 13 (13–14) |
+| reflect, p50 | 734.6 | 367.0 | 635.1 |
+| reflect, p95 | 863.6 | 464.9 | 846.1 |
+| retain, requests/s | 27 (23–28) | 28 (25–32) | 26 (23–29) |
+| retain, p50 | 287.8 | 259.9 | 287.9 |
+| retain, p95 | 433.5 | 462.5 | 458.3 |
 
 **How busy the CPUs were at concurrency 8, %: median of the rounds (min–max)**
 
 | | python | go | python-2-workers |
 |---|---|---|---|
-| recall, no date, the server's CPUs | 51 (49–52) | 28 (28–29) | 66 (64–67) |
-| recall, no date, the CPUs of Postgres, the fake model and the client | 78 (74–83) | 100 (100–100) | 86 (85–88) |
+| recall, no date, the server's CPUs | 53 (51–56) | 23 (23–24) | 67 (65–69) |
+| recall, no date, the CPUs of Postgres, the fake model and the client | 81 (79–83) | 100 (99–100) | 90 (86–93) |
 | recall, no date, taken by other virtual machines, all CPUs | 0 (0–0) | 0 (0–0) | 0 (0–0) |
-| recall, with a date, the server's CPUs | 54 (53–55) | 31 (30–32) | 70 (66–71) |
-| recall, with a date, the CPUs of Postgres, the fake model and the client | 83 (77–85) | 100 (99–100) | 90 (86–90) |
+| recall, with a date, the server's CPUs | 56 (55–57) | 24 (24–26) | 68 (67–69) |
+| recall, with a date, the CPUs of Postgres, the fake model and the client | 84 (83–85) | 100 (100–100) | 91 (89–94) |
 | recall, with a date, taken by other virtual machines, all CPUs | 0 (0–0) | 0 (0–0) | 0 (0–0) |
-| reflect, the server's CPUs | 54 (54–54) | 50 (49–50) | 86 (81–88) |
-| reflect, the CPUs of Postgres, the fake model and the client | 52 (46–54) | 98 (98–98) | 65 (60–67) |
+| reflect, the server's CPUs | 56 (56–56) | 43 (42–44) | 85 (83–86) |
+| reflect, the CPUs of Postgres, the fake model and the client | 54 (52–56) | 99 (98–99) | 67 (65–68) |
 | reflect, taken by other virtual machines, all CPUs | 0 (0–0) | 0 (0–0) | 0 (0–0) |
-| retain, the server's CPUs | 39 (37–40) | 15 (14–16) | 51 (47–51) |
-| retain, the CPUs of Postgres, the fake model and the client | 91 (89–92) | 99 (99–99) | 96 (95–96) |
+| retain, the server's CPUs | 35 (31–38) | 12 (12–14) | 44 (38–49) |
+| retain, the CPUs of Postgres, the fake model and the client | 89 (75–92) | 82 (75–95) | 92 (75–95) |
 | retain, taken by other virtual machines, all CPUs | 0 (0–0) | 0 (0–0) | 0 (0–0) |
 
 **CPU time per request, ms: median of the rounds (min–max)**
 
 | | python | go | python-2-workers |
 |---|---|---|---|
-| recall, no date | 32.0 (30.2–34.0) | 12.6 (12.2–12.9) | 31.4 (30.6–34.1) |
-| recall, no date: Postgres, for comparison | 42.3 (40.2–45.2) | 32.3 (31.7–35.3) | 41.8 (40.2–43.3) |
-| recall, with a date | 34.9 (34.2–38.7) | 15.8 (15.4–16.0) | 36.3 (33.8–37.9) |
-| recall, with a date: Postgres, for comparison | 47.4 (46.8–49.6) | 42.0 (40.5–43.0) | 47.5 (45.8–49.9) |
-| reflect | 87.5 (82.4–97.5) | 38.0 (37.5–38.0) | 87.5 (84.3–93.2) |
-| reflect: Postgres, for comparison | 53.3 (50.6–53.9) | 42.7 (41.4–43.7) | 52.4 (50.7–55.1) |
-| retain | 25.2 (24.4–26.8) | 9.1 (8.9–9.4) | 25.3 (24.8–28.1) |
-| retain: Postgres, for comparison | 39.4 (37.7–40.7) | 34.7 (33.8–35.5) | 40.4 (38.5–41.9) |
-| recall, no date, concurrency 8 | 36.8 (35.9–41.8) | 14.0 (13.5–14.2) | 45.1 (43.8–49.1) |
-| recall, no date, concurrency 8: Postgres, for comparison | 55.7 (54.2–57.8) | 46.2 (45.4–47.4) | 55.6 (55.0–59.7) |
-| recall, with a date, concurrency 8 | 42.1 (41.4–47.8) | 17.5 (17.1–18.4) | 50.2 (47.5–55.6) |
-| recall, with a date, concurrency 8: Postgres, for comparison | 63.5 (61.6–65.3) | 54.3 (53.6–56.9) | 63.4 (61.1–67.8) |
-| reflect, concurrency 8 | 96.8 (93.7–110.8) | 42.6 (41.7–43.4) | 128.8 (121.3–138.4) |
-| reflect, concurrency 8: Postgres, for comparison | 69.2 (66.8–70.1) | 58.1 (57.6–59.8) | 69.3 (67.5–73.0) |
-| retain, concurrency 8 | 26.7 (26.5–28.9) | 9.2 (9.0–9.3) | 34.6 (32.1–37.2) |
-| retain, concurrency 8: Postgres, for comparison | 62.2 (60.6–66.0) | 54.9 (54.0–55.7) | 64.4 (60.4–68.1) |
-| idle, ms of CPU per second | 3.7 (3.5–4.1) | 2.7 (2.6–2.7) | 7.6 (7.0–8.0) |
+| recall, no date | 34.0 (33.1–34.4) | 10.8 (10.6–10.8) | 33.4 (32.5–35.6) |
+| recall, no date: Postgres, for comparison | 43.6 (42.9–43.9) | 34.3 (33.8–34.8) | 43.0 (42.1–44.2) |
+| recall, with a date | 38.0 (37.4–39.0) | 13.1 (12.9–13.2) | 38.5 (37.2–39.9) |
+| recall, with a date: Postgres, for comparison | 49.7 (48.8–49.7) | 43.5 (42.2–43.8) | 48.7 (47.7–50.4) |
+| reflect | 90.2 (88.8–93.6) | 34.2 (33.4–35.6) | 89.1 (86.8–94.5) |
+| reflect: Postgres, for comparison | 53.3 (52.4–53.8) | 43.4 (42.3–44.8) | 52.3 (51.5–53.8) |
+| retain | 25.2 (25.1–26.0) | 9.4 (9.2–9.6) | 25.1 (24.0–28.2) |
+| retain: Postgres, for comparison | 40.4 (39.4–41.4) | 35.0 (34.1–35.7) | 40.9 (38.9–44.5) |
+| recall, no date, concurrency 8 | 40.0 (39.2–41.5) | 11.9 (11.7–12.4) | 47.2 (45.4–48.9) |
+| recall, no date, concurrency 8: Postgres, for comparison | 58.5 (58.4–59.8) | 48.4 (47.5–48.8) | 59.8 (58.7–60.9) |
+| recall, with a date, concurrency 8 | 44.6 (44.2–46.4) | 14.3 (14.2–14.6) | 51.9 (49.1–55.2) |
+| recall, with a date, concurrency 8: Postgres, for comparison | 65.2 (64.7–66.4) | 56.7 (55.9–57.8) | 67.3 (64.5–68.8) |
+| reflect, concurrency 8 | 100.6 (97.4–104.7) | 38.1 (37.8–39.3) | 132.5 (123.1–136.9) |
+| reflect, concurrency 8: Postgres, for comparison | 70.3 (69.3–71.1) | 59.7 (58.2–62.1) | 71.8 (70.2–73.0) |
+| retain, concurrency 8 | 25.5 (24.7–26.2) | 9.4 (9.3–9.5) | 32.1 (29.8–34.8) |
+| retain, concurrency 8: Postgres, for comparison | 61.2 (59.7–62.5) | 54.6 (52.7–54.7) | 60.7 (59.8–69.5) |
+| idle, ms of CPU per second | 3.5 (3.4–3.6) | 2.7 (2.7–2.8) | 6.9 (6.4–8.0) |
 
 **Same work: the answers compared request by request**
 
 | | requests | identical answer | memories in both, of all (mean) | the same, worst request | the same, first 10 (mean) | memories in both with equal scores |
 |---|---|---|---|---|---|---|
-| python and go: recall, no date | 1200 | 0.1% | 80.0% | 53.2% | 74.6% | 100.0% |
-| python and go: recall, with a date | 1200 | 0.0% | 84.0% | 51.4% | 79.2% | 100.0% |
+| python and go: recall, no date | 1200 | 0.2% | 82.5% | 50.2% | 76.4% | 100.0% |
+| python and go: recall, with a date | 1200 | 0.0% | 85.2% | 46.3% | 80.5% | 100.0% |
 | python and go: reflect | 1200 | 99.2% |  |  |  |  |
-| python and python, two rounds: recall, no date | 960 | 0.2% | 84.6% | 54.6% | 89.5% | 100.0% |
-| python and python, two rounds: recall, with a date | 960 | 0.0% | 89.6% | 62.3% | 90.0% | 100.0% |
+| python and python, two rounds: recall, no date | 960 | 0.0% | 81.2% | 54.6% | 83.9% | 100.0% |
+| python and python, two rounds: recall, with a date | 960 | 0.0% | 86.3% | 62.9% | 84.7% | 100.0% |
 | python and python, two rounds: reflect | 960 | 99.2% |  |  |  |  |
-| python and python-2-workers: recall, no date | 1200 | 0.3% | 85.3% | 54.1% | 90.8% | 100.0% |
-| python and python-2-workers: recall, with a date | 1200 | 0.0% | 90.2% | 61.4% | 91.1% | 100.0% |
+| python and python-2-workers: recall, no date | 1200 | 0.3% | 86.8% | 58.1% | 90.3% | 100.0% |
+| python and python-2-workers: recall, with a date | 1200 | 0.0% | 91.1% | 63.3% | 92.0% | 100.0% |
 | python and python-2-workers: reflect | 1200 | 99.2% |  |  |  |  |
 
 **On disk**
