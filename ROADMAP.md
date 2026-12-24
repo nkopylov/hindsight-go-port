@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 2026-12-24, with v0.12.0. This is an order of work, not a promise: there are no dates, and it changes when
+Updated 2026-12-24, with v0.13.0. This is an order of work, not a promise: there are no dates, and it changes when
 users ask for something else.
 
 **The goal is that a Hindsight user can switch to this port without giving anything up.** The port uses the same
@@ -73,7 +73,7 @@ behaviour inside and takes the same settings.
       ([how](docs/getting-started.md#rights-by-tags)). Hindsight has the checks for this but no ready extension, so the setting
       is the port's own.
 
-## 0.13.0: your own code, the decision model, cloud sign-ins (in progress)
+## 0.13.0: your own code, the decision model, cloud sign-ins (done)
 
 - [x] Plugins in Go that you compile into your own server with one command, for every place where Hindsight takes a Python
       class: sign-in, the choice of the model, memory defense, checks of operations, HTTP routes and MCP tools
