@@ -98,7 +98,8 @@ func (s *Server) registerTransfer() error {
 				return t.SubmitCloneBank(r.Context(), RequestContext(r), bankID, text(b, "target_bank_id"), scope)
 			}},
 	} {
-		if err := s.Handle(http.MethodPost, rt.path, func(w http.ResponseWriter, r *http.Request, b *binding.Bound) {
+		opts := binding.Options{Spool: strings.HasSuffix(rt.path, "/document-transfer") || strings.HasSuffix(rt.path, "/import")}
+		if err := s.handleOptions(http.MethodPost, rt.path, opts, func(w http.ResponseWriter, r *http.Request, b *binding.Bound) {
 			if !rt.enabled {
 				errmap.Write(w, errmap.New(http.StatusNotFound, rt.disabled))
 				return

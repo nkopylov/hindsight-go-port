@@ -66,7 +66,8 @@ var jevScripts = []struct {
 // jevRareRank is the cl100k rank from which a token costs extra.
 const jevRareRank = 32000
 
-var jevRare = map[jevClass]jevClass{jevLower: jevRareLower, jevCap: jevRareCap, jevUpper: jevRareUpper,
+// jevRare is the class of the extra cost, jevConst where there is none.
+var jevRare = [jevClasses]jevClass{jevLower: jevRareLower, jevCap: jevRareCap, jevUpper: jevRareUpper,
 	jevCamel: jevRareCamel, jevLatinx: jevRareLatinx, jevPunct: jevRarePunct}
 
 // jevPieces calls on with the end, class, size and rare tokens of each piece of s until it returns false.
@@ -102,7 +103,7 @@ func (e *Encoding) jevCount(s string) int {
 	}
 	e.jevPieces(s, func(_ int, c jevClass, size, rare int) bool {
 		sizes[c] += size
-		if r, ok := jevRare[c]; ok {
+		if r := jevRare[c]; r != jevConst {
 			sizes[r] += rare
 		}
 		return true
@@ -125,7 +126,7 @@ func (e *Encoding) jevTruncate(s string, maxTokens int) (total, cut int) {
 	cost := jevCost[jevConst]
 	e.jevPieces(s, func(end int, c jevClass, size, rare int) bool {
 		piece := float64(jevCost[c] * float64(size))
-		if r, ok := jevRare[c]; ok {
+		if r := jevRare[c]; r != jevConst {
 			piece += float64(jevCost[r] * float64(rare))
 		}
 		cost += piece

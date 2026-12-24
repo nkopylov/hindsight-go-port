@@ -40,7 +40,7 @@ type Match struct {
 
 type compiled struct {
 	route   *httpapi.Route
-	re      *regexp.Regexp
+	parts   []part
 	methods map[string]bool
 }
 
@@ -61,14 +61,14 @@ func New(routes []httpapi.Route, rootPath string) (*Router, error) {
 	rt := &Router{rootPath: rootPath, handlers: make([]http.Handler, len(routes))}
 	for i := range routes {
 		r := &routes[i]
-		pyRe, goRe, err := compilePath(r.Path)
+		pyRe, parts, err := compilePath(r.Path)
 		if err != nil {
 			return nil, err
 		}
 		if pyRe != r.Regex {
 			return nil, fmt.Errorf("route %d %s: compiled %q, reference has %q", r.Index, r.Path, pyRe, r.Regex)
 		}
-		c := compiled{route: r, re: goRe, methods: map[string]bool{}}
+		c := compiled{route: r, parts: parts, methods: map[string]bool{}}
 		for _, m := range r.Methods {
 			c.methods[m] = true
 		}
@@ -93,12 +93,12 @@ func (rt *Router) Registered(i int) bool { return rt.handlers[i] != nil }
 
 var paramRE = regexp.MustCompile(`\{([a-zA-Z_][a-zA-Z0-9_]*)(:[a-zA-Z_][a-zA-Z0-9_]*)?\}`)
 
-// compilePath returns the reference router's pattern for path and its Go equivalent. The
-// reference's `$` also matches before one final newline, hence `\n?\z`.
-func compilePath(path string) (string, *regexp.Regexp, error) {
-	var py, gore strings.Builder
+// compilePath returns the reference router's pattern for path and the parts that match does the same with. The
+// reference's `$` also matches before one final newline.
+func compilePath(path string) (string, []part, error) {
+	var py strings.Builder
+	var parts []part
 	py.WriteString("^")
-	gore.WriteString("^")
 	idx := 0
 	seen := map[string]bool{}
 	for _, m := range paramRE.FindAllStringSubmatchIndex(path, -1) {
@@ -122,13 +122,17 @@ func compilePath(path string) (string, *regexp.Regexp, error) {
 		seen[name] = true
 		lit := path[idx:m[0]]
 		py.WriteString(pyEscape(lit) + "(?P<" + name + ">" + pat + ")")
-		gore.WriteString(regexp.QuoteMeta(lit) + "(?P<" + name + ">" + pat + ")")
+		parts = append(parts, part{lit: lit, name: name, path: conv == "path"})
 		idx = m[1]
+		if idx < len(path) && path[idx] != '/' {
+			return "", nil, fmt.Errorf("%s: text after param %s in its segment is not supported", path, name)
+		}
 	}
 	py.WriteString(pyEscape(path[idx:]) + "$")
-	gore.WriteString(regexp.QuoteMeta(path[idx:]) + `\n?\z`)
-	re, err := regexp.Compile(gore.String())
-	return py.String(), re, err
+	if len(parts) > maxParams {
+		return "", nil, fmt.Errorf("%s: more than %d params", path, maxParams)
+	}
+	return py.String(), append(parts, part{lit: path[idx:]}), nil
 }
 
 func pyEscape(s string) string {
@@ -156,18 +160,65 @@ func routePath(path, root string) string {
 	return path
 }
 
-func (c *compiled) params(routePath string) (map[string]string, bool) {
-	m := c.re.FindStringSubmatch(routePath)
-	if m == nil {
-		return nil, false
+// part is a literal followed by a parameter; the last part of a path may have no name.
+type part struct {
+	lit, name string
+	path      bool // the parameter may contain slashes
+}
+
+// maxParams is the most parameters a route has.
+const maxParams = 4
+
+// match is a full match of "^lit(param)lit...\n?\z", where a parameter is [^/]+ or, for a path, a greedy .* without
+// newlines.
+func match(parts []part, s string, values []string) bool {
+	p := parts[0]
+	s, ok := strings.CutPrefix(s, p.lit)
+	if !ok {
+		return false
 	}
-	p := map[string]string{}
-	for i, name := range c.re.SubexpNames() {
-		if name != "" {
-			p[name] = m[i]
+	if p.name == "" {
+		return s == "" || s == "\n"
+	}
+	if !p.path {
+		end := strings.IndexByte(s, '/')
+		if end < 0 {
+			end = len(s)
+		}
+		if end == 0 {
+			return false
+		}
+		values[0] = s[:end]
+		return match(parts[1:], s[end:], values[1:])
+	}
+	line := s
+	if i := strings.IndexByte(s, '\n'); i >= 0 {
+		line = s[:i]
+	}
+	if next := parts[1].lit; next != "" {
+		for end := len(line); ; {
+			if end = strings.LastIndex(line[:end], next); end < 0 {
+				return false
+			}
+			if match(parts[1:], s[end:], values[1:]) {
+				values[0] = s[:end]
+				return true
+			}
+			end += len(next) - 1
 		}
 	}
-	return p, true
+	values[0] = line
+	return match(parts[1:], s[len(line):], values[1:])
+}
+
+func (c *compiled) params(values *[maxParams]string) map[string]string {
+	p := map[string]string{}
+	for i, x := range c.parts {
+		if x.name != "" {
+			p[x.name] = values[i]
+		}
+	}
+	return p
 }
 
 // Match routes a request: rawPath is the request-target path still percent-encoded, rawQuery its
@@ -177,17 +228,17 @@ func (rt *Router) Match(method, rawPath, rawQuery, scheme, host, server string) 
 	rp := routePath(path, rt.rootPath)
 	partial := -1
 	var partialParams map[string]string
+	var values [maxParams]string
 	for i := range rt.routes {
 		c := &rt.routes[i]
-		p, ok := c.params(rp)
-		if !ok {
+		if !match(c.parts, rp, values[:]) {
 			continue
 		}
 		if c.methods[method] {
-			return Match{Kind: Full, Route: c.route, Params: p, Path: path, pos: i}
+			return Match{Kind: Full, Route: c.route, Params: c.params(&values), Path: path, pos: i}
 		}
 		if partial < 0 {
-			partial, partialParams = i, p
+			partial, partialParams = i, c.params(&values)
 		}
 	}
 	if partial >= 0 {
@@ -200,7 +251,7 @@ func (rt *Router) Match(method, rawPath, rawQuery, scheme, host, server string) 
 		}
 		rrp := routePath(redirect, rt.rootPath)
 		for i := range rt.routes {
-			if _, ok := rt.routes[i].params(rrp); ok {
+			if match(rt.routes[i].parts, rrp, values[:]) {
 				return Match{Kind: Redirect, Location: location(redirect, rawQuery, scheme, host, server), Path: path}
 			}
 		}
@@ -222,9 +273,10 @@ func (rt *Router) Label(r *http.Request) string {
 // counts, not the first.
 func (rt *Router) SpanLabel(r *http.Request) string {
 	rp, label := routePath(DecodedPath(r), rt.rootPath), UnmatchedLabel
+	var values [maxParams]string
 	for i := range rt.routes {
 		c := &rt.routes[i]
-		if _, ok := c.params(rp); ok {
+		if match(c.parts, rp, values[:]) {
 			label = c.route.Template
 			if c.methods[r.Method] {
 				break

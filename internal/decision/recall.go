@@ -147,18 +147,30 @@ func (m *Model) repeatQuestions(docs []string, scores []float64, o RecallOptions
 	}
 	var out []repeat
 	ranked := byScore(scores)
+	dates, norms, texts := make([]string, len(docs)), make([]float64, len(docs)), make([]*string, len(docs))
+	for _, i := range ranked {
+		dates[i] = datePrefixRe.FindString(docs[i])
+		if vectors != nil {
+			norms[i] = norm(vectors[i])
+		}
+	}
+	text := func(i int) string {
+		if texts[i] == nil {
+			t := m.capped(docs[i], maxMemoryTokens)
+			texts[i] = &t
+		}
+		return *texts[i]
+	}
 	for pos, i := range ranked {
-		date := datePrefixRe.FindString(docs[i])
 		for _, above := range ranked[:pos] {
-			if vectors != nil && !alike(vectors[above], vectors[i]) {
+			if dates[above] != dates[i] && dates[above] != "" && dates[i] != "" || o.Kinds != nil && o.Kinds[above] != o.Kinds[i] {
 				continue
 			}
-			if d := datePrefixRe.FindString(docs[above]); d != "" && date != "" && d != date || o.Kinds != nil && o.Kinds[above] != o.Kinds[i] {
+			if vectors != nil && !alike(vectors[above], vectors[i], norms[above], norms[i]) {
 				continue
 			}
 			out = append(out, repeat{[2]int{above, i}, Question{Key: "r" + strconv.Itoa(above) + "_" + strconv.Itoa(i), Type: Noul,
-				Parts: []Part{{"task", repeatInstructions}, {"memory_a", m.capped(docs[above], maxMemoryTokens)},
-					{"memory_b", m.capped(docs[i], maxMemoryTokens)}}}})
+				Parts: []Part{{"task", repeatInstructions}, {"memory_a", text(above)}, {"memory_b", text(i)}}}})
 			if len(out) == maxRepeatPairs {
 				return out
 			}
@@ -167,17 +179,22 @@ func (m *Model) repeatQuestions(docs []string, scores []float64, o RecallOptions
 	return out
 }
 
-// alike reports embeddings close enough to ask whether their texts repeat each other.
-func alike(a, b []float32) bool {
+func norm(v []float32) float64 {
+	sum := 0.0
+	for _, x := range v {
+		sum += float64(float64(x) * float64(x))
+	}
+	return max(math.Sqrt(sum), 1e-12)
+}
+
+// alike reports embeddings, given with their norms, close enough to ask whether their texts repeat each other.
+func alike(a, b []float32, normA, normB float64) bool {
 	if a == nil || len(a) != len(b) {
 		return false
 	}
-	var dot, aa, bb float64
-	for i := range a {
-		x, y := float64(a[i]), float64(b[i])
-		dot += float64(x * y)
-		aa += float64(x * x)
-		bb += float64(y * y)
+	dot := 0.0
+	for i, x := range a {
+		dot += float64(float64(x) * float64(b[i]))
 	}
-	return dot/(max(math.Sqrt(aa), 1e-12)*max(math.Sqrt(bb), 1e-12)) >= alikeFrom
+	return dot/(normA*normB) >= alikeFrom
 }

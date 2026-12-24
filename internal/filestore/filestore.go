@@ -20,6 +20,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/fq"
 	"github.com/nkopylov/hindsight-go-port/internal/db/like"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
+	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 )
 
 const chunkSize = 4 << 20
@@ -147,11 +148,14 @@ func (s *Postgres) with(ctx context.Context, fn func(c *pool.Conn) error) error 
 	return fn(c)
 }
 
+// binary sends and reads bytea as it is; an unprepared statement would carry it as hex text.
+func binary(c *pool.Conn) tx.Prepared { return c.Prepared(pgx.QueryExecModeExec) }
+
 func (s *Postgres) upsert(ctx context.Context, c *pool.Conn, key string, data []byte) error {
 	if data == nil {
 		data = []byte{}
 	}
-	_, err := c.Exec(ctx, "INSERT INTO "+s.table(ctx)+" (storage_key, data) VALUES ($1, $2) "+
+	_, err := binary(c).Exec(ctx, "INSERT INTO "+s.table(ctx)+" (storage_key, data) VALUES ($1, $2) "+
 		"ON CONFLICT (storage_key) DO UPDATE SET data = EXCLUDED.data", key, data)
 	return err
 }
@@ -182,7 +186,7 @@ func (s *Postgres) probe(ctx context.Context, c *pool.Conn, key string) (int64, 
 		return length, nil, err
 	}
 	var data []byte
-	if err := c.QueryRow(ctx, "SELECT data FROM "+s.table(ctx)+" WHERE storage_key = $1", key).Scan(&data); err != nil {
+	if err := binary(c).QueryRow(ctx, "SELECT data FROM "+s.table(ctx)+" WHERE storage_key = $1", key).Scan(&data); err != nil {
 		return 0, nil, err
 	}
 	return length, parseManifest(ctx, key, data), nil
@@ -223,6 +227,26 @@ func (s *Postgres) Put(ctx context.Context, key string, data []byte) error {
 	})
 }
 
+// fill appends to buf what r yields until buf holds size bytes; an io.EOF before that is returned with what there was.
+// The buffer grows with the content and never past size.
+func fill(buf []byte, r io.Reader, size int) ([]byte, error) {
+	for len(buf) < size {
+		if len(buf) == cap(buf) {
+			room := max(64<<10, 4*cap(buf))
+			if known, ok := r.(interface{ Len() int }); ok {
+				room = len(buf) + known.Len() + 1 // one more, to meet the end without growing again
+			}
+			buf = append(make([]byte, 0, min(size, room)), buf...)
+		}
+		n, err := r.Read(buf[len(buf):min(size, cap(buf))])
+		buf = buf[:len(buf)+n]
+		if err != nil && len(buf) < size {
+			return buf, err
+		}
+	}
+	return buf, nil
+}
+
 // PutStream stores what r yields, holding one chunk in memory and no connection while r is read.
 func (s *Postgres) PutStream(ctx context.Context, key string, r io.Reader) (err error) {
 	if err := s.with(ctx, func(c *pool.Conn) error {
@@ -251,23 +275,24 @@ func (s *Postgres) PutStream(ctx context.Context, key string, r io.Reader) (err 
 	put := func(k string, data []byte) error {
 		return s.with(ctx, func(c *pool.Conn) error { return s.upsert(ctx, c, k, data) })
 	}
-	buf := make([]byte, chunkSize)
+	var buf []byte
 	var total int64
 	for {
-		n, rerr := io.ReadFull(r, buf)
-		last := errors.Is(rerr, io.EOF) || errors.Is(rerr, io.ErrUnexpectedEOF)
+		var rerr error
+		buf, rerr = fill(buf[:0], r, chunkSize)
+		last := errors.Is(rerr, io.EOF)
 		if rerr != nil && !last {
 			return rerr
 		}
 		if last && chunks == 0 {
-			return put(key, buf[:n])
+			return put(key, buf)
 		}
-		if n > 0 {
-			if err := put(chunkKey(key, chunks), buf[:n]); err != nil {
+		if len(buf) > 0 {
+			if err := put(chunkKey(key, chunks), buf); err != nil {
 				return err
 			}
 			chunks++
-			total += int64(n)
+			total += int64(len(buf))
 		}
 		if last {
 			break
@@ -284,7 +309,7 @@ func (s *Postgres) PutStream(ctx context.Context, key string, r io.Reader) (err 
 func (s *Postgres) Get(ctx context.Context, key string) ([]byte, error) {
 	var data []byte
 	err := s.with(ctx, func(c *pool.Conn) error {
-		return c.QueryRow(ctx, "SELECT data FROM "+s.table(ctx)+" WHERE storage_key = $1", key).Scan(&data)
+		return binary(c).QueryRow(ctx, "SELECT data FROM "+s.table(ctx)+" WHERE storage_key = $1", key).Scan(&data)
 	})
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, &NotFoundError{Key: key}
@@ -306,7 +331,7 @@ func (s *Postgres) GetMany(ctx context.Context, keys []string) (map[string][]byt
 		return found, nil
 	}
 	err := s.with(ctx, func(c *pool.Conn) error {
-		rows, err := c.Query(ctx, "SELECT storage_key, data FROM "+s.table(ctx)+" WHERE storage_key = ANY($1)", keys)
+		rows, err := binary(c).Query(ctx, "SELECT storage_key, data FROM "+s.table(ctx)+" WHERE storage_key = ANY($1)", keys)
 		if err != nil {
 			return err
 		}
@@ -351,7 +376,7 @@ func (s *Postgres) CopyTo(ctx context.Context, key string, w io.Writer) error {
 	}
 	part := func(missing, sql string, args ...any) error {
 		var data []byte
-		err := s.with(ctx, func(c *pool.Conn) error { return c.QueryRow(ctx, sql, args...).Scan(&data) })
+		err := s.with(ctx, func(c *pool.Conn) error { return binary(c).QueryRow(ctx, sql, args...).Scan(&data) })
 		if errors.Is(err, pgx.ErrNoRows) {
 			return &NotFoundError{Key: missing}
 		}

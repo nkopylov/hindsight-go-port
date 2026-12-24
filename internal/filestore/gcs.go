@@ -1,7 +1,6 @@
 package filestore
 
 import (
-	"bytes"
 	"cmp"
 	"context"
 	"crypto/sha256"
@@ -9,7 +8,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"net/http"
 	"net/url"
 	"os"
@@ -125,8 +123,8 @@ func (g *GCS) sign(ctx context.Context, r *http.Request, _ []byte) error {
 	return err
 }
 
-func (g *GCS) multipart(ctx context.Context, key string, part *bytes.Buffer, r io.Reader, size int64) error {
-	return g.multipartXML(ctx, key, part, r, size)
+func (g *GCS) multipart(ctx context.Context, key string, next nextPart) error {
+	return g.multipartXML(ctx, key, next)
 }
 
 func (g *GCS) list(ctx context.Context, prefix, after string) ([]string, string, error) {

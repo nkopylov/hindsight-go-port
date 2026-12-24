@@ -108,12 +108,12 @@ func (a *Azure) sharedKey(r *http.Request) string {
 	return "SharedKey " + a.account + ":" + a.mac(a.key, lines...)
 }
 
-func (a *Azure) multipart(ctx context.Context, key string, part *bytes.Buffer, r io.Reader, size int64) error {
+func (a *Azure) multipart(ctx context.Context, key string, next nextPart) error {
 	list := struct {
 		XMLName     xml.Name `xml:"BlockList"`
 		Uncommitted []string
 	}{}
-	if err := parts(part, r, size, func(_ int, data []byte) error {
+	if err := parts(next, func(_ int, data []byte) error {
 		var random [16]byte
 		_, _ = rand.Read(random[:])
 		id := base64.StdEncoding.EncodeToString([]byte(hex.EncodeToString(random[:]))) // all ids of a blob are of one length

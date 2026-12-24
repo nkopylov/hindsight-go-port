@@ -209,18 +209,22 @@ func recallField(r Record, name string) any {
 	return nil
 }
 
-func recallOptTime(v any) *time.Time {
-	if t, ok := v.(time.Time); ok {
-		return &t
-	}
-	return nil
+// retrievalRow is a result together with what its pointers refer to, so that a row takes one allocation.
+type retrievalRow struct {
+	recall.RetrievalResult
+	texts  [3]string
+	times  [4]time.Time
+	floats [5]float64
+	proofs int64
 }
 
-func recallOptFloat(v any) *float64 {
-	if f, ok := v.(float64); ok {
-		return &f
+func optional[T any](v any, place *T) *T {
+	x, ok := v.(T)
+	if !ok {
+		return nil
 	}
-	return nil
+	*place = x
+	return place
 }
 
 // retrievalFromRecord is RetrievalResult.from_db_row; metadata arrives as its JSON text.
@@ -231,26 +235,26 @@ func retrievalFromRecord(r Record) (*recall.RetrievalResult, error) {
 	}
 	text, _ := recallField(r, "text").(string)
 	factType, _ := recallField(r, "fact_type").(string)
-	out := &recall.RetrievalResult{
+	row := &retrievalRow{}
+	out := &row.RetrievalResult
+	*out = recall.RetrievalResult{
 		ID:                id.String(),
 		Text:              text,
 		FactType:          factType,
-		Context:           optString(recallField(r, "context")),
-		EventDate:         recallOptTime(recallField(r, "event_date")),
-		OccurredStart:     recallOptTime(recallField(r, "occurred_start")),
-		OccurredEnd:       recallOptTime(recallField(r, "occurred_end")),
-		MentionedAt:       recallOptTime(recallField(r, "mentioned_at")),
-		DocumentID:        optString(recallField(r, "document_id")),
-		ChunkID:           optString(recallField(r, "chunk_id")),
-		Similarity:        recallOptFloat(recallField(r, "similarity")),
-		BM25Score:         recallOptFloat(recallField(r, "bm25_score")),
-		Activation:        recallOptFloat(recallField(r, "activation")),
-		TemporalScore:     recallOptFloat(recallField(r, "temporal_score")),
-		TemporalProximity: recallOptFloat(recallField(r, "temporal_proximity")),
+		Context:           optional(recallField(r, "context"), &row.texts[0]),
+		EventDate:         optional(recallField(r, "event_date"), &row.times[0]),
+		OccurredStart:     optional(recallField(r, "occurred_start"), &row.times[1]),
+		OccurredEnd:       optional(recallField(r, "occurred_end"), &row.times[2]),
+		MentionedAt:       optional(recallField(r, "mentioned_at"), &row.times[3]),
+		DocumentID:        optional(recallField(r, "document_id"), &row.texts[1]),
+		ChunkID:           optional(recallField(r, "chunk_id"), &row.texts[2]),
+		Similarity:        optional(recallField(r, "similarity"), &row.floats[0]),
+		BM25Score:         optional(recallField(r, "bm25_score"), &row.floats[1]),
+		Activation:        optional(recallField(r, "activation"), &row.floats[2]),
+		TemporalScore:     optional(recallField(r, "temporal_score"), &row.floats[3]),
+		TemporalProximity: optional(recallField(r, "temporal_proximity"), &row.floats[4]),
 	}
-	if n, ok := recallField(r, "proof_count").(int64); ok {
-		out.ProofCount = &n
-	}
+	out.ProofCount = optional(recallField(r, "proof_count"), &row.proofs)
 	if list, ok := recallField(r, "tags").([]any); ok {
 		out.Tags = make([]string, len(list))
 		for i, t := range list {

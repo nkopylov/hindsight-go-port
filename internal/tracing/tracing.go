@@ -98,6 +98,8 @@ type Span struct {
 	events    []event
 	status    StatusCode
 	statusMsg string
+
+	traceState string // as exported
 }
 
 // Provider makes spans and exports the finished ones in batches.

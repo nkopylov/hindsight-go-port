@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"log/slog"
 	"slices"
+	"strconv"
+	"strings"
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
@@ -53,9 +55,7 @@ func (s *Service) embeddings(ctx context.Context, bankID string, ids []string) m
 	for _, r := range rows {
 		id, _ := r.Get("id").(string)
 		if text, ok := r.Get("embedding").(string); ok && err == nil {
-			var v []float32
-			err = json.Unmarshal([]byte(text), &v)
-			out[id] = v
+			out[id], err = parseVector(text)
 		}
 	}
 	if err != nil {
@@ -68,6 +68,27 @@ func (s *Service) embeddings(ctx context.Context, bankID string, ids []string) m
 		return nil
 	}
 	return out
+}
+
+// parseVector reads the text of a pgvector value, "[1,-2.5,3e-05]".
+func parseVector(text string) ([]float32, error) {
+	list, ok := strings.CutPrefix(text, "[")
+	if list, ok = strings.CutSuffix(list, "]"); ok {
+		v := make([]float32, 0, strings.Count(list, ",")+1)
+		for x := range strings.SplitSeq(list, ",") {
+			f, err := strconv.ParseFloat(x, 32)
+			if err != nil {
+				break
+			}
+			v = append(v, float32(f))
+		}
+		if len(v) == cap(v) {
+			return v, nil
+		}
+	}
+	var v []float32
+	err := json.Unmarshal([]byte(text), &v)
+	return v, err
 }
 
 func isRawType(ft string) bool { return ft == "world" || ft == "experience" }

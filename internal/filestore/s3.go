@@ -1,7 +1,6 @@
 package filestore
 
 import (
-	"bytes"
 	"context"
 	"crypto/md5"
 	"crypto/sha256"
@@ -9,7 +8,6 @@ import (
 	"encoding/hex"
 	"encoding/xml"
 	"fmt"
-	"io"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -59,8 +57,8 @@ func (s *S3) sign(ctx context.Context, r *http.Request, body []byte) error {
 	return s.signer.SignHTTP(ctx, creds, r, hash, "s3", s.region, clock.Real{}.Now())
 }
 
-func (s *S3) multipart(ctx context.Context, key string, part *bytes.Buffer, r io.Reader, size int64) error {
-	return s.multipartXML(ctx, key, part, r, size)
+func (s *S3) multipart(ctx context.Context, key string, next nextPart) error {
+	return s.multipartXML(ctx, key, next)
 }
 
 func (s *S3) list(ctx context.Context, prefix, after string) ([]string, string, error) {

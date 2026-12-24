@@ -154,12 +154,13 @@ func (s *Store) RecallEntityMap(ctx context.Context, c *tx.Conn, unitIDs []strin
 	if err != nil {
 		return nil, err
 	}
-	seen := map[[2]string]bool{}
+	seen := make(map[[2]any]bool, len(recs))
 	for _, r := range recs {
-		unit, eid := uuidText(r.Get("unit_id")), uuidText(r.Get("entity_id"))
-		name, _ := r.Get("canonical_name").(string)
-		if !seen[[2]string{unit, eid}] {
-			seen[[2]string{unit, eid}] = true
+		pair := [2]any{r.Get("unit_id"), r.Get("entity_id")}
+		if !seen[pair] {
+			seen[pair] = true
+			unit, eid := uuidText(pair[0]), uuidText(pair[1])
+			name, _ := r.Get("canonical_name").(string)
 			out[unit] = append(out[unit], RecallEntity{EntityID: eid, CanonicalName: name})
 		}
 	}

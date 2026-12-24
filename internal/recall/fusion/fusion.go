@@ -39,6 +39,7 @@ func collect(lists [][]*recall.RetrievalResult) ([]*recall.MergedCandidate, map[
 		n += len(results)
 	}
 	order := make([]*recall.MergedCandidate, 0, n)
+	places := make([]recall.MergedCandidate, n)
 	byID := make(map[string]*recall.MergedCandidate, n)
 	for i, results := range lists {
 		name := sourceName(i)
@@ -48,7 +49,8 @@ func collect(lists [][]*recall.RetrievalResult) ([]*recall.MergedCandidate, map[
 			if ok {
 				c.Retrieval = mergeRetrieval(c.Retrieval, r)
 			} else {
-				c = &recall.MergedCandidate{Retrieval: r}
+				c = &places[len(order)]
+				c.Retrieval = r
 				byID[r.ID] = c
 				order = append(order, c)
 			}
