@@ -142,8 +142,9 @@ TEI's vectors for the default model are very close to Hindsight's too: on 7 test
 
 ### Features
 
-These are not ported: the decision model; Azure Entra sign-in; custom extensions (only the
-built-in API-key tenant, `ApiKeyTenantExtension`); Postgres extensions other than pgvector (`VECTOR_EXTENSION`,
+These are not ported: the decision model; Azure Entra sign-in; custom extensions (built in are the
+API-key tenant `ApiKeyTenantExtension`, `MemoryDefenseRegexExtension` and
+[`BankLLMRoutingExtension`](getting-started.md#a-model-or-key-per-bank), under the same settings); Postgres extensions other than pgvector (`VECTOR_EXTENSION`,
 `TEXT_SEARCH_EXTENSION` other than the defaults); a read replica for recall; Oracle.
 Every HTTP route of Hindsight is there. The full list of differences is in [`deviations.md`](deviations.md).
 

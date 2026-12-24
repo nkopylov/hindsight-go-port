@@ -112,6 +112,12 @@ func (l *LLM) endpoint() string {
 // SupportsAttemptScopedConcurrency is true: permits are held per upstream attempt.
 func (l *LLM) SupportsAttemptScopedConcurrency() bool { return true }
 
+// TakesCredentials is true: a call can carry its own key.
+func (l *LLM) TakesCredentials() bool { return true }
+
+// HeaderNames are the configured headers.
+func (l *LLM) HeaderNames() []string { return openaicompat.Names(l.opts.DefaultHeaders) }
+
 // CachesMarkedPrefix is true: Claude caches the prompt up to a cache_control marker.
 func (l *LLM) CachesMarkedPrefix() bool { return true }
 

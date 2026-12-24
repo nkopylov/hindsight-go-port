@@ -1,10 +1,10 @@
 # Hindsight's 1.4.1 system tests on the port
 
-Run on 2026-12-24 for v0.10.0, on macOS: **522 of 522 pass**, the same as for v0.9.0. For v0.8.0 it was 520 of 520; for v0.7.0 it was 490 of 490, with the [suite of 1.4.0](systest-1.4.0.md).
+Run on 2026-12-24 for v0.10.0, on macOS: **522 of 522 pass**, the same as for v0.9.0. With a model or key per bank (0.11.0, the same day) it is **526 of 526**. For v0.8.0 it was 520 of 520; for v0.7.0 it was 490 of 490, with the [suite of 1.4.0](systest-1.4.0.md).
 
 The suite `hindsight-system-tests` of tag v1.4.1 has 572 tests. They start real servers and workers, answer for the model
-with a stub, and talk to the server only through Hindsight's Python client. 50 were not run, because they need features
-that the port does not have: extension classes written in Python (19), the decision model (15) and its reranker
+with a stub, and talk to the server only through Hindsight's Python client. 46 were not run, because they need features
+that the port does not have: extension classes written in Python (15), the decision model (15) and its reranker
 `typesafe` (12), and single tests for other sign-ins, provider classes and local ONNX models (4).
 [`harness/systest/scope.yaml`](../../harness/systest/scope.yaml) names the reason for each.
 

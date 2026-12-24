@@ -150,6 +150,7 @@ func (l *LLM) send(ctx context.Context, req request, payload []byte, token strin
 	for _, h := range req.headers {
 		hr.Header.Set(h[0], h[1])
 	}
+	llm.Apply(hr)
 	resp, err := l.client().Do(hr)
 	if err != nil {
 		return nil, transportFailure(err)

@@ -17,6 +17,8 @@ import (
 type Config struct {
 	Static StaticConfig
 	Bank   BankConfig
+	// Routes are those of the bank-llm-routing extension, nil without it.
+	Routes *BankRoutes
 }
 
 // JSON is a JSON value parsed from the environment, kept as its source text; nil means None.
@@ -59,6 +61,14 @@ func Load(environ []string) (*Config, error) {
 	}
 	if passage != nil {
 		c.Static.useEmbeddingsOf(passage)
+	}
+	if c.Routes, err = parseBankRoutes(environ); err != nil {
+		return nil, err
+	}
+	if c.Routes != nil && c.Static.RetainBatchEnabled {
+		return nil, &Error{Msg: "Configuration error: HINDSIGHT_API_LLM_REQUEST_EXTENSION is not compatible with " +
+			"HINDSIGHT_API_RETAIN_BATCH_ENABLED=true. Batch retain submits its jobs on the server's own credentials, which the " +
+			"extension exists to replace. Set HINDSIGHT_API_RETAIN_BATCH_ENABLED=false."}
 	}
 	return c, nil
 }

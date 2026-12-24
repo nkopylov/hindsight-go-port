@@ -189,6 +189,7 @@ func TestOracleProfiles(t *testing.T) {
 		{"prod-flags-on", with(prodEnv, "HINDSIGHT_API_ENABLE_KB=true", "HINDSIGHT_API_MCP_ENABLED=true",
 			"HINDSIGHT_API_ENABLE_FILE_UPLOAD_API=true", "HINDSIGHT_API_ENABLE_DOCUMENT_EXPORT_API=true",
 			"HINDSIGHT_API_ENABLE_DOCUMENT_IMPORT_API=true")},
+		{"memory-defense", with(prodEnv, "HINDSIGHT_API_MEMORY_DEFENSE_EXTENSION=hindsight_api.extensions.builtin.memory_defense_regex:MemoryDefenseRegexExtension")},
 		{"api-key-tenant", with(prodEnv, "HINDSIGHT_API_TENANT_EXTENSION="+apiKeyTenantExtension, "HINDSIGHT_API_TENANT_API_KEY=k")},
 		{"min-rows-ceiling", []string{"HINDSIGHT_API_VECTOR_INDEX_MIN_ROWS=5000000000"}},
 	}
@@ -259,7 +260,6 @@ func TestOracleRefusals(t *testing.T) {
 		{"HINDSIGHT_API_VECTOR_INDEX_MIN_ROWS=999999999"},
 		{"HINDSIGHT_API_OPERATION_VALIDATOR_EXTENSION=mypkg.validators:MyValidator"},
 		{"HINDSIGHT_API_TENANT_EXTENSION=mypkg.tenant:Custom"},
-		{"HINDSIGHT_API_MEMORY_DEFENSE_EXTENSION=hindsight_api.extensions.builtin.memory_defense_regex:MemoryDefenseRegexExtension"},
 		{"HINDSIGHT_API_HTTP_EXTENSION=mypkg.http:Ext"},
 		{"HINDSIGHT_API_EXTERNALLY_OWNED_ROUTINES=mental_models_with_cron"},
 		{"HINDSIGHT_API_KB_STORE_EXTENSION=mypkg.kb:Store"},

@@ -57,6 +57,17 @@ What is missing today: [Differences from Hindsight](README.md#differences-from-h
 - [x] Files in Google Cloud Storage and Azure Blob Storage. Not yet tried on the live services.
 - [x] Audio and video in knowledge banks, cut by the `ffmpeg` installed on the server. Not yet tried with a real embedder.
 
+## 0.11.0: keys per project and per user (in progress)
+
+Hindsight ships these as ready extensions. A Go program cannot load their Python classes, so the port has the same
+behaviour inside and takes the same settings.
+
+- [x] A model and a key per bank and operation, with the settings of `bank-llm-routing`.
+- [x] The setting that names Hindsight's built-in memory defense no longer stops the start.
+- [ ] An API key per user, each with a Postgres schema of their own (`static-keys-tenant`).
+- [ ] Keys that see and write only some tags of a bank.
+- [ ] Sign-in with Supabase (`supabase-tenant`).
+
 ## When someone asks
 
 The port and the Python server side by side on one database, the decision model, `llamacpp`, Hindsight's default embedder
@@ -66,7 +77,8 @@ replica, database password rotation, Entra sign-in, prompt caching for Gemini, H
 ## Not planned
 
 - Oracle.
-- Extensions and validators written in Python: a Go program cannot load them.
+- Loading extensions and validators written in Python: a Go program cannot. How to add your own code in another way is
+  an open question.
 - LiteLLM inside the server. Its proxy works today through the `openai` provider and a base URL.
 - Databases from before Hindsight 1.3.0. Start Hindsight 1.3.0 on them once, then switch.
 

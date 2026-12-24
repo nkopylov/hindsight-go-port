@@ -1,0 +1,5519 @@
+{
+"targets": [
+[
+"public",
+null,
+null,
+"openai",
+"gpt-4o"
+],
+[
+"public",
+null,
+null,
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+null,
+null,
+"openai",
+"o3"
+],
+[
+"public",
+null,
+"retain",
+"openai",
+"gpt-4o"
+],
+[
+"public",
+null,
+"retain",
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+null,
+"retain",
+"openai",
+"o3"
+],
+[
+"public",
+null,
+"reflect",
+"openai",
+"gpt-4o"
+],
+[
+"public",
+null,
+"reflect",
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+null,
+"reflect",
+"openai",
+"o3"
+],
+[
+"public",
+null,
+"consolidation_dedup",
+"openai",
+"gpt-4o"
+],
+[
+"public",
+null,
+"consolidation_dedup",
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+null,
+"consolidation_dedup",
+"openai",
+"o3"
+],
+[
+"public",
+"",
+null,
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"",
+null,
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"",
+null,
+"openai",
+"o3"
+],
+[
+"public",
+"",
+"retain",
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"",
+"retain",
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"",
+"retain",
+"openai",
+"o3"
+],
+[
+"public",
+"",
+"reflect",
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"",
+"reflect",
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"",
+"reflect",
+"openai",
+"o3"
+],
+[
+"public",
+"",
+"consolidation_dedup",
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"",
+"consolidation_dedup",
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"",
+"consolidation_dedup",
+"openai",
+"o3"
+],
+[
+"public",
+"acme-admin",
+null,
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"acme-admin",
+null,
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"acme-admin",
+null,
+"openai",
+"o3"
+],
+[
+"public",
+"acme-admin",
+"retain",
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"acme-admin",
+"retain",
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"acme-admin",
+"retain",
+"openai",
+"o3"
+],
+[
+"public",
+"acme-admin",
+"reflect",
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"acme-admin",
+"reflect",
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"acme-admin",
+"reflect",
+"openai",
+"o3"
+],
+[
+"public",
+"acme-admin",
+"consolidation_dedup",
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"acme-admin",
+"consolidation_dedup",
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"acme-admin",
+"consolidation_dedup",
+"openai",
+"o3"
+],
+[
+"public",
+"acme-1",
+null,
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"acme-1",
+null,
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"acme-1",
+null,
+"openai",
+"o3"
+],
+[
+"public",
+"acme-1",
+"retain",
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"acme-1",
+"retain",
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"acme-1",
+"retain",
+"openai",
+"o3"
+],
+[
+"public",
+"acme-1",
+"reflect",
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"acme-1",
+"reflect",
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"acme-1",
+"reflect",
+"openai",
+"o3"
+],
+[
+"public",
+"acme-1",
+"consolidation_dedup",
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"acme-1",
+"consolidation_dedup",
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"acme-1",
+"consolidation_dedup",
+"openai",
+"o3"
+],
+[
+"public",
+"ACME-1",
+null,
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"ACME-1",
+null,
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"ACME-1",
+null,
+"openai",
+"o3"
+],
+[
+"public",
+"ACME-1",
+"retain",
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"ACME-1",
+"retain",
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"ACME-1",
+"retain",
+"openai",
+"o3"
+],
+[
+"public",
+"ACME-1",
+"reflect",
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"ACME-1",
+"reflect",
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"ACME-1",
+"reflect",
+"openai",
+"o3"
+],
+[
+"public",
+"ACME-1",
+"consolidation_dedup",
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"ACME-1",
+"consolidation_dedup",
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"ACME-1",
+"consolidation_dedup",
+"openai",
+"o3"
+],
+[
+"public",
+"user-1",
+null,
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"user-1",
+null,
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"user-1",
+null,
+"openai",
+"o3"
+],
+[
+"public",
+"user-1",
+"retain",
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"user-1",
+"retain",
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"user-1",
+"retain",
+"openai",
+"o3"
+],
+[
+"public",
+"user-1",
+"reflect",
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"user-1",
+"reflect",
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"user-1",
+"reflect",
+"openai",
+"o3"
+],
+[
+"public",
+"user-1",
+"consolidation_dedup",
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"user-1",
+"consolidation_dedup",
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"user-1",
+"consolidation_dedup",
+"openai",
+"o3"
+],
+[
+"public",
+"user-12",
+null,
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"user-12",
+null,
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"user-12",
+null,
+"openai",
+"o3"
+],
+[
+"public",
+"user-12",
+"retain",
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"user-12",
+"retain",
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"user-12",
+"retain",
+"openai",
+"o3"
+],
+[
+"public",
+"user-12",
+"reflect",
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"user-12",
+"reflect",
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"user-12",
+"reflect",
+"openai",
+"o3"
+],
+[
+"public",
+"user-12",
+"consolidation_dedup",
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"user-12",
+"consolidation_dedup",
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"user-12",
+"consolidation_dedup",
+"openai",
+"o3"
+],
+[
+"public",
+"a1",
+null,
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"a1",
+null,
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"a1",
+null,
+"openai",
+"o3"
+],
+[
+"public",
+"a1",
+"retain",
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"a1",
+"retain",
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"a1",
+"retain",
+"openai",
+"o3"
+],
+[
+"public",
+"a1",
+"reflect",
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"a1",
+"reflect",
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"a1",
+"reflect",
+"openai",
+"o3"
+],
+[
+"public",
+"a1",
+"consolidation_dedup",
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"a1",
+"consolidation_dedup",
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"a1",
+"consolidation_dedup",
+"openai",
+"o3"
+],
+[
+"public",
+"none-op",
+null,
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"none-op",
+null,
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"none-op",
+null,
+"openai",
+"o3"
+],
+[
+"public",
+"none-op",
+"retain",
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"none-op",
+"retain",
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"none-op",
+"retain",
+"openai",
+"o3"
+],
+[
+"public",
+"none-op",
+"reflect",
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"none-op",
+"reflect",
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"none-op",
+"reflect",
+"openai",
+"o3"
+],
+[
+"public",
+"none-op",
+"consolidation_dedup",
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"none-op",
+"consolidation_dedup",
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"none-op",
+"consolidation_dedup",
+"openai",
+"o3"
+],
+[
+"public",
+"it's",
+null,
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"it's",
+null,
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"it's",
+null,
+"openai",
+"o3"
+],
+[
+"public",
+"it's",
+"retain",
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"it's",
+"retain",
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"it's",
+"retain",
+"openai",
+"o3"
+],
+[
+"public",
+"it's",
+"reflect",
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"it's",
+"reflect",
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"it's",
+"reflect",
+"openai",
+"o3"
+],
+[
+"public",
+"it's",
+"consolidation_dedup",
+"openai",
+"gpt-4o"
+],
+[
+"public",
+"it's",
+"consolidation_dedup",
+"anthropic",
+"gpt-4o"
+],
+[
+"public",
+"it's",
+"consolidation_dedup",
+"openai",
+"o3"
+],
+[
+"tenant_a",
+null,
+null,
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+null,
+null,
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+null,
+null,
+"openai",
+"o3"
+],
+[
+"tenant_a",
+null,
+"retain",
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+null,
+"retain",
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+null,
+"retain",
+"openai",
+"o3"
+],
+[
+"tenant_a",
+null,
+"reflect",
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+null,
+"reflect",
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+null,
+"reflect",
+"openai",
+"o3"
+],
+[
+"tenant_a",
+null,
+"consolidation_dedup",
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+null,
+"consolidation_dedup",
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+null,
+"consolidation_dedup",
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"",
+null,
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"",
+null,
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"",
+null,
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"",
+"retain",
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"",
+"retain",
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"",
+"retain",
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"",
+"reflect",
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"",
+"reflect",
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"",
+"reflect",
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"",
+"consolidation_dedup",
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"",
+"consolidation_dedup",
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"",
+"consolidation_dedup",
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"acme-admin",
+null,
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"acme-admin",
+null,
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"acme-admin",
+null,
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"acme-admin",
+"retain",
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"acme-admin",
+"retain",
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"acme-admin",
+"retain",
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"acme-admin",
+"reflect",
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"acme-admin",
+"reflect",
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"acme-admin",
+"reflect",
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"acme-admin",
+"consolidation_dedup",
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"acme-admin",
+"consolidation_dedup",
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"acme-admin",
+"consolidation_dedup",
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"acme-1",
+null,
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"acme-1",
+null,
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"acme-1",
+null,
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"acme-1",
+"retain",
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"acme-1",
+"retain",
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"acme-1",
+"retain",
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"acme-1",
+"reflect",
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"acme-1",
+"reflect",
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"acme-1",
+"reflect",
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"acme-1",
+"consolidation_dedup",
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"acme-1",
+"consolidation_dedup",
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"acme-1",
+"consolidation_dedup",
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"ACME-1",
+null,
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"ACME-1",
+null,
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"ACME-1",
+null,
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"ACME-1",
+"retain",
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"ACME-1",
+"retain",
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"ACME-1",
+"retain",
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"ACME-1",
+"reflect",
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"ACME-1",
+"reflect",
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"ACME-1",
+"reflect",
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"ACME-1",
+"consolidation_dedup",
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"ACME-1",
+"consolidation_dedup",
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"ACME-1",
+"consolidation_dedup",
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"user-1",
+null,
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"user-1",
+null,
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"user-1",
+null,
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"user-1",
+"retain",
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"user-1",
+"retain",
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"user-1",
+"retain",
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"user-1",
+"reflect",
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"user-1",
+"reflect",
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"user-1",
+"reflect",
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"user-1",
+"consolidation_dedup",
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"user-1",
+"consolidation_dedup",
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"user-1",
+"consolidation_dedup",
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"user-12",
+null,
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"user-12",
+null,
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"user-12",
+null,
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"user-12",
+"retain",
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"user-12",
+"retain",
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"user-12",
+"retain",
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"user-12",
+"reflect",
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"user-12",
+"reflect",
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"user-12",
+"reflect",
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"user-12",
+"consolidation_dedup",
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"user-12",
+"consolidation_dedup",
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"user-12",
+"consolidation_dedup",
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"a1",
+null,
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"a1",
+null,
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"a1",
+null,
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"a1",
+"retain",
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"a1",
+"retain",
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"a1",
+"retain",
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"a1",
+"reflect",
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"a1",
+"reflect",
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"a1",
+"reflect",
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"a1",
+"consolidation_dedup",
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"a1",
+"consolidation_dedup",
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"a1",
+"consolidation_dedup",
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"none-op",
+null,
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"none-op",
+null,
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"none-op",
+null,
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"none-op",
+"retain",
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"none-op",
+"retain",
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"none-op",
+"retain",
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"none-op",
+"reflect",
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"none-op",
+"reflect",
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"none-op",
+"reflect",
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"none-op",
+"consolidation_dedup",
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"none-op",
+"consolidation_dedup",
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"none-op",
+"consolidation_dedup",
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"it's",
+null,
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"it's",
+null,
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"it's",
+null,
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"it's",
+"retain",
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"it's",
+"retain",
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"it's",
+"retain",
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"it's",
+"reflect",
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"it's",
+"reflect",
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"it's",
+"reflect",
+"openai",
+"o3"
+],
+[
+"tenant_a",
+"it's",
+"consolidation_dedup",
+"openai",
+"gpt-4o"
+],
+[
+"tenant_a",
+"it's",
+"consolidation_dedup",
+"anthropic",
+"gpt-4o"
+],
+[
+"tenant_a",
+"it's",
+"consolidation_dedup",
+"openai",
+"o3"
+]
+],
+"cases": [
+{
+"config": {
+"routes": "[{\"bank\": \"acme-admin\", \"api_key\": \"sk-admin\"}, {\"bank\": \"acme-*\", \"operation\": \"reflect\", \"llm\": {\"provider\": \"openai\", \"model\": \"strong\", \"api_key\": \"sk-r\"}}, {\"bank\": \"acme-*\", \"operation\": \"consolidation*\", \"llm\": {\"provider\": \"openai\", \"model\": \"mid\"}, \"api_key\": \"sk-c\"}, {\"bank\": \"acme-*\", \"schema\": \"tenant_a\", \"api_key\": \"sk-a\", \"headers\": {\"x-team\": \"a\", \"X-\\u0414\\u0432\\u0430\": \"\\u0431\"}}, {\"bank\": \"user-?\", \"provider\": \"openai\", \"model\": \"gpt-*\", \"api_key\": \"sk-gw\"}, {\"bank\": \"[ab]1\", \"headers\": {\"x-b\": \"1\"}}, {\"bank\": \"none-op\", \"operation\": \"?*\", \"api_key\": \"sk-op\"}]"
+},
+"log": "['acme-admin', 'acme-*[reflect] -> openai/strong', 'acme-*[consolidation*] -> openai/mid', 'tenant_a/acme-*', 'user-?@openai/gpt-*', '[ab]1', 'none-op[?*]']",
+"answers": [
+{
+"refused": "No LLM route matches bank None (schema 'public', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'public', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'public', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'public', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'public', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'public', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'public', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'public', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'public', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'public', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'public', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'public', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank '' (schema 'public', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank '' (schema 'public', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank '' (schema 'public', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank '' (schema 'public', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank '' (schema 'public', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank '' (schema 'public', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank '' (schema 'public', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank '' (schema 'public', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank '' (schema 'public', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank '' (schema 'public', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank '' (schema 'public', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank '' (schema 'public', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"refused": "No LLM route matches bank 'acme-1' (schema 'public', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'acme-1' (schema 'public', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'acme-1' (schema 'public', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'acme-1' (schema 'public', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'acme-1' (schema 'public', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'acme-1' (schema 'public', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"llm": [
+"openai",
+"strong",
+null,
+"sk-r"
+],
+"api_key": null,
+"headers": []
+},
+{
+"llm": [
+"openai",
+"strong",
+null,
+"sk-r"
+],
+"api_key": null,
+"headers": []
+},
+{
+"llm": [
+"openai",
+"strong",
+null,
+"sk-r"
+],
+"api_key": null,
+"headers": []
+},
+{
+"llm": [
+"openai",
+"mid",
+null,
+null
+],
+"api_key": "sk-c",
+"headers": []
+},
+{
+"llm": [
+"openai",
+"mid",
+null,
+null
+],
+"api_key": "sk-c",
+"headers": []
+},
+{
+"llm": [
+"openai",
+"mid",
+null,
+null
+],
+"api_key": "sk-c",
+"headers": []
+},
+{
+"refused": "No LLM route matches bank 'ACME-1' (schema 'public', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'ACME-1' (schema 'public', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'ACME-1' (schema 'public', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'ACME-1' (schema 'public', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'ACME-1' (schema 'public', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'ACME-1' (schema 'public', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'ACME-1' (schema 'public', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'ACME-1' (schema 'public', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'ACME-1' (schema 'public', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'ACME-1' (schema 'public', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'ACME-1' (schema 'public', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'ACME-1' (schema 'public', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"llm": null,
+"api_key": "sk-gw",
+"headers": []
+},
+{
+"refused": "No LLM route matches bank 'user-1' (schema 'public', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'user-1' (schema 'public', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"llm": null,
+"api_key": "sk-gw",
+"headers": []
+},
+{
+"refused": "No LLM route matches bank 'user-1' (schema 'public', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'user-1' (schema 'public', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"llm": null,
+"api_key": "sk-gw",
+"headers": []
+},
+{
+"refused": "No LLM route matches bank 'user-1' (schema 'public', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'user-1' (schema 'public', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"llm": null,
+"api_key": "sk-gw",
+"headers": []
+},
+{
+"refused": "No LLM route matches bank 'user-1' (schema 'public', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'user-1' (schema 'public', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'user-12' (schema 'public', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'user-12' (schema 'public', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'user-12' (schema 'public', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'user-12' (schema 'public', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'user-12' (schema 'public', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'user-12' (schema 'public', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'user-12' (schema 'public', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'user-12' (schema 'public', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'user-12' (schema 'public', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'user-12' (schema 'public', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'user-12' (schema 'public', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'user-12' (schema 'public', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"refused": "No LLM route matches bank 'none-op' (schema 'public', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'none-op' (schema 'public', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'none-op' (schema 'public', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+{
+"refused": "No LLM route matches bank \"it's\" (schema 'public', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank \"it's\" (schema 'public', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank \"it's\" (schema 'public', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank \"it's\" (schema 'public', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank \"it's\" (schema 'public', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank \"it's\" (schema 'public', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank \"it's\" (schema 'public', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank \"it's\" (schema 'public', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank \"it's\" (schema 'public', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank \"it's\" (schema 'public', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank \"it's\" (schema 'public', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank \"it's\" (schema 'public', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'tenant_a', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'tenant_a', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'tenant_a', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'tenant_a', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'tenant_a', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'tenant_a', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'tenant_a', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'tenant_a', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'tenant_a', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'tenant_a', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'tenant_a', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'tenant_a', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank '' (schema 'tenant_a', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank '' (schema 'tenant_a', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank '' (schema 'tenant_a', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank '' (schema 'tenant_a', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank '' (schema 'tenant_a', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank '' (schema 'tenant_a', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank '' (schema 'tenant_a', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank '' (schema 'tenant_a', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank '' (schema 'tenant_a', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank '' (schema 'tenant_a', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank '' (schema 'tenant_a', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank '' (schema 'tenant_a', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-a",
+"headers": [
+[
+"x-team",
+"a"
+],
+[
+"X-Два",
+"б"
+]
+]
+},
+{
+"llm": null,
+"api_key": "sk-a",
+"headers": [
+[
+"x-team",
+"a"
+],
+[
+"X-Два",
+"б"
+]
+]
+},
+{
+"llm": null,
+"api_key": "sk-a",
+"headers": [
+[
+"x-team",
+"a"
+],
+[
+"X-Два",
+"б"
+]
+]
+},
+{
+"llm": null,
+"api_key": "sk-a",
+"headers": [
+[
+"x-team",
+"a"
+],
+[
+"X-Два",
+"б"
+]
+]
+},
+{
+"llm": null,
+"api_key": "sk-a",
+"headers": [
+[
+"x-team",
+"a"
+],
+[
+"X-Два",
+"б"
+]
+]
+},
+{
+"llm": null,
+"api_key": "sk-a",
+"headers": [
+[
+"x-team",
+"a"
+],
+[
+"X-Два",
+"б"
+]
+]
+},
+{
+"llm": [
+"openai",
+"strong",
+null,
+"sk-r"
+],
+"api_key": null,
+"headers": []
+},
+{
+"llm": [
+"openai",
+"strong",
+null,
+"sk-r"
+],
+"api_key": null,
+"headers": []
+},
+{
+"llm": [
+"openai",
+"strong",
+null,
+"sk-r"
+],
+"api_key": null,
+"headers": []
+},
+{
+"llm": [
+"openai",
+"mid",
+null,
+null
+],
+"api_key": "sk-c",
+"headers": []
+},
+{
+"llm": [
+"openai",
+"mid",
+null,
+null
+],
+"api_key": "sk-c",
+"headers": []
+},
+{
+"llm": [
+"openai",
+"mid",
+null,
+null
+],
+"api_key": "sk-c",
+"headers": []
+},
+{
+"refused": "No LLM route matches bank 'ACME-1' (schema 'tenant_a', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'ACME-1' (schema 'tenant_a', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'ACME-1' (schema 'tenant_a', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'ACME-1' (schema 'tenant_a', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'ACME-1' (schema 'tenant_a', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'ACME-1' (schema 'tenant_a', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'ACME-1' (schema 'tenant_a', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'ACME-1' (schema 'tenant_a', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'ACME-1' (schema 'tenant_a', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'ACME-1' (schema 'tenant_a', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'ACME-1' (schema 'tenant_a', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'ACME-1' (schema 'tenant_a', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"llm": null,
+"api_key": "sk-gw",
+"headers": []
+},
+{
+"refused": "No LLM route matches bank 'user-1' (schema 'tenant_a', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'user-1' (schema 'tenant_a', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"llm": null,
+"api_key": "sk-gw",
+"headers": []
+},
+{
+"refused": "No LLM route matches bank 'user-1' (schema 'tenant_a', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'user-1' (schema 'tenant_a', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"llm": null,
+"api_key": "sk-gw",
+"headers": []
+},
+{
+"refused": "No LLM route matches bank 'user-1' (schema 'tenant_a', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'user-1' (schema 'tenant_a', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"llm": null,
+"api_key": "sk-gw",
+"headers": []
+},
+{
+"refused": "No LLM route matches bank 'user-1' (schema 'tenant_a', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'user-1' (schema 'tenant_a', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'user-12' (schema 'tenant_a', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'user-12' (schema 'tenant_a', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'user-12' (schema 'tenant_a', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'user-12' (schema 'tenant_a', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'user-12' (schema 'tenant_a', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'user-12' (schema 'tenant_a', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'user-12' (schema 'tenant_a', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'user-12' (schema 'tenant_a', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'user-12' (schema 'tenant_a', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'user-12' (schema 'tenant_a', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'user-12' (schema 'tenant_a', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'user-12' (schema 'tenant_a', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"refused": "No LLM route matches bank 'none-op' (schema 'tenant_a', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'none-op' (schema 'tenant_a', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank 'none-op' (schema 'tenant_a', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+{
+"refused": "No LLM route matches bank \"it's\" (schema 'tenant_a', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank \"it's\" (schema 'tenant_a', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank \"it's\" (schema 'tenant_a', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank \"it's\" (schema 'tenant_a', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank \"it's\" (schema 'tenant_a', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank \"it's\" (schema 'tenant_a', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank \"it's\" (schema 'tenant_a', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank \"it's\" (schema 'tenant_a', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank \"it's\" (schema 'tenant_a', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank \"it's\" (schema 'tenant_a', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank \"it's\" (schema 'tenant_a', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank \"it's\" (schema 'tenant_a', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+}
+]
+},
+{
+"config": {
+"routes": "[{\"bank\": \"acme-admin\", \"api_key\": \"sk-admin\"}, {\"bank\": \"acme-*\", \"operation\": \"reflect\", \"llm\": {\"provider\": \"openai\", \"model\": \"strong\", \"api_key\": \"sk-r\"}}, {\"bank\": \"acme-*\", \"operation\": \"consolidation*\", \"llm\": {\"provider\": \"openai\", \"model\": \"mid\"}, \"api_key\": \"sk-c\"}, {\"bank\": \"acme-*\", \"schema\": \"tenant_a\", \"api_key\": \"sk-a\", \"headers\": {\"x-team\": \"a\", \"X-\\u0414\\u0432\\u0430\": \"\\u0431\"}}, {\"bank\": \"user-?\", \"provider\": \"openai\", \"model\": \"gpt-*\", \"api_key\": \"sk-gw\"}, {\"bank\": \"[ab]1\", \"headers\": {\"x-b\": \"1\"}}, {\"bank\": \"none-op\", \"operation\": \"?*\", \"api_key\": \"sk-op\"}]",
+"unmatched": " Server "
+},
+"log": "['acme-admin', 'acme-*[reflect] -> openai/strong', 'acme-*[consolidation*] -> openai/mid', 'tenant_a/acme-*', 'user-?@openai/gpt-*', '[ab]1', 'none-op[?*]']",
+"answers": [
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+null,
+null,
+null,
+null,
+null,
+null,
+{
+"llm": [
+"openai",
+"strong",
+null,
+"sk-r"
+],
+"api_key": null,
+"headers": []
+},
+{
+"llm": [
+"openai",
+"strong",
+null,
+"sk-r"
+],
+"api_key": null,
+"headers": []
+},
+{
+"llm": [
+"openai",
+"strong",
+null,
+"sk-r"
+],
+"api_key": null,
+"headers": []
+},
+{
+"llm": [
+"openai",
+"mid",
+null,
+null
+],
+"api_key": "sk-c",
+"headers": []
+},
+{
+"llm": [
+"openai",
+"mid",
+null,
+null
+],
+"api_key": "sk-c",
+"headers": []
+},
+{
+"llm": [
+"openai",
+"mid",
+null,
+null
+],
+"api_key": "sk-c",
+"headers": []
+},
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+{
+"llm": null,
+"api_key": "sk-gw",
+"headers": []
+},
+null,
+null,
+{
+"llm": null,
+"api_key": "sk-gw",
+"headers": []
+},
+null,
+null,
+{
+"llm": null,
+"api_key": "sk-gw",
+"headers": []
+},
+null,
+null,
+{
+"llm": null,
+"api_key": "sk-gw",
+"headers": []
+},
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+null,
+null,
+null,
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-admin",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-a",
+"headers": [
+[
+"x-team",
+"a"
+],
+[
+"X-Два",
+"б"
+]
+]
+},
+{
+"llm": null,
+"api_key": "sk-a",
+"headers": [
+[
+"x-team",
+"a"
+],
+[
+"X-Два",
+"б"
+]
+]
+},
+{
+"llm": null,
+"api_key": "sk-a",
+"headers": [
+[
+"x-team",
+"a"
+],
+[
+"X-Два",
+"б"
+]
+]
+},
+{
+"llm": null,
+"api_key": "sk-a",
+"headers": [
+[
+"x-team",
+"a"
+],
+[
+"X-Два",
+"б"
+]
+]
+},
+{
+"llm": null,
+"api_key": "sk-a",
+"headers": [
+[
+"x-team",
+"a"
+],
+[
+"X-Два",
+"б"
+]
+]
+},
+{
+"llm": null,
+"api_key": "sk-a",
+"headers": [
+[
+"x-team",
+"a"
+],
+[
+"X-Два",
+"б"
+]
+]
+},
+{
+"llm": [
+"openai",
+"strong",
+null,
+"sk-r"
+],
+"api_key": null,
+"headers": []
+},
+{
+"llm": [
+"openai",
+"strong",
+null,
+"sk-r"
+],
+"api_key": null,
+"headers": []
+},
+{
+"llm": [
+"openai",
+"strong",
+null,
+"sk-r"
+],
+"api_key": null,
+"headers": []
+},
+{
+"llm": [
+"openai",
+"mid",
+null,
+null
+],
+"api_key": "sk-c",
+"headers": []
+},
+{
+"llm": [
+"openai",
+"mid",
+null,
+null
+],
+"api_key": "sk-c",
+"headers": []
+},
+{
+"llm": [
+"openai",
+"mid",
+null,
+null
+],
+"api_key": "sk-c",
+"headers": []
+},
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+{
+"llm": null,
+"api_key": "sk-gw",
+"headers": []
+},
+null,
+null,
+{
+"llm": null,
+"api_key": "sk-gw",
+"headers": []
+},
+null,
+null,
+{
+"llm": null,
+"api_key": "sk-gw",
+"headers": []
+},
+null,
+null,
+{
+"llm": null,
+"api_key": "sk-gw",
+"headers": []
+},
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+{
+"llm": null,
+"api_key": null,
+"headers": [
+[
+"x-b",
+"1"
+]
+]
+},
+null,
+null,
+null,
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "sk-op",
+"headers": []
+},
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null
+]
+},
+{
+"config": {
+"routes": "[{\"bank\": \"*\", \"api_key\": \"k\", \"schema\": null, \"llm\": null, \"operation\": null}]",
+"unmatched": ""
+},
+"log": "['*']",
+"answers": [
+{
+"refused": "No LLM route matches bank None (schema 'public', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'public', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'public', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'public', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'public', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'public', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'public', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'public', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'public', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'public', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'public', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'public', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"refused": "No LLM route matches bank None (schema 'tenant_a', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'tenant_a', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'tenant_a', operation None); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'tenant_a', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'tenant_a', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'tenant_a', operation 'retain'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'tenant_a', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'tenant_a', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'tenant_a', operation 'reflect'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'tenant_a', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'tenant_a', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"refused": "No LLM route matches bank None (schema 'tenant_a', operation 'consolidation_dedup'); refusing to send the call on the server's LLM. Add a route to HINDSIGHT_API_LLM_REQUEST_ROUTES, or set HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server."
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+}
+]
+},
+{
+"config": {
+"routes": "[{\"bank\": \"x\", \"bank\": \"a*\", \"api_key\": \"k\"}]",
+"unmatched": "server"
+},
+"log": "['a*']",
+"answers": [
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+{
+"llm": null,
+"api_key": "k",
+"headers": []
+},
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null
+]
+},
+{
+"config": {},
+"error": "HINDSIGHT_API_LLM_REQUEST_ROUTES is required: a JSON list of {bank, llm|api_key} routes"
+},
+{
+"config": {
+"routes": "  "
+},
+"error": "HINDSIGHT_API_LLM_REQUEST_ROUTES is required: a JSON list of {bank, llm|api_key} routes"
+},
+{
+"config": {
+"routes": "not json sk-leak"
+},
+"error": "HINDSIGHT_API_LLM_REQUEST_ROUTES is not valid JSON (line 1, column 1)"
+},
+{
+"config": {
+"routes": "[{\"bank\": \"a\",\n \"api_key\": sk-leak}]"
+},
+"error": "HINDSIGHT_API_LLM_REQUEST_ROUTES is not valid JSON (line 2, column 13)"
+},
+{
+"config": {
+"routes": "[]"
+},
+"error": "HINDSIGHT_API_LLM_REQUEST_ROUTES must be a non-empty JSON list"
+},
+{
+"config": {
+"routes": "{}"
+},
+"error": "HINDSIGHT_API_LLM_REQUEST_ROUTES must be a non-empty JSON list"
+},
+{
+"config": {
+"routes": "[\"sk-leak\"]"
+},
+"error": "HINDSIGHT_API_LLM_REQUEST_ROUTES[0] is invalid: route: Input should be a valid dictionary or instance of Route"
+},
+{
+"config": {
+"routes": "[{\"bank\": \"ok\", \"api_key\": \"k\"}, {\"bank\": \"a-*\", \"api_ky\": \"sk-leak\"}]"
+},
+"error": "HINDSIGHT_API_LLM_REQUEST_ROUTES[1] is invalid: api_ky: Extra inputs are not permitted"
+},
+{
+"config": {
+"routes": "[{\"api_key\": \"sk-leak\"}]"
+},
+"error": "HINDSIGHT_API_LLM_REQUEST_ROUTES[0] is invalid: bank: Field required"
+},
+{
+"config": {
+"routes": "[{\"bank\": null, \"api_key\": 5, \"schema\": \"\", \"zz\": 1, \"aa\": 2}]"
+},
+"error": "HINDSIGHT_API_LLM_REQUEST_ROUTES[0] is invalid: bank: Input should be a valid string; schema: String should have at least 1 character; api_key: Input should be a valid string; zz: Extra inputs are not permitted; aa: Extra inputs are not permitted"
+},
+{
+"config": {
+"routes": "[{\"bank\": \"a-*\"}]"
+},
+"error": "HINDSIGHT_API_LLM_REQUEST_ROUTES[0] sets none of llm, api_key, headers"
+},
+{
+"config": {
+"routes": "[{\"bank\": \"a-*\", \"headers\": {}}]"
+},
+"error": "HINDSIGHT_API_LLM_REQUEST_ROUTES[0] sets none of llm, api_key, headers"
+},
+{
+"config": {
+"routes": "[{\"bank\": \"a-*\", \"headers\": null}]"
+},
+"error": "HINDSIGHT_API_LLM_REQUEST_ROUTES[0] is invalid: headers: Input should be a valid dictionary"
+},
+{
+"config": {
+"routes": "[{\"bank\": \"a-*\", \"headers\": [\"sk-leak\"], \"llm\": \"sk-leak\"}]"
+},
+"error": "HINDSIGHT_API_LLM_REQUEST_ROUTES[0] is invalid: llm: Input should be a valid dictionary or instance of RouteLLM; headers: Input should be a valid dictionary"
+},
+{
+"config": {
+"routes": "[{\"bank\": \"a-*\", \"headers\": {\"x\": 1, \"y\": null}}]"
+},
+"error": "HINDSIGHT_API_LLM_REQUEST_ROUTES[0] is invalid: headers.x: Input should be a valid string; headers.y: Input should be a valid string"
+},
+{
+"config": {
+"routes": "[{\"bank\": \"a-*\", \"llm\": {\"provider\": \"openai\", \"api_key\": \"sk-leak\"}}]"
+},
+"error": "HINDSIGHT_API_LLM_REQUEST_ROUTES[0] is invalid: llm.model: Field required"
+},
+{
+"config": {
+"routes": "[{\"bank\": \"a-*\", \"llm\": {\"provider\": \"\", \"model\": 1, \"key\": \"sk-leak\", \"base_url\": \"\"}}]"
+},
+"error": "HINDSIGHT_API_LLM_REQUEST_ROUTES[0] is invalid: llm.provider: String should have at least 1 character; llm.model: Input should be a valid string; llm.base_url: String should have at least 1 character; llm.key: Extra inputs are not permitted"
+},
+{
+"config": {
+"routes": "[{\"bank\": \"\", \"api_key\": \"sk-leak\"}]"
+},
+"error": "HINDSIGHT_API_LLM_REQUEST_ROUTES[0] is invalid: bank: String should have at least 1 character"
+},
+{
+"config": {
+"routes": "[{\"bank\": \"a\", \"api_key\": \"  \"}]"
+},
+"error": "HINDSIGHT_API_LLM_REQUEST_ROUTES[0]: LLMRequestOverrides.api_key must be a non-empty string or None"
+},
+{
+"config": {
+"routes": "[{\"bank\": \"a\", \"api_key\": \"sk-leak\", \"headers\": {\"x\": \"a\\r\\nb: sk-leak\"}}]"
+},
+"error": "HINDSIGHT_API_LLM_REQUEST_ROUTES[0]: LLMRequestOverrides header 'x' contains a control character"
+},
+{
+"config": {
+"routes": "[{\"bank\": \"a\", \"headers\": {\"x\\u0000\": \"a\"}}]"
+},
+"error": "HINDSIGHT_API_LLM_REQUEST_ROUTES[0]: LLMRequestOverrides header 'x\\x00' contains a control character"
+},
+{
+"config": {
+"routes": "[{\"bank\": \"*\", \"api_key\": \"sk\"}]",
+"unmatched": "allow"
+},
+"error": "HINDSIGHT_API_LLM_REQUEST_UNMATCHED must be 'deny' or 'server', got 'allow'"
+},
+{
+"config": {
+"routes": "[{\"bank\": \"*\", \"api_key\": \"sk\"}]",
+"unmatched": "  "
+},
+"error": "HINDSIGHT_API_LLM_REQUEST_UNMATCHED must be 'deny' or 'server', got ''"
+}
+]
+}

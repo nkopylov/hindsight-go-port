@@ -60,7 +60,8 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
 
 - **Not ported:** the `llamacpp` provider (a chat model inside the
   server process); Oracle and other non-Postgres backends, and Postgres extensions other than pgvector; the LLM provider LiteLLM; the decision
-  model; Azure Entra sign-in; custom extensions (only the built-in API-key tenant). Every HTTP route of Hindsight is
+  model; Azure Entra sign-in; custom extensions (built in are the API-key tenant, memory defense and
+  [a model and key per bank](docs/getting-started.md#a-model-or-key-per-bank)). Every HTTP route of Hindsight is
   there ([`docs/routes.tsv`](docs/routes.tsv)).
 - **Knowledge banks need one setting.** Hindsight's default embedder for them, EmbeddingGemma 2, runs only in Python.
   Set `HINDSIGHT_API_KB_EMBEDDINGS_PROVIDER` to `text` (the embeddings your memory banks use; text only) or to `openai`,
@@ -183,7 +184,7 @@ is missing here.
 
 v0.10.1 (December 2026) follows Hindsight 1.4.1. Before each release the port is checked against the Python original:
 the same requests to both servers, the same scenarios with recorded model answers, and upstream's own system tests and
-SDK test suites. Of the 572 system tests of 1.4.1, the 522 that do not need a missing feature all pass
+SDK test suites. Of the 572 system tests of 1.4.1, the 526 that do not need a missing feature all pass
 ([report](docs/reports/systest-1.4.1.md)); the SDK suites were last run with 1.3.3. One small production
 deployment, a personal assistant with one bank on a 4 GB host, has run on it alone since 2026-12-18. Expect rough edges at
 higher load.

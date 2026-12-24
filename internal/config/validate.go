@@ -263,6 +263,13 @@ const (
 	vectorIndexLazyCeiling = 1_000_000_000
 )
 
+// builtInExtensions are the extensions of Hindsight that this server has itself, by the variable that names them.
+var builtInExtensions = map[string][]string{
+	"HINDSIGHT_API_TENANT_EXTENSION":         {apiKeyTenantExtension, defaultTenantExtension},
+	"HINDSIGHT_API_MEMORY_DEFENSE_EXTENSION": {"hindsight_api.extensions.builtin.memory_defense_regex:MemoryDefenseRegexExtension"},
+	envLLMRequestExtension:                   bankLLMRouting,
+}
+
 // inertExtensions are *_EXTENSION variables that are config fields or are checked on their own.
 var inertExtensions = []string{"HINDSIGHT_API_VECTOR_EXTENSION", "HINDSIGHT_API_TEXT_SEARCH_EXTENSION", "HINDSIGHT_API_FILE_STORAGE_EXTENSION", "HINDSIGHT_API_KB_STORE_EXTENSION"}
 
@@ -310,10 +317,14 @@ func checkSupported(c *Config, environ []string) error {
 		if !strings.HasPrefix(k, "HINDSIGHT_API_") || !strings.HasSuffix(k, "_EXTENSION") || v == "" || slices.Contains(inertExtensions, k) {
 			continue
 		}
-		if k == "HINDSIGHT_API_TENANT_EXTENSION" && (v == apiKeyTenantExtension || v == defaultTenantExtension) {
+		builtIn := builtInExtensions[k]
+		if slices.Contains(builtIn, v) {
 			continue
 		}
-		return &UnsupportedError{Msg: fmt.Sprintf("%s=%s (only %s)", k, v, apiKeyTenantExtension)}
+		if len(builtIn) == 0 {
+			return &UnsupportedError{Msg: fmt.Sprintf("%s=%s (a Python class; nothing is built in for it)", k, v)}
+		}
+		return &UnsupportedError{Msg: fmt.Sprintf("%s=%s (only %s)", k, v, builtIn[0])}
 	}
 	if raw := pyStrip(p.envOr("HINDSIGHT_API_EXTERNALLY_OWNED_ROUTINES", "")); raw != "" && len(splitStrip(raw, ",")) > 0 {
 		return &UnsupportedError{Msg: "HINDSIGHT_API_EXTERNALLY_OWNED_ROUTINES=" + raw}

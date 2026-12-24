@@ -24,6 +24,9 @@ func indexFields() {
 	ct := reflect.TypeFor[Config]()
 	for i := range ct.NumField() {
 		st := ct.Field(i).Type
+		if st.Kind() != reflect.Struct {
+			continue
+		}
 		for j := range st.NumField() {
 			if tag := st.Field(j).Tag.Get("py"); tag != "" {
 				fieldIndex[tag] = []int{i, j}

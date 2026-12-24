@@ -20,6 +20,8 @@ type Provider struct {
 	Recorder     Recorder
 	// Vision is HINDSIGHT_API_LLM_VISION: whether the model reads images, nil to ask Impl.
 	Vision *bool
+	// Router, when set, is asked before each call.
+	Router Router
 	chain  *chain
 }
 
@@ -51,6 +53,10 @@ func (p *Provider) Params(r Request) CallParams {
 func (p *Provider) Call(ctx context.Context, r Request) (Result, error) {
 	if p.chain != nil {
 		return p.chain.call(ctx, r)
+	}
+	ctx, p, err := p.route(ctx)
+	if err != nil {
+		return Result{}, err
 	}
 	if r.Scope == "" {
 		r.Scope = "memory"
