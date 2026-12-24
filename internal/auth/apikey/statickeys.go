@@ -100,7 +100,7 @@ func newStaticKeys(cfg map[string]string) (*StaticKeys, error) {
 	}
 	switch strings.ToLower(cfg["mcp_auth_disabled"]) {
 	case "true", "1", "yes":
-		return nil, errors.New("HINDSIGHT_API_TENANT_MCP_AUTH_DISABLED is not supported by StaticKeysTenantExtension: it would let " +
+		return nil, errors.New("HINDSIGHT_API_TENANT_MCP_AUTH_DISABLED is not supported by StaticKeysTenantExtension: it would let " + //nolint:staticcheck // Hindsight's text
 			"unauthenticated MCP clients into the base schema of a multi-user deployment. Remove the variable; MCP clients " +
 			"authenticate with a user's API key.")
 	}
