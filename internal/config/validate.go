@@ -265,7 +265,8 @@ const (
 
 // builtInExtensions are the extensions of Hindsight that this server has itself, by the variable that names them.
 var builtInExtensions = map[string][]string{
-	"HINDSIGHT_API_TENANT_EXTENSION":         {apiKeyTenantExtension, defaultTenantExtension},
+	"HINDSIGHT_API_TENANT_EXTENSION": {apiKeyTenantExtension, defaultTenantExtension,
+		"hindsight_ext_static_keys_tenant:StaticKeysTenantExtension", "hindsight_ext_static_keys_tenant.extension:StaticKeysTenantExtension"},
 	"HINDSIGHT_API_MEMORY_DEFENSE_EXTENSION": {"hindsight_api.extensions.builtin.memory_defense_regex:MemoryDefenseRegexExtension"},
 	envLLMRequestExtension:                   bankLLMRouting,
 }
@@ -324,7 +325,7 @@ func checkSupported(c *Config, environ []string) error {
 		if len(builtIn) == 0 {
 			return &UnsupportedError{Msg: fmt.Sprintf("%s=%s (a Python class; nothing is built in for it)", k, v)}
 		}
-		return &UnsupportedError{Msg: fmt.Sprintf("%s=%s (only %s)", k, v, builtIn[0])}
+		return &UnsupportedError{Msg: fmt.Sprintf("%s=%s (only %s)", k, v, strings.Join(builtIn, ", "))}
 	}
 	if raw := pyStrip(p.envOr("HINDSIGHT_API_EXTERNALLY_OWNED_ROUTINES", "")); raw != "" && len(splitStrip(raw, ",")) > 0 {
 		return &UnsupportedError{Msg: "HINDSIGHT_API_EXTERNALLY_OWNED_ROUTINES=" + raw}

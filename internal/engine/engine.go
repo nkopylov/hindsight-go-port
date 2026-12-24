@@ -7,6 +7,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
+	"sync"
 
 	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
@@ -31,7 +33,18 @@ type Engine struct {
 	// just created; nil when nothing installed it.
 	DefaultBankTemplate func(ctx context.Context, rc *RequestContext, bankID string)
 
-	auth apikey.Authenticator
+	// Provision creates or migrates the schema of a tenant before its first request; nil when the start did.
+	Provision func(ctx context.Context, schema string) error
+
+	auth  apikey.Authenticator
+	mu    sync.Mutex
+	ready map[string]*tenantSchema
+}
+
+// tenantSchema is one tenant's schema: requests for it wait while the first one provisions it.
+type tenantSchema struct {
+	mu   sync.Mutex
+	done bool
 }
 
 // New returns the engine over an open pool; the schema is already verified.
@@ -64,7 +77,7 @@ type RequestContext struct {
 	// MCPAuthenticated marks an MCP request the transport already authenticated.
 	MCPAuthenticated bool
 
-	authenticatedSchema *string
+	caller *apikey.Caller
 }
 
 // Authenticate checks the caller and returns ctx with its tenant schema; the schema is cached
@@ -76,15 +89,47 @@ func (e *Engine) Authenticate(ctx context.Context, rc *RequestContext) (context.
 	if rc.Internal || rc.MCPAuthenticated {
 		return ctx, nil
 	}
-	if rc.authenticatedSchema != nil {
-		return fq.WithSchema(ctx, *rc.authenticatedSchema), nil
+	if rc.caller == nil {
+		c, err := e.auth.Authenticate(ctx, rc.APIKey)
+		if err == nil {
+			err = e.provision(ctx, c.Schema)
+		}
+		if err != nil {
+			return ctx, err
+		}
+		rc.caller = &c
 	}
-	schema, err := e.auth.Authenticate(ctx, rc.APIKey)
-	if err != nil {
-		return ctx, err
+	return apikey.WithCaller(fq.WithSchema(ctx, rc.caller.Schema), *rc.caller), nil
+}
+
+// Tenants are the schemas whose background work this deployment does.
+func (e *Engine) Tenants() []apikey.Tenant { return e.auth.Tenants() }
+
+func (e *Engine) provision(ctx context.Context, schema string) error {
+	if e.Provision == nil || schema == e.Names.Configured {
+		return nil
 	}
-	rc.authenticatedSchema = &schema
-	return fq.WithSchema(ctx, schema), nil
+	e.mu.Lock()
+	if e.ready == nil {
+		e.ready = map[string]*tenantSchema{}
+	}
+	t := e.ready[schema]
+	if t == nil {
+		t = &tenantSchema{}
+		e.ready[schema] = t
+	}
+	e.mu.Unlock()
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if t.done {
+		return nil
+	}
+	if err := e.Provision(context.WithoutCancel(ctx), schema); err != nil {
+		slog.ErrorContext(ctx, fmt.Sprintf("Schema initialization failed for %s: %v", schema, err))
+		return &apikey.AuthenticationError{Reason: "Failed to initialize tenant: " + err.Error()}
+	}
+	t.done = true
+	return nil
 }
 
 // ErrValidation is an operation refused before any work: the API answers Status with Reason.

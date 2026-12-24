@@ -14,7 +14,7 @@ import (
 
 // Recorder records one request under its route template; Begin returns the call that ends it.
 type Recorder interface {
-	Begin(method, endpoint string) (end func(status int))
+	Begin(method, endpoint string) (end func(ctx context.Context, status int))
 }
 
 type ignoredKey struct{}
@@ -22,6 +22,15 @@ type ignoredKey struct{}
 type ignored struct {
 	names   string
 	entered time.Time
+	caller  context.Context
+}
+
+// WithCaller returns r with ctx, the authenticated caller's, which the request's metrics are recorded under too.
+func WithCaller(ctx context.Context, r *http.Request) *http.Request {
+	if ig, ok := ctx.Value(ignoredKey{}).(*ignored); ok {
+		ig.caller = ctx
+	}
+	return r.WithContext(ctx)
 }
 
 // Entered is when the request reached Observability, the zero time outside it.
@@ -91,11 +100,11 @@ func (w *statusWriter) Unwrap() http.ResponseWriter { return w.ResponseWriter }
 func Observability(label func(*http.Request) string, rec Recorder) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			ig := &ignored{entered: clock.MonoNow()}
+			ig := &ignored{entered: clock.MonoNow(), caller: r.Context()}
 			sw := &statusWriter{ResponseWriter: w, ig: ig, status: http.StatusInternalServerError}
 			if rec != nil {
 				end := rec.Begin(r.Method, label(r))
-				defer func() { end(sw.status) }()
+				defer func() { end(ig.caller, sw.status) }()
 			}
 			next.ServeHTTP(sw, r.WithContext(context.WithValue(r.Context(), ignoredKey{}, ig)))
 		})

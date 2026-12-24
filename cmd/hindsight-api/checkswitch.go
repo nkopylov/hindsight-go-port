@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -133,25 +134,22 @@ func (r *switchReport) database(ctx context.Context, environ []string) bool {
 		return false
 	}
 	defer func() { _ = tx.Rollback(context.WithoutCancel(ctx)) }()
-	if err := r.schema(ctx, tx, cfg, environ); err != nil {
+	if err := r.schemas(ctx, tx, cfg, environ); err != nil {
 		r.note("the check stopped: %v", err)
 		return false
 	}
 	return true
 }
 
-func (r *switchReport) schema(ctx context.Context, tx pgx.Tx, cfg *config.Config, environ []string) error {
-	name := cfg.Static.DatabaseSchema
-	if a, err := apikey.FromEnv(environ, name); err == nil {
-		switch a := a.(type) {
-		case apikey.None:
-			name = a.Schema
-		case apikey.Key:
-			name = a.Schema
+func (r *switchReport) schemas(ctx context.Context, tx pgx.Tx, cfg *config.Config, environ []string) error {
+	names := []string{cmp.Or(cfg.Static.DatabaseSchema, "public")}
+	if a, err := apikey.FromEnv(environ, names[0]); err == nil {
+		if _, users := a.(*apikey.StaticKeys); !users {
+			names = nil
 		}
-	}
-	if name == "" {
-		name = "public"
+		for _, t := range a.Tenants() {
+			names = append(names, cmp.Or(t.Schema, "public"))
+		}
 	}
 	var missing []string
 	err := tx.QueryRow(ctx, `SELECT COALESCE(array_agg(e ORDER BY e), '{}') FROM unnest($1::text[]) e
@@ -162,6 +160,18 @@ func (r *switchReport) schema(ctx context.Context, tx pgx.Tx, cfg *config.Config
 	if len(missing) > 0 {
 		r.stops("this Postgres does not have the extensions %s", strings.Join(missing, ", "))
 	}
+	for _, name := range names {
+		if len(names) > 1 {
+			r.line("", "schema "+name)
+		}
+		if err := r.schema(ctx, tx, name, cfg, environ); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (r *switchReport) schema(ctx context.Context, tx pgx.Tx, name string, cfg *config.Config, environ []string) error {
 	st, err := schema.Inspect(ctx, tx, name)
 	var refused *schema.RevisionError
 	switch {

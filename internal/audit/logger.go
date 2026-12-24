@@ -9,6 +9,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
@@ -92,20 +93,27 @@ func pyStrOpt(s *string) string {
 	return *s
 }
 
+func orNone(s string) string {
+	if s == "" {
+		return "None"
+	}
+	return s
+}
+
 // DestructiveOp starts timing a destructive action; the returned func logs its line with the
 // outcome. Other actions get a no-op.
 func (l *Logger) DestructiveOp(ctx context.Context, action, transport string, bankID *string) func(ok bool) {
 	if !DestructiveActions[action] {
 		return func(bool) {}
 	}
-	start := clock.MonoNow()
+	start, caller := clock.MonoNow(), apikey.CallerFrom(ctx)
 	return func(ok bool) {
 		status := "error"
 		if ok {
 			status = "ok"
 		}
-		slog.InfoContext(ctx, fmt.Sprintf("destructive_op action=%s bank=%s transport=%s tenant=None schema=%s api_key_id=None status=%s duration_ms=%d",
-			action, pyStrOpt(bankID), transport, l.e.Names.Schema(ctx), status, clock.Since(start).Milliseconds()))
+		slog.InfoContext(ctx, fmt.Sprintf("destructive_op action=%s bank=%s transport=%s tenant=%s schema=%s api_key_id=%s status=%s duration_ms=%d",
+			action, pyStrOpt(bankID), transport, orNone(caller.TenantID), l.e.Names.Schema(ctx), orNone(caller.KeyID), status, clock.Since(start).Milliseconds()))
 	}
 }
 

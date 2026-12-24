@@ -17,6 +17,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/operations/submit"
 	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
@@ -174,6 +175,7 @@ func (s *Service) SubmitAsyncRetain(ctx context.Context, req AsyncRequest) (*Asy
 			if strategy != "" {
 				full.Set("strategy", strategy)
 			}
+			submit.SetCaller(ctx, full)
 			tracing.InjectTask(ctx, full)
 			var childDocs []string
 			for _, it := range sub {

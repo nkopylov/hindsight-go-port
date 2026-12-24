@@ -15,8 +15,8 @@ func TestFromEnvNoExtension(t *testing.T) {
 	}
 	for _, k := range []*string{nil, key(""), key("wrong")} {
 		s, err := a.Authenticate(context.Background(), k)
-		if err != nil || s != "public" {
-			t.Fatalf("no extension, key %v: schema %q err %v", k, s, err)
+		if err != nil || s != (Caller{Schema: "public"}) {
+			t.Fatalf("no extension, key %v: caller %v err %v", k, s, err)
 		}
 	}
 }
@@ -26,12 +26,12 @@ func TestFromEnvDefaultExtensionSchemaOverride(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if s, err := a.Authenticate(context.Background(), nil); err != nil || s != "tenant_x" {
-		t.Fatalf("schema %q err %v", s, err)
+	if s, err := a.Authenticate(context.Background(), nil); err != nil || s != (Caller{Schema: "tenant_x"}) {
+		t.Fatalf("caller %v err %v", s, err)
 	}
 	a, _ = FromEnv([]string{"HINDSIGHT_API_TENANT_EXTENSION=" + DefaultExtension}, "tenant_a")
-	if s, _ := a.Authenticate(context.Background(), nil); s != "tenant_a" {
-		t.Fatalf("schema %q, want the configured one", s)
+	if s, _ := a.Authenticate(context.Background(), nil); s != (Caller{Schema: "tenant_a"}) {
+		t.Fatalf("caller %v, want the configured one", s)
 	}
 }
 
@@ -61,8 +61,8 @@ func TestAPIKey(t *testing.T) {
 		}
 	}
 	s, err := a.Authenticate(context.Background(), key(" sk-1 "))
-	if err != nil || s != "tenant_a" {
-		t.Fatalf("exact key: schema %q err %v", s, err)
+	if err != nil || s != (Caller{Schema: "tenant_a"}) {
+		t.Fatalf("exact key: caller %v err %v", s, err)
 	}
 }
 

@@ -14,6 +14,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"github.com/nkopylov/hindsight-go-port/internal/attachments"
+	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
 	"github.com/nkopylov/hindsight-go-port/internal/configresolver"
 	"github.com/nkopylov/hindsight-go-port/internal/db/fq"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
@@ -73,8 +74,16 @@ func (l *Loop) schemaNames(ctx context.Context, sql string, args ...any) ([]stri
 	return out, rows.Err()
 }
 
-// knownSchema reports whether the deployment serves schema: the configured one is its only tenant.
-func (l *Loop) knownSchema(schema string) bool { return schema == l.Static.DatabaseSchema }
+// tenant is ctx for the work of schema; ok is false when the deployment does not serve it.
+func (l *Loop) tenant(ctx context.Context, schema string) (_ context.Context, ok bool) {
+	ctx = fq.WithSchema(ctx, schema)
+	for _, t := range l.Engine.Tenants() {
+		if t.Schema == schema {
+			return apikey.WithCaller(ctx, apikey.Caller{Schema: schema, TenantID: t.ID}), true
+		}
+	}
+	return ctx, schema == l.Static.DatabaseSchema
+}
 
 func cutoffDays(now time.Time, days int) time.Time {
 	return now.UTC().AddDate(0, 0, -days)
@@ -354,11 +363,12 @@ func (l *Loop) runReconcile(ctx context.Context) error {
 		if l.stopped() {
 			break
 		}
-		if !l.knownSchema(t.schema) {
+		tctx, ok := l.tenant(ctx, t.schema)
+		if !ok {
 			skippedUnknown++
 			continue
 		}
-		ok, err := l.reconcileBank(fq.WithSchema(ctx, t.schema), t.bankID)
+		ok, err := l.reconcileBank(tctx, t.bankID)
 		if err != nil {
 			slog.Warn(fmt.Sprintf("Consolidation reconcile failed for bank %s in %s: %v", t.bankID, t.schema, err))
 			continue
@@ -446,10 +456,11 @@ func (l *Loop) runOperationCleanup(ctx context.Context) error {
 	cutoff := cutoffDays(e.Clock.Now(), s.OperationRetentionDays)
 	var pruned int
 	for _, schema := range schemas {
-		if !l.knownSchema(schema) {
+		tctx, ok := l.tenant(ctx, schema)
+		if !ok {
 			continue
 		}
-		deleted, err := l.pruneSchema(fq.WithSchema(ctx, schema), fq.TableExplicit("async_operations", schema), cutoff)
+		deleted, err := l.pruneSchema(tctx, fq.TableExplicit("async_operations", schema), cutoff)
 		if err != nil {
 			slog.Warn(fmt.Sprintf("Operation cleanup failed for schema %s: %v", schema, err))
 			continue
@@ -559,10 +570,11 @@ func (l *Loop) runAttachmentSweep(ctx context.Context) error {
 	}
 	var removed int64
 	for _, b := range banks {
-		if !l.knownSchema(b.Schema) {
+		tctx, ok := l.tenant(ctx, b.Schema)
+		if !ok {
 			continue
 		}
-		n, err := l.sweepBank(fq.WithSchema(ctx, b.Schema), b.Schema, b.Bank, after, before)
+		n, err := l.sweepBank(tctx, b.Schema, b.Bank, after, before)
 		removed += n
 		if err != nil {
 			slog.Warn(fmt.Sprintf("Attachment sweep failed for bank %s in %s: %v", b.Bank, b.Schema, err))

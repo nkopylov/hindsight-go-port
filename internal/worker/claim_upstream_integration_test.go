@@ -113,7 +113,7 @@ func TestPollerClaimUpstream(t *testing.T) {
 		defer c.Release()
 		var served []string
 		for range len(bankIDs) + 1 {
-			tasks := p.claimForSchema(ctx, c.Conn, nil, 1)
+			tasks := p.claimForSchema(ctx, c.Conn, p.Schema, nil, 1)
 			if len(tasks) != 1 {
 				t.Fatalf("claimed %d tasks", len(tasks))
 			}
@@ -136,7 +136,7 @@ func TestPollerClaimUpstream(t *testing.T) {
 			t.Fatal(err)
 		}
 		defer c.Release()
-		return poller(workerID, 1000).claimForSchema(ctx, c.Conn, nil, 1000)
+		return poller(workerID, 1000).claimForSchema(ctx, c.Conn, upstreamSchema, nil, 1000)
 	}
 	contents := func(task *Task, key string) []string {
 		v, _ := task.Payload.Get(key)

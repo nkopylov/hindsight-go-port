@@ -3,6 +3,7 @@ package main
 import (
 	"bufio"
 	"bytes"
+	"context"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -219,7 +220,9 @@ func TestReplayOn501(t *testing.T) {
 
 type noRecorder struct{}
 
-func (noRecorder) Begin(string, string) func(int) { return func(int) {} }
+func (noRecorder) Begin(string, string) func(context.Context, int) {
+	return func(context.Context, int) {}
+}
 
 // TestReplayOnGoRouterStub puts the Go server's own router and middleware behind the front: a
 // route without a handler (reflect) answers 501 there and lands on Python, a route with one does not.

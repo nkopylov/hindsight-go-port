@@ -100,8 +100,10 @@ func (c *cli) schemas(cfg *config.Config, a args) ([]string, error) {
 		return nil, err
 	}
 	out := []string{base}
-	if t, ok := auth.(apikey.None); ok && t.Schema != "" && t.Schema != base {
-		out = append(out, t.Schema)
+	for _, t := range auth.Tenants() {
+		if t.Schema != "" && !slices.Contains(out, t.Schema) {
+			out = append(out, t.Schema)
+		}
 	}
 	return out, nil
 }

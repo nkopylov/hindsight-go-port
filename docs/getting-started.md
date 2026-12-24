@@ -619,6 +619,28 @@ Then every request to `/v1/...` and `/mcp/...` needs `Authorization: Bearer <key
 `HINDSIGHT_API_MCP_AUTH_TOKEN` is a different, older switch. It protects only `/mcp/`; the HTTP API stays
 open.
 
+### A key per user
+
+With one key everybody sees every bank. To separate people, give each of them a key of their own instead:
+
+```sh
+HINDSIGHT_API_TENANT_EXTENSION=hindsight_ext_static_keys_tenant:StaticKeysTenantExtension
+HINDSIGHT_API_TENANT_USERS=ada:long-random-key-1,ada:long-random-key-2,bruno:long-random-key-3
+```
+
+This is Hindsight's `static-keys-tenant` extension, built in. Each user's memories live in a Postgres schema of their own
+(`user_ada`, `user_bruno`), so two users can have banks of the same name and neither sees the other's, over HTTP and MCP.
+A user can have several keys.
+
+- **Existing banks stay in the old schema**, `public`, and no user sees them. Export a bank before the change and import it
+  with the user's key.
+- **Give the server and every separate worker the same settings.** A worker without them leaves the users' work undone.
+- To add or remove a user, change the setting and restart. The schema of a removed user stays in the database.
+- User names are not case-sensitive, and `-` counts as `_`. Keys must be ASCII and contain no comma.
+  `HINDSIGHT_API_TENANT_SCHEMA_PREFIX` changes `user`.
+- The server creates the schemas at its start, or at a user's first request with
+  `HINDSIGHT_API_RUN_MIGRATIONS_ON_STARTUP=false`. `hindsight-admin run-db-migration` does all of them at once.
+
 ## Keep secrets out of memories
 
 A bank can remove keys, card numbers and similar from what it is given, or refuse the item. It is off until you set it

@@ -14,6 +14,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/db/dbtest"
@@ -30,7 +31,11 @@ const webhookTenant = "webhooks_iso_it"
 
 type tenantAuth struct{ schema string }
 
-func (a tenantAuth) Authenticate(context.Context, *string) (string, error) { return a.schema, nil }
+func (a tenantAuth) Authenticate(context.Context, *string) (apikey.Caller, error) {
+	return apikey.Caller{Schema: a.schema}, nil
+}
+
+func (a tenantAuth) Tenants() []apikey.Tenant { return []apikey.Tenant{{Schema: a.schema}} }
 
 type webhookRig struct {
 	t    *testing.T

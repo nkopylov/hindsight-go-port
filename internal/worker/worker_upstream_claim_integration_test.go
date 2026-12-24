@@ -448,8 +448,8 @@ func TestWorkerUpstreamClaim(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		before := p.claimForSchema(ctx, c.Conn, nil, 1)
-		after := p.claimForSchema(ctx, c.Conn, nil, 2)
+		before := p.claimForSchema(ctx, c.Conn, p.Schema, nil, 1)
+		after := p.claimForSchema(ctx, c.Conn, p.Schema, nil, 2)
 		c.Release()
 		if len(before) != 1 || len(after) != 2 {
 			t.Fatalf("passes claimed %d then %d", len(before), len(after))
@@ -469,8 +469,8 @@ func TestWorkerUpstreamClaim(t *testing.T) {
 			t.Fatal(err)
 		}
 		defer c.Release()
-		active, err := p.scanActive(ctx, c.Conn)
-		if err != nil || !active {
+		active, err := p.scanActive(ctx, c.Conn, p.schemas())
+		if err != nil || !active[p.Schema] {
 			t.Fatalf("the scan missed the schema with pending work: %v %v", active, err)
 		}
 	})
@@ -490,11 +490,11 @@ func TestWorkerUpstreamClaim(t *testing.T) {
 			t.Fatal(err)
 		}
 		defer c.Release()
-		active, err := p.scanActive(ctx, c.Conn)
+		active, err := p.scanActive(ctx, c.Conn, p.schemas())
 		if err != nil {
 			t.Fatal(err)
 		}
-		if active {
+		if len(active) > 0 {
 			t.Fatal("the scan ran the EXISTS fallback instead of the installed routine, which reports no schema")
 		}
 		if p.routine == nil || !*p.routine {
@@ -511,7 +511,7 @@ func TestWorkerUpstreamClaim(t *testing.T) {
 			t.Fatal(err)
 		}
 		defer c.Release()
-		if active, err := p.scanActive(ctx, c.Conn); err != nil || !active {
+		if active, err := p.scanActive(ctx, c.Conn, p.schemas()); err != nil || !active[p.Schema] {
 			t.Fatalf("public was not matched to the default schema: %v %v", active, err)
 		}
 	})

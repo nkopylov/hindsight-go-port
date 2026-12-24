@@ -13,6 +13,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
+	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/ids"
@@ -66,6 +67,7 @@ func Submit(ctx context.Context, e *engine.Engine, req Request) (*Result, error)
 			full.Set(k, v)
 		}
 	}
+	SetCaller(ctx, full)
 	c, err := e.Pool.AcquireWithRetry(ctx, time.Duration(e.Config.Static.DBPoolSlowAcquireThresholdSeconds*float64(time.Second)))
 	if err != nil {
 		return nil, err
@@ -154,6 +156,17 @@ func Submit(ctx context.Context, e *engine.Engine, req Request) (*Result, error)
 	}
 	slog.InfoContext(ctx, fmt.Sprintf("%s task queued for bank_id=%s, operation_id=%s", req.OperationType, req.BankID, opID))
 	return &Result{OperationID: opID}, nil
+}
+
+// SetCaller writes the user and key of ctx into a task's payload.
+func SetCaller(ctx context.Context, payload *pyjson.OrderedMap) {
+	c := apikey.CallerFrom(ctx)
+	if c.TenantID != "" {
+		payload.Set("_tenant_id", c.TenantID)
+	}
+	if c.KeyID != "" {
+		payload.Set("_api_key_id", c.KeyID)
+	}
 }
 
 // StoreTaskPayload is the task backend's store step: it sets the payload of an operation that

@@ -1,5 +1,5 @@
-// Package apikey is tenant authentication: no authentication (the default) or one API key from
-// HINDSIGHT_API_TENANT_API_KEY, selected by HINDSIGHT_API_TENANT_EXTENSION.
+// Package apikey is tenant authentication: no authentication (the default), one API key from
+// HINDSIGHT_API_TENANT_API_KEY or keys per user, selected by HINDSIGHT_API_TENANT_EXTENSION.
 package apikey
 
 import (
@@ -29,16 +29,40 @@ type LoadError struct{ Msg string }
 
 func (e *LoadError) Error() string { return e.Msg }
 
-// Authenticator checks the request's API key (nil when the request sent none) and returns the
-// tenant schema.
+// Caller is who sent a request: the schema of their memories and, with keys per user, the user and
+// a name for the key that does not give it away.
+type Caller struct{ Schema, TenantID, KeyID string }
+
+// Tenant is a schema whose background work this deployment does; ID is "" without users.
+type Tenant struct{ Schema, ID string }
+
+// Authenticator checks the request's API key (nil when the request sent none).
 type Authenticator interface {
-	Authenticate(ctx context.Context, apiKey *string) (string, error)
+	Authenticate(ctx context.Context, apiKey *string) (Caller, error)
+	Tenants() []Tenant
+}
+
+type callerKey struct{}
+
+// WithCaller returns ctx carrying the user and key an operation runs for.
+func WithCaller(ctx context.Context, c Caller) context.Context {
+	return context.WithValue(ctx, callerKey{}, c)
+}
+
+// CallerFrom is the user and key of ctx, empty without users.
+func CallerFrom(ctx context.Context) Caller {
+	c, _ := ctx.Value(callerKey{}).(Caller)
+	return c
 }
 
 // None accepts every caller.
 type None struct{ Schema string }
 
-func (n None) Authenticate(context.Context, *string) (string, error) { return n.Schema, nil }
+func (n None) Authenticate(context.Context, *string) (Caller, error) {
+	return Caller{Schema: n.Schema}, nil
+}
+
+func (n None) Tenants() []Tenant { return []Tenant{{Schema: n.Schema}} }
 
 // Key accepts only the configured key, compared exactly.
 type Key struct {
@@ -46,12 +70,14 @@ type Key struct {
 	Schema   string
 }
 
-func (k Key) Authenticate(_ context.Context, apiKey *string) (string, error) {
+func (k Key) Authenticate(_ context.Context, apiKey *string) (Caller, error) {
 	if apiKey == nil || *apiKey != k.Expected {
-		return "", &AuthenticationError{Reason: "Invalid API key"}
+		return Caller{}, &AuthenticationError{Reason: "Invalid API key"}
 	}
-	return k.Schema, nil
+	return Caller{Schema: k.Schema}, nil
 }
+
+func (k Key) Tenants() []Tenant { return []Tenant{{Schema: k.Schema}} }
 
 // FromEnv builds the authenticator HINDSIGHT_API_TENANT_EXTENSION selects; schema is
 // HINDSIGHT_API_DATABASE_SCHEMA.
@@ -77,6 +103,12 @@ func FromEnv(environ []string, schema string) (Authenticator, error) {
 				"HINDSIGHT_API_TENANT_API_KEY is required when using ApiKeyTenantExtension"}
 		}
 		return Key{Expected: cfg["api_key"], Schema: schema}, nil
+	case staticKeysExtension[0], staticKeysExtension[1]:
+		s, err := newStaticKeys(cfg)
+		if err != nil {
+			return nil, &LoadError{Msg: "Failed to instantiate extension 'StaticKeysTenantExtension': " + err.Error()}
+		}
+		return s, nil
 	}
 	return nil, fmt.Errorf("unsupported configuration: %s=%s (only %s)", envExtension, ext, APIKeyExtension)
 }

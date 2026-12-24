@@ -84,7 +84,7 @@ done here before, low means a dependency or a quality question is open.
 | Chinese date rules | 1,845 | only for the optional `dateparser` analyzer; the default one reads Chinese already | 3–4 | medium |
 | Schemas older than 1.3.0 | 121 migrations | refused; running Hindsight 1.3.x once is the way round | 4–8 | medium |
 | Oracle | 4,385 / 13 / 127 | everything | 25–40 | low |
-| Custom extensions, validators | 3,923 / 21 / 285 | Python classes cannot be loaded by Go; `bank-llm-routing` is built in since 0.11.0 (DV-81) | 10+ for a new mechanism | low |
+| Custom extensions, validators | 3,923 / 21 / 285 | Python classes cannot be loaded by Go; `bank-llm-routing` (DV-81) and `static-keys-tenant` (DV-82) are built in since 0.11.0 | 10+ for a new mechanism | low |
 
 **The missing task type** is `vector_index_maintenance` (lazy indexes). At v0.3.1, of the 150 upstream routes 115 are served, 24 are deferred, 6 are answered
 as switched off and 5 are gone upstream too.

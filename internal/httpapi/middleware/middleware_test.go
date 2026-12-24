@@ -42,8 +42,10 @@ func TestHeaderSafe(t *testing.T) {
 
 type recorder struct{ got []string }
 
-func (r *recorder) Begin(method, endpoint string) func(int) {
-	return func(status int) { r.got = append(r.got, method+" "+endpoint+" "+http.StatusText(status)) }
+func (r *recorder) Begin(method, endpoint string) func(context.Context, int) {
+	return func(_ context.Context, status int) {
+		r.got = append(r.got, method+" "+endpoint+" "+http.StatusText(status))
+	}
 }
 
 func newStack(t *testing.T, gzipMin int, rec Recorder) (*router.Router, http.Handler) {

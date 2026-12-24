@@ -16,10 +16,12 @@ type countingAuth struct {
 	err    error
 }
 
-func (c *countingAuth) Authenticate(context.Context, *string) (string, error) {
+func (c *countingAuth) Authenticate(context.Context, *string) (apikey.Caller, error) {
 	c.calls++
-	return c.schema, c.err
+	return apikey.Caller{Schema: c.schema}, c.err
 }
+
+func (c *countingAuth) Tenants() []apikey.Tenant { return []apikey.Tenant{{Schema: c.schema}} }
 
 func newTestEngine(a apikey.Authenticator) *Engine {
 	return &Engine{auth: a, Names: fq.Names{Configured: "public"}}
