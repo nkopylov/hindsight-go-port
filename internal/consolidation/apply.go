@@ -107,6 +107,10 @@ func (p *Pass) apply(ctx context.Context, memories []Memory, prep *Prepared, mar
 	for _, id := range prep.HonoredSkips {
 		honored[id] = true
 	}
+	var chatter map[string]bool
+	if prep.Triage != nil {
+		chatter = prep.Triage.Chatter
+	}
 	deleted := 0
 	var stampIDs []string
 	if !prep.LLM.Failed {
@@ -248,7 +252,7 @@ func (p *Pass) apply(ctx context.Context, memories []Memory, prep *Prepared, mar
 			if len(reaskable) > 0 {
 				kept := stampIDs[:0:0]
 				for _, id := range stampIDs {
-					if !reaskable[id] || created[id] || updated[id] || merged[id] || honored[id] {
+					if !reaskable[id] || created[id] || updated[id] || merged[id] || honored[id] || chatter[id] {
 						kept = append(kept, id)
 					}
 				}
@@ -293,6 +297,8 @@ func (p *Pass) apply(ctx context.Context, memories []Memory, prep *Prepared, mar
 			out.Results[i] = FactResult{Action: "updated"}
 		case g == 1:
 			out.Results[i] = FactResult{Action: "merged"}
+		case chatter[m.ID]:
+			out.Results[i] = FactResult{Action: "skipped", Reason: "triage_chatter"}
 		case honored[m.ID]:
 			out.Results[i] = FactResult{Action: "skipped", Reason: "llm_skipped"}
 		default:

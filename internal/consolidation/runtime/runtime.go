@@ -90,6 +90,7 @@ func New(e *engine.Engine, emb *embeddings.Client, rec *llmtrace.Recorder, bs *b
 			LLM:      consolidation.WithConfig(ctx, provider, bankID, "consolidation"),
 			DedupLLM: consolidation.WithConfig(ctx, provider, bankID, "consolidation_dedup"),
 			Embed:    emb,
+			Decision: e.Decision.Consolidation,
 			Recall:   svc.Recall,
 			Probe: func(ctx context.Context, q recall.UnifiedQuery) ([]*recall.RetrievalResult, error) {
 				arms, err := store.RecallUnified(ctx, probePool, st, q, nil)

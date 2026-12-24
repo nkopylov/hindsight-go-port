@@ -21,6 +21,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/db/schema"
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
+	"github.com/nkopylov/hindsight-go-port/internal/decision"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/entities"
@@ -139,6 +140,9 @@ func newStack(t *testing.T, env ...string) *stack {
 	}
 	e := engine.New(cfg, p, nil, clock.Real{})
 	t.Cleanup(e.Close)
+	if e.Decision, err = decision.FromConfig(&cfg.Static); err != nil {
+		t.Fatal(err)
+	}
 	emb, err := embeddings.Open(ctx, &cfg.Static, environ)
 	if err != nil {
 		t.Fatal(err)
