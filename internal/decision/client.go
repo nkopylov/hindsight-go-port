@@ -111,10 +111,10 @@ func (m *Model) WithoutRetries() *Model {
 type Models struct{ Recall, Reflect, Consolidation *Model }
 
 // FromConfig builds the configured models, one per operation so that none takes the request slots of another.
-func FromConfig(s *config.StaticConfig, rec Recorder) (Models, error) {
+func FromConfig(s *config.StaticConfig) (Models, error) {
 	var out Models
-	for op, to := range map[string]**Model{"recall": &out.Recall, "reflect": &out.Reflect, "consolidation": &out.Consolidation} {
-		c, err := s.DecisionModel(op)
+	for _, o := range out.each() {
+		c, err := s.DecisionModel(o.name)
 		if err != nil {
 			return Models{}, err
 		}
@@ -125,10 +125,39 @@ func FromConfig(s *config.StaticConfig, rec Recorder) (Models, error) {
 		if err != nil {
 			return Models{}, err
 		}
-		m.Recorder = rec
-		*to = m
+		*o.model = m
 	}
 	return out, nil
+}
+
+type operation struct {
+	name  string
+	model **Model
+}
+
+func (ms *Models) each() []operation {
+	return []operation{{"recall", &ms.Recall}, {"reflect", &ms.Reflect}, {"consolidation", &ms.Consolidation}}
+}
+
+// SetRecorder writes the requests of all models to rec's call log.
+func (ms *Models) SetRecorder(rec Recorder) {
+	for _, o := range ms.each() {
+		if *o.model != nil {
+			(*o.model).Recorder = rec
+		}
+	}
+}
+
+// Log says at startup which operations ask a decision model.
+func (ms *Models) Log() {
+	if ms.Recall != nil {
+		slog.Info("Reranker: replaced by the decision model in recall")
+	}
+	for _, o := range ms.each() {
+		if m := *o.model; m != nil {
+			slog.Info(fmt.Sprintf("Decision model (%s): provider=%s, model=%s", o.name, m.Provider, m.Name))
+		}
+	}
 }
 
 func dumps(v any, ascii bool) string {
@@ -191,16 +220,23 @@ func parallel[T any](ctx context.Context, n int, f func(context.Context, int) (T
 		out[0] = v
 		return out, err
 	}
-	ctx, cancel := context.WithCancel(ctx)
-	defer cancel()
+	ctx, cancelRest := context.WithCancel(ctx)
+	defer cancelRest()
 	var wg sync.WaitGroup
-	var once sync.Once
+	var mu sync.Mutex
 	var first error
+	var down *UnavailableError
 	for i := range n {
 		wg.Go(func() {
 			v, err := f(ctx, i)
 			if err != nil {
-				once.Do(func() { first = err; cancel() })
+				mu.Lock()
+				defer mu.Unlock()
+				// The request that marked the endpoint down names the failure, not one refused because of it.
+				if first == nil || errors.As(first, &down) && !errors.As(err, &down) && !errors.Is(err, context.Canceled) {
+					first = err
+				}
+				cancelRest()
 				return
 			}
 			out[i] = v

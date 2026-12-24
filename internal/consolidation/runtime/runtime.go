@@ -44,7 +44,7 @@ func New(e *engine.Engine, emb *embeddings.Client, rec *llmtrace.Recorder, bs *b
 	if err != nil {
 		return nil, err
 	}
-	ce, err := rerank.FromConfig(st, e.Config.Bank.EnableReranking)
+	ce, err := rerank.ForRecall(st, e.Config.Bank.EnableReranking, e.Decision.Recall)
 	if err != nil {
 		return nil, err
 	}

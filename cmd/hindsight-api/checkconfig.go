@@ -15,6 +15,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
+	"github.com/nkopylov/hindsight-go-port/internal/decision"
 	"github.com/nkopylov/hindsight-go-port/internal/dotenv"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/filestore"
@@ -147,7 +148,9 @@ func checkEnviron(environ []string, stderr io.Writer) (errs []error) {
 	add(err)
 	_, err = embeddings.FromConfig(&cfg.Static, environ)
 	add(err)
-	_, err = rerank.FromConfig(&cfg.Static, cfg.Bank.EnableReranking)
+	dm, err := decision.FromConfig(&cfg.Static)
+	add(err)
+	_, err = rerank.ForRecall(&cfg.Static, cfg.Bank.EnableReranking, dm.Recall)
 	add(err)
 	if v := lastValue(environ, handlers.EnvServeMCP); cfg.Static.MCPEnabled && v != "" {
 		if _, err := strconv.ParseBool(v); err != nil {

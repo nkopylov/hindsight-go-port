@@ -113,6 +113,14 @@ func floatField(m *binding.Model, key string) *float64 {
 	return nil
 }
 
+func boolField(m *binding.Model, key string) *bool {
+	v, _ := m.Fields.Get(key)
+	if b, ok := v.(bool); ok {
+		return &b
+	}
+	return nil
+}
+
 func modelField(m *binding.Model, key string) *binding.Model {
 	v, _ := m.Fields.Get(key)
 	sub, _ := v.(*binding.Model)
@@ -170,6 +178,9 @@ func (rc *recaller) recall(w http.ResponseWriter, r *http.Request, b *binding.Bo
 	if ms := modelField(m, "min_scores"); ms != nil {
 		req.MinScores = &pipeline.MinScores{Semantic: floatField(ms, "semantic"), Keyword: floatField(ms, "keyword"),
 			Reranker: floatField(ms, "reranker"), Final: floatField(ms, "final")}
+	}
+	if o := modelField(m, "rerank"); o != nil {
+		req.Prune, req.Dedup = boolField(o, "prune"), boolField(o, "dedup")
 	}
 	inc := modelField(m, "include")
 	req.Trace, _ = get("trace").(bool)

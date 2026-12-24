@@ -61,6 +61,32 @@ def _rerank_doc_text(a):
     return {"pairs": seen[0] if seen else None, "provider": result.provider_name, "ids": [sr.id for sr in result.results]}
 
 
+@fn("recall.rerank_decision")
+def _rerank_decision(a):
+    """The shared state and the documents a decision model is asked about, and the order of the answers."""
+    dr = _hs("engine.search.decision_reranker")
+    seen = {}
+
+    class _Capture(dr.DecisionModelReranker):
+        async def _predict(self, pairs):
+            o = dr.rerank_options.get()
+            seen.update(shared=dr.rerank_shared_context.get(), docs=[d for _, d in pairs], kinds=o.fact_types)
+            return [(i % 3) / 2 for i in range(len(pairs))]
+
+    reranker = _hs("engine.search.reranking").CrossEncoderReranker(cross_encoder=_Capture(None))
+    reranker._initialized = True
+    result = asyncio.run(
+        reranker.rerank(
+            _arg(a, "query", str),
+            _candidates(_arg(a, "candidates", list)),
+            now=_datetime(a["now"]),
+            prune=_arg(a, "prune", bool),
+            dedup=_arg(a, "dedup", bool),
+        )
+    )
+    return {**seen, "provider": result.provider_name, "ids": [sr.id for sr in result.results]}
+
+
 @fn("recall.rerank_wrapper")
 def _rerank_wrapper(a):
     ce = _hs("engine.cross_encoder")

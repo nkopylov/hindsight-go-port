@@ -25,7 +25,7 @@ func candidates(n int) []*recall.MergedCandidate {
 }
 
 func TestPortedRRFPassthroughKeepsOrder(t *testing.T) {
-	r, err := (&CrossEncoder{Model: RRF{}}).Rerank(context.Background(), "q", candidates(3))
+	r, err := (&CrossEncoder{Model: RRF{}}).Rerank(context.Background(), "q", candidates(3), Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -35,7 +35,7 @@ func TestPortedRRFPassthroughKeepsOrder(t *testing.T) {
 }
 
 func TestPortedRerankNormalizesOutOfRangeScores(t *testing.T) {
-	r, err := (&CrossEncoder{Model: fixed{-1, 3, math.NaN()}}).Rerank(context.Background(), "q", candidates(3))
+	r, err := (&CrossEncoder{Model: fixed{-1, 3, math.NaN()}}).Rerank(context.Background(), "q", candidates(3), Options{})
 	if err != nil {
 		t.Fatal(err)
 	}

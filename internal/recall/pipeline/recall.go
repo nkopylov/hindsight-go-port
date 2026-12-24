@@ -84,6 +84,9 @@ type Request struct {
 	CreatedAfter, CreatedBefore *time.Time
 	// Reranking "" is cross_encoder.
 	Reranking string
+	// Prune and Dedup make a decision model drop the candidates that would not help, or that repeat a better one;
+	// nil takes the bank's setting.
+	Prune, Dedup *bool
 
 	IncludeEntities    bool
 	MaxEntityTokens    int
@@ -385,6 +388,12 @@ func (s *Service) Recall(ctx context.Context, req Request) (result *Result, err 
 		v := configBool(cfg, "recall_prefer_observations", false)
 		st.req.PreferObservations = &v
 	}
+	if req.Prune == nil {
+		st.req.Prune = new(configBool(cfg, "recall_decision_model_prune", false))
+	}
+	if req.Dedup == nil {
+		st.req.Dedup = new(configBool(cfg, "recall_decision_model_dedup", false))
+	}
 	ctx = llm.OperationRun(ctx, &req.BankID, "recall")
 	st.recallID = trace.RecallID(req.BankID, s.d.Clock.Now(), ids.NewHex())
 	ctx = rerank.WithRecallID(ctx, st.recallID)
@@ -660,7 +669,10 @@ func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) 
 	var scored []*recall.ScoredResult
 	served := ""
 	if st.reranking == CrossEncoder {
-		r, err := s.d.Reranker.Rerank(ctx, req.Query, merged)
+		r, err := s.d.Reranker.Rerank(ctx, req.Query, merged, rerank.Options{Now: now, Prune: *req.Prune, Dedup: *req.Dedup,
+			Embeddings: func(ctx context.Context, ids []string) map[string][]float32 {
+				return s.embeddings(ctx, req.BankID, ids)
+			}})
 		if err != nil {
 			endRerankSpan(span, 0, trimmed.Dropped)
 			return nil, err
@@ -693,6 +705,7 @@ func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) 
 	mark = clock.MonoNow()
 	switch {
 	case len(scored) == 0:
+	case st.reranking == CrossEncoder && served == rerank.DecisionProvider: // its order is final
 	case st.reranking == Interleave:
 		for _, sr := range scored {
 			sr.Weight = sr.Candidate.RRFScore

@@ -112,7 +112,7 @@ func (b *Engine) Recall(ctx context.Context, rc *engine.RequestContext, p *tools
 		FactTypes: p.FactTypes, PreferObservations: p.PreferObservations, Tags: p.Tags, TagsMatch: tags.Any, TagGroups: p.TagGroups,
 		IncludeEntities: p.IncludeEntities, MaxEntityTokens: p.MaxEntityTokens, IncludeChunks: p.IncludeChunks,
 		MaxChunkTokens: p.MaxChunkTokens, IncludeSourceFacts: p.IncludeSourceFacts, MaxSourceFactsTokens: p.MaxSourceFacts,
-		MaxSourceFactsTokensPerObservation: -1}
+		MaxSourceFactsTokensPerObservation: -1, Prune: p.Prune, Dedup: p.Dedup}
 	if p.TagsMatch != nil {
 		req.TagsMatch = *p.TagsMatch
 	}

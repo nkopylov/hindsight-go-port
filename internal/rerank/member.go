@@ -20,12 +20,11 @@ type Member struct {
 	MaxTokensPerCandidate *int
 	Encoding              *tokenizer.Encoding
 
-	traced bool
-	// ownRetries: the model retries by itself (tei) or never (local), the member adds no retry policy.
-	ownRetries bool
-	modelName  string
-	retry      remote.Retry
-	recorder   llm.ModelCallRecorder
+	traced    bool
+	modelName string
+	// retry is nil for a model that retries by itself (tei) or never (local, rrf).
+	retry    *remote.Retry
+	recorder llm.ModelCallRecorder
 }
 
 func (m *Member) Predict(ctx context.Context, pairs [][2]string) ([]float64, error) {
@@ -41,16 +40,23 @@ func (m *Member) Predict(ctx context.Context, pairs [][2]string) ([]float64, err
 		}
 		pairs = cut
 	}
+	predict := func(ctx context.Context) ([]float64, error) {
+		if m.retry == nil {
+			return m.Model.Predict(ctx, pairs)
+		}
+		return remote.Do(ctx, *m.retry, m.retry.Budget(), m.ProviderName(), func() ([]float64, error) { return m.Model.Predict(ctx, pairs) })
+	}
 	if !m.traced {
-		return m.Model.Predict(ctx, pairs)
+		return predict(ctx)
 	}
 	return llm.TraceModelCall(ctx, m.recorder, llm.ModelOwner{Provider: m.ProviderName(), Model: m.modelName}, traceScope,
-		len(pairs), traceInput(pairs, docs), func(ctx context.Context) ([]float64, error) {
-			if m.ownRetries {
-				return m.Model.Predict(ctx, pairs)
-			}
-			return remote.Do(ctx, m.retry, m.retry.Budget(), m.ProviderName(), func() ([]float64, error) { return m.Model.Predict(ctx, pairs) })
-		}, traceOutput)
+		len(pairs), traceInput(pairs, docs), predict, traceOutput)
+}
+
+// PrunesCandidates implements Pruner for the model behind the member.
+func (m *Member) PrunesCandidates() bool {
+	p, ok := m.Model.(Pruner)
+	return ok && p.PrunesCandidates()
 }
 
 func traceInput(pairs [][2]string, docs []string) *pyjson.OrderedMap {
