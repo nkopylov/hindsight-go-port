@@ -15,6 +15,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kb"
 )
 
@@ -294,14 +295,14 @@ func TestAProgramThatHangsIsKilled(t *testing.T) {
 	defer func() { avProbeTime = old }()
 	ctx, cancel := context.WithCancel(context.Background())
 	time.AfterFunc(200*time.Millisecond, cancel)
-	begun := time.Now()
+	begun := clock.MonoNow()
 	if _, err := splitAll(ctx, "x.mp3", KindAudio, usual); !errors.Is(err, context.Canceled) {
 		t.Errorf("cancelled: %v", err)
 	}
 	avProbeTime = 200 * time.Millisecond
 	_, err := splitAll(context.Background(), "x.mp3", KindAudio, usual)
 	refused(t, err, "reading the media took longer than")
-	if time.Since(begun) > 20*time.Second {
+	if clock.Since(begun) > 20*time.Second {
 		t.Error("the program was waited for")
 	}
 	if len(avSlots) != 0 {
