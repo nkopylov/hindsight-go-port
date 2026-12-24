@@ -18,6 +18,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 const (
@@ -40,10 +41,12 @@ type ConsolidationOptions struct {
 // Consolidation queues a consolidation run for the bank. Unscoped runs reuse a pending
 // unscoped one; a scoped run always gets its own row.
 func Consolidation(ctx context.Context, e *engine.Engine, rc *engine.RequestContext, bankID string, o ConsolidationOptions) (*Result, error) {
-	ctx, _, err := e.Scoped(ctx, rc)
-	if err == nil && o.CallerRequested {
-		ctx, err = e.BankWide(ctx, rc, "run consolidation on the bank")
+	if o.CallerRequested {
+		if _, err := e.BankWide(ctx, rc, "run consolidation on the bank", bankID, engine.OwnHook); err != nil {
+			return nil, err
+		}
 	}
+	ctx, _, err := e.Scoped(ctx, rc, bankID, plugin.SubmitAsyncConsolidation)
 	if err != nil {
 		return nil, err
 	}
@@ -68,7 +71,7 @@ func Consolidation(ctx context.Context, e *engine.Engine, rc *engine.RequestCont
 // GraphMaintenance queues a drain of the bank's graph and entity maintenance queues: no work
 // when both are empty (unless forceSweep), else one operation per bank, pending or running.
 func GraphMaintenance(ctx context.Context, e *engine.Engine, rc *engine.RequestContext, bankID string, dedupeExcludesOperationID *string, forceSweep bool) (*Result, error) {
-	ctx, _, err := e.Scoped(ctx, rc)
+	ctx, _, err := e.Scoped(ctx, rc, bankID, engine.OwnHook)
 	if err != nil {
 		return nil, err
 	}
@@ -92,6 +95,9 @@ func GraphMaintenance(ctx context.Context, e *engine.Engine, rc *engine.RequestC
 			return &Result{NoWork: true}, nil
 		}
 	}
+	if err := e.AskBank(ctx, rc, bankID, plugin.SubmitAsyncGraphMaintenance); err != nil {
+		return nil, err
+	}
 	return Submit(ctx, e, Request{BankID: bankID, OperationType: "graph_maintenance", TaskType: "graph_maintenance",
 		DedupeByBank: true, DedupeByBankIncludesProcessing: true, DedupeExcludesOperationID: dedupeExcludesOperationID})
 }
@@ -100,7 +106,7 @@ func GraphMaintenance(ctx context.Context, e *engine.Engine, rc *engine.RequestC
 // that grew (or shrank) it. Eager indexes need no plan; otherwise the plan reads the catalog and
 // the capped partition counts, and only a non-empty plan outside the cooldown queues an operation.
 func VectorIndexMaintenance(ctx context.Context, e *engine.Engine, rc *engine.RequestContext, bankID string, grew bool) (*Result, error) {
-	ctx, _, err := e.Scoped(ctx, rc)
+	ctx, _, err := e.Scoped(ctx, rc, bankID, engine.OwnHook)
 	if err != nil {
 		return nil, err
 	}
@@ -144,6 +150,9 @@ func VectorIndexMaintenance(ctx context.Context, e *engine.Engine, rc *engine.Re
 		slog.DebugContext(ctx, fmt.Sprintf("Vector index maintenance for bank %s deferred: reconciled within the last %ds", bankID, interval))
 		return &Result{NoWork: true}, nil
 	}
+	if err := e.AskBank(ctx, rc, bankID, plugin.SubmitAsyncVectorIndexMaintenance); err != nil {
+		return nil, err
+	}
 	return Submit(ctx, e, Request{BankID: bankID, OperationType: "vector_index_maintenance", TaskType: "vector_index_maintenance",
 		DedupeByBank: true, DedupeByBankIncludesProcessing: true})
 }
@@ -169,7 +178,7 @@ func RefreshMentalModel(ctx context.Context, e *engine.Engine, rc *engine.Reques
 	if e.Config.Static.LLMProvider == "none" {
 		return nil, LLMNotAvailableError{}
 	}
-	ctx, scope, err := e.Scoped(ctx, rc)
+	ctx, scope, err := e.Scoped(ctx, rc, bankID, engine.OwnHook)
 	if err != nil {
 		return nil, err
 	}
@@ -190,6 +199,9 @@ func RefreshMentalModel(ctx context.Context, e *engine.Engine, rc *engine.Reques
 		if paused {
 			return &Result{Paused: true}, nil
 		}
+	}
+	if err := e.AskModelRefresh(ctx, rc, bankID, mentalModelID); err != nil {
+		return nil, err
 	}
 	name, err := withConn(ctx, e, func(c *pool.Conn) (*string, error) {
 		var name string

@@ -17,6 +17,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/tags"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // Service applies and exports templates over the engine's pool.
@@ -87,7 +88,7 @@ func (s *Service) listDirectives(ctx context.Context, rc *engine.RequestContext,
 func (s *Service) Apply(ctx context.Context, rc *engine.RequestContext, bankID string, m *Manifest) (*ImportResult, error) {
 	updates := m.ConfigUpdates()
 	hasUpdates := updates != nil && updates.Len() > 0
-	ctx, err := s.e.BankWide(ctx, rc, "import a bank template")
+	ctx, err := s.e.BankWide(ctx, rc, "import a bank template", bankID, plugin.GetBankProfile)
 	if err != nil {
 		return nil, err
 	}
@@ -95,15 +96,23 @@ func (s *Service) Apply(ctx context.Context, rc *engine.RequestContext, bankID s
 	if err != nil {
 		return nil, err
 	}
-	// These two reads only classify the writes for an operation validator; kept so the statement log matches.
+	have, haveDirs := map[string]bool{}, map[string]bool{}
 	if p != nil && len(m.MentalModels) > 0 {
-		if _, err := s.mm.List(ctx, rc, bankID, mentalmodels.ListOptions{Detail: mentalmodels.DetailMetadata}); err != nil {
+		page, err := s.mm.List(ctx, rc, bankID, mentalmodels.ListOptions{Detail: mentalmodels.DetailMetadata})
+		if err != nil {
 			return nil, err
+		}
+		for _, x := range page.Items {
+			have[x.Row.ID] = true
 		}
 	}
 	if p != nil && len(m.Directives) > 0 {
-		if _, err := s.listDirectiveRows(ctx, rc, bankID); err != nil {
+		rows, err := s.listDirectiveRows(ctx, rc, bankID)
+		if err != nil {
 			return nil, err
+		}
+		for _, d := range rows {
+			haveDirs[d.Name] = true
 		}
 	}
 	var persist func() error
@@ -114,12 +123,18 @@ func (s *Service) Apply(ctx context.Context, rc *engine.RequestContext, bankID s
 		}
 		persist = func() error { return s.e.Resolver.Persist(ctx, bankID, v) }
 	}
+	asked, err := s.ask(ctx, rc, bankID, m, hasUpdates, p != nil, have, haveDirs)
+	if err != nil {
+		return nil, err
+	}
 	if len(m.MentalModels) > 0 && s.e.Config.Static.LLMProvider == "none" {
 		return nil, submit.LLMNotAvailableError{}
 	}
 	if _, err := s.banks.EnsureBankExists(ctx, rc, bankID, nil); err != nil {
 		return nil, err
 	}
+	caller := ctx
+	ctx = engine.Authorized(ctx)
 	var existingMM map[string]*pyjson.OrderedMap
 	if len(m.MentalModels) > 0 {
 		if existingMM, err = s.listMentalModels(ctx, rc, bankID); err != nil {
@@ -132,12 +147,104 @@ func (s *Service) Apply(ctx context.Context, rc *engine.RequestContext, bankID s
 			return nil, err
 		}
 	}
+	// A model or directive that appeared or went away in the meantime needs an answer of its own.
+	for _, x := range m.MentalModels {
+		if err := asked.one(caller, s.e, rc, bankID, modelWrite(existingMM[x.ID] != nil), x.ID); err != nil {
+			return nil, err
+		}
+	}
+	for _, x := range m.Directives {
+		if err := asked.one(caller, s.e, rc, bankID, directiveWrite(existingDirs[x.Name] != nil), x.Name); err != nil {
+			return nil, err
+		}
+	}
 	if persist != nil {
 		if err := persist(); err != nil {
 			return nil, persistConflict(bankID, err)
 		}
 	}
 	return s.applyResources(ctx, rc, bankID, m, existingMM, existingDirs, hasUpdates)
+}
+
+type write struct {
+	op     plugin.BankWrite
+	target string
+}
+
+type askedWrites map[write]bool
+
+// one asks about a write unless that was done.
+func (a askedWrites) one(ctx context.Context, e *engine.Engine, rc *engine.RequestContext, bankID string, op plugin.BankWrite, target string) error {
+	w := write{op, target}
+	if a[w] {
+		return nil
+	}
+	a[w] = true
+	return e.AskBank(ctx, rc, bankID, op)
+}
+
+func modelWrite(exists bool) plugin.BankWrite {
+	if exists {
+		return plugin.UpdateMentalModel
+	}
+	return plugin.CreateMentalModel
+}
+
+func directiveWrite(exists bool) plugin.BankWrite {
+	if exists {
+		return plugin.UpdateDirective
+	}
+	return plugin.CreateDirective
+}
+
+// ask asks the operation validator about everything the manifest writes, before the bank is created. What a new bank
+// gets from the default template is asked about both ways, because applying that template may fail.
+func (s *Service) ask(ctx context.Context, rc *engine.RequestContext, bankID string, m *Manifest, config, bankExists bool, have, haveDirs map[string]bool) (askedWrites, error) {
+	asked := askedWrites{}
+	if s.e.Validator == nil {
+		return asked, nil
+	}
+	both, bothDirs := map[string]bool{}, map[string]bool{}
+	if !bankExists {
+		if d, err := s.DefaultManifest(); err == nil && d != nil {
+			for _, x := range d.MentalModels {
+				both[x.ID] = true
+			}
+			for _, x := range d.Directives {
+				bothDirs[x.Name] = true
+			}
+		}
+	}
+	var writes []write
+	if config {
+		writes = append(writes, write{op: plugin.UpdateBankConfig})
+	}
+	for _, x := range m.MentalModels {
+		if both[x.ID] {
+			writes = append(writes, write{plugin.UpdateMentalModel, x.ID})
+		}
+		writes = append(writes, write{modelWrite(have[x.ID]), x.ID})
+	}
+	for _, x := range m.Directives {
+		if bothDirs[x.Name] {
+			writes = append(writes, write{plugin.UpdateDirective, x.Name})
+		}
+		writes = append(writes, write{directiveWrite(haveDirs[x.Name]), x.Name})
+	}
+	for _, w := range writes {
+		if err := asked.one(ctx, s.e, rc, bankID, w.op, w.target); err != nil {
+			return nil, err
+		}
+	}
+	for _, x := range m.MentalModels {
+		if err := s.e.AskModelRefresh(ctx, rc, bankID, x.ID); err != nil {
+			return nil, err
+		}
+		if err := s.e.AskModelGet(ctx, rc, bankID, x.ID); err != nil {
+			return nil, err
+		}
+	}
+	return asked, nil
 }
 
 func (s *Service) applyResources(ctx context.Context, rc *engine.RequestContext, bankID string, m *Manifest,

@@ -2,14 +2,18 @@ package transfer
 
 import (
 	"context"
+	"fmt"
 	"io"
+	"log/slog"
 	"os"
+	"slices"
 
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 var internalCaller = &engine.RequestContext{Internal: true}
@@ -127,8 +131,11 @@ func (s *Service) RunImportDocuments(ctx context.Context, task *pyjson.OrderedMa
 		if err != nil {
 			return err
 		}
-		res, err = s.importDocuments(ctx, a, bankID, onConflict, s.Retain.RetainOutboxFactory(bankID, ""))
-		return err
+		if res, err = s.importDocuments(ctx, a, bankID, onConflict, s.Retain.RetainOutboxFactory(bankID, "")); err != nil {
+			return err
+		}
+		s.tellImported(ctx, bankID, a, res.units, res.RemappedIDs)
+		return nil
 	}); err != nil {
 		return err
 	}
@@ -149,6 +156,33 @@ func (s *Service) RunImportDocuments(ctx context.Context, task *pyjson.OrderedMa
 	return nil
 }
 
+// tellImported tells the operation validator about each document an import wrote, reading its text from the archive again.
+func (s *Service) tellImported(ctx context.Context, bankID string, a *archive, units map[string][]string, remapped *pyjson.OrderedMap) {
+	if s.Engine.Validator == nil {
+		return
+	}
+	for d, err := range a.documents() {
+		if err != nil {
+			slog.WarnContext(ctx, fmt.Sprintf("The operation validator was not told about every document imported into bank %s: %v", bankID, err))
+			return
+		}
+		ids, ok := units[d.ID]
+		if !ok {
+			continue
+		}
+		ids = slices.DeleteFunc(slices.Clone(ids), func(id string) bool { return id == "" })
+		id := d.ID
+		if v, _ := remapped.Get(d.ID); v != nil {
+			id, _ = v.(string)
+		}
+		s.Engine.Tell(ctx, "retain", func(v plugin.OperationValidator) error {
+			return v.OnRetainComplete(ctx, &plugin.RetainResult{By: engine.Actor(ctx, internalCaller), Bank: bankID,
+				Items: []plugin.RetainItem{{Content: deref(d.OriginalText)}}, Document: id, MemoryIDs: [][]string{ids},
+				Source: plugin.FromImport, ProcessedContentTokens: new(int)})
+		})
+	}
+}
+
 // RunImportBank runs an import_bank task and deletes the uploaded archive.
 func (s *Service) RunImportBank(ctx context.Context, task *pyjson.OrderedMap, operationID string) error {
 	p := payload{task}
@@ -162,8 +196,15 @@ func (s *Service) RunImportBank(ctx context.Context, task *pyjson.OrderedMap, op
 	}
 	var res *BankResult
 	if err := s.withStored(ctx, key, func(f *os.File, size int64) error {
-		res, err = s.ImportBank(ctx, f, size, target, scope, operationID)
-		return err
+		if res, err = s.ImportBank(ctx, f, size, target, scope, operationID); err != nil {
+			return err
+		}
+		a, err := openArchive(f, size, bankEndpoint)
+		if err != nil {
+			return err
+		}
+		s.tellImported(ctx, res.BankID, a, res.units, pyjson.NewOrderedMap())
+		return nil
 	}); err != nil {
 		return err
 	}

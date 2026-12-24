@@ -31,6 +31,7 @@ func (s *Service) DocumentsForMemoryBank(ctx context.Context, rc *engine.Request
 		slog.WarnContext(ctx, fmt.Sprintf("Knowledge search for memory bank '%s' failed: %s", bankID, pyRepr(err)))
 		return []LinkedHit{}
 	}
+	ctx = engine.Authorized(ctx)
 	ranked := make([][]*ResultItem, len(linked))
 	steps := make([]func() error, len(linked))
 	for i, id := range linked {

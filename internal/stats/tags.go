@@ -11,6 +11,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // OffsetError is the driver's refusal of an offset outside int64; n is its parameter number.
@@ -27,7 +28,11 @@ func (e *OffsetError) Error() string {
 // memories or, with source "mental_models", from the mental models. A non-empty pattern filters
 // with '*' as the case-insensitive wildcard.
 func (s *Service) ListTags(ctx context.Context, rc *engine.RequestContext, bankID, source, pattern string, limit int64, offset *big.Int) (*pg.TagPage, error) {
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	op := plugin.ListTags
+	if source == "mental_models" {
+		op = plugin.ListMentalModelTags
+	}
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, op)
 	if err != nil {
 		return nil, err
 	}

@@ -207,6 +207,17 @@ func Tools(mode Mode, o Options) []Tool {
 	return out
 }
 
+// All are the canonical names of every tool.
+func All() map[string]bool {
+	out := map[string]bool{}
+	for _, tools := range catalogs {
+		for _, t := range tools {
+			out[t.Name] = true
+		}
+	}
+	return out
+}
+
 // Get is the catalogue entry of a canonical tool name, without instructions.
 func Get(mode Mode, name string) (Tool, bool) {
 	for _, t := range catalogs[mode] {

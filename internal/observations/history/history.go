@@ -14,6 +14,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // Service reads observation histories over the engine's pool.
@@ -57,7 +58,7 @@ func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, me
 	if !ok {
 		return nil, &engine.ErrValue{Msg: fmt.Sprintf("Invalid memory_id: '%s' is not a valid UUID", memoryID)}
 	}
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, plugin.GetObservationHistory)
 	if err != nil {
 		return nil, err
 	}

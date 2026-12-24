@@ -17,6 +17,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyre"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 const summaryColumns = "session_id, document_id, settings, metadata, watch_state->'pending' AS pending, message_count, " +
@@ -81,7 +82,7 @@ func (s *Service) summary(r *summaryRow) apiresp.SessionSummary {
 
 // Get is get: one session with its thoughts and latest moments.
 func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, sessionID string) (*apiresp.SessionDetail, error) {
-	ctx, err := s.e.BankWide(ctx, rc, "use sessions")
+	ctx, err := s.e.BankWide(ctx, rc, "use sessions", bankID, plugin.GetSession)
 	if err != nil {
 		return nil, err
 	}
@@ -156,7 +157,7 @@ func (s *Service) require(ctx context.Context, bankID, sessionID string) error {
 
 // ReadTurns is read_turns: the session's turns in seq order, and whether more follow.
 func (s *Service) ReadTurns(ctx context.Context, rc *engine.RequestContext, bankID, sessionID string, fromSeq int64, toSeq *int64, limit int64) ([]*Turn, bool, error) {
-	ctx, err := s.e.BankWide(ctx, rc, "use sessions")
+	ctx, err := s.e.BankWide(ctx, rc, "use sessions", bankID, plugin.GetSession)
 	if err != nil {
 		return nil, false, err
 	}
@@ -176,14 +177,21 @@ func (s *Service) ReadTurns(ctx context.Context, rc *engine.RequestContext, bank
 
 // Search is search: the bank's session turns matching the query, best first.
 func (s *Service) Search(ctx context.Context, rc *engine.RequestContext, bankID string, q TurnSearch) ([]SearchHit, bool, error) {
-	ctx, err := s.e.BankWide(ctx, rc, "use sessions")
+	ctx, err := s.e.BankWide(ctx, rc, "use sessions", bankID, plugin.SearchSessions)
 	if err != nil {
 		return nil, false, err
 	}
 	if err := s.banks.RequireBankExists(ctx, bankID); err != nil {
 		return nil, false, err
 	}
-	return s.searchTurns(ctx, bankID, q)
+	hits, more, err := s.searchTurns(ctx, bankID, q)
+	if err != nil {
+		return nil, false, err
+	}
+	s.e.Tell(ctx, "session_search", func(v plugin.OperationValidator) error {
+		return v.OnSessionSearchComplete(ctx, &plugin.SessionSearch{By: engine.Actor(ctx, rc), Bank: bankID, Query: q.Query, Results: len(hits)})
+	})
+	return hits, more, nil
 }
 
 func (s *Service) summaryOf(ctx context.Context, c *tx.Conn, bankID, sessionID string) (apiresp.SessionSummary, error) {
@@ -195,7 +203,7 @@ func (s *Service) summaryOf(ctx context.Context, c *tx.Conn, bankID, sessionID s
 
 // Update is update: the session's settings with the PATCH's non-null fields merged over them.
 func (s *Service) Update(ctx context.Context, rc *engine.RequestContext, bankID, sessionID string, fields *pyjson.OrderedMap) (*apiresp.SessionSummary, error) {
-	ctx, err := s.e.BankWide(ctx, rc, "use sessions")
+	ctx, err := s.e.BankWide(ctx, rc, "use sessions", bankID, plugin.UpdateSession)
 	if err != nil {
 		return nil, err
 	}
@@ -242,7 +250,7 @@ type ListQuery struct {
 
 // List is list: the bank's sessions, most recently updated first.
 func (s *Service) List(ctx context.Context, rc *engine.RequestContext, bankID string, q ListQuery) (*apiresp.SessionListResponse, error) {
-	ctx, err := s.e.BankWide(ctx, rc, "use sessions")
+	ctx, err := s.e.BankWide(ctx, rc, "use sessions", bankID, plugin.ListSessions)
 	if err != nil {
 		return nil, err
 	}
@@ -318,7 +326,7 @@ func (s *Service) List(ctx context.Context, rc *engine.RequestContext, bankID st
 
 // Delete is delete: the session, its moments and its turns, in one transaction.
 func (s *Service) Delete(ctx context.Context, rc *engine.RequestContext, bankID, sessionID string) error {
-	ctx, err := s.e.BankWide(ctx, rc, "use sessions")
+	ctx, err := s.e.BankWide(ctx, rc, "use sessions", bankID, plugin.DeleteSession)
 	if err != nil {
 		return err
 	}
@@ -368,7 +376,7 @@ type ActivityQuery struct {
 
 // Activity is activity: turns, and thoughts by verdict, counted per time bucket.
 func (s *Service) Activity(ctx context.Context, rc *engine.RequestContext, bankID string, q ActivityQuery) (*apiresp.SessionActivity, error) {
-	ctx, err := s.e.BankWide(ctx, rc, "use sessions")
+	ctx, err := s.e.BankWide(ctx, rc, "use sessions", bankID, plugin.ListSessions)
 	if err != nil {
 		return nil, err
 	}

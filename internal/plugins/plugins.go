@@ -14,11 +14,12 @@ import (
 
 // Set are the plugins in use, nil in a slot without one.
 type Set struct {
-	Tenant  plugin.Tenant
-	LLM     plugin.LLMRequest
-	Defense plugin.MemoryDefense
-	HTTP    plugin.HTTP
-	MCP     plugin.MCP
+	Tenant    plugin.Tenant
+	LLM       plugin.LLMRequest
+	Defense   plugin.MemoryDefense
+	Validator plugin.OperationValidator
+	HTTP      plugin.HTTP
+	MCP       plugin.MCP
 
 	started []any
 }
@@ -30,7 +31,8 @@ func Load(environ []string, auth apikey.Authenticator) (*Set, error) {
 		s.Tenant = p.Tenant
 	}
 	return s, errors.Join(
-		load(environ, pluginreg.LLMRequest, &s.LLM), load(environ, pluginreg.MemoryDefense, &s.Defense), load(environ, pluginreg.HTTP, &s.HTTP), load(environ, pluginreg.MCP, &s.MCP))
+		load(environ, pluginreg.LLMRequest, &s.LLM), load(environ, pluginreg.MemoryDefense, &s.Defense),
+		load(environ, pluginreg.OperationValidator, &s.Validator), load(environ, pluginreg.HTTP, &s.HTTP), load(environ, pluginreg.MCP, &s.MCP))
 }
 
 func load[T any](environ []string, slot string, to *T) error {
@@ -50,7 +52,7 @@ func load[T any](environ []string, slot string, to *T) error {
 
 // Start starts the plugins that want it, and stops those already started when one fails.
 func (s *Set) Start(ctx context.Context, h plugin.Host) error {
-	for _, p := range []any{s.Tenant, s.LLM, s.Defense, s.HTTP, s.MCP} {
+	for _, p := range []any{s.Tenant, s.LLM, s.Defense, s.Validator, s.HTTP, s.MCP} {
 		if p == nil {
 			continue
 		}

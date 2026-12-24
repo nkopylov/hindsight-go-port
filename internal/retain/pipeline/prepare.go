@@ -28,6 +28,7 @@ const AppendBaseAbsent = "__absent__"
 // Request is one retain_batch call.
 type Request struct {
 	BankID           string
+	RC               *engine.RequestContext
 	Items            []Item
 	DocumentID       string
 	IsFirstBatch     bool

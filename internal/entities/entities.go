@@ -15,6 +15,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/operations"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
 	"github.com/nkopylov/hindsight-go-port/internal/tags"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // Service runs the entity endpoints over the engine's pool.
@@ -79,7 +80,7 @@ func (s *Service) storeFilter(ctx context.Context, bankID string, f Filter) (pg.
 
 // List is a page of the bank's entities, most mentioned first.
 func (s *Service) List(ctx context.Context, rc *engine.RequestContext, bankID, search string, f Filter, limit int64, offset *big.Int) (*pg.EntityList, error) {
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, plugin.ListEntities)
 	if err != nil {
 		return nil, err
 	}
@@ -101,7 +102,7 @@ func (s *Service) List(ctx context.Context, rc *engine.RequestContext, bankID, s
 
 // Graph is the bank's entity co-occurrence graph.
 func (s *Service) Graph(ctx context.Context, rc *engine.RequestContext, bankID string, limit int64, minCount *big.Int, f Filter) (*pg.EntityGraph, error) {
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, plugin.GetEntityGraph)
 	if err != nil {
 		return nil, err
 	}
@@ -128,7 +129,7 @@ func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, en
 	if !ok {
 		return nil, &engine.ErrValue{Msg: fmt.Sprintf("Invalid entity_id: '%s' is not a valid UUID", entityID)}
 	}
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, plugin.GetEntity)
 	if err != nil {
 		return nil, err
 	}

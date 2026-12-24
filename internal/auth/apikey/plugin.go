@@ -64,7 +64,7 @@ func (p *Plugin) AuthenticateRequest(ctx context.Context, r Request) (Caller, er
 	if err != nil {
 		return Caller{}, err
 	}
-	return Caller{Schema: c.Schema, TenantID: c.TenantID, KeyID: c.KeyID}, nil
+	return Caller{Schema: c.Schema, TenantID: c.TenantID, KeyID: c.KeyID, Data: c.Data}, nil
 }
 
 // Tenants asks the plugin. While it fails, the tenants it named last stay.

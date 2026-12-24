@@ -13,6 +13,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
 	"github.com/nkopylov/hindsight-go-port/internal/tags"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // Service runs the memory reads over the engine's pool.
@@ -44,7 +45,7 @@ func AsEngineError(err error) error {
 // List is a page of the bank's memories, most recently mentioned first unless a time window
 // picks another axis.
 func (s *Service) List(ctx context.Context, rc *engine.RequestContext, q pg.MemoryListQuery) (*pg.MemoryList, error) {
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, q.BankID, plugin.ListMemoryUnits)
 	if err != nil {
 		return nil, err
 	}
@@ -79,7 +80,7 @@ func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, me
 	if !ok {
 		return nil, &engine.ErrValue{Msg: fmt.Sprintf("Invalid memory_id: '%s' is not a valid UUID", memoryID)}
 	}
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, plugin.GetMemoryUnit)
 	if err != nil {
 		return nil, err
 	}
@@ -133,7 +134,7 @@ func (s *Service) GetMany(ctx context.Context, rc *engine.RequestContext, bankID
 			unitIDs = append(unitIDs, id.String())
 		}
 	}
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, plugin.GetMemoryUnit)
 	if err != nil {
 		return nil, err
 	}

@@ -32,6 +32,9 @@ type Engine struct {
 	Files    filestore.Store
 	// Defense screens what a retain stores in place of the built-in detector; nil without a plugin.
 	Defense plugin.MemoryDefense
+	// Validator is asked before callers' operations and told after them; nil without a plugin.
+	Validator plugin.OperationValidator
+	HookTimer HookTimer
 	// DefaultBankTemplate applies the server's default bank template to a bank this process has
 	// just created; nil when nothing installed it.
 	DefaultBankTemplate func(ctx context.Context, rc *RequestContext, bankID string)
@@ -89,7 +92,7 @@ type RequestContext struct {
 // Authenticate checks the caller and returns ctx with its tenant schema. It refuses a key limited to some tags, so that
 // an operation which does not look at tags is closed to it: use Scoped where it does.
 func (e *Engine) Authenticate(ctx context.Context, rc *RequestContext) (context.Context, error) {
-	return e.BankWide(ctx, rc, "do this")
+	return e.BankWide(ctx, rc, "do this", "", NoBank)
 }
 
 // authenticate caches the caller on rc, so the authenticator runs once per request.
@@ -157,6 +160,9 @@ type ErrValidation struct {
 }
 
 func (e *ErrValidation) Error() string { return "Operation validation failed: " + e.Reason }
+
+// StatusCode tells the worker that a refusal with 401 or 403 stays one, so the task is not tried again.
+func (e *ErrValidation) StatusCode() int { return e.Status }
 
 // ErrValue is invalid input found by the engine: the API answers 400 with Msg.
 type ErrValue struct{ Msg string }

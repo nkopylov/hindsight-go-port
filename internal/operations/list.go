@@ -10,6 +10,7 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // ListOptions filters and pages a bank's operations; an empty Status or Type does not filter.
@@ -38,7 +39,7 @@ type Operation struct {
 
 // List is a page of the bank's operations, newest first, and the number matching the filters.
 func (s *Service) List(ctx context.Context, rc *engine.RequestContext, bankID string, o ListOptions) (int64, []Operation, error) {
-	ctx, err := s.e.BankWide(ctx, rc, "list the bank's operations")
+	ctx, err := s.e.BankWide(ctx, rc, "list the bank's operations", bankID, plugin.ListOperations)
 	if err != nil {
 		return 0, nil, err
 	}

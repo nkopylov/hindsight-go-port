@@ -11,11 +11,12 @@ import (
 
 // Slots are the variables HINDSIGHT_API_<slot>_EXTENSION that can name a plugin.
 const (
-	Tenant        = "TENANT"
-	LLMRequest    = "LLM_REQUEST"
-	MemoryDefense = "MEMORY_DEFENSE"
-	HTTP          = "HTTP"
-	MCP           = "MCP"
+	Tenant             = "TENANT"
+	LLMRequest         = "LLM_REQUEST"
+	MemoryDefense      = "MEMORY_DEFENSE"
+	HTTP               = "HTTP"
+	MCP                = "MCP"
+	OperationValidator = "OPERATION_VALIDATOR"
 )
 
 var (

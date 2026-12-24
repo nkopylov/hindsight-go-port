@@ -49,6 +49,7 @@ func (e *InvalidRetainRequestError) PyClass() string { return "InvalidRetainRequ
 // InternalRequest is one engine-internal retain pass over items already sized to fit.
 type InternalRequest struct {
 	BankID           string
+	RC               *engine.RequestContext
 	Items            []pipeline.Item
 	DocumentID       string
 	IsFirstBatch     bool
@@ -89,10 +90,14 @@ type Request struct {
 	DocumentTags []string
 	OperationID  string
 	// FoldMembers is every operation a claim folded into this one, primary first.
-	FoldMembers   []string
+	FoldMembers []string
+	// FoldItems is how many of the items each of them brought.
+	FoldItems     []int
 	Strategy      string
 	Outbox        pipeline.OutboxFunc
 	OutboxFactory func([]pipeline.Item) pipeline.OutboxFunc
+	// Ingress are the attachments just stored for each document: a refused retain takes them back.
+	Ingress map[string][]string
 }
 
 // Result is the unit ids per submitted item, the LLM usage and the content tokens extraction
@@ -147,11 +152,11 @@ func (s *Service) RetainBatchAsync(ctx context.Context, req Request) (Result, er
 	e := s.Engine
 	ctx, record := metrics.WithRetain(ctx)
 	defer func() { record(ctx) }()
-	ctx, _, err := e.Scoped(ctx, req.RC)
+	ctx, _, err := e.Scoped(ctx, req.RC, "", engine.NoBank)
 	if err != nil {
 		return Result{}, err
 	}
-	if err := s.CheckWrites(ctx, req.RC, req.BankID, req.Items, req.DocumentTags, req.Strategy); err != nil {
+	if req.Items, err = s.admit(ctx, req, req.Ingress); err != nil {
 		return Result{}, err
 	}
 	if _, err := banks.New(e).EnsureBankExists(ctx, req.RC, req.BankID, nil); err != nil {
@@ -208,6 +213,7 @@ func (s *Service) RetainBatchAsync(ctx context.Context, req Request) (Result, er
 	if err := s.deleteUnnamedAttachments(ctx, req.BankID, attached); err != nil {
 		return Result{}, err
 	}
+	s.tell(ctx, req, items, res)
 	if err := s.SubmitPostInsertMaintenance(ctx, req.BankID, req.RC); err != nil {
 		return Result{}, err
 	}
@@ -421,7 +427,7 @@ func (s *Service) runGroups(ctx context.Context, req Request, items []pipeline.I
 		if g.documentID != nil {
 			docID = *g.documentID
 		}
-		out, err := s.Internal(ctx, InternalRequest{BankID: req.BankID, Items: g.items, DocumentID: docID, IsFirstBatch: true,
+		out, err := s.Internal(ctx, InternalRequest{BankID: req.BankID, RC: req.RC, Items: g.items, DocumentID: docID, IsFirstBatch: true,
 			FactTypeOverride: req.FactTypeOverride, DocumentTags: req.DocumentTags, OperationID: req.OperationID,
 			Strategy: req.Strategy, Outbox: ob})
 		if err != nil {
@@ -462,7 +468,7 @@ func (s *Service) runExecution(ctx context.Context, req Request, items []pipelin
 	}
 	if total <= budget || onePass {
 		stage.Set(ctx, "batch_retain.sub_batch.1")
-		out, err := s.Internal(ctx, InternalRequest{BankID: req.BankID, Items: items, DocumentID: req.DocumentID, IsFirstBatch: true,
+		out, err := s.Internal(ctx, InternalRequest{BankID: req.BankID, RC: req.RC, Items: items, DocumentID: req.DocumentID, IsFirstBatch: true,
 			FactTypeOverride: req.FactTypeOverride, DocumentTags: req.DocumentTags, OperationID: req.OperationID,
 			Strategy: req.Strategy, Outbox: ob, OutboxFactory: req.OutboxFactory})
 		if err != nil {
@@ -627,7 +633,7 @@ func (s *Service) runSubBatches(ctx context.Context, req Request, items []pipeli
 		if sub.DocumentBody != nil {
 			body, hash = &sub.DocumentBody.Text, &sub.DocumentBody.ContentHash
 		}
-		r := InternalRequest{BankID: req.BankID, Items: sub.Contents, DocumentID: req.DocumentID, IsFirstBatch: first,
+		r := InternalRequest{BankID: req.BankID, RC: req.RC, Items: sub.Contents, DocumentID: req.DocumentID, IsFirstBatch: first,
 			FactTypeOverride: req.FactTypeOverride, DocumentTags: req.DocumentTags, OperationID: req.OperationID,
 			Strategy: req.Strategy, FullDocumentBody: body, DocumentBodyHash: hash, ChunkIndexOffset: offset}
 		if sub.IsLast {

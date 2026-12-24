@@ -16,6 +16,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/retain/entry"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/extract"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/runtime"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 const (
@@ -97,7 +98,7 @@ func (rr *retainer) dryRun(w http.ResponseWriter, r *http.Request, b *binding.Bo
 		}
 	}
 	e := rr.s.d.Engine
-	ctx, scope, err := e.Scoped(r.Context(), RequestContext(r))
+	ctx, scope, err := e.Scoped(r.Context(), RequestContext(r), bankID, plugin.GetBankConfig)
 	if err != nil {
 		fail(err)
 		return

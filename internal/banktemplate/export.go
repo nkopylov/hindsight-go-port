@@ -13,6 +13,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/mentalmodels"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // ConfigFromOverrides is the exportable config of a bank's stored overrides: the template's
@@ -78,7 +79,7 @@ func ConfigFromOverrides(overrides *pyjson.OrderedMap) (*binding.Model, error) {
 // Export is a bank's stored config overrides, mental models (pages left out) and directives as a
 // manifest, in the response's field order; 404 for a bank that does not exist.
 func (s *Service) Export(ctx context.Context, rc *engine.RequestContext, bankID string) (*pyjson.OrderedMap, error) {
-	ctx, err := s.e.BankWide(ctx, rc, "export the bank template")
+	ctx, err := s.e.BankWide(ctx, rc, "export the bank template", bankID, plugin.GetBankProfile)
 	if err != nil {
 		return nil, err
 	}

@@ -21,6 +21,8 @@ type Caller struct {
 	Schema string
 	// TenantID and KeyID go into the audit log. Never put a key itself there.
 	TenantID, KeyID string
+	// Data is anything about the caller that an OperationValidator needs; the server does not look at it.
+	Data any
 }
 
 // TenantSchema is the schema of one tenant. ID may be empty.

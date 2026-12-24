@@ -10,6 +10,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // UpdateBank sets the bank's name and config overrides and returns its profile. With
@@ -26,20 +27,33 @@ func (s *Service) UpdateProfile(ctx context.Context, rc *engine.RequestContext, 
 }
 
 func (s *Service) update(ctx context.Context, rc *engine.RequestContext, bankID string, name, mission *string, configUpdates *pyjson.OrderedMap, createIfMissing bool) (*Profile, error) {
-	ctx, _, err := s.e.Scoped(ctx, rc)
+	ctx, _, err := s.e.Scoped(ctx, rc, bankID, engine.OwnHook)
 	if err == nil && (mission != nil || configUpdates != nil && configUpdates.Len() > 0) {
-		ctx, err = s.e.BankWide(ctx, rc, "change the bank's mission or config")
+		ctx, err = s.e.BankWide(ctx, rc, "change the bank's mission or config", bankID, engine.OwnHook)
 	}
 	if err != nil {
 		return nil, err
 	}
 	if !createIfMissing {
+		if err := s.e.AskBank(ctx, rc, bankID, plugin.GetBankProfile); err != nil {
+			return nil, err
+		}
 		exists, err := s.Exists(ctx, bankID)
 		if err != nil {
 			return nil, err
 		}
 		if !exists {
 			return nil, engine.BankNotFound(bankID)
+		}
+	}
+	if name != nil || mission != nil {
+		if err := s.e.AskBank(ctx, rc, bankID, plugin.UpdateBank); err != nil {
+			return nil, err
+		}
+	}
+	if configUpdates != nil && configUpdates.Len() > 0 {
+		if err := s.e.AskBank(ctx, rc, bankID, plugin.UpdateBankConfig); err != nil {
+			return nil, err
 		}
 	}
 	var validated *configresolver.Validated
@@ -57,6 +71,9 @@ func (s *Service) update(ctx context.Context, rc *engine.RequestContext, bankID 
 		}
 	}
 	if createIfMissing {
+		if err := s.e.AskBank(ctx, rc, bankID, plugin.GetBankProfile); err != nil {
+			return nil, err
+		}
 		if _, err := s.EnsureBankExists(ctx, rc, bankID, nil); err != nil {
 			return nil, err
 		}

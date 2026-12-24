@@ -230,8 +230,12 @@ func (rr *retainer) retain(w http.ResponseWriter, r *http.Request, b *binding.Bo
 	if l, ok := field(m, "document_tags").([]any); ok {
 		docTags = stringList(l)
 	}
-	// Before the attachments are stored, so that a refused retain leaves nothing behind.
+	// Before the attachments are stored, so that a refused retain leaves nothing behind. An operation validator is
+	// asked first, so with one the retain itself checks and takes them back.
 	for _, g := range groups {
+		if rr.svc.Engine.Validator != nil {
+			break
+		}
 		strategy := ""
 		if g.strategy != nil {
 			strategy = *g.strategy
@@ -241,9 +245,10 @@ func (rr *retainer) retain(w http.ResponseWriter, r *http.Request, b *binding.Bo
 			return
 		}
 	}
+	var ingress map[string][]string
 	if len(arriving) > 0 {
 		if err = rr.rt.RequireVision(); err == nil {
-			err = rr.s.attachments().Store(ctx, rc, bankID, arriving)
+			ingress, err = rr.s.attachments().Store(ctx, rc, bankID, arriving)
 		}
 		if err != nil {
 			rr.writeError(w, err)
@@ -261,7 +266,7 @@ func (rr *retainer) retain(w http.ResponseWriter, r *http.Request, b *binding.Bo
 		total := 0
 		for _, g := range groups {
 			res, err := rr.svc.SubmitAsyncRetain(ctx, entry.AsyncRequest{BankID: bankID, Items: g.items, RC: rc,
-				DocumentTags: docTags, Strategy: g.strategy, OperationID: opID})
+				DocumentTags: docTags, Strategy: g.strategy, OperationID: opID, Ingress: ingress})
 			if err != nil {
 				rr.writeError(w, err)
 				return
@@ -296,7 +301,7 @@ func (rr *retainer) retain(w http.ResponseWriter, r *http.Request, b *binding.Bo
 			strategy = *g.strategy
 		}
 		res, err := rr.svc.RetainBatchAsync(ctx, entry.Request{BankID: bankID, Items: g.items, RC: rc, DocumentTags: docTags,
-			Strategy: strategy, OutboxFactory: rr.svc.RetainOutboxFactory(bankID, "")})
+			Strategy: strategy, OutboxFactory: rr.svc.RetainOutboxFactory(bankID, ""), Ingress: ingress})
 		if err == nil && res.Cancelled {
 			err = context.Canceled
 		}

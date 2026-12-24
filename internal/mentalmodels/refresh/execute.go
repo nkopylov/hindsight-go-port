@@ -26,7 +26,7 @@ import (
 )
 
 // LegacyPendingPlaceholder is the body older versions stored on a page before its first refresh.
-const LegacyPendingPlaceholder = "Generating content..."
+const LegacyPendingPlaceholder = mentalmodels.LegacyPendingPlaceholder
 
 const (
 	defaultBudget         = "mid"

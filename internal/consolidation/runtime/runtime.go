@@ -61,7 +61,7 @@ func New(e *engine.Engine, emb *embeddings.Client, rec *llmtrace.Recorder, bs *b
 	}
 	store := pg.New(e.Names)
 	svc := pipeline.New(pipeline.Deps{
-		Static: st, Clock: e.Clock, Scoped: e.Scoped, Banks: bs,
+		Static: st, Clock: e.Clock, Scoped: e.Scoped, Engine: e, Banks: bs,
 		BankConfig: func(ctx context.Context, bankID string) (*pyjson.OrderedMap, error) {
 			return e.Resolver.BankConfig(ctx, bankID, true)
 		},
@@ -86,7 +86,7 @@ func New(e *engine.Engine, emb *embeddings.Client, rec *llmtrace.Recorder, bs *b
 	}
 	newPass := func(ctx context.Context, bankID string, rc *engine.RequestContext, cfg *consolidation.Config) (*consolidation.Pass, error) {
 		return &consolidation.Pass{
-			BankID: bankID, RC: rc, Config: cfg,
+			BankID: bankID, RC: rc, Engine: e, Config: cfg,
 			LLM:      consolidation.WithConfig(ctx, provider, bankID, "consolidation"),
 			DedupLLM: consolidation.WithConfig(ctx, provider, bankID, "consolidation_dedup"),
 			Embed:    emb,

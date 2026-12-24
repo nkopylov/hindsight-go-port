@@ -11,6 +11,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/operations/submit"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 func (s *Service) submit(ctx context.Context, bankID, task string, payload *pyjson.OrderedMap) (string, error) {
@@ -43,7 +44,7 @@ func (s *Service) SubmitExportDocuments(ctx context.Context, rc *engine.RequestC
 	if (observations || knowledge) && len(docs) > 0 {
 		return "", errWholeBankOnly()
 	}
-	ctx, err := s.Engine.BankWide(ctx, rc, "export documents")
+	ctx, err := s.Engine.BankWide(ctx, rc, "export documents", bankID, engine.NoHook)
 	if err != nil {
 		return "", err
 	}
@@ -60,7 +61,7 @@ func (s *Service) SubmitExportDocuments(ctx context.Context, rc *engine.RequestC
 
 // SubmitExportBank queues an export of the bank.
 func (s *Service) SubmitExportBank(ctx context.Context, rc *engine.RequestContext, bankID string, scope Scope) (string, error) {
-	ctx, err := s.Engine.BankWide(ctx, rc, "export the bank")
+	ctx, err := s.Engine.BankWide(ctx, rc, "export the bank", bankID, engine.NoHook)
 	if err != nil {
 		return "", err
 	}
@@ -70,7 +71,7 @@ func (s *Service) SubmitExportBank(ctx context.Context, rc *engine.RequestContex
 // SubmitImportDocuments checks an uploaded archive, stores it and queues its import into the
 // bank, which is created when it is missing.
 func (s *Service) SubmitImportDocuments(ctx context.Context, rc *engine.RequestContext, bankID string, data []byte, onConflict string) (string, error) {
-	ctx, err := s.Engine.BankWide(ctx, rc, "import documents")
+	ctx, err := s.Engine.BankWide(ctx, rc, "import documents", bankID, plugin.ImportDocuments)
 	if err != nil {
 		return "", err
 	}
@@ -81,10 +82,8 @@ func (s *Service) SubmitImportDocuments(ctx context.Context, rc *engine.RequestC
 	if _, err := a.manifest(); err != nil {
 		return "", badRequest(err)
 	}
-	for _, err := range a.documents() {
-		if err != nil {
-			return "", badRequest(err)
-		}
+	if err := s.askImport(ctx, rc, bankID, a); err != nil {
+		return "", err
 	}
 	if _, err := s.Banks.EnsureBankExists(ctx, rc, bankID, nil); err != nil {
 		return "", err
@@ -97,7 +96,7 @@ func (s *Service) SubmitImportDocuments(ctx context.Context, rc *engine.RequestC
 }
 
 // refuseTarget refuses a restore into a bank that exists or under a name no bank can take.
-func (s *Service) refuseTarget(ctx context.Context, target, what string) error {
+func (s *Service) refuseTarget(ctx context.Context, rc *engine.RequestContext, target, what string) error {
 	p, err := s.Banks.ProfileIfExists(ctx, target)
 	if err != nil {
 		return err
@@ -109,7 +108,24 @@ func (s *Service) refuseTarget(ctx context.Context, target, what string) error {
 	if err := banks.ValidateNewBankID(target); err != nil {
 		return err
 	}
-	return s.with(ctx, func(c *pool.Conn) error { return s.Banks.RefuseAliasAsBankID(ctx, c.Conn, target) })
+	if err := s.with(ctx, func(c *pool.Conn) error { return s.Banks.RefuseAliasAsBankID(ctx, c.Conn, target) }); err != nil {
+		return err
+	}
+	return s.Engine.AskCreateBank(ctx, rc, target)
+}
+
+// askImport checks that the archive's documents parse and asks the operation validator about them.
+func (s *Service) askImport(ctx context.Context, rc *engine.RequestContext, bankID string, a *archive) error {
+	ask := &plugin.ImportRequest{By: engine.Actor(ctx, rc), Bank: bankID}
+	for d, err := range a.documents() {
+		if err != nil {
+			return badRequest(err)
+		}
+		if s.Engine.Validator != nil {
+			ask.Documents = append(ask.Documents, plugin.ImportDocument{ID: d.ID, Content: deref(d.OriginalText)})
+		}
+	}
+	return s.Engine.Ask(ctx, "import", func(v plugin.OperationValidator) error { return v.ValidateImport(ctx, ask) })
 }
 
 // SubmitImportBank stores an uploaded bank archive and queues its restore as a new bank: target,
@@ -118,7 +134,7 @@ func (s *Service) SubmitImportBank(ctx context.Context, rc *engine.RequestContex
 	if err := scope.check(); err != nil {
 		return "", err
 	}
-	ctx, err := s.Engine.BankWide(ctx, rc, "import into the bank")
+	ctx, err := s.Engine.BankWide(ctx, rc, "import into the bank", bankID, engine.NoHook)
 	if err != nil {
 		return "", err
 	}
@@ -133,8 +149,17 @@ func (s *Service) SubmitImportBank(ctx context.Context, rc *engine.RequestContex
 		}
 		target = m.SourceBankID
 	}
-	if err := s.refuseTarget(ctx, target, "bank restore"); err != nil {
+	if err := s.refuseTarget(ctx, rc, target, "bank restore"); err != nil {
 		return "", err
+	}
+	if scope.Data && s.Engine.Validator != nil {
+		a, err := openArchive(bytes.NewReader(data), int64(len(data)), bankEndpoint)
+		if err != nil {
+			return "", err
+		}
+		if err := s.askImport(ctx, rc, target, a); err != nil {
+			return "", err
+		}
 	}
 	key := s.storageKey(ctx, bankID, "imports")
 	if err := s.Engine.Files.PutStream(ctx, key, bytes.NewReader(data)); err != nil {
@@ -151,11 +176,11 @@ func (s *Service) SubmitCloneBank(ctx context.Context, rc *engine.RequestContext
 	if err := banks.ValidateNewBankID(target); err != nil {
 		return "", err
 	}
-	ctx, err := s.Engine.BankWide(ctx, rc, "clone the bank")
+	ctx, err := s.Engine.BankWide(ctx, rc, "clone the bank", bankID, engine.NoHook)
 	if err != nil {
 		return "", err
 	}
-	if err := s.refuseTarget(ctx, target, "clone"); err != nil {
+	if err := s.refuseTarget(ctx, rc, target, "clone"); err != nil {
 		return "", err
 	}
 	return s.submit(ctx, bankID, "clone_bank", scopePayload(object("target_bank_id", target), scope))

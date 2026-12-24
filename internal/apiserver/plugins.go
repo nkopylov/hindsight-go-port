@@ -7,6 +7,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	"github.com/nkopylov/hindsight-go-port/internal/plugins"
 )
 
@@ -26,8 +27,9 @@ func loadPlugins(environ []string, cfg *config.Config) (apikey.Authenticator, *p
 
 // startPlugins starts the plugins, then migrates the schemas of the tenants a sign-in plugin names.
 func startPlugins(ctx context.Context, set *plugins.Set, auth apikey.Authenticator, eng *engine.Engine, h http.Handler) error {
+	eng.HookTimer = metrics.Default().RecordValidatorPhase
 	st := &eng.Config.Static
-	eng.Defense = set.Defense
+	eng.Defense, eng.Validator = set.Defense, set.Validator
 	if err := set.Start(ctx, &plugins.Host{Handler: h, BasePath: st.BasePath, Pool: eng.Pool.Raw(), Provision: eng.Provision}); err != nil {
 		return err
 	}

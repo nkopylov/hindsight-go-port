@@ -10,6 +10,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // summaryMaxWindow is _STATS_SUMMARY_MAX_WINDOW.
@@ -25,7 +26,7 @@ type Summary struct {
 // StatsSummary sums up the bank's [start, end) (memory_engine.get_stats_summary). start and end
 // are aware; startISO and endISO are their isoformat.
 func (s *Service) StatsSummary(ctx context.Context, rc *engine.RequestContext, bankID string, start, end time.Time, startISO, endISO string) (*Summary, error) {
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, plugin.GetStatsSummary)
 	if err != nil {
 		return nil, err
 	}

@@ -6,6 +6,7 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // ConfigState is what the bank config routes answer with: the resolved configuration and the
@@ -40,7 +41,7 @@ func (s *Service) configState(ctx context.Context, bankID string) (*ConfigState,
 
 // GetConfig is the bank's resolved configuration; 404 for a bank that does not exist.
 func (s *Service) GetConfig(ctx context.Context, rc *engine.RequestContext, bankID string) (*ConfigState, error) {
-	ctx, _, err := s.e.Scoped(ctx, rc)
+	ctx, _, err := s.e.Scoped(ctx, rc, bankID, plugin.GetBankConfig)
 	if err != nil {
 		return nil, err
 	}
@@ -56,7 +57,7 @@ func (s *Service) GetConfig(ctx context.Context, rc *engine.RequestContext, bank
 // UpdateConfig validates updates, creates the bank when it is missing, and merges the updates
 // into its stored overrides.
 func (s *Service) UpdateConfig(ctx context.Context, rc *engine.RequestContext, bankID string, updates *pyjson.OrderedMap) (*ConfigState, error) {
-	ctx, err := s.e.BankWide(ctx, rc, "change the bank's config")
+	ctx, err := s.e.BankWide(ctx, rc, "change the bank's config", bankID, plugin.UpdateBankConfig)
 	if err != nil {
 		return nil, err
 	}
@@ -82,7 +83,7 @@ func (s *Service) UpdateConfig(ctx context.Context, rc *engine.RequestContext, b
 
 // ResetConfig removes all of the bank's overrides; a missing bank is not an error.
 func (s *Service) ResetConfig(ctx context.Context, rc *engine.RequestContext, bankID string) (*ConfigState, error) {
-	ctx, err := s.e.BankWide(ctx, rc, "reset the bank's config")
+	ctx, err := s.e.BankWide(ctx, rc, "reset the bank's config", bankID, plugin.ResetBankConfig)
 	if err != nil {
 		return nil, err
 	}

@@ -43,6 +43,8 @@ type Caller struct {
 	Schema, TenantID, KeyID string
 	// Rights limit the caller to some tags; nil is no limit.
 	Rights *Rights
+	// Data is what a sign-in plugin keeps about the caller for the other plugins.
+	Data any
 }
 
 // Tenant is a schema whose background work this deployment does; ID is "" without users.

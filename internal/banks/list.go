@@ -10,6 +10,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // ListItem is one bank of a bank list. Times are isoformat strings, nil when unknown.
@@ -169,10 +170,36 @@ func listItem(r pg.Record) (ListItem, time.Time, error) {
 	return item, key, nil
 }
 
+// visible are the banks that the operation validator lets the caller see.
+func (s *Service) visible(ctx context.Context, rc *engine.RequestContext, all []ListItem) ([]ListItem, error) {
+	if s.e.Validator == nil {
+		return all, nil
+	}
+	ids := make([]string, len(all))
+	for i, b := range all {
+		ids[i] = b.BankID
+	}
+	var keep []string
+	err := s.e.Ask(ctx, "filter_bank_list", func(v plugin.OperationValidator) (err error) {
+		keep, err = v.FilterBankList(ctx, engine.Actor(ctx, rc), ids)
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	out := []ListItem{}
+	for _, b := range all {
+		if slices.Contains(keep, b.BankID) {
+			out = append(out, b)
+		}
+	}
+	return out, nil
+}
+
 // ListBanks is one page of memory banks, most recently written first, with their fact counts,
 // display alias and config-overlaid disposition and mission.
 func (s *Service) ListBanks(ctx context.Context, rc *engine.RequestContext, search *string, limit, offset int) (*List, error) {
-	ctx, _, err := s.e.Scoped(ctx, rc)
+	ctx, _, err := s.e.Scoped(ctx, rc, "", engine.NoBank)
 	if err != nil {
 		return nil, err
 	}
@@ -183,7 +210,7 @@ func (s *Service) ListBanks(ctx context.Context, rc *engine.RequestContext, sear
 	}
 	var page []ListItem
 	var total int
-	if q == "" && offset+limit <= 0 {
+	if q == "" && offset+limit <= 0 && s.e.Validator == nil {
 		if total, err = s.countBanks(ctx); err != nil {
 			return nil, err
 		}
@@ -191,6 +218,9 @@ func (s *Service) ListBanks(ctx context.Context, rc *engine.RequestContext, sear
 	} else {
 		all, err := s.rankedBanks(ctx, q)
 		if err != nil {
+			return nil, err
+		}
+		if all, err = s.visible(ctx, rc, all); err != nil {
 			return nil, err
 		}
 		total = len(all)

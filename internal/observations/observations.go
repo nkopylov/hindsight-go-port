@@ -22,6 +22,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/operations/submit"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // strategyPreviewScopeCap is how many distinct scopes a strategy preview scans; past it the
@@ -47,7 +48,7 @@ func (s *Service) acquire(ctx context.Context) (*pool.Conn, error) {
 // consolidation and resets the bank's last consolidation time. It returns how many observations
 // there were; nothing is queued.
 func (s *Service) Clear(ctx context.Context, rc *engine.RequestContext, bankID string) (int64, error) {
-	ctx, err := s.e.BankWide(ctx, rc, "clear the bank's observations")
+	ctx, err := s.e.BankWide(ctx, rc, "clear the bank's observations", bankID, plugin.ClearObservations)
 	if err != nil {
 		return 0, err
 	}
@@ -82,7 +83,7 @@ func (s *Service) Clear(ctx context.Context, rc *engine.RequestContext, bankID s
 // Scopes pages the bank's distinct observation scopes, most populous first; 404 for a bank that
 // was never created.
 func (s *Service) Scopes(ctx context.Context, rc *engine.RequestContext, bankID string, limit, offset int) (pg.ScopeCounts, error) {
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, plugin.ListObservationScopes)
 	if err != nil {
 		return pg.ScopeCounts{}, err
 	}
@@ -114,7 +115,7 @@ func (s *Service) PreviewStrategies(ctx context.Context, rc *engine.RequestConte
 // RetryFailed requeues the bank's facts whose consolidation failed for good and returns how many
 // there were; no observation is deleted and nothing is queued.
 func (s *Service) RetryFailed(ctx context.Context, rc *engine.RequestContext, bankID string) (int64, error) {
-	ctx, err := s.e.BankWide(ctx, rc, "retry the bank's failed consolidation")
+	ctx, err := s.e.BankWide(ctx, rc, "retry the bank's failed consolidation", bankID, plugin.RetryFailedConsolidation)
 	if err != nil {
 		return 0, err
 	}
@@ -135,7 +136,7 @@ func (s *Service) ClearForMemory(ctx context.Context, rc *engine.RequestContext,
 		return 0, &engine.ErrValue{Msg: fmt.Sprintf("Invalid memory_id: '%s' is not a valid UUID", memoryID)}
 	}
 	memoryID = id.String()
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, plugin.ClearObservationsForMemory)
 	if err != nil {
 		return 0, err
 	}
