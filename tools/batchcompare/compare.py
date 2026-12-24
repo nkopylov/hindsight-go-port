@@ -65,7 +65,6 @@ DOCUMENTS = [
     ("expirebatch", [{"content": "The whole EXPIREBATCH is lost."}]),
     ("cancelbatch", [{"content": "The whole CANCELBATCH is lost."}]),
     ("stuckbatch", [{"content": "The whole STUCKBATCH runs HOLD0."}]),
-    ("pollfail", [{"content": "The first poll has a POLLFAIL here."}]),
     ("refusebatch", [{"content": "The whole REFUSEBATCH is refused."}]),
 ]
 
@@ -181,6 +180,11 @@ class Side:
         Fake.release.add((self.name, "HOLD4"))
         self.start(**self.more)
         out["restarted"] = self.wait(op)
+        op = self.retain("many", [{"content": f"Document {i} waits with HOLD6{' and its first poll has a POLLFAIL' if i == 3 else ''}."} for i in range(12)])
+        time.sleep(5)
+        out["batches at once"] = sum("HOLD6" in b["text"] for k, b in Fake.batches.items() if k[0] == self.name)
+        Fake.release.add((self.name, "HOLD6"))
+        out["many"] = self.wait(op)
         sql = "SELECT document_id, array_agg(left(text, 30) ORDER BY text) FROM memory_units WHERE bank_id = 'fixed' GROUP BY 1 ORDER BY 1"
         out["facts"] = {r[0]: r[1] for r in asyncio.run(query(self.db, sql))}
         self.server.stop()

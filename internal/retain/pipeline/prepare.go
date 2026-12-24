@@ -3,6 +3,7 @@ package pipeline
 import (
 	"context"
 	"log/slog"
+	"sync"
 	"time"
 
 	"github.com/google/uuid"
@@ -97,24 +98,40 @@ func StaleResult(n int) Result {
 	return Result{MemoryIDs: make([][]string, n), ProcessedContentTokens: &zero}
 }
 
-// runGroups runs the n groups in order and returns the first failure. A failure does not stop
-// the groups after it, which still write their documents (P2-DV-3); a done ctx does.
-func runGroups(ctx context.Context, n int, run func(i int) (Result, error)) ([]Result, error) {
+// batchGroups is how many documents of one call wait for their batches at once, as in Hindsight.
+const batchGroups = 8
+
+// runGroups runs the n groups in order, at most limit at once, and returns the first failure. A failure
+// does not stop the groups after it, which still write their documents (P2-DV-3); a done ctx does.
+func runGroups(ctx context.Context, n, limit int, run func(i int) (Result, error)) ([]Result, error) {
 	results := make([]Result, n)
+	var mu sync.Mutex
 	var first error
+	stopped := func() bool {
+		mu.Lock()
+		defer mu.Unlock()
+		return first != nil && ctx.Err() != nil
+	}
+	var wg sync.WaitGroup
+	slots := make(chan struct{}, limit)
 	for i := range n {
-		if first != nil && ctx.Err() != nil {
+		slots <- struct{}{}
+		if stopped() {
 			break
 		}
-		r, err := run(i)
-		if err != nil {
-			if first == nil {
+		wg.Go(func() {
+			defer func() { <-slots }()
+			r, err := run(i)
+			mu.Lock()
+			defer mu.Unlock()
+			if err == nil {
+				results[i] = r
+			} else if first == nil {
 				first = err
 			}
-			continue
-		}
-		results[i] = r
+		})
 	}
+	wg.Wait()
 	return results, first
 }
 

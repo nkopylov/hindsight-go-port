@@ -284,7 +284,7 @@ Read this first:
 `HINDSIGHT_API_RETAIN_BATCH_ENABLED=true` extracts facts through the provider's cheaper Batch API. It works with `openai`,
 `groq`, `anthropic`, `gemini` and `fireworks` (which also needs `HINDSIGHT_API_FIREWORKS_ACCOUNT_ID`). Only retains with
 `async=true` are accepted then. A retain keeps its worker slot until the batch is done, which can take hours, and
-`HINDSIGHT_API_RETAIN_WALL_TIMEOUT` still applies. Tested against a fake provider, not the live services.
+`HINDSIGHT_API_RETAIN_WALL_TIMEOUT` still applies. Up to 8 documents of one call wait for their batches at once. Tested against a fake provider, not the live services.
 
 ### Hosted embeddings and rerankers
 

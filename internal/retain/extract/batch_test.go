@@ -2,8 +2,10 @@ package extract
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -24,6 +26,7 @@ type batchImpl struct {
 	submitted [][]llm.BatchRequest
 	polled    []string
 	reasoning bool
+	pollErrs  []error // of the first polls
 }
 
 func (b *batchImpl) BatchDropsTemperature() bool { return b.reasoning }
@@ -37,6 +40,9 @@ func (b *batchImpl) SubmitBatch(_ context.Context, r []llm.BatchRequest) (string
 
 func (b *batchImpl) BatchStatus(_ context.Context, id string) (llm.BatchStatus, error) {
 	b.polled = append(b.polled, id)
+	if n := len(b.polled); n <= len(b.pollErrs) && b.pollErrs[n-1] != nil {
+		return llm.BatchStatus{}, b.pollErrs[n-1]
+	}
 	if len(b.statuses) == 0 {
 		return llm.BatchStatus{Status: "completed"}, nil
 	}
@@ -175,6 +181,29 @@ func TestBatchResume(t *testing.T) {
 	other := []Content{{Content: "Carol left.", Metadata: pyjson.NewOrderedMap()}}
 	if _, err := x.FromContents(context.Background(), other); err != nil || len(impl.submitted) != 2 {
 		t.Errorf("another chunk: %v, %d submitted", err, len(impl.submitted))
+	}
+}
+
+func TestBatchPollFails(t *testing.T) {
+	timeout, busy, gone := &llm.TransportError{Class: "APITimeoutError", Msg: "Request timed out."}, &llm.StatusError{Status: 503}, &llm.StatusError{Status: 404}
+	run := func(errs ...error) (*batchImpl, *memoryOperation, error) {
+		impl := &batchImpl{account: "a", pollErrs: errs, replies: []llm.BatchResult{factReply("chunk_0", "A"), factReply("chunk_1", "B")}}
+		x, op := batchExtractor(t, &llm.Provider{Name: "openai", Impl: impl}, nil)
+		_, err := x.FromContents(context.Background(), twoContents())
+		return impl, op, err
+	}
+	if impl, _, err := run(timeout, busy, timeout); err != nil || len(impl.polled) != 4 || len(impl.submitted) != 1 {
+		t.Errorf("three failed polls: %v, %d polls, %d submitted", err, len(impl.polled), len(impl.submitted))
+	}
+	if impl, op, err := run(gone); err == nil || len(impl.polled) != 1 || len(op.batches) != 1 {
+		t.Errorf("an unknown batch: %v, %d polls, kept %v", err, len(impl.polled), op.batches)
+	}
+	down := slices.Repeat([]error{timeout}, 50)
+	if impl, op, err := run(down...); !errors.Is(err, timeout) || len(impl.polled) != maxFailedPolls || len(op.batches) != 1 {
+		t.Errorf("a provider that is down: %v, %d polls, kept %v", err, len(impl.polled), op.batches)
+	}
+	if _, _, err := run(append(append(slices.Clone(down[:maxFailedPolls-1]), nil), down[:maxFailedPolls-1]...)...); err != nil {
+		t.Errorf("an answer between the failures: %v", err)
 	}
 }
 

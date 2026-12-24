@@ -5,7 +5,9 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"sync/atomic"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
@@ -125,7 +127,7 @@ func TestMergeGroups(t *testing.T) {
 func TestRunGroupsRunsEveryGroupAfterAFailure(t *testing.T) {
 	boom, later := errors.New("boom"), errors.New("later")
 	var ran []int
-	results, err := runGroups(context.Background(), 4, func(i int) (Result, error) {
+	results, err := runGroups(context.Background(), 4, 1, func(i int) (Result, error) {
 		ran = append(ran, i)
 		switch i {
 		case 1:
@@ -142,7 +144,7 @@ func TestRunGroupsRunsEveryGroupAfterAFailure(t *testing.T) {
 
 	ctx, cancel := context.WithCancel(context.Background())
 	ran = nil
-	_, err = runGroups(ctx, 3, func(i int) (Result, error) {
+	_, err = runGroups(ctx, 3, 1, func(i int) (Result, error) {
 		ran = append(ran, i)
 		cancel()
 		return Result{}, boom
@@ -150,6 +152,32 @@ func TestRunGroupsRunsEveryGroupAfterAFailure(t *testing.T) {
 	if !errors.Is(err, boom) || !slices.Equal(ran, []int{0}) {
 		t.Fatalf("a cancelled context must stop the fan-out: ran %v, err %v", ran, err)
 	}
+}
+
+func TestRunGroupsAtOnce(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		boom := errors.New("boom")
+		var running, most atomic.Int32
+		results, err := runGroups(context.Background(), 20, 8, func(i int) (Result, error) {
+			now := running.Add(1)
+			defer running.Add(-1)
+			for m := most.Load(); now > m && !most.CompareAndSwap(m, now); m = most.Load() {
+			}
+			time.Sleep(time.Duration(20-i) * time.Second)
+			if i == 1 {
+				return Result{}, boom
+			}
+			return Result{MemoryIDs: [][]string{{fmt.Sprint("u", i)}}}, nil
+		})
+		if !errors.Is(err, boom) || most.Load() != 8 {
+			t.Errorf("err %v, %d at once", err, most.Load())
+		}
+		for i, r := range results {
+			if i != 1 && r.MemoryIDs[0][0] != fmt.Sprint("u", i) {
+				t.Errorf("group %d has the result %v", i, r.MemoryIDs)
+			}
+		}
+	})
 }
 
 func TestPyEqual(t *testing.T) {
