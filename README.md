@@ -23,19 +23,19 @@ on their Python server; this port's own quality numbers are below.
 
 ## Why use it
 
-Hindsight 1.3.3 and v0.11.0 of this port, with the same database, settings and limits (2 CPUs, 2 GB) on a GitHub runner
-(linux/amd64), and a fake model that answers at once. [All numbers](docs/benchmarks/v0.11.0/tables.md),
+Hindsight 1.3.3 and v0.12.0 of this port, with the same database, settings and limits (2 CPUs, 2 GB) on a GitHub runner
+(linux/amd64), and a fake model that answers at once. [All numbers](docs/benchmarks/v0.12.0/tables.md),
 [the method and how to repeat it](docs/benchmarks.md).
 
 | | Hindsight (Python) | This port |
 |---|---|---|
-| Memory after start / after load | 361 / 458 MB | 94 / 140 MB |
-| Start, until the first healthy answer | 4.3 s | 0.2 s |
-| Recall, median | 80.1 ms | 44.9 ms |
-| Recall with a date in the query, median | 92.7 ms | 53.5 ms |
-| Reflect, median | 182 ms | 100 ms |
-| Retain, synchronous, median | 77.8 ms | 54.7 ms |
-| Server CPU per recall / reflect / retain | 40.9 / 110.4 / 28.4 ms | 17.3 / 48.4 / 11.4 ms |
+| Memory after start / after load | 360 / 454 MB | 94 / 139 MB |
+| Start, until the first healthy answer | 4.4 s | 0.2 s |
+| Recall, median | 80.2 ms | 45.1 ms |
+| Recall with a date in the query, median | 92.1 ms | 54.4 ms |
+| Reflect, median | 182 ms | 102 ms |
+| Retain, synchronous, median | 81.9 ms | 54.0 ms |
+| Server CPU per recall / reflect / retain | 40.7 / 107.7 / 32.7 ms | 16.9 / 48.7 / 12.9 ms |
 | Installed size | 1.2 GB virtualenv | one static binary, 66 MB |
 | Retrieval quality, SciFact nDCG@10 (5 runs on 1.3.0, [report](docs/reports/phase-6/P6.15a.md)) | 0.5229 | 0.5229 |
 | LongMemEval, 50 questions ([report](docs/reports/quality-1.3.3.md)) | 42/50 | 43/50 |
@@ -45,7 +45,7 @@ What these numbers mean:
   ([numbers](docs/benchmarks.md#the-release-v030)).
 - **Speed with a real model.** A real model takes seconds for retain and reflect, and both servers wait for it equally.
   What you save is the server's own part, tens of milliseconds per request.
-- **Under load** (8 requests at once) the port answers 1.2 to 1.8 times as many requests per second. Postgres does most of
+- **Under load** (8 requests at once) the port answers 1.2 to 1.9 times as many requests per second. Postgres does most of
   the work and is the limit.
 - **Memory.** The first PDF after a start takes the server to about 450 MB for a while.
 - **LongMemEval** shows no measurable difference: the verdicts agree on 49 of 50 questions. The questions are of one
@@ -185,7 +185,7 @@ is missing here.
 
 ## Status
 
-v0.11.0 (December 2026) follows Hindsight 1.4.1. Before each release the port is checked against the Python original:
+v0.12.0 (December 2026) follows Hindsight 1.4.1. Before each release the port is checked against the Python original:
 the same requests to both servers, the same scenarios with recorded model answers, and upstream's own system tests and
 SDK test suites. Of the 572 system tests of 1.4.1, the 526 that do not need a missing feature all pass
 ([report](docs/reports/systest-1.4.1.md)); the SDK suites were last run with 1.3.3. One small production

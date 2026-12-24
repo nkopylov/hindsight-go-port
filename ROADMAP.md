@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 2026-12-24, with v0.11.0. This is an order of work, not a promise: there are no dates, and it changes when
+Updated 2026-12-24, with v0.12.0. This is an order of work, not a promise: there are no dates, and it changes when
 users ask for something else.
 
 **The goal is that a Hindsight user can switch to this port without giving anything up.** The port uses the same
@@ -67,23 +67,31 @@ behaviour inside and takes the same settings.
 - [x] An API key per user, each with a Postgres schema of their own (`static-keys-tenant`).
 - [x] Sign-in with Supabase (`supabase-tenant`). Not yet tried on a real project.
 
-## 0.12.0: rights by tags (in progress)
+## 0.12.0: rights by tags (done)
 
 - [x] Keys that see and write only some tags of a bank, for people who share one
       ([how](docs/getting-started.md#rights-by-tags)). Hindsight has the checks for this but no ready extension, so the setting
       is the port's own.
 
+## 0.13.0: your own code, the decision model, cloud sign-ins (next)
+
+- [ ] Plugins in Go that you compile into your own server with one command, for every place where Hindsight takes a Python
+      class: sign-in, the choice of the model, memory defense, checks of operations, HTTP routes and MCP tools.
+- [ ] A skill for coding agents that rewrites a Python extension as a plugin, moves its tests and compares both.
+- [ ] The decision model, with the reranker `typesafe`.
+- [ ] A read replica for recall, a database password that changes while the server runs, sign-in with Azure Entra and
+      Anthropic workload identity, and prompt caching for Gemini.
+
 ## When someone asks
 
-The port and the Python server side by side on one database, the decision model, `llamacpp`, Hindsight's default embedder
-for knowledge banks (EmbeddingGemma 2) inside the server, other Postgres extensions, vector indexes on demand, a read
-replica, database password rotation, Entra sign-in, prompt caching for Gemini, HEIC and AVIF pictures, and Windows.
+The port and the Python server side by side on one database, `llamacpp`, Hindsight's default embedder for knowledge banks
+(EmbeddingGemma 2) inside the server, other Postgres extensions, vector indexes on demand, HEIC and AVIF pictures, and
+Windows.
 
 ## Not planned
 
 - Oracle.
-- Loading extensions and validators written in Python: a Go program cannot. How to add your own code in another way is
-  an open question; the current idea is Go code that you compile into your own server.
+- Loading extensions and validators written in Python: a Go program cannot. Plugins in Go take their place (0.13.0).
 - LiteLLM inside the server. Its proxy works today through the `openai` provider and a base URL.
 - Databases from before Hindsight 1.3.0. Start Hindsight 1.3.0 on them once, then switch.
 
