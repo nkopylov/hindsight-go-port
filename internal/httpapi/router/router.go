@@ -49,6 +49,8 @@ type Router struct {
 	rootPath string
 	routes   []compiled
 	handlers []http.Handler
+	// Fallback serves the paths no route matches, below the base path; nil answers 404.
+	Fallback http.Handler
 }
 
 // UnmatchedLabel is the metrics label of a request no route matches.
@@ -262,6 +264,10 @@ func (rt *Router) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	m := rt.Match(r.Method, raw, query, scheme, r.Host, server)
 	switch m.Kind {
 	case NotFound:
+		if rt.Fallback != nil {
+			http.StripPrefix(rt.rootPath, rt.Fallback).ServeHTTP(w, r)
+			return
+		}
 		errmap.Write(w, errmap.New(http.StatusNotFound, "Not Found"))
 	case MethodNotAllowed:
 		errmap.Write(w, errmap.New(http.StatusMethodNotAllowed, "Method Not Allowed", [2]string{"Allow", m.Route.Allow}))

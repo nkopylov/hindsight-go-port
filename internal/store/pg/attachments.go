@@ -61,6 +61,16 @@ func (s *Store) InsertAttachment(ctx context.Context, c *tx.Conn, bankID, docume
 	return err
 }
 
+// DeleteAttachments deletes a document's attachments with those short ids and returns where their bytes are stored.
+func (s *Store) DeleteAttachments(ctx context.Context, c *tx.Conn, bankID, documentID string, ids []string) ([]string, error) {
+	rows, err := c.Query(ctx, "DELETE FROM "+s.Names.Table(ctx, "attachments")+
+		" WHERE bank_id = $1 AND document_id = $2 AND short_id = ANY($3::text[]) RETURNING storage_key", bankID, documentID, ids)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[string])
+}
+
 // BankAttachments resolves short ids within the bank. Several documents may carry the same one: the
 // given document's own is taken first, else the oldest.
 func (s *Store) BankAttachments(ctx context.Context, c *tx.Conn, bankID string, ids []string, documentID *string) (map[string]Attachment, error) {

@@ -87,7 +87,7 @@ func TestExtensionsBuiltIn(t *testing.T) {
 		{[]string{routing, routes, "HINDSIGHT_API_RETAIN_BATCH_ENABLED=true"}, "not compatible with HINDSIGHT_API_RETAIN_BATCH_ENABLED"},
 		{[]string{"HINDSIGHT_API_LLM_REQUEST_EXTENSION=my.keys:Keys"}, "only hindsight_ext_bank_llm_routing:BankLLMRoutingExtension"},
 		{[]string{"HINDSIGHT_API_MEMORY_DEFENSE_EXTENSION=hindsight_api.extensions.builtin.memory_defense_regex:MemoryDefenseRegexExtension"}, ""},
-		{[]string{"HINDSIGHT_API_HTTP_EXTENSION=my.http:Routes"}, "nothing is built in for it"},
+		{[]string{"HINDSIGHT_API_HTTP_EXTENSION=my.http:Routes"}, "no plugin of that name is compiled in"},
 	} {
 		c, err := Load(append(tc.env, base...))
 		switch {

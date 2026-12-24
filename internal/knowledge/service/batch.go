@@ -12,6 +12,7 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
+	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/filestore"
 	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kb"
@@ -22,6 +23,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/tasks"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // inFlight is a document while its batch is processed. The embed rounds share err, done, mediaKeys, saves and
@@ -144,15 +146,21 @@ func (s *Service) process(ctx context.Context, bankID string, todo []work, unsup
 		}
 		return err
 	}
-	documents, passages := 0, 0
+	documents, passages, tokens := 0, 0, 0
 	for _, d := range b.docs {
 		if b.committed[d.work.documentID] {
 			documents++
 			passages += d.committed
+			tokens += d.document.ContentTokens
 		}
 	}
 	slog.InfoContext(ctx, fmt.Sprintf("Knowledge ingest %s: %d documents, %d passages, %d failed, in %.1fs, holding at most %.0f MB of passages",
 		bankID, documents, passages, len(failed), clock.Since(started).Seconds(), float64(b.budget.peak)/bytesPerMegabyte))
+	if passages > 0 {
+		s.Engine.Tell(ctx, "knowledge_bank_ingest", func(v plugin.OperationValidator) error {
+			return v.OnKnowledgeBankIngestComplete(ctx, &plugin.KnowledgeBankIngest{By: engine.Actor(ctx, nil), Bank: bankID, Passages: passages, ContentTokens: tokens})
+		})
+	}
 	if len(failed) > 0 {
 		return &kb.MediaError{Msg: fmt.Sprintf("%d of %d documents failed; '%s': %s",
 			len(failed), len(b.docs), failed[0].work.documentID, pyerrors.Str(failed[0].err))}

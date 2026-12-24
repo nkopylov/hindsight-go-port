@@ -27,6 +27,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 	"github.com/nkopylov/hindsight-go-port/internal/tracing"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // pipelineVersion is part of every content hash; it follows the original's _PIPELINE_VERSION.
@@ -93,7 +94,7 @@ func (w work) payload() *pyjson.OrderedMap {
 // Ingest stores the items and queues one operation that processes them all, or with wait processes them here. An
 // unchanged item is skipped.
 func (s *Service) Ingest(ctx context.Context, rc *engine.RequestContext, bankID string, items []*Item, wait bool) (*IngestResult, error) {
-	ctx, err := s.openBank(ctx, rc, bankID)
+	ctx, err := s.openBank(ctx, rc, bankID, plugin.IngestKnowledgeBank)
 	if err != nil {
 		return nil, err
 	}

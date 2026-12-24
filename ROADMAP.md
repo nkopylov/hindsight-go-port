@@ -67,23 +67,29 @@ behaviour inside and takes the same settings.
 - [x] An API key per user, each with a Postgres schema of their own (`static-keys-tenant`).
 - [x] Sign-in with Supabase (`supabase-tenant`). Not yet tried on a real project.
 
-## 0.12.0: rights by tags (in progress)
+## 0.12.0: rights by tags (done)
 
 - [x] Keys that see and write only some tags of a bank, for people who share one
       ([how](docs/getting-started.md#rights-by-tags)). Hindsight has the checks for this but no ready extension, so the setting
       is the port's own.
 
+## 0.13.0: your own code, decision model, cloud details (in progress)
+
+- [x] Your own Go code compiled into the server: sign-in, checks of operations, model choice, memory defense, routes and MCP
+      tools ([how](docs/plugins.md)), with a skill for coding agents that ports a Python class.
+- [ ] The decision model of Hindsight 1.4, which ranks memories and saves calls to the chat model.
+- [x] A read replica for recall, database password rotation, Entra sign-in for Azure, workload identity for Anthropic, prompt
+      caching for Gemini.
+
 ## When someone asks
 
-The port and the Python server side by side on one database, the decision model, `llamacpp`, Hindsight's default embedder
-for knowledge banks (EmbeddingGemma 2) inside the server, other Postgres extensions, vector indexes on demand, a read
-replica, database password rotation, Entra sign-in, prompt caching for Gemini, HEIC and AVIF pictures, and Windows.
+The port and the Python server side by side on one database, `llamacpp`, Hindsight's default embedder
+for knowledge banks (EmbeddingGemma 2) inside the server, other Postgres extensions, vector indexes on demand, HEIC and AVIF pictures, and Windows.
 
 ## Not planned
 
 - Oracle.
-- Loading extensions and validators written in Python: a Go program cannot. How to add your own code in another way is
-  an open question; the current idea is Go code that you compile into your own server.
+- Loading extensions and validators written in Python: a Go program cannot. [Port them](docs/plugins.md).
 - LiteLLM inside the server. Its proxy works today through the `openai` provider and a base URL.
 - Databases from before Hindsight 1.3.0. Start Hindsight 1.3.0 on them once, then switch.
 

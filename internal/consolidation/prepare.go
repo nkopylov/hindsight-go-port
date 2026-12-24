@@ -68,6 +68,8 @@ const outageCountInterval = 1800 * time.Second
 type Pass struct {
 	BankID string
 	RC     *engine.RequestContext
+	// Engine runs the hooks of the operation validator; nil runs none.
+	Engine *engine.Engine
 	// Config is the bank's configuration; the batch narrows it to its scope.
 	Config *Config
 	// LLM is bound to the consolidation run; DedupLLM to its dedup run (unused when dedup is off).
@@ -505,6 +507,9 @@ func (p *Pass) Prepare(ctx context.Context, memories []Memory, obsTagsOverride [
 		if err != nil {
 			return nil, err
 		}
+	}
+	if err := p.review(ctx, out); err != nil {
+		return nil, err
 	}
 	return out, nil
 }

@@ -9,6 +9,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kb"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/tags"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 const (
@@ -105,7 +106,7 @@ func (s *Service) Search(ctx context.Context, rc *engine.RequestContext, bankID 
 	if req.EnableReranking != nil {
 		rerank = s.Reranker != nil && *req.EnableReranking
 	}
-	ctx, vector, err := s.openAndEmbed(ctx, rc, bankID, &req)
+	ctx, vector, err := s.openAndEmbed(ctx, rc, bankID, &req, rerank)
 	if err != nil {
 		return nil, err
 	}
@@ -122,10 +123,11 @@ func (s *Service) Search(ctx context.Context, rc *engine.RequestContext, bankID 
 		return nil, err
 	}
 	done = kb.Timed(ctx, "rerank")
+	wasReranked := false
 	if rerank {
 		var reranked hits
 		if reranked, err = s.reranked(ctx, &req, found, nearby); reranked != nil {
-			found = reranked
+			found, wasReranked = reranked, true
 		}
 	}
 	done()
@@ -133,7 +135,7 @@ func (s *Service) Search(ctx context.Context, rc *engine.RequestContext, bankID 
 		return nil, err
 	}
 	done = kb.Timed(ctx, "context")
-	items, err := s.withinBudget(found, nearby, req.MaxTokens, trace)
+	items, tokens, err := s.withinBudget(found, nearby, req.MaxTokens, trace)
 	done()
 	if err != nil {
 		return nil, err
@@ -141,11 +143,15 @@ func (s *Service) Search(ctx context.Context, rc *engine.RequestContext, bankID 
 	if trace != nil {
 		trace.Phases = timing.Phases()
 	}
+	s.Engine.Tell(ctx, "knowledge_bank_search", func(v plugin.OperationValidator) error {
+		return v.OnKnowledgeBankSearchComplete(ctx, &plugin.KnowledgeBankSearch{By: actor(ctx, rc), Bank: bankID, Query: deref(req.Query),
+			Results: len(items), Tokens: tokens, Reranked: wasReranked})
+	})
 	return items, nil
 }
 
 // openAndEmbed opens the bank while the query is embedded. A refused caller learns of the refusal only.
-func (s *Service) openAndEmbed(ctx context.Context, rc *engine.RequestContext, bankID string, req *SearchRequest) (context.Context, []float64, error) {
+func (s *Service) openAndEmbed(ctx context.Context, rc *engine.RequestContext, bankID string, req *SearchRequest, rerank bool) (context.Context, []float64, error) {
 	embedCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	var vector []float64
@@ -155,6 +161,9 @@ func (s *Service) openAndEmbed(ctx context.Context, rc *engine.RequestContext, b
 	})
 	done := kb.Timed(ctx, "open_bank")
 	open, err := s.ready(ctx, rc)
+	if err == nil {
+		err = s.ask(open, rc, bankID, plugin.SearchKnowledgeBank, rerank)
+	}
 	if err == nil && tags.NeedsResolution(req.Filters.TagGroups) {
 		err = s.requireBank(open, bankID)
 	}

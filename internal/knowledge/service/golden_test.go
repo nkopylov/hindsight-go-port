@@ -266,7 +266,7 @@ func TestGoldenBudget(t *testing.T) {
 		equal(t, "first things", i, first, c.First)
 
 		trace := &SearchTrace{}
-		items, err := s.withinBudget(ranked, nearby, c.MaxTokens, trace)
+		items, _, err := s.withinBudget(ranked, nearby, c.MaxTokens, trace)
 		if err != nil {
 			t.Fatal(err)
 		}

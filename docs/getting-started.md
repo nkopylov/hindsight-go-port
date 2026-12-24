@@ -755,7 +755,7 @@ A key without `read` and `write` has no limits. Keep one for the administrator. 
 
 The rights are the same in every bank, over HTTP and MCP. To change them, change the setting and restart.
 
-This setting belongs to the port. Hindsight has the same rules, but a server there needs a Python class of its own for them. If you go
+For rules that a list of keys cannot say, write [a plugin](plugins.md). This setting belongs to the port. Hindsight has the same rules, but a server there needs a Python class of its own for them. If you go
 back to Hindsight with this setting, it does not start, so nobody gets in without limits by accident.
 
 ### Sign in with Supabase
@@ -777,6 +777,10 @@ and each user gets a Postgres schema of their own at the first request (`user_` 
 - If Supabase cannot be reached at the start and there is no service key, the server does not start.
 - The start checks the schema of every user, about 20 ms each. With thousands of users set
   `HINDSIGHT_API_RUN_MIGRATIONS_ON_STARTUP=false` and run `hindsight-admin run-db-migration` after an update.
+
+### Your own sign-in or checks
+
+Company sign-in, quotas, rules of your own: write them in Go and [compile them into the server](plugins.md).
 
 ## Keep secrets out of memories
 

@@ -471,7 +471,7 @@ func TestOracleConsolidationRecall(t *testing.T) {
 	}
 	store := pg.New(e.Names)
 	svc := pipeline.New(pipeline.Deps{
-		Static: st, Clock: e.Clock, Scoped: e.Scoped, Banks: banks.New(e),
+		Static: st, Clock: e.Clock, Scoped: e.Scoped, Engine: e, Banks: banks.New(e),
 		BankConfig: func(ctx context.Context, bankID string) (*pyjson.OrderedMap, error) {
 			return e.Resolver.BankConfig(ctx, bankID, true)
 		},

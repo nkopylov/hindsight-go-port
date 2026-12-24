@@ -25,6 +25,7 @@ type Picture struct {
 // be read, or is too big, is left out.
 func (s *Service) Pictures(ctx context.Context, rc *engine.RequestContext, hits []LinkedHit, limit int) map[int]Picture {
 	out := map[int]Picture{}
+	ctx = engine.Authorized(ctx)
 	for i, h := range hits {
 		d, p := &h.Item.Hit.Document, &h.Item.Hit.Passage
 		if len(out) >= limit {

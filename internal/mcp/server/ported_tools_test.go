@@ -36,11 +36,11 @@ type configBackend struct {
 	lookups int
 }
 
-func (b *configBackend) AuthenticateMCP(ctx context.Context, token *string) (string, error) {
+func (b *configBackend) AuthenticateMCP(ctx context.Context, rc *engine.RequestContext) (string, error) {
 	if b.schema != "" {
 		return b.schema, nil
 	}
-	return b.echoBackend.AuthenticateMCP(ctx, token)
+	return b.echoBackend.AuthenticateMCP(ctx, rc)
 }
 
 func (b *configBackend) ResolveAlias(ctx context.Context, rc *engine.RequestContext, bank string) (string, error) {

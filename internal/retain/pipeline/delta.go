@@ -319,7 +319,7 @@ func (p *Pipeline) tryDelta(ctx context.Context, req Request, prep *Prep, change
 		for i, ct := range deltaContents {
 			ecs[i] = ct.Extract()
 		}
-		ext, err := embed.ExtractAndEmbed(llm.WithCallMetadata(ctx, meta), x, p.Embedder, ecs, req.FactTypeOverride)
+		ext, err := embed.ExtractAndEmbed(llm.WithCallMetadata(ctx, meta), x, p.Embedder, ecs, req.FactTypeOverride, p.review(req, prep.DocumentID))
 		if err != nil {
 			return nil, err
 		}

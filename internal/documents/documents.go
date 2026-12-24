@@ -14,6 +14,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
 	"github.com/nkopylov/hindsight-go-port/internal/tags"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // Service runs the document reads over the engine's pool.
@@ -54,7 +55,7 @@ type Document struct {
 
 // Get is the bank's document, or nil when there is none.
 func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, documentID string) (*Document, error) {
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, plugin.GetDocument)
 	if err != nil {
 		return nil, err
 	}
@@ -130,7 +131,7 @@ type List struct {
 
 // List is a page of the bank's documents, most recently written first.
 func (s *Service) List(ctx context.Context, rc *engine.RequestContext, q ListQuery) (*List, error) {
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, q.BankID, plugin.ListDocuments)
 	if err != nil {
 		return nil, err
 	}
@@ -234,7 +235,7 @@ type Chunks struct {
 
 // ListChunks is a page of the document's chunks, or nil when the bank has no such document.
 func (s *Service) ListChunks(ctx context.Context, rc *engine.RequestContext, bankID, documentID string, limit int64, offset *big.Int) (*Chunks, error) {
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, plugin.ListDocumentChunks)
 	if err != nil {
 		return nil, err
 	}
@@ -266,7 +267,7 @@ func (s *Service) ListChunks(ctx context.Context, rc *engine.RequestContext, ban
 // GetChunk is the chunk with this id in any bank, or nil. On Postgres the id is looked up as
 // given: the row names its bank.
 func (s *Service) GetChunk(ctx context.Context, rc *engine.RequestContext, chunkID string) (*Chunk, error) {
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, "", engine.NoBank)
 	if err != nil {
 		return nil, err
 	}
@@ -280,6 +281,9 @@ func (s *Service) GetChunk(ctx context.Context, rc *engine.RequestContext, chunk
 		return nil, err
 	}
 	ch := chunkOf(*r)
+	if _, scope, err = s.e.Scoped(ctx, rc, ch.BankID, plugin.GetChunk); err != nil {
+		return nil, err
+	}
 	if ok, err := s.store.DocumentInScope(ctx, c.Conn, ch.BankID, ch.DocumentID, scope.Read); err != nil || !ok {
 		return nil, err
 	}

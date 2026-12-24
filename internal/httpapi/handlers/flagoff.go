@@ -10,6 +10,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/providers"
 	"github.com/nkopylov/hindsight-go-port/internal/llmhealth"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 //go:generate sh -c "../../../.venv-ref/bin/python -I assets/gen_template_schema.py > assets/bank-template-schema.json"
@@ -44,7 +45,7 @@ func (s *Server) bankLLMHealth(w http.ResponseWriter, r *http.Request, b *bindin
 	}
 	bankID, _ := b.Values["bank_id"].(string)
 	e := s.d.Engine
-	if _, _, err := e.Scoped(r.Context(), RequestContext(r)); err != nil {
+	if _, _, err := e.Scoped(r.Context(), RequestContext(r), bankID, plugin.GetBankStats); err != nil {
 		WriteError(w, err, "POST /v1/default/banks/"+bankID+"/health/llm")
 		return
 	}

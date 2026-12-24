@@ -10,6 +10,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // Service reads and assembles the memory graph over the engine's pool.
@@ -25,7 +26,7 @@ func New(e *engine.Engine, b *banks.Service) *Service {
 
 // Get is the graph answer for the bank's memories passing q (q.BankID is required).
 func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, q pg.GraphQuery) (*pyjson.OrderedMap, error) {
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, q.BankID, plugin.GetGraphData)
 	if err != nil {
 		return nil, err
 	}

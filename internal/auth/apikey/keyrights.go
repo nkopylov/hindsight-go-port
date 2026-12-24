@@ -3,7 +3,9 @@ package apikey
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"crypto/subtle"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -84,3 +86,14 @@ func (k *KeyRights) Authenticate(_ context.Context, apiKey *string) (Caller, err
 }
 
 func (k *KeyRights) Tenants() []Tenant { return []Tenant{{Schema: k.schema}} }
+
+type staticKey struct {
+	key    string
+	caller Caller
+}
+
+// keyID names a key in logs without giving it away.
+func keyID(key string) string {
+	sum := sha256.Sum256([]byte(key))
+	return hex.EncodeToString(sum[:])[:16]
+}

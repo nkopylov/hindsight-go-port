@@ -71,7 +71,7 @@ func TestWhoSignsIn(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := p.Convert(ctx, []string{"markitdown"}, []byte("\xff\xd8\xff"), "a.jpg"); err != nil {
+	if _, _, err := p.Convert(ctx, []string{"markitdown"}, []byte("\xff\xd8\xff"), "a.jpg"); err != nil {
 		t.Error(err)
 	}
 

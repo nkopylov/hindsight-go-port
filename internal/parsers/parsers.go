@@ -60,21 +60,20 @@ func (r *Registry) get(name string) (Parser, error) {
 
 // Convert tries the named parsers in order and returns the first non-blank text; the last error
 // when none gives any.
-func (r *Registry) Convert(ctx context.Context, chain []string, data []byte, filename string) (string, error) {
-	err := runtimeError("No parsers available for '%s'", filename)
+func (r *Registry) Convert(ctx context.Context, chain []string, data []byte, filename string) (text, parser string, err error) {
+	err = runtimeError("No parsers available for '%s'", filename)
 	for _, name := range chain {
 		p, unknown := r.get(name)
 		if unknown != nil {
-			return "", unknown
+			return "", "", unknown
 		}
-		var text string
 		text, err = p.Convert(ctx, data, filename)
 		if ctx.Err() != nil {
-			return "", ctx.Err()
+			return "", "", ctx.Err()
 		}
 		switch {
 		case err == nil && pyfmt.Strip(text) != "":
-			return text, nil
+			return text, name, nil
 		case err == nil:
 			err = runtimeError("Parser '%s' returned no content for '%s'", name, filename)
 			slog.WarnContext(ctx, fmt.Sprintf("Parser '%s' returned empty content for '%s', trying next", name, filename))
@@ -84,7 +83,7 @@ func (r *Registry) Convert(ctx context.Context, chain []string, data []byte, fil
 			slog.WarnContext(ctx, fmt.Sprintf("Parser '%s' failed for '%s', trying next: %v", name, filename, err))
 		}
 	}
-	return "", err
+	return "", "", err
 }
 
 func runtimeError(format string, args ...any) error {

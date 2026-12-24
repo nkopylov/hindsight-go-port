@@ -15,7 +15,7 @@ import (
 // CheckWrites refuses a retain that would write outside the caller's tags: by the items' own tags, by a tag an entity
 // label could add, by observation scopes, or into an existing document of somebody else.
 func (s *Service) CheckWrites(ctx context.Context, rc *engine.RequestContext, bankID string, items []pipeline.Item, documentTags []string, strategy string) error {
-	ctx, scope, err := s.Engine.Scoped(ctx, rc)
+	ctx, scope, err := s.Engine.Scoped(ctx, rc, bankID, engine.OwnHook)
 	if err != nil || !scope.Limited() {
 		return err
 	}

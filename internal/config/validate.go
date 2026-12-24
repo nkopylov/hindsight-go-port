@@ -6,6 +6,8 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/nkopylov/hindsight-go-port/internal/pluginreg"
 )
 
 var pgIdentRe = regexp.MustCompile(`^[a-zA-Z_][a-zA-Z0-9_]*$`)
@@ -266,7 +268,6 @@ const (
 // builtInExtensions are the extensions of Hindsight that this server has itself, by the variable that names them.
 var builtInExtensions = map[string][]string{
 	"HINDSIGHT_API_TENANT_EXTENSION": {apiKeyTenantExtension, defaultTenantExtension,
-		"hindsight_ext_static_keys_tenant:StaticKeysTenantExtension", "hindsight_ext_static_keys_tenant.extension:StaticKeysTenantExtension",
 		"hindsight_ext_supabase_tenant:SupabaseTenantExtension", "hindsight_ext_supabase_tenant.extension:SupabaseTenantExtension", "hindsight_go_port:KeyRights"},
 	"HINDSIGHT_API_MEMORY_DEFENSE_EXTENSION": {"hindsight_api.extensions.builtin.memory_defense_regex:MemoryDefenseRegexExtension"},
 	envLLMRequestExtension:                   bankLLMRouting,
@@ -319,17 +320,24 @@ func checkSupported(c *Config, environ []string) error {
 		if !strings.HasPrefix(k, "HINDSIGHT_API_") || !strings.HasSuffix(k, "_EXTENSION") || v == "" || slices.Contains(inertExtensions, k) {
 			continue
 		}
-		builtIn := builtInExtensions[k]
-		if slices.Contains(builtIn, v) {
+		slot := strings.TrimSuffix(strings.TrimPrefix(k, "HINDSIGHT_API_"), "_EXTENSION")
+		if slices.Contains(builtInExtensions[k], v) || pluginreg.Get(slot, v) != nil {
 			continue
 		}
-		if len(builtIn) == 0 {
-			return &UnsupportedError{Msg: fmt.Sprintf("%s=%s (a Python class; nothing is built in for it)", k, v)}
+		known := append(slices.Clone(builtInExtensions[k]), pluginreg.Names(slot)...)
+		if len(known) == 0 {
+			return &UnsupportedError{Msg: fmt.Sprintf("%s=%s (no plugin of that name is compiled in; a Python class does not run here)", k, v)}
 		}
-		return &UnsupportedError{Msg: fmt.Sprintf("%s=%s (only %s)", k, v, strings.Join(builtIn, ", "))}
+		return &UnsupportedError{Msg: fmt.Sprintf("%s=%s (only %s)", k, v, strings.Join(known, ", "))}
 	}
 	if raw := pyStrip(p.envOr("HINDSIGHT_API_EXTERNALLY_OWNED_ROUTINES", "")); raw != "" && len(splitStrip(raw, ",")) > 0 {
 		return &UnsupportedError{Msg: "HINDSIGHT_API_EXTERNALLY_OWNED_ROUTINES=" + raw}
 	}
 	return nil
+}
+
+// pluginSelected is whether environ names a compiled-in plugin for the slot.
+func pluginSelected(environ []string, slot string) bool {
+	name, _ := pluginreg.Settings(environ, slot)
+	return pluginreg.Get(slot, name) != nil
 }

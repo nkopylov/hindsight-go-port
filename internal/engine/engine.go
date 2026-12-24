@@ -19,6 +19,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/filestore"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // Engine holds the process-wide state the operations share.
@@ -30,6 +31,11 @@ type Engine struct {
 	Resolver *configresolver.Resolver
 	Clock    clock.Clock
 	Files    filestore.Store
+	// Defense screens what a retain stores in place of the built-in detector; nil without a plugin.
+	Defense plugin.MemoryDefense
+	// Validator is asked before callers' operations and told after them; nil without a plugin.
+	Validator plugin.OperationValidator
+	HookTimer HookTimer
 	// DefaultBankTemplate applies the server's default bank template to a bank this process has
 	// just created; nil when nothing installed it.
 	DefaultBankTemplate func(ctx context.Context, rc *RequestContext, bankID string)
@@ -81,6 +87,9 @@ type RequestContext struct {
 	Internal bool
 	// MCPAuthenticated marks an MCP request the transport already authenticated.
 	MCPAuthenticated bool
+	// MCP marks a request to the MCP endpoint. Headers are those a sign-in plugin may see.
+	MCP     bool
+	Headers map[string]string
 
 	caller *apikey.Caller
 }
@@ -88,7 +97,7 @@ type RequestContext struct {
 // Authenticate checks the caller and returns ctx with its tenant schema. It refuses a key limited to some tags, so that
 // an operation which does not look at tags is closed to it: use Scoped where it does.
 func (e *Engine) Authenticate(ctx context.Context, rc *RequestContext) (context.Context, error) {
-	return e.BankWide(ctx, rc, "do this")
+	return e.BankWide(ctx, rc, "do this", "", NoBank)
 }
 
 // authenticate caches the caller on rc, so the authenticator runs once per request.
@@ -100,7 +109,7 @@ func (e *Engine) authenticate(ctx context.Context, rc *RequestContext) (context.
 		return ctx, nil
 	}
 	if rc.caller == nil {
-		c, err := e.auth.Authenticate(ctx, rc.APIKey)
+		c, err := e.identify(ctx, rc)
 		if err == nil {
 			err = e.provision(ctx, c.Schema)
 		}
@@ -110,6 +119,13 @@ func (e *Engine) authenticate(ctx context.Context, rc *RequestContext) (context.
 		rc.caller = &c
 	}
 	return apikey.WithCaller(fq.WithSchema(ctx, rc.caller.Schema), *rc.caller), nil
+}
+
+func (e *Engine) identify(ctx context.Context, rc *RequestContext) (apikey.Caller, error) {
+	if p, ok := e.auth.(*apikey.Plugin); ok {
+		return p.AuthenticateRequest(ctx, apikey.Request{APIKey: rc.APIKey, Headers: rc.Headers, MCP: rc.MCP})
+	}
+	return e.auth.Authenticate(ctx, rc.APIKey)
 }
 
 // Tenants are the schemas whose background work this deployment does.
@@ -149,6 +165,9 @@ type ErrValidation struct {
 }
 
 func (e *ErrValidation) Error() string { return "Operation validation failed: " + e.Reason }
+
+// StatusCode tells the worker that a refusal with 401 or 403 stays one, so the task is not tried again.
+func (e *ErrValidation) StatusCode() int { return e.Status }
 
 // ErrValue is invalid input found by the engine: the API answers 400 with Msg.
 type ErrValue struct{ Msg string }

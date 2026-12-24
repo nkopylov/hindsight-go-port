@@ -11,6 +11,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/memorydefense"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/webhooks/outbox"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // BlockedViolation is an item the bank's memory_defense policy refused.
@@ -40,14 +41,17 @@ func (p *Pipeline) screen(ctx context.Context, req Request, items []Item, conten
 	items, contents = slices.Clone(items), slices.Clone(contents)
 	var blocked []BlockedViolation
 	for i := range contents {
-		d := policy.Screen(contents[i].Content)
-		if d == nil {
-			kept = append(kept, i)
-			continue
-		}
 		doc := docID(items[i])
 		if doc == "" {
 			doc = req.DocumentID
+		}
+		d, err := p.decide(ctx, policy, req.BankID, doc, contents[i])
+		if err != nil {
+			return nil, nil, nil, err
+		}
+		if d == nil {
+			kept = append(kept, i)
+			continue
 		}
 		if d.Action == "block" {
 			blocked = append(blocked, BlockedViolation{Index: i, Detector: d.Detector, Message: d.Message})
@@ -69,6 +73,32 @@ func (p *Pipeline) screen(ctx context.Context, req Request, items []Item, conten
 		items[n], contents[n] = items[i], contents[i]
 	}
 	return items[:len(kept)], contents[:len(kept)], kept, nil
+}
+
+// decide asks the plugin when there is one, else the built-in detector; nil lets the item pass.
+func (p *Pipeline) decide(ctx context.Context, policy memorydefense.Policy, bankID, doc string, c Content) (*memorydefense.Decision, error) {
+	if p.Engine == nil || p.Engine.Defense == nil {
+		return policy.Screen(c.Content), nil
+	}
+	it := plugin.DefenseItem{Bank: bankID, Document: doc, Content: c.Content, Tags: c.Tags}
+	for _, r := range policy.Rules {
+		it.Rules = append(it.Rules, plugin.DefenseRule{On: r.On, Action: r.Action, Exclude: r.Exclude})
+	}
+	a, err := p.Engine.Defense.Screen(ctx, it)
+	if err != nil {
+		return nil, err
+	}
+	d := &memorydefense.Decision{Action: a.Action, Detector: a.Detector, Message: a.Message, MatchedTypes: a.MatchedTypes, Redacted: a.Content}
+	for _, h := range a.Hits {
+		d.Hits = append(d.Hits, memorydefense.Hit{Detector: h.Detector, Preview: h.Preview})
+	}
+	switch a.Action {
+	case "", plugin.Allow:
+		return nil, nil
+	case plugin.Redact, plugin.Block:
+		return d, nil
+	}
+	return nil, fmt.Errorf("the memory defense plugin answered the unknown action %q", a.Action)
 }
 
 func anyList(l []string) []any {

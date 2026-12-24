@@ -160,7 +160,7 @@ func (x *Executor) Execute(ctx context.Context, t *Task) error {
 			return nil
 		}
 	}
-	ctx = llm.WithBackgroundOperation(ctx, opID)
+	ctx = engine.WithOperation(llm.WithBackgroundOperation(ctx, opID), opID)
 	bankID := payloadString(t, "bank_id")
 	if bankID != "" && slices.Contains(tasksBoundToBank, taskType) {
 		bound, err := x.Banks.BindJobBank(ctx, bankID)
@@ -503,8 +503,15 @@ func (x *Executor) batchRetain(ctx context.Context, t *Task, opID string) error 
 	if folded {
 		eventItemOpIDs = submitted
 	}
+	members := foldMemberIDs(t)
+	counts := make([]int, len(members))
+	for _, id := range itemOpIDs {
+		if i := slices.Index(members, id); i >= 0 {
+			counts[i]++
+		}
+	}
 	_, err = x.Retain.RetainBatchAsync(ctx, entry.Request{BankID: bankID, Items: items, RC: &engine.RequestContext{Internal: true},
-		DocumentTags: tags, OperationID: opID, Strategy: payloadString(t, "strategy"), FoldMembers: foldMemberIDs(t),
+		DocumentTags: tags, OperationID: opID, Strategy: payloadString(t, "strategy"), FoldMembers: members, FoldItems: counts,
 		OutboxFactory: x.Retain.RetainOutboxFactoryItems(bankID, eventOpID, eventItemOpIDs)})
 	if err != nil {
 		return err

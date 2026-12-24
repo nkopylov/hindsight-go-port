@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 	"strings"
 	"time"
 
@@ -22,6 +23,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/tasks"
 	"github.com/nkopylov/hindsight-go-port/internal/tracing"
 	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // StructuredOutputFunc extracts schema from a refreshed document's content; only a cancelled
@@ -122,7 +124,7 @@ func (s *Service) model(ctx context.Context, rc *engine.RequestContext, bankID, 
 // the content and watermark alone, records the failure and returns a MentalModelRefreshError.
 // Nil without error when the bank has no such model.
 func (s *Service) Refresh(ctx context.Context, rc *engine.RequestContext, bankID, id string, mode refreshtypes.RefreshMode) (_ *mentalmodels.Row, err error) {
-	ctx, scope, err := s.Engine.Scoped(ctx, rc)
+	ctx, scope, err := s.Engine.Scoped(ctx, rc, bankID, engine.OwnHook)
 	if err != nil {
 		return nil, err
 	}
@@ -136,7 +138,7 @@ func (s *Service) Refresh(ctx context.Context, rc *engine.RequestContext, bankID
 	ctx, span := tracing.StartOperation(ctx, "mental_model_refresh", bankID)
 	defer func() { span.Finish(err) }()
 	ctx = llm.OperationRun(ctx, &bankID, "refresh_mental_model")
-	run, err := ExecuteRefresh(ctx, s.runDeps(bankID, id), *mm, Params{RC: rc, BankID: bankID, Mode: mode})
+	run, rejected, drafts, err := s.draft(ctx, rc, bankID, *mm, mode)
 	var toolErr *reflect.ToolExecutionError
 	var noAnswer *reflect.NoAnswerError
 	if errors.As(err, &toolErr) || errors.As(err, &noAnswer) {
@@ -214,6 +216,16 @@ func (s *Service) Refresh(ctx context.Context, rc *engine.RequestContext, bankID
 				"If this keeps happening, set the model's refresh mode to full.")
 	}
 
+	if rejected != nil {
+		err := preserveAndFail(refreshtypes.FailureCandidateRejected, refreshtypes.OutcomeRefreshFailedCandidateReject,
+			fmt.Sprintf("the operation validator rejected the new document after %d draft(s): %s.", drafts, reasonOf(rejected)))
+		var refusal *tasks.MentalModelRefreshError
+		if errors.As(err, &refusal) {
+			refusal.Retryable = false
+		}
+		return nil, err
+	}
+
 	if pyval.Truthy(responseSchema) && pyfmt.Strip(run.FinalContent) != "" {
 		so := reflect.StructuredOutput{}
 		schema, _ := responseSchema.(*pyjson.OrderedMap)
@@ -246,10 +258,62 @@ func (s *Service) Refresh(ctx context.Context, rc *engine.RequestContext, bankID
 	return s.Models.Update(ctx, rc, bankID, id, u)
 }
 
+// maxRedrafts is how many more drafts a validator can ask for in one refresh.
+const maxRedrafts = 3
+
+// draft runs refresh passes until the operation validator accepts the document, or rejects it for good. A redraft is
+// always a full refresh with all the reasons so far: a delta would only edit the rejected document.
+func (s *Service) draft(ctx context.Context, rc *engine.RequestContext, bankID string, mm Model, mode refreshtypes.RefreshMode) (*Run, *plugin.Rejection, int, error) {
+	var reasons []string
+	for {
+		p := Params{RC: rc, BankID: bankID, Mode: mode}
+		if len(reasons) > 0 {
+			p.Mode, p.RejectionFeedback = refreshtypes.ModeFull, "- "+strings.Join(reasons, "\n- ")
+		}
+		drafts := len(reasons) + 1
+		run, err := ExecuteRefresh(ctx, s.runDeps(bankID, mm.ID), mm, p)
+		if err != nil || run == nil || s.Engine.Validator == nil ||
+			run.Outcome != refreshtypes.OutcomeContentWritten && run.Outcome != refreshtypes.OutcomeContentUnchanged {
+			return run, nil, drafts, err
+		}
+		maxTokens := 0
+		if mm.MaxTokens != nil {
+			maxTokens = *mm.MaxTokens
+		}
+		var verdict error
+		if err := s.Engine.Ask(ctx, "mental_model_candidate", func(v plugin.OperationValidator) error {
+			verdict = v.ValidateMentalModelCandidate(ctx, &plugin.MentalModelCandidate{By: engine.Actor(ctx, rc), Bank: bankID, Model: mm.ID,
+				Name: mm.Name, SourceQuery: run.SourceQuery, MaxTokens: maxTokens, RefreshMode: string(run.EffectiveMode),
+				CurrentContent: run.CurrentContent, Content: run.FinalContent, Attempt: len(reasons), PreviousRejections: slices.Clone(reasons)})
+			return verdict
+		}); err == nil {
+			return run, nil, drafts, nil
+		}
+		var r *plugin.Rejection
+		if !errors.As(verdict, &r) {
+			return nil, nil, drafts, verdict
+		}
+		if !r.Retry || len(reasons) >= maxRedrafts {
+			return run, r, drafts, nil
+		}
+		reasons = append(reasons, reasonOf(r))
+	}
+}
+
+func reasonOf(r *plugin.Rejection) string {
+	if r.Reason == "" {
+		return "no reason given"
+	}
+	return r.Reason
+}
+
 // DryRun runs a refresh pass and reports what it would write, writing nothing; nil when the bank
 // has no such model.
 func (s *Service) DryRun(ctx context.Context, rc *engine.RequestContext, bankID, id string) (*refreshtypes.DryRunResult, error) {
-	ctx, _, err := s.Engine.Scoped(ctx, rc)
+	ctx, _, err := s.Engine.Scoped(ctx, rc, bankID, engine.OwnHook)
+	if err == nil {
+		err = s.Engine.AskModelRefresh(ctx, rc, bankID, id)
+	}
 	if err != nil {
 		return nil, err
 	}

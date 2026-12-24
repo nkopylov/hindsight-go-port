@@ -12,6 +12,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/entities"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // EntityPage is how many observations' entities one query resolves.
@@ -66,7 +67,7 @@ func (s *Service) lock(ctx context.Context, key string) (func(), error) {
 // Tree is the tree of the bank's observations that f lets through (Groups may hold fuzzy
 // leaves), titled with the bank id and shown in the bank's default_timezone.
 func (s *Service) Tree(ctx context.Context, rc *engine.RequestContext, bankID string, f entities.Filter) (*Folder, error) {
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, plugin.ListMemoryUnits)
 	if err != nil {
 		return nil, err
 	}

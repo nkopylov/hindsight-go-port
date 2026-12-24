@@ -12,6 +12,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // mmRefreshPausedSQL selects the mental models the automatic refresh triggers skip.
@@ -50,7 +51,7 @@ func withConn(ctx context.Context, e *engine.Engine, fn func(*tx.Conn) error) er
 // value shapes are those the cache table holds, so a row written by either implementation reads
 // back the same.
 func (s *Service) BankStats(ctx context.Context, rc *engine.RequestContext, bankID string, forceRefresh bool) (*pyjson.OrderedMap, error) {
-	ctx, err := s.e.BankWide(ctx, rc, "read the bank's statistics")
+	ctx, err := s.e.BankWide(ctx, rc, "read the bank's statistics", bankID, plugin.GetBankStats)
 	if err != nil {
 		return nil, err
 	}

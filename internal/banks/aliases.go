@@ -10,6 +10,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // RefuseAliasAsBankID is the 409 for creating a bank under a name that is already an alias;
@@ -72,7 +73,7 @@ type Alias struct {
 // ResolveAlias is the canonical bank id for bankID: a real bank's own id always wins, an alias
 // maps to its bank (misses are cached too), anything else comes back unchanged.
 func (s *Service) ResolveAlias(ctx context.Context, rc *engine.RequestContext, bankID string) (string, error) {
-	ctx, _, err := s.e.Scoped(ctx, rc)
+	ctx, _, err := s.e.Scoped(ctx, rc, "", engine.NoBank)
 	if err != nil {
 		return "", err
 	}
@@ -123,7 +124,7 @@ func (s *Service) KindCached(ctx context.Context, bankID string) (*string, error
 
 // RefuseKnowledgeBank is the 400 for a knowledge bank reached through a memory-bank route.
 func (s *Service) RefuseKnowledgeBank(ctx context.Context, rc *engine.RequestContext, bankID string) error {
-	ctx, _, err := s.e.Scoped(ctx, rc)
+	ctx, _, err := s.e.Scoped(ctx, rc, "", engine.NoBank)
 	if err != nil {
 		return err
 	}
@@ -131,12 +132,17 @@ func (s *Service) RefuseKnowledgeBank(ctx context.Context, rc *engine.RequestCon
 	if err != nil || k == nil || *k != "knowledge" {
 		return err
 	}
+	if err := s.e.Ask(ctx, "knowledge_bank_read", func(v plugin.OperationValidator) error {
+		return v.ValidateKnowledgeBankRead(ctx, &plugin.KnowledgeBankReadRequest{By: engine.Actor(ctx, rc), Bank: bankID, Operation: plugin.GetKnowledgeBank})
+	}); err != nil {
+		return err
+	}
 	return &engine.ErrValidation{Status: 400, Reason: fmt.Sprintf("'%s' is a knowledge bank; use /v1/default/knowledge-banks/%s", bankID, bankID)}
 }
 
 // ListAliases is every alias of the bank, the primary one first, then oldest first.
 func (s *Service) ListAliases(ctx context.Context, rc *engine.RequestContext, bankID string) ([]Alias, error) {
-	ctx, _, err := s.e.Scoped(ctx, rc)
+	ctx, _, err := s.e.Scoped(ctx, rc, bankID, plugin.ListBankAliases)
 	if err != nil {
 		return nil, err
 	}
@@ -168,7 +174,7 @@ func (s *Service) ListAliases(ctx context.Context, rc *engine.RequestContext, ba
 // CreateAlias points alias at the bank: 400 for an id that cannot be created or for the bank's
 // own id, 409 when a bank or another alias already holds the name.
 func (s *Service) CreateAlias(ctx context.Context, rc *engine.RequestContext, bankID, alias string, primary bool) error {
-	ctx, err := s.e.BankWide(ctx, rc, "change the bank's aliases")
+	ctx, err := s.e.BankWide(ctx, rc, "change the bank's aliases", bankID, plugin.CreateBankAlias)
 	if err != nil {
 		return err
 	}
@@ -210,7 +216,7 @@ func (s *Service) CreateAlias(ctx context.Context, rc *engine.RequestContext, ba
 // SetAliasPrimary shows alias in place of the bank id, or stops showing it; false when the bank
 // has no such alias.
 func (s *Service) SetAliasPrimary(ctx context.Context, rc *engine.RequestContext, bankID, alias string, primary bool) (bool, error) {
-	ctx, err := s.e.BankWide(ctx, rc, "change the bank's aliases")
+	ctx, err := s.e.BankWide(ctx, rc, "change the bank's aliases", bankID, plugin.CreateBankAlias)
 	if err != nil {
 		return false, err
 	}
@@ -251,7 +257,7 @@ func (s *Service) setPrimary(ctx context.Context, bankID, alias string, primary 
 
 // DeleteAlias detaches alias from the bank; false when it was not one of the bank's aliases.
 func (s *Service) DeleteAlias(ctx context.Context, rc *engine.RequestContext, bankID, alias string) (bool, error) {
-	ctx, err := s.e.BankWide(ctx, rc, "change the bank's aliases")
+	ctx, err := s.e.BankWide(ctx, rc, "change the bank's aliases", bankID, plugin.DeleteBankAlias)
 	if err != nil {
 		return false, err
 	}

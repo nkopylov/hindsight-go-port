@@ -43,6 +43,8 @@ type AsyncRequest struct {
 	Strategy     *string
 	// OperationID is the caller's normalized UUID, or "".
 	OperationID string
+	// Ingress are the attachments just stored for each document: a refused retain takes them back.
+	Ingress map[string][]string
 }
 
 // AsyncResult is the parent operation and how many items it covers.
@@ -56,7 +58,7 @@ type AsyncResult struct {
 // used for a batch_retain returns that operation and queues nothing.
 func (s *Service) SubmitAsyncRetain(ctx context.Context, req AsyncRequest) (*AsyncResult, error) {
 	e := s.Engine
-	ctx, _, err := e.Scoped(ctx, req.RC)
+	ctx, _, err := e.Scoped(ctx, req.RC, "", engine.NoBank)
 	if err != nil {
 		return nil, err
 	}
@@ -75,7 +77,7 @@ func (s *Service) SubmitAsyncRetain(ctx context.Context, req AsyncRequest) (*Asy
 	if req.Strategy != nil {
 		strategy = llm.SanitizeText(*req.Strategy)
 	}
-	if err := s.CheckWrites(ctx, req.RC, req.BankID, items, docTags, strategy); err != nil {
+	if items, err = s.admit(ctx, Request{BankID: req.BankID, Items: items, RC: req.RC, DocumentTags: docTags, Strategy: strategy}, req.Ingress); err != nil {
 		return nil, err
 	}
 	if err := s.ValidateRetainUpdateModes(ctx, req.BankID, items); err != nil {

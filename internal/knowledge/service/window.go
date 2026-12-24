@@ -40,10 +40,10 @@ type filling struct {
 // withinBudget picks the ranked hits that fit in maxTokens, each text hit with the passages around it. In rank order a
 // text hit comes with one passage a side, or alone if only that fits; a passage is never returned twice, and
 // neither is a second view of one thing. What is left widens the best results, one passage a side at a time.
-func (s *Service) withinBudget(ranked hits, passages map[kb.PassageRef]kb.Passage, maxTokens int, trace *SearchTrace) ([]*ResultItem, error) {
+func (s *Service) withinBudget(ranked hits, passages map[kb.PassageRef]kb.Passage, maxTokens int, trace *SearchTrace) ([]*ResultItem, int, error) {
 	enc, err := s.tokens()
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	f := &filling{
 		enc: enc, passages: passages, maxTokens: maxTokens, trace: trace, costs: map[kb.PassageRef]int{},
@@ -74,7 +74,7 @@ func (s *Service) withinBudget(ranked hits, passages map[kb.PassageRef]kb.Passag
 			trace.Hits[i] = f.outcome(h)
 		}
 	}
-	return f.items, nil
+	return f.items, f.used, nil
 }
 
 func (f *filling) cost(ref kb.PassageRef) int {

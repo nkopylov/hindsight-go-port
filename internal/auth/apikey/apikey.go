@@ -6,6 +6,8 @@ import (
 	"context"
 	"fmt"
 	"strings"
+
+	"github.com/nkopylov/hindsight-go-port/internal/pluginreg"
 )
 
 // The two built-in tenant extensions the port supports.
@@ -20,9 +22,15 @@ const (
 )
 
 // AuthenticationError is a refused caller; the API answers 401 "Authentication failed: <reason>".
-type AuthenticationError struct{ Reason string }
+type AuthenticationError struct {
+	Reason string
+	// Headers are added to the answer of an MCP endpoint.
+	Headers [][2]string
+}
 
 func (e *AuthenticationError) Error() string { return "Authentication failed: " + e.Reason }
+
+func (e *AuthenticationError) AuthHeaders() [][2]string { return e.Headers }
 
 // LoadError is a tenant extension that cannot start; the server refuses to start.
 type LoadError struct{ Msg string }
@@ -35,6 +43,8 @@ type Caller struct {
 	Schema, TenantID, KeyID string
 	// Rights limit the caller to some tags; nil is no limit.
 	Rights *Rights
+	// Data is what a sign-in plugin keeps about the caller for the other plugins.
+	Data any
 }
 
 // Tenant is a schema whose background work this deployment does; ID is "" without users.
@@ -49,7 +59,7 @@ type Authenticator interface {
 // PerUser reports whether a gives every user a schema of their own.
 func PerUser(a Authenticator) bool {
 	switch a.(type) {
-	case *StaticKeys, *Supabase:
+	case *Plugin, *Supabase:
 		return true
 	}
 	return false
@@ -95,13 +105,10 @@ func (k Key) Tenants() []Tenant { return []Tenant{{Schema: k.Schema}} }
 // FromEnv builds the authenticator HINDSIGHT_API_TENANT_EXTENSION selects; schema is
 // HINDSIGHT_API_DATABASE_SCHEMA.
 func FromEnv(environ []string, schema string) (Authenticator, error) {
-	ext := ""
-	for _, kv := range environ {
-		if k, v, ok := strings.Cut(kv, "="); ok && k == envExtension {
-			ext = v
-		}
+	ext, cfg := pluginreg.Settings(environ, pluginreg.Tenant)
+	if constructor := pluginreg.Get(pluginreg.Tenant, ext); constructor != nil {
+		return newPlugin(ext, constructor, cfg)
 	}
-	cfg := collectConfig(environ)
 	switch ext {
 	case "":
 		return None{Schema: schema}, nil
@@ -116,12 +123,6 @@ func FromEnv(environ []string, schema string) (Authenticator, error) {
 				"HINDSIGHT_API_TENANT_API_KEY is required when using ApiKeyTenantExtension"}
 		}
 		return Key{Expected: cfg["api_key"], Schema: schema}, nil
-	case staticKeysExtension[0], staticKeysExtension[1]:
-		s, err := newStaticKeys(cfg)
-		if err != nil {
-			return nil, &LoadError{Msg: "Failed to instantiate extension 'StaticKeysTenantExtension': " + err.Error()}
-		}
-		return s, nil
 	case supabaseExtension[0], supabaseExtension[1]:
 		s, err := newSupabase(cfg)
 		if err != nil {
@@ -143,18 +144,4 @@ func FromEnv(environ []string, schema string) (Authenticator, error) {
 		return k, nil
 	}
 	return nil, fmt.Errorf("unsupported configuration: %s=%s (only %s)", envExtension, ext, APIKeyExtension)
-}
-
-// collectConfig is the extension's config: every HINDSIGHT_API_TENANT_* variable but the
-// extension itself, prefix stripped and lowercased, the later variable winning.
-func collectConfig(environ []string) map[string]string {
-	cfg := map[string]string{}
-	for _, kv := range environ {
-		k, v, ok := strings.Cut(kv, "=")
-		if !ok || !strings.HasPrefix(k, envPrefix) || k == envExtension {
-			continue
-		}
-		cfg[strings.ToLower(k[len(envPrefix):])] = v
-	}
-	return cfg
 }

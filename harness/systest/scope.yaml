@@ -278,8 +278,8 @@
 "tests/test_34_refresh_failure_pause.py::test_a_refresh_failed_by_a_rate_limit_runs_again_on_the_next_consolidation": in_scope
 "tests/test_34_refresh_failure_pause.py::test_a_refresh_failed_by_a_reranker_outage_runs_again_on_the_next_consolidation": in_scope
 "tests/test_34_refresh_failure_pause.py::test_a_refresh_pauses_only_once_its_retries_have_run_out": in_scope
-"tests/test_34b_refresh_publication_rules.py::test_a_refused_page_keeps_the_last_accepted_one": {out_of_scope: DV-09, reason: "the server runs a Python extension class"}
-"tests/test_34b_refresh_publication_rules.py::test_a_redraft_is_told_why_the_first_draft_was_refused": {out_of_scope: DV-09, reason: "the server runs a Python extension class"}
+"tests/test_34b_refresh_publication_rules.py::test_a_refused_page_keeps_the_last_accepted_one": in_scope
+"tests/test_34b_refresh_publication_rules.py::test_a_redraft_is_told_why_the_first_draft_was_refused": in_scope
 "tests/test_35_pages.py::test_a_page_is_backed_by_a_mental_model": in_scope
 "tests/test_35_pages.py::test_the_page_appears_in_the_tree_under_the_name_it_was_given": in_scope
 "tests/test_35_pages.py::test_a_basic_tree_skips_the_staleness_check": in_scope
@@ -509,16 +509,16 @@
 "tests/test_81_source_text_scope.py::test_reflect_cannot_expand_the_rule_into_kates_note": in_scope
 "tests/test_81_source_text_scope.py::test_reflect_expands_the_rule_into_the_note_for_kate": in_scope
 "tests/test_81_source_text_scope.py::test_a_rules_mental_model_cannot_publish_kates_note": in_scope
-"tests/test_82_tag_scoped_access.py::test_the_label_puts_only_the_rule_in_the_shared_scope": {out_of_scope: DV-09, reason: "the server runs a Python extension class"}
-"tests/test_82_tag_scoped_access.py::test_dan_recalls_his_memories_and_the_rule_but_not_kates_note": {out_of_scope: DV-09, reason: "the server runs a Python extension class"}
-"tests/test_82_tag_scoped_access.py::test_dan_cannot_reach_kates_document_by_any_door": {out_of_scope: DV-09, reason: "the server runs a Python extension class"}
-"tests/test_82_tag_scoped_access.py::test_dan_sees_only_the_entities_of_what_he_can_read": {out_of_scope: DV-09, reason: "the server runs a Python extension class"}
-"tests/test_82_tag_scoped_access.py::test_dan_cannot_open_kates_private_memory_by_id": {out_of_scope: DV-09, reason: "the server runs a Python extension class"}
-"tests/test_82_tag_scoped_access.py::test_dan_can_read_the_rule_but_cannot_change_it": {out_of_scope: DV-09, reason: "the server runs a Python extension class"}
-"tests/test_83_bank_scoped_import.py::test_a_bank_scoped_key_imports_only_into_its_own_bank": {out_of_scope: DV-09, reason: "the server runs a Python extension class"}
-"tests/test_84_import_gate.py::test_the_import_gate_refuses_an_archive_by_its_documents": {out_of_scope: DV-09, reason: "the server runs a Python extension class"}
-"tests/test_85_refused_write_keeps_no_attachment.py::test_a_write_scope_refusal_keeps_no_attachment[sync]": {out_of_scope: DV-09, reason: "the server runs a Python extension class"}
-"tests/test_85_refused_write_keeps_no_attachment.py::test_a_write_scope_refusal_keeps_no_attachment[async]": {out_of_scope: DV-09, reason: "the server runs a Python extension class"}
+"tests/test_82_tag_scoped_access.py::test_the_label_puts_only_the_rule_in_the_shared_scope": in_scope
+"tests/test_82_tag_scoped_access.py::test_dan_recalls_his_memories_and_the_rule_but_not_kates_note": in_scope
+"tests/test_82_tag_scoped_access.py::test_dan_cannot_reach_kates_document_by_any_door": in_scope
+"tests/test_82_tag_scoped_access.py::test_dan_sees_only_the_entities_of_what_he_can_read": in_scope
+"tests/test_82_tag_scoped_access.py::test_dan_cannot_open_kates_private_memory_by_id": in_scope
+"tests/test_82_tag_scoped_access.py::test_dan_can_read_the_rule_but_cannot_change_it": in_scope
+"tests/test_83_bank_scoped_import.py::test_a_bank_scoped_key_imports_only_into_its_own_bank": in_scope
+"tests/test_84_import_gate.py::test_the_import_gate_refuses_an_archive_by_its_documents": in_scope
+"tests/test_85_refused_write_keeps_no_attachment.py::test_a_write_scope_refusal_keeps_no_attachment[sync]": in_scope
+"tests/test_85_refused_write_keeps_no_attachment.py::test_a_write_scope_refusal_keeps_no_attachment[async]": in_scope
 "tests/test_86_audit_log_bodies.py::test_the_list_leaves_bodies_out_and_the_entry_has_them": in_scope
 "tests/test_90_multilingual.py::test_chinese_content_is_stored_and_recalled_unmangled": in_scope
 "tests/test_90_multilingual.py::test_chinese_entities_are_recorded_under_their_own_names": in_scope
@@ -560,8 +560,8 @@
 "tests/test_95_model_call_traces.py::test_request_stats_chart_time_in_calls_and_failed_calls": in_scope
 "tests/test_95b_model_call_extension.py::test_every_model_call_reaches_the_extension": {out_of_scope: DV-09, reason: "the server runs a Python extension class"}
 "tests/test_95c_document_delete_traces.py::test_deleting_a_document_deletes_its_request_history": in_scope
-"tests/test_95d_memory_review_extension.py::test_the_extension_drops_and_tags_memories_and_observations": {out_of_scope: DV-09, reason: "the server runs a Python extension class"}
-"tests/test_95d_memory_review_extension.py::test_appending_to_a_document_keeps_the_tags_the_review_gave_its_earlier_memories": {out_of_scope: DV-09, reason: "the server runs a Python extension class"}
+"tests/test_95d_memory_review_extension.py::test_the_extension_drops_and_tags_memories_and_observations": in_scope
+"tests/test_95d_memory_review_extension.py::test_appending_to_a_document_keeps_the_tags_the_review_gave_its_earlier_memories": in_scope
 "tests/test_95e_operation_model_calls.py::test_background_operation_lists_the_model_calls_it_made": in_scope
 "tests/test_95f_metadata_only_traces.py::test_metadata_only_history_keeps_usage_without_content": in_scope
 "tests/test_95g_model_call_full_payload.py::test_list_shows_a_preview_and_get_returns_the_full_call": in_scope

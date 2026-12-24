@@ -17,6 +17,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // DeleteResult counts what a bank delete or clear removed.
@@ -109,7 +110,7 @@ func (s *Service) deleteBank(ctx context.Context, rc *engine.RequestContext, ban
 
 // beginDelete authenticates and refuses knowledge banks, which have their own delete route.
 func (s *Service) beginDelete(ctx context.Context, rc *engine.RequestContext, bankID string) (context.Context, error) {
-	ctx, err := s.e.BankWide(ctx, rc, "delete or clear the bank")
+	ctx, err := s.e.BankWide(ctx, rc, "delete or clear the bank", bankID, plugin.DeleteBank)
 	if err != nil {
 		return ctx, err
 	}

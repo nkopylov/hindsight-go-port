@@ -348,7 +348,7 @@ func (s *Service) reflectCheck(ctx context.Context, rc *engine.RequestContext, b
 	defer cancel()
 	calls := checkMaxLLMCalls
 	return s.Reflect(ctx, reflect.Request{RC: rc, BankID: bankID, Query: query, Context: &context_, Budget: "low",
-		MaxTokens: reflectMaxTokens, ExcludeMentalModels: true, Abstain: true, EvidenceTextOnly: true, MaxLLMCalls: &calls})
+		MaxTokens: reflectMaxTokens, ExcludeMentalModels: true, Abstain: true, EvidenceTextOnly: true, MaxLLMCalls: &calls, SessionCheck: true})
 }
 
 func (s *Service) withConn(ctx context.Context, f func(c *tx.Conn) error) error {

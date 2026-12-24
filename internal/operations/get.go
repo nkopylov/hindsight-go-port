@@ -12,6 +12,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // Child is one sub-batch of a batch parent in a status answer.
@@ -44,7 +45,7 @@ type Status struct {
 // Get reads an operation of the bank. A batch parent comes with its children by sub-batch index,
 // and a pending parent whose children all completed or failed is set to its final state here.
 func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, operationID string, includePayload bool) (*Status, error) {
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, plugin.GetOperationStatus)
 	if err != nil {
 		return nil, err
 	}

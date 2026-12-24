@@ -20,6 +20,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // Reader reads audit_log over the engine's pool.
@@ -70,7 +71,7 @@ func (r *Reader) withConn(ctx context.Context, fn func(*tx.Conn) error) error {
 }
 
 func (r *Reader) requireBank(ctx context.Context, rc *engine.RequestContext, bankID string) (context.Context, error) {
-	ctx, err := r.e.BankWide(ctx, rc, "read the bank's audit log")
+	ctx, err := r.e.BankWide(ctx, rc, "read the bank's audit log", bankID, plugin.GetBankProfile)
 	if err != nil {
 		return ctx, err
 	}

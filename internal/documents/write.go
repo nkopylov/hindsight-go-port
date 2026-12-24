@@ -16,6 +16,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/operations/submit"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // DeleteResult is what a document delete removed.
@@ -29,7 +30,7 @@ type DeleteResult struct {
 // on its facts, then queues consolidation, refreshes of mental models citing the deleted facts,
 // and graph maintenance, in that order.
 func (s *Service) Delete(ctx context.Context, rc *engine.RequestContext, bankID, documentID string) (*DeleteResult, error) {
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, plugin.DeleteDocument)
 	if err != nil {
 		return nil, err
 	}
@@ -173,7 +174,7 @@ type Update struct {
 // Update applies u to the document and its memories; false when there is no document. Memories
 // whose resolved observation scopes move lose their observations and are queued again.
 func (s *Service) Update(ctx context.Context, rc *engine.RequestContext, bankID, documentID string, u Update) (bool, error) {
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, plugin.UpdateDocument)
 	if err != nil {
 		return false, err
 	}
@@ -305,7 +306,7 @@ func (s *Service) Update(ctx context.Context, rc *engine.RequestContext, bankID,
 
 // CheckWrite refuses (404 or 403) a write to a document outside the caller's tags.
 func (s *Service) CheckWrite(ctx context.Context, rc *engine.RequestContext, bankID, documentID string) error {
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, plugin.ReprocessDocument)
 	if err != nil {
 		return err
 	}

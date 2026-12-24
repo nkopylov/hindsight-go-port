@@ -20,6 +20,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 const metaColumns = "id, bank_id, operation, scope, trace_id, span_id, parent_span_id, " +
@@ -130,7 +131,7 @@ func (s *Service) withConn(ctx context.Context, fn func(*tx.Conn) error) error {
 }
 
 func (s *Service) requireBank(ctx context.Context, rc *engine.RequestContext, bankID string) (context.Context, error) {
-	ctx, err := s.e.BankWide(ctx, rc, "read the bank's LLM requests")
+	ctx, err := s.e.BankWide(ctx, rc, "read the bank's LLM requests", bankID, plugin.GetBankProfile)
 	if err != nil {
 		return ctx, err
 	}
@@ -351,7 +352,7 @@ func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, re
 	if !ok {
 		return nil, nil
 	}
-	ctx, err := s.e.BankWide(ctx, rc, "read the bank's LLM requests")
+	ctx, err := s.e.BankWide(ctx, rc, "read the bank's LLM requests", bankID, plugin.GetBankProfile)
 	if err != nil {
 		return nil, err
 	}

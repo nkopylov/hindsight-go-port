@@ -12,11 +12,13 @@ import (
 	"strings"
 
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
+	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/filestore"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apiresp"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/binding"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/errmap"
 	"github.com/nkopylov/hindsight-go-port/internal/transfer"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 func init() { registrars = append(registrars, (*Server).registerTransfer) }
@@ -160,11 +162,11 @@ func documentIDs(b *binding.Bound) []string {
 
 func (s *Server) requireBank(r *http.Request, bankID, what string) error {
 	rc := RequestContext(r)
-	ctx, err := s.d.Engine.BankWide(r.Context(), rc, what)
+	ctx, err := s.d.Engine.BankWide(r.Context(), rc, what, bankID, plugin.GetBankProfile)
 	if err != nil {
 		return err
 	}
-	p, err := s.banks.GetProfile(ctx, rc, bankID)
+	p, err := s.banks.GetProfile(engine.Authorized(ctx), rc, bankID)
 	if err == nil && p == nil {
 		err = errmap.New(http.StatusNotFound, "Bank '"+bankID+"' not found")
 	}

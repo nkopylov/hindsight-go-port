@@ -26,6 +26,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/tags"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 	"github.com/nkopylov/hindsight-go-port/internal/tracing"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // Budget levels and the share of reflect_max_iterations each gets.
@@ -67,6 +68,8 @@ type Request struct {
 	EvidenceTextOnly bool
 	// OperationLabel is "reflect" (empty) or a mental-model refresh label.
 	OperationLabel string
+	// SessionCheck is the check a coding agent's session runs by itself.
+	SessionCheck bool
 	// MaxLLMCalls caps the run's LLM calls (Params.MaxLLMCalls); nil is no cap.
 	MaxLLMCalls *int
 }
@@ -210,11 +213,19 @@ func (s *Service) Reflect(ctx context.Context, req Request) (*ReflectResult, err
 		return nil, &LLMNotAvailableError{Msg: "Reflect requires an LLM provider. Current provider is set to 'none'. " +
 			"Set HINDSIGHT_API_LLM_PROVIDER to a real provider (e.g., openai, anthropic, gemini)."}
 	}
-	ctx, scope, err := e.Scoped(ctx, req.RC)
+	ctx, scope, err := e.Scoped(ctx, req.RC, req.BankID, engine.OwnHook)
 	if err != nil {
 		return nil, err
 	}
 	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	ask := &plugin.ReflectRequest{By: engine.Actor(ctx, req.RC), Bank: req.BankID, Query: query, Budget: req.Budget, Context: agentContext,
+		Operation: plugin.Reflect}
+	if req.SessionCheck {
+		ask.Operation = plugin.SessionCheck
+	}
+	if err := e.Ask(ctx, "reflect", func(v plugin.OperationValidator) error { return v.ValidateReflect(ctx, ask) }); err != nil {
 		return nil, err
 	}
 	bankID := req.BankID
@@ -427,6 +438,10 @@ func (s *Service) Reflect(ctx context.Context, req Request) (*ReflectResult, err
 	}
 	slog.Info(fmt.Sprintf("[REFLECT %s] Complete: %d chars, %d iterations, %d tool calls | total=%dms", reflectID,
 		len([]rune(res.Text)), res.Iterations, res.ToolsCalled, clock.Since(start).Milliseconds()))
+	e.Tell(ctx, "reflect", func(v plugin.OperationValidator) error {
+		return v.OnReflectComplete(ctx, &plugin.ReflectResult{Request: ask, Text: out.Text, InputTokens: int(out.Usage.InputTokens),
+			OutputTokens: int(out.Usage.OutputTokens), TotalTokens: int(out.Usage.TotalTokens)})
+	})
 	return out, nil
 }
 

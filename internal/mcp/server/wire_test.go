@@ -153,10 +153,11 @@ func (e *stubAuthError) Unwrap() error            { return &e.AuthenticationErro
 
 var tenantStub bool
 
-func (b *echoBackend) AuthenticateMCP(_ context.Context, token *string) (string, error) {
+func (b *echoBackend) AuthenticateMCP(_ context.Context, rc *engine.RequestContext) (string, error) {
 	if !tenantStub {
 		return "public", nil
 	}
+	token := rc.APIKey
 	switch {
 	case token == nil:
 		return "", &stubAuthError{apikey.AuthenticationError{Reason: "API key required"}, [][2]string{{"WWW-Authenticate", `Bearer realm="hindsight"`}}}

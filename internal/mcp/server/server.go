@@ -43,9 +43,9 @@ var ProtocolVersions = []string{"2025-11-25", "2025-06-18", "2025-03-26", "2024-
 
 // Backend is the engine work the transport does before a tool runs.
 type Backend interface {
-	// AuthenticateMCP checks the caller's token (nil without one) and returns its tenant schema;
+	// AuthenticateMCP checks the caller and returns its tenant schema;
 	// an *apikey.AuthenticationError refuses the request with 401.
-	AuthenticateMCP(ctx context.Context, token *string) (schema string, err error)
+	AuthenticateMCP(ctx context.Context, rc *engine.RequestContext) (schema string, err error)
 	ResolveAlias(ctx context.Context, rc *engine.RequestContext, bankID string) (string, error)
 	// EnabledTools is the bank's resolved mcp_enabled_tools, nil for every tool.
 	EnabledTools(ctx context.Context, rc *engine.RequestContext, bankID string) ([]string, error)
@@ -82,6 +82,8 @@ type Options struct {
 	Prefix string
 	// AuthToken is the legacy HINDSIGHT_API_MCP_AUTH_TOKEN; when set it replaces tenant auth.
 	AuthToken *string
+	// PassHeaders names the headers a sign-in plugin may see.
+	PassHeaders []string
 	// DefaultBank is HINDSIGHT_MCP_BANK_ID, "default" when empty.
 	DefaultBank string
 	Stateless   bool
@@ -92,6 +94,9 @@ type Options struct {
 	Version string
 	Backend Backend
 	Tools   ToolFunc
+	// Extra are the tools of a plugin, on every endpoint, and ExtraTools runs them.
+	Extra      []catalog.Tool
+	ExtraTools ToolFunc
 	// Audit, when set, logs and audits every tools/call.
 	Audit Auditor
 	// Next serves every path outside the prefix.
@@ -139,6 +144,7 @@ func New(o Options) *Handler {
 			slog.Warn(fmt.Sprintf("MCP enabled-tools allowlist %s matches no built-in tool this endpoint offers; no built-in MCP tools are registered",
 				pyStrList(*o.Catalog.EnabledTools)))
 		}
+		h.tools[ep] = append(h.tools[ep], o.Extra...)
 		srv := h.newServer(ep)
 		h.handlers[ep] = mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return srv },
 			&mcp.StreamableHTTPOptions{Stateless: o.Stateless})
@@ -179,7 +185,8 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 
 	ctx := r.Context()
-	rc := &engine.RequestContext{}
+	headers := apikey.PassHeaders(r.Header, h.o.PassHeaders)
+	rc := &engine.RequestContext{MCP: true, Headers: headers}
 	var schema *string
 	if h.o.AuthToken != nil && *h.o.AuthToken != "" {
 		if token == nil || *token == "" {
@@ -192,7 +199,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		rc.MCPAuthenticated = true
 	} else {
-		s, err := h.o.Backend.AuthenticateMCP(ctx, token)
+		s, err := h.o.Backend.AuthenticateMCP(ctx, &engine.RequestContext{APIKey: token, MCP: true, Headers: headers})
 		if err != nil {
 			var ae *apikey.AuthenticationError
 			if errors.As(err, &ae) {
@@ -223,7 +230,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		bank = h.o.DefaultBank
 	}
 
-	aliasRC := &engine.RequestContext{APIKey: token, MCPAuthenticated: rc.MCPAuthenticated}
+	aliasRC := &engine.RequestContext{APIKey: token, MCP: true, Headers: headers, MCPAuthenticated: rc.MCPAuthenticated}
 	if resolved, err := h.o.Backend.ResolveAlias(ctx, aliasRC, bank); err != nil {
 		var ae *apikey.AuthenticationError
 		if errors.As(err, &ae) {
