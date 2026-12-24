@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
+	"github.com/nkopylov/hindsight-go-port/internal/cloudkey"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/localmodel"
@@ -123,7 +124,7 @@ func newMember(s *config.StaticConfig, c config.RerankMember, enableReranking bo
 		}
 		l := &local{modelName: cmp.Or(c.LocalModel, localmodel.DefaultCrossEncoder), envName: c.EnvName,
 			timeout: seconds(c.LocalTimeout), slots: make(chan struct{}, max(c.LocalMaxConcurrent, 1))}
-		m.Model, m.traced, m.ownRetries, m.modelName = l, true, true, l.modelName
+		m.Model, m.traced, m.modelName = l, true, l.modelName
 		return m, nil
 	case "tei":
 		if deref(c.TeiURL) == "" {
@@ -133,7 +134,7 @@ func newMember(s *config.StaticConfig, c config.RerankMember, enableReranking bo
 		if s.RerankerSendBankAsHeader {
 			t.bankID = bankFromTrace
 		}
-		m.Model, m.traced, m.ownRetries = t, true, true
+		m.Model, m.traced = t, true
 		return m, nil
 	case "cohere":
 		url := deref(c.CohereBaseURL)
@@ -179,10 +180,17 @@ func newMember(s *config.StaticConfig, c config.RerankMember, enableReranking bo
 	case "alibaba":
 		key, keyEnv = c.AlibabaAPIKey, c.EnvName("ALIBABA_API_KEY")
 		client = func(k string) *cohere.Client { return alibabaClient(c, k) }
+	case "typesafe":
+		l, err := newListwise(s, c)
+		if err != nil {
+			return nil, err
+		}
+		m.Model, m.modelName, m.retry = l, l.client.Name, rerankRetry(s)
+		return m, nil
 	case "litellm":
 		return hostedMember(s, m, &hostedModel{name: p, client: litellmClient(c)}), nil
 	case "hindsight":
-		k := remote.CloudKey(c.HindsightAPIKey)
+		k := cloudkey.OrSaved(c.HindsightAPIKey)
 		if k == "" {
 			return nil, fmt.Errorf("%s is required when %s is 'hindsight' (or run `hindsight-admin cloud login`)", c.EnvName("HINDSIGHT_API_KEY"), c.EnvName("PROVIDER"))
 		}
@@ -211,7 +219,7 @@ func newMember(s *config.StaticConfig, c config.RerankMember, enableReranking bo
 		}
 		if enableReranking {
 			return nil, fmt.Errorf("reranker provider '%s' is not available in this build; set %s to local, rrf, tei, siliconflow, cohere, "+
-				"openrouter, zeroentropy, nvidia, hindsight, alibaba, google or litellm, or HINDSIGHT_API_ENABLE_RERANKING=false", p, c.EnvName("PROVIDER"))
+				"openrouter, zeroentropy, nvidia, hindsight, alibaba, google, typesafe or litellm, or HINDSIGHT_API_ENABLE_RERANKING=false", p, c.EnvName("PROVIDER"))
 		}
 		m.Model = unloaded{p}
 		return m, nil
@@ -231,6 +239,10 @@ func hostedMember(s *config.StaticConfig, m *Member, r *hostedModel) *Member {
 		r.client.BankID = bankFromTrace
 	}
 	m.Model, m.traced, m.modelName = r, true, r.client.Model
-	m.retry = remote.NewRetry(s.RerankerMaxRetries, s.RerankerInitialBackoff, s.RerankerMaxBackoff, s.RerankerRetryBudget)
+	m.retry = rerankRetry(s)
 	return m
+}
+
+func rerankRetry(s *config.StaticConfig) *remote.Retry {
+	return new(remote.NewRetry(s.RerankerMaxRetries, s.RerankerInitialBackoff, s.RerankerMaxBackoff, s.RerankerRetryBudget))
 }

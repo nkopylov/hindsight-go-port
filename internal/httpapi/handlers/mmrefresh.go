@@ -7,6 +7,7 @@ import (
 	"net/http"
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
+	"github.com/nkopylov/hindsight-go-port/internal/directives"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/binding"
@@ -64,11 +65,15 @@ func (s *Server) MentalModelRefresh() (*refresh.Service, error) {
 					return refresh.BankConfig{}, err
 				}
 				zone, _ := res.Get("default_timezone").(string)
-				return refresh.BankConfig{EnableObservations: pyval.Truthy(res.Get("enable_observations")), Timezone: zone}, nil
+				return refresh.BankConfig{EnableObservations: pyval.Truthy(res.Get("enable_observations")), Timezone: zone,
+					GateDelta: pyval.Truthy(res.Get("mental_model_delta_use_decision_model"))}, nil
 			},
 			Monotonic: clock.Real{}, Encoding: rs.Encoding, ReflectMaxCompletionTokens: st.ReflectMaxCompletionTokens,
 			Temperature: st.LLMTemperatureMentalModelRefresh, StrictSchema: st.LLMStrictSchemaReflect,
 		},
+	}
+	if dm := e.Decision.Reflect; dm != nil {
+		svc.Deps.Gate = &refresh.Gate{Model: dm, MaxMemories: st.MentalModelDeltaGateMaxMemories, Directives: gateDirectives(rs)}
 	}
 	if provider != nil {
 		svc.StructuredOutput = func(ctx context.Context, content string, schema *pyjson.OrderedMap, id string, maxTokens *int) (reflect.StructuredOutput, error) {
@@ -77,6 +82,12 @@ func (s *Server) MentalModelRefresh() (*refresh.Service, error) {
 	}
 	s.refresh = svc
 	return svc, nil
+}
+
+func gateDirectives(rs *reflect.Service) func(context.Context, refresh.Params, refresh.NewestQuery) ([]reflect.Directive, error) {
+	return func(ctx context.Context, p refresh.Params, q refresh.NewestQuery) ([]reflect.Directive, error) {
+		return rs.ActiveDirectives(ctx, p.RC, p.BankID, directives.ListOptions{Tags: q.Tags, Match: q.TagsMatch, Groups: q.TagGroups, IsolationMode: true})
+	}
 }
 
 type mmRefreshRoutes struct {

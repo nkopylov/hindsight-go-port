@@ -22,7 +22,7 @@ type corpusRow struct {
 
 func mustGet(t testing.TB, name string) *Encoding {
 	t.Helper()
-	e, err := Get(name)
+	e, err := GetModel(name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -156,7 +156,7 @@ func TestGet(t *testing.T) {
 	if a != b {
 		t.Error("Get does not reuse the loaded encoding")
 	}
-	for _, name := range []string{"", "nope", "o200k_harmony", "p50k_base", "r50k_base", "jev", "O200K_BASE"} {
+	for _, name := range []string{"", "nope", "p50k_base", "r50k_base", "jev", "embeddinggemma-2", "O200K_BASE"} {
 		_, err := Get(name)
 		var u *UnknownEncodingError
 		if !errors.As(err, &u) || u.Name != name {
@@ -164,7 +164,7 @@ func TestGet(t *testing.T) {
 		}
 	}
 	_, err := Get("it's")
-	if want := `Unknown tokenizer encoding "it's". Available: o200k_base, cl100k_base.`; err == nil || err.Error() != want {
+	if want := `Unknown tokenizer encoding "it's". Available: o200k_base, cl100k_base, o200k_harmony, qwen3.5, hs-decide-1-flash.`; err == nil || err.Error() != want {
 		t.Errorf("error text = %v, want %s", err, want)
 	}
 }

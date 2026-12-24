@@ -18,7 +18,7 @@ func cfgErr(format string, args ...any) error { return &Error{Msg: fmt.Sprintf(f
 func (c *Config) validate() error {
 	s, b := &c.Static, &c.Bank
 	for _, op := range pyDecisionModelOperations {
-		if err := c.checkDecisionModel(op); err != nil {
+		if _, err := s.DecisionModel(op); err != nil {
 			return err
 		}
 	}
@@ -146,83 +146,6 @@ func (c *Config) validate() error {
 		return cfgErr("%s must be >= 1, got %d", envOperationCleanupBatchSize, s.OperationCleanupBatchSize)
 	}
 	return nil
-}
-
-func (c *Config) decisionSetting(op, name string) *string {
-	s := &c.Static
-	table := map[string]map[string]*string{
-		"recall":        {"provider": s.RecallDecisionModelProvider, "api_key": s.RecallDecisionModelAPIKey, "model": s.RecallDecisionModelModel, "base_url": s.RecallDecisionModelBaseURL},
-		"reflect":       {"provider": s.ReflectDecisionModelProvider, "api_key": s.ReflectDecisionModelAPIKey, "model": s.ReflectDecisionModelModel, "base_url": s.ReflectDecisionModelBaseURL},
-		"consolidation": {"provider": s.ConsolidationDecisionModelProvider, "api_key": s.ConsolidationDecisionModelAPIKey, "model": s.ConsolidationDecisionModelModel, "base_url": s.ConsolidationDecisionModelBaseURL},
-		"":              {"provider": &s.DecisionModelProvider, "api_key": s.DecisionModelAPIKey, "model": s.DecisionModelModel, "base_url": s.DecisionModelBaseURL},
-	}
-	return table[op][name]
-}
-
-// checkDecisionModel keeps the startup errors of a misconfigured decision model; the port never
-// calls one (DV-19).
-func (c *Config) checkDecisionModel(op string) error {
-	s := &c.Static
-	own := c.decisionSetting(op, "provider")
-	provider := pyLower(orStr(own, orStr(&s.DecisionModelProvider, pyDefaultDecisionModelProvider)))
-	if !slices.Contains(pyDecisionModelProviders, provider) {
-		return cfgErr("Unknown decision model provider for %s: %s. Supported: %s", op, pyRepr(provider), strings.Join(pyDecisionModelProviders, ", "))
-	}
-	if provider == "none" || (provider == "hindsight" && op == "recall" && own == nil) {
-		return nil
-	}
-	defaults := pyDecisionModelProviderDefaults[provider]
-	inherits := provider == pyLower(s.DecisionModelProvider)
-	setting := func(name string) *string {
-		v := c.decisionSetting(op, name)
-		if v != nil || !inherits {
-			return v
-		}
-		return c.decisionSetting("", name)
-	}
-	baseURL := orOptStr(setting("base_url"), defaults.BaseURL)
-	var maxReq *int
-	switch {
-	case s.DecisionModelMaxRequestTokens != nil && *s.DecisionModelMaxRequestTokens != 0:
-		maxReq = s.DecisionModelMaxRequestTokens
-	case defaults.DefaultURLFitsRequests && defaults.BaseURL != nil && strings.TrimRight(orStr(baseURL, ""), "/") == *defaults.BaseURL:
-	default:
-		if defaults.MaxRequestTokens != nil && *defaults.MaxRequestTokens != 0 {
-			maxReq = defaults.MaxRequestTokens
-		} else {
-			maxReq = ptr(int(pyDefaultDecisionModelMaxRequestTokens))
-		}
-	}
-	if s.DecisionModelTimeout <= 0 {
-		return cfgErr("%s must be positive, not %s", envDecisionModelTimeout, pyFloatStr(s.DecisionModelTimeout))
-	}
-	if s.DecisionModelMaxConcurrent < 1 {
-		return cfgErr("%s must be at least 1, not %d", envDecisionModelMaxConcurrent, s.DecisionModelMaxConcurrent)
-	}
-	if maxReq != nil && *maxReq < pyMinDecisionModelMaxRequestTokens {
-		return cfgErr("%s must be at least %d, not %d", envDecisionModelMaxRequestTokens, pyMinDecisionModelMaxRequestTokens, *maxReq)
-	}
-	opEnv := func(setting string) string {
-		return "HINDSIGHT_API_" + strings.ToUpper(op) + "_DECISION_MODEL_" + setting
-	}
-	if k := setting("api_key"); k == nil || *k == "" {
-		if provider == "hindsight" {
-			return cfgErr("The hindsight decision model needs a key: run `hindsight-admin cloud login`, or set HINDSIGHT_API_DECISION_MODEL_API_KEY (or %s)", opEnv("API_KEY"))
-		}
-		return cfgErr("HINDSIGHT_API_DECISION_MODEL_API_KEY (or %s) is required when the %s decision model provider is %s", opEnv("API_KEY"), op, pyRepr(provider))
-	}
-	if baseURL == nil || *baseURL == "" {
-		return cfgErr("HINDSIGHT_API_DECISION_MODEL_BASE_URL (or %s) is required when the %s decision model provider is %s", opEnv("BASE_URL"), op, pyRepr(provider))
-	}
-	return nil
-}
-
-type decisionProviderDefaults struct {
-	Model                  string
-	BaseURL                *string
-	Tokenizer              *string
-	MaxRequestTokens       *int
-	DefaultURLFitsRequests bool
 }
 
 var (

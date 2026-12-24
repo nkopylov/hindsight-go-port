@@ -2,6 +2,8 @@ package pipeline
 
 import (
 	"context"
+	"encoding/json"
+	"log/slog"
 	"slices"
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
@@ -22,6 +24,7 @@ type Enrichment interface {
 	RecallObservationSources(ctx context.Context, c *tx.Conn, observationIDs []string) ([]budget.ObservationSources, error)
 	RecallSourceFacts(ctx context.Context, c *tx.Conn, bankID string, unitIDs []string) (map[string]*recall.RetrievalResult, error)
 	RecallEntityMap(ctx context.Context, c *tx.Conn, unitIDs []string) (map[string][]pg.RecallEntity, error)
+	UnitEmbeddings(ctx context.Context, c *tx.Conn, bankID string, unitIDs []string) ([]pg.Record, error)
 }
 
 // EntityState is one entry of the response's entities map.
@@ -37,6 +40,34 @@ func withConn(ctx context.Context, p *pool.Pool, fn func(c *tx.Conn) error) erro
 	}
 	defer c.Release()
 	return fn(c.Conn)
+}
+
+// embeddings are the stored embeddings of ids; nil, when there are none or the read fails, makes dedup compare every pair.
+func (s *Service) embeddings(ctx context.Context, bankID string, ids []string) map[string][]float32 {
+	var rows []pg.Record
+	err := withConn(ctx, s.d.Pool, func(c *tx.Conn) (err error) {
+		rows, err = s.d.Enrich.UnitEmbeddings(ctx, c, bankID, ids)
+		return err
+	})
+	out := make(map[string][]float32, len(rows))
+	for _, r := range rows {
+		id, _ := r.Get("id").(string)
+		if text, ok := r.Get("embedding").(string); ok && err == nil {
+			var v []float32
+			err = json.Unmarshal([]byte(text), &v)
+			out[id] = v
+		}
+	}
+	if err != nil {
+		if ctx.Err() == nil {
+			slog.WarnContext(ctx, "recall dedup: embeddings unavailable, asking every pair", "error", err)
+		}
+		return nil
+	}
+	if len(out) == 0 {
+		return nil
+	}
+	return out
 }
 
 func isRawType(ft string) bool { return ft == "world" || ft == "experience" }

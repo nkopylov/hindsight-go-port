@@ -59,8 +59,7 @@ What these numbers mean:
 The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/deviations.md).
 
 - **Not ported:** the `llamacpp` provider (a chat model inside the
-  server process); Oracle and other non-Postgres backends, and Postgres extensions other than pgvector; the LLM provider LiteLLM; the decision
-  model. Every HTTP route of Hindsight is there ([`docs/routes.tsv`](docs/routes.tsv)).
+  server process); Oracle and other non-Postgres backends, and Postgres extensions other than pgvector; the LLM provider LiteLLM. Every HTTP route of Hindsight is there ([`docs/routes.tsv`](docs/routes.tsv)).
 - **Extensions are compiled in.** Hindsight loads Python classes; here
   [your own code is a Go package](docs/plugins.md) in your own build of the server, and a skill for coding agents helps to
   port a Python class. Ready in the ordinary server: one API key, [a key per
@@ -88,10 +87,12 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
   with [Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference) and the `tei` providers.
   The hosted providers work too ([the list](docs/getting-started.md#hosted-embeddings-and-rerankers)); those added in
   v0.6.0 were not tried on the live services. Not ported: the
-  embeddings `onnx` and `litellm-sdk`, the rerankers `flashrank`, `onnx`, `jina-mlx`, `typesafe` and
+  embeddings `onnx` and `litellm-sdk`, the rerankers `flashrank`, `onnx`, `jina-mlx` and
   `litellm-sdk`.
+- **Decision model.** All five providers and every operation work ([how](docs/getting-started.md#a-decision-model)). They
+  were compared with Hindsight's own code against scripted answers, not on the live services.
 - **Configuration** is the original's, `.env` file included. Settings of features that are not ported have no effect:
-  for example the decision model. The server and
+  for example a custom file store. The server and
   `check-config` name the ones you have set.
   [The list](docs/migrate-from-hindsight.md#settings-that-are-ignored).
 - **Schema.** A database from Hindsight 1.3.0 to 1.3.2 is migrated on start to the schema of 1.3.3 to 1.4.1 (one

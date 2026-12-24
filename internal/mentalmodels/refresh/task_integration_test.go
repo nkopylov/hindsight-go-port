@@ -531,3 +531,35 @@ func TestDeltaRefreshKeepsAWriteThatCommitsOutOfOrder(t *testing.T) {
 		t.Fatal(stale, err)
 	}
 }
+
+// The gate's read: the watermark's scope and window, oldest first, capped.
+func TestStoreListsNewMemoriesInThePageScope(t *testing.T) {
+	f := newTaskFixture(t)
+	now := clock.Real{}.Now().UTC().Truncate(time.Second)
+	since := now.Add(-time.Hour)
+	for _, m := range []struct {
+		text, factType, tag string
+		minutes             int
+	}{
+		{"before the window", "world", "a", 120}, {"on the lower bound", "world", "a", 60}, {"oldest in window", "world", "a", 50},
+		{"newer in window", "experience", "a", 40}, {"wrong tag", "world", "b", 30}, {"observation", "observation", "a", 20},
+		{"newest in window", "world", "a", 10},
+	} {
+		f.exec(t, "INSERT INTO memory_units (id, bank_id, text, fact_type, tags, created_at, updated_at) VALUES ($1, $2, $3, $4, ARRAY[$5]::varchar[], $6, $6)",
+			ids.NewUUID().String(), f.bank, m.text, m.factType, m.tag, now.Add(-time.Duration(m.minutes)*time.Minute))
+	}
+	for limit, want := range map[int]string{10: "oldest in window, newer in window, newest in window", 2: "oldest in window, newer in window"} {
+		found, err := f.svc.Deps.Store.MemoriesUpdatedBetween(f.ctx, f.bank, NewestQuery{Until: now, Since: &since,
+			FactTypes: []string{"world", "experience"}, Tags: []string{"a"}, TagsMatch: "any_strict"}, limit)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got []string
+		for _, m := range found {
+			got = append(got, m.Text)
+		}
+		if strings.Join(got, ", ") != want {
+			t.Errorf("limit %d: %v", limit, got)
+		}
+	}
+}

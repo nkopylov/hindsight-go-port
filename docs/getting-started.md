@@ -416,6 +416,37 @@ vectors are not byte-equal to the original's sentence-transformers ones. On 7 te
 was 1.7e-7 and the lowest cosine similarity 0.99999998. In one test, the port with TEI recalled from such a
 database in the same order as 1.3.0 for 6 of 6 queries ([report](reports/tei-providers.md)).
 
+### A decision model
+
+A decision model answers small questions, such as "would this memory help?", much faster than a chat model. It is
+optional. With one, recall ranks its results with it, and consolidation, reflect and page refreshes need fewer calls to
+the chat model. Choose a provider and give it a key:
+
+```sh
+HINDSIGHT_API_DECISION_MODEL_PROVIDER=typesafe
+HINDSIGHT_API_DECISION_MODEL_API_KEY=...
+```
+
+| Provider | Default model | Note |
+|---|---|---|
+| `hindsight` | `hs-decide-1-flash` | instead of a key, you can sign in with `hindsight-admin cloud login`; the model can also run on your own GPU (set `DECISION_MODEL_BASE_URL`; see "Run it yourself" in Hindsight's page on decision models) |
+| `typesafe` | `jev-latest` | |
+| `cloudflare` | `clef` | needs `DECISION_MODEL_BASE_URL` |
+| `openai` | `gpt-6-luna` | |
+| `gemini` | `gemini-decision-1` | uses `HINDSIGHT_API_LLM_API_KEY` if your chat model is on `gemini` too |
+
+- **If it is down,** consolidation, reflect and page refreshes go on without it. A recall fails, unless you set
+  `HINDSIGHT_API_RECALL_DECISION_MODEL_FALLBACK=true`: then your usual reranker ranks it.
+- **Not for every operation.** `HINDSIGHT_API_RECALL_DECISION_MODEL_PROVIDER=none` keeps recall on the reranker; the same
+  works with `CONSOLIDATION` and with `REFLECT`, which covers page refreshes too. For one bank, set
+  `consolidation_use_decision_model`, `reflect_use_decision_model`, `mental_model_refresh_use_decision_model` or
+  `mental_model_delta_use_decision_model` to `false` in the bank's settings.
+- **Fewer results in recall.** `HINDSIGHT_API_RECALL_DECISION_MODEL_PRUNE=true` drops memories that are no help,
+  `HINDSIGHT_API_RECALL_DECISION_MODEL_DEDUP=true` drops repeats. A request can choose for itself with `rerank.prune` and
+  `rerank.dedup`.
+- **How this was tested.** Requests, answers and failures were compared with Hindsight's own code against scripted
+  answers, **not** on the live services.
+
 ### Several chat models
 
 An operation can have more than one chat model: a second one for when the first fails, or several that share the
@@ -946,8 +977,7 @@ inside the server add about 0.6 GB. Large files need more for a while: see [Know
 
 ## What is different from Hindsight
 
-The port serves the same API but leaves out some features, such as the decision model and
-non-Postgres backends. The short list is in the README's
+The port serves the same API but leaves out some features, such as non-Postgres backends. The short list is in the README's
 [Differences from Hindsight](../README.md#differences-from-hindsight), and every behaviour difference is in
 [`deviations.md`](deviations.md). If you find a difference that is not listed there, open an issue with the
 "Differs from Hindsight" template.

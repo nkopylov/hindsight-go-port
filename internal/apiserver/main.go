@@ -33,6 +33,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/pg0"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/db/schema"
+	"github.com/nkopylov/hindsight-go-port/internal/decision"
 	"github.com/nkopylov/hindsight-go-port/internal/dotenv"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
@@ -254,6 +255,7 @@ func run(args, environ []string, stderr io.Writer) int {
 	probeTrace := llmtrace.NewRecorder(&cfg.Static, func() *pool.Pool { return eng.Pool }, eng.Names, clk)
 	defer agentcli.Shutdown()
 	cfg.Routes.Log()
+	eng.Decision.Log()
 	providers.VerifyStartup(ctx, cfg, clk, probeTrace)
 
 	srv, err := handlers.New(handlers.Deps{Engine: eng, Config: cfg, Metrics: reg, Started: started, Embeddings: emb, Reranker: ce,
@@ -542,6 +544,10 @@ func startEngine(ctx context.Context, cfg *config.Config, environ []string, auth
 			return nil, nil, nil, nil, err
 		}
 	}
+	dm, err := decision.FromConfig(s)
+	if err != nil {
+		return nil, nil, nil, nil, err
+	}
 	timeout := time.Duration(s.ModelInitTimeout * float64(time.Second))
 	ictx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
@@ -567,7 +573,7 @@ func startEngine(ctx context.Context, cfg *config.Config, environ []string, auth
 	}()
 	go func() {
 		defer wg.Done()
-		if ce, ceErr = rerank.FromConfig(s, cfg.Bank.EnableReranking); ceErr == nil {
+		if ce, ceErr = rerank.ForRecall(s, cfg.Bank.EnableReranking, dm.Recall); ceErr == nil {
 			ceErr = ce.Initialize(ictx)
 		}
 	}()
@@ -633,6 +639,7 @@ func startEngine(ctx context.Context, cfg *config.Config, environ []string, auth
 	if replica != nil {
 		eng.ReadPool = replica
 	}
+	eng.Decision = dm
 	eng.Provision = func(ctx context.Context, name string) error {
 		o := opts
 		o.Schemas, o.RunMigrations = []string{name}, true

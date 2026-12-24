@@ -6,7 +6,6 @@ Hindsight 1.4.1 is there except the 5 that Hindsight itself has removed, and 14 
 
 | Left | Effort, ad |
 |---|---|
-| Decision model, with the reranker `typesafe` | 6–9 |
 | Other Postgres extensions, and vector indexes on demand | 7.5–12.5 |
 | Chinese rules of the optional date analyzer | 3–4 |
 | Windows | 2–4 |
@@ -59,7 +58,7 @@ done here before, low means a dependency or a quality question is open.
 | **`local` embeddings and reranker** | ≈2,200 / 10 / 117 | the upstream default; done on 2026-12-21 for the two default models ([report](../reports/local-models.md)) | 4–7 for the two default models | medium |
 | **Web UI and all-in-one image** | ≈60,900 lines of TypeScript | no UI, no database in the image | 2–4 to *run* upstream's UI beside the port | medium |
 | Ollama native API | ≈300 / 4 / 14 | done, with images since 0.7.0 | – | – |
-| Other embeddings and rerankers | ≈100–265 each | done, checked against recorded requests, not the live services (DV-23, P5-DV-19). Left: embeddings `onnx`, `litellm-sdk`; rerankers `typesafe` (with the decision model), `flashrank`, `onnx`, `jina-mlx`, `litellm-sdk` | – | – |
+| Other embeddings and rerankers | ≈100–265 each | done, checked against recorded requests, not the live services (DV-23, P5-DV-19). Left: embeddings `onnx`, `litellm-sdk`; rerankers `flashrank`, `onnx`, `jina-mlx`, `litellm-sdk` | – | – |
 | Export, import, clone | ≈6,500 / 9 / 115 | done in 0.7.0 (DV-63) | – | – |
 | Attachments and images to the model | ≈2,300 / 30 / 262 (with conversion) | done in 0.7.0 | – | – |
 | File upload and conversion | ≈1,900 (tests above) | done in 0.7.0 (DV-64) | – | – |
@@ -72,7 +71,7 @@ done here before, low means a dependency or a quality question is open.
 | Admin commands | ≈2,550 / 8 / 89 | `run-db-migration`, `repair-bank`, `rename-bank`, `reembed` done in 0.5.0 (`docs/reports/admin-commands.md`); `repair-knowledge-bank` in 0.8.0, the logins in 0.9.0 (DV-OA2) | — | — |
 | Knowledge banks: text, Office, PDF, images | 8,446 + ≈360 shared / 10 / 258 (whole feature) | done in 0.8.0 (DV-66 to DV-69). Left: the `local` embedder (EmbeddingGemma 2) | – | – |
 | – audio and video | (same) | done in 0.10.0 with the `ffmpeg` of the server (DV-KM1) | – | – |
-| Decision model | ≈1,690 / 9 / 202 | off by default (`none`) | 6–9 | medium |
+| Decision model, with the reranker `typesafe` | ≈1,690 / 9 / 202 | done; off by default (`none`); not tried on the live services | – | – |
 | Batch API | ≈820 / 8 / 82 | done in 0.9.0 (DV-BA1), checked against a fake provider | – | – |
 | Other Postgres extensions | ≈1,160 / 6 / 123 | vchord, pgvectorscale, ScaNN; pg_search, pg_textsearch, pgroonga | 6–10 | medium |
 | Lazy vector indexes | part of the row above | `vector_index_maintenance`; off by default | 1.5–2.5 | medium |
@@ -124,7 +123,7 @@ that change without notice.
 | File conversion | PDF, DOCX, PPTX, XLSX readers; static | compare extracted text by similarity | no | markitdown has no Go equal: the text, and so the facts, will differ |
 | Tracing | OpenTelemetry for Go; static | compare spans of one workload | no | low |
 | Knowledge banks | PDF: pdfium has a WebAssembly mode without CGO. Audio and video: the `ffmpeg` program of the server | ≈25 excluded system tests, dumps, MCP comparison | cents, if a hosted embedder is used | upstream still changes this area most |
-| Decision model, Batch API | extra tokenizers for the first | fakes; ≈23 excluded system tests for the decision model | one small live batch | low use |
+| Batch API | – | fakes | one small live batch | low use |
 | Postgres extensions | none | schema dumps per extension image | no | every upstream migration must then be tested on each |
 | Oracle | a pure-Go driver exists; static | a second database in every gate | no | doubles the SQL surface |
 | Windows | none; `pg0` needs its own build | a Windows CI machine | no | no Windows machine in CI |
@@ -174,7 +173,7 @@ by a handful.
 
 **Rows that need a feature:** attachments P5-DV-6, P5-DV-23, DV-41, DV-44, P2-DV-6,
 P2-DV-27, P3-D14, P3-D17, DV4-7; lazy indexes DV-52; export and import FC5-4; providers DV-49, P5-DV-22; Ollama P2-DV-11, DV-L5C; embeddings and rerankers DV-23, P3-D8, P5-DV-19;
-decision model P5-DV-13, DV-L4M2, P3-D16; Batch API P2-DV-5; tracing DV-51, DV-L5A; metrics DV-11,
+decision model DV-DM1 to DV-DM5; Batch API P2-DV-5; tracing DV-51, DV-L5A; metrics DV-11,
 DV4-11; Postgres and other extensions DV-09, P5-DV-15, DV-S1, DV-S3, DV-B1, P2-DV-30; admin commands DV6-16; old
 schemas DV-01; Chinese dates P3-D2.
 
@@ -222,7 +221,7 @@ sessions, pages and recall, which are ported.
 | **0. Now** | 1.4.0; the useful cheap rows | 5–8 | the port is a release behind; ignored settings are the worst surprise for a new user |
 | **1. Drop-in for the default install** | `local` models; upstream's UI in Compose and an all-in-one image; Ollama native | 8–14 | today the documented first command cannot be repeated with the port |
 | **2. On by default or widely documented** | export/import/clone; attachments and file conversion; tracing; admin commands | 50–76 | one feature at a time, each a release; start with export/import (backup, moving banks) |
-| **3. When someone asks** | the decision model; Batch API; subscription logins; `llamacpp`; Postgres extensions and lazy indexes; S3 storage; read replica, password rotation, Entra, workload identity; Windows; Chinese dates; the remaining cheap rows | 65–105 | large or narrow, and checking them needs accounts or machines we do not have |
+| **3. When someone asks** | the decision model (done); Batch API; subscription logins; `llamacpp`; Postgres extensions and lazy indexes; S3 storage; read replica, password rotation, Entra, workload identity; Windows; Chinese dates; the remaining cheap rows | 65–105 | large or narrow, and checking them needs accounts or machines we do not have |
 | **Skip for good** | see below | 45–65 or more saved | |
 
 **Stop after tier 1 and look at what users report.** Tiers 0 and 1 are about a tenth of the full work and remove the

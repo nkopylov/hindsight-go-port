@@ -1,4 +1,4 @@
-package remote
+package cloudkey
 
 import (
 	"os"
@@ -6,11 +6,11 @@ import (
 	"testing"
 )
 
-func TestCloudKey(t *testing.T) {
+func TestOrSaved(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	own := "own"
-	if got := CloudKey(nil); got != "" {
+	if got := OrSaved(nil); got != "" {
 		t.Errorf("without a file: %q", got)
 	}
 	dir := filepath.Join(home, ".hindsight", "cloud")
@@ -21,10 +21,10 @@ func TestCloudKey(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(dir, "credentials.json"), []byte(text), 0o600); err != nil {
 			t.Fatal(err)
 		}
-		if got := CloudKey(nil); got != want {
+		if got := OrSaved(nil); got != want {
 			t.Errorf("%s: %q, want %q", text, got, want)
 		}
-		if got := CloudKey(&own); got != own {
+		if got := OrSaved(&own); got != own {
 			t.Errorf("own key: %q", got)
 		}
 	}

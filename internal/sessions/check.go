@@ -89,7 +89,7 @@ func traceSteps(r *reflect.ReflectResult) []apiresp.TraceStep {
 	}
 	for _, c := range r.LLMTrace {
 		t := apiresp.TraceStep{Kind: c.Scope, Ms: int(c.DurationMS)}
-		if !strings.HasSuffix(c.Scope, "_err") {
+		if !strings.HasPrefix(c.Scope, "decision") && !strings.HasSuffix(c.Scope, "_err") {
 			in, out := int(c.InputTokens), int(c.OutputTokens)
 			t.InputTokens, t.OutputTokens = &in, &out
 		}

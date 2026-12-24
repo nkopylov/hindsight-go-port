@@ -1,14 +1,20 @@
 package tokenizer
 
 import (
+	"slices"
 	"sync"
 	"unicode"
 	"unicode/utf8"
 )
 
-// The splitters cut text into the pieces the two vocabularies' patterns match (split_test.go has the
+// The splitters cut text into the pieces the vocabularies' patterns match (split_test.go has the
 // patterns), without a regular-expression engine: a pattern's backtracking is worked out per case.
-var splitters = map[string]func(s string, i int) int{"o200k_base": splitO200k, "cl100k_base": splitCl100k}
+var splitters = map[string]func(s string, i int) int{
+	"o200k_base": splitO200k, "o200k_harmony": splitO200k, "cl100k_base": splitCl100k,
+	Jev:                 func(s string, i int) int { return splitWords(classes(), s, i, 1) },
+	"qwen3.5":           func(s string, i int) int { return splitWords(qwenClasses(), s, i, 1) },
+	"hs-decide-1-flash": func(s string, i int) int { return splitWords(hsDecideClasses(), s, i, 1) },
+}
 
 const (
 	clsLower  uint8 = 1 << iota // Ll
@@ -56,6 +62,34 @@ var classes = sync.OnceValue(func() []uint8 {
 	for _, s := range standIns {
 		for x := s.lo; x <= s.hi; x++ {
 			t[x] = t[s.rep]
+		}
+	}
+	return t
+})
+
+// qwenUnassigned are the code points of Unicode 17, which Qwen's tokenizer does not know.
+var qwenUnassigned = [][2]rune{
+	{0x088F, 0x088F}, {0x0C5C, 0x0C5C}, {0x0CDC, 0x0CDC}, {0x1ACF, 0x1ADD}, {0x1AE0, 0x1AEB}, {0xA7CE, 0xA7CF},
+	{0xA7D2, 0xA7D2}, {0xA7D4, 0xA7D4}, {0xA7F1, 0xA7F1}, {0x10940, 0x10959}, {0x10EC5, 0x10EC7}, {0x10EFA, 0x10EFB},
+	{0x11B60, 0x11B67}, {0x11DB0, 0x11DDB}, {0x11DE0, 0x11DE9}, {0x16EA0, 0x16EB8}, {0x16EBB, 0x16ED3},
+	{0x16FF2, 0x16FF6}, {0x187F8, 0x187FF}, {0x18D09, 0x18D1E}, {0x18D80, 0x18DF2}, {0x1E6C0, 0x1E6DE},
+	{0x1E6E0, 0x1E6F5}, {0x1E6FE, 0x1E6FF}, {0x2B73A, 0x2B73F}, {0x2CEA2, 0x2CEAD}, {0x323B0, 0x33479},
+}
+
+var qwenClasses = sync.OnceValue(func() []uint8 {
+	t := slices.Clone(classes())
+	for _, r := range qwenUnassigned {
+		clear(t[r[0] : r[1]+1])
+	}
+	return t
+})
+
+// hsDecideClasses is qwenClasses with the combining marks among the letters.
+var hsDecideClasses = sync.OnceValue(func() []uint8 {
+	t := slices.Clone(qwenClasses())
+	for i, c := range t {
+		if c&clsMark != 0 {
+			t[i] |= clsCommon
 		}
 	}
 	return t
@@ -119,7 +153,7 @@ func splitO200k(s string, i int) int {
 	if end, _ := word(t, s, i); end > i {
 		return contraction(s, end)
 	}
-	return splitRest(t, s, i, k, w, true)
+	return splitRest(t, s, i, k, w, 3, true)
 }
 
 // word matches the letters of the first alternative, [head]*[tail]+, else of the second, [head]+[tail]*,
@@ -145,8 +179,9 @@ func word(t []uint8, s string, i int) (end int, first bool) {
 	return p, false
 }
 
-func splitCl100k(s string, i int) int {
-	t := classes()
+func splitCl100k(s string, i int) int { return splitWords(classes(), s, i, 3) }
+
+func splitWords(t []uint8, s string, i, digits int) int {
 	if end := contraction(s, i); end > i {
 		return end
 	}
@@ -159,15 +194,15 @@ func splitCl100k(s string, i int) int {
 	if k&clsLetter != 0 {
 		return run(t, s, i, clsLetter)
 	}
-	return splitRest(t, s, i, k, w, false)
+	return splitRest(t, s, i, k, w, digits, false)
 }
 
-// splitRest matches the alternatives after the words: \p{N}{1,3}, ` ?[^\s\p{L}\p{N}]+[\r\n]*` (with / among
+// splitRest matches the alternatives after the words: \p{N}{1,digits}, ` ?[^\s\p{L}\p{N}]+[\r\n]*` (with / among
 // the trailing characters when slash is set), \s*[\r\n]+, \s+(?!\S) and \s+.
-func splitRest(t []uint8, s string, i int, k uint8, w int, slash bool) int {
+func splitRest(t []uint8, s string, i int, k uint8, w, digits int, slash bool) int {
 	if k&clsNumber != 0 {
 		i += w
-		for range 2 {
+		for range digits - 1 {
 			k, w = class(t, s, i)
 			if k&clsNumber == 0 {
 				break

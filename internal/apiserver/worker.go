@@ -367,6 +367,7 @@ func runWorker(args, environ []string, stdout, stderr io.Writer) int {
 	probeTrace := llmtrace.NewRecorder(&cfg.Static, func() *pool.Pool { return eng.Pool }, eng.Names, clk)
 	defer agentcli.Shutdown()
 	cfg.Routes.Log()
+	eng.Decision.Log()
 	providers.VerifyStartup(ctx, cfg, clk, probeTrace)
 	metrics.SetDefault(reg) // after the check call, which the original's worker does not count
 	_, _ = fmt.Fprintf(stdout, "Database connected: %s\n", cfg.Static.DatabaseURL)

@@ -79,7 +79,7 @@ behaviour inside and takes the same settings.
       class: sign-in, the choice of the model, memory defense, checks of operations, HTTP routes and MCP tools
       ([how](docs/plugins.md)).
 - [x] A skill for coding agents that rewrites a Python extension as a plugin, moves its tests and compares both.
-- [ ] The decision model, with the reranker `typesafe`.
+- [x] The decision model, with the reranker `typesafe` ([how](docs/getting-started.md#a-decision-model)).
 - [x] A read replica for recall, a database password that changes while the server runs, sign-in with Azure Entra and
       Anthropic workload identity, and prompt caching for Gemini.
 

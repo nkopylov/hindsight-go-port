@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 	"maps"
+	"net/http/httptest"
 	"net/url"
 	"os"
 	"slices"
@@ -20,9 +21,12 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/dbtest"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
+	"github.com/nkopylov/hindsight-go-port/internal/decision"
+	"github.com/nkopylov/hindsight-go-port/internal/decision/decisiontest"
 	"github.com/nkopylov/hindsight-go-port/internal/recall"
 	"github.com/nkopylov/hindsight-go-port/internal/recall/budget"
 	"github.com/nkopylov/hindsight-go-port/internal/recall/pipeline"
+	"github.com/nkopylov/hindsight-go-port/internal/rerank"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
 	"github.com/nkopylov/hindsight-go-port/internal/tags"
 )
@@ -86,6 +90,10 @@ func (w *whereStore) RecallEntityMap(ctx context.Context, c *tx.Conn, _ []string
 	return nil, w.note(ctx, c, "entities")
 }
 
+func (w *whereStore) UnitEmbeddings(ctx context.Context, c *tx.Conn, _ string, _ []string) ([]pg.Record, error) {
+	return nil, w.note(ctx, c, "embeddings for dedup")
+}
+
 // twoDatabases are URLs of an empty main database and an empty stand-in for its replica.
 func twoDatabases(t *testing.T) (primary, replica string) {
 	t.Helper()
@@ -132,13 +140,22 @@ func TestRecallReadsFromTheReplica(t *testing.T) {
 		t.Errorf("replica pool %d to %d, want 1 to 3", read.MinSize(), read.Stat().MaxConns())
 	}
 	store := &whereStore{where: map[string]string{}}
+	endpoint := &decisiontest.Endpoint{}
+	endpoint.Start("m", decisiontest.Script{})
+	srv := httptest.NewServer(endpoint)
+	defer srv.Close()
+	model, err := decision.New(&cfg.Static, &config.DecisionModel{Provider: "typesafe", Model: "m", APIKey: "k", BaseURL: srv.URL, Timeout: 10, MaxConcurrent: 4})
+	if err != nil {
+		t.Fatal(err)
+	}
 	h := newHarness(t, func(d *pipeline.Deps) {
+		d.Reranker = &rerank.CrossEncoder{Decision: model}
 		d.Pool, d.ReadPool = open(pool.Options{URL: primary, MinSize: 1, MaxSize: 3}), read
 		d.Memories, d.Enrich = store, store
 	})
-	prefer := true
+	yes := true
 	_, err = h.svc.Recall(context.Background(), pipeline.Request{BankID: "b", Query: "alpha", Budget: "mid", MaxTokens: 4096,
-		FactTypes: []string{"world", "observation"}, PreferObservations: &prefer, Tags: []string{"x"}, TagsMatch: tags.Match("any"),
+		FactTypes: []string{"world", "observation"}, PreferObservations: &yes, Dedup: &yes, Tags: []string{"x"}, TagsMatch: tags.Match("any"),
 		IncludeChunks: true, MaxChunkTokens: 100, IncludeEntities: true, MaxEntityTokens: 100,
 		IncludeSourceFacts: true, MaxSourceFactsTokens: 100, MaxSourceFactsTokensPerObservation: -1})
 	if err != nil {
@@ -150,7 +167,7 @@ func TestRecallReadsFromTheReplica(t *testing.T) {
 		byKind[kind] = append(byKind[kind], name)
 	}
 	want := map[string][]string{
-		"primary": {"document tags", "observation sources to drop"},
+		"primary": {"document tags", "embeddings for dedup", "observation sources to drop"},
 		"replica": {"arms", "chunks", "entities", "observation chunks", "observation sources", "source facts"},
 	}
 	if !maps.EqualFunc(byKind, want, slices.Equal) {

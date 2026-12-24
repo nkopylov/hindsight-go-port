@@ -11,6 +11,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/consolidation/core"
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
+	"github.com/nkopylov/hindsight-go-port/internal/decision"
 	"github.com/nkopylov/hindsight-go-port/internal/documents/history"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
@@ -77,7 +78,9 @@ type Pass struct {
 	Embed         Embedder
 	Recall        func(ctx context.Context, r pipeline.Request) (*pipeline.Result, error)
 	Probe         ProbeFunc
-	Store         PrepareStore
+	// Decision settles restatements and chatter before the LLM; nil leaves every fact to it.
+	Decision *decision.Model
+	Store    PrepareStore
 	// Acquire lends a connection outside any transaction.
 	Acquire func(ctx context.Context) (*tx.Conn, func(), error)
 	// Sleep waits between LLM attempts; nil sleeps on the context.
@@ -140,6 +143,7 @@ type Prepared struct {
 	Pool             []*recall.RetrievalResult
 	LLM              *BatchLLMResult
 	HonoredSkips     []string
+	Triage           *Triage
 	Deletes          []PreparedDelete
 	Updates          []*PreparedUpdate
 	Creates          []*PreparedCreate
@@ -293,7 +297,14 @@ func (p *Pass) Prepare(ctx context.Context, memories []Memory, obsTagsOverride [
 	}
 
 	closest := make(map[string][]string, len(memories))
-	batch := make([]BatchMemory, len(memories))
+	out.Triage = &Triage{}
+	if p.Decision != nil && cfg.UseDecisionModel && len(memories) > 0 {
+		mission := cfg.Scope.ObservationsMission != nil && pyfmt.Strip(*cfg.Scope.ObservationsMission) != ""
+		if out.Triage, err = triage(ctx, p.Decision, memories, recalls, mission); err != nil {
+			return nil, err
+		}
+	}
+	batch := make([]BatchMemory, 0, len(memories))
 	for i, m := range memories {
 		ids := []string{}
 		for k, f := range recalls[i].Facts {
@@ -303,9 +314,11 @@ func (p *Pass) Prepare(ctx context.Context, memories []Memory, obsTagsOverride [
 			ids = append(ids, f.ID)
 		}
 		closest[m.ID] = ids
-		batch[i] = BatchMemory{ID: m.ID, Text: m.Text, Times: m.times()}
+		if !out.Triage.settled(m.ID) {
+			batch = append(batch, BatchMemory{ID: m.ID, Text: m.Text, Times: m.times()})
+		}
 	}
-	if len(memories) > 0 {
+	if len(batch) > 0 {
 		b := &Batcher{LLM: p.LLM, Config: cfg, Sleep: p.Sleep}
 		llmStart := clock.MonoNow()
 		if p.consolidate != nil {
@@ -319,7 +332,7 @@ func (p *Pass) Prepare(ctx context.Context, memories []Memory, obsTagsOverride [
 		p.Perf.since("llm", llmStart)
 		p.Perf.llmCall(out.LLM)
 		if out.LLM.Outage != nil {
-			if err := p.recordOutage(ctx, cfg, memories[0].ID, out.LLM.Outage); err != nil {
+			if err := p.recordOutage(ctx, cfg, batch[0].ID, out.LLM.Outage); err != nil {
 				return nil, err
 			}
 		}
@@ -327,6 +340,13 @@ func (p *Pass) Prepare(ctx context.Context, memories []Memory, obsTagsOverride [
 		out.LLM = &BatchLLMResult{Creates: []*core.CreateAction{}, Updates: []*core.UpdateAction{}, Deletes: []core.DeleteAction{}, Skips: []core.SkipAction{}}
 	}
 	out.HonoredSkips = settleSkips(out.LLM)
+	if !out.LLM.Failed && len(out.Triage.Restates) > 0 {
+		textByID := make(map[string]string, len(out.Pool))
+		for _, o := range out.Pool {
+			textByID[o.ID] = o.Text
+		}
+		out.Triage.addTo(out.LLM, textByID)
+	}
 
 	out.DedupEnabled = DedupActive(cfg)
 	dedup := &Dedup{BankID: p.BankID, Config: cfg, LLM: p.DedupLLM, Embed: p.Embed, Probe: p.Probe}

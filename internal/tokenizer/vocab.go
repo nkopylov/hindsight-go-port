@@ -1,21 +1,47 @@
 package tokenizer
 
 import (
+	"compress/gzip"
 	_ "embed"
 	"encoding/binary"
 	"hash/maphash"
+	"io"
+	"strings"
+	"sync"
 )
 
-// The files are written by tools/tokenizer/vocab.py. As strings they stay in the program file and
-// cost no heap.
+// The files are written by tools/tokenizer/vocab.py and qwen.py. As strings they stay in the program
+// file and cost no heap; only the packed one is unpacked on first use.
 var (
 	//go:embed vocab/o200k_base.bin
 	o200kBase string
 	//go:embed vocab/cl100k_base.bin
 	cl100kBase string
 
-	vocabularies = map[string]string{"o200k_base": o200kBase, "cl100k_base": cl100kBase}
+	//go:embed vocab/qwen35.bin.gz
+	qwen35Packed string
+
+	vocabularies = map[string]func() *vocab{
+		"o200k_base": o200kVocab, "o200k_harmony": o200kVocab, "cl100k_base": cl100kVocab, Jev: cl100kVocab,
+		"qwen3.5": qwen35Vocab, "hs-decide-1-flash": qwen35Vocab,
+	}
+
+	o200kVocab  = sync.OnceValue(func() *vocab { return newVocab(o200kBase) })
+	cl100kVocab = sync.OnceValue(func() *vocab { return newVocab(cl100kBase) })
+	qwen35Vocab = sync.OnceValue(func() *vocab { return newVocab(unpack(qwen35Packed)) })
 )
+
+func unpack(packed string) string {
+	r, err := gzip.NewReader(strings.NewReader(packed))
+	if err != nil {
+		panic(err)
+	}
+	var b strings.Builder
+	if _, err := io.Copy(&b, r); err != nil {
+		panic(err)
+	}
+	return b.String()
+}
 
 const (
 	rankBits = 18
@@ -27,8 +53,11 @@ const (
 type vocab struct {
 	bytes  string
 	starts []uint32
-	slots  []uint32
-	seed   maphash.Seed
+	// lefts is, per token, the length of the left part of the only merge that makes it, 0 without one;
+	// "" when any two parts that make a token merge.
+	lefts string
+	slots []uint32
+	seed  maphash.Seed
 }
 
 func newVocab(file string) *vocab {
@@ -48,7 +77,25 @@ func newVocab(file string) *vocab {
 		}
 		v.slots[i] = uint32(h>>32)&tagMask | uint32(r+1)
 	}
+	if end := v.starts[n]; int(end) < len(v.bytes) {
+		v.lefts = v.bytes[end:]
+	}
 	return v
+}
+
+// merge is the rank of token when its first left bytes and the rest merge to it.
+func (v *vocab) merge(token string, left int) (int, bool) {
+	r, ok := v.rank(token)
+	if ok && v.lefts != "" && int(v.lefts[r]) != left {
+		return 0, false
+	}
+	return r, ok
+}
+
+// whole reports whether a piece of text is one token.
+func (v *vocab) whole(piece string) bool {
+	r, ok := v.rank(piece)
+	return ok && (v.lefts == "" || v.lefts[r] != 0 || len(piece) == 1)
 }
 
 func (v *vocab) len() int { return len(v.starts) - 1 }
