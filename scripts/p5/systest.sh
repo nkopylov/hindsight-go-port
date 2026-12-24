@@ -25,7 +25,8 @@ drop_pg0() { "$PG0_EXECUTABLE" drop --name "${pg0%%:*}" --force >/dev/null 2>&1 
 drop_pg0
 trap drop_pg0 EXIT
 
-bin=$(scripts/harness/build.sh)
+bin=$root/out/systest-bin
+go run ./cmd/hindsight-build --server . --with ./harness/systest/plugins -o "$bin" # with the extensions some tests load
 HINDSIGHT_SYSTEST_SERVER_CMD="$bin/hindsight-api" HINDSIGHT_SYSTEST_WORKER_CMD="$bin/hindsight-api worker" \
 	HINDSIGHT_SYSTEST_ADMIN_CMD="$bin/hindsight-admin" \
 	HINDSIGHT_SYSTEST_INVARIANTS_CMD="$bin/hsrun invariants --url {url} --dims {dim} --violations" \

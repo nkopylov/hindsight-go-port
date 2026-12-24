@@ -63,7 +63,7 @@ after it starts, as 1.3.3 did. Set it to `0` first to keep them.
 
 The port reads one schema, `public` unless `HINDSIGHT_API_DATABASE_SCHEMA` says otherwise. With Hindsight's
 `static-keys-tenant` or `supabase-tenant` extension it reads one per user, as Hindsight does
-([how](getting-started.md#a-key-per-user)). Other tenant extensions that spread banks over several schemas are refused.
+([how](getting-started.md#a-key-per-user)). Another tenant extension needs [a plugin](plugins.md).
 
 ### Embeddings model
 
@@ -143,14 +143,16 @@ TEI's vectors for the default model are very close to Hindsight's too: on 7 test
 
 ### Features
 
-These are not ported: the decision model; Azure Entra sign-in; custom extensions (built in are the
-API-key tenant `ApiKeyTenantExtension`, [`StaticKeysTenantExtension`](getting-started.md#a-key-per-user),
-[`SupabaseTenantExtension`](getting-started.md#sign-in-with-supabase),
-`MemoryDefenseRegexExtension` and [`BankLLMRoutingExtension`](getting-started.md#a-model-or-key-per-bank), under the
-same settings; a Python `OperationValidatorExtension` that limits keys to tags can become
-[a setting of the port](getting-started.md#rights-by-tags)); Postgres extensions other than pgvector (`VECTOR_EXTENSION`,
+These are not ported: the decision model; Azure Entra sign-in; Postgres extensions other than pgvector (`VECTOR_EXTENSION`,
 `TEXT_SEARCH_EXTENSION` other than the defaults); a read replica for recall; Oracle.
 Every HTTP route of Hindsight is there. The full list of differences is in [`deviations.md`](deviations.md).
+
+**Extensions.** Built in, under the same settings, are the
+API-key tenant `ApiKeyTenantExtension`, [`StaticKeysTenantExtension`](getting-started.md#a-key-per-user),
+[`SupabaseTenantExtension`](getting-started.md#sign-in-with-supabase),
+`MemoryDefenseRegexExtension` and [`BankLLMRoutingExtension`](getting-started.md#a-model-or-key-per-bank). A Python `OperationValidatorExtension` that only
+limits keys to tags can become [a setting of the port](getting-started.md#rights-by-tags). Any other class of your own has to be
+ported to Go and [compiled in](plugins.md); a skill for coding agents helps with that. Until then its setting stops the start.
 
 Some of these are refused at startup, and [others are ignored with a warning](#settings-that-are-ignored).
 
@@ -248,7 +250,6 @@ histogram buckets. Every metric in Hindsight's three Grafana dashboards is there
 
 These are missing:
 - `hindsight_event_loop_...`, `python_gc_...`, `python_info`: they describe the Python runtime;
-- the series of custom extensions, which the port does not have;
 - `hindsight_recall_phase_duration_seconds` for the phases `mw_and_routing`, `backend_acquisition` and
   `hydrate_results`: the port has no such steps. `http_to_handler` still covers everything before the handler;
 - in `target_info`, the labels that describe the Python OpenTelemetry SDK.
@@ -297,7 +298,7 @@ have set, except those with their default value or switched off. All start with 
 | `GRAPH_RETRIEVER` | there is one graph search, `link_expansion`, Hindsight's default |
 | `FILE_STORAGE_EXTENSION` | files are kept where `FILE_STORAGE_TYPE` says |
 | `EMBEDDINGS_LOCAL_FORCE_CPU`, `..._TRUST_REMOTE_CODE`, `RERANKER_LOCAL_FP16`, `..._BUCKET_BATCHING`, `..._BATCH_SIZE`, `LOCAL_MODELS_SHARED` | local models always run on the CPU with the server's own code, without batches |
-| `EXTENSION_PASSTHROUGH_HEADERS`, `MIGRATION_ISOLATION`, `MIGRATION_CONCURRENCY`, `BANK_STATS_CACHE_MAX_ENTRIES`, `RETAIN_BATCH_DOCUMENT_WRITES`, `RETAIN_STORE_MAX_CONCURRENT` | nothing in the port uses them |
+| `MIGRATION_ISOLATION`, `MIGRATION_CONCURRENCY`, `BANK_STATS_CACHE_MAX_ENTRIES`, `RETAIN_BATCH_DOCUMENT_WRITES`, `RETAIN_STORE_MAX_CONCURRENT` | nothing in the port uses them |
 | settings of a provider or Postgres extension that is not ported (`LLAMACPP_...`, `EMBEDDINGS_ONNX_...`, `RERANKER_FLASHRANK_...` and others) | nothing by themselves |
 
 Two more, without a warning: an API key set to `azure-entra` is sent as it is, not exchanged for a token; and

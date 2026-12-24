@@ -2,6 +2,7 @@
 
 For users:
 - [`getting-started.md`](getting-started.md): models, MCP clients, SDKs, API keys, backup and upgrade.
+- [`plugins.md`](plugins.md): your own code in the server, and how to port a Python extension.
 - [`migrate-from-hindsight.md`](migrate-from-hindsight.md): checks, a side-by-side test on a copy, the switch
   from a running Hindsight server and the way back.
 - [`benchmarks.md`](benchmarks.md): speed, memory and size next to Hindsight 1.3.3, and how to measure them again.

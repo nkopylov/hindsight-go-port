@@ -29,6 +29,8 @@ func Load(environ []string, auth apikey.Authenticator) (*Set, error) {
 	s := &Set{}
 	if p, ok := auth.(*apikey.Plugin); ok {
 		s.Tenant = p.Tenant
+		name, _ := pluginreg.Settings(environ, pluginreg.Tenant)
+		inUse(name, pluginreg.Tenant)
 	}
 	return s, errors.Join(
 		load(environ, pluginreg.LLMRequest, &s.LLM), load(environ, pluginreg.MemoryDefense, &s.Defense),
@@ -46,8 +48,12 @@ func load[T any](environ []string, slot string, to *T) error {
 		return fmt.Errorf("%s=%s: %w", pluginreg.Env(slot), name, err)
 	}
 	*to = p
-	slog.Info(fmt.Sprintf("Plugin %s in use (%s)", name, pluginreg.Env(slot)))
+	inUse(name, slot)
 	return nil
+}
+
+func inUse(name, slot string) {
+	slog.Info(fmt.Sprintf("Plugin %s in use (%s)", name, pluginreg.Env(slot)))
 }
 
 // Start starts the plugins that want it, and stops those already started when one fails.

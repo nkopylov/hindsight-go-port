@@ -34,7 +34,8 @@ type OperationValidator interface {
 	// FilterConsolidationActions reviews the observations a consolidation is about to write, in the same way.
 	FilterConsolidationActions(ctx context.Context, r *ConsolidationActions) ([]Review, error)
 
-	// ReadScope are the groups that everything the caller reads in the bank must satisfy, nil without a limit.
+	// ReadScope are the groups that everything the caller reads in the bank must satisfy. As in Hindsight, an empty list is
+	// no limit, just like nil: for a caller who may read nothing, return a Rejection.
 	ReadScope(ctx context.Context, by Actor, bank string) ([]TagGroup, error)
 	// WriteScope are the tags the caller may write, as patterns such as project:*, nil without a limit. An empty list
 	// that is not nil forbids every write of memories.

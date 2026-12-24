@@ -60,12 +60,13 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
 
 - **Not ported:** the `llamacpp` provider (a chat model inside the
   server process); Oracle and other non-Postgres backends, and Postgres extensions other than pgvector; the LLM provider LiteLLM; the decision
-  model; Azure Entra sign-in; custom extensions (built in are one API key,
-  [a key per user](docs/getting-started.md#a-key-per-user), [Supabase sign-in](docs/getting-started.md#sign-in-with-supabase),
-  memory defense and
-  [a model or key per bank](docs/getting-started.md#a-model-or-key-per-bank); the port adds
-  [rights by tags](docs/getting-started.md#rights-by-tags) for people who share a bank). Every HTTP route of Hindsight is
-  there ([`docs/routes.tsv`](docs/routes.tsv)).
+  model; Azure Entra sign-in. Every HTTP route of Hindsight is there ([`docs/routes.tsv`](docs/routes.tsv)).
+- **Extensions are compiled in.** Hindsight loads Python classes; here
+  [your own code is a Go package](docs/plugins.md) in your own build of the server, and a skill for coding agents helps to
+  port a Python class. Ready in the ordinary server: one API key, [a key per
+  user](docs/getting-started.md#a-key-per-user), [Supabase sign-in](docs/getting-started.md#sign-in-with-supabase), memory defense,
+  [a model or key per bank](docs/getting-started.md#a-model-or-key-per-bank), and the port's own
+  [rights by tags](docs/getting-started.md#rights-by-tags) for people who share a bank.
 - **Knowledge banks need one setting.** Hindsight's default embedder for them, EmbeddingGemma 2, runs only in Python.
   Set `HINDSIGHT_API_KB_EMBEDDINGS_PROVIDER` to `text` (the embeddings your memory banks use; text only) or to `openai`,
   `gemini`, `vertex`, `voyage` or `cohere` ([how](docs/getting-started.md#knowledge-banks)). Audio and video need
