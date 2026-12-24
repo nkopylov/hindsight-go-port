@@ -204,6 +204,13 @@ func (p *parser) customDecisionModelMaxRequestTokens() *int {
 	return nil
 }
 
+func (p *parser) customRerankerTypesafeMaxConcurrent() int {
+	if v := pyStrip(p.envOr(envRerankerTypesafeMaxConcurrent, "")); v != "" {
+		return p.pyInt(v)
+	}
+	return 24
+}
+
 func (p *parser) customMCPEnabledTools() *[]string {
 	if v := p.env(envMCPEnabledTools); v != nil && *v != "" {
 		l := splitStrip(*v, ",")

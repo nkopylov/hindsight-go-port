@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
+	"github.com/nkopylov/hindsight-go-port/internal/cloudkey"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/localmodel"
@@ -182,7 +183,7 @@ func newMember(s *config.StaticConfig, c config.RerankMember, enableReranking bo
 	case "litellm":
 		return hostedMember(s, m, &hostedModel{name: p, client: litellmClient(c)}), nil
 	case "hindsight":
-		k := remote.CloudKey(c.HindsightAPIKey)
+		k := cloudkey.OrSaved(c.HindsightAPIKey)
 		if k == "" {
 			return nil, fmt.Errorf("%s is required when %s is 'hindsight' (or run `hindsight-admin cloud login`)", c.EnvName("HINDSIGHT_API_KEY"), c.EnvName("PROVIDER"))
 		}

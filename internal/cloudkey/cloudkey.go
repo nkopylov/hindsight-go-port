@@ -1,4 +1,5 @@
-package remote
+// Package cloudkey finds the Hindsight Cloud key of this machine.
+package cloudkey
 
 import (
 	"encoding/json"
@@ -6,8 +7,8 @@ import (
 	"path/filepath"
 )
 
-// CloudKey is key, or without one the Hindsight Cloud key `hindsight-admin cloud login` saved, or "".
-func CloudKey(key *string) string {
+// OrSaved is key, or without one the Hindsight Cloud key `hindsight-admin cloud login` saved, or "".
+func OrSaved(key *string) string {
 	if key != nil && *key != "" {
 		return *key
 	}

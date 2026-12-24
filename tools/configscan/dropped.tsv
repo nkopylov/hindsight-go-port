@@ -8,5 +8,4 @@ reflect_llm_litellmrouter_config	LiteLLM router (08 §11.2 drop)
 consolidation_llm_litellmrouter_config	LiteLLM router (08 §11.2 drop)
 mental_model_refresh_llm_litellmrouter_config	LiteLLM router (08 §11.2 drop)
 embeddings_litellm_sdk_output_dimensions	non-kept embeddings provider (08 §11.2 drop)
-reranker_typesafe_max_concurrent	non-kept reranker provider (08 §11.2 drop)
 kb_ingest_strategies	Python classes; Go refuses to start when it is set

@@ -36,6 +36,7 @@ def _from_env(a):
     os.environ.update(env)
     try:
         cfg = cfg_mod.HindsightConfig.from_env()
+        decision_models = {op: (d := cfg.decision_model_config(op)) and dataclasses.asdict(d) for op in cfg_mod.DECISION_MODEL_OPERATIONS}
     finally:
         os.environ.clear()
         os.environ.update(saved)
@@ -47,6 +48,7 @@ def _from_env(a):
     return {
         "sides": {side: typed_fields(c) for name, side in sides.items() if (c := getattr(cfg, name)) is not None},
         "fields": fields,
+        "decision_models": decision_models,
         "configurable": sorted(cfg.get_configurable_fields()),
         "credential": sorted(cfg.get_credential_fields()),
     }

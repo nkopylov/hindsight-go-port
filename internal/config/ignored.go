@@ -12,8 +12,6 @@ var ignored = []struct {
 	why   string
 	names []string
 }{
-	{"decision models are not available",
-		[]string{"DECISION_MODEL_*", "*_DECISION_MODEL_*", "*_USE_DECISION_MODEL", "MENTAL_MODEL_DELTA_GATE_MAX_MEMORIES"}},
 	{"there is no read replica, recall reads from the main database", []string{"READ_DATABASE_URL", "READ_DB_POOL_*"}},
 	{"there is no hook for new connections, the password in the database URL is used", []string{"DATABASE_CONNECT_HOOK"}},
 	{"these diagnostics are not available", []string{"PROFILE", "LOOP_LAG_*", "LOOP_WATCHDOG_*", "LLM_HTTP_LOG_LEVEL", "LLM_DEBUG_DUMP_4XX",
@@ -24,7 +22,7 @@ var ignored = []struct {
 	{"this LLM provider is not available", []string{"LLM_LITELLMROUTER_CONFIG", "*_LLM_LITELLMROUTER_CONFIG", "LLM_[0-9]*_LITELLMROUTER_CONFIG",
 		"LLAMACPP_CHAT_FORMAT", "LLAMACPP_CONTEXT_SIZE", "LLAMACPP_EXTRA_ARGS", "LLAMACPP_GPU_LAYERS", "LLAMACPP_MODEL_PATH"}},
 	{"this embeddings provider is not available", []string{"EMBEDDINGS_ONNX_*", "EMBEDDINGS_LITELLM_SDK_[^M]*", "EMBEDDINGS_LITELLM_SDK_MODEL*"}},
-	{"this reranker is not available", []string{"RERANKER_FLASHRANK_*", "RERANKER_LITELLM_SDK_*", "RERANKER_TYPESAFE_*"}},
+	{"this reranker is not available", []string{"RERANKER_FLASHRANK_*", "RERANKER_LITELLM_SDK_*"}},
 	{"local models always run on the CPU with the server's own code, without batches", []string{"*_LOCAL_FORCE_CPU", "*_LOCAL_TRUST_REMOTE_CODE",
 		"RERANKER_LOCAL_FP16", "RERANKER_LOCAL_BUCKET_BATCHING", "RERANKER_LOCAL_BATCH_SIZE", "LOCAL_MODELS_SHARED"}},
 	{"this Postgres extension is not supported", []string{"TEXT_SEARCH_EXTENSION_PGROONGA_*", "TEXT_SEARCH_EXTENSION_PG_SEARCH_*"}},

@@ -302,6 +302,7 @@ type StaticConfig struct {
 	RerankerTypesafeModel                      string         `py:"reranker_typesafe_model"`
 	RerankerTypesafeBaseURL                    string         `py:"reranker_typesafe_base_url"`
 	RerankerTypesafeTimeout                    float64        `py:"reranker_typesafe_timeout"`
+	RerankerTypesafeMaxConcurrent              int            `py:"reranker_typesafe_max_concurrent"`
 	RerankerTypesafePruneCandidates            bool           `py:"reranker_typesafe_prune_candidates"`
 	RerankerAlibabaAPIKey                      *string        `py:"reranker_alibaba_api_key"`
 	RerankerAlibabaModel                       string         `py:"reranker_alibaba_model"`
@@ -939,6 +940,7 @@ func (p *parser) readFields(c *Config) {
 	c.Static.RerankerTypesafeModel = p.envOr("HINDSIGHT_API_RERANKER_TYPESAFE_MODEL", "jev-latest")
 	c.Static.RerankerTypesafeBaseURL = p.envOr("HINDSIGHT_API_RERANKER_TYPESAFE_BASE_URL", "https://api.typesafe.ai")
 	c.Static.RerankerTypesafeTimeout = p.floatEnv("HINDSIGHT_API_RERANKER_TYPESAFE_TIMEOUT", 60.0)
+	c.Static.RerankerTypesafeMaxConcurrent = p.customRerankerTypesafeMaxConcurrent()
 	c.Static.RerankerTypesafePruneCandidates = p.parseBooleanEnv("HINDSIGHT_API_RERANKER_TYPESAFE_PRUNE_CANDIDATES", false)
 	c.Static.RerankerAlibabaAPIKey = p.env("HINDSIGHT_API_RERANKER_ALIBABA_API_KEY")
 	c.Static.RerankerAlibabaModel = p.envOr("HINDSIGHT_API_RERANKER_ALIBABA_MODEL", "qwen3-rerank")
@@ -1527,6 +1529,7 @@ var Fields = []Field{
 	{Name: "reranker_typesafe_model", Env: "HINDSIGHT_API_RERANKER_TYPESAFE_MODEL", Configurable: false, Credential: false},
 	{Name: "reranker_typesafe_base_url", Env: "HINDSIGHT_API_RERANKER_TYPESAFE_BASE_URL", Configurable: false, Credential: true},
 	{Name: "reranker_typesafe_timeout", Env: "HINDSIGHT_API_RERANKER_TYPESAFE_TIMEOUT", Configurable: false, Credential: false},
+	{Name: "reranker_typesafe_max_concurrent", Env: "", Configurable: false, Credential: false},
 	{Name: "reranker_typesafe_prune_candidates", Env: "HINDSIGHT_API_RERANKER_TYPESAFE_PRUNE_CANDIDATES", Configurable: false, Credential: false},
 	{Name: "reranker_alibaba_api_key", Env: "HINDSIGHT_API_RERANKER_ALIBABA_API_KEY", Configurable: false, Credential: false},
 	{Name: "reranker_alibaba_model", Env: "HINDSIGHT_API_RERANKER_ALIBABA_MODEL", Configurable: false, Credential: false},
@@ -1916,7 +1919,6 @@ var Dropped = []string{
 	"consolidation_llm_litellmrouter_config",
 	"mental_model_refresh_llm_litellmrouter_config",
 	"embeddings_litellm_sdk_output_dimensions",
-	"reranker_typesafe_max_concurrent",
 	"query_embeddings",
 	"passage_embeddings",
 	"kb_text_embeddings",
@@ -2092,11 +2094,11 @@ const pyDefaultTextSearchExtensionPgSearchFunctionSchema = "paradedb"
 var pyConfigurableExtensions = []string{"pgvector", "pgvectorscale", "vchord", "scann"}
 
 var pyDecisionModelProviderDefaults = map[string]decisionProviderDefaults{
-	"hindsight":  {Model: "hs-decide-1-flash", BaseURL: ptr("https://inference.hindsight.ai"), Tokenizer: nil, MaxRequestTokens: ptr(54000), DefaultURLFitsRequests: true},
-	"typesafe":   {Model: "jev-latest", BaseURL: ptr("https://api.typesafe.ai"), Tokenizer: ptr("jev"), MaxRequestTokens: nil, DefaultURLFitsRequests: false},
-	"cloudflare": {Model: "clef", BaseURL: nil, Tokenizer: nil, MaxRequestTokens: nil, DefaultURLFitsRequests: false},
-	"openai":     {Model: "gpt-6-luna", BaseURL: ptr("https://api.openai.com"), Tokenizer: nil, MaxRequestTokens: nil, DefaultURLFitsRequests: false},
-	"gemini":     {Model: "gemini-decision-1", BaseURL: ptr("https://generativelanguage.googleapis.com"), Tokenizer: nil, MaxRequestTokens: ptr(220000), DefaultURLFitsRequests: false},
+	"hindsight":  {Model: "hs-decide-1-flash", BaseURL: ptr("https://inference.hindsight.ai"), Tokenizer: nil, MaxRequestTokens: ptr(54000), MaxQuestions: nil, DefaultURLFitsRequests: true},
+	"typesafe":   {Model: "jev-latest", BaseURL: ptr("https://api.typesafe.ai"), Tokenizer: ptr("jev"), MaxRequestTokens: nil, MaxQuestions: nil, DefaultURLFitsRequests: false},
+	"cloudflare": {Model: "clef", BaseURL: nil, Tokenizer: nil, MaxRequestTokens: nil, MaxQuestions: ptr(64), DefaultURLFitsRequests: false},
+	"openai":     {Model: "gpt-6-luna", BaseURL: ptr("https://api.openai.com"), Tokenizer: nil, MaxRequestTokens: nil, MaxQuestions: nil, DefaultURLFitsRequests: false},
+	"gemini":     {Model: "gemini-decision-1", BaseURL: ptr("https://generativelanguage.googleapis.com"), Tokenizer: nil, MaxRequestTokens: ptr(220000), MaxQuestions: nil, DefaultURLFitsRequests: false},
 }
 
 // Env variable names.
@@ -2752,6 +2754,7 @@ var CustomFields = []string{
 	"embeddings_cohere_output_dimensions",
 	"reranker_max_tokens_per_candidate",
 	"recall_strategy_boosts",
+	"reranker_typesafe_max_concurrent",
 	"reranker_members",
 	"decision_model_timeout",
 	"decision_model_max_concurrent",

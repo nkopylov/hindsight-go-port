@@ -501,7 +501,7 @@ def export_constants(w):
         tok = "nil" if d.tokenizer is None else f"ptr({go_str(d.tokenizer)})"
         w(
             f"\t{go_str(k)}: {{Model: {go_str(d.model)}, BaseURL: {base}, Tokenizer: {tok}, "
-            f"MaxRequestTokens: {mrt}, DefaultURLFitsRequests: {'true' if d.default_url_fits_requests else 'false'}}},"
+            f"MaxRequestTokens: {mrt}, MaxQuestions: {'nil' if d.max_questions is None else f'ptr({d.max_questions})'}, DefaultURLFitsRequests: {'true' if d.default_url_fits_requests else 'false'}}},"
         )
     w("}")
 
