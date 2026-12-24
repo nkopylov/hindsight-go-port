@@ -23,19 +23,19 @@ on their Python server; this port's own quality numbers are below.
 
 ## Why use it
 
-Hindsight 1.3.3 and v0.9.0 of this port, with the same database, settings and limits (2 CPUs, 2 GB) on a GitHub runner
-(linux/amd64), and a fake model that answers at once. [All numbers](docs/benchmarks/v0.9.0/tables.md),
+Hindsight 1.3.3 and v0.10.0 of this port, with the same database, settings and limits (2 CPUs, 2 GB) on a GitHub runner
+(linux/amd64), and a fake model that answers at once. [All numbers](docs/benchmarks/v0.10.0/tables.md),
 [the method and how to repeat it](docs/benchmarks.md).
 
 | | Hindsight (Python) | This port |
 |---|---|---|
-| Memory after start / after load | 360 / 456 MB | 95 / 138 MB |
-| Start, until the first healthy answer | 4.3 s | 0.2 s |
-| Recall, median | 78.2 ms | 45.1 ms |
-| Recall with a date in the query, median | 90.5 ms | 53.0 ms |
-| Reflect, median | 179 ms | 101 ms |
-| Retain, synchronous, median | 77.6 ms | 52.2 ms |
-| Server CPU per recall / reflect / retain | 40.1 / 105.7 / 30.2 ms | 16.9 / 48.2 / 12.1 ms |
+| Memory after start / after load | 360 / 454 MB | 94 / 139 MB |
+| Start, until the first healthy answer | 4.5 s | 0.2 s |
+| Recall, median | 80.7 ms | 47.7 ms |
+| Recall with a date in the query, median | 94.1 ms | 54.5 ms |
+| Reflect, median | 185 ms | 104 ms |
+| Retain, synchronous, median | 81.1 ms | 53.8 ms |
+| Server CPU per recall / reflect / retain | 41.2 / 108.2 / 31.8 ms | 18.2 / 50.2 / 13.0 ms |
 | Installed size | 1.2 GB virtualenv | one static binary, 66 MB |
 | Retrieval quality, SciFact nDCG@10 (5 runs on 1.3.0, [report](docs/reports/phase-6/P6.15a.md)) | 0.5229 | 0.5229 |
 | LongMemEval, 50 questions ([report](docs/reports/quality-1.3.3.md)) | 42/50 | 43/50 |
@@ -181,8 +181,7 @@ is missing here.
 
 ## Status
 
-v0.9.0 (December 2026) follows Hindsight 1.4.1. New on `main` and in no release yet: files in Google Cloud Storage and
-Azure, and audio and video in knowledge banks. Before each release the port is checked against the Python original:
+v0.10.0 (December 2026) follows Hindsight 1.4.1. Before each release the port is checked against the Python original:
 the same requests to both servers, the same scenarios with recorded model answers, and upstream's own system tests and
 SDK test suites. Of the 572 system tests of 1.4.1, the 522 that do not need a missing feature all pass
 ([report](docs/reports/systest-1.4.1.md)); the SDK suites were last run with 1.3.3. One small production

@@ -8,12 +8,12 @@
     "source": "github",
     "id": "1501250938"
   },
-  "version": "0.1.0",
+  "version": "0.10.0",
   "websiteUrl": "https://github.com/nkopylov/hindsight-go-port#quick-start",
   "packages": [
     {
       "registryType": "oci",
-      "identifier": "ghcr.io/nkopylov/hindsight-go-port:0.1.0",
+      "identifier": "ghcr.io/nkopylov/hindsight-go-port:0.10.0",
       "runtimeHint": "docker",
       "runtimeArguments": [
         {
@@ -44,7 +44,7 @@
         },
         {
           "name": "HINDSIGHT_API_LLM_PROVIDER",
-          "description": "LLM provider: openai, openrouter, anthropic, gemini, groq, ollama, lmstudio, deepseek and other OpenAI-compatible ones",
+          "description": "Chat model provider: openai, openrouter, anthropic, gemini, bedrock, vertexai, groq, ollama, lmstudio, deepseek and others",
           "isRequired": true,
           "default": "openai"
         },
@@ -65,13 +65,9 @@
         },
         {
           "name": "HINDSIGHT_API_EMBEDDINGS_PROVIDER",
-          "description": "Embeddings provider: openai (any OpenAI-compatible endpoint) or openrouter. Local models are not supported",
+          "description": "Embeddings: openai (any OpenAI-compatible endpoint), openrouter, tei, cohere, google and others, or local, a model inside the server (needs HF_HOME on a volume)",
           "isRequired": true,
-          "default": "openai",
-          "choices": [
-            "openai",
-            "openrouter"
-          ]
+          "default": "openai"
         },
         {
           "name": "HINDSIGHT_API_EMBEDDINGS_OPENAI_MODEL",
@@ -95,16 +91,9 @@
         },
         {
           "name": "HINDSIGHT_API_RERANKER_PROVIDER",
-          "description": "Reranker: rrf (no model), cohere, siliconflow, openrouter or zeroentropy. The original's default (local) is refused at startup",
+          "description": "Reranker: rrf (no model), tei, cohere, siliconflow, openrouter, zeroentropy and others, or local, a model inside the server (needs HF_HOME on a volume)",
           "isRequired": true,
-          "default": "rrf",
-          "choices": [
-            "rrf",
-            "cohere",
-            "siliconflow",
-            "openrouter",
-            "zeroentropy"
-          ]
+          "default": "rrf"
         },
         {
           "name": "HINDSIGHT_API_MCP_AUTH_TOKEN",

@@ -1,6 +1,6 @@
 # Hindsight's 1.4.1 system tests on the port
 
-Run on 2026-12-24 for v0.9.0, on macOS: **522 of 522 pass**. For v0.8.0 it was 520 of 520; for v0.7.0 it was 490 of 490, with the [suite of 1.4.0](systest-1.4.0.md).
+Run on 2026-12-24 for v0.10.0, on macOS: **522 of 522 pass**, the same as for v0.9.0. For v0.8.0 it was 520 of 520; for v0.7.0 it was 490 of 490, with the [suite of 1.4.0](systest-1.4.0.md).
 
 The suite `hindsight-system-tests` of tag v1.4.1 has 572 tests. They start real servers and workers, answer for the model
 with a stub, and talk to the server only through Hindsight's Python client. 50 were not run, because they need features

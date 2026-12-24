@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 2026-12-24, after v0.9.0. This is an order of work, not a promise: there are no dates, and it changes when
+Updated 2026-12-24, with v0.10.0. This is an order of work, not a promise: there are no dates, and it changes when
 users ask for something else.
 
 **The goal is that a Hindsight user can switch to this port without giving anything up.** The port uses the same
@@ -52,7 +52,7 @@ What is missing today: [Differences from Hindsight](README.md#differences-from-h
 - [x] Providers that sign in with a subscription: Codex, ChatGPT, xAI, Nous, Claude Code, Cursor, Antigravity and GitHub
       Copilot. Claude and Codex were tried with real accounts, the others not yet.
 
-## Next release
+## 0.10.0: Google Cloud Storage, Azure, audio and video (done)
 
 - [x] Files in Google Cloud Storage and Azure Blob Storage. Not yet tried on the live services.
 - [x] Audio and video in knowledge banks, cut by the `ffmpeg` installed on the server. Not yet tried with a real embedder.

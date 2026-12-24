@@ -180,7 +180,7 @@ Hindsight.
 
 With the same embedder, both servers can fill and search the same bank: the same files gave the same passages, and the
 same searches the same order and scores. What differs:
-- audio and video work in releases after 0.9.0 and need the programs `ffmpeg` and `ffprobe` on the server, which the images do not contain
+- audio and video work from v0.10.0 on and need the programs `ffmpeg` and `ffprobe` on the server, which the images do not contain
   ([how to add them](getting-started.md#audio-and-video)); `check-switch` says so if you have such files. The pieces have
   the same start and end times;
 - HEIC, AVIF, JPEG 2000, ICO and TIFF pictures with JPEG compression or CMYK are refused;
@@ -269,7 +269,7 @@ failed start on stderr. Without the setting, logs are text (`time=... level=... 
 - **Tracing.** The `OTEL_...` settings work, over OTLP/HTTP as in Hindsight, with the same spans and attributes. What
   differs is what names the software (`telemetry.sdk.*`, the user agent) and the stack trace of an error. The span of a
   decision model does not exist, and `OTEL_PROPAGATORS` and span limits have no effect.
-- **S3, Google Cloud Storage and Azure** (the last two in releases after 0.9.0)**.** A bucket or container is used as it is. As in Hindsight, changing `FILE_STORAGE_TYPE` does not move the files already
+- **S3, Google Cloud Storage and Azure** (the last two from v0.10.0 on)**.** A bucket or container is used as it is. As in Hindsight, changing `FILE_STORAGE_TYPE` does not move the files already
   stored: they answer 404 afterwards. `check-switch` tries the bucket. Proxy and timeout variables of Hindsight's
   storage library have no effect. For Azure, `AZURE_USE_AZURE_CLI` and `AZURE_USE_FABRIC_ENDPOINT` are refused at startup.
 - **Batch API.** Let running batch retains finish before you switch. The port does not take over a batch that Hindsight
@@ -364,7 +364,7 @@ Your production database is not touched.
    ```
 
    With Docker, the same with `docker run --rm -p 8890:8888 --env-file hindsight.env -e HINDSIGHT_API_DATABASE_URL=...
-   -e HINDSIGHT_API_WORKER_ENABLED=false ghcr.io/nkopylov/hindsight-go-port:0.9.0`. If your database is below
+   -e HINDSIGHT_API_WORKER_ENABLED=false ghcr.io/nkopylov/hindsight-go-port:0.10.0`. If your database is below
    1.3.3, the log shows `Running upgrade ...` lines: the copy now has the schema of 1.3.3 to 1.4.1.
 
 3. **Compare recall.** Put queries your agents ask in `queries.txt`, one per line, and compare the ids that each
@@ -433,7 +433,7 @@ If you run upstream's `external-pg` Compose file, change the `hindsight` service
 
 ```yaml
   hindsight:
-    image: ghcr.io/nkopylov/hindsight-go-port:0.9.0
+    image: ghcr.io/nkopylov/hindsight-go-port:0.10.0
     ports:
       - "8888:8888"          # for the UI on 9999, add the ui service of this repo's Compose file
     environment:
