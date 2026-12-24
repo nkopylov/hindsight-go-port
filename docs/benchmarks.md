@@ -108,7 +108,7 @@ the measurement are pieces of six messages from the other conversations.
 
 - **The versions differ.** Python is 1.3.3, the port follows 1.4.1. Only knowledge banks were measured against 1.4.1
   ([v0.8.0](releases/v0.8.0.md#speed)).
-- **The port lacks a few features**, such as the decision model. Switching knowledge banks off in Python made no difference in
+- **The port lacked a few features** when this was measured, such as the decision model. Switching knowledge banks off in Python made no difference in
   a test run.
 - **The size of the published image** was read from the registry for v0.9.0. The benchmark of v0.4.0 to v0.9.0 pulled the image of
   v0.3.0 by mistake, so their tables say 29.8 MB.

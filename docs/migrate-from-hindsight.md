@@ -104,8 +104,10 @@ TEI's vectors for the default model are very close to Hindsight's too: on 7 test
 - **Reranker.** The default, `local` (`hindsight-ai/hs-rerank-1`), works, on the CPU. Another local reranker is refused
   at startup unless it is built the same way; use `tei` for it. `rrf` (no model; a different ranking), `cohere`,
   `siliconflow`, `openrouter`, `zeroentropy`, `nvidia`, `google`, `alibaba`, `hindsight` and `litellm` work as in
-  Hindsight. `flashrank`, `onnx`, `jina-mlx`, `typesafe` and `litellm-sdk` are accepted only with
+  Hindsight. `typesafe` works too, but is deprecated in favour of a decision model. `flashrank`, `onnx`, `jina-mlx` and `litellm-sdk` are accepted only with
   `HINDSIGHT_API_ENABLE_RERANKING=false`.
+- **Decision model.** All providers (`hindsight`, `typesafe`, `cloudflare`, `openai`, `gemini`) and all operations work, with
+  the same settings, bank settings and rows in the call log. A server that had one configured starts using it here, too.
 - **LLM provider.** These work: `openai`, `anthropic`, `gemini`, `openrouter`, `groq`, `ollama`, `ollama-cloud`,
   `lmstudio`, `deepseek`, `minimax`, `volcano`, `requesty`, `zai`, `opencode-go`, `atlas`, `meta`,
   `openai-responses`, `fireworks`, `vertexai`, `bedrock`, the subscription providers below, and `none` (no LLM) and
@@ -143,7 +145,7 @@ TEI's vectors for the default model are very close to Hindsight's too: on 7 test
 
 ### Features
 
-These are not ported: the decision model; Azure Entra sign-in; custom extensions (built in are the
+These are not ported: Azure Entra sign-in; custom extensions (built in are the
 API-key tenant `ApiKeyTenantExtension`, [`StaticKeysTenantExtension`](getting-started.md#a-key-per-user),
 [`SupabaseTenantExtension`](getting-started.md#sign-in-with-supabase),
 `MemoryDefenseRegexExtension` and [`BankLLMRoutingExtension`](getting-started.md#a-model-or-key-per-bank), under the
@@ -272,8 +274,8 @@ failed start on stderr. Without the setting, logs are text (`time=... level=... 
 #### Tracing, files in a bucket and the Batch API
 
 - **Tracing.** The `OTEL_...` settings work, over OTLP/HTTP as in Hindsight, with the same spans and attributes. What
-  differs is what names the software (`telemetry.sdk.*`, the user agent) and the stack trace of an error. The span of a
-  decision model does not exist, and `OTEL_PROPAGATORS` and span limits have no effect.
+  differs is what names the software (`telemetry.sdk.*`, the user agent) and the stack trace of an error. `OTEL_PROPAGATORS`
+  and span limits have no effect.
 - **S3, Google Cloud Storage and Azure** (the last two from v0.10.0 on)**.** A bucket or container is used as it is. As in Hindsight, changing `FILE_STORAGE_TYPE` does not move the files already
   stored: they answer 404 afterwards. `check-switch` tries the bucket. Proxy and timeout variables of Hindsight's
   storage library have no effect. For Azure, `AZURE_USE_AZURE_CLI` and `AZURE_USE_FABRIC_ENDPOINT` are refused at startup.
@@ -288,7 +290,6 @@ have set, except those with their default value or switched off. All start with 
 | Setting | What you lose |
 |---|---|
 | `LLM_1_LITELLMROUTER_CONFIG`, and the same for other numbers and operations | nothing by itself: it belongs to a provider that does not work here. A chain with such a provider is refused at startup |
-| `DECISION_MODEL_...`, `RECALL_DECISION_MODEL_...` and the other operations | the decision model is never called |
 | `READ_DATABASE_URL`, `READ_DB_POOL_...` | recall reads from the main database |
 | `DATABASE_CONNECT_HOOK` | no rotating database password (IAM, Entra): the password in the URL is used |
 | `LOOP_LAG_...`, `LOOP_WATCHDOG_...`, `PROFILE`, `LLM_HTTP_LOG_LEVEL`, `LLM_DEBUG_DUMP_4XX`, `DB_ACQUIRE_WARN_THRESHOLD_MS` | no such diagnostics |
