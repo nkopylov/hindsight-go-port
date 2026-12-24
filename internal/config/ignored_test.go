@@ -29,7 +29,7 @@ func portNames(t *testing.T) map[string]bool {
 	t.Helper()
 	root := filepath.Join("..", "..")
 	names := map[string]bool{}
-	for _, dir := range []string{"internal", "cmd/hindsight-api", "cmd/hindsight-admin", "cmd/hshealth"} {
+	for _, dir := range []string{"internal", "cmd/hshealth"} {
 		err := filepath.WalkDir(filepath.Join(root, dir), func(p string, d fs.DirEntry, err error) error {
 			rel, _ := filepath.Rel(root, p)
 			rel = filepath.ToSlash(rel)

@@ -1,6 +1,6 @@
 //go:build hsstress
 
-package main
+package apiserver
 
 import (
 	"context"

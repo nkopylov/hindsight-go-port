@@ -1,4 +1,4 @@
-package main
+package apiserver
 
 import (
 	"net"
@@ -19,7 +19,7 @@ func TestMain(m *testing.M) {
 	case "1":
 		os.Exit(run(os.Args[1:], os.Environ(), os.Stderr))
 	case "main":
-		main()
+		Main()
 	}
 	os.Exit(m.Run())
 }
