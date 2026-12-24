@@ -41,7 +41,7 @@ jobs:
         run: scripts/harness/linux-platform.sh ${{ matrix.part }}
       - name: summaries
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: linux-platform-${{ matrix.part }}
           path: |
@@ -54,7 +54,7 @@ jobs:
           if-no-files-found: ignore
       - name: run directories
         if: failure()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: linux-platform-${{ matrix.part }}-runs
           path: |
