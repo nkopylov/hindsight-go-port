@@ -201,7 +201,7 @@ func TestAsAzureIdentity(t *testing.T) {
 					t.Errorf("%s: %v\nwant %s", llm.PyClassOf(err), err, want)
 				}
 			}
-			if args, _ := os.ReadFile(filepath.Join(tmp, "args")); strings.TrimSpace(string(args)) != c.AzCall {
+			if args, _ := os.ReadFile(filepath.Join(tmp, "args")); strings.Replace(strings.TrimSpace(string(args)), "|/usr/bin|", "|/bin|", 1) != c.AzCall { // on Linux /bin is a link
 				t.Errorf("az %s\nwant %s", args, c.AzCall)
 			}
 			if len(net.seen) != len(c.Requests) {

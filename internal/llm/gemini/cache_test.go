@@ -17,6 +17,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 )
 
@@ -105,11 +106,11 @@ func TestSlowCreationDoesNotHoldCalls(t *testing.T) {
 		named("cachedContents/a")(w, r)
 	}}
 	l := s.llm(t, nil)
-	start := time.Now()
+	start := clock.MonoNow()
 	for range 20 {
 		callOnce(t, l, "S", true)
 	}
-	if d := time.Since(start); d > time.Second {
+	if d := clock.Since(start); d > time.Second {
 		t.Errorf("20 calls took %v: each waited", d)
 	}
 	close(release)
@@ -129,13 +130,13 @@ func TestFailedCreationIsRemembered(t *testing.T) {
 	for range 3 {
 		callOnce(t, l, "S", true)
 	}
-	if e := l.cache.entries["S"]; len(s.creates) != 1 || time.Until(e.until) < 45*time.Minute {
-		t.Errorf("too small: %d creations, next in %v", len(s.creates), time.Until(e.until))
+	if e := l.cache.entries["S"]; len(s.creates) != 1 || -clock.Since(e.until) < 45*time.Minute {
+		t.Errorf("too small: %d creations, next in %v", len(s.creates), -clock.Since(e.until))
 	}
 	s.create = func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNotFound) }
 	callOnce(t, l, "S1", true)
-	if e := l.cache.entries["S1"]; time.Until(e.until) < 45*time.Minute {
-		t.Errorf("a model without this cache: next in %v", time.Until(e.until))
+	if e := l.cache.entries["S1"]; -clock.Since(e.until) < 45*time.Minute {
+		t.Errorf("a model without this cache: next in %v", -clock.Since(e.until))
 	}
 	s.creates = s.creates[:1]
 	delete(l.cache.entries, "S1")
@@ -144,11 +145,11 @@ func TestFailedCreationIsRemembered(t *testing.T) {
 		callOnce(t, l, "S2", true)
 	}
 	e := l.cache.entries["S2"]
-	if d := time.Until(e.until); len(s.creates) != 2 || d > time.Minute {
+	if d := -clock.Since(e.until); len(s.creates) != 2 || d > time.Minute {
 		t.Errorf("server error: %d creations, next in %v", len(s.creates), d)
 	}
-	e.until = time.Now()
-	l.cache.entries["S"].until = time.Now()
+	e.until = clock.MonoNow()
+	l.cache.entries["S"].until = clock.MonoNow()
 	s.create = named("cachedContents/late")
 	callOnce(t, l, "S2", true)
 	if s.cached[len(s.cached)-1] != "cachedContents/late" || len(l.cache.entries) != 1 {
