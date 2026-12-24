@@ -29,7 +29,7 @@ func parseID(operationID string) (uuid.UUID, error) {
 // Cancel marks a pending or processing operation cancelled and then, best-effort, finalizes its
 // batch parent if this was the last outstanding child. A running task is not interrupted.
 func (s *Service) Cancel(ctx context.Context, rc *engine.RequestContext, bankID, operationID string) (string, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, err := s.e.BankWide(ctx, rc, "cancel the bank's operations")
 	if err != nil {
 		return "", err
 	}
@@ -85,7 +85,7 @@ const retryReset = `SET status = 'pending',
 // parent re-queues its failed and cancelled children and is revived while any child is not
 // completed.
 func (s *Service) Retry(ctx context.Context, rc *engine.RequestContext, bankID, operationID string) (string, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, err := s.e.BankWide(ctx, rc, "retry the bank's operations")
 	if err != nil {
 		return "", err
 	}
@@ -186,7 +186,7 @@ func (s *Service) Retry(ctx context.Context, rc *engine.RequestContext, bankID, 
 
 // Delete removes a failed, cancelled or completed operation.
 func (s *Service) Delete(ctx context.Context, rc *engine.RequestContext, bankID, operationID string) (string, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, err := s.e.BankWide(ctx, rc, "delete the bank's operations")
 	if err != nil {
 		return "", err
 	}

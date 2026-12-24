@@ -50,7 +50,7 @@ func withConn(ctx context.Context, e *engine.Engine, fn func(*tx.Conn) error) er
 // value shapes are those the cache table holds, so a row written by either implementation reads
 // back the same.
 func (s *Service) BankStats(ctx context.Context, rc *engine.RequestContext, bankID string, forceRefresh bool) (*pyjson.OrderedMap, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, err := s.e.BankWide(ctx, rc, "read the bank's statistics")
 	if err != nil {
 		return nil, err
 	}

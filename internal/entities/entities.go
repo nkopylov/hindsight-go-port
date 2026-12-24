@@ -79,7 +79,7 @@ func (s *Service) storeFilter(ctx context.Context, bankID string, f Filter) (pg.
 
 // List is a page of the bank's entities, most mentioned first.
 func (s *Service) List(ctx context.Context, rc *engine.RequestContext, bankID, search string, f Filter, limit int64, offset *big.Int) (*pg.EntityList, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
@@ -90,6 +90,7 @@ func (s *Service) List(ctx context.Context, rc *engine.RequestContext, bankID, s
 	if err != nil {
 		return nil, err
 	}
+	sf.Groups = scope.Narrow(sf.Groups)
 	c, err := s.acquire(ctx)
 	if err != nil {
 		return nil, err
@@ -100,7 +101,7 @@ func (s *Service) List(ctx context.Context, rc *engine.RequestContext, bankID, s
 
 // Graph is the bank's entity co-occurrence graph.
 func (s *Service) Graph(ctx context.Context, rc *engine.RequestContext, bankID string, limit int64, minCount *big.Int, f Filter) (*pg.EntityGraph, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
@@ -111,6 +112,7 @@ func (s *Service) Graph(ctx context.Context, rc *engine.RequestContext, bankID s
 	if err != nil {
 		return nil, err
 	}
+	sf.Groups = scope.Narrow(sf.Groups)
 	c, err := s.acquire(ctx)
 	if err != nil {
 		return nil, err
@@ -126,7 +128,7 @@ func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, en
 	if !ok {
 		return nil, &engine.ErrValue{Msg: fmt.Sprintf("Invalid entity_id: '%s' is not a valid UUID", entityID)}
 	}
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
@@ -134,6 +136,7 @@ func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, en
 	if err != nil {
 		return nil, err
 	}
+	sf.Groups = scope.Narrow(sf.Groups)
 	c, err := s.acquire(ctx)
 	if err != nil {
 		return nil, err

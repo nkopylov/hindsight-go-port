@@ -109,7 +109,7 @@ func (s *Service) deleteBank(ctx context.Context, rc *engine.RequestContext, ban
 
 // beginDelete authenticates and refuses knowledge banks, which have their own delete route.
 func (s *Service) beginDelete(ctx context.Context, rc *engine.RequestContext, bankID string) (context.Context, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, err := s.e.BankWide(ctx, rc, "delete or clear the bank")
 	if err != nil {
 		return ctx, err
 	}

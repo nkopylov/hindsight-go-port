@@ -189,6 +189,7 @@ func (s *Service) linkedNames(ctx context.Context, c *tx.Conn, unitID string) ([
 
 // run is the state of one Update call.
 type run struct {
+	scope    engine.Scope
 	s        *Service
 	bankID   string
 	memoryID string // as the caller wrote it
@@ -232,7 +233,7 @@ func (s *Service) Update(ctx context.Context, rc *engine.RequestContext, bankID,
 	if u.Entities != nil {
 		r.names = entityNames(u.Entities)
 	}
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
@@ -248,6 +249,7 @@ func (s *Service) Update(ctx context.Context, rc *engine.RequestContext, bankID,
 			}
 		}
 	}
+	r.scope = scope
 	found, err := r.plan(ctx)
 	if err != nil || !found {
 		return nil, err
@@ -288,6 +290,9 @@ func (r *run) plan(ctx context.Context) (bool, error) {
 		return false, err
 	}
 	defer c.Release()
+	if err := s.store.CheckMemoryWrite(ctx, c.Conn, r.scope, r.bankID, r.id.String()); err != nil {
+		return false, err
+	}
 	live, archived, err := s.load(ctx, c.Conn, r.bankID, r.id.String())
 	if err != nil || live == nil && archived == nil {
 		return false, err

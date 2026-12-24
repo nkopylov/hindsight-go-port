@@ -34,7 +34,7 @@ func (s *Service) acquire(ctx context.Context) (*pool.Conn, error) {
 
 // authorized is ctx in the caller's schema and whether the bank exists there.
 func (s *Service) authorized(ctx context.Context, rc *engine.RequestContext, bankID string) (context.Context, bool, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, _, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return ctx, false, err
 	}
@@ -51,7 +51,7 @@ type DocumentAttachments struct {
 // Store keeps the documents' attachments: the bytes of new ones, then all their rows at once. It
 // runs before the retain, which only ever sees placeholders.
 func (s *Service) Store(ctx context.Context, rc *engine.RequestContext, bankID string, docs []DocumentAttachments) error {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, _, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return err
 	}
@@ -135,6 +135,28 @@ func (s *Service) Resolve(ctx context.Context, rc *engine.RequestContext, bankID
 	return s.store.BankAttachments(ctx, c.Conn, bankID, ids, nil)
 }
 
+// inScope is whether the caller reads a document that carries the attachment.
+func (s *Service) inScope(ctx context.Context, scope engine.Scope, bankID, id string) (bool, error) {
+	if !scope.Limited() {
+		return true, nil
+	}
+	c, err := s.acquire(ctx)
+	if err != nil {
+		return false, err
+	}
+	defer c.Release()
+	docs, err := s.store.AttachmentDocuments(ctx, c.Conn, bankID, id)
+	if err != nil {
+		return false, err
+	}
+	for _, t := range docs {
+		if scope.Reads(t) {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
 // Fetch is one attachment with its bytes; nil when the bank, the row or the bytes are missing.
 func (s *Service) Fetch(ctx context.Context, rc *engine.RequestContext, bankID, id string) (*Loaded, error) {
 	found, err := s.Resolve(ctx, rc, bankID, []string{id})
@@ -145,7 +167,11 @@ func (s *Service) Fetch(ctx context.Context, rc *engine.RequestContext, bankID, 
 	if !ok {
 		return nil, nil
 	}
-	if ctx, err = s.e.Authenticate(ctx, rc); err != nil {
+	ctx, scope, err := s.e.Scoped(ctx, rc)
+	if err != nil {
+		return nil, err
+	}
+	if ok, err := s.inScope(ctx, scope, bankID, id); err != nil || !ok {
 		return nil, err
 	}
 	data, err := s.e.Files.Get(ctx, a.StorageKey)

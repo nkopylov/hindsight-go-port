@@ -29,8 +29,11 @@ type DeleteResult struct {
 // on its facts, then queues consolidation, refreshes of mental models citing the deleted facts,
 // and graph maintenance, in that order.
 func (s *Service) Delete(ctx context.Context, rc *engine.RequestContext, bankID, documentID string) (*DeleteResult, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
+		return nil, err
+	}
+	if err := s.checkWrite(ctx, scope, bankID, documentID); err != nil {
 		return nil, err
 	}
 	deleteTraces := s.e.Config.Static.LLMTraceDeleteWithDocument
@@ -170,13 +173,26 @@ type Update struct {
 // Update applies u to the document and its memories; false when there is no document. Memories
 // whose resolved observation scopes move lose their observations and are queued again.
 func (s *Service) Update(ctx context.Context, rc *engine.RequestContext, bankID, documentID string, u Update) (bool, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return false, err
 	}
 	partial := u.AddTags != nil || u.RemoveTags != nil
 	if partial && u.Tags != nil {
 		return false, &engine.ErrValidation{Status: 422, Reason: "Send either tags or add_tags/remove_tags, not both"}
+	}
+	if err := s.checkWrite(ctx, scope, bankID, documentID); err != nil {
+		return false, err
+	}
+	if u.Tags != nil {
+		if err := scope.CheckWrite(u.Tags, "an item"); err != nil {
+			return false, err
+		}
+	}
+	if u.ObservationScopes != nil {
+		if err := obscopes.CheckWrite(scope, u.ObservationScopes); err != nil {
+			return false, err
+		}
 	}
 	labelKeys := map[string]bool{}
 	if u.Tags != nil || partial {
@@ -200,6 +216,12 @@ func (s *Service) Update(ctx context.Context, rc *engine.RequestContext, bankID,
 		if err != nil {
 			return err
 		}
+		// Under the lock again: a tag that came since the first check must not be dropped by a caller who may not write it.
+		if curFound && (u.Tags != nil || partial) {
+			if err := scope.CheckWrite(current, "document '"+documentID+"'"); err != nil {
+				return err
+			}
+		}
 		tags := u.Tags
 		if partial && curFound {
 			var kept []string
@@ -218,6 +240,11 @@ func (s *Service) Update(ctx context.Context, rc *engine.RequestContext, bankID,
 				if !slices.Contains(kept, t) {
 					tags = append(tags, t)
 				}
+			}
+		}
+		if curFound && partial {
+			if err := scope.CheckWrite(tags, "document '"+documentID+"'"); err != nil {
+				return err
 			}
 		}
 		var currentTags []string
@@ -274,6 +301,18 @@ func (s *Service) Update(ctx context.Context, rc *engine.RequestContext, bankID,
 		}
 	}
 	return true, nil
+}
+
+func (s *Service) checkWrite(ctx context.Context, scope engine.Scope, bankID, documentID string) error {
+	if !scope.Limited() {
+		return nil
+	}
+	c, err := s.acquire(ctx)
+	if err != nil {
+		return err
+	}
+	defer c.Release()
+	return s.store.CheckDocumentWrite(ctx, c.Conn, scope, bankID, documentID)
 }
 
 func orEmpty(l []string) []string {

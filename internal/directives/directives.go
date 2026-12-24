@@ -132,7 +132,7 @@ func scopedClause(sql string) string {
 
 // List is a page of the bank's directives, highest priority first, then newest, then by id.
 func (s *Service) List(ctx context.Context, rc *engine.RequestContext, bankID string, o ListOptions) (*Page, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
@@ -145,6 +145,10 @@ func (s *Service) List(ctx context.Context, rc *engine.RequestContext, bankID st
 	}
 	defer c.Release()
 
+	// Untagged directives still apply, as without a limit.
+	if len(o.Tags) > 0 || len(o.Groups) > 0 || !o.IsolationMode {
+		o.Groups = scope.Narrow(o.Groups)
+	}
 	filters := []string{"bank_id = $1"}
 	params := []any{bankID}
 	paramIdx := 2
@@ -250,7 +254,7 @@ func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, di
 	if err != nil {
 		return nil, err
 	}
-	ctx, err = s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
@@ -267,6 +271,9 @@ func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, di
 	if err == pgx.ErrNoRows {
 		return nil, nil
 	}
+	if err == nil && !visible(scope, d.Tags) {
+		return nil, nil
+	}
 	return d, err
 }
 
@@ -275,8 +282,11 @@ func (s *Service) Create(ctx context.Context, rc *engine.RequestContext, bankID 
 	if err := CheckPriority(in.Priority); err != nil {
 		return nil, err
 	}
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
+		return nil, err
+	}
+	if err := scope.CheckWrite(in.Tags, "a directive"); err != nil {
 		return nil, err
 	}
 	tagList := in.Tags
@@ -312,9 +322,14 @@ func (s *Service) Update(ctx context.Context, rc *engine.RequestContext, bankID,
 	if err != nil {
 		return nil, err
 	}
-	ctx, err = s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
+	}
+	if u.Tags != nil {
+		if err := scope.CheckWrite(*u.Tags, "a directive"); err != nil {
+			return nil, err
+		}
 	}
 	updates := []string{"updated_at = now()"}
 	var params []any
@@ -350,6 +365,9 @@ func (s *Service) Update(ctx context.Context, rc *engine.RequestContext, bankID,
 		return nil, err
 	}
 	defer c.Release()
+	if ok, err := s.writable(ctx, c.Conn, scope, bankID, id); err != nil || !ok {
+		return nil, err
+	}
 	d, err := scanDirective(c.QueryRow(ctx, fmt.Sprintf(`
                 UPDATE %s
                 SET %s
@@ -368,7 +386,7 @@ func (s *Service) Delete(ctx context.Context, rc *engine.RequestContext, bankID,
 	if err != nil {
 		return false, err
 	}
-	ctx, err = s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return false, err
 	}
@@ -377,9 +395,31 @@ func (s *Service) Delete(ctx context.Context, rc *engine.RequestContext, bankID,
 		return false, err
 	}
 	defer c.Release()
+	if ok, err := s.writable(ctx, c.Conn, scope, bankID, id); err != nil || !ok {
+		return false, err
+	}
 	tag, err := c.Exec(ctx, "DELETE FROM "+s.table(ctx)+" WHERE bank_id = $1 AND id = $2", bankID, id)
 	if err != nil {
 		return false, err
 	}
 	return tag.String() == "DELETE 1", nil
+}
+
+// visible is whether the caller sees a directive: an untagged one applies to everybody.
+func visible(scope engine.Scope, t []string) bool { return len(t) == 0 || scope.Reads(t) }
+
+// writable is false for a directive the caller does not see, and a 403 for one the caller only sees.
+func (s *Service) writable(ctx context.Context, c *tx.Conn, scope engine.Scope, bankID, id string) (bool, error) {
+	if !scope.Limited() {
+		return true, nil
+	}
+	var t []string
+	err := c.QueryRow(ctx, "SELECT tags FROM "+s.table(ctx)+" WHERE bank_id = $1 AND id = $2", bankID, id).Scan(&t)
+	if err == pgx.ErrNoRows || err == nil && !visible(scope, t) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	return true, scope.CheckWrite(t, "directive '"+id+"'")
 }

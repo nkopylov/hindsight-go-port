@@ -44,10 +44,12 @@ type Status struct {
 // Get reads an operation of the bank. A batch parent comes with its children by sub-batch index,
 // and a pending parent whose children all completed or failed is set to its final state here.
 func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, operationID string, includePayload bool) (*Status, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
+	// A payload is the raw request, which can hold text the key may not see.
+	includePayload = includePayload && !scope.Limited()
 	opUUID, err := parseID(operationID)
 	if err != nil {
 		return nil, err

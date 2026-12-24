@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"github.com/nkopylov/hindsight-go-port/internal/db/like"
+	"github.com/nkopylov/hindsight-go-port/internal/tags"
 	"math/big"
 	"strings"
 
@@ -26,7 +27,7 @@ func (e *OffsetError) Error() string {
 // memories or, with source "mental_models", from the mental models. A non-empty pattern filters
 // with '*' as the case-insensitive wildcard.
 func (s *Service) ListTags(ctx context.Context, rc *engine.RequestContext, bankID, source, pattern string, limit int64, offset *big.Int) (*pg.TagPage, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
@@ -43,16 +44,16 @@ func (s *Service) ListTags(ctx context.Context, rc *engine.RequestContext, bankI
 	var page *pg.TagPage
 	err = s.withConn(ctx, func(c *tx.Conn) error {
 		if source == "mental_models" {
-			page, err = s.listMentalModelTags(ctx, c, bankID, pattern, limit, offset.Int64())
+			page, err = s.listMentalModelTags(ctx, c, bankID, pattern, limit, offset.Int64(), scope.Read)
 		} else {
-			page, err = s.store.ListTags(ctx, c, bankID, pattern, limit, offset.Int64(), nil)
+			page, err = s.store.ListTags(ctx, c, bankID, pattern, limit, offset.Int64(), scope.Read)
 		}
 		return err
 	})
 	return page, err
 }
 
-func (s *Service) listMentalModelTags(ctx context.Context, c *tx.Conn, bankID, pattern string, limit, offset int64) (*pg.TagPage, error) {
+func (s *Service) listMentalModelTags(ctx context.Context, c *tx.Conn, bankID, pattern string, limit, offset int64, scope []tags.Group) (*pg.TagPage, error) {
 	const nonEmptyCheck, tagCol, bankPrefix = "AND tags IS NOT NULL AND tags != '{}'", "tag", ""
 	tagSource := s.e.Names.Table(ctx, "mental_models") + ", unnest(tags) AS tag"
 	patternClause := ""
@@ -61,13 +62,18 @@ func (s *Service) listMentalModelTags(ctx context.Context, c *tx.Conn, bankID, p
 		params = append(params, strings.ReplaceAll(like.Escape(pattern), "*", "%"))
 		patternClause = "AND tag ILIKE $2 ESCAPE '!'"
 	}
+	groups, err := tags.GroupsWhereClause(scope, len(params)+1, bankPrefix)
+	if err != nil {
+		return nil, err
+	}
+	params = append(params, groups.Params...)
 	page := &pg.TagPage{Items: []pg.TagCount{}, Limit: limit, Offset: offset}
 	if err := c.QueryRow(ctx, fmt.Sprintf(`
                 SELECT COUNT(DISTINCT %s) as total
                 FROM %s
                 WHERE %sbank_id = $1 %s
                 %s %s
-                `, tagCol, tagSource, bankPrefix, nonEmptyCheck, patternClause, ""), params...).Scan(&page.Total); err != nil {
+                `, tagCol, tagSource, bankPrefix, nonEmptyCheck, patternClause, groups.SQL), params...).Scan(&page.Total); err != nil {
 		return nil, err
 	}
 	rows, err := c.Query(ctx, fmt.Sprintf(`
@@ -78,7 +84,7 @@ func (s *Service) listMentalModelTags(ctx context.Context, c *tx.Conn, bankID, p
                 GROUP BY %[1]s
                 ORDER BY count DESC, %[1]s ASC
                 LIMIT $%[7]d OFFSET $%[8]d
-                `, tagCol, tagSource, bankPrefix, nonEmptyCheck, patternClause, "", len(params)+1, len(params)+2),
+                `, tagCol, tagSource, bankPrefix, nonEmptyCheck, patternClause, groups.SQL, len(params)+1, len(params)+2),
 		append(params, limit, offset)...)
 	if err != nil {
 		return nil, err

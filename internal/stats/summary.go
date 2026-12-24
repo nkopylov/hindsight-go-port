@@ -25,7 +25,7 @@ type Summary struct {
 // StatsSummary sums up the bank's [start, end) (memory_engine.get_stats_summary). start and end
 // are aware; startISO and endISO are their isoformat.
 func (s *Service) StatsSummary(ctx context.Context, rc *engine.RequestContext, bankID string, start, end time.Time, startISO, endISO string) (*Summary, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
@@ -41,10 +41,10 @@ func (s *Service) StatsSummary(ctx context.Context, rc *engine.RequestContext, b
 	var rows []pg.TimeseriesRow
 	var agg *pg.StatsSummaryAggregates
 	if err := s.withConn(ctx, func(c *tx.Conn) error {
-		if rows, err = s.store.MemoriesTimeseries(ctx, c, bankID, "mentioned_at", "hour", start, nil); err != nil {
+		if rows, err = s.store.MemoriesTimeseries(ctx, c, bankID, "mentioned_at", "hour", start, scope.Read); err != nil {
 			return err
 		}
-		agg, err = s.store.StatsSummary(ctx, c, bankID, start, end, 50, nil)
+		agg, err = s.store.StatsSummary(ctx, c, bankID, start, end, 50, scope.Read)
 		return err
 	}); err != nil {
 		return nil, err

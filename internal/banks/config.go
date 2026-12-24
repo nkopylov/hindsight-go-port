@@ -40,7 +40,7 @@ func (s *Service) configState(ctx context.Context, bankID string) (*ConfigState,
 
 // GetConfig is the bank's resolved configuration; 404 for a bank that does not exist.
 func (s *Service) GetConfig(ctx context.Context, rc *engine.RequestContext, bankID string) (*ConfigState, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, _, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
@@ -56,7 +56,7 @@ func (s *Service) GetConfig(ctx context.Context, rc *engine.RequestContext, bank
 // UpdateConfig validates updates, creates the bank when it is missing, and merges the updates
 // into its stored overrides.
 func (s *Service) UpdateConfig(ctx context.Context, rc *engine.RequestContext, bankID string, updates *pyjson.OrderedMap) (*ConfigState, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, err := s.e.BankWide(ctx, rc, "change the bank's config")
 	if err != nil {
 		return nil, err
 	}
@@ -82,7 +82,7 @@ func (s *Service) UpdateConfig(ctx context.Context, rc *engine.RequestContext, b
 
 // ResetConfig removes all of the bank's overrides; a missing bank is not an error.
 func (s *Service) ResetConfig(ctx context.Context, rc *engine.RequestContext, bankID string) (*ConfigState, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, err := s.e.BankWide(ctx, rc, "reset the bank's config")
 	if err != nil {
 		return nil, err
 	}

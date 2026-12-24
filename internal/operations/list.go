@@ -38,7 +38,7 @@ type Operation struct {
 
 // List is a page of the bank's operations, newest first, and the number matching the filters.
 func (s *Service) List(ctx context.Context, rc *engine.RequestContext, bankID string, o ListOptions) (int64, []Operation, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, err := s.e.BankWide(ctx, rc, "list the bank's operations")
 	if err != nil {
 		return 0, nil, err
 	}

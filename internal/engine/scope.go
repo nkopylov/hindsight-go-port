@@ -78,3 +78,11 @@ func (e *Engine) BankWide(ctx context.Context, rc *RequestContext, what string) 
 	}
 	return ctx, err
 }
+
+// Narrow is groups with the caller's own added: a request narrows what a key reads and never widens it.
+func (s Scope) Narrow(groups []tags.Group) []tags.Group {
+	if len(s.Read) == 0 {
+		return groups
+	}
+	return append(slices.Clone(groups), s.Read...)
+}

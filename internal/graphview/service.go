@@ -25,13 +25,14 @@ func New(e *engine.Engine, b *banks.Service) *Service {
 
 // Get is the graph answer for the bank's memories passing q (q.BankID is required).
 func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, q pg.GraphQuery) (*pyjson.OrderedMap, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
 	if err := s.banks.RequireBankExists(ctx, q.BankID); err != nil {
 		return nil, err
 	}
+	q.Groups = scope.Narrow(q.Groups)
 	c, err := s.e.Pool.AcquireWithRetry(ctx, time.Duration(s.e.Config.Static.DBPoolSlowAcquireThresholdSeconds*float64(time.Second)))
 	if err != nil {
 		return nil, err

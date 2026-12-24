@@ -130,7 +130,7 @@ func (s *Service) withConn(ctx context.Context, fn func(*tx.Conn) error) error {
 }
 
 func (s *Service) requireBank(ctx context.Context, rc *engine.RequestContext, bankID string) (context.Context, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, err := s.e.BankWide(ctx, rc, "read the bank's LLM requests")
 	if err != nil {
 		return ctx, err
 	}
@@ -351,7 +351,7 @@ func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, re
 	if !ok {
 		return nil, nil
 	}
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, err := s.e.BankWide(ctx, rc, "read the bank's LLM requests")
 	if err != nil {
 		return nil, err
 	}

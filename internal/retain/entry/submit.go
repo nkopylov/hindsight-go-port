@@ -56,7 +56,7 @@ type AsyncResult struct {
 // used for a batch_retain returns that operation and queues nothing.
 func (s *Service) SubmitAsyncRetain(ctx context.Context, req AsyncRequest) (*AsyncResult, error) {
 	e := s.Engine
-	ctx, err := e.Authenticate(ctx, req.RC)
+	ctx, _, err := e.Scoped(ctx, req.RC)
 	if err != nil {
 		return nil, err
 	}
@@ -74,6 +74,9 @@ func (s *Service) SubmitAsyncRetain(ctx context.Context, req AsyncRequest) (*Asy
 	var strategy string
 	if req.Strategy != nil {
 		strategy = llm.SanitizeText(*req.Strategy)
+	}
+	if err := s.CheckWrites(ctx, req.RC, req.BankID, items, docTags, strategy); err != nil {
+		return nil, err
 	}
 	if err := s.ValidateRetainUpdateModes(ctx, req.BankID, items); err != nil {
 		return nil, err

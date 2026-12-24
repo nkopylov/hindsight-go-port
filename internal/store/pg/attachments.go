@@ -83,6 +83,16 @@ func (s *Store) BankAttachments(ctx context.Context, c *tx.Conn, bankID string, 
 	return out, nil
 }
 
+// AttachmentDocuments is the tags of each of the bank's documents that carry the attachment.
+func (s *Store) AttachmentDocuments(ctx context.Context, c *tx.Conn, bankID, id string) ([][]string, error) {
+	rows, err := c.Query(ctx, "SELECT d.tags FROM "+s.Table(ctx, "attachments")+" a JOIN "+s.Table(ctx, "documents")+
+		" d ON d.bank_id = a.bank_id AND d.id = a.document_id WHERE a.bank_id = $1 AND a.short_id = $2", bankID, id)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[[]string])
+}
+
 // DocumentAttachments are the attachments of each document, oldest first.
 func (s *Store) DocumentAttachments(ctx context.Context, c *tx.Conn, bankID string, documentIDs []string) (map[string][]Attachment, error) {
 	rows, err := c.Query(ctx, "SELECT document_id, "+attachmentColumns+" FROM "+s.Table(ctx, "attachments")+

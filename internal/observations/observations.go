@@ -47,7 +47,7 @@ func (s *Service) acquire(ctx context.Context) (*pool.Conn, error) {
 // consolidation and resets the bank's last consolidation time. It returns how many observations
 // there were; nothing is queued.
 func (s *Service) Clear(ctx context.Context, rc *engine.RequestContext, bankID string) (int64, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, err := s.e.BankWide(ctx, rc, "clear the bank's observations")
 	if err != nil {
 		return 0, err
 	}
@@ -82,7 +82,7 @@ func (s *Service) Clear(ctx context.Context, rc *engine.RequestContext, bankID s
 // Scopes pages the bank's distinct observation scopes, most populous first; 404 for a bank that
 // was never created.
 func (s *Service) Scopes(ctx context.Context, rc *engine.RequestContext, bankID string, limit, offset int) (pg.ScopeCounts, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return pg.ScopeCounts{}, err
 	}
@@ -94,7 +94,7 @@ func (s *Service) Scopes(ctx context.Context, rc *engine.RequestContext, bankID 
 		return pg.ScopeCounts{}, err
 	}
 	defer c.Release()
-	return s.store.ObservationScopeCounts(ctx, c.Conn, bankID, limit, offset, nil)
+	return s.store.ObservationScopeCounts(ctx, c.Conn, bankID, limit, offset, scope.Read)
 }
 
 // PreviewStrategies reports which of the bank's existing scopes each draft strategy would claim;
@@ -114,7 +114,7 @@ func (s *Service) PreviewStrategies(ctx context.Context, rc *engine.RequestConte
 // RetryFailed requeues the bank's facts whose consolidation failed for good and returns how many
 // there were; no observation is deleted and nothing is queued.
 func (s *Service) RetryFailed(ctx context.Context, rc *engine.RequestContext, bankID string) (int64, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, err := s.e.BankWide(ctx, rc, "retry the bank's failed consolidation")
 	if err != nil {
 		return 0, err
 	}
@@ -135,7 +135,7 @@ func (s *Service) ClearForMemory(ctx context.Context, rc *engine.RequestContext,
 		return 0, &engine.ErrValue{Msg: fmt.Sprintf("Invalid memory_id: '%s' is not a valid UUID", memoryID)}
 	}
 	memoryID = id.String()
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return 0, err
 	}
@@ -147,7 +147,10 @@ func (s *Service) ClearForMemory(ctx context.Context, rc *engine.RequestContext,
 		return 0, err
 	}
 	err = c.Transaction(ctx, func(ctx context.Context) error {
-		var err error
+		err := s.store.CheckMemoryWrite(ctx, c.Conn, scope, bankID, memoryID)
+		if err != nil {
+			return err
+		}
 		if deleted, err = s.store.DeleteStaleObservationsForMemories(ctx, c.Conn, bankID, []uuid.UUID{id}, changes); err != nil {
 			return err
 		}

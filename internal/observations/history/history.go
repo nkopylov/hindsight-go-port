@@ -57,7 +57,7 @@ func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, me
 	if !ok {
 		return nil, &engine.ErrValue{Msg: fmt.Sprintf("Invalid memory_id: '%s' is not a valid UUID", memoryID)}
 	}
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
@@ -66,6 +66,9 @@ func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, me
 		return nil, err
 	}
 	defer c.Release()
+	if ok, err := s.store.MemoryInScope(ctx, c.Conn, bankID, id.String(), scope.Read); err != nil || !ok {
+		return nil, err
+	}
 	head, err := s.store.ObservationHead(ctx, c.Conn, bankID, id)
 	if err != nil || head == nil {
 		return nil, err
