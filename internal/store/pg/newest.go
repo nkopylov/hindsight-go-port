@@ -21,9 +21,7 @@ type RefreshScope struct {
 	TagGroups []tags.Group
 }
 
-// NewestMemoryUpdatedAt is MAX(updated_at) over the scope, nil when it holds no memory visible to
-// this statement.
-func (s *Store) NewestMemoryUpdatedAt(ctx context.Context, c *tx.Conn, bankID string, sc RefreshScope) (*time.Time, error) {
+func (sc RefreshScope) where(bankID string) (string, []any, error) {
 	params := []any{bankID, sc.Until}
 	where := []string{"bank_id = $1", "updated_at <= $2"}
 	if sc.Since != nil {
@@ -32,7 +30,7 @@ func (s *Store) NewestMemoryUpdatedAt(ctx context.Context, c *tx.Conn, bankID st
 	}
 	flat, err := tags.WhereClause(sc.Tags, len(params)+1, "", sc.TagsMatch)
 	if err != nil {
-		return nil, err
+		return "", nil, err
 	}
 	if flat.SQL != "" {
 		where = append(where, stripAnd(flat.SQL))
@@ -40,7 +38,7 @@ func (s *Store) NewestMemoryUpdatedAt(ctx context.Context, c *tx.Conn, bankID st
 	}
 	groups, err := tags.GroupsWhereClause(sc.TagGroups, len(params)+1, "")
 	if err != nil {
-		return nil, err
+		return "", nil, err
 	}
 	if groups.SQL != "" {
 		where = append(where, stripAnd(groups.SQL))
@@ -50,7 +48,36 @@ func (s *Store) NewestMemoryUpdatedAt(ctx context.Context, c *tx.Conn, bankID st
 		params = append(params, sc.FactTypes)
 		where = append(where, fmt.Sprintf("fact_type = ANY($%d::text[])", len(params)))
 	}
+	return strings.Join(where, " AND "), params, nil
+}
+
+// NewestMemoryUpdatedAt is MAX(updated_at) over the scope, nil when it holds no memory visible to
+// this statement.
+func (s *Store) NewestMemoryUpdatedAt(ctx context.Context, c *tx.Conn, bankID string, sc RefreshScope) (*time.Time, error) {
+	where, params, err := sc.where(bankID)
+	if err != nil {
+		return nil, err
+	}
 	var at *time.Time
-	err = c.QueryRow(ctx, "SELECT MAX(updated_at) FROM "+s.Table(ctx, "memory_units")+" WHERE "+strings.Join(where, " AND "), params...).Scan(&at)
+	err = c.QueryRow(ctx, "SELECT MAX(updated_at) FROM "+s.Table(ctx, "memory_units")+" WHERE "+where, params...).Scan(&at)
 	return at, err
+}
+
+// MemoriesUpdatedBetween are the memories of the scope, oldest first, at most limit.
+func (s *Store) MemoriesUpdatedBetween(ctx context.Context, c *tx.Conn, bankID string, sc RefreshScope, limit int) ([]StoredMemory, error) {
+	where, params, err := sc.where(bankID)
+	if err != nil {
+		return nil, err
+	}
+	params = append(params, limit)
+	recs, err := s.query(ctx, c, Statement{SQL: "SELECT " + storedMemoryColumns + " FROM " + s.Table(ctx, "memory_units") + " WHERE " + where +
+		fmt.Sprintf(" ORDER BY updated_at, id LIMIT $%d", len(params)), Args: params})
+	if err != nil {
+		return nil, err
+	}
+	out := make([]StoredMemory, len(recs))
+	for i, r := range recs {
+		out[i] = storedFromRecord(r)
+	}
+	return out, nil
 }
