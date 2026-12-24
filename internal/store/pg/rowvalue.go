@@ -98,8 +98,8 @@ func decodeValue(oid uint32, bin bool, b []byte) (any, bool) {
 		return b[0] == 't', b[0] == 't' || b[0] == 'f'
 	case pgtype.Int2OID, pgtype.Int4OID, pgtype.Int8OID:
 		if !bin {
-			n, err := strconv.ParseInt(string(b), 10, 64)
-			return n, err == nil
+			n, err := strconv.Atoi(string(b))
+			return int64(n), err == nil
 		}
 		switch {
 		case oid == pgtype.Int2OID && len(b) == 2:
