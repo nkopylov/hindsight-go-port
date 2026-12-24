@@ -19,6 +19,8 @@ type Config struct {
 	Bank   BankConfig
 	// Routes are those of the bank-llm-routing extension, nil without it.
 	Routes *BankRoutes
+	// DatabasePasswordCommand prints the password of a new database connection; nil: the URL has it.
+	DatabasePasswordCommand []string
 }
 
 // JSON is a JSON value parsed from the environment, kept as its source text; nil means None.
@@ -85,6 +87,10 @@ func Parse(environ []string) (*Config, error) {
 		return nil, p.err
 	}
 	p.sizeReflectBudget(c)
+	var err error
+	if c.DatabasePasswordCommand, err = p.databasePasswordCommand(); err != nil {
+		return nil, err
+	}
 	for _, side := range []string{QuerySide, PassageSide, KBTextSide} {
 		if _, err := EmbeddingsSide(environ, side); err != nil {
 			return nil, err

@@ -23,13 +23,12 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/jackc/pgx/v5"
-
 	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/consolidation"
+	"github.com/nkopylov/hindsight-go-port/internal/db/dbconn"
 	"github.com/nkopylov/hindsight-go-port/internal/db/dburl"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pg0"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
@@ -529,6 +528,7 @@ func without(allow *queue.Allow, typ string) *queue.Allow {
 // under the model-init timeout, then the schema, the pool and the engine.
 func startEngine(ctx context.Context, cfg *config.Config, environ []string, auth apikey.Authenticator, clk clock.Clock) (*engine.Engine, *embeddings.Client, *rerank.CrossEncoder, *pg0.Instance, error) {
 	s := &cfg.Static
+	dbconn.UseCommand(cfg.DatabasePasswordCommand)
 	supabase, _ := auth.(*apikey.Supabase)
 	if supabase != nil {
 		if err := supabase.Start(ctx); err != nil {
@@ -634,11 +634,7 @@ func startEngine(ctx context.Context, cfg *config.Config, environ []string, auth
 }
 
 func userSchemas(ctx context.Context, s *apikey.Supabase, url string, names []string) ([]string, error) {
-	libpq, err := dburl.ToLibpqURL(url)
-	if err != nil {
-		return nil, err
-	}
-	conn, err := pgx.Connect(ctx, libpq)
+	conn, err := dbconn.Connect(ctx, url)
 	if err != nil {
 		return nil, err
 	}

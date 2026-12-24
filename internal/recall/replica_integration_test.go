@@ -164,7 +164,7 @@ func TestReplicaDownAtStart(t *testing.T) {
 	if _, err := pool.Open(context.Background(), o); err == nil {
 		t.Error("the pool opened without a server")
 	}
-	o.MinSize = 0
+	o.MinSize, o.Lazy = 0, true
 	p, err := pool.Open(context.Background(), o)
 	if err != nil {
 		t.Fatal(err)

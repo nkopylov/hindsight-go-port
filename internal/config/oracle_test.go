@@ -263,6 +263,7 @@ func TestOracleRefusals(t *testing.T) {
 		{"HINDSIGHT_API_HTTP_EXTENSION=mypkg.http:Ext"},
 		{"HINDSIGHT_API_EXTERNALLY_OWNED_ROUTINES=mental_models_with_cron"},
 		{"HINDSIGHT_API_KB_STORE_EXTENSION=mypkg.kb:Store"},
+		{"HINDSIGHT_API_DATABASE_CONNECT_HOOK=mypkg.db:connect"},
 		{`HINDSIGHT_API_KB_INGEST_STRATEGIES={"split": {".zip": "mypkg.kb:Split"}}`},
 		{"HINDSIGHT_API_LLM_PROVIDER=anthropic", "HINDSIGHT_API_LLM_API_KEY=", "ANTHROPIC_FEDERATION_RULE_ID=fdrl_1"},
 	} {

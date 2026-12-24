@@ -291,6 +291,9 @@ func checkSupported(c *Config, environ []string) error {
 	if s.DatabaseBackend != "postgresql" {
 		return &UnsupportedError{Msg: fmt.Sprintf("HINDSIGHT_API_DATABASE_BACKEND=%s (only postgresql)", s.DatabaseBackend)}
 	}
+	if h := s.DatabaseConnectHook; h != nil && *h != "" {
+		return &UnsupportedError{Msg: "HINDSIGHT_API_DATABASE_CONNECT_HOOK (a Python function; set " + EnvDatabasePasswordCommand + " to a command that prints the password)"}
+	}
 	if s.RetainEntityLookup != "trigram" {
 		return &UnsupportedError{Msg: fmt.Sprintf("HINDSIGHT_API_RETAIN_ENTITY_LOOKUP=%s (only trigram)", s.RetainEntityLookup)}
 	}

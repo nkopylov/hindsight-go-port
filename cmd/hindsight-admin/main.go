@@ -20,6 +20,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/admin"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
+	"github.com/nkopylov/hindsight-go-port/internal/db/dbconn"
 	"github.com/nkopylov/hindsight-go-port/internal/db/dburl"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pg0"
 	"github.com/nkopylov/hindsight-go-port/internal/dotenv"
@@ -254,6 +255,7 @@ func (c *cli) config() (*config.Config, error) {
 		_, _ = fmt.Fprintln(c.errOut, "Set HINDSIGHT_API_DATABASE_URL environment variable.")
 		return nil, exitError(1)
 	}
+	dbconn.UseCommand(cfg.DatabasePasswordCommand)
 	return cfg, nil
 }
 
@@ -269,7 +271,7 @@ func (c *cli) connect(ctx context.Context, dbURL string) (*pgx.Conn, error) {
 	if err != nil {
 		return nil, err
 	}
-	return pgx.Connect(ctx, uri)
+	return dbconn.Connect(ctx, uri)
 }
 
 func (c *cli) confirm(prompt string) error {

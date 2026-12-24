@@ -14,7 +14,6 @@ var ignored = []struct {
 }{
 	{"decision models are not available",
 		[]string{"DECISION_MODEL_*", "*_DECISION_MODEL_*", "*_USE_DECISION_MODEL", "MENTAL_MODEL_DELTA_GATE_MAX_MEMORIES"}},
-	{"there is no hook for new connections, the password in the database URL is used", []string{"DATABASE_CONNECT_HOOK"}},
 	{"these diagnostics are not available", []string{"PROFILE", "LOOP_LAG_*", "LOOP_WATCHDOG_*", "LLM_HTTP_LOG_LEVEL", "LLM_DEBUG_DUMP_4XX",
 		"DB_ACQUIRE_WARN_THRESHOLD_MS"}},
 	{"only the local embedder and the worker processes of Hindsight's Python server read it", []string{"KB_EMBEDDINGS_DEVICE", "KB_WORKER_MEMORY_MB"}},

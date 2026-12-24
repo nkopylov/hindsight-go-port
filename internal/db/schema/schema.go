@@ -21,7 +21,7 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
-	"github.com/nkopylov/hindsight-go-port/internal/db/dburl"
+	"github.com/nkopylov/hindsight-go-port/internal/db/dbconn"
 	"github.com/nkopylov/hindsight-go-port/internal/db/fq"
 	"github.com/nkopylov/hindsight-go-port/internal/db/schema/ddl"
 )
@@ -132,11 +132,7 @@ func LockID(schema string) int64 {
 
 // Startup runs the schema steps for every schema in o.Schemas on one dedicated connection to url.
 func Startup(ctx context.Context, url string, o Options) ([]Action, error) {
-	libpq, err := dburl.ToLibpqURL(url)
-	if err != nil {
-		return nil, err
-	}
-	conn, err := pgx.Connect(ctx, libpq)
+	conn, err := dbconn.Connect(ctx, url)
 	if err != nil {
 		return nil, err
 	}

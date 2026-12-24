@@ -128,7 +128,7 @@ func TestIgnoredListIsComplete(t *testing.T) {
 	names := portNames(t)
 	byField, all := envsOfFields(t)
 	// Refused at startup, so nothing else reads them.
-	used := map[string]bool{"HINDSIGHT_API_KB_STORE_EXTENSION": true, "HINDSIGHT_API_KB_INGEST_STRATEGIES": true}
+	used := map[string]bool{"HINDSIGHT_API_KB_STORE_EXTENSION": true, "HINDSIGHT_API_KB_INGEST_STRATEGIES": true, "HINDSIGHT_API_DATABASE_CONNECT_HOOK": true}
 	fields := 0
 	for _, part := range []reflect.Type{reflect.TypeFor[StaticConfig](), reflect.TypeFor[BankConfig]()} {
 		for i := range part.NumField() {

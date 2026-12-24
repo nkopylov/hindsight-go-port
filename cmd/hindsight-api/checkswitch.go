@@ -15,6 +15,7 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
+	"github.com/nkopylov/hindsight-go-port/internal/db/dbconn"
 	"github.com/nkopylov/hindsight-go-port/internal/db/dburl"
 	"github.com/nkopylov/hindsight-go-port/internal/db/fq"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pg0"
@@ -122,7 +123,8 @@ func (r *switchReport) database(ctx context.Context, environ []string) bool {
 		r.stops("HINDSIGHT_API_DATABASE_URL: %v", err)
 		return false
 	}
-	conn, err := pgx.Connect(ctx, libpq)
+	dbconn.UseCommand(cfg.DatabasePasswordCommand)
+	conn, err := dbconn.Connect(ctx, libpq)
 	if err != nil {
 		r.note("not checked: %v", err)
 		return false

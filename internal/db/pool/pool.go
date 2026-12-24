@@ -18,6 +18,7 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
+	"github.com/nkopylov/hindsight-go-port/internal/db/dbconn"
 	"github.com/nkopylov/hindsight-go-port/internal/db/dburl"
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings/dimension"
@@ -39,6 +40,7 @@ type Options struct {
 	SetupOnAcquire bool          // re-send the settings on every acquire, not only on connect
 	Settings       []Setting
 	Tracer         pgx.QueryTracer
+	Lazy           bool // Open does not wait for a first connection
 }
 
 // SessionSettings are the GUCs every server connection carries, in the order they are sent;
@@ -79,6 +81,7 @@ func OptionsFromConfig(s *config.StaticConfig, url, modelID string) Options {
 func ReadOptionsFromConfig(s *config.StaticConfig, url, modelID string) Options {
 	o := OptionsFromConfig(s, url, modelID)
 	o.MinSize, o.MaxSize = s.ReadDBPoolMinSize, s.ReadDBPoolMaxSize
+	o.Lazy = o.MinSize == 0
 	return o
 }
 
@@ -102,7 +105,7 @@ const (
 	retryKey = "hindsight.retry_settings"
 )
 
-// Open creates the pool and, unless its minimum is 0, checks that a connection can be made.
+// Open creates the pool and, unless it is lazy, checks that a connection can be made.
 func Open(ctx context.Context, opts Options) (*Pool, error) {
 	url, err := dburl.ToLibpqURL(opts.URL)
 	if err != nil {
@@ -124,6 +127,7 @@ func Open(ctx context.Context, opts Options) (*Pool, error) {
 		cfg.ConnConfig.Tracer = opts.Tracer
 	}
 	p := &Pool{opts: opts, appName: dburl.ApplicationName(url), rejected: map[string]bool{}, commandTimeout: opts.CommandTimeout}
+	cfg.BeforeConnect = dbconn.Credentials
 	cfg.AfterConnect = func(ctx context.Context, c *pgx.Conn) error {
 		if err := p.setup(ctx, c, true); err != nil {
 			return err
@@ -144,7 +148,7 @@ func Open(ctx context.Context, opts Options) (*Pool, error) {
 	if p.pg, err = pgxpool.NewWithConfig(ctx, cfg); err != nil {
 		return nil, err
 	}
-	if opts.MinSize > 0 {
+	if !opts.Lazy {
 		if err := p.pg.Ping(ctx); err != nil {
 			p.pg.Close()
 			return nil, err
@@ -274,6 +278,9 @@ func (p *Pool) Acquire(ctx context.Context) (*Conn, error) {
 	m.BeginAcquire()
 	start := clock.MonoNow()
 	pc, err := p.pg.Acquire(actx)
+	if dbconn.Renew(err) {
+		pc, err = p.pg.Acquire(actx)
+	}
 	waited := clock.Since(start)
 	m.EndAcquire(ctx, waited, err == nil)
 	if err != nil {
