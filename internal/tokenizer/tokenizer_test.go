@@ -156,7 +156,7 @@ func TestGet(t *testing.T) {
 	if a != b {
 		t.Error("Get does not reuse the loaded encoding")
 	}
-	for _, name := range []string{"", "nope", "p50k_base", "r50k_base", "jev", "O200K_BASE"} {
+	for _, name := range []string{"", "nope", "p50k_base", "r50k_base", "jev", "embeddinggemma-2", "O200K_BASE"} {
 		_, err := Get(name)
 		var u *UnknownEncodingError
 		if !errors.As(err, &u) || u.Name != name {
