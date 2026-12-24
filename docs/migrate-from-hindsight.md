@@ -147,7 +147,8 @@ These are not ported: the decision model; Azure Entra sign-in; custom extensions
 API-key tenant `ApiKeyTenantExtension`, [`StaticKeysTenantExtension`](getting-started.md#a-key-per-user),
 [`SupabaseTenantExtension`](getting-started.md#sign-in-with-supabase),
 `MemoryDefenseRegexExtension` and [`BankLLMRoutingExtension`](getting-started.md#a-model-or-key-per-bank), under the
-same settings); Postgres extensions other than pgvector (`VECTOR_EXTENSION`,
+same settings; a Python `OperationValidatorExtension` that limits keys to tags can become
+[a setting of the port](getting-started.md#rights-by-tags)); Postgres extensions other than pgvector (`VECTOR_EXTENSION`,
 `TEXT_SEARCH_EXTENSION` other than the defaults); a read replica for recall; Oracle.
 Every HTTP route of Hindsight is there. The full list of differences is in [`deviations.md`](deviations.md).
 

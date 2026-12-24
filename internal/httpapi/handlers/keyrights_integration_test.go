@@ -4,7 +4,9 @@ package handlers
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"mime/multipart"
 	"net/http"
@@ -221,5 +223,76 @@ func TestLimitedKeyOnEveryRoute(t *testing.T) {
 	}
 	if code, _ := do("", "GET", bank+"/documents", "", nil); code != 401 {
 		t.Errorf("without a key: %d", code)
+	}
+}
+
+// A tag that lands between the first check and the row lock must not be dropped by a key that may not write it.
+func TestLimitedKeyLosesTheRaceForATag(t *testing.T) {
+	r := newAttachmentRig(t, "HINDSIGHT_API_RETAIN_EXTRACTION_MODE=chunks", "HINDSIGHT_API_TENANT_EXTENSION=hindsight_go_port:KeyRights",
+		`HINDSIGHT_API_TENANT_KEYS=[{"key":"dan","read":["user:dan"],"write":["user:dan"]}]`)
+	send := func(method, path, body string) (int, string) {
+		req, err := http.NewRequest(method, r.base+"/v1/default/banks/race_it"+path, strings.NewReader(body))
+		if err != nil {
+			return 0, err.Error()
+		}
+		req.Header.Set("Authorization", "Bearer dan")
+		req.Header.Set("Content-Type", "application/json")
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			return 0, err.Error()
+		}
+		defer func() { _ = resp.Body.Close() }()
+		out, _ := io.ReadAll(resp.Body)
+		return resp.StatusCode, string(out)
+	}
+	ctx := t.Context()
+	c, err := r.pool.Acquire(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Release()
+	docs := webhookTenant + ".documents WHERE bank_id = 'race_it'"
+	for _, change := range []string{`{"tags":["user:dan"]}`, `{"remove_tags":["kind:rule"]}`} {
+		if _, err := c.Exec(ctx, "DELETE FROM "+docs); err != nil {
+			t.Fatal(err)
+		}
+		if code, out := send("POST", "/memories", `{"items":[{"content":"Dan deploys.","document_id":"d","tags":["user:dan"]}]}`); code != 200 {
+			t.Fatalf("retain: %d %s", code, out)
+		}
+		type answer struct {
+			code int
+			out  string
+		}
+		got := make(chan answer, 1)
+		err := c.Transaction(ctx, func(ctx context.Context) error {
+			if _, err := c.Exec(ctx, "UPDATE "+webhookTenant+".documents SET tags = '{user:dan,kind:rule}' WHERE bank_id = 'race_it'"); err != nil {
+				return err
+			}
+			go func() {
+				code, out := send("PATCH", "/documents/d", change)
+				got <- answer{code, out}
+			}()
+			for range 500 {
+				var waiting bool
+				if err := c.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock')").Scan(&waiting); err != nil {
+					return err
+				}
+				if waiting {
+					return nil
+				}
+				time.Sleep(10 * time.Millisecond)
+			}
+			return errors.New("the update never waited for the row")
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if a := <-got; a.code != 403 || !strings.Contains(a.out, "kind:rule") {
+			t.Errorf("%s: %d %s", change, a.code, a.out)
+		}
+		var tags []string
+		if err := c.QueryRow(ctx, "SELECT tags FROM "+docs).Scan(&tags); err != nil || !slices.Contains(tags, "kind:rule") {
+			t.Errorf("%s: the document has the tags %v, %v", change, tags, err)
+		}
 	}
 }
