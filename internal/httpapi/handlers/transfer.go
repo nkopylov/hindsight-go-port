@@ -238,6 +238,11 @@ func (s *Server) downloadFile(w http.ResponseWriter, r *http.Request, key string
 	if errors.As(err, &gone) {
 		return missing
 	}
+	var refused *filestore.S3Error
+	if errors.As(err, &refused) { // Hindsight takes any failure of the bucket here for a missing file
+		slog.WarnContext(ctx, "Failed to look up "+key, "error", err)
+		return missing
+	}
 	if err != nil {
 		return err
 	}

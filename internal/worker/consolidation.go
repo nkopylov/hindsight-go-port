@@ -10,6 +10,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/operations/submit"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
+	"github.com/nkopylov/hindsight-go-port/internal/tracing"
 )
 
 func payloadStrings(v any) ([]string, error) {
@@ -76,7 +77,9 @@ func (x *Executor) consolidation(ctx context.Context, t *Task) (*pyjson.OrderedM
 		out.Set("skipped", true)
 		return out, nil
 	}
-	result, err := x.Consolidation.Run(ctx, req)
+	spanCtx, span := tracing.StartOperation(ctx, "consolidation", req.BankID)
+	result, err := x.Consolidation.Run(spanCtx, req)
+	span.Finish(err)
 	if err != nil {
 		return nil, err
 	}

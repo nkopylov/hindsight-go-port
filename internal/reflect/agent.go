@@ -23,6 +23,8 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/reflect/present"
 	"github.com/nkopylov/hindsight-go-port/internal/reflect/tools"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
+	"github.com/nkopylov/hindsight-go-port/internal/tracing"
+	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors"
 )
 
 const (
@@ -621,6 +623,30 @@ type toolOutcome struct {
 	err        error
 }
 
+func endToolSpan(ctx context.Context, span *tracing.Span, tc llm.ToolCall, args *pyjson.OrderedMap, o *toolOutcome) {
+	span.SetStr("hindsight.tool.name", normalizeToolName(tc.Name))
+	span.SetStr("hindsight.tool.id", tc.ID)
+	if text, err := pyjson.Dumps(args, pyjson.Options{}); err == nil {
+		span.SetStr("hindsight.tool.arguments", text)
+	}
+	switch {
+	case o.err != nil && cancelled(ctx, o.err):
+		span.End()
+		return
+	case o.err != nil:
+		span.SetStatus(tracing.StatusError, pyerrors.Str(o.err))
+		span.RecordError(o.err)
+	default:
+		if msg, failed := o.output.Get("error"); failed {
+			span.SetStatus(tracing.StatusError, pyStr(msg))
+		} else {
+			span.SetStatus(tracing.StatusOK, "")
+		}
+	}
+	span.SetInt("hindsight.tool.duration_ms", o.durationMS)
+	span.End()
+}
+
 // runTools answers one turn's calls: an unknown name gets an error result, the others run in
 // parallel and their results are appended in the order the model made the calls.
 func (a *agent) runTools(ctx context.Context, iteration int, calls []llm.ToolCall, estimated int) error {
@@ -658,8 +684,15 @@ func (a *agent) runTools(ctx context.Context, iteration int, calls []llm.ToolCal
 			defer wg.Done()
 			start := clock.MonoNow()
 			o := &outcomes[i]
+			ctx, span := ctx, (*tracing.Span)(nil)
+			if tracing.Enabled() {
+				ctx, span = tracing.Start(ctx, "hindsight.reflect_tool_exec."+normalizeToolName(tc.Name))
+			}
 			o.output, o.pictures, o.err = a.executeTool(ctx, tc.Name, resolved[i], ceiling)
 			o.durationMS = clock.Since(start).Milliseconds()
+			if span.Recording() {
+				endToolSpan(ctx, span, tc, resolved[i], o)
+			}
 		}()
 	}
 	wg.Wait()

@@ -7,7 +7,6 @@ import (
 	"context"
 	"errors"
 	"io"
-	"math/rand/v2"
 	"os"
 	"os/exec"
 	"testing"
@@ -18,7 +17,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 )
 
-func open(t *testing.T) (*Store, string) {
+func open(t *testing.T) (*Postgres, string) {
 	t.Helper()
 	dsn := os.Getenv("HS_PG_URL")
 	if dsn == "" {
@@ -41,17 +40,10 @@ func open(t *testing.T) (*Store, string) {
 			t.Fatal(err)
 		}
 	}
-	return New(p, fq.Names{Configured: "filestore"}, "native", time.Second), dsn
+	return New(p, fq.Names{Configured: "filestore"}, time.Second), dsn
 }
 
-func randomBytes(n int) []byte {
-	r := rand.NewChaCha8([32]byte{1})
-	b := make([]byte, n)
-	_, _ = r.Read(b)
-	return b
-}
-
-func rows(t *testing.T, s *Store) (n int) {
+func rows(t *testing.T, s *Postgres) (n int) {
 	t.Helper()
 	ctx := context.Background()
 	if err := s.with(ctx, func(c *pool.Conn) error {

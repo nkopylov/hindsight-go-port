@@ -1,0 +1,120 @@
+{
+ "env": {
+  "HINDSIGHT_API_LLM_PROVIDER": "anthropic",
+  "HINDSIGHT_API_LLM_BASE_URL": "{url}",
+  "HINDSIGHT_API_LLM_MODEL": "claude-sonnet-5-6",
+  "HINDSIGHT_API_LLM_EXTRA_BODY": "{\"output_config\": {\"effort\": \"low\"}, \"top_k\": 5}"
+ },
+ "requests": [
+  [
+   "chunk_0",
+   {
+    "model": "m",
+    "messages": [
+     {
+      "role": "system",
+      "content": "Be brief — «è»."
+     },
+     {
+      "role": "user",
+      "content": "Zoë <b>   fixed it."
+     }
+    ],
+    "temperature": 0.1,
+    "max_completion_tokens": 100,
+    "response_format": {
+     "type": "json_schema",
+     "json_schema": {
+      "name": "facts",
+      "schema": {
+       "type": "object",
+       "properties": {
+        "facts": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       },
+       "required": [
+        "facts"
+       ],
+       "additionalProperties": false
+      },
+      "strict": false
+     }
+    }
+   }
+  ],
+  [
+   "chunk_1",
+   {
+    "model": "m",
+    "messages": [
+     {
+      "role": "system",
+      "content": "Be brief — «è»."
+     },
+     {
+      "role": "user",
+      "content": "Second\n\"one\""
+     }
+    ],
+    "response_format": {
+     "type": "json_schema",
+     "json_schema": {
+      "name": "facts",
+      "schema": {
+       "type": "object",
+       "properties": {
+        "facts": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       },
+       "required": [
+        "facts"
+       ],
+       "additionalProperties": false
+      },
+      "strict": false
+     }
+    }
+   }
+  ]
+ ],
+ "replies": [
+  {
+   "status": 400,
+   "body": {
+    "type": "error",
+    "error": {
+     "type": "invalid_request_error",
+     "message": "requests: too many"
+    }
+   }
+  }
+ ],
+ "seen": [
+  {
+   "method": "POST",
+   "path": "/v1/messages/batches",
+   "type": "application/json",
+   "headers": {
+    "accept": "application/json",
+    "anthropic-version": "2026-10-21",
+    "authorization": "Bearer secret"
+   },
+   "body": "{\"requests\":[{\"custom_id\":\"chunk_0\",\"params\":{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"Zoë <b>   fixed it.\"}],\"max_tokens\":100,\"system\":[{\"type\":\"text\",\"text\":\"Be brief — «è».\",\"cache_control\":{\"type\":\"ephemeral\"}},{\"type\":\"text\",\"text\":\"You must respond with valid JSON matching this schema:\\n{\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"facts\\\":{\\\"type\\\":\\\"array\\\",\\\"items\\\":{\\\"type\\\":\\\"string\\\"}}},\\\"required\\\":[\\\"facts\\\"],\\\"additionalProperties\\\":false}\",\"cache_control\":{\"type\":\"ephemeral\"}}],\"output_config\":{\"effort\":\"low\"},\"top_k\":5}},{\"custom_id\":\"chunk_1\",\"params\":{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"Second\\n\\\"one\\\"\"}],\"max_tokens\":64000,\"system\":[{\"type\":\"text\",\"text\":\"Be brief — «è».\",\"cache_control\":{\"type\":\"ephemeral\"}},{\"type\":\"text\",\"text\":\"You must respond with valid JSON matching this schema:\\n{\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"facts\\\":{\\\"type\\\":\\\"array\\\",\\\"items\\\":{\\\"type\\\":\\\"string\\\"}}},\\\"required\\\":[\\\"facts\\\"],\\\"additionalProperties\\\":false}\",\"cache_control\":{\"type\":\"ephemeral\"}}],\"output_config\":{\"effort\":\"low\"},\"top_k\":5}}]}"
+  }
+ ],
+ "out": {
+  "account": "anthropic|{url}|2bb80d537b1d",
+  "submit": {
+   "class": "BadRequestError",
+   "error": "Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'requests: too many'}}"
+  }
+ }
+}

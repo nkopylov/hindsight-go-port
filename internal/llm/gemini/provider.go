@@ -39,6 +39,9 @@ type Options struct {
 	APIKey string
 	// BaseURL is the API's root, without the version.
 	BaseURL string
+	// AccountURL is HINDSIGHT_API_LLM_BASE_URL: no request goes there, but it is part of the name of the account
+	// that owns a batch.
+	AccountURL string
 	// APIVersion is the path's version; "" is v1beta, "beta" too (the SDK's alias).
 	APIVersion string
 	Model      string
@@ -60,6 +63,9 @@ type Options struct {
 func OptionsFromConfig(c *config.Config) (Options, error) {
 	s := &c.Static
 	o := Options{BaseURL: os.Getenv(baseURLEnv), APIVersion: os.Getenv(apiVersionEnv), Model: s.LLMModel, Timeout: s.LLMTimeout, ServiceTier: s.LLMGeminiServiceTier}
+	if s.LLMBaseURL != nil {
+		o.AccountURL = *s.LLMBaseURL
+	}
 	if s.LLMProvider == VertexProvider {
 		o.Vertex = &Vertex{Region: s.LLMVertexaiRegion}
 		o.BaseURL, o.ServiceTier = os.Getenv(vertexBaseURLEnv), nil
@@ -91,6 +97,8 @@ type LLM struct {
 	name     string
 	opts     Options
 	endpoint string
+	root     string // the base URL without the version
+	version  string
 	signIn   *signIn
 	extra    map[string]any
 
@@ -147,12 +155,14 @@ func New(o Options) (*LLM, error) {
 	if o.Vertex != nil {
 		path = o.Vertex.modelPath(o.Model)
 	}
-	base.Path = strings.TrimSuffix(base.Path, "/") + "/" + version + "/" + path + ":generateContent"
+	root := *base
+	root.Path = strings.TrimSuffix(base.Path, "/")
+	base.Path = root.Path + "/" + version + "/" + path + ":generateContent"
 	extra, err := extraSettings(o.ExtraBody)
 	if err != nil {
 		return nil, err
 	}
-	l := &LLM{name: name, opts: o, endpoint: base.String(), extra: extra}
+	l := &LLM{name: name, opts: o, endpoint: base.String(), root: root.String(), version: version, extra: extra}
 	if o.Vertex != nil {
 		if l.signIn, err = newSignIn(o.Vertex.KeyFile); err != nil {
 			return nil, err

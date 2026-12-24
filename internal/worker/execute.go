@@ -28,6 +28,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/retain/entry"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/pipeline"
 	"github.com/nkopylov/hindsight-go-port/internal/tasks"
+	"github.com/nkopylov/hindsight-go-port/internal/tracing"
 	"github.com/nkopylov/hindsight-go-port/internal/transfer"
 	"github.com/nkopylov/hindsight-go-port/internal/webhooks"
 	"github.com/nkopylov/hindsight-go-port/internal/webhooks/outbox"
@@ -169,7 +170,7 @@ func (x *Executor) Execute(ctx context.Context, t *Task) error {
 		}
 		ctx = bound
 	}
-	return x.dispatch(ctx, t, taskType, opID)
+	return x.dispatch(tracing.ExtractTask(ctx, t.Payload), t, taskType, opID)
 }
 
 func (x *Executor) operationLive(ctx context.Context, opID string) (bool, error) {

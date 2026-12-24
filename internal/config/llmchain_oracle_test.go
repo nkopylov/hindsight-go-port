@@ -46,10 +46,10 @@ func TestOracleLLMMembers(t *testing.T) {
 	o := startOracle(t)
 	r := rand.New(rand.NewPCG(20261222, 1))
 	names := []string{"openai", "openai", "ollama", "Gemini", "gemini", "anthropic", "mock", "a.b:C", "", "ChatGPT", "groq", "x",
-		"bedrock", "vertexai", "fireworks", "openai-responses"}
+		"bedrock", "vertexai", "fireworks", "openai-responses", "openai-codex", "nous"}
 	suffixes := []string{"MODEL", "BASE_URL", "REASONING_EFFORT", "EXTRA_BODY", "DEFAULT_HEADERS", "CACHE_AFFINITY",
 		"GEMINI_SERVICE_TIER", "TIMEOUT", "TIMEOUT", "MAX_RETRIES", "MAX_RETRIES", "API_KEY",
-		"BEDROCK_SERVICE_TIER", "VERTEXAI_PROJECT_ID", "VERTEXAI_REGION", "VERTEXAI_SERVICE_ACCOUNT_KEY"}
+		"BEDROCK_SERVICE_TIER", "VERTEXAI_PROJECT_ID", "VERTEXAI_REGION", "VERTEXAI_SERVICE_ACCOUNT_KEY", "CODEX_HOME"}
 	accepted := 0
 	const n = 1500
 	for range n {

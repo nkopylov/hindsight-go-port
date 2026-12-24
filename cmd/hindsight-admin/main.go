@@ -1,5 +1,6 @@
 // Command hindsight-admin is the administrative CLI: backup, restore, run-db-migration, repair-bank,
-// repair-knowledge-bank, rename-bank, export-bank, import-bank, reembed, decommission-worker, decommission-workers and worker-status.
+// repair-knowledge-bank, rename-bank, export-bank, import-bank, reembed, decommission-worker, decommission-workers, worker-status,
+// and the sign-ins chatgpt, cloud and xai-oauth.
 package main
 
 import (
@@ -8,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/http"
 	"os"
 	"path/filepath"
 	"slices"
@@ -21,6 +23,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/dburl"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pg0"
 	"github.com/nkopylov/hindsight-go-port/internal/dotenv"
+	"github.com/nkopylov/hindsight-go-port/internal/llm/oauthstore"
 )
 
 func main() {
@@ -55,6 +58,10 @@ type cli struct {
 	in      *bufio.Reader
 	out     io.Writer
 	errOut  io.Writer
+
+	// openBrowser and transport serve the sign-ins; a nil transport is each one's own.
+	openBrowser func(string) bool
+	transport   http.RoundTripper
 }
 
 type args struct {
@@ -100,6 +107,12 @@ Commands:
                                              Restore a bank from an export-bank archive.
   reembed (--schema S | --all-schemas) [--finish] [--batch-size N] [--concurrency N] [--sleep SECONDS]
                                              Re-embed every stored vector with the configured model.
+  chatgpt login [--port N] [--no-browser] [--enable-plan-usage] | login --from-file FILE [--force] | status |
+          logout [--local-only]   [--home DIR]
+                                             Sign in with ChatGPT for the chatgpt LLM provider.
+  cloud login [--port N] [--no-browser] | login --from-file FILE | status | logout   [--home DIR]
+                                             Sign in to Hindsight Cloud for the hindsight decision model.
+  xai-oauth login [--token-path FILE]        Sign in to xAI for the xai-oauth LLM provider.
 `
 
 type usageError struct{ msg string }
@@ -147,7 +160,12 @@ func parseArgs(in []string, options []option) (args, error) {
 }
 
 func run(argv, environ []string, stdin io.Reader, stdout, stderr io.Writer) int {
-	c := &cli{environ: environ, in: bufio.NewReader(stdin), out: stdout, errOut: stderr}
+	c := &cli{environ: environ, in: bufio.NewReader(stdin), out: stdout, errOut: stderr, openBrowser: oauthstore.OpenBrowser}
+	return c.run(argv)
+}
+
+func (c *cli) run(argv []string) int {
+	stdout, stderr := c.out, c.errOut
 	if len(argv) == 0 || argv[0] == "--help" || argv[0] == "-h" {
 		_, _ = io.WriteString(stdout, usageText)
 		return 0
@@ -171,6 +189,9 @@ func run(argv, environ []string, stdin io.Reader, stdout, stderr io.Writer) int 
 		"export-bank":           {0, exportBankOptions, interruptible(c.exportBank)},
 		"import-bank":           {0, importBankOptions, interruptible(c.importBank)},
 		"reembed":               {0, reembedOptions, interruptible(c.reembed)},
+		"chatgpt":               {1, chatgptOptions, interruptible(c.chatgpt)},
+		"cloud":                 {1, cloudOptions, interruptible(c.cloud)},
+		"xai-oauth":             {1, xaiOptions, interruptible(c.xaiOAuth)},
 	}
 	sp, ok := specs[cmd]
 	if !ok {

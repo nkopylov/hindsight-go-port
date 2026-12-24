@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/attachments"
 	"github.com/nkopylov/hindsight-go-port/internal/entitylabels"
@@ -39,7 +40,9 @@ type Settings struct {
 	Temperature         *float64
 	StrictSchema        bool
 	MaxCompletionTokens int
-	BatchEnabled        bool
+	// BatchEnabled sends the chunks through the provider's Batch API, asked for its state every BatchPollInterval.
+	BatchEnabled      bool
+	BatchPollInterval time.Duration
 	// Chunking is retain_chunking: "fixed", or "scan" (package scan).
 	Chunking string
 	// ChunkContextTokens is retain_chunk_context_tokens: the neighbours' share, 0 for none.
@@ -57,6 +60,8 @@ type Extractor struct {
 	Attachments attachments.Source
 	// Vision answers the calls that carry attachments.
 	Vision *llm.Provider
+	// Operation keeps the state of batches; nil when no queued operation runs the retain.
+	Operation Operation
 }
 
 // Result is one extraction pass: facts in chunk order, one entry per chunk, summed usage.
@@ -76,9 +81,6 @@ type Error struct {
 func (e *Error) Error() string   { return e.Msg }
 func (e *Error) Unwrap() error   { return e.Err }
 func (e *Error) PyClass() string { return e.Class }
-
-// ErrBatchAPI is returned for retain_batch_enabled (P2-DV-5).
-var ErrBatchAPI = errors.New("retain_batch_enabled: the provider Batch API path is not supported")
 
 func runtimeError(msg string) error { return &Error{Class: "RuntimeError", Msg: msg} }
 
@@ -350,14 +352,8 @@ func (x *Extractor) fromText(ctx context.Context, p *prepared, c Content) (Conte
 	neighbours := x.chunkNeighbours(chunks, c.ContextBefore, c.ContextAfter)
 	var wg sync.WaitGroup
 	for i, text := range chunks {
-		in := chunkInput{index: i, total: len(chunks), content: c, metadata: meta}
-		if c.DocumentChunkIndex != nil {
-			in.index, in.total = *c.DocumentChunkIndex, 0
-			if c.DocumentChunkCount != nil {
-				in.total = *c.DocumentChunkCount
-			}
-		}
-		in.before, in.after = neighbours[i][0], neighbours[i][1]
+		in := chunkInput{content: c, metadata: meta, before: neighbours[i][0], after: neighbours[i][1]}
+		in.index, in.total = chunkLabel(c, i, len(chunks))
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
@@ -394,6 +390,17 @@ func (x *Extractor) fromText(ctx context.Context, p *prepared, c Content) (Conte
 		}
 	}
 	return ContentResult{}, usage, classifyChunkFailures(errs, len(chunks), strings.Join(summary, ", "))
+}
+
+// chunkLabel is the place of chunk i of n in its document; total 0 is unknown.
+func chunkLabel(c Content, i, n int) (index, total int) {
+	switch {
+	case c.DocumentChunkIndex == nil:
+		return i, n
+	case c.DocumentChunkCount == nil:
+		return *c.DocumentChunkIndex, 0
+	}
+	return *c.DocumentChunkIndex, *c.DocumentChunkCount
 }
 
 func classifyChunkFailures(errs []error, total int, summary string) error {
@@ -448,7 +455,7 @@ func (x *Extractor) FromContents(ctx context.Context, contents []Content) (Resul
 		return x.fromContentsScan(ctx, contents)
 	}
 	if x.Settings.BatchEnabled {
-		return Result{}, ErrBatchAPI
+		return x.fromContentsBatch(ctx, contents)
 	}
 	p, err := x.prepare()
 	if err != nil {

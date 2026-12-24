@@ -21,6 +21,8 @@ type CallRecord struct {
 	FinishReason    string
 	ToolCalls       []ToolCall
 	Err             error
+	// ServedBy is the upstream a gateway routed the call to, when it said.
+	ServedBy *string
 }
 
 // Measure counts the call in the server's metrics.

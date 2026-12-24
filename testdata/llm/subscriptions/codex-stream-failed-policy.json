@@ -1,0 +1,169 @@
+{
+ "args": {
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "openai-codex"
+  },
+  "home": {
+   ".codex/auth.json": {
+    "auth_mode": "chatgpt",
+    "OPENAI_API_KEY": null,
+    "tokens": {
+     "id_token": "id-1",
+     "access_token": "eyJhbGciOiAibm9uZSJ9.eyJleHAiOiAxNzk2NjQ4NDAwLCAic3ViIjogImZyZXNoIn0.c2ln",
+     "refresh_token": "refresh-1",
+     "account_id": "acct-1"
+    },
+    "last_refresh": "2026-12-01T00:00:00Z"
+   }
+  },
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": "Anna moved to Munich. Вчера шёл дождь."
+   }
+  ],
+  "max_retries": 1,
+  "replies": [
+   {
+    "headers": {
+     "Content-Type": "text/event-stream"
+    },
+    "body": "event: response.failed\ndata: {\"type\": \"response.failed\", \"response\": {\"id\": \"resp_1\", \"object\": \"response\", \"status\": \"failed\", \"output\": [], \"usage\": {\"input_tokens\": 1200, \"output_tokens\": 90, \"total_tokens\": 1290, \"input_tokens_details\": {\"cached_tokens\": 1000}, \"output_tokens_details\": {\"reasoning_tokens\": 60}}, \"error\": {\"code\": \"invalid_prompt\", \"message\": \"nope\"}}}\n\n"
+   }
+  ]
+ },
+ "want": {
+  "content": null,
+  "usage": null,
+  "error": {
+   "class": "CodexStreamError",
+   "message": "Codex backend failed the response (response.failed): invalid_prompt: nope"
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://chatgpt.com/backend-api/codex/responses",
+    "headers": {
+     "accept": "*/*",
+     "authorization": "Bearer eyJhbGciOiAibm9uZSJ9.eyJleHAiOiAxNzk2NjQ4NDAwLCAic3ViIjogImZyZXNoIn0.c2ln",
+     "chatgpt-account-id": "acct-1",
+     "content-type": "application/json",
+     "origin": "https://chatgpt.com",
+     "originator": "codex_cli_rs",
+     "session-id": "a7d456b834b6fdeb7b05c38865fe5827",
+     "user-agent": "codex_cli_rs/0.0.0 (Hindsight)"
+    },
+    "body": {
+     "input": [
+      {
+       "type": "message",
+       "role": "developer",
+       "content": "You extract facts."
+      },
+      {
+       "type": "message",
+       "role": "user",
+       "content": "Anna moved to Munich. Вчера шёл дождь."
+      }
+     ],
+     "instructions": "",
+     "model": "gpt-5.6-luna",
+     "prompt_cache_key": "a7d456b834b6fdeb7b05c38865fe5827",
+     "reasoning": {},
+     "store": false,
+     "stream": true
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://chatgpt.com/backend-api/codex/responses",
+    "headers": {
+     "accept": "*/*",
+     "authorization": "Bearer eyJhbGciOiAibm9uZSJ9.eyJleHAiOiAxNzk2NjQ4NDAwLCAic3ViIjogImZyZXNoIn0.c2ln",
+     "chatgpt-account-id": "acct-1",
+     "content-type": "application/json",
+     "origin": "https://chatgpt.com",
+     "originator": "codex_cli_rs",
+     "session-id": "a7d456b834b6fdeb7b05c38865fe5827",
+     "user-agent": "codex_cli_rs/0.0.0 (Hindsight)"
+    },
+    "body": {
+     "input": [
+      {
+       "type": "message",
+       "role": "developer",
+       "content": "You extract facts."
+      },
+      {
+       "type": "message",
+       "role": "user",
+       "content": "Anna moved to Munich. Вчера шёл дождь."
+      }
+     ],
+     "instructions": "",
+     "model": "gpt-5.6-luna",
+     "prompt_cache_key": "a7d456b834b6fdeb7b05c38865fe5827",
+     "reasoning": {},
+     "store": false,
+     "stream": true
+    }
+   }
+  ],
+  "sleeps": [
+   1.0
+  ],
+  "records": [
+   {
+    "provider": "openai-codex",
+    "model": "gpt-5.6-luna",
+    "scope": "memory",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": "Anna moved to Munich. Вчера шёл дождь."
+     }
+    ],
+    "response_content": null,
+    "finish_reason": null,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0,
+    "error": "CodexStreamError"
+   },
+   {
+    "provider": "openai-codex",
+    "model": "gpt-5.6-luna",
+    "scope": "memory",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": "Anna moved to Munich. Вчера шёл дождь."
+     }
+    ],
+    "response_content": null,
+    "finish_reason": null,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0,
+    "error": "CodexStreamError"
+   }
+  ],
+  "home": {
+   ".codex/auth.json": "{\"auth_mode\": \"chatgpt\", \"OPENAI_API_KEY\": null, \"tokens\": {\"id_token\": \"id-1\", \"access_token\": \"eyJhbGciOiAibm9uZSJ9.eyJleHAiOiAxNzk2NjQ4NDAwLCAic3ViIjogImZyZXNoIn0.c2ln\", \"refresh_token\": \"refresh-1\", \"account_id\": \"acct-1\"}, \"last_refresh\": \"2026-12-01T00:00:00Z\"}"
+  }
+ }
+}

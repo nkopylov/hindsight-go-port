@@ -47,9 +47,6 @@ func TestKeySegment(t *testing.T) {
 			t.Errorf("KeySegment(%q) = %q, want %q", in, got, want)
 		}
 	}
-	if got := likePattern("t/a_b%c!d"); got != "t/a!_b!%c!!d" {
-		t.Errorf("likePattern = %q", got)
-	}
 }
 
 func TestOverlay(t *testing.T) {

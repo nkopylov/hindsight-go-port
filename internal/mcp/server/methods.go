@@ -27,7 +27,7 @@ func (h *Handler) newServer(ep Endpoint) *mcp.Server {
 		},
 	})
 	srv.AddReceivingMiddleware(func(next mcp.MethodHandler) mcp.MethodHandler {
-		return func(ctx context.Context, method string, req mcp.Request) (mcp.Result, error) {
+		return h.traced(func(ctx context.Context, method string, req mcp.Request) (mcp.Result, error) {
 			switch method {
 			case "initialize":
 				return h.initialize(ctx, method, req, next)
@@ -60,7 +60,7 @@ func (h *Handler) newServer(ep Endpoint) *mcp.Server {
 				return nil, &jsonrpc.Error{Code: jsonrpc.CodeInvalidParams, Message: "Resource not found: " + pyRepr(uri), Data: json.RawMessage(raw)}
 			}
 			return next(ctx, method, req)
-		}
+		})
 	})
 	return srv
 }
@@ -197,9 +197,12 @@ func (h *Handler) callTool(ctx context.Context, ep Endpoint, req mcp.Request) (m
 		if !allowed(c.Tool) {
 			return nil, &unknownTool{name: c.CalledAs}
 		}
+		st.span.SetStr("fastmcp.component.key", "tool:"+c.Tool+"@")
+		st.span.SetStr("fastmcp.provider.type", "LocalProvider")
 		return h.o.Tools(ctx, c)
 	})
 	if err != nil {
+		failSpan(st.span, err)
 		res = &Result{Text: err.Error(), IsError: true}
 	}
 	return callResult{&mcp.CallToolResult{IsError: res.IsError}, encodeResult(res)}, nil
@@ -209,8 +212,10 @@ type unknownTool struct{ name string }
 
 func (e *unknownTool) Error() string { return "Unknown tool: " + pyRepr(e.name) }
 
+const invalidParamsText = "Invalid request parameters"
+
 func invalidParams() error {
-	return &jsonrpc.Error{Code: jsonrpc.CodeInvalidParams, Message: "Invalid request parameters", Data: json.RawMessage(`""`)}
+	return &jsonrpc.Error{Code: jsonrpc.CodeInvalidParams, Message: invalidParamsText, Data: json.RawMessage(`""`)}
 }
 
 // encodeResult is the CallToolResult wire object: one text item, isError, then

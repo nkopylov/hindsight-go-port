@@ -15,7 +15,7 @@ const responsesProvider = "openai-responses"
 
 // responsesRequest is one call's request to /responses.
 func (l *LLM) responsesRequest(ctx context.Context, p llm.CallParams) request {
-	reasoning := containsAny(pyfmt.Lower(l.opts.Model), "gpt-5", "gpt-6", "o1", "o3")
+	reasoning := l.login != nil || containsAny(pyfmt.Lower(l.opts.Model), "gpt-5", "gpt-6", "o1", "o3")
 	input := bodyFromMessages(p.Messages)
 	for _, item := range input {
 		m := item.(*pyjson.OrderedMap)

@@ -58,13 +58,18 @@ What these numbers mean:
 
 The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/deviations.md).
 
-- **Not ported:** file storage outside Postgres (S3, Google, Azure); the `llamacpp` provider (a chat model inside the
-  server process); Oracle and other non-Postgres backends, and Postgres extensions other than pgvector; the LLM provider LiteLLM and the subscription ones; the decision
-  model; Azure Entra sign-in; the Batch API; custom extensions (only the built-in API-key tenant). Their
+- **Not ported:** file storage in Google Cloud Storage and Azure; the `llamacpp` provider (a chat model inside the
+  server process); Oracle and other non-Postgres backends, and Postgres extensions other than pgvector; the LLM provider LiteLLM; the decision
+  model; Azure Entra sign-in; custom extensions (only the built-in API-key tenant). Their
   routes answer 404, or what Hindsight answers with the feature switched off ([`docs/routes.tsv`](docs/routes.tsv)).
 - **Knowledge banks need one setting.** Hindsight's default embedder for them, EmbeddingGemma 2, runs only in Python.
   Set `HINDSIGHT_API_KB_EMBEDDINGS_PROVIDER` to `text` (the embeddings your memory banks use; text only) or to `openai`,
   `gemini`, `vertex`, `voyage` or `cohere` ([how](docs/getting-started.md#knowledge-banks)). Audio and video are refused.
+- **Subscriptions instead of an API key** (Codex, ChatGPT, xAI, Nous, Claude Code, Cursor, Antigravity, GitHub Copilot)
+  work as in Hindsight, and so do the risks: some sign in under the name of the vendor's own program, which the vendor may
+  not allow ([read this first](docs/getting-started.md#subscriptions)). Tested against recorded requests, not with real accounts.
+- **The Batch API and S3** were tested against fake providers and one S3-compatible store (SeaweedFS), not against the
+  live services or AWS.
 - **Bedrock, Vertex AI, Fireworks and `openai-responses`** were checked against the requests the original sends, not
   against the live services. [Bedrock differs in some points](docs/migrate-from-hindsight.md#reranker-and-llm).
 - **Embeddings and reranker.** Upstream's default, `local`, works: the same two models run inside the server, on the
@@ -72,10 +77,10 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
   with [Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference) and the `tei` providers.
   The hosted providers work too ([the list](docs/getting-started.md#hosted-embeddings-and-rerankers)); those added in
   v0.6.0 were not tried on the live services. Not ported: the
-  embeddings `openai-codex`, `onnx` and `litellm-sdk`, the rerankers `flashrank`, `onnx`, `jina-mlx`, `typesafe` and
+  embeddings `onnx` and `litellm-sdk`, the rerankers `flashrank`, `onnx`, `jina-mlx`, `typesafe` and
   `litellm-sdk`.
 - **Configuration** is the original's, `.env` file included. Settings of features that are not ported have no effect:
-  the decision model, a read replica, database password rotation, OpenTelemetry. The server and
+  the decision model, a read replica, database password rotation. The server and
   `check-config` name the ones you have set.
   [The list](docs/migrate-from-hindsight.md#settings-that-are-ignored).
 - **Schema.** A database from Hindsight 1.3.0 to 1.3.2 is migrated on start to the schema of 1.3.3 to 1.4.1 (one
@@ -89,14 +94,14 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
   ([how](docs/getting-started.md#web-ui)). It hides what the port does not have.
 - **Admin commands.** `hindsight-admin` has backup, restore, `run-db-migration`, `repair-bank`, `rename-bank`,
   `repair-knowledge-bank`, `reembed`, `export-bank`, `import-bank` and the worker commands, with Hindsight's arguments
-  and exit codes. It lacks the login commands.
+  and exit codes, and the login commands `chatgpt`, `cloud` and `xai-oauth`.
 - **Monitoring and errors.** `/metrics` has the original's series, and its Grafana dashboards work; missing are only
   those of the Python runtime and of features not ported
   ([the list](docs/migrate-from-hindsight.md#metrics-and-logs)). JSON logs have the original's fields, but the texts
-  of log lines differ. There is no OpenTelemetry tracing. MCP error texts and SSE framing come from the Go MCP SDK.
-- **Fixed here, still open upstream.** Eight bugs of the original, two of which lose data without an error: a large
-  synchronous retain of several documents loses appended text or keeps outdated facts, and `rename-bank` deletes the
-  files of a knowledge bank. [The list](docs/migrate-from-hindsight.md#bugs-of-hindsight-that-are-fixed-here).
+  of log lines differ. OpenTelemetry tracing sends the same spans over OTLP/HTTP. MCP error texts and SSE framing come from the Go MCP SDK.
+- **Fixed here, still open upstream.** Nine bugs of the original, three of which lose data without an error: a large
+  synchronous retain of several documents loses appended text or keeps outdated facts, a retain through the Batch API can
+  store the facts of another document, and `rename-bank` deletes the files of a knowledge bank. [The list](docs/migrate-from-hindsight.md#bugs-of-hindsight-that-are-fixed-here).
 - **Platforms.** Linux and macOS, amd64 and arm64. No Windows build.
 
 ## Quick start
@@ -176,7 +181,7 @@ is missing here.
 
 v0.8.0 (December 2026) follows Hindsight 1.4.1. Before each release the port is checked against the Python original:
 the same requests to both servers, the same scenarios with recorded model answers, and upstream's own system tests and
-SDK test suites. Of the 572 system tests of 1.4.1, the 520 that do not need a missing feature all pass
+SDK test suites. Of the 572 system tests of 1.4.1, the 522 that do not need a missing feature all pass
 ([report](docs/reports/systest-1.4.1.md)); the SDK suites were last run with 1.3.3. One small production
 deployment, a personal assistant with one bank on a 4 GB host, has run on it alone since 2026-12-18. Expect rough edges at
 higher load.

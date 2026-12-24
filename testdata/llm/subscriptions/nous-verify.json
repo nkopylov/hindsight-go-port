@@ -1,0 +1,118 @@
+{
+ "args": {
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "nous"
+  },
+  "home": {
+   ".hermes/auth.json": {
+    "version": 1,
+    "active_provider": "nous",
+    "providers": {
+     "nous": {
+      "access_token": "eyJhbGciOiAibm9uZSJ9.eyJleHAiOiAxNzk2NjQ4NDAwLCAic3ViIjogImZyZXNoIn0.c2ln",
+      "refresh_token": "refresh-1",
+      "client_id": "hermes-cli",
+      "scope": "inference"
+     },
+     "other": {
+      "key": "kept"
+     }
+    },
+    "updated_at": "2026-12-01T00:00:00Z"
+   }
+  },
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": "Anna moved to Munich. Вчера шёл дождь."
+   }
+  ],
+  "verify": true,
+  "replies": [
+   {
+    "body": {
+     "id": "c1",
+     "object": "chat.completion",
+     "created": 1,
+     "model": "m",
+     "choices": [
+      {
+       "index": 0,
+       "message": {
+        "role": "assistant",
+        "content": "ok"
+       },
+       "finish_reason": "stop"
+      }
+     ],
+     "usage": {
+      "prompt_tokens": 90,
+      "completion_tokens": 36,
+      "total_tokens": 126,
+      "prompt_tokens_details": {
+       "cached_tokens": 64
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 25
+      }
+     }
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": null,
+  "usage": null,
+  "error": null,
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://inference-api.nousresearch.com/v1/chat/completions",
+    "headers": {
+     "accept": "application/json",
+     "authorization": "Bearer eyJhbGciOiAibm9uZSJ9.eyJleHAiOiAxNzk2NjQ4NDAwLCAic3ViIjogImZyZXNoIn0.c2ln",
+     "content-type": "application/json",
+     "user-agent": "hindsight/openai-compatible/1.4.1"
+    },
+    "body": {
+     "max_tokens": 512,
+     "messages": [
+      {
+       "role": "user",
+       "content": "Say 'ok'"
+      }
+     ],
+     "model": "deepseek/deepseek-v4-flash"
+    }
+   }
+  ],
+  "sleeps": [],
+  "records": [
+   {
+    "provider": "openai",
+    "model": "deepseek/deepseek-v4-flash",
+    "scope": "verification",
+    "messages": [
+     {
+      "role": "user",
+      "content": "Say 'ok'"
+     }
+    ],
+    "response_content": "ok",
+    "finish_reason": "stop",
+    "input_tokens": 90,
+    "output_tokens": 11,
+    "cached_tokens": 64,
+    "thoughts_tokens": 25,
+    "error": null
+   }
+  ],
+  "home": {
+   ".hermes/auth.json": "{\"version\": 1, \"active_provider\": \"nous\", \"providers\": {\"nous\": {\"access_token\": \"eyJhbGciOiAibm9uZSJ9.eyJleHAiOiAxNzk2NjQ4NDAwLCAic3ViIjogImZyZXNoIn0.c2ln\", \"refresh_token\": \"refresh-1\", \"client_id\": \"hermes-cli\", \"scope\": \"inference\"}, \"other\": {\"key\": \"kept\"}}, \"updated_at\": \"2026-12-01T00:00:00Z\"}"
+  }
+ }
+}

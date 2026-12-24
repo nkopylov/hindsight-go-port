@@ -17,6 +17,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/dotenv"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
+	"github.com/nkopylov/hindsight-go-port/internal/filestore"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/handlers"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/embed"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/providers"
@@ -40,7 +41,7 @@ func runCheckConfig(args, environ []string, stdout, stderr io.Writer) int {
 		_, _ = fmt.Fprintf(stderr, "check-config: %v\n", err)
 		return 1
 	}
-	for _, w := range config.Ignored(environ) {
+	for _, w := range ignoredSettings(environ) {
 		_, _ = fmt.Fprintf(stderr, "check-config: warning: %s\n", w)
 	}
 	// The default embedder is not available either: only one that was chosen is worth a warning.
@@ -51,6 +52,16 @@ func runCheckConfig(args, environ []string, stdout, stderr io.Writer) int {
 	}
 	_, _ = fmt.Fprintf(stdout, "check-config: ok (%d variables)\n", len(environ))
 	return 0
+}
+
+// ignoredSettings are the warnings about settings in environ, which the server accepts, without an effect here.
+func ignoredSettings(environ []string) []string {
+	out := config.Ignored(environ)
+	if cfg, err := loadConfig(environ); err == nil {
+		files, _ := filestore.Check(&cfg.Static, environ)
+		out = append(out, files...)
+	}
+	return out
 }
 
 // serverEnviron is the environment the server would run with: environ with the .env of the working directory or above
@@ -128,6 +139,8 @@ func checkEnviron(environ []string, stderr io.Writer) (errs []error) {
 	_, err = apikey.FromEnv(environ, cfg.Static.DatabaseSchema)
 	add(err)
 	errs = append(errs, checkModels(cfg, nil)...)
+	_, err = filestore.Check(&cfg.Static, environ)
+	add(err)
 	_, err = embeddings.FromConfig(&cfg.Static, environ)
 	add(err)
 	_, err = rerank.FromConfig(&cfg.Static, cfg.Bank.EnableReranking)
@@ -165,6 +178,15 @@ func checkModels(cfg *config.Config, allow *queue.Allow) (errs []error) {
 	}
 	for _, op := range append([]string{providers.Default}, ops...) {
 		if err := providers.CheckChain(cfg, op); err != nil && !slices.ContainsFunc(errs, func(e error) bool { return e.Error() == err.Error() }) {
+			errs = append(errs, err)
+		}
+	}
+	if s := &cfg.Static; len(errs) == 0 && s.RetainBatchEnabled && !s.SkipLLMVerification && s.LLMProvider != "none" {
+		retain, err := providers.LLM(cfg, providers.Retain, clock.Real{}, nil)
+		if err == nil {
+			err = retain.CheckBatch()
+		}
+		if err != nil {
 			errs = append(errs, err)
 		}
 	}

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"maps"
+	"net/http"
 	"slices"
 	"strings"
 	"sync"
@@ -19,12 +20,15 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
+	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/db/dbtest"
 	"github.com/nkopylov/hindsight-go-port/internal/db/fq"
 	"github.com/nkopylov/hindsight-go-port/internal/db/schema"
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings/dimension"
+	"github.com/nkopylov/hindsight-go-port/internal/filestore"
+	"github.com/nkopylov/hindsight-go-port/internal/filestore/s3test"
 	"github.com/nkopylov/hindsight-go-port/internal/ids"
 )
 
@@ -324,6 +328,80 @@ func TestDBRenameBankFiles(t *testing.T) {
 	}
 }
 
+// bucket is the client of an S3 server with the settings hindsight-admin reads.
+func bucket(t *testing.T, srv *s3test.Server) *filestore.S3 {
+	t.Helper()
+	cfg, err := config.Load(append(srv.Environ(), "HINDSIGHT_API_LLM_PROVIDER=mock"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := filestore.OpenS3(&cfg.Static, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
+}
+
+func TestDBRenameBankFilesInS3(t *testing.T) {
+	d := newSchema(t, testURL(t))
+	d.seedBank("old/bank")
+	from, to := banks.StoragePrefix(d.schema, "old/bank"), banks.StoragePrefix(d.schema, "new")
+	srv := s3test.New(t)
+	for _, k := range []string{from + "att/a", from + "kb/doc.pdf", from + "exports/x.zip", from + "files/f.pdf", banks.StoragePrefix(d.schema, "old/bank2") + "a"} {
+		srv.Put(k, "bytes of "+k)
+	}
+	d.attachment("old/bank", "doc", "aaaaaaaaaaaa", from+"att/a", 0)
+	d.attachment("old/bank", "doc", "bbbbbbbbbbbb", from+"att/a", 0)
+	d.attachment("old/bank", "doc", "dddddddddddd", from+"att/gone", 0)
+	d.exec(`UPDATE %s.documents SET file_storage_key = $1`, from+"files/f.pdf")
+	d.exec(`INSERT INTO %s.kb_documents (bank_id, document_id, content_hash, storage_key, content_type, media_type) VALUES ('old/bank', 'k', 'h', $1, 'application/pdf', 'application/pdf')`, from+"kb/doc.pdf")
+	b := bucket(t, srv)
+	inS3 := func(o *RenameOptions) { o.Bucket = b }
+
+	stored := srv.Keys()
+	if _, _, err := d.rename("old/bank", "new", inS3, dryRun); err != nil || !slices.Equal(srv.Keys(), stored) {
+		t.Fatalf("dry run: %v, %q", err, srv.Keys())
+	}
+	srv.Before = func(w http.ResponseWriter, r *http.Request) bool {
+		if r.Method != http.MethodPut || !strings.HasSuffix(r.URL.Path, "/kb/doc.pdf") {
+			return false
+		}
+		w.WriteHeader(http.StatusForbidden)
+		return true
+	}
+	if _, _, err := d.rename("old/bank", "new", inS3); err == nil || d.count(`%s.banks WHERE bank_id = 'old/bank'`) != 1 {
+		t.Fatalf("a copy that fails: %v", err)
+	}
+	if left := srv.Keys(); !slices.Contains(left, from+"att/a") || !slices.Contains(left, from+"kb/doc.pdf") {
+		t.Fatalf("a failed rename took files away: %q", left)
+	}
+	srv.Before = nil
+
+	_, out, err := d.rename("old/bank", "new", inS3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"Warning: " + from + "att/gone has no stored bytes; its row keeps the old key.\n", "Stored files: 4 re-keyed under the new bank id\n"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("no %q in %s", want, out)
+		}
+	}
+	want := []string{banks.StoragePrefix(d.schema, "old/bank2") + "a", to + "att/a", to + "files/f.pdf", to + "kb/doc.pdf"}
+	slices.Sort(want)
+	if got := srv.Keys(); !slices.Equal(got, want) {
+		t.Errorf("objects %q\nwant %q", got, want)
+	}
+	if got := string(srv.Objects[to+"kb/doc.pdf"]); got != "bytes of "+from+"kb/doc.pdf" {
+		t.Errorf("content %q", got)
+	}
+	keys := d.strings(`SELECT storage_key FROM %s.attachments UNION ALL SELECT file_storage_key FROM %s.documents UNION ALL SELECT storage_key FROM %s.kb_documents ORDER BY 1`)
+	if want := []string{to + "att/a", to + "att/a", to + "files/f.pdf", to + "kb/doc.pdf", from + "att/gone"}; !slices.Equal(keys, sorted(want)) {
+		t.Errorf("rows %q", keys)
+	}
+}
+
+func sorted(s []string) []string { slices.Sort(s); return s }
+
 func (d *db) repair(o RepairOptions) (*RepairSweep, string) {
 	d.t.Helper()
 	var out bytes.Buffer
@@ -532,6 +610,30 @@ func TestDBRepairBankAttachments(t *testing.T) {
 	d.exec(`DELETE FROM %s.file_storage WHERE storage_key = 'k/aaaaaaaaaaaa'`)
 	if sweep, out := d.repair(RepairOptions{Attachments: true}); len(sweep.Skipped) != 1 || !strings.Contains(out, "1 stored file(s) are not in this database") {
 		t.Errorf("files elsewhere: %+v %s", sweep, out)
+	}
+}
+
+func TestDBRepairBankAttachmentsInS3(t *testing.T) {
+	d := newSchema(t, testURL(t))
+	d.exec(`INSERT INTO %s.banks (bank_id) VALUES ('a')`)
+	srv := s3test.New(t)
+	for _, k := range []string{"k/lost", "k/shared", "k/new"} {
+		srv.Put(k, "x")
+	}
+	const month = 30 * 24 * time.Hour
+	d.attachment("a", "failed", "aaaaaaaaaaaa", "k/lost", month)
+	d.attachment("a", "failed", "bbbbbbbbbbbb", "k/shared", month)
+	d.attachment("a", "failed", "cccccccccccc", "k/shared", time.Hour)
+	d.attachment("a", "failed", "dddddddddddd", "k/new", time.Hour)
+	b := bucket(t, srv)
+	if sweep, _ := d.repair(RepairOptions{Attachments: true, Bucket: b, DryRun: true}); sweep.Attachments != 2 || len(srv.Keys()) != 3 {
+		t.Fatalf("dry run %+v, %q", sweep, srv.Keys())
+	}
+	if sweep, out := d.repair(RepairOptions{Attachments: true, Bucket: b}); sweep.Attachments != 2 || len(sweep.Skipped) != 0 {
+		t.Fatalf("%+v %s", sweep, out)
+	}
+	if got := srv.Keys(); !slices.Equal(got, []string{"k/new", "k/shared"}) {
+		t.Errorf("objects %q", got)
 	}
 }
 

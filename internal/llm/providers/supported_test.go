@@ -33,6 +33,8 @@ func build(t *testing.T, op string, env ...string) error {
 }
 
 func TestEveryReferenceProviderIsServedOrRefusedByName(t *testing.T) {
+	signedOut(t)
+	withAgents(t)
 	works := strings.Join(providers.Supported(), ", ")
 	served := 0
 	for _, p := range referenceProviders {

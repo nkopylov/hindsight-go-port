@@ -18,6 +18,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/recall"
 	"github.com/nkopylov/hindsight-go-port/internal/recall/pipeline"
+	"github.com/nkopylov/hindsight-go-port/internal/tracing"
 	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors"
 )
 
@@ -232,6 +233,13 @@ func (p *Pass) Prepare(ctx context.Context, memories []Memory, obsTagsOverride [
 				tagList = []string{}
 			}
 		}
+		span := tracing.StartLeaf(ctx, "hindsight.consolidation_recall")
+		if span.Recording() {
+			span.SetStr("hindsight.bank_id", p.BankID)
+			span.SetStr("hindsight.query", pyfmt.Slice(memories[i].Text, 0, 100))
+			span.SetStr("hindsight.fact_type", "observation")
+		}
+		defer span.End()
 		r, err := p.Recall(ctx, pipeline.ConsolidationRequest(p.RC, p.BankID, memories[i].Text, tagList, settings, queryVecs[i]))
 		recalls[i] = r
 		return err

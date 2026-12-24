@@ -420,7 +420,26 @@ func (c *Client) slotsChan() chan struct{} {
 	return c.slots
 }
 
-func (c *Client) encode(ctx context.Context, texts []string, t InputType, tokens *atomic.Int64) (vecs [][]float64, err error) {
+// encode renews the token of a subscription login that is about to expire, and once more when the API rejects it.
+func (c *Client) encode(ctx context.Context, texts []string, t InputType, tokens *atomic.Int64) ([][]float64, error) {
+	if c.Backend == nil || c.Backend.Login == nil {
+		return c.encodeBatches(ctx, texts, t, tokens)
+	}
+	login := c.Backend.Login
+	if err := login.EnsureFresh(ctx); err != nil {
+		return nil, err
+	}
+	vecs, err := c.encodeBatches(ctx, texts, t, tokens)
+	if se := (*dimension.StatusError)(nil); !errors.As(err, &se) || se.Code != 401 {
+		return vecs, err
+	}
+	if err := login.Refresh(ctx, "reactive (401 from embeddings API)", true); err != nil {
+		return nil, err
+	}
+	return c.encodeBatches(ctx, texts, t, tokens)
+}
+
+func (c *Client) encodeBatches(ctx context.Context, texts []string, t InputType, tokens *atomic.Int64) (vecs [][]float64, err error) {
 	if len(texts) == 0 {
 		return nil, nil
 	}

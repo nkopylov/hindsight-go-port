@@ -34,6 +34,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/dotenv"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/filestore"
 	"github.com/nkopylov/hindsight-go-port/internal/graphmaint"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/handlers"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/middleware"
@@ -43,6 +44,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kbstore"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/reranker"
 	knowledge "github.com/nkopylov/hindsight-go-port/internal/knowledge/service"
+	"github.com/nkopylov/hindsight-go-port/internal/llm/agentcli"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/providers"
 	"github.com/nkopylov/hindsight-go-port/internal/llmtrace"
 	"github.com/nkopylov/hindsight-go-port/internal/maintenance"
@@ -52,6 +54,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/queue"
 	"github.com/nkopylov/hindsight-go-port/internal/rerank"
 	storepg "github.com/nkopylov/hindsight-go-port/internal/store/pg"
+	"github.com/nkopylov/hindsight-go-port/internal/tracing"
 	"github.com/nkopylov/hindsight-go-port/internal/version"
 	"github.com/nkopylov/hindsight-go-port/internal/webhooks"
 	"github.com/nkopylov/hindsight-go-port/internal/worker"
@@ -204,7 +207,8 @@ func run(args, environ []string, stderr io.Writer) int {
 		return 1
 	}
 
-	if err := errors.Join(checkModels(cfg, allow)...); err != nil {
+	_, err = filestore.Check(&cfg.Static, environ)
+	if err := errors.Join(append(checkModels(cfg, allow), err)...); err != nil {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return exitStartup
 	}
@@ -226,6 +230,9 @@ func run(args, environ []string, stderr io.Writer) int {
 	defer stop()
 	reg := metrics.NewWith(metrics.FromConfig(metrics.ServiceAPI, &cfg.Static))
 	metrics.SetDefault(reg)
+	getenv := func(name string) string { return lastValue(environ, name) }
+	traced := tracing.Init(&cfg.Static, "hindsight-api", getenv, clk)
+	defer tracing.Shutdown()
 	eng, emb, ce, pg, err := startEngine(ctx, cfg, environ, auth, clk)
 	if err != nil {
 		slog.Error("Application startup failed", "error", err)
@@ -242,6 +249,7 @@ func run(args, environ []string, stderr io.Writer) int {
 		}
 	}
 	probeTrace := llmtrace.NewRecorder(&cfg.Static, func() *pool.Pool { return eng.Pool }, eng.Names, clk)
+	defer agentcli.Shutdown()
 	providers.VerifyStartup(ctx, cfg, clk, probeTrace)
 
 	srv, err := handlers.New(handlers.Deps{Engine: eng, Config: cfg, Metrics: reg, Started: started, Embeddings: emb, Reranker: ce,
@@ -254,6 +262,9 @@ func run(args, environ []string, stderr io.Writer) int {
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return exitStartup
+	}
+	if traced {
+		h = middleware.Tracing(srv.SpanLabel, h)
 	}
 	poller, pollDone, err := startWorker(ctx, eng, &cfg.Static, srv, allow, uniform)
 	if err != nil {

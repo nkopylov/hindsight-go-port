@@ -25,6 +25,7 @@ import (
 	pgstore "github.com/nkopylov/hindsight-go-port/internal/store/pg"
 	"github.com/nkopylov/hindsight-go-port/internal/tags"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
+	"github.com/nkopylov/hindsight-go-port/internal/tracing"
 )
 
 // Budget levels and the share of reflect_max_iterations each gets.
@@ -390,6 +391,12 @@ func (s *Service) Reflect(ctx context.Context, req Request) (*ReflectResult, err
 		StrictStructured: st.LLMStrictSchemaReflect, MaxCompletionTokens: st.ReflectMaxCompletionTokens, MaxLLMCalls: req.MaxLLMCalls,
 	}
 
+	refresh := strings.HasSuffix(req.OperationLabel, "refresh_mental_model")
+	if !refresh { // a refresh has its own span
+		var span *tracing.Span
+		ctx, span = tracing.StartOperation(ctx, "reflect", bankID)
+		defer span.End()
+	}
 	op := label
 	tc := llm.OperationTraceContext(ctx, &bankID, &op, nil)
 	if tc != nil {
@@ -397,7 +404,7 @@ func (s *Service) Reflect(ctx context.Context, req Request) (*ReflectResult, err
 	}
 	ctx = llm.WithSafetySettings(ctx, resolved.Get(llm.SafetySettingsField))
 	start := clock.MonoNow()
-	res, timedOut, err := runWithin(ctx, time.Duration(wallTimeout)*time.Second, strings.HasSuffix(req.OperationLabel, "refresh_mental_model"), clock.Monotonic{},
+	res, timedOut, err := runWithin(ctx, time.Duration(wallTimeout)*time.Second, refresh, clock.Monotonic{},
 		func(ctx context.Context) (*Result, error) { return Run(ctx, p) })
 	if err != nil {
 		if timedOut {

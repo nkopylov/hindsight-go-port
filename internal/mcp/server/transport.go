@@ -8,7 +8,10 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/modelcontextprotocol/go-sdk/jsonrpc"
+
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/tracing"
 )
 
 // message is the JSON-RPC message of a POST body, as far as the transport looks at it.
@@ -302,7 +305,7 @@ func (w *respWriter) Unwrap() http.ResponseWriter { return w.ResponseWriter }
 
 // finish answers a held SDK error: an unknown session, a method the SDK does not know, an
 // unsupported protocol version header. Other errors go out as the SDK wrote them.
-func (w *respWriter) finish(msg message) {
+func (w *respWriter) finish(msg message, span *tracing.Span) {
 	if w.held == 0 {
 		return
 	}
@@ -319,6 +322,7 @@ func (w *respWriter) finish(msg message) {
 		hd.Set("Content-Length", "0")
 		w.ResponseWriter.WriteHeader(http.StatusAccepted)
 	case w.held == http.StatusBadRequest && strings.HasPrefix(text, "JSON RPC not handled"):
+		failSpan(span, &jsonrpc.Error{Code: jsonrpc.CodeMethodNotFound, Message: "Method not found"})
 		hd.Set("Content-Type", "text/event-stream")
 		hd.Set("Cache-Control", "no-cache, no-transform")
 		hd.Set("X-Accel-Buffering", "no")

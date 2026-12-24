@@ -122,6 +122,9 @@ func (s *Server) Handler() http.Handler {
 	return withRequestContext(middleware.Stack(s.rt, s.d.Config.Static.GzipMinSize, s.d.Metrics))
 }
 
+// SpanLabel is the template of the route a request hits, for its span.
+func (s *Server) SpanLabel(r *http.Request) string { return s.rt.SpanLabel(r) }
+
 // Drain waits (bounded) for the audit log writes still running; call before the pool closes.
 func (s *Server) Drain() {
 	for _, d := range s.drains {

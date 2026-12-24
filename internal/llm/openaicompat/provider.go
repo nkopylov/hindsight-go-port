@@ -20,6 +20,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/remote"
 	"github.com/nkopylov/hindsight-go-port/internal/version"
 )
 
@@ -83,6 +84,9 @@ type Options struct {
 	EnforceSchema     bool
 	LlamacppNoGrammar bool
 	SendBankAsUser    bool
+
+	// Fireworks holds the settings of its Batch API.
+	Fireworks FireworksBatch
 }
 
 // OptionsFromConfig reads the process-wide LLM settings, as the default provider is built from them.
@@ -102,6 +106,10 @@ func OptionsFromConfig(c *config.StaticConfig) (Options, error) {
 		LlamacppNoGrammar: c.LlamacppNoGrammar,
 		SendBankAsUser:    c.LLMSendBankAsUser,
 		OpencodeDomains:   c.LLMOpencodeDomains,
+		Fireworks:         FireworksBatch{BaseURL: c.FireworksBatchBaseURL, MaxWaitSeconds: c.FireworksBatchMaxWaitSeconds},
+	}
+	if c.FireworksAccountID != nil {
+		o.Fireworks.AccountID = *c.FireworksAccountID
 	}
 	if c.LLMAPIKey != nil {
 		o.APIKey = *c.LLMAPIKey
@@ -112,7 +120,7 @@ func OptionsFromConfig(c *config.StaticConfig) (Options, error) {
 	if c.LLMGroqServiceTier != "" {
 		o.GroqServiceTier = &c.LLMGroqServiceTier
 	}
-	if o.APIKey == "" && o.Provider != "ollama" && o.Provider != "lmstudio" {
+	if o.APIKey == "" && !slices.Contains([]string{"ollama", "lmstudio", "nous", chatgptProvider}, o.Provider) {
 		return o, fmt.Errorf("HINDSIGHT_API_LLM_API_KEY environment variable is required for provider '%s'", o.Provider)
 	}
 	var err error
@@ -163,11 +171,16 @@ type LLM struct {
 	query    [][2]string
 	headers  [][2]string
 	affinity affinityMode
+	// login is set for the provider "chatgpt" only.
+	login   PlanLogin
+	batches *http.Client
 
 	// Client sends the requests; nil uses a client whose dialer honours ConnectTimeout.
 	Client   *http.Client
 	Recorder llm.Recorder
 	Clock    clock.Clock
+	// Token is the bearer token of the next request, for a login whose token changes; nil: the API key.
+	Token func() string
 	// Sleep and Rand replace the backoff sleep and the jitter draw in tests.
 	Sleep func(context.Context, time.Duration) error
 	Rand  func() float64
@@ -178,6 +191,10 @@ func New(o Options) (*LLM, error) {
 	if !slices.Contains(Providers, o.Provider) {
 		return nil, fmt.Errorf("OpenAICompatibleLLM only supports: %s. Got: %s", strings.Join(Providers, ", "), o.Provider)
 	}
+	return build(o)
+}
+
+func build(o Options) (*LLM, error) {
 	mode, err := parseCacheAffinity(o.CacheAffinity)
 	if err != nil {
 		return nil, err
@@ -198,7 +215,10 @@ func New(o Options) (*LLM, error) {
 	if o.OllamaNumCtx != nil && *o.OllamaNumCtx < 1 {
 		return nil, fmt.Errorf("ollama_num_ctx must be >= 1, got %d", *o.OllamaNumCtx)
 	}
-	l := &LLM{opts: o, baseURL: base}
+	l := &LLM{opts: o, baseURL: base, batches: BatchClient(o.Timeout, o.ConnectTimeout)}
+	if o.Provider == "fireworks" {
+		l.batches = &http.Client{Transport: remote.Transport(fireworksTimeout)}
+	}
 	if u, err := url.Parse(base); err == nil && u.RawQuery != "" {
 		vals, _ := url.ParseQuery(u.RawQuery)
 		for _, kv := range strings.Split(u.RawQuery, "&") {
@@ -262,6 +282,7 @@ func (l *LLM) SupportsAttemptScopedConcurrency() bool { return true }
 
 // Cleanup closes idle connections.
 func (l *LLM) Cleanup() error {
+	l.batches.CloseIdleConnections()
 	if l.Client != nil {
 		l.Client.CloseIdleConnections()
 	}
@@ -270,9 +291,12 @@ func (l *LLM) Cleanup() error {
 
 // VerifyConnection is the startup probe: "Say 'ok'" with a 512-token budget, 2 retries and
 // backoff 0.5..2 s.
-func (l *LLM) VerifyConnection(ctx context.Context) error {
+func (l *LLM) VerifyConnection(ctx context.Context) error { return l.VerifyThrough(ctx, l.Call) }
+
+// VerifyThrough is VerifyConnection for a provider that wraps Call.
+func (l *LLM) VerifyThrough(ctx context.Context, call func(context.Context, llm.CallParams) (llm.Result, error)) error {
 	n := verificationMaxCompletionTokens
-	_, err := l.Call(ctx, llm.CallParams{
+	_, err := call(ctx, llm.CallParams{
 		Messages:            []llm.Message{{Role: "user", Content: "Say 'ok'"}},
 		MaxCompletionTokens: &n,
 		MaxRetries:          2,

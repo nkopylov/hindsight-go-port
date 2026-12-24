@@ -157,8 +157,7 @@ HINDSIGHT_API_RERANKER_PROVIDER=rrf
 ```
 
 For a llama.cpp server, use `HINDSIGHT_API_LLM_PROVIDER=openai` with its URL. The `llamacpp` provider, which
-loads a model into the server process in the original, is refused at startup, and so are `litellm` and the
-subscription providers.
+loads a model into the server process in the original, is refused at startup, and so is `litellm`.
 
 The four below were checked against recorded requests of the original and a local fake server, not against the live
 services. They are for chat only: embeddings need their own settings, as with Anthropic above, or the default local
@@ -209,6 +208,40 @@ or the role of the container or machine. A Bedrock API key works too, as `HINDSI
 `AWS_BEARER_TOKEN_BEDROCK`. `HINDSIGHT_API_LLM_BEDROCK_SERVICE_TIER` is `flex`, `priority` or `reserved`.
 [Differences from the original](migrate-from-hindsight.md#reranker-and-llm).
 
+### Subscriptions
+
+Eight providers use a subscription instead of an API key. Leave `HINDSIGHT_API_LLM_API_KEY` empty where the table does not
+name a token.
+
+| `HINDSIGHT_API_LLM_PROVIDER` | Sign in, as the user that runs the server |
+|---|---|
+| `openai-codex` | with the Codex CLI; `HINDSIGHT_API_LLM_CODEX_HOME` names another directory for its login |
+| `chatgpt` | `hindsight-admin chatgpt login` |
+| `xai-oauth` | `hindsight-admin xai-oauth login` |
+| `nous` | with Hermes: `hermes portal` |
+| `claude-code` | install `claude` on the server's `PATH` and sign in with it, or put its token in `HINDSIGHT_API_LLM_API_KEY` |
+| `cursor` | install `cursor-agent`; its key in `HINDSIGHT_API_LLM_API_KEY` |
+| `antigravity` | install `agy` and sign in with it; its home directory must persist |
+| `github-copilot` | a token in `COPILOT_GITHUB_TOKEN` or `GH_TOKEN`; the program is found through `COPILOT_CLI_PATH` or in Copilot's cache |
+
+Read this first:
+
+- **Your account carries the risk.** As in Hindsight, `openai-codex` signs its requests as the Codex CLI, and `xai-oauth`
+  and `nous` use the client ids of the Grok CLI and Hermes. The vendor may block this or see it as a breach of its terms.
+  Check them; an API key avoids the question.
+- **You may still pay per token.** If the server's environment has `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`, the vendor's
+  program can use it instead of the subscription. Hindsight does the same. Remove the variable if you do not want this.
+- **Keep the login file writable.** Refresh tokens work once, so the server must be able to store the next one.
+- **The Docker images contain none of the vendors' programs.** Add the one you need to an image of your own.
+- **None of the eight was tried with a real account.** They were compared with Hindsight on recorded requests.
+
+### Batch API
+
+`HINDSIGHT_API_RETAIN_BATCH_ENABLED=true` extracts facts through the provider's cheaper Batch API. It works with `openai`,
+`groq`, `anthropic`, `gemini` and `fireworks` (which also needs `HINDSIGHT_API_FIREWORKS_ACCOUNT_ID`). Only retains with
+`async=true` are accepted then. A retain keeps its worker slot until the batch is done, which can take hours, and
+`HINDSIGHT_API_RETAIN_WALL_TIMEOUT` still applies. Tested against a fake provider, not the live services.
+
 ### Hosted embeddings and rerankers
 
 Set `HINDSIGHT_API_EMBEDDINGS_PROVIDER` or `HINDSIGHT_API_RERANKER_PROVIDER` to the name in the first column. The
@@ -241,7 +274,7 @@ are the original's, with the same defaults.
   `HINDSIGHT_API_LITELLM_API_BASE` serve where the longer name is not set, for ZeroEntropy embeddings
   `ZEROENTROPY_API_KEY`. Gemini and Requesty embeddings fall back to `HINDSIGHT_API_LLM_API_KEY`, the Google settings to
   `HINDSIGHT_API_LLM_VERTEXAI_PROJECT_ID`, `_REGION` and `_SERVICE_ACCOUNT_KEY`. `hindsight` also takes the key that
-  the original's `hindsight-admin cloud login` saved in `~/.hindsight/cloud`; this port has no such command.
+  `hindsight-admin cloud login` saves in `~/.hindsight/cloud`.
 - **Different settings for queries and stored texts.** `HINDSIGHT_API_QUERY_EMBEDDINGS_*` applies to the texts you search
   with and `HINDSIGHT_API_PASSAGE_EMBEDDINGS_*` to the stored ones, for example
   `HINDSIGHT_API_QUERY_EMBEDDINGS_PROVIDER`. What you leave out is taken from `HINDSIGHT_API_EMBEDDINGS_*`. Both sides must
@@ -408,6 +441,35 @@ only. Audio, video, HEIC and AVIF are refused. **Memory:** a PDF of 200 pages ta
 
 Over MCP, `http://localhost:8888/mcp/kb/handbook/` has the tools of one knowledge bank. A memory bank can be linked to
 knowledge banks; its `reflect` then searches them too.
+
+## Files in S3
+
+Uploaded files are kept in Postgres. To keep them in S3 or a compatible store:
+
+```sh
+HINDSIGHT_API_FILE_STORAGE_TYPE=s3
+HINDSIGHT_API_FILE_STORAGE_S3_BUCKET=my-bucket
+HINDSIGHT_API_FILE_STORAGE_S3_REGION=eu-central-1
+# only for a store that is not AWS; http:// is allowed
+HINDSIGHT_API_FILE_STORAGE_S3_ENDPOINT=https://s3.example.com
+HINDSIGHT_API_FILE_STORAGE_S3_ACCESS_KEY_ID=...
+HINDSIGHT_API_FILE_STORAGE_S3_SECRET_ACCESS_KEY=...
+```
+
+Without the two keys, the server uses the `AWS_...` variables, web identity, or the role of the container or machine, but
+not `~/.aws`. Files already in Postgres are not moved. Tested with SeaweedFS, not with AWS. Google Cloud Storage and
+Azure are not supported.
+
+## Tracing
+
+```sh
+HINDSIGHT_API_OTEL_TRACES_ENABLED=true
+HINDSIGHT_API_OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
+```
+
+The server and the worker send the spans of Hindsight over OTLP/HTTP: requests, retain, recall, reflect, consolidation and
+every model call. **The spans of model calls contain the prompts and the answers**, so send them only where your memories
+may go.
 
 ## Web UI
 

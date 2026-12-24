@@ -1,9 +1,11 @@
 package extract
 
 import (
+	"fmt"
 	"math"
 	"math/big"
 	"slices"
+	"strings"
 
 	"github.com/nkopylov/hindsight-go-port/internal/entitylabels"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
@@ -11,6 +13,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
+	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors"
 )
 
 // ParseOptions is what the lenient parse of one reply reads besides the reply.
@@ -26,12 +29,13 @@ type ParseOptions struct {
 
 // ParseResult is one reply's facts. Malformed reports dropped entries that a re-ask could fix;
 // Unreadable counts the facts that had none of the text keys, and DriftedKeys are their sorted
-// keys outside ExpectedKeys.
+// keys outside ExpectedKeys. Dropped says why each fact without text keys and each invalid one was dropped.
 type ParseResult struct {
 	Facts       []Fact
 	Malformed   bool
 	Unreadable  int
 	DriftedKeys []string
+	Dropped     []string
 }
 
 // ParseFacts is the lenient parse of a reply's facts list. An error is a Python exception the
@@ -53,12 +57,15 @@ func ParseFacts(rawFacts []any, o ParseOptions) (ParseResult, error) {
 			res.Malformed = true
 			continue
 		}
-		f, valid, err := parseFact(i, m, o, labels, lookup)
+		f, invalid, err := parseFact(i, m, o, labels, lookup)
 		if err != nil {
 			return ParseResult{}, err
 		}
 		switch {
-		case f == nil && valid:
+		case invalid != nil:
+			res.Malformed = true
+			res.Dropped = append(res.Dropped, fmt.Sprintf("failed to create Fact model for fact %d: %s", i, invalid.Error()))
+		case f == nil:
 			if o.Mode != "verbatim" && !hasAny(m, "what", "factual_core", "text") {
 				res.Malformed = true
 				res.Unreadable++
@@ -67,9 +74,9 @@ func ParseFacts(rawFacts []any, o ParseOptions) (ParseResult, error) {
 						drifted[k] = true
 					}
 				}
+				res.Dropped = append(res.Dropped, fmt.Sprintf("fact %d has no 'what'/'factual_core'/'text' field; keys present: %s",
+					i, strings.Join(slices.Sorted(slices.Values(m.Keys())), ", ")))
 			}
-		case !valid:
-			res.Malformed = true
 		default:
 			res.Facts = append(res.Facts, *f)
 		}
@@ -99,9 +106,9 @@ func getValue(m *pyjson.OrderedMap, field string) any {
 	return nil
 }
 
-// parseFact builds the fact at index i. A nil fact with valid set means the entry had no text and
-// was skipped; valid false means the Fact model rejected it.
-func parseFact(i int, m *pyjson.OrderedMap, o ParseOptions, labels *entitylabels.Config, lookup map[string]bool) (*Fact, bool, error) {
+// parseFact builds the fact at index i: nil when the entry had no text, or with invalid what the Fact
+// model rejected.
+func parseFact(i int, m *pyjson.OrderedMap, o ParseOptions, labels *entitylabels.Config, lookup map[string]bool) (f *Fact, invalid *pyerrors.ValidationError, err error) {
 	what := getValue(m, "what")
 	when := getValue(m, "when")
 	where := getValue(m, "where")
@@ -114,10 +121,10 @@ func parseFact(i int, m *pyjson.OrderedMap, o ParseOptions, labels *entitylabels
 		what = getValue(m, "text")
 	}
 	if what == nil && o.Mode != "verbatim" {
-		return nil, true, nil
+		return nil, nil, nil
 	}
 
-	f := &Fact{FactType: "world"}
+	f = &Fact{FactType: "world"}
 	rawType, _ := m.Get("fact_type")
 	switch rawType {
 	case "assistant":
@@ -135,7 +142,10 @@ func parseFact(i int, m *pyjson.OrderedMap, o ParseOptions, labels *entitylabels
 		}
 	}
 
-	valid := true
+	var wrong []pyerrors.LineError
+	reject := func(field, kind, msg string, v any) {
+		wrong = append(wrong, pyerrors.LineError{Loc: []any{field}, Type: kind, Msg: msg, Input: pyval.ToFmt(v)})
+	}
 	if o.Mode != "verbatim" {
 		parts := []any{what}
 		if when != nil {
@@ -152,7 +162,7 @@ func parseFact(i int, m *pyjson.OrderedMap, o ParseOptions, labels *entitylabels
 		}
 		text, err := joinStrings(" | ", parts)
 		if err != nil {
-			return nil, false, err
+			return nil, nil, err
 		}
 		f.Fact = text
 	}
@@ -162,7 +172,7 @@ func parseFact(i int, m *pyjson.OrderedMap, o ParseOptions, labels *entitylabels
 		if start == nil {
 			inferred, err := InferTemporalDate(f.Fact, o.EventDate)
 			if err != nil {
-				return nil, false, err
+				return nil, nil, err
 			}
 			if inferred != nil {
 				start = *inferred
@@ -174,10 +184,10 @@ func parseFact(i int, m *pyjson.OrderedMap, o ParseOptions, labels *entitylabels
 		}
 		var ok bool
 		if f.OccurredStart, ok = optStr(start); !ok {
-			valid = false
+			reject("occurred_start", "string_type", "Input should be a valid string", start)
 		}
 		if f.OccurredEnd, ok = optStr(end); !ok {
-			valid = false
+			reject("occurred_end", "string_type", "Input should be a valid string", end)
 		}
 	}
 
@@ -185,12 +195,12 @@ func parseFact(i int, m *pyjson.OrderedMap, o ParseOptions, labels *entitylabels
 	if labels != nil && len(labels.Attributes) > 0 {
 		var err error
 		if ents, err = applyLabels(m, ents, labels, lookup); err != nil {
-			return nil, false, err
+			return nil, nil, err
 		}
 		if !o.AllowFreeForm {
 			items, err := pyval.Iter(ents)
 			if err != nil {
-				return nil, false, err
+				return nil, nil, err
 			}
 			kept := []any{}
 			for _, e := range items {
@@ -206,7 +216,7 @@ func parseFact(i int, m *pyjson.OrderedMap, o ParseOptions, labels *entitylabels
 	if pyval.Truthy(ents) {
 		list, ok := ents.([]any)
 		if !ok {
-			valid = false
+			reject("entities", "list_type", "Input should be a valid list", ents)
 		}
 		f.Entities = []string{}
 		for _, e := range list {
@@ -219,7 +229,7 @@ func parseFact(i int, m *pyjson.OrderedMap, o ParseOptions, labels *entitylabels
 	if o.Causal {
 		rels, err := causalRelations(i, getValue(m, "causal_relations"))
 		if err != nil {
-			return nil, false, err
+			return nil, nil, err
 		}
 		f.CausalRelations = rels
 	}
@@ -227,7 +237,7 @@ func parseFact(i int, m *pyjson.OrderedMap, o ParseOptions, labels *entitylabels
 	if attributed := getValue(m, "from_attachments"); attributed != nil {
 		items, err := pyval.Iter(attributed)
 		if err != nil {
-			return nil, false, err
+			return nil, nil, err
 		}
 		f.FromAttachments = []any{}
 		for _, n := range items {
@@ -240,11 +250,11 @@ func parseFact(i int, m *pyjson.OrderedMap, o ParseOptions, labels *entitylabels
 		}
 	}
 
-	if !valid {
-		return nil, false, nil
+	if len(wrong) > 0 {
+		return nil, &pyerrors.ValidationError{Title: "Fact", Errors: wrong}, nil
 	}
 	f.Fact = llm.SanitizeText(f.Fact)
-	return f, true, nil
+	return f, nil, nil
 }
 
 func optStr(v any) (*string, bool) {

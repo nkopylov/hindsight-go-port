@@ -125,7 +125,7 @@ func BuildDeltaContents(contents []Content, chunks []string, toProcess []int, da
 		if z, ok := dates[i]; ok {
 			date = z
 		}
-		c := Content{Content: chunks[i], Context: t.Context, EventDate: date, Metadata: t.Metadata,
+		c := Content{Content: chunks[i], Context: t.Context, EventDate: date, EventDateDefaulted: t.EventDateDefaulted, Metadata: t.Metadata,
 			Entities: t.Entities, ResolveEntities: t.ResolveEntities, Tags: t.Tags, ObservationScopes: t.ObservationScopes,
 			EarlierText: earlier}
 		if i > 0 {

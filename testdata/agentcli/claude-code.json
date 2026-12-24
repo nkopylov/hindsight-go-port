@@ -1,0 +1,3687 @@
+[
+ {
+  "name": "text",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"Hel\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"thinking\", \"thinking\": \"t\", \"signature\": \"s\"}, {\"type\": \"text\", \"text\": \"lo\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "content": "Hello",
+   "usage": [
+    130,
+    7,
+    137,
+    100,
+    0
+   ],
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ],
+   "spans": [
+    {
+     "response": "Hello",
+     "input": 130,
+     "output": 7,
+     "cached": 100
+    }
+   ]
+  }
+ },
+ {
+  "name": "token",
+  "provider": "claude-code",
+  "api_key": " oauth-test-token ",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"Hel\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"thinking\", \"thinking\": \"t\", \"signature\": \"s\"}, {\"type\": \"text\", \"text\": \"lo\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "content": "Hello",
+   "usage": [
+    130,
+    7,
+    137,
+    100,
+    0
+   ],
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_OAUTH_TOKEN": "oauth-test-token",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ],
+   "spans": [
+    {
+     "response": "Hello",
+     "input": 130,
+     "output": 7,
+     "cached": 100
+    }
+   ]
+  }
+ },
+ {
+  "name": "effort high",
+  "provider": "claude-code",
+  "effort": "high",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"Hel\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"thinking\", \"thinking\": \"t\", \"signature\": \"s\"}, {\"type\": \"text\", \"text\": \"lo\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "content": "Hello",
+   "usage": [
+    130,
+    7,
+    137,
+    100,
+    0
+   ],
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_EFFORT_LEVEL": "high",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ],
+   "spans": [
+    {
+     "response": "Hello",
+     "input": 130,
+     "output": 7,
+     "cached": 100
+    }
+   ]
+  }
+ },
+ {
+  "name": "effort none is ignored",
+  "provider": "claude-code",
+  "effort": "none",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"Hel\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"thinking\", \"thinking\": \"t\", \"signature\": \"s\"}, {\"type\": \"text\", \"text\": \"lo\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "content": "Hello",
+   "usage": [
+    130,
+    7,
+    137,
+    100,
+    0
+   ],
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ],
+   "spans": [
+    {
+     "response": "Hello",
+     "input": 130,
+     "output": 7,
+     "cached": 100
+    }
+   ]
+  }
+ },
+ {
+  "name": "no model",
+  "provider": "claude-code",
+  "model": "",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"Hel\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"thinking\", \"thinking\": \"t\", \"signature\": \"s\"}, {\"type\": \"text\", \"text\": \"lo\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "content": "Hello",
+   "usage": [
+    130,
+    7,
+    137,
+    100,
+    0
+   ],
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ],
+   "spans": [
+    {
+     "response": "Hello",
+     "input": 130,
+     "output": 7,
+     "cached": 100
+    }
+   ]
+  }
+ },
+ {
+  "name": "settings file",
+  "provider": "claude-code",
+  "settings": "{\"apiKeyHelper\":\"/bin/echo x\"}",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"Hel\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"thinking\", \"thinking\": \"t\", \"signature\": \"s\"}, {\"type\": \"text\", \"text\": \"lo\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "content": "Hello",
+   "usage": [
+    130,
+    7,
+    137,
+    100,
+    0
+   ],
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--settings",
+      "<home>/settings.json",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ],
+   "spans": [
+    {
+     "response": "Hello",
+     "input": 130,
+     "output": 7,
+     "cached": 100
+    }
+   ]
+  }
+ },
+ {
+  "name": "conversation",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are terse."
+   },
+   {
+    "role": "system",
+    "content": "Second rule."
+   },
+   {
+    "role": "user",
+    "content": "one"
+   },
+   {
+    "role": "assistant",
+    "content": "two"
+   },
+   {
+    "role": "user",
+    "content": "three"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"Hel\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"thinking\", \"thinking\": \"t\", \"signature\": \"s\"}, {\"type\": \"text\", \"text\": \"lo\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "content": "Hello",
+   "usage": [
+    130,
+    7,
+    137,
+    100,
+    0
+   ],
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "You are terse.\n\nSecond rule.",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"one\\n\\n[Previous assistant response: two]\\n\\nthree\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ],
+   "spans": [
+    {
+     "response": "Hello",
+     "input": 130,
+     "output": 7,
+     "cached": 100
+    }
+   ]
+  }
+ },
+ {
+  "name": "assistant first",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "assistant",
+    "content": "two"
+   },
+   {
+    "role": "user",
+    "content": "three"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"Hel\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"thinking\", \"thinking\": \"t\", \"signature\": \"s\"}, {\"type\": \"text\", \"text\": \"lo\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "content": "Hello",
+   "usage": [
+    130,
+    7,
+    137,
+    100,
+    0
+   ],
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\n\\n[Previous assistant response: two]\\n\\nthree\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ],
+   "spans": [
+    {
+     "response": "Hello",
+     "input": 130,
+     "output": 7,
+     "cached": 100
+    }
+   ]
+  }
+ },
+ {
+  "name": "schema",
+  "provider": "claude-code",
+  "format": {
+   "name": "Facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "факт": {
+      "type": "string",
+      "description": "what — said"
+     },
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "факт"
+    ]
+   }
+  },
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are terse."
+   },
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"```json\\n{\\\"факт\\\":\\\"a\\\"}\\n```\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "content": {
+    "факт": "a"
+   },
+   "usage": [
+    130,
+    7,
+    137,
+    100,
+    0
+   ],
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "You are terse.",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\\n\\nYou must respond with valid JSON matching this schema:\\n{\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"\\u0444\\u0430\\u043a\\u0442\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"what \\u2014 said\\\"},\\\"n\\\":{\\\"type\\\":\\\"integer\\\"}},\\\"required\\\":[\\\"\\u0444\\u0430\\u043a\\u0442\\\"]}\\n\\nRespond with ONLY the JSON, no markdown formatting.\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ],
+   "spans": [
+    {
+     "response": "{\"\\u0444\\u0430\\u043a\\u0442\": \"a\"}",
+     "input": 130,
+     "output": 7,
+     "cached": 100
+    }
+   ]
+  }
+ },
+ {
+  "name": "repaired json",
+  "provider": "claude-code",
+  "format": {
+   "name": "Facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "факт": {
+      "type": "string",
+      "description": "what — said"
+     },
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "факт"
+    ]
+   }
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"{\\\"факт\\\": \\\"he said \\\"yes\\\" to it\\\"}\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "content": {
+    "факт": "he said \"yes\" to it"
+   },
+   "usage": [
+    130,
+    7,
+    137,
+    100,
+    0
+   ],
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\\n\\nYou must respond with valid JSON matching this schema:\\n{\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"\\u0444\\u0430\\u043a\\u0442\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"what \\u2014 said\\\"},\\\"n\\\":{\\\"type\\\":\\\"integer\\\"}},\\\"required\\\":[\\\"\\u0444\\u0430\\u043a\\u0442\\\"]}\\n\\nRespond with ONLY the JSON, no markdown formatting.\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ],
+   "spans": [
+    {
+     "response": "{\"\\u0444\\u0430\\u043a\\u0442\": \"he said \\\"yes\\\" to it\"}",
+     "input": 130,
+     "output": 7,
+     "cached": 100
+    }
+   ]
+  }
+ },
+ {
+  "name": "unparsable then good",
+  "provider": "claude-code",
+  "format": {
+   "name": "Facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "факт": {
+      "type": "string",
+      "description": "what — said"
+     },
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "факт"
+    ]
+   }
+  },
+  "max_retries": 2,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"nothing\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ],
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"{\\\"факт\\\":\\\"b\\\"}\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": null}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "content": {
+    "факт": "b"
+   },
+   "usage": [
+    4,
+    3,
+    7,
+    0,
+    0
+   ],
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\\n\\nYou must respond with valid JSON matching this schema:\\n{\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"\\u0444\\u0430\\u043a\\u0442\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"what \\u2014 said\\\"},\\\"n\\\":{\\\"type\\\":\\\"integer\\\"}},\\\"required\\\":[\\\"\\u0444\\u0430\\u043a\\u0442\\\"]}\\n\\nRespond with ONLY the JSON, no markdown formatting.\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    },
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\\n\\nYou must respond with valid JSON matching this schema:\\n{\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"\\u0444\\u0430\\u043a\\u0442\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"what \\u2014 said\\\"},\\\"n\\\":{\\\"type\\\":\\\"integer\\\"}},\\\"required\\\":[\\\"\\u0444\\u0430\\u043a\\u0442\\\"]}\\n\\nRespond with ONLY the JSON, no markdown formatting.\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ],
+   "spans": [
+    {
+     "input": 130,
+     "output": 7,
+     "cached": 100,
+     "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+    },
+    {
+     "response": "{\"\\u0444\\u0430\\u043a\\u0442\": \"b\"}",
+     "input": 4,
+     "output": 3
+    }
+   ],
+   "sleeps": [
+    1.0
+   ]
+  }
+ },
+ {
+  "name": "unparsable to the end",
+  "provider": "claude-code",
+  "format": {
+   "name": "Facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "факт": {
+      "type": "string",
+      "description": "what — said"
+     },
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "факт"
+    ]
+   }
+  },
+  "max_retries": 1,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"nothing\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "JSONDecodeError",
+    "message": "Expecting value: line 1 column 1 (char 0)"
+   },
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\\n\\nYou must respond with valid JSON matching this schema:\\n{\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"\\u0444\\u0430\\u043a\\u0442\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"what \\u2014 said\\\"},\\\"n\\\":{\\\"type\\\":\\\"integer\\\"}},\\\"required\\\":[\\\"\\u0444\\u0430\\u043a\\u0442\\\"]}\\n\\nRespond with ONLY the JSON, no markdown formatting.\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    },
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\\n\\nYou must respond with valid JSON matching this schema:\\n{\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"\\u0444\\u0430\\u043a\\u0442\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"what \\u2014 said\\\"},\\\"n\\\":{\\\"type\\\":\\\"integer\\\"}},\\\"required\\\":[\\\"\\u0444\\u0430\\u043a\\u0442\\\"]}\\n\\nRespond with ONLY the JSON, no markdown formatting.\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ],
+   "spans": [
+    {
+     "input": 130,
+     "output": 7,
+     "cached": 100,
+     "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+    }
+   ],
+   "sleeps": [
+    1.0
+   ]
+  }
+ },
+ {
+  "name": "no usage, estimated",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are terse."
+   },
+   {
+    "role": "system",
+    "content": "Second rule."
+   },
+   {
+    "role": "user",
+    "content": "one"
+   },
+   {
+    "role": "assistant",
+    "content": "two"
+   },
+   {
+    "role": "user",
+    "content": "three"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"123456789\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": null}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "content": "123456789",
+   "usage": [
+    9,
+    2,
+    11,
+    0,
+    0
+   ],
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "You are terse.\n\nSecond rule.",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"one\\n\\n[Previous assistant response: two]\\n\\nthree\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ],
+   "spans": [
+    {
+     "response": "123456789",
+     "input": 9,
+     "output": 2
+    }
+   ]
+  }
+ },
+ {
+  "name": "empty usage, estimated",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"123456789\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "content": "123456789",
+   "usage": [
+    4,
+    2,
+    6,
+    0,
+    0
+   ],
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ],
+   "spans": [
+    {
+     "response": "123456789",
+     "input": 4,
+     "output": 2
+    }
+   ]
+  }
+ },
+ {
+  "name": "no result message",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"123456789\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "content": "123456789",
+   "usage": [
+    4,
+    2,
+    6,
+    0,
+    0
+   ],
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ],
+   "spans": [
+    {
+     "response": "123456789",
+     "input": 4,
+     "output": 2
+    }
+   ]
+  }
+ },
+ {
+  "name": "nothing at all",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "content": "",
+   "usage": [
+    4,
+    0,
+    4,
+    0,
+    0
+   ],
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ],
+   "spans": [
+    {
+     "response": "",
+     "input": 4
+    }
+   ]
+  }
+ },
+ {
+  "name": "error result",
+  "provider": "claude-code",
+  "max_retries": 1,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": true, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"Model overloaded\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 1
+    }
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "RuntimeError",
+    "message": "Claude Code reported an error: Model overloaded"
+   },
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    },
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ],
+   "spans": [
+    {
+     "error": "RuntimeError: Claude Code reported an error: Model overloaded"
+    }
+   ],
+   "sleeps": [
+    1.0
+   ]
+  }
+ },
+ {
+  "name": "error result, only subtype",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"error_max_turns\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": true, \"num_turns\": 1, \"session_id\": \"s\", \"result\": null, \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 1
+    }
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "RuntimeError",
+    "message": "Claude Code reported an error: error_max_turns"
+   },
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "name": "error result, blank",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": true, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"  \", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 1
+    }
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "RuntimeError",
+    "message": "Claude Code reported an error: unknown error"
+   },
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "name": "policy refusal",
+  "provider": "claude-code",
+  "max_retries": 3,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": true, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"API Error: x can't help. Learn more: https://www.Anthropic.com/legal/aup\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 1
+    }
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "ProviderContentPolicyError",
+    "message": "Claude Code reported an error: API Error: x can't help. Learn more: https://www.Anthropic.com/legal/aup"
+   },
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "name": "session limit",
+  "provider": "claude-code",
+  "max_retries": 3,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": true, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"You've hit your session limit · resets 12:20am (UTC)\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 1
+    }
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "ProviderRateLimitResetError",
+    "message": "Claude Code reported an error: You've hit your session limit · resets 12:20am (UTC)",
+    "retry_at": true
+   },
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "name": "weekly limit, unknown zone",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": true, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"You've hit your weekly limit · resets 5pm (Mars/Base)\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 1
+    }
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "RuntimeError",
+    "message": "Claude Code reported an error: You've hit your weekly limit · resets 5pm (Mars/Base)"
+   },
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "name": "not logged in",
+  "provider": "claude-code",
+  "max_retries": 3,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": true, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"Not logged in · Please run /login\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 1
+    }
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "RuntimeError",
+    "message": "Claude Code authentication failed: Claude Code reported an error: Not logged in · Please run /login\n\nRun 'claude auth login', or set HINDSIGHT_API_LLM_API_KEY to a token from 'claude setup-token'."
+   },
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "name": "token rejected",
+  "provider": "claude-code",
+  "api_key": "oauth-test-token",
+  "max_retries": 3,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": true, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"Invalid authentication credentials\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 1
+    }
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "RuntimeError",
+    "message": "Claude Code authentication failed: Claude Code reported an error: Invalid authentication credentials\n\nThe configured Claude Code API key was rejected. Generate a new token with 'claude setup-token' and update HINDSIGHT_API_LLM_API_KEY (or the bank/operation LLM key)."
+   },
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_OAUTH_TOKEN": "oauth-test-token",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "name": "helper key rejected",
+  "provider": "claude-code",
+  "settings": "{}",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": true, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"Invalid authentication credentials\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 1
+    }
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "RuntimeError",
+    "message": "Claude Code authentication failed: Claude Code reported an error: Invalid authentication credentials\n\nThe key from the apiKeyHelper in <home>/settings.json was rejected. Check the helper's output."
+   },
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--settings",
+      "<home>/settings.json",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "name": "exit 1 before initialize",
+  "provider": "claude-code",
+  "max_retries": 1,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "err": "bad flag\n"
+    },
+    {
+     "exit": 1
+    }
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "ProcessError",
+    "message": "Command failed with exit code 1 (exit code: 1)\nError output: Check stderr output for details"
+   },
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    },
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ],
+   "spans": [
+    {
+     "error": "ProcessError: Command failed with exit code 1 (exit code: 1)\nError output: Check stderr output for details"
+    }
+   ],
+   "sleeps": [
+    1.0
+   ]
+  }
+ },
+ {
+  "name": "exit 0 before initialize",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "Exception",
+    "message": "Control request timeout: initialize"
+   },
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "name": "exit 1 after the answer",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"x\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "exit": 1
+    }
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "ProcessError",
+    "message": "Command failed with exit code 1 (exit code: 1)\nError output: Check stderr output for details"
+   },
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "name": "exit 1 after a good result",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"Hel\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"thinking\", \"thinking\": \"t\", \"signature\": \"s\"}, {\"type\": \"text\", \"text\": \"lo\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 1
+    }
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "ProcessError",
+    "message": "Command failed with exit code 1 (exit code: 1)\nError output: Check stderr output for details"
+   },
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "name": "killed by a signal",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "exit": 137
+    }
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "ProcessError",
+    "message": "Command failed with exit code 137 (exit code: 137)\nError output: Check stderr output for details"
+   },
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "name": "initialize refused",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"error\",\"request_id\":\"$REQ\",\"error\":\"no such thing\"}}\n"
+    },
+    "read_all"
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "Exception",
+    "message": "no such thing"
+   },
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "name": "noise lines",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "[SandboxDebug] hello\n\n"
+    },
+    {
+     "write": "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"Hel\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"thinking\", \"thinking\": \"t\", \"signature\": \"s\"}, {\"type\": \"text\", \"text\": \"lo\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "write": "{\"type\":\"assist"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "content": "Hello",
+   "usage": [
+    130,
+    7,
+    137,
+    100,
+    0
+   ],
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ],
+   "spans": [
+    {
+     "response": "Hello",
+     "input": 130,
+     "output": 7,
+     "cached": 100
+    }
+   ]
+  }
+ },
+ {
+  "name": "bad json",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": oops}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"x\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "CLIJSONDecodeError",
+    "message": "Failed to decode JSON: {\"type\": oops}..."
+   },
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "name": "line over the limit",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\":\"assistant\",\"x\":\"$PAD\"}\n",
+     "pad": 1048576
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "CLIJSONDecodeError",
+    "message": "Failed to decode JSON: JSON message exceeded maximum buffer size of 1048576 bytes..."
+   },
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "name": "missing field",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"x\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\"}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "MessageParseError",
+    "message": "Missing required field in result message: 'duration_ms'"
+   },
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "name": "missing block text",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "MessageParseError",
+    "message": "Missing required field in assistant message: 'text'"
+   },
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "name": "content is no list",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"content\": \"x\", \"model\": \"m\"}}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "MessageParseError",
+    "message": "Invalid assistant content (expected list, got str)"
+   },
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "name": "unknown message type",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"brand_new\"}\n"
+    },
+    {
+     "write": "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"Hel\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"thinking\", \"thinking\": \"t\", \"signature\": \"s\"}, {\"type\": \"text\", \"text\": \"lo\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "content": "Hello",
+   "usage": [
+    130,
+    7,
+    137,
+    100,
+    0
+   ],
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ],
+   "spans": [
+    {
+     "response": "Hello",
+     "input": 130,
+     "output": 7,
+     "cached": 100
+    }
+   ]
+  }
+ },
+ {
+  "name": "message without type",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"x\": 1}\n"
+    },
+    {
+     "write": "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"Hel\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"thinking\", \"thinking\": \"t\", \"signature\": \"s\"}, {\"type\": \"text\", \"text\": \"lo\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "MessageParseError",
+    "message": "Message missing 'type' field"
+   },
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "name": "rate limit event",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"rate_limit_event\", \"rate_limit_info\": {\"status\": \"allowed\"}, \"uuid\": \"u\", \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"Hel\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"thinking\", \"thinking\": \"t\", \"signature\": \"s\"}, {\"type\": \"text\", \"text\": \"lo\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "content": "Hello",
+   "usage": [
+    130,
+    7,
+    137,
+    100,
+    0
+   ],
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ],
+   "spans": [
+    {
+     "response": "Hello",
+     "input": 130,
+     "output": 7,
+     "cached": 100
+    }
+   ]
+  }
+ },
+ {
+  "name": "control requests",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    {
+     "write": "{\"type\": \"control_request\", \"request_id\": \"r1\", \"request\": {\"subtype\": \"brand_new\"}}\n"
+    },
+    {
+     "sleep": 0.3
+    },
+    {
+     "write": "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"Hel\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"thinking\", \"thinking\": \"t\", \"signature\": \"s\"}, {\"type\": \"text\", \"text\": \"lo\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "content": "Hello",
+   "usage": [
+    130,
+    7,
+    137,
+    100,
+    0
+   ],
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ],
+   "spans": [
+    {
+     "response": "Hello",
+     "input": 130,
+     "output": 7,
+     "cached": 100
+    }
+   ]
+  }
+ },
+ {
+  "name": "control requests before initialize",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\": \"control_request\", \"request_id\": \"r1\", \"request\": {\"subtype\": \"can_use_tool\", \"tool_name\": \"Bash\", \"input\": {}}}\n"
+    },
+    "read_line",
+    {
+     "write": "{\"type\": \"control_request\", \"request_id\": \"r2\", \"request\": {\"subtype\": \"brand_new\"}}\n"
+    },
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"Hel\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"thinking\", \"thinking\": \"t\", \"signature\": \"s\"}, {\"type\": \"text\", \"text\": \"lo\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "content": "Hello",
+   "usage": [
+    130,
+    7,
+    137,
+    100,
+    0
+   ],
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"control_response\", \"response\": {\"subtype\": \"error\", \"request_id\": \"r1\", \"error\": \"canUseTool callback is not provided\"}}\n{\"type\": \"control_response\", \"response\": {\"subtype\": \"error\", \"request_id\": \"r2\", \"error\": \"Unsupported control request subtype: brand_new\"}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ],
+   "spans": [
+    {
+     "response": "Hello",
+     "input": 130,
+     "output": 7,
+     "cached": 100
+    }
+   ]
+  }
+ },
+ {
+  "name": "verify",
+  "provider": "claude-code",
+  "verify": true,
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"Hel\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"thinking\", \"thinking\": \"t\", \"signature\": \"s\"}, {\"type\": \"text\", \"text\": \"lo\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"test\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ],
+   "spans": [
+    {
+     "response": "Hello",
+     "input": 130,
+     "output": 7,
+     "cached": 100
+    }
+   ]
+  }
+ },
+ {
+  "name": "verify fails",
+  "provider": "claude-code",
+  "verify": true,
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": true, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"Not logged in · Please run /login\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 1
+    }
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "RuntimeError",
+    "message": "Failed to verify Claude Code connection: Claude Code authentication failed: Claude Code reported an error: Not logged in · Please run /login\n\nRun 'claude auth login', or set HINDSIGHT_API_LLM_API_KEY to a token from 'claude setup-token'."
+   },
+   "launches": [
+    {
+     "argv": [
+      "claude",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--system-prompt",
+      "",
+      "--tools",
+      "",
+      "--max-turns",
+      "1",
+      "--model",
+      "some-model",
+      "--setting-sources=",
+      "--input-format",
+      "stream-json"
+     ],
+     "cwd": "<hindsight-claude-code->",
+     "stdin": "{\"type\": \"control_request\", \"request_id\": \"req_1_<hex>\", \"request\": {\"subtype\": \"initialize\", \"hooks\": null}}\n{\"type\": \"user\", \"session_id\": \"\", \"message\": {\"role\": \"user\", \"content\": \"test\"}, \"parent_tool_use_id\": null}\n",
+     "set": {
+      "CLAUDE_AGENT_SDK_VERSION": "0.2.189",
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE": "1",
+      "CLAUDE_CONFIG_DIR": "<hindsight-claude-code->",
+      "CLAUDE_SECURESTORAGE_CONFIG_DIR": "",
+      "PWD": "<hindsight-claude-code->"
+     },
+     "unset": [
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_DERIVED_CLIENT_APP"
+     ]
+    }
+   ]
+  }
+ }
+]

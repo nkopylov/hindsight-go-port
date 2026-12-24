@@ -21,6 +21,7 @@ import (
 	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/filestore"
+	"github.com/nkopylov/hindsight-go-port/internal/filestore/s3test"
 	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kb"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kbstore"
@@ -112,7 +113,7 @@ func newRealAPI(t *testing.T, env ...string) (*dbAPI, *axisEmbedder) {
 	return newDBAPIWith(t, func(a *dbAPI) {
 		names := a.Engine.Names
 		a.Store = kbstore.New(a.pool, names, time.Second)
-		a.Service.Files = filestore.New(a.pool, names, "native", time.Second)
+		a.Service.Files = filestore.Open(&a.Engine.Config.Static, a.pool, names)
 		a.Media = service.FileMedia(&a.Engine.Config.Static)
 		a.Embedder = func() (kb.Embedder, error) { return e, nil }
 	}, env...), e
@@ -235,6 +236,28 @@ func TestRealFilesBecomePassagesThatSearchFinds(t *testing.T) {
 	for query, want := range map[string][]any{"": {3.0, 4.0}, "?period=1d": {3.0, 4.0}, "?media_type=document": {1.0, 2.0}} {
 		same(t, "timeseries"+query, sums(query), want)
 	}
+}
+
+func TestRealFilesInS3(t *testing.T) {
+	bucket := s3test.New(t)
+	a, _ := newRealAPI(t, bucket.Environ()...)
+	if err := a.send202(`{"files":[{"document_id":"manual"}]}`, upload{"manual.pdf", "application/pdf", twoPages}); err != nil {
+		t.Fatal(err)
+	}
+	top := a.search(map[string]any{"query": "red"})["results"].([]any)[0].(map[string]any)
+	media := a.send(httptest.NewRequest("GET", top["passage_url"].(string), nil))
+	if _, err := png.Decode(media.Body); err != nil {
+		t.Errorf("passage media: %v %v", err, media.Header())
+	}
+	original := a.send(httptest.NewRequest("GET", top["document_url"].(string), nil))
+	same(t, "original", original.Body.String() == twoPages, true)
+	stored := bucket.Keys()
+	if len(stored) != 3 || !strings.Contains(stored[0], a.bank) {
+		t.Errorf("stored %q", stored)
+	}
+	same(t, "in Postgres", a.column("SELECT storage_key FROM "+table("file_storage")+" WHERE storage_key LIKE '%' || $1 || '%'", a.bank), []string(nil))
+	a.ok("DELETE", "/"+a.bank, "")
+	same(t, "left", len(bucket.Keys()), 0)
 }
 
 // Upstream test_tags_match_and_tag_groups_follow_memory_recall_rules, test_search_filters_combine_as_and and

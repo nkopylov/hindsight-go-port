@@ -23,7 +23,7 @@ type attachmentRig struct {
 	chats []string
 }
 
-func newAttachmentRig(t *testing.T) *attachmentRig {
+func newAttachmentRig(t *testing.T, extraEnv ...string) *attachmentRig {
 	fake, err := fakellm.New(fakellm.Options{})
 	if err != nil {
 		t.Fatal(err)
@@ -40,9 +40,9 @@ func newAttachmentRig(t *testing.T) *attachmentRig {
 		fake.Handler().ServeHTTP(w, req)
 	}))
 	t.Cleanup(llm.Close)
-	r.webhookRig = newWebhookRig(t, webhookDB(t), "HINDSIGHT_API_LLM_PROVIDER=openai", "HINDSIGHT_API_LLM_MODEL=gpt-test",
-		"HINDSIGHT_API_LLM_BASE_URL="+llm.URL+"/v1", "HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL="+llm.URL+"/v1",
-		"HINDSIGHT_API_ENABLE_AUTO_CONSOLIDATION=false", "HINDSIGHT_API_RETAIN_ATTACHMENT_MAX_COUNT=2")
+	r.webhookRig = newWebhookRig(t, webhookDB(t), append([]string{"HINDSIGHT_API_LLM_PROVIDER=openai", "HINDSIGHT_API_LLM_MODEL=gpt-test",
+		"HINDSIGHT_API_LLM_BASE_URL=" + llm.URL + "/v1", "HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL=" + llm.URL + "/v1",
+		"HINDSIGHT_API_ENABLE_AUTO_CONSOLIDATION=false", "HINDSIGHT_API_RETAIN_ATTACHMENT_MAX_COUNT=2"}, extraEnv...)...)
 	if err := r.emb.Initialize(t.Context()); err != nil {
 		t.Fatal(err)
 	}

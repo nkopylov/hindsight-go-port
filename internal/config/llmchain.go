@@ -29,6 +29,7 @@ type LLMMember struct {
 	VertexaiProject   *string  `json:"vertexai_project_id"`
 	VertexaiRegion    *string  `json:"vertexai_region"`
 	VertexaiKeyFile   *string  `json:"vertexai_service_account_key"`
+	CodexHome         *string  `json:"codex_home"`
 	Timeout           *float64 `json:"timeout"`
 	MaxRetries        *int     `json:"max_retries"`
 }
@@ -111,6 +112,7 @@ func (p *parser) llmMembers(prefix string) []LLMMember {
 		m.VertexaiProject = env("VERTEXAI_PROJECT_ID")
 		m.VertexaiRegion = env("VERTEXAI_REGION")
 		m.VertexaiKeyFile = env("VERTEXAI_SERVICE_ACCOUNT_KEY")
+		m.CodexHome = env("CODEX_HOME")
 		if pyLower(m.Provider) == "gemini" {
 			tier, err := parseGeminiServiceTier(env("GEMINI_SERVICE_TIER"))
 			if err != nil {

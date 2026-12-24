@@ -7,7 +7,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
@@ -27,7 +26,7 @@ type Engine struct {
 	Names    fq.Names
 	Resolver *configresolver.Resolver
 	Clock    clock.Clock
-	Files    *filestore.Store
+	Files    filestore.Store
 	// DefaultBankTemplate applies the server's default bank template to a bank this process has
 	// just created; nil when nothing installed it.
 	DefaultBankTemplate func(ctx context.Context, rc *RequestContext, bankID string)
@@ -44,9 +43,8 @@ func New(cfg *config.Config, p *pool.Pool, auth apikey.Authenticator, clk clock.
 		Names:    names,
 		Resolver: configresolver.New(cfg, p, names),
 		Clock:    clk,
-		Files: filestore.New(p, names, cfg.Static.FileStorageType,
-			time.Duration(cfg.Static.DBPoolSlowAcquireThresholdSeconds*float64(time.Second))),
-		auth: auth,
+		Files:    filestore.Open(&cfg.Static, p, names),
+		auth:     auth,
 	}
 }
 

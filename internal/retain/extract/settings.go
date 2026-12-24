@@ -2,6 +2,7 @@ package extract
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	prompts "github.com/nkopylov/hindsight-go-port/internal/prompts/retain"
@@ -98,6 +99,7 @@ func SettingsFrom(s *config.StaticConfig, get func(name string) any) (Settings, 
 		StrictSchema:           s.LLMStrictSchemaRetain,
 		MaxCompletionTokens:    s.RetainMaxCompletionTokens,
 		BatchEnabled:           s.RetainBatchEnabled,
+		BatchPollInterval:      time.Duration(s.RetainBatchPollIntervalSeconds) * time.Second,
 		Chunking:               chunkingMode,
 		ChunkContextTokens:     s.RetainChunkContextTokens,
 		Tokens:                 enc,
