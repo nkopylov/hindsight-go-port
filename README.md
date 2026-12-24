@@ -63,7 +63,8 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
   model; Azure Entra sign-in; custom extensions (built in are one API key,
   [a key per user](docs/getting-started.md#a-key-per-user), [Supabase sign-in](docs/getting-started.md#sign-in-with-supabase),
   memory defense and
-  [a model or key per bank](docs/getting-started.md#a-model-or-key-per-bank)). Every HTTP route of Hindsight is
+  [a model or key per bank](docs/getting-started.md#a-model-or-key-per-bank); the port adds
+  [rights by tags](docs/getting-started.md#rights-by-tags) for people who share a bank). Every HTTP route of Hindsight is
   there ([`docs/routes.tsv`](docs/routes.tsv)).
 - **Knowledge banks need one setting.** Hindsight's default embedder for them, EmbeddingGemma 2, runs only in Python.
   Set `HINDSIGHT_API_KB_EMBEDDINGS_PROVIDER` to `text` (the embeddings your memory banks use; text only) or to `openai`,
