@@ -3,6 +3,7 @@ package dump
 import (
 	"bytes"
 	"encoding/json"
+	"strings"
 	"testing"
 	"time"
 
@@ -154,6 +155,28 @@ func TestTransformValues(t *testing.T) {
 		want, _ := jcs.Marshal(c.want)
 		if string(got) != string(want) {
 			t.Errorf("value(%q, %v) = %s, want %s", c.tr, c.in, got, want)
+		}
+	}
+}
+
+func TestFailedEndIsMasked(t *testing.T) {
+	for _, c := range []struct{ a, b, want string }{
+		{`{"status":"failed","completed_at":null}`, `{"status":"failed","completed_at":"2026-01-01T00:00:00Z"}`, ""},
+		{`{"status":"completed","completed_at":null}`, `{"status":"completed","completed_at":"2026-01-01T00:00:00Z"}`, "$.completed_at"},
+	} {
+		cfg := &Config{}
+		t0 := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+		a, err := NormalizeResponse([]byte(c.a), nil, t0, cfg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, err := NormalizeResponse([]byte(c.b), nil, t0, cfg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		diffs := strings.Join(CompareResponses("GET /x", a, b, cfg), "\n")
+		if (c.want == "") != (diffs == "") || !strings.Contains(diffs, c.want) {
+			t.Errorf("%s and %s: %q", c.a, c.b, diffs)
 		}
 	}
 }

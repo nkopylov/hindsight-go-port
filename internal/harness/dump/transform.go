@@ -211,9 +211,17 @@ func (r *renderer) json(v any) any {
 			r.cfg.sortUnordered(k, rendered)
 			out[r.str(k)] = rendered
 		}
+		maskFailedEnd(out)
 		return out
 	default:
 		return x
+	}
+}
+
+// maskFailedEnd hides whether a failed operation has an end time: Hindsight leaves it out in some cases (P2-FC-8).
+func maskFailedEnd(o map[string]any) {
+	if _, ok := o["completed_at"]; ok && o["status"] == "failed" {
+		o["completed_at"] = "<failed>"
 	}
 }
 
