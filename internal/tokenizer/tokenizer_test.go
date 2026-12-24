@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"math/rand/v2"
 	"os"
 	"strings"
 	"sync"
@@ -200,4 +201,26 @@ func TestConcurrentUse(t *testing.T) {
 		})
 	}
 	wg.Wait()
+}
+
+func TestSurelyFitsNeverPromisesTooMuch(t *testing.T) {
+	rnd := rand.New(rand.NewPCG(1, 2))
+	pieces := []string{"a", "Zq", "qX", "\n", " ", "!", "7", "é", "漢", "😀", "\xff", "\xed\xa0\x80", "'s", "XZQJ", "xQzJ", "ß"}
+	for _, name := range []string{"cl100k_base", "o200k_base", Jev} {
+		e, err := GetModel(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for range 5000 {
+			var b strings.Builder
+			for range rnd.IntN(12) {
+				b.WriteString(pieces[rnd.IntN(len(pieces))])
+			}
+			text := b.String()
+			limit := rnd.IntN(120)
+			if n := e.Count(text); n > limit && e.SurelyFits(text, limit) {
+				t.Fatalf("%s: %q has %d tokens, more than %d", name, text, n, limit)
+			}
+		}
+	}
 }

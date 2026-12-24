@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"regexp"
 	"strings"
+	"sync"
 
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 )
@@ -20,8 +21,10 @@ const (
 
 var (
 	traceparentRE = regexp.MustCompile(`^[ \t]*([0-9a-f]{2})-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})(?:(-.*)|[ \t]*)$`)
-	memberRE      = regexp.MustCompile(`^([a-z][_0-9a-z\-\*\/]{0,255}|[a-z0-9][_0-9a-z\-\*\/]{0,240}@[a-z][_0-9a-z\-\*\/]{0,13})` +
-		`=([\x20-\x2b\x2d-\x3c\x3e-\x7e]{0,255}[\x21-\x2b\x2d-\x3c\x3e-\x7e])$`)
+	memberRE      = sync.OnceValue(func() *regexp.Regexp {
+		return regexp.MustCompile(`^([a-z][_0-9a-z\-\*\/]{0,255}|[a-z0-9][_0-9a-z\-\*\/]{0,240}@[a-z][_0-9a-z\-\*\/]{0,13})` +
+			`=([\x20-\x2b\x2d-\x3c\x3e-\x7e]{0,255}[\x21-\x2b\x2d-\x3c\x3e-\x7e])$`)
+	})
 )
 
 // extract is the W3C trace context of a traceparent and its tracestate values; it is not Valid when they carry none.
@@ -62,7 +65,7 @@ func parseTracestate(headers []string) string {
 		if member = strings.Trim(member, " \t"); member == "" {
 			continue
 		}
-		m := memberRE.FindStringSubmatch(member)
+		m := memberRE().FindStringSubmatch(member)
 		if m == nil || seen[m[1]] {
 			return ""
 		}

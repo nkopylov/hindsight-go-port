@@ -6,7 +6,7 @@ package docs
 
 import (
 	"bytes"
-	"embed"
+	_ "embed"
 	"fmt"
 	"net/http"
 	"strings"
@@ -16,22 +16,23 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 )
 
-//go:embed assets
-var assets embed.FS
+// The four bodies, read-only.
+var (
+	//go:embed assets/openapi.json
+	openAPI []byte
+	//go:embed assets/docs.html
+	swagger []byte
+	//go:embed assets/oauth2-redirect.html
+	oauth2Redirect []byte
+	//go:embed assets/redoc.html
+	redoc []byte
+)
 
 const htmlType = "text/html; charset=utf-8"
 
 // Documents holds the four bodies for one base path.
 type Documents struct {
 	OpenAPI, Swagger, OAuth2Redirect, ReDoc []byte
-}
-
-func asset(name string) []byte {
-	b, err := assets.ReadFile("assets/" + name)
-	if err != nil {
-		panic(err)
-	}
-	return b
 }
 
 func splice(doc []byte, old, new string) ([]byte, error) {
@@ -45,8 +46,7 @@ func splice(doc []byte, old, new string) ([]byte, error) {
 // gains a trailing "servers" entry and the HTML pages point below it.
 func Build(basePath string) (*Documents, error) {
 	root := strings.TrimRight(basePath, "/")
-	d := &Documents{OpenAPI: asset("openapi.json"), Swagger: asset("docs.html"),
-		OAuth2Redirect: asset("oauth2-redirect.html"), ReDoc: asset("redoc.html")}
+	d := &Documents{OpenAPI: openAPI, Swagger: swagger, OAuth2Redirect: oauth2Redirect, ReDoc: redoc}
 	if root == "" {
 		return d, nil
 	}

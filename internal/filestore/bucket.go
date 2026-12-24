@@ -58,8 +58,8 @@ type Bucket struct {
 // service is what the kinds of storage do differently.
 type service interface {
 	sign(ctx context.Context, r *http.Request, body []byte) error
-	// multipart stores part, which may be filled already, and what follows in r in parts of size bytes.
-	multipart(ctx context.Context, key string, part *bytes.Buffer, r io.Reader, size int64) error
+	// multipart stores what next yields.
+	multipart(ctx context.Context, key string, next nextPart) error
 	list(ctx context.Context, prefix, after string) (paths []string, next string, err error)
 	deleteAll(ctx context.Context, paths []string) error
 	// DownloadURL is a signed address of the file that works for an hour, without a key of this server.
@@ -359,7 +359,11 @@ func (b *Bucket) parseXML(what string, body []byte, v any) error {
 // Put stores data under key, replacing what was there.
 func (b *Bucket) Put(ctx context.Context, key string, data []byte) error {
 	if len(data) > putPart {
-		return b.multipart(ctx, key, new(bytes.Buffer), bytes.NewReader(data), putPart)
+		return b.multipart(ctx, key, func() ([]byte, error) {
+			part := data[:min(len(data), putPart)]
+			data = data[len(part):]
+			return part, nil
+		})
 	}
 	return b.putObject(ctx, key, data)
 }
@@ -383,29 +387,39 @@ func (b *Bucket) PutStream(ctx context.Context, key string, r io.Reader) error {
 }
 
 func (b *Bucket) putStream(ctx context.Context, key string, r io.Reader) error {
-	var part bytes.Buffer
-	switch _, err := io.CopyN(&part, r, streamPart); {
+	part, err := fill(nil, r, streamPart)
+	switch {
 	case errors.Is(err, io.EOF):
-		return b.putObject(ctx, key, part.Bytes())
+		return b.putObject(ctx, key, part)
 	case err != nil:
 		return err
 	}
-	return b.multipart(ctx, key, &part, r, streamPart)
+	first := true
+	return b.multipart(ctx, key, func() ([]byte, error) {
+		if first {
+			first = false
+			return part, nil
+		}
+		var err error
+		if part, err = fill(part[:0], r, streamPart); errors.Is(err, io.EOF) {
+			err = nil
+		}
+		return part, err
+	})
 }
 
-// parts hands out part, which may be filled already, and what follows in r in pieces of size bytes.
-func parts(part *bytes.Buffer, r io.Reader, size int64, put func(n int, data []byte) error) error {
+// nextPart is the next part of an upload, empty at the end. A part is valid until the next call.
+type nextPart func() ([]byte, error)
+
+func parts(next nextPart, put func(n int, data []byte) error) error {
 	for n := 1; ; n++ {
-		if _, err := io.CopyN(part, r, size-int64(part.Len())); err != nil && !errors.Is(err, io.EOF) {
+		data, err := next()
+		if err != nil || len(data) == 0 {
 			return err
 		}
-		if part.Len() == 0 {
-			return nil
-		}
-		if err := put(n, part.Bytes()); err != nil {
+		if err := put(n, data); err != nil {
 			return err
 		}
-		part.Reset()
 	}
 }
 
@@ -415,7 +429,7 @@ type completedPart struct {
 }
 
 // multipartXML is an upload in parts to S3 and Google Cloud Storage.
-func (b *Bucket) multipartXML(ctx context.Context, key string, part *bytes.Buffer, r io.Reader, size int64) (err error) {
+func (b *Bucket) multipartXML(ctx context.Context, key string, next nextPart) (err error) {
 	_, body, err := b.object(ctx, key, &request{method: http.MethodPost, query: url.Values{"uploads": {""}}, header: b.create})
 	if err != nil {
 		return err
@@ -443,7 +457,7 @@ func (b *Bucket) multipartXML(ctx context.Context, key string, part *bytes.Buffe
 		NS      string   `xml:"xmlns,attr,omitempty"`
 		Part    []completedPart
 	}{NS: b.xmlns}
-	if err := parts(part, r, size, func(n int, data []byte) error {
+	if err := parts(next, func(n int, data []byte) error {
 		resp, _, err := b.object(ctx, key, &request{method: http.MethodPut, header: b.read, body: data,
 			query: url.Values{"partNumber": {strconv.Itoa(n)}, "uploadId": id["uploadId"]}})
 		if err == nil {
@@ -536,6 +550,9 @@ func (b *Bucket) CopyTo(ctx context.Context, key string, w io.Writer) error {
 		}
 		if etag == "" {
 			etag, size = resp.Header.Get("Etag"), resp.ContentLength
+			if b, ok := w.(*bytes.Buffer); ok && size > 0 && out.n == 0 {
+				b.Grow(int(size))
+			}
 		} else if resp.StatusCode != http.StatusPartialContent || resp.Header.Get("Etag") != etag ||
 			!strings.HasPrefix(resp.Header.Get("Content-Range"), fmt.Sprintf("bytes %d-", from)) {
 			_ = resp.Body.Close()

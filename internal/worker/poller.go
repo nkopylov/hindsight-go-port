@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -363,6 +365,40 @@ func (p *Poller) scanActive(ctx context.Context, c *tx.Conn, schemas []string) (
 		}
 		return active, rows.Err()
 	}
+	for chunk := range slices.Chunk(schemas, schemasPerScan) {
+		if len(chunk) == 1 || !scanTogether(ctx, c, chunk, active) {
+			scanOneByOne(ctx, c, chunk, active)
+		}
+	}
+	return active, nil
+}
+
+const schemasPerScan = 50
+
+// scanTogether is scanOneByOne in one statement; false when it failed, as it does for all when one schema is missing.
+func scanTogether(ctx context.Context, c *tx.Conn, schemas []string, active map[string]bool) bool {
+	var sql strings.Builder
+	for i, schema := range schemas {
+		if i > 0 {
+			sql.WriteString(" UNION ALL ")
+		}
+		fmt.Fprintf(&sql, "SELECT %d WHERE EXISTS(SELECT 1 FROM %s WHERE status = 'pending' AND task_payload IS NOT NULL LIMIT 1)", i, table(schema))
+	}
+	rows, err := c.Query(ctx, sql.String())
+	if err != nil {
+		return false
+	}
+	found, err := pgx.CollectRows(rows, pgx.RowTo[int])
+	if err != nil {
+		return false
+	}
+	for _, i := range found {
+		active[schemas[i]] = true
+	}
+	return true
+}
+
+func scanOneByOne(ctx context.Context, c *tx.Conn, schemas []string, active map[string]bool) {
 	for _, schema := range schemas {
 		var has bool
 		if err := c.Prepared(pgx.QueryExecModeExec).QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM "+table(schema)+" "+
@@ -370,7 +406,6 @@ func (p *Poller) scanActive(ctx context.Context, c *tx.Conn, schemas []string) (
 			active[schema] = true
 		}
 	}
-	return active, nil
 }
 
 func (p *Poller) claimForSchema(ctx context.Context, c *tx.Conn, schema string, reserved []queue.Reservation, shared int) []*Task {

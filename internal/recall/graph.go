@@ -86,10 +86,12 @@ func MergeGraph(e Expansion, budget int, f Filter) ([]*RetrievalResult, error) {
 	n := len(e.Entity) + len(e.Semantic) + len(e.Causal)
 	byID := make(map[string]*node, n)
 	nodes := make([]*node, 0, n)
+	places := make([]node, n)
 	find := func(r *RetrievalResult) *node {
 		x, ok := byID[r.ID]
 		if !ok {
-			x = &node{row: r}
+			x = &places[len(nodes)]
+			x.row = r
 			byID[r.ID] = x
 			nodes = append(nodes, x)
 		}
@@ -124,10 +126,11 @@ func MergeGraph(e Expansion, budget int, f Filter) ([]*RetrievalResult, error) {
 	nodes = nodes[:min(budget, len(nodes))]
 
 	results := make([]*RetrievalResult, len(nodes))
+	copies := make([]RetrievalResult, len(nodes))
 	for i, x := range nodes {
-		out := *x.row
-		out.Activation = &x.score
-		results[i] = &out
+		copies[i] = *x.row
+		copies[i].Activation = &x.score
+		results[i] = &copies[i]
 	}
 	results, err := tags.FilterByTags(results, tagsOf, f.Tags, f.TagsMatch)
 	if err != nil {

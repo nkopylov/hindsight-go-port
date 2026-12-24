@@ -20,8 +20,9 @@ func spool(r io.Reader) ([]byte, func(), error) {
 		return nil, nil, err
 	}
 	f, err := os.CreateTemp("", "hindsight-upload-*")
-	if err != nil {
-		return nil, nil, err
+	if err != nil { // no place for files
+		body, err := io.ReadAll(io.MultiReader(&head, r))
+		return body, func() {}, err
 	}
 	defer func() { _ = f.Close() }()
 	if err := os.Remove(f.Name()); err != nil {

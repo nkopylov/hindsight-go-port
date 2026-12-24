@@ -66,7 +66,7 @@ func (m *Model) truncate(text string, tokens int) string { return m.enc.Truncate
 
 // fitted is text cut to tokens when it is longer.
 func (m *Model) fitted(text string, tokens int) string {
-	if m.enc.Count(text) > tokens {
+	if !m.enc.SurelyFits(text, tokens) && m.enc.Count(text) > tokens {
 		return m.truncate(text, tokens)
 	}
 	return text
@@ -195,6 +195,10 @@ func (m *Model) rankOnce(ctx context.Context, query string, docs []string, indic
 // rank orders the whole pool, in rounds when it exceeds the option or token limit: the best of each group meet in a
 // final, the others keep their input order behind it.
 func (m *Model) rank(ctx context.Context, query string, docs []string, budget, shortlist int) ([]int, error) {
+	count := m.enc.Count
+	if budget == uncut {
+		count = func(string) int { return 0 }
+	}
 	net := max(50, budget-m.enc.Count("Question: "+query)-m.enc.Count(rankPrefix+query)-30)
 	docs = slices.Clone(docs)
 	tokens := make([]int, len(docs))
@@ -202,7 +206,7 @@ func (m *Model) rank(ctx context.Context, query string, docs []string, budget, s
 	var current []int
 	used := 0
 	for i := range docs {
-		tokens[i] = m.enc.Count(docs[i])
+		tokens[i] = count(docs[i])
 		if tokens[i]+optionOverhead > net {
 			docs[i] = m.truncate(docs[i], max(10, net-optionOverhead))
 			tokens[i] = m.enc.Count(docs[i])
@@ -260,9 +264,13 @@ func (m *Model) cut(ctx context.Context, query string, docs []string, order []in
 	prefix := "Question: " + query + "\n\nCandidates, already ranked best first:\n"
 	available := max(100, budget-m.countAll(cutInstructions)-m.countAll(cutLevels...)-50-m.enc.Count(prefix))
 	texts, tokens := make([]string, len(listed)), make([]int, len(listed))
+	count := m.enc.Count
+	if budget == uncut {
+		count = func(string) int { return 0 }
+	}
 	total := len(listed) * listingOverhead
 	for pos, i := range listed {
-		texts[pos], tokens[pos] = docs[i], m.enc.Count(docs[i])
+		texts[pos], tokens[pos] = docs[i], count(docs[i])
 		total += tokens[pos]
 	}
 	limit := uncut

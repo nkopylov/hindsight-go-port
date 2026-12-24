@@ -3,6 +3,8 @@ package text2date
 import (
 	"fmt"
 	"math"
+	"slices"
+	"strings"
 
 	"github.com/nkopylov/hindsight-go-port/internal/nn"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
@@ -57,13 +59,23 @@ func NewParser(raw []byte) (*Parser, error) {
 		p.stride = int(cfg[3])
 	}
 	var missing []string
+	var matrix []float32 // the matrix read last, until newLinear has rearranged it
 	get := func(name string, dims int) tensor {
 		t, ok := z[name]
 		if !ok || len(t.Shape) != dims || t.Dtype == "I64" {
 			missing = append(missing, name)
 			return tensor{shape: make([]int, dims)}
 		}
-		return tensor{shape: t.Shape, f32: t.Floats()}
+		if !strings.HasSuffix(name, ".w") {
+			return tensor{shape: t.Shape, f32: t.Floats()}
+		}
+		n := 1
+		for _, d := range t.Shape {
+			n *= d
+		}
+		matrix = slices.Grow(matrix[:0], n)[:n]
+		t.CopyFloats(matrix, 0)
+		return tensor{shape: t.Shape, f32: matrix}
 	}
 	lin := func(prefix string) linear {
 		w, b := get(prefix+".w", 2), get(prefix+".b", 1)

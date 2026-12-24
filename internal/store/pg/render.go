@@ -45,12 +45,17 @@ func CollectRecords(rows pgx.Rows) ([]Record, error) {
 		names[i] = fd.Name
 	}
 	var out []Record
+	var fast rowReader
 	for rows.Next() {
+		raw := rows.RawValues()
+		if vals, ok := fast.values(fds, raw); ok {
+			out = append(out, Record{names: names, values: vals})
+			continue
+		}
 		vals, err := rows.Values()
 		if err != nil {
 			return nil, err
 		}
-		raw := rows.RawValues()
 		for i := range fds {
 			if vals[i], err = pyValue(&fds[i], vals[i], raw[i]); err != nil {
 				return nil, fmt.Errorf("column %s: %w", fds[i].Name, err)

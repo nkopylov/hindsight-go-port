@@ -107,6 +107,15 @@ func (e *Encoding) Count(text string) int {
 	return n
 }
 
+// SurelyFits reports, without counting, that text has at most maxTokens tokens; false means it may have more.
+func (e *Encoding) SurelyFits(text string, maxTokens int) bool {
+	most := len(text) // a token is a byte or more
+	if e.jev {
+		most = 6*len(text) + 6 // jevCost: 5.752 at most for a byte, and 4.313 once
+	}
+	return most <= maxTokens && utf8.ValidString(text)
+}
+
 // Truncation is the result of a truncation.
 type Truncation struct {
 	Text           string
