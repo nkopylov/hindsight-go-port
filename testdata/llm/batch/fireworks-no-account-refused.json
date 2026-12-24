@@ -1,0 +1,95 @@
+{
+ "env": {
+  "HINDSIGHT_API_LLM_PROVIDER": "fireworks",
+  "HINDSIGHT_API_LLM_MODEL": "accounts/fireworks/models/m"
+ },
+ "requests": [
+  [
+   "chunk_0",
+   {
+    "model": "m",
+    "messages": [
+     {
+      "role": "system",
+      "content": "Be brief — «è»."
+     },
+     {
+      "role": "user",
+      "content": "Zoë <b>   fixed it."
+     }
+    ],
+    "temperature": 0.1,
+    "max_completion_tokens": 100,
+    "response_format": {
+     "type": "json_schema",
+     "json_schema": {
+      "name": "facts",
+      "schema": {
+       "type": "object",
+       "properties": {
+        "facts": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       },
+       "required": [
+        "facts"
+       ],
+       "additionalProperties": false
+      },
+      "strict": false
+     }
+    }
+   }
+  ],
+  [
+   "chunk_1",
+   {
+    "model": "m",
+    "messages": [
+     {
+      "role": "system",
+      "content": "Be brief — «è»."
+     },
+     {
+      "role": "user",
+      "content": "Second\n\"one\""
+     }
+    ],
+    "response_format": {
+     "type": "json_schema",
+     "json_schema": {
+      "name": "facts",
+      "schema": {
+       "type": "object",
+       "properties": {
+        "facts": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       },
+       "required": [
+        "facts"
+       ],
+       "additionalProperties": false
+      },
+      "strict": false
+     }
+    }
+   }
+  ]
+ ],
+ "replies": [],
+ "seen": [],
+ "out": {
+  "account": "fireworks|https://api.fireworks.ai/inference/v1|2bb80d537b1d",
+  "submit": {
+   "class": "ValueError",
+   "error": "Fireworks batch inference requires an account id. Set HINDSIGHT_API_FIREWORKS_ACCOUNT_ID to your Fireworks account id."
+  }
+ }
+}

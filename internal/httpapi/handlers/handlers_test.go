@@ -64,13 +64,11 @@ func do(t *testing.T, h http.Handler, method, path, auth, body string) answer {
 	return answer{w.Code, w.Header(), w.Body.String()}
 }
 
-func TestVersionFeaturesForcedOff(t *testing.T) {
-	s := newServer(t, "HINDSIGHT_API_ENABLE_KB=true",
-		"HINDSIGHT_API_ENABLE_FILE_UPLOAD_API=true", "HINDSIGHT_API_ENABLE_DOCUMENT_EXPORT_API=true",
-		"HINDSIGHT_API_ENABLE_DOCUMENT_IMPORT_API=true", "HINDSIGHT_API_AUDIT_LOG_ENABLED=true")
-	want := `{"api_version":"1.4.0","features":{"observations":true,"mcp":true,"worker":true,` +
-		`"bank_config_api":true,"bank_llm_health":false,"file_upload_api":false,"document_export_api":false,` +
-		`"document_import_api":false,"knowledge_banks":false,"sessions":true,"audit_log":true,"llm_trace":true,"store_document_text":true}}`
+func TestVersionFeatures(t *testing.T) {
+	s := newServer(t, "HINDSIGHT_API_ENABLE_KB=true", "HINDSIGHT_API_AUDIT_LOG_ENABLED=true")
+	want := `{"api_version":"1.4.1","features":{"observations":true,"mcp":true,"worker":true,` +
+		`"bank_config_api":true,"bank_llm_health":false,"file_upload_api":true,"document_export_api":true,` +
+		`"document_import_api":true,"knowledge_banks":true,"sessions":true,"audit_log":true,"llm_trace":true,"store_document_text":true}}`
 	for _, p := range []string{"/version", "/v1/version"} {
 		a := do(t, s.Handler(), "GET", p, "", "")
 		if a.status != 200 || a.body != want || a.header.Get("Content-Type") != "application/json" {
@@ -88,7 +86,7 @@ func TestLiveness(t *testing.T) {
 	if err := json.Unmarshal([]byte(a.body), &got); err != nil || a.status != 200 {
 		t.Fatalf("%d %s", a.status, a.body)
 	}
-	if !strings.HasPrefix(a.body, `{"status":"alive","version":"1.4.0","uptime_seconds":`) {
+	if !strings.HasPrefix(a.body, `{"status":"alive","version":"1.4.1","uptime_seconds":`) {
 		t.Fatalf("body %s", a.body)
 	}
 }
@@ -110,7 +108,8 @@ func TestMetrics(t *testing.T) {
 	if a.status != 200 || a.header.Get("Content-Type") != metrics.ContentType {
 		t.Fatalf("%d %s", a.status, a.header.Get("Content-Type"))
 	}
-	if !strings.Contains(a.body, `hindsight_http_requests_total{endpoint="/version",method="GET",status_class="2xx",status_code="200"} 1`) {
+	if !strings.Contains(a.body, `hindsight_http_requests_total{endpoint="/version",method="GET",otel_scope_name="hindsight_api.metrics",`+
+		`otel_scope_schema_url="",otel_scope_version="",status_class="2xx",status_code="200"} 1`) {
 		t.Fatalf("no /version count:\n%s", a.body)
 	}
 }

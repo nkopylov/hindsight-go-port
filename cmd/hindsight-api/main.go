@@ -24,6 +24,7 @@ import (
 	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
+	"github.com/nkopylov/hindsight-go-port/internal/banks"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/consolidation"
@@ -33,17 +34,27 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/dotenv"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/filestore"
 	"github.com/nkopylov/hindsight-go-port/internal/graphmaint"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/handlers"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/middleware"
+	"github.com/nkopylov/hindsight-go-port/internal/jsonlog"
+	"github.com/nkopylov/hindsight-go-port/internal/knowledge/embed"
+	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kb"
+	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kbstore"
+	"github.com/nkopylov/hindsight-go-port/internal/knowledge/reranker"
+	knowledge "github.com/nkopylov/hindsight-go-port/internal/knowledge/service"
+	"github.com/nkopylov/hindsight-go-port/internal/llm/agentcli"
+	"github.com/nkopylov/hindsight-go-port/internal/llm/providers"
 	"github.com/nkopylov/hindsight-go-port/internal/llmtrace"
 	"github.com/nkopylov/hindsight-go-port/internal/maintenance"
 	"github.com/nkopylov/hindsight-go-port/internal/mentalmodels/refresh"
 	"github.com/nkopylov/hindsight-go-port/internal/metrics"
+	"github.com/nkopylov/hindsight-go-port/internal/operations"
 	"github.com/nkopylov/hindsight-go-port/internal/queue"
 	"github.com/nkopylov/hindsight-go-port/internal/rerank"
-	retainruntime "github.com/nkopylov/hindsight-go-port/internal/retain/runtime"
 	storepg "github.com/nkopylov/hindsight-go-port/internal/store/pg"
+	"github.com/nkopylov/hindsight-go-port/internal/tracing"
 	"github.com/nkopylov/hindsight-go-port/internal/version"
 	"github.com/nkopylov/hindsight-go-port/internal/webhooks"
 	"github.com/nkopylov/hindsight-go-port/internal/worker"
@@ -77,7 +88,7 @@ func main() {
 
 // start applies the .env of the working directory or above it, which wins over the environment, then runs args.
 func start(args, environ []string, stderr io.Writer) int {
-	if len(args) > 0 && args[0] == "check-config" {
+	if len(args) > 0 && (args[0] == "check-config" || args[0] == "check-switch") {
 		return run(args, environ, stderr)
 	}
 	if len(args) > 0 && args[0] == "local-mcp" {
@@ -86,8 +97,8 @@ func start(args, environ []string, stderr io.Writer) int {
 			environ = append(environ, envDatabaseURL+"=pg0://hindsight-mcp")
 		}
 	}
-	slog.SetDefault(slog.New(slog.NewTextHandler(stderr, nil)))
-	environ, err := loadDotenv(environ)
+	setLogger(environ, slog.LevelInfo, stderr)
+	environ, err := loadDotenv(environ, stderr)
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return 1
@@ -117,7 +128,7 @@ func followAllProxy(environ []string) ([]string, error) {
 	return environ, nil
 }
 
-func loadDotenv(environ []string) ([]string, error) {
+func loadDotenv(environ []string, stderr io.Writer) ([]string, error) {
 	environ, f, err := dotenv.Apply(".", environ)
 	if err != nil || f == nil {
 		return environ, err
@@ -127,6 +138,7 @@ func loadDotenv(environ []string) ([]string, error) {
 			return nil, err
 		}
 	}
+	setLogger(environ, slog.LevelInfo, stderr)
 	level := slog.LevelInfo
 	if len(f.Overrides) > 0 || len(f.BadLines) > 0 {
 		level = slog.LevelWarn
@@ -149,6 +161,9 @@ func run(args, environ []string, stderr io.Writer) int {
 	}
 	if len(args) > 0 && args[0] == "check-config" {
 		return runCheckConfig(args[1:], environ, os.Stdout, stderr)
+	}
+	if len(args) > 0 && args[0] == "check-switch" {
+		return runCheckSwitch(args[1:], environ, os.Stdout, stderr)
 	}
 	started := clock.MonoNow()
 	cfg, err := loadConfig(environ)
@@ -174,7 +189,7 @@ func run(args, environ []string, stderr io.Writer) int {
 		_, _ = fmt.Fprintf(stderr, "hindsight-api: error: %v\n", err)
 		return 2
 	}
-	slog.SetDefault(slog.New(slog.NewTextHandler(stderr, &slog.HandlerOptions{Level: slogLevel(o.logLevel)})))
+	setLogger(environ, slogLevel(o.logLevel), stderr)
 	slog.Info(fmt.Sprintf("hindsight-go-port %s (Hindsight API %s)", version.Build, version.API))
 	warnIgnored(environ)
 	if err := waitForPort(o.host, o.port, portInUseGrace, portInUseInterval); err != nil {
@@ -192,7 +207,8 @@ func run(args, environ []string, stderr io.Writer) int {
 		return 1
 	}
 
-	if err := checkModels(cfg, allow); err != nil {
+	_, err = filestore.Check(&cfg.Static, environ)
+	if err := errors.Join(append(checkModels(cfg, allow), err)...); err != nil {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return exitStartup
 	}
@@ -212,6 +228,11 @@ func run(args, environ []string, stderr io.Writer) int {
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
+	reg := metrics.NewWith(metrics.FromConfig(metrics.ServiceAPI, &cfg.Static))
+	metrics.SetDefault(reg)
+	getenv := func(name string) string { return lastValue(environ, name) }
+	traced := tracing.Init(&cfg.Static, "hindsight-api", getenv, clk)
+	defer tracing.Shutdown()
 	eng, emb, ce, pg, err := startEngine(ctx, cfg, environ, auth, clk)
 	if err != nil {
 		slog.Error("Application startup failed", "error", err)
@@ -220,6 +241,7 @@ func run(args, environ []string, stderr io.Writer) int {
 	}
 	defer stopPg0(pg)
 	defer eng.Close()
+	defer measureEngine(ctx, eng, reg)()
 	var pgLost <-chan struct{}
 	if pg != nil {
 		if pgLost, err = pg.Watch(ctx, pg0WatchInterval); err != nil {
@@ -227,11 +249,11 @@ func run(args, environ []string, stderr io.Writer) int {
 		}
 	}
 	probeTrace := llmtrace.NewRecorder(&cfg.Static, func() *pool.Pool { return eng.Pool }, eng.Names, clk)
-	if err := retainruntime.VerifyStartupLLM(ctx, eng, clk, probeTrace); err != nil {
-		slog.Warn(fmt.Sprintf("LLM connection verification skipped: %v", err))
-	}
+	defer agentcli.Shutdown()
+	providers.VerifyStartup(ctx, cfg, clk, probeTrace)
 
-	srv, err := handlers.New(handlers.Deps{Engine: eng, Config: cfg, Metrics: metrics.New(), Started: started, Embeddings: emb, Reranker: ce})
+	srv, err := handlers.New(handlers.Deps{Engine: eng, Config: cfg, Metrics: reg, Started: started, Embeddings: emb, Reranker: ce,
+		NewKnowledge: newKnowledge(eng, environ, emb)})
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return exitStartup
@@ -240,6 +262,9 @@ func run(args, environ []string, stderr io.Writer) int {
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return exitStartup
+	}
+	if traced {
+		h = middleware.Tracing(srv.SpanLabel, h)
 	}
 	poller, pollDone, err := startWorker(ctx, eng, &cfg.Static, srv, allow, uniform)
 	if err != nil {
@@ -413,15 +438,21 @@ func startWorker(ctx context.Context, eng *engine.Engine, st *config.StaticConfi
 var stressHook func(x *worker.Executor, allow *queue.Allow) (*queue.Allow, func(context.Context, *worker.Task) error)
 
 func newPoller(eng *engine.Engine, srv *handlers.Server, workerID string, allow *queue.Allow, uniform worker.Uniform) (*worker.Poller, error) {
-	x := &worker.Executor{Engine: eng, Banks: srv.Banks(), Retain: srv.RetainEntry(),
+	x := &worker.Executor{Engine: eng, Banks: srv.Banks(), Retain: srv.RetainEntry(), Transfer: srv.Transfer(),
 		GraphMaint: &graphmaint.Job{Engine: eng, Store: storepg.New(eng.Names)},
 		Webhooks:   webhooks.NewClient(webhooks.ParseAllowlist(eng.Config.Static.WebhookAllowedHosts), nil),
-		Audit:      srv.Audit()}
+		Audit:      srv.Audit(), Parsers: srv.Parsers()}
 	if svc := srv.Sessions(); svc != nil {
 		x.SessionSync = svc.RunSync
 	}
 	allow = wireConsolidation(x, allow, srv.ConsolidationRunner)
 	allow = wireRefresh(x, allow, srv.MentalModelRefresh)
+	if svc := srv.Knowledge(); svc != nil {
+		x.KnowledgeIngest = svc.RunTask
+	}
+	if srv.Knowledge() == nil || eng.Config.Static.KBEmbeddingsProvider == "local" {
+		allow = without(allow, "knowledge_ingest")
+	}
 	exec := x.Execute
 	if stressHook != nil {
 		allow, exec = stressHook(x, allow)
@@ -434,10 +465,23 @@ func newPoller(eng *engine.Engine, srv *handlers.Server, workerID string, allow 
 	p.OnWallTimeout = x.OnWallTimeout
 	if allow != nil {
 		p.Allow = allow
-		slog.Info(fmt.Sprintf("Worker claims only operation types %s (payloads without %s)",
-			strings.Join(allow.OperationTypes, ", "), strings.Join(allow.WithoutPayloadKeys, ", ")))
+		slog.Info("Worker claims only operation types " + strings.Join(allow.OperationTypes, ", "))
 	}
 	return p, nil
+}
+
+// newKnowledge makes the knowledge-bank service; it loads nothing and asks nothing before its first use.
+func newKnowledge(eng *engine.Engine, environ []string, emb *embeddings.Client) func(*banks.Service, *operations.Service) *knowledge.Service {
+	st := &eng.Config.Static
+	return func(b *banks.Service, o *operations.Service) *knowledge.Service {
+		d := knowledge.Deps{Engine: eng, Banks: b, Operations: o, Files: eng.Files, Media: knowledge.FileMedia(st),
+			Store:    kbstore.New(eng.Pool, eng.Names, time.Duration(st.DBPoolSlowAcquireThresholdSeconds*float64(time.Second))),
+			Embedder: func() (kb.Embedder, error) { return embed.New(st, environ, emb) }}
+		if r := reranker.New(st); r != nil {
+			d.Reranker = r
+		}
+		return knowledge.New(d)
+	}
 }
 
 // wireConsolidation sets x's consolidation runner when the claim admits consolidation. A runner
@@ -588,6 +632,22 @@ func accessLog(next http.Handler) http.Handler {
 		next.ServeHTTP(rec, r)
 		slog.Info(fmt.Sprintf("%s - \"%s %s %s\" %d", r.RemoteAddr, r.Method, r.RequestURI, r.Proto, rec.status))
 	})
+}
+
+// setLogger logs text to stderr, or JSON lines to stdout under HINDSIGHT_API_LOG_FORMAT=json. It reads the
+// environment itself: the first lines come before the configuration is loaded.
+func setLogger(environ []string, level slog.Level, stderr io.Writer) {
+	var h slog.Handler = slog.NewTextHandler(stderr, &slog.HandlerOptions{Level: level})
+	if strings.ToLower(lastValue(environ, "HINDSIGHT_API_LOG_FORMAT")) == "json" {
+		var fields []string
+		for f := range strings.SplitSeq(lastValue(environ, "HINDSIGHT_API_LOG_JSON_FIELDS"), ",") {
+			if f = strings.TrimSpace(f); f != "" {
+				fields = append(fields, f)
+			}
+		}
+		h = jsonlog.New(os.Stdout, level, fields)
+	}
+	slog.SetDefault(slog.New(h))
 }
 
 func slogLevel(level string) slog.Level {

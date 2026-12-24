@@ -142,6 +142,16 @@ type StaticConfig struct {
 	MentalModelRefreshLLMReasoningEffort       *string        `py:"mental_model_refresh_llm_reasoning_effort"`
 	MentalModelRefreshLLMExtraBody             JSON           `py:"mental_model_refresh_llm_extra_body"`
 	MentalModelRefreshLLMCacheAffinity         *string        `py:"mental_model_refresh_llm_cache_affinity"`
+	LLMMembers                                 []LLMMember    `py:"llm_members"`
+	LLMStrategy                                *LLMStrategy   `py:"llm_strategy"`
+	RetainLLMMembers                           []LLMMember    `py:"retain_llm_members"`
+	RetainLLMStrategy                          *LLMStrategy   `py:"retain_llm_strategy"`
+	ReflectLLMMembers                          []LLMMember    `py:"reflect_llm_members"`
+	ReflectLLMStrategy                         *LLMStrategy   `py:"reflect_llm_strategy"`
+	ConsolidationLLMMembers                    []LLMMember    `py:"consolidation_llm_members"`
+	ConsolidationLLMStrategy                   *LLMStrategy   `py:"consolidation_llm_strategy"`
+	MentalModelRefreshLLMMembers               []LLMMember    `py:"mental_model_refresh_llm_members"`
+	MentalModelRefreshLLMStrategy              *LLMStrategy   `py:"mental_model_refresh_llm_strategy"`
 	EmbeddingsProvider                         string         `py:"embeddings_provider"`
 	EmbeddingsMaxInputTokens                   *int           `py:"embeddings_max_input_tokens"`
 	EmbeddingsLocalModel                       string         `py:"embeddings_local_model"`
@@ -186,6 +196,7 @@ type StaticConfig struct {
 	EmbeddingsCohereAPIKey                     *string        `py:"embeddings_cohere_api_key"`
 	EmbeddingsCohereModel                      string         `py:"embeddings_cohere_model"`
 	EmbeddingsCohereBaseURL                    *string        `py:"embeddings_cohere_base_url"`
+	EmbeddingsCohereOutputDimensions           *int           `py:"embeddings_cohere_output_dimensions"`
 	EmbeddingsOpenrouterAPIKey                 *string        `py:"embeddings_openrouter_api_key"`
 	EmbeddingsOpenrouterModel                  string         `py:"embeddings_openrouter_model"`
 	EmbeddingsRequestyAPIKey                   *string        `py:"embeddings_requesty_api_key"`
@@ -422,6 +433,7 @@ type StaticConfig struct {
 	KBEmbeddingsProvider                       string         `py:"kb_embeddings_provider"`
 	KBEmbeddingsModel                          *string        `py:"kb_embeddings_model"`
 	KBEmbeddingsAPIKey                         *string        `py:"kb_embeddings_api_key"`
+	KBEmbeddingsDimensions                     *int           `py:"kb_embeddings_dimensions"`
 	KBEmbeddingsDevice                         *string        `py:"kb_embeddings_device"`
 	KBEmbeddingsBaseURL                        *string        `py:"kb_embeddings_base_url"`
 	KBEmbeddingsModalities                     string         `py:"kb_embeddings_modalities"`
@@ -436,7 +448,9 @@ type StaticConfig struct {
 	KBRerankerQueryImages                      bool           `py:"kb_reranker_query_images"`
 	KBEnableReranking                          bool           `py:"kb_enable_reranking"`
 	KBImageTokens                              int            `py:"kb_image_tokens"`
+	KBDisabledMediaTypes                       []string       `py:"kb_disabled_media_types"`
 	KBMaxFileMb                                int            `py:"kb_max_file_mb"`
+	KBMaxFileMbByMediaType                     map[string]int `py:"kb_max_file_mb_by_media_type"`
 	KBMaxImageMegapixels                       int            `py:"kb_max_image_megapixels"`
 	KBWorkerMemoryMb                           int            `py:"kb_worker_memory_mb"`
 	KBMaxMediaSeconds                          int            `py:"kb_max_media_seconds"`
@@ -454,7 +468,9 @@ type StaticConfig struct {
 	KBIngestMemoryBudgetMb                     int            `py:"kb_ingest_memory_budget_mb"`
 	KBStoreExtension                           *string        `py:"kb_store_extension"`
 	KBIngestDefaultStrategy                    *string        `py:"kb_ingest_default_strategy"`
+	KBEmbedExcludeTags                         *string        `py:"kb_embed_exclude_tags"`
 	ReflectKBSearchImages                      bool           `py:"reflect_kb_search_images"`
+	ReflectKBSearchBudget                      string         `py:"reflect_kb_search_budget"`
 	ReflectKBSearchMaxImages                   int            `py:"reflect_kb_search_max_images"`
 	EnableFileUploadAPI                        bool           `py:"enable_file_upload_api"`
 	FileDeleteAfterRetain                      bool           `py:"file_delete_after_retain"`
@@ -763,6 +779,16 @@ func (p *parser) readFields(c *Config) {
 	c.Static.MentalModelRefreshLLMReasoningEffort = orNone(p.env("HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_REASONING_EFFORT"))
 	c.Static.MentalModelRefreshLLMExtraBody = p.jsonLoads(p.envOr("HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_EXTRA_BODY", "null"))
 	c.Static.MentalModelRefreshLLMCacheAffinity = orNone(p.env("HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_CACHE_AFFINITY"))
+	c.Static.LLMMembers = p.customLLMMembers()
+	c.Static.LLMStrategy = p.customLLMStrategy()
+	c.Static.RetainLLMMembers = p.customRetainLLMMembers()
+	c.Static.RetainLLMStrategy = p.customRetainLLMStrategy()
+	c.Static.ReflectLLMMembers = p.customReflectLLMMembers()
+	c.Static.ReflectLLMStrategy = p.customReflectLLMStrategy()
+	c.Static.ConsolidationLLMMembers = p.customConsolidationLLMMembers()
+	c.Static.ConsolidationLLMStrategy = p.customConsolidationLLMStrategy()
+	c.Static.MentalModelRefreshLLMMembers = p.customMentalModelRefreshLLMMembers()
+	c.Static.MentalModelRefreshLLMStrategy = p.customMentalModelRefreshLLMStrategy()
 	c.Static.EmbeddingsProvider = p.envOr("HINDSIGHT_API_EMBEDDINGS_PROVIDER", "local")
 	c.Static.EmbeddingsMaxInputTokens = p.customEmbeddingsMaxInputTokens()
 	c.Static.EmbeddingsLocalModel = p.envOr("HINDSIGHT_API_EMBEDDINGS_LOCAL_MODEL", "BAAI/bge-small-en-v1.5")
@@ -807,6 +833,7 @@ func (p *parser) readFields(c *Config) {
 	c.Static.EmbeddingsCohereAPIKey = orOptStr(p.env("HINDSIGHT_API_EMBEDDINGS_COHERE_API_KEY"), p.env("HINDSIGHT_API_COHERE_API_KEY"))
 	c.Static.EmbeddingsCohereModel = p.envOr("HINDSIGHT_API_EMBEDDINGS_COHERE_MODEL", "embed-english-v3.0")
 	c.Static.EmbeddingsCohereBaseURL = orNone(p.env("HINDSIGHT_API_EMBEDDINGS_COHERE_BASE_URL"))
+	c.Static.EmbeddingsCohereOutputDimensions = p.customEmbeddingsCohereOutputDimensions()
 	c.Static.EmbeddingsOpenrouterAPIKey = orOptStr(orOptStr(p.env("HINDSIGHT_API_EMBEDDINGS_OPENROUTER_API_KEY"), p.env("HINDSIGHT_API_OPENROUTER_API_KEY")), p.env("HINDSIGHT_API_LLM_API_KEY"))
 	c.Static.EmbeddingsOpenrouterModel = p.envOr("HINDSIGHT_API_EMBEDDINGS_OPENROUTER_MODEL", "perplexity/pplx-embed-v1-0.6b")
 	c.Static.EmbeddingsRequestyAPIKey = orOptStr(orOptStr(p.env("HINDSIGHT_API_EMBEDDINGS_REQUESTY_API_KEY"), p.env("HINDSIGHT_API_REQUESTY_API_KEY")), p.env("HINDSIGHT_API_LLM_API_KEY"))
@@ -1056,6 +1083,7 @@ func (p *parser) readFields(c *Config) {
 	c.Static.KBEmbeddingsProvider = pyLower(p.envOr("HINDSIGHT_API_KB_EMBEDDINGS_PROVIDER", "local"))
 	c.Static.KBEmbeddingsModel = orNone(p.env("HINDSIGHT_API_KB_EMBEDDINGS_MODEL"))
 	c.Static.KBEmbeddingsAPIKey = orNone(p.env("HINDSIGHT_API_KB_EMBEDDINGS_API_KEY"))
+	c.Static.KBEmbeddingsDimensions = p.customKBEmbeddingsDimensions()
 	c.Static.KBEmbeddingsDevice = orNone(p.env("HINDSIGHT_API_KB_EMBEDDINGS_DEVICE"))
 	c.Static.KBEmbeddingsBaseURL = orNone(p.env("HINDSIGHT_API_KB_EMBEDDINGS_BASE_URL"))
 	c.Static.KBEmbeddingsModalities = pyLower(p.envOr("HINDSIGHT_API_KB_EMBEDDINGS_MODALITIES", "text,image"))
@@ -1070,7 +1098,9 @@ func (p *parser) readFields(c *Config) {
 	c.Static.KBRerankerQueryImages = p.parseBooleanEnv("HINDSIGHT_API_KB_RERANKER_QUERY_IMAGES", false)
 	c.Static.KBEnableReranking = p.parseBooleanEnv("HINDSIGHT_API_KB_ENABLE_RERANKING", true)
 	c.Static.KBImageTokens = p.intEnv("HINDSIGHT_API_KB_IMAGE_TOKENS", 280)
+	c.Static.KBDisabledMediaTypes = p.customKBDisabledMediaTypes()
 	c.Static.KBMaxFileMb = p.intEnv("HINDSIGHT_API_KB_MAX_FILE_MB", 500)
+	c.Static.KBMaxFileMbByMediaType = p.customKBMaxFileMbByMediaType()
 	c.Static.KBMaxImageMegapixels = p.intEnv("HINDSIGHT_API_KB_MAX_IMAGE_MEGAPIXELS", 178)
 	c.Static.KBWorkerMemoryMb = p.intEnv("HINDSIGHT_API_KB_WORKER_MEMORY_MB", 0)
 	c.Static.KBMaxMediaSeconds = p.intEnv("HINDSIGHT_API_KB_MAX_MEDIA_SECONDS", 7200)
@@ -1088,9 +1118,11 @@ func (p *parser) readFields(c *Config) {
 	c.Static.KBIngestMemoryBudgetMb = p.intEnv("HINDSIGHT_API_KB_INGEST_MEMORY_BUDGET_MB", 128)
 	c.Static.KBStoreExtension = orNone(p.env("HINDSIGHT_API_KB_STORE_EXTENSION"))
 	c.Static.KBIngestDefaultStrategy = orNone(p.env("HINDSIGHT_API_KB_INGEST_DEFAULT_STRATEGY"))
+	c.Static.KBEmbedExcludeTags = p.customKBEmbedExcludeTags()
 	c.Bank.KnowledgeBanks = nil
 	c.Bank.ReflectKBSearchMediaTypes = p.customReflectKBSearchMediaTypes()
 	c.Static.ReflectKBSearchImages = (pyLower(p.envOr("HINDSIGHT_API_REFLECT_KB_SEARCH_IMAGES", "True")) == "true")
+	c.Static.ReflectKBSearchBudget = p.customReflectKBSearchBudget()
 	c.Bank.MCPServerInstructions = orNone(p.env("HINDSIGHT_API_MCP_SERVER_INSTRUCTIONS"))
 	c.Static.ReflectKBSearchMaxImages = p.intEnv("HINDSIGHT_API_REFLECT_KB_SEARCH_MAX_IMAGES", 4)
 	c.Bank.ReflectKBSearchApplyTags = (pyLower(p.envOr("HINDSIGHT_API_REFLECT_KB_SEARCH_APPLY_TAGS", "True")) == "true")
@@ -1409,6 +1441,7 @@ var Fields = []Field{
 	{Name: "embeddings_cohere_api_key", Env: "HINDSIGHT_API_EMBEDDINGS_COHERE_API_KEY", Configurable: false, Credential: false},
 	{Name: "embeddings_cohere_model", Env: "HINDSIGHT_API_EMBEDDINGS_COHERE_MODEL", Configurable: false, Credential: false},
 	{Name: "embeddings_cohere_base_url", Env: "HINDSIGHT_API_EMBEDDINGS_COHERE_BASE_URL", Configurable: false, Credential: false},
+	{Name: "embeddings_cohere_output_dimensions", Env: "", Configurable: false, Credential: false},
 	{Name: "embeddings_openrouter_api_key", Env: "HINDSIGHT_API_EMBEDDINGS_OPENROUTER_API_KEY", Configurable: false, Credential: false},
 	{Name: "embeddings_openrouter_model", Env: "HINDSIGHT_API_EMBEDDINGS_OPENROUTER_MODEL", Configurable: false, Credential: false},
 	{Name: "embeddings_requesty_api_key", Env: "HINDSIGHT_API_EMBEDDINGS_REQUESTY_API_KEY", Configurable: false, Credential: false},
@@ -1771,6 +1804,16 @@ var Fields = []Field{
 	{Name: "file_parser_markitdown_ocr_model", Env: "HINDSIGHT_API_FILE_PARSER_MARKITDOWN_OCR_MODEL", Configurable: false, Credential: false},
 	{Name: "file_parser_markitdown_ocr_prompt", Env: "HINDSIGHT_API_FILE_PARSER_MARKITDOWN_OCR_PROMPT", Configurable: false, Credential: false},
 	{Name: "file_parser_markitdown_ocr_default_headers", Env: "HINDSIGHT_API_FILE_PARSER_MARKITDOWN_OCR_DEFAULT_HEADERS", Configurable: false, Credential: false},
+	{Name: "llm_members", Env: "", Configurable: false, Credential: true},
+	{Name: "llm_strategy", Env: "", Configurable: false, Credential: false},
+	{Name: "retain_llm_members", Env: "", Configurable: false, Credential: true},
+	{Name: "retain_llm_strategy", Env: "", Configurable: false, Credential: false},
+	{Name: "reflect_llm_members", Env: "", Configurable: false, Credential: true},
+	{Name: "reflect_llm_strategy", Env: "", Configurable: false, Credential: false},
+	{Name: "consolidation_llm_members", Env: "", Configurable: false, Credential: true},
+	{Name: "consolidation_llm_strategy", Env: "", Configurable: false, Credential: false},
+	{Name: "mental_model_refresh_llm_members", Env: "", Configurable: false, Credential: true},
+	{Name: "mental_model_refresh_llm_strategy", Env: "", Configurable: false, Credential: false},
 	{Name: "reranker_members", Env: "", Configurable: false, Credential: true},
 	{Name: "bm25_max_query_terms", Env: "HINDSIGHT_API_BM25_MAX_QUERY_TERMS", Configurable: false, Credential: false},
 	{Name: "bm25_selective_terms", Env: "HINDSIGHT_API_BM25_SELECTIVE_TERMS", Configurable: false, Credential: false},
@@ -1820,6 +1863,7 @@ var Fields = []Field{
 	{Name: "kb_embeddings_provider", Env: "HINDSIGHT_API_KB_EMBEDDINGS_PROVIDER", Configurable: false, Credential: false},
 	{Name: "kb_embeddings_model", Env: "HINDSIGHT_API_KB_EMBEDDINGS_MODEL", Configurable: false, Credential: false},
 	{Name: "kb_embeddings_api_key", Env: "HINDSIGHT_API_KB_EMBEDDINGS_API_KEY", Configurable: false, Credential: false},
+	{Name: "kb_embeddings_dimensions", Env: "", Configurable: false, Credential: false},
 	{Name: "kb_embeddings_base_url", Env: "HINDSIGHT_API_KB_EMBEDDINGS_BASE_URL", Configurable: false, Credential: false},
 	{Name: "kb_embeddings_modalities", Env: "HINDSIGHT_API_KB_EMBEDDINGS_MODALITIES", Configurable: false, Credential: false},
 	{Name: "kb_embeddings_device", Env: "HINDSIGHT_API_KB_EMBEDDINGS_DEVICE", Configurable: false, Credential: false},
@@ -1833,8 +1877,10 @@ var Fields = []Field{
 	{Name: "kb_reranker_images", Env: "HINDSIGHT_API_KB_RERANKER_IMAGES", Configurable: false, Credential: false},
 	{Name: "kb_reranker_query_images", Env: "HINDSIGHT_API_KB_RERANKER_QUERY_IMAGES", Configurable: false, Credential: false},
 	{Name: "kb_enable_reranking", Env: "HINDSIGHT_API_KB_ENABLE_RERANKING", Configurable: false, Credential: false},
+	{Name: "kb_disabled_media_types", Env: "", Configurable: false, Credential: false},
 	{Name: "kb_image_tokens", Env: "HINDSIGHT_API_KB_IMAGE_TOKENS", Configurable: false, Credential: false},
 	{Name: "kb_max_file_mb", Env: "HINDSIGHT_API_KB_MAX_FILE_MB", Configurable: false, Credential: false},
+	{Name: "kb_max_file_mb_by_media_type", Env: "", Configurable: false, Credential: false},
 	{Name: "kb_max_image_megapixels", Env: "HINDSIGHT_API_KB_MAX_IMAGE_MEGAPIXELS", Configurable: false, Credential: false},
 	{Name: "kb_worker_memory_mb", Env: "HINDSIGHT_API_KB_WORKER_MEMORY_MB", Configurable: false, Credential: false},
 	{Name: "kb_max_media_seconds", Env: "HINDSIGHT_API_KB_MAX_MEDIA_SECONDS", Configurable: false, Credential: false},
@@ -1852,11 +1898,13 @@ var Fields = []Field{
 	{Name: "kb_ingest_memory_budget_mb", Env: "HINDSIGHT_API_KB_INGEST_MEMORY_BUDGET_MB", Configurable: false, Credential: false},
 	{Name: "kb_store_extension", Env: "HINDSIGHT_API_KB_STORE_EXTENSION", Configurable: false, Credential: false},
 	{Name: "kb_ingest_default_strategy", Env: "HINDSIGHT_API_KB_INGEST_DEFAULT_STRATEGY", Configurable: false, Credential: false},
+	{Name: "kb_embed_exclude_tags", Env: "", Configurable: false, Credential: false},
 	{Name: "knowledge_banks", Env: "", Configurable: true, Credential: false},
 	{Name: "reflect_kb_search_media_types", Env: "", Configurable: true, Credential: false},
 	{Name: "reflect_kb_search_apply_tags", Env: "HINDSIGHT_API_REFLECT_KB_SEARCH_APPLY_TAGS", Configurable: true, Credential: false},
 	{Name: "reflect_kb_search_images", Env: "HINDSIGHT_API_REFLECT_KB_SEARCH_IMAGES", Configurable: false, Credential: false},
 	{Name: "reflect_kb_search_max_images", Env: "HINDSIGHT_API_REFLECT_KB_SEARCH_MAX_IMAGES", Configurable: false, Credential: false},
+	{Name: "reflect_kb_search_budget", Env: "", Configurable: false, Credential: false},
 	{Name: "mcp_server_instructions", Env: "HINDSIGHT_API_MCP_SERVER_INSTRUCTIONS", Configurable: true, Credential: false},
 }
 
@@ -1867,27 +1915,12 @@ var Dropped = []string{
 	"reflect_llm_litellmrouter_config",
 	"consolidation_llm_litellmrouter_config",
 	"mental_model_refresh_llm_litellmrouter_config",
-	"embeddings_cohere_output_dimensions",
 	"embeddings_litellm_sdk_output_dimensions",
 	"reranker_typesafe_max_concurrent",
 	"query_embeddings",
 	"passage_embeddings",
-	"llm_members",
-	"llm_strategy",
-	"retain_llm_members",
-	"retain_llm_strategy",
-	"reflect_llm_members",
-	"reflect_llm_strategy",
-	"consolidation_llm_members",
-	"consolidation_llm_strategy",
-	"mental_model_refresh_llm_members",
-	"mental_model_refresh_llm_strategy",
-	"kb_embeddings_dimensions",
-	"kb_disabled_media_types",
 	"kb_text_embeddings",
-	"kb_max_file_mb_by_media_type",
 	"kb_ingest_strategies",
-	"reflect_kb_search_budget",
 }
 
 // CredentialFields are never exposed or accepted through the API, sorted.
@@ -2296,6 +2329,7 @@ const (
 	envKBEmbeddingsModalities                          = "HINDSIGHT_API_KB_EMBEDDINGS_MODALITIES"
 	envKBEmbeddingsModel                               = "HINDSIGHT_API_KB_EMBEDDINGS_MODEL"
 	envKBEmbeddingsProvider                            = "HINDSIGHT_API_KB_EMBEDDINGS_PROVIDER"
+	envKBEmbedExcludeTags                              = "HINDSIGHT_API_KB_EMBED_EXCLUDE_TAGS"
 	envKBEnableReranking                               = "HINDSIGHT_API_KB_ENABLE_RERANKING"
 	envKBImageTokens                                   = "HINDSIGHT_API_KB_IMAGE_TOKENS"
 	envKBIngestChildBytes                              = "HINDSIGHT_API_KB_INGEST_CHILD_BYTES"
@@ -2704,7 +2738,18 @@ var CustomFields = []string{
 	"llm_temperature_consolidation",
 	"llm_temperature_mental_model_refresh",
 	"reflect_llm_timeout",
+	"llm_members",
+	"llm_strategy",
+	"retain_llm_members",
+	"retain_llm_strategy",
+	"reflect_llm_members",
+	"reflect_llm_strategy",
+	"consolidation_llm_members",
+	"consolidation_llm_strategy",
+	"mental_model_refresh_llm_members",
+	"mental_model_refresh_llm_strategy",
 	"embeddings_max_input_tokens",
+	"embeddings_cohere_output_dimensions",
 	"reranker_max_tokens_per_candidate",
 	"recall_strategy_boosts",
 	"reranker_members",
@@ -2714,7 +2759,12 @@ var CustomFields = []string{
 	"decision_model_max_questions",
 	"mcp_enabled_tools",
 	"retain_chunking",
+	"kb_embeddings_dimensions",
+	"kb_disabled_media_types",
+	"kb_max_file_mb_by_media_type",
+	"kb_embed_exclude_tags",
 	"reflect_kb_search_media_types",
+	"reflect_kb_search_budget",
 	"mental_model_min_refresh_interval_seconds",
 	"migration_isolation",
 	"worker_slot_reservations",

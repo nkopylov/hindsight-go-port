@@ -11,6 +11,7 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/consolidation/core"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors"
 )
@@ -117,6 +118,25 @@ func TestConsolidateBatchFailFast(t *testing.T) {
 	res, l, slept, err := ladder(t, &pyerrors.Error{Class: "JSONDecodeError", Msg: "bad"})
 	if err != nil || !res.Failed || res.FailedAttempts != 1 || l.calls != 1 || len(slept) != 0 {
 		t.Fatalf("res %+v err %v calls %d", res, err, l.calls)
+	}
+}
+
+func TestConsolidateBatchFailuresAreCounted(t *testing.T) {
+	r := metrics.New()
+	metrics.SetDefault(r)
+	defer metrics.SetDefault(nil)
+	for _, err := range []error{errors.New("connection reset"), &pyerrors.Error{Class: "JSONDecodeError", Msg: "bad"}, &llm.RateLimitResetError{Msg: "quota"}} {
+		_, _, _, _ = ladder(t, err)
+	}
+	text, err := r.Render()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`{error_type="Exception",failure_class="retry",`, `{error_type="JSONDecodeError",failure_class="fail_fast",`,
+		`{error_type="ProviderRateLimitResetError",failure_class="propagate",`} {
+		if !strings.Contains(string(text), "hindsight_consolidation_batch_failures_calls_total"+want) {
+			t.Errorf("no %s", want)
+		}
 	}
 }
 

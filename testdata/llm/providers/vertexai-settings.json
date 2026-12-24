@@ -1,0 +1,163 @@
+{
+ "args": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": "Anna moved to Munich. Вчера шёл дождь."
+   }
+  ],
+  "max_retries": 2,
+  "files": {
+   "key.json": {
+    "type": "service_account",
+    "project_id": "key-project",
+    "private_key_id": "key-1",
+    "private_key": "{private_key}",
+    "client_email": "svc@key-project.example",
+    "client_id": "1",
+    "token_uri": "{url}/token"
+   }
+  },
+  "tokens": [
+   {
+    "access_token": "token-1",
+    "expires_in": 3600,
+    "token_type": "Bearer"
+   }
+  ],
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "vertexai",
+   "HINDSIGHT_API_LLM_VERTEXAI_PROJECT_ID": "my-project",
+   "HINDSIGHT_API_LLM_VERTEXAI_SERVICE_ACCOUNT_KEY": "{dir}/key.json",
+   "GOOGLE_VERTEX_BASE_URL": "{url}",
+   "HINDSIGHT_API_LLM_VERTEXAI_REGION": "europe-west4",
+   "HINDSIGHT_API_LLM_MODEL": "gemini-3.8-flash",
+   "HINDSIGHT_API_LLM_GEMINI_SERVICE_TIER": "flex",
+   "HINDSIGHT_API_LLM_GEMINI_SAFETY_SETTINGS": "[{\"category\": \"HARM_CATEGORY_HARASSMENT\", \"threshold\": \"BLOCK_NONE\"}]",
+   "HINDSIGHT_API_LLM_EXTRA_BODY": "{\"top_p\": 0.9, \"thinking_config\": {\"thinking_budget\": 0}}",
+   "GOOGLE_GENAI_API_VERSION": "v1"
+  },
+  "temperature": 0.2,
+  "replies": [
+   {
+    "body": {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "text": "ok"
+         }
+        ],
+        "role": "model"
+       },
+       "finishReason": "STOP",
+       "index": 0
+      }
+     ],
+     "usageMetadata": {
+      "promptTokenCount": 7,
+      "candidatesTokenCount": 3,
+      "totalTokenCount": 10
+     }
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": "ok",
+  "usage": {
+   "input_tokens": 7,
+   "output_tokens": 3,
+   "total_tokens": 10,
+   "cached_tokens": 0,
+   "thoughts_tokens": 0
+  },
+  "error": null,
+  "token_requests": [
+   {
+    "assertion": {
+     "alg": "RS256",
+     "kid": "key-1",
+     "aud": "{url}/token",
+     "exp": 3600,
+     "iss": "svc@key-project.example",
+     "scope": "https://www.googleapis.com/auth/cloud-platform"
+    },
+    "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer"
+   }
+  ],
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/v1/projects/my-project/locations/europe-west4/publishers/google/models/gemini-3.8-flash:generateContent",
+    "headers": {
+     "authorization": "Bearer token-1",
+     "content-type": "application/json"
+    },
+    "body": {
+     "contents": [
+      {
+       "parts": [
+        {
+         "text": "Anna moved to Munich. Вчера шёл дождь."
+        }
+       ],
+       "role": "user"
+      }
+     ],
+     "generationConfig": {
+      "temperature": 0.2,
+      "topP": 0.9,
+      "thinkingConfig": {
+       "thinking_budget": 0
+      }
+     },
+     "safetySettings": [
+      {
+       "category": "HARM_CATEGORY_HARASSMENT",
+       "threshold": "BLOCK_NONE"
+      }
+     ],
+     "systemInstruction": {
+      "parts": [
+       {
+        "text": "You extract facts."
+       }
+      ],
+      "role": "user"
+     }
+    }
+   }
+  ],
+  "sleeps": [],
+  "records": [
+   {
+    "provider": "vertexai",
+    "model": "gemini-3.8-flash",
+    "scope": "memory",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": "Anna moved to Munich. Вчера шёл дождь."
+     }
+    ],
+    "response_content": "ok",
+    "finish_reason": "FinishReason.STOP",
+    "input_tokens": 7,
+    "output_tokens": 3,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0,
+    "error": null
+   }
+  ]
+ }
+}

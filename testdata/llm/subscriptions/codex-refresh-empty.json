@@ -1,0 +1,87 @@
+{
+ "args": {
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "openai-codex"
+  },
+  "home": {
+   ".codex/auth.json": {
+    "auth_mode": "chatgpt",
+    "OPENAI_API_KEY": null,
+    "tokens": {
+     "id_token": "id-1",
+     "access_token": "eyJhbGciOiAibm9uZSJ9.eyJleHAiOiAxNzk2NjQ0ODMwLCAic3ViIjogInN0YWxlIn0.c2ln",
+     "refresh_token": "refresh-1",
+     "account_id": "acct-1"
+    },
+    "last_refresh": "2026-12-01T00:00:00Z"
+   }
+  },
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": "Anna moved to Munich. Вчера шёл дождь."
+   }
+  ],
+  "replies": [
+   {
+    "body": {}
+   }
+  ]
+ },
+ "want": {
+  "content": null,
+  "usage": null,
+  "error": {
+   "class": "RuntimeError",
+   "message": "Codex OAuth refresh returned no access_token"
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://auth.openai.com/oauth/token",
+    "headers": {
+     "accept": "*/*",
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.4.1"
+    },
+    "body": {
+     "client_id": "app_EMoamEEZ73f0CkXaXp7hrann",
+     "grant_type": "refresh_token",
+     "refresh_token": "refresh-1"
+    }
+   }
+  ],
+  "sleeps": [],
+  "records": [
+   {
+    "provider": "openai-codex",
+    "model": "gpt-5.6-luna",
+    "scope": "memory",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": "Anna moved to Munich. Вчера шёл дождь."
+     }
+    ],
+    "response_content": null,
+    "finish_reason": null,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0,
+    "error": "RuntimeError"
+   }
+  ],
+  "home": {
+   ".codex/auth.json": "{\"auth_mode\": \"chatgpt\", \"OPENAI_API_KEY\": null, \"tokens\": {\"id_token\": \"id-1\", \"access_token\": \"eyJhbGciOiAibm9uZSJ9.eyJleHAiOiAxNzk2NjQ0ODMwLCAic3ViIjogInN0YWxlIn0.c2ln\", \"refresh_token\": \"refresh-1\", \"account_id\": \"acct-1\"}, \"last_refresh\": \"2026-12-01T00:00:00Z\"}"
+  }
+ }
+}

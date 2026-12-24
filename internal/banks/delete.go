@@ -49,6 +49,19 @@ func (s *Service) DeleteBank(ctx context.Context, rc *engine.RequestContext, ban
 	if err != nil {
 		return nil, err
 	}
+	return s.deleteBank(ctx, rc, bankID, deleteProfile)
+}
+
+// DeleteKnowledgeBank is DeleteBank with deleteProfile for a knowledge bank.
+func (s *Service) DeleteKnowledgeBank(ctx context.Context, rc *engine.RequestContext, bankID string) (*DeleteResult, error) {
+	ctx, err := s.e.Authenticate(ctx, rc)
+	if err != nil {
+		return nil, err
+	}
+	return s.deleteBank(ctx, rc, bankID, true)
+}
+
+func (s *Service) deleteBank(ctx context.Context, rc *engine.RequestContext, bankID string, deleteProfile bool) (*DeleteResult, error) {
 	c, err := s.acquire(ctx)
 	if err != nil {
 		return nil, err

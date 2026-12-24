@@ -62,7 +62,7 @@ func ApplyCombinedScoring(results []*recall.ScoredResult, now time.Time, passthr
 		}
 		proofNorm := 0.5
 		if r.ProofCount != nil && *r.ProofCount >= 1 {
-			proofNorm = pyMin(1.0, pyMax(0.0, 0.5+crLog(float64(*r.ProofCount))/10.0))
+			proofNorm = pyMin(1.0, pyMax(0.0, 0.5+crLogInt(*r.ProofCount)/10.0))
 		}
 		sr.ProofNorm = proofNorm
 		sr.RRFNormalized = 0.0

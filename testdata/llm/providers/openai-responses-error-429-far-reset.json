@@ -1,0 +1,131 @@
+{
+ "args": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": "Anna moved to Munich. Вчера шёл дождь."
+   }
+  ],
+  "max_retries": 2,
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "openai-responses",
+   "HINDSIGHT_API_LLM_API_KEY": "test-key",
+   "HINDSIGHT_API_LLM_BASE_URL": "{url}/v1"
+  },
+  "replies": [
+   {
+    "status": 429,
+    "body": {
+     "error": {
+      "message": "it's down",
+      "type": "server_error",
+      "code": null
+     }
+    },
+    "headers": {
+     "Retry-After": "7200"
+    }
+   },
+   {
+    "body": {
+     "id": "resp_1",
+     "object": "response",
+     "status": "completed",
+     "output": [
+      {
+       "type": "reasoning",
+       "id": "rs_1",
+       "summary": []
+      },
+      {
+       "type": "message",
+       "role": "assistant",
+       "content": [
+        {
+         "type": "output_text",
+         "text": "ok",
+         "annotations": []
+        }
+       ]
+      }
+     ],
+     "usage": {
+      "input_tokens": 90,
+      "output_tokens": 36,
+      "total_tokens": 126,
+      "input_tokens_details": {
+       "cached_tokens": 64
+      },
+      "output_tokens_details": {
+       "reasoning_tokens": 25
+      }
+     }
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": null,
+  "usage": null,
+  "error": {
+   "class": "ProviderRateLimitResetError",
+   "message": "Provider quota exhausted (openai-responses/gpt-5.6, scope=memory); retry at 2026-12-07T14:00:00+00:00: HTTP 429: {\"message\": \"it's down\", \"type\": \"server_error\", \"code\": null}",
+   "transient": true,
+   "status": null
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/v1/responses",
+    "headers": {
+     "authorization": "Bearer test-key",
+     "content-type": "application/json",
+     "user-agent": "hindsight/openai-compatible/1.4.1"
+    },
+    "body": {
+     "input": [
+      {
+       "role": "system",
+       "content": "You extract facts."
+      },
+      {
+       "role": "user",
+       "content": "Anna moved to Munich. Вчера шёл дождь."
+      }
+     ],
+     "model": "gpt-5.6",
+     "store": false
+    }
+   }
+  ],
+  "sleeps": [],
+  "records": [
+   {
+    "provider": "openai-responses",
+    "model": "gpt-5.6",
+    "scope": "memory",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": "Anna moved to Munich. Вчера шёл дождь."
+     }
+    ],
+    "response_content": null,
+    "finish_reason": null,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0,
+    "error": "ProviderRateLimitResetError"
+   }
+  ]
+ }
+}

@@ -31,6 +31,26 @@ func PyStr(v any) string { return pyStr(v) }
 // Classed gives a JSON decode or encode error its Python class.
 func Classed(err error) error { return classed(err) }
 
+// MergeExtra is extra with each key that is an object on both sides merged into body's value.
+func MergeExtra(body, extra *pyjson.OrderedMap) *pyjson.OrderedMap {
+	merged := pyjson.NewOrderedMap()
+	for k, v := range extra.All() {
+		if base, ok := body.Get(k); ok {
+			bm, isMap := base.(*pyjson.OrderedMap)
+			vm, both := v.(*pyjson.OrderedMap)
+			if isMap && both {
+				deep := copyMap(bm)
+				for mk, mv := range MergeExtra(bm, vm).All() {
+					deep.Set(mk, mv)
+				}
+				v = deep
+			}
+		}
+		merged.Set(k, v)
+	}
+	return merged
+}
+
 // JSONObject decodes a configured JSON object; nil when unset.
 func JSONObject(raw config.JSON) (*pyjson.OrderedMap, error) { return jsonObject(raw) }
 
@@ -67,6 +87,19 @@ func OpencodeSession(ctx context.Context, base string, domains []string, message
 		return "", false
 	}
 	return affinityID(ctx, messages)
+}
+
+// AffinityID is the key that keeps the calls of one operation run, or of one first message, on one prompt cache.
+func AffinityID(ctx context.Context, messages []llm.Message) (string, bool) {
+	return affinityID(ctx, bodyFromMessages(messages))
+}
+
+// ResponsesContent is a message's content as the Responses API takes it.
+func ResponsesContent(m llm.Message) any {
+	if m.Parts == nil {
+		return m.Content
+	}
+	return responsesContent(m.Parts, m.Role)
 }
 
 // Validated is value as p's response model (llm.ValidateReply), unless validation is skipped or

@@ -634,12 +634,4 @@ var h8TaskDefs = []h8Def{
 		expect: func(st *h8State, _ bool) []string {
 			return slices.Concat(ranBoth(st, tRefresh), ranBoth(st, tHook), refreshed(st, 8), delivered(st, 1))
 		}},
-	{name: "N1", what: "the requests that make Python queue a task Go does not run, sent through hsfront with Python serving MCP: none is queued",
-		run: func(ctx context.Context, f *fleet8, b string) error { return f.unportedRequests(ctx, b) },
-		expect: func(st *h8State, _ bool) []string {
-			if q := st.Notes["queued_for_python_only"]; q != "" {
-				return []string{"the hybrid queued " + q}
-			}
-			return nil
-		}},
 }

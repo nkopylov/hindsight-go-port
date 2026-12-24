@@ -103,7 +103,7 @@ func workerUpdateParent(ctx context.Context, table string, c *tx.Conn, childID s
 		status = "failed"
 		_, err = c.Exec(ctx, `
                     UPDATE `+table+`
-                    SET status = 'failed', error_message = $2, updated_at = now()
+                    SET status = 'failed', error_message = $2, updated_at = now(), completed_at = now()
                     WHERE operation_id = $1
                     `, parentUUID.String(), SummariseChildErrorMessages(siblings))
 	case anyCancelled:

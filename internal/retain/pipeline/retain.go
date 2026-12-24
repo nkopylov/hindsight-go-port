@@ -12,6 +12,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/documents/history"
 	"github.com/nkopylov/hindsight-go-port/internal/entitylabels"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/chunking"
@@ -412,8 +413,8 @@ func (p *Pipeline) streamRetain(ctx context.Context, req Request, prep *Prep, ch
 				" (units may have been superseded by concurrent retain)", "error", err)
 		}
 	}
-	if !s.aborted && len(s.unitIDs) == 0 {
-		p.countDocumentUnits(ctx, s)
+	if !s.aborted {
+		p.recordDocument(ctx, s.bankID, s.docID, len(s.unitIDs))
 	}
 
 	ids := make([][]string, max(len(contents), 1))
@@ -544,14 +545,22 @@ func (p *Pipeline) documentUnitIDs(ctx context.Context, s *stream) ([]string, er
 	return p.Store.PG.DocumentUnitIDs(ctx, c.Conn, s.bankID, s.docID)
 }
 
-// countDocumentUnits is the read behind the retain outcome metric of a call that created no units.
-func (p *Pipeline) countDocumentUnits(ctx context.Context, s *stream) {
-	c, err := p.Store.Acquire(ctx)
-	if err != nil {
-		return
+// recordDocument records the retain outcome metric of one document; a call that created no units
+// reads whether the document has some already.
+func (p *Pipeline) recordDocument(ctx context.Context, bankID, documentID string, units int) {
+	if units == 0 {
+		c, err := p.Store.Acquire(ctx)
+		if err != nil {
+			return
+		}
+		defer c.Release()
+		n, err := p.Store.PG.CountDocumentMemories(ctx, c.Conn, bankID, documentID)
+		if err != nil {
+			return
+		}
+		units = int(n)
 	}
-	defer c.Release()
-	_, _ = p.Store.PG.CountDocumentMemories(ctx, c.Conn, s.bankID, s.docID)
+	metrics.Default().RecordRetainDocument(ctx, bankID, units)
 }
 
 // finalSemanticANN links every committed unit to its nearest units of the same fact type, from

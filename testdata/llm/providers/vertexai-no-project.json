@@ -1,0 +1,55 @@
+{
+ "args": {
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "vertexai"
+  },
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": "Anna moved to Munich. Вчера шёл дождь."
+   }
+  ],
+  "replies": [
+   {
+    "body": {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "text": "ok"
+         }
+        ],
+        "role": "model"
+       },
+       "finishReason": "STOP",
+       "index": 0
+      }
+     ],
+     "usageMetadata": {
+      "promptTokenCount": 7,
+      "candidatesTokenCount": 3,
+      "totalTokenCount": 10
+     }
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": null,
+  "usage": null,
+  "error": {
+   "class": "ValueError",
+   "message": "HINDSIGHT_API_LLM_VERTEXAI_PROJECT_ID is required for Vertex AI provider. Set it to your GCP project ID.",
+   "transient": false,
+   "status": null
+  },
+  "requests": [],
+  "sleeps": [],
+  "records": []
+ }
+}

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Builds the reference environment (plan P0.2): Python 3.12.3 venv from the prod freeze plus
-# harness/ref/requirements-added.txt with the PyPI wheel hindsight-api-slim==1.4.0, PG 18.7 / pgvector 0.8.7
+# Builds the reference environment (plan P0.2): Python 3.12.11 venv from the prod freeze plus
+# harness/ref/requirements-added.txt with the PyPI wheel hindsight-api-slim==1.4.1, PG 18.7 / pgvector 0.8.7
 # from pg0-embedded 0.18.1, libfaketime.
 # Idempotent. Flags: --clean (recreate .venv-ref), --update-lock (rewrite harness/ref/hindsight_api.sha256).
 set -euo pipefail
@@ -17,9 +17,9 @@ for a in "$@"; do
 	esac
 done
 
-PY_VERSION=3.12.3
+PY_VERSION=3.12.11
 PIP_VERSION=26.3
-API_VERSION=1.4.0
+API_VERSION=1.4.1
 TAG=v$API_VERSION
 INDEX=https://pypi.org/simple
 venv=.venv-ref

@@ -1,0 +1,13 @@
+{
+ "pixels": 512,
+ "bands": true,
+ "drafts": [
+  {
+   "text": "Testcase: ’Pages loop’",
+   "embed_text": "Testcase: ’Pages loop’",
+   "mime": "image/png",
+   "page": 1,
+   "same": false
+  }
+ ]
+}

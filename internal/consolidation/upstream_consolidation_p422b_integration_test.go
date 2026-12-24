@@ -418,7 +418,7 @@ func TestHierarchicalRetrievalUpstream(t *testing.T) {
 		b := s.bank("test-hierarchy-recall")
 		s.retainSync(b, "The quarterly revenue was $1.5M in Q3 2024.")
 		s.retainSync(b, "The quarterly revenue was $2.1M in Q4 2024.")
-		res, err := s.tools.Recall(context.Background(), s.rc, b, "What was the quarterly revenue?", tools.DefaultRecallOptions())
+		res, _, err := s.tools.Recall(context.Background(), s.rc, b, "What was the quarterly revenue?", tools.DefaultRecallOptions())
 		if err != nil {
 			t.Fatal(err)
 		}

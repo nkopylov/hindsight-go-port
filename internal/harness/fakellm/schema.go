@@ -79,7 +79,7 @@ func (s schema) propNames() []string {
 }
 
 // extractSchema finds the response schema: the strict response_format first, else the soft text
-// after schemaInstruction in any message.
+// after a schema instruction in any message.
 func extractSchema(req *chatRequest) (schema, bool) {
 	if req.ResponseFormat != nil && req.ResponseFormat.Type == "json_schema" && len(req.ResponseFormat.JSONSchema.Schema) > 0 {
 		if v, err := pyjson.Loads(req.ResponseFormat.JSONSchema.Schema); err == nil {
@@ -90,11 +90,13 @@ func extractSchema(req *chatRequest) (schema, bool) {
 	}
 	for _, m := range req.Messages {
 		text := m.text()
-		i := strings.Index(text, schemaInstruction)
-		if i < 0 {
+		_, rest, ok := strings.Cut(text, schemaInstruction)
+		if !ok {
+			_, rest, ok = strings.Cut(text, geminiSchemaInstruction)
+		}
+		if !ok {
 			continue
 		}
-		rest := text[i+len(schemaInstruction):]
 		dec := json.NewDecoder(strings.NewReader(rest))
 		var raw json.RawMessage
 		if err := dec.Decode(&raw); err != nil {

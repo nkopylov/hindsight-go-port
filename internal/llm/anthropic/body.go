@@ -92,27 +92,48 @@ func systemBlocks(texts ...string) []any {
 	return out
 }
 
-// mergeExtra is extra with each key that is an object on both sides merged into body's value.
-func mergeExtra(body, extra *pyjson.OrderedMap) *pyjson.OrderedMap {
-	merged := pyjson.NewOrderedMap()
-	for k, v := range extra.All() {
-		if base, ok := body.Get(k); ok {
-			bm, isMap := base.(*pyjson.OrderedMap)
-			vm, both := v.(*pyjson.OrderedMap)
-			if isMap && both {
-				deep := pyjson.NewOrderedMap()
-				for bk, bv := range bm.All() {
-					deep.Set(bk, bv)
-				}
-				for mk, mv := range mergeExtra(bm, vm).All() {
-					deep.Set(mk, mv)
-				}
-				v = deep
-			}
-		}
-		merged.Set(k, v)
+// anthropicContent is content with its OpenAI-style image and file parts as Anthropic blocks.
+func anthropicContent(content any) any {
+	parts, ok := content.([]any)
+	if !ok {
+		return content
 	}
-	return merged
+	out := []any{}
+	for _, item := range parts {
+		part := item.(*pyjson.OrderedMap)
+		kind, _ := part.Get("type")
+		inner := func(name, key string) string {
+			v, _ := part.Get(name)
+			m, _ := v.(*pyjson.OrderedMap)
+			if m == nil {
+				return ""
+			}
+			s, _ := m.Get(key)
+			url, _ := s.(string)
+			return url
+		}
+		switch kind {
+		case "image_url":
+			url := inner("image_url", "url")
+			media, data, ok := llm.ParseDataURI(url)
+			if !ok {
+				out = append(out, object("type", "image", "source", object("type", "url", "url", url)))
+				continue
+			}
+			out = append(out, sourceBlock("image", media, data))
+		case "file":
+			if media, data, ok := llm.ParseDataURI(inner("file", "file_data")); ok {
+				out = append(out, sourceBlock("document", media, data))
+			}
+		default:
+			out = append(out, part)
+		}
+	}
+	return out
+}
+
+func sourceBlock(kind, media, data string) *pyjson.OrderedMap {
+	return object("type", kind, "source", object("type", "base64", "media_type", media, "data", data))
 }
 
 // buildRequest builds the body once per call, before the retry loop.
@@ -122,7 +143,7 @@ func (l *LLM) buildRequest(ctx context.Context, p llm.CallParams) request {
 	for _, m := range p.Messages {
 		switch {
 		case m.Role != "system":
-			messages = append(messages, object("role", m.Role, "content", m.ContentValue()))
+			messages = append(messages, object("role", m.Role, "content", anthropicContent(m.ContentValue())))
 		case system != "":
 			system += "\n\n" + m.Content
 		default:
@@ -161,7 +182,7 @@ func (l *LLM) buildRequest(ctx context.Context, p llm.CallParams) request {
 				extra.Set(k, v)
 			}
 		}
-		for k, v := range mergeExtra(body, extra).All() {
+		for k, v := range openaicompat.MergeExtra(body, extra).All() {
 			body.Set(k, v)
 		}
 	}
@@ -172,3 +193,6 @@ func (l *LLM) buildRequest(ctx context.Context, p llm.CallParams) request {
 	}
 	return req
 }
+
+// SupportsVision implements llm.VisionReporter.
+func (l *LLM) SupportsVision() *bool { yes := true; return &yes }

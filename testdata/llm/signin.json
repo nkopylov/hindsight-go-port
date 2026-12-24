@@ -1,0 +1,2273 @@
+{
+ "chatgpt": [
+  {
+   "browser": [],
+   "command": "chatgpt status",
+   "err": "error: No ChatGPT plan credentials at {home}/.hindsight/chatgpt/credentials.json. Run `hindsight-admin chatgpt login` on a machine with a browser (see the chatgpt setup docs for headless servers).\n",
+   "exit": 1,
+   "files": {},
+   "out": "",
+   "requests": []
+  },
+  {
+   "browser": [
+    "https://auth.openai.com/api/accounts/authorize?client_id=dynamic_agent_client&ext_agent_host_id=urn%3Auuid%3A{uuid}&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&scope=openid+profile+email+offline_access+resource.invoke+chatgpt.tokens.use.direct&resource=https%3A%2F%2Fapi.openai.com%2Fv1&state={random}&nonce={random}&code_challenge_method=S256&code_challenge={random}&agent_name_hint=Hindsight",
+    {
+     "headers": {
+      "Cache-Control": "",
+      "Content-Security-Policy": "",
+      "Content-Type": "text/plain; charset=utf-8",
+      "Referrer-Policy": ""
+     },
+     "page": "Unexpected sign-in response.",
+     "status": 400
+    },
+    {
+     "headers": {
+      "Cache-Control": "no-store",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+      "Content-Type": "text/html; charset=utf-8",
+      "Referrer-Policy": "no-referrer"
+     },
+     "page": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Hindsight</title>\n<style>\n  :root { --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5d6676; --border: #e3e6eb;\n           --accent: #1f8a5b; }\n  @media (prefers-color-scheme: dark) {\n    :root { --bg: #111318; --card: #1a1d24; --text: #e8eaef; --muted: #9aa3b2; --border: #2a2e37;\n             --accent: #2fa36f; }\n  }\n  * { box-sizing: border-box; }\n  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px;\n         background: var(--bg); color: var(--text);\n         font: 15px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; }\n  main { width: 100%; max-width: 380px; padding: 32px 28px; text-align: center;\n         background: var(--card); border: 1px solid var(--border); border-radius: 14px; }\n  .mark { width: 48px; height: 48px; margin: 0 auto 16px; border-radius: 50%;\n          display: grid; place-items: center; color: #fff; background: var(--accent);\n          font-size: 24px; font-weight: 600; }\n  h1 { margin: 0 0 8px; font-size: 19px; font-weight: 600; }\n  p { margin: 0; color: var(--muted); }\n  .brand { margin-top: 24px; font-size: 12px; letter-spacing: .04em; color: var(--muted); }\n</style>\n</head>\n<body>\n<main>\n  <div class=\"mark\" aria-hidden=\"true\">✓</div>\n  <h1>Sign-in received</h1>\n  <p>Hindsight is finishing setup in your terminal. You can close this tab.</p>\n  <div class=\"brand\">HINDSIGHT · SIGN IN WITH CHATGPT</div>\n</main>\n</body>\n</html>\n",
+     "status": 200
+    }
+   ],
+   "command": "chatgpt login --port 0",
+   "err": "",
+   "exit": 0,
+   "files": {
+    ".hindsight/chatgpt/credentials.json": "{\n  \"email\": \"a@example.com\",\n  \"issuer\": \"https://auth.openai.com\",\n  \"subject\": \"user-1\",\n  \"client_id\": \"oaiapp_1\",\n  \"ext_agent_host_id\": \"urn:uuid:{uuid}\",\n  \"id_token\": \"{id_token}\",\n  \"access_token\": \"secret-access\",\n  \"refresh_token\": \"secret-refresh\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 3600.0,\n  \"scopes\": [\n    \"chatgpt.tokens.use.direct\",\n    \"email\",\n    \"offline_access\",\n    \"openid\",\n    \"profile\",\n    \"resource.invoke\"\n  ],\n  \"saved_at\": \"{time}Z\"\n}\n",
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "Opened your browser to sign in with ChatGPT. Waiting for the callback...\nSigned in as a@example.com; saved {home}/.hindsight/chatgpt/credentials.json.\n",
+   "requests": [
+    {
+     "body": "grant_type=authorization_code&client_id=oaiapp_1&code=code-1&code_verifier={random}&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&resource=https%3A%2F%2Fapi.openai.com%2Fv1",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.openai.com/api/accounts/oauth/token"
+    },
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.openai.com/.well-known/openid-configuration"
+    },
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.openai.com/jwks"
+    }
+   ]
+  },
+  {
+   "browser": [],
+   "command": "chatgpt status",
+   "err": "",
+   "exit": 0,
+   "files": {
+    ".hindsight/chatgpt/credentials.json": "{\n  \"email\": \"a@example.com\",\n  \"issuer\": \"https://auth.openai.com\",\n  \"subject\": \"user-1\",\n  \"client_id\": \"oaiapp_1\",\n  \"ext_agent_host_id\": \"urn:uuid:{uuid}\",\n  \"id_token\": \"{id_token}\",\n  \"access_token\": \"secret-access\",\n  \"refresh_token\": \"secret-refresh\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 3600.0,\n  \"scopes\": [\n    \"chatgpt.tokens.use.direct\",\n    \"email\",\n    \"offline_access\",\n    \"openid\",\n    \"profile\",\n    \"resource.invoke\"\n  ],\n  \"saved_at\": \"{time}Z\"\n}\n",
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "Credential file: {home}/.hindsight/chatgpt/credentials.json\nAccount: a@example.com (subject user-1)\nClient id: oaiapp_1\nHost id: urn:uuid:{uuid}\nScopes: chatgpt.tokens.use.direct email offline_access openid profile resource.invoke\nPlan usage enabled: yes\nSigned in: yes\nAccess token expires: {time}+00:00\nUsage and limits: https://chatgpt.com/settings/usage\n",
+   "requests": []
+  },
+  {
+   "browser": [
+    "https://auth.openai.com/api/accounts/authorize?client_id=oaiapp_1&ext_agent_host_id=urn%3Auuid%3A{uuid}&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&scope=openid+profile+email+offline_access+resource.invoke+chatgpt.tokens.use.direct&resource=https%3A%2F%2Fapi.openai.com%2Fv1&state={random}&nonce={random}&code_challenge_method=S256&code_challenge={random}&id_token_hint={id_token}&login_hint=a%40example.com",
+    {
+     "headers": {
+      "Cache-Control": "",
+      "Content-Security-Policy": "",
+      "Content-Type": "text/plain; charset=utf-8",
+      "Referrer-Policy": ""
+     },
+     "page": "Unexpected sign-in response.",
+     "status": 400
+    },
+    {
+     "headers": {
+      "Cache-Control": "no-store",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+      "Content-Type": "text/html; charset=utf-8",
+      "Referrer-Policy": "no-referrer"
+     },
+     "page": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Hindsight</title>\n<style>\n  :root { --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5d6676; --border: #e3e6eb;\n           --accent: #1f8a5b; }\n  @media (prefers-color-scheme: dark) {\n    :root { --bg: #111318; --card: #1a1d24; --text: #e8eaef; --muted: #9aa3b2; --border: #2a2e37;\n             --accent: #2fa36f; }\n  }\n  * { box-sizing: border-box; }\n  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px;\n         background: var(--bg); color: var(--text);\n         font: 15px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; }\n  main { width: 100%; max-width: 380px; padding: 32px 28px; text-align: center;\n         background: var(--card); border: 1px solid var(--border); border-radius: 14px; }\n  .mark { width: 48px; height: 48px; margin: 0 auto 16px; border-radius: 50%;\n          display: grid; place-items: center; color: #fff; background: var(--accent);\n          font-size: 24px; font-weight: 600; }\n  h1 { margin: 0 0 8px; font-size: 19px; font-weight: 600; }\n  p { margin: 0; color: var(--muted); }\n  .brand { margin-top: 24px; font-size: 12px; letter-spacing: .04em; color: var(--muted); }\n</style>\n</head>\n<body>\n<main>\n  <div class=\"mark\" aria-hidden=\"true\">✓</div>\n  <h1>Sign-in received</h1>\n  <p>Hindsight is finishing setup in your terminal. You can close this tab.</p>\n  <div class=\"brand\">HINDSIGHT · SIGN IN WITH CHATGPT</div>\n</main>\n</body>\n</html>\n",
+     "status": 200
+    }
+   ],
+   "command": "chatgpt login --port 0",
+   "err": "",
+   "exit": 0,
+   "files": {
+    ".hindsight/chatgpt/credentials.json": "{\n  \"email\": \"a@example.com\",\n  \"issuer\": \"https://auth.openai.com\",\n  \"subject\": \"user-1\",\n  \"client_id\": \"oaiapp_1\",\n  \"ext_agent_host_id\": \"urn:uuid:{uuid}\",\n  \"id_token\": \"{id_token}\",\n  \"access_token\": \"secret-access\",\n  \"refresh_token\": \"secret-refresh\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 3600.0,\n  \"scopes\": [\n    \"chatgpt.tokens.use.direct\",\n    \"email\",\n    \"offline_access\",\n    \"openid\",\n    \"profile\",\n    \"resource.invoke\"\n  ],\n  \"saved_at\": \"{time}Z\"\n}\n",
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "Opened your browser to sign in with ChatGPT. Waiting for the callback...\nSigned in as a@example.com; saved {home}/.hindsight/chatgpt/credentials.json.\n",
+   "requests": [
+    {
+     "body": "grant_type=authorization_code&client_id=oaiapp_1&code=code-1&code_verifier={random}&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&resource=https%3A%2F%2Fapi.openai.com%2Fv1",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.openai.com/api/accounts/oauth/token"
+    },
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.openai.com/.well-known/openid-configuration"
+    },
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.openai.com/jwks"
+    }
+   ]
+  },
+  {
+   "browser": [],
+   "command": "chatgpt logout",
+   "err": "",
+   "exit": 0,
+   "files": {
+    ".hindsight/chatgpt/credentials.json": "{\n  \"email\": \"a@example.com\",\n  \"issuer\": \"https://auth.openai.com\",\n  \"subject\": \"user-1\",\n  \"client_id\": \"oaiapp_1\",\n  \"ext_agent_host_id\": \"urn:uuid:{uuid}\",\n  \"token_type\": \"Bearer\",\n  \"scopes\": [\n    \"chatgpt.tokens.use.direct\",\n    \"email\",\n    \"offline_access\",\n    \"openid\",\n    \"profile\",\n    \"resource.invoke\"\n  ],\n  \"saved_at\": \"{time}Z\"\n}\n",
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "Signed out; the session was revoked.\n",
+   "requests": [
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.openai.com/.well-known/openid-configuration"
+    },
+    {
+     "body": "token=secret-refresh&token_type_hint=refresh_token&client_id=oaiapp_1",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.openai.com/revoke"
+    }
+   ]
+  },
+  {
+   "browser": [],
+   "command": "chatgpt status",
+   "err": "",
+   "exit": 0,
+   "files": {
+    ".hindsight/chatgpt/credentials.json": "{\n  \"email\": \"a@example.com\",\n  \"issuer\": \"https://auth.openai.com\",\n  \"subject\": \"user-1\",\n  \"client_id\": \"oaiapp_1\",\n  \"ext_agent_host_id\": \"urn:uuid:{uuid}\",\n  \"token_type\": \"Bearer\",\n  \"scopes\": [\n    \"chatgpt.tokens.use.direct\",\n    \"email\",\n    \"offline_access\",\n    \"openid\",\n    \"profile\",\n    \"resource.invoke\"\n  ],\n  \"saved_at\": \"{time}Z\"\n}\n",
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "Credential file: {home}/.hindsight/chatgpt/credentials.json\nAccount: a@example.com (subject user-1)\nClient id: oaiapp_1\nHost id: urn:uuid:{uuid}\nScopes: chatgpt.tokens.use.direct email offline_access openid profile resource.invoke\nPlan usage enabled: yes\nSigned in: no\nAccess token expires: (unknown)\nUsage and limits: https://chatgpt.com/settings/usage\n",
+   "requests": []
+  },
+  {
+   "browser": [
+    "https://auth.openai.com/api/accounts/authorize?client_id=oaiapp_1&ext_agent_host_id=urn%3Auuid%3A{uuid}&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&scope=openid+profile+email+offline_access+resource.invoke+chatgpt.tokens.use.direct&resource=https%3A%2F%2Fapi.openai.com%2Fv1&state={random}&nonce={random}&code_challenge_method=S256&code_challenge={random}&login_hint=a%40example.com",
+    {
+     "headers": {
+      "Cache-Control": "",
+      "Content-Security-Policy": "",
+      "Content-Type": "text/plain; charset=utf-8",
+      "Referrer-Policy": ""
+     },
+     "page": "Unexpected sign-in response.",
+     "status": 400
+    },
+    {
+     "headers": {
+      "Cache-Control": "no-store",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+      "Content-Type": "text/html; charset=utf-8",
+      "Referrer-Policy": "no-referrer"
+     },
+     "page": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Hindsight</title>\n<style>\n  :root { --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5d6676; --border: #e3e6eb;\n           --accent: #1f8a5b; }\n  @media (prefers-color-scheme: dark) {\n    :root { --bg: #111318; --card: #1a1d24; --text: #e8eaef; --muted: #9aa3b2; --border: #2a2e37;\n             --accent: #2fa36f; }\n  }\n  * { box-sizing: border-box; }\n  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px;\n         background: var(--bg); color: var(--text);\n         font: 15px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; }\n  main { width: 100%; max-width: 380px; padding: 32px 28px; text-align: center;\n         background: var(--card); border: 1px solid var(--border); border-radius: 14px; }\n  .mark { width: 48px; height: 48px; margin: 0 auto 16px; border-radius: 50%;\n          display: grid; place-items: center; color: #fff; background: var(--accent);\n          font-size: 24px; font-weight: 600; }\n  h1 { margin: 0 0 8px; font-size: 19px; font-weight: 600; }\n  p { margin: 0; color: var(--muted); }\n  .brand { margin-top: 24px; font-size: 12px; letter-spacing: .04em; color: var(--muted); }\n</style>\n</head>\n<body>\n<main>\n  <div class=\"mark\" aria-hidden=\"true\">✓</div>\n  <h1>Sign-in received</h1>\n  <p>Hindsight is finishing setup in your terminal. You can close this tab.</p>\n  <div class=\"brand\">HINDSIGHT · SIGN IN WITH CHATGPT</div>\n</main>\n</body>\n</html>\n",
+     "status": 200
+    }
+   ],
+   "command": "chatgpt login --port 0 --no-browser",
+   "err": "",
+   "exit": 0,
+   "files": {
+    ".hindsight/chatgpt/credentials.json": "{\n  \"email\": \"a@example.com\",\n  \"issuer\": \"https://auth.openai.com\",\n  \"subject\": \"user-1\",\n  \"client_id\": \"oaiapp_1\",\n  \"ext_agent_host_id\": \"urn:uuid:{uuid}\",\n  \"id_token\": \"{id_token}\",\n  \"access_token\": \"secret-access\",\n  \"refresh_token\": \"secret-refresh\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 3600.0,\n  \"scopes\": [\n    \"chatgpt.tokens.use.direct\",\n    \"email\",\n    \"offline_access\",\n    \"openid\",\n    \"profile\",\n    \"resource.invoke\"\n  ],\n  \"saved_at\": \"{time}Z\"\n}\n",
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "Open this URL in a browser on this machine to continue:\n\nhttps://auth.openai.com/api/accounts/authorize?client_id=oaiapp_1&ext_agent_host_id=urn%3Auuid%3A{uuid}&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&scope=openid+profile+email+offline_access+resource.invoke+chatgpt.tokens.use.direct&resource=https%3A%2F%2Fapi.openai.com%2Fv1&state={random}&nonce={random}&code_challenge_method=S256&code_challenge={random}&login_hint=a%40example.com\n\nSigned in as a@example.com; saved {home}/.hindsight/chatgpt/credentials.json.\n",
+   "requests": [
+    {
+     "body": "grant_type=authorization_code&client_id=oaiapp_1&code=code-1&code_verifier={random}&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&resource=https%3A%2F%2Fapi.openai.com%2Fv1",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.openai.com/api/accounts/oauth/token"
+    },
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.openai.com/.well-known/openid-configuration"
+    },
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.openai.com/jwks"
+    }
+   ]
+  }
+ ],
+ "chatgpt access denied": [
+  {
+   "browser": [
+    "https://auth.openai.com/api/accounts/authorize?client_id=dynamic_agent_client&ext_agent_host_id=urn%3Auuid%3A{uuid}&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&scope=openid+profile+email+offline_access+resource.invoke+chatgpt.tokens.use.direct&resource=https%3A%2F%2Fapi.openai.com%2Fv1&state={random}&nonce={random}&code_challenge_method=S256&code_challenge={random}&agent_name_hint=Hindsight",
+    {
+     "headers": {
+      "Cache-Control": "",
+      "Content-Security-Policy": "",
+      "Content-Type": "text/plain; charset=utf-8",
+      "Referrer-Policy": ""
+     },
+     "page": "Unexpected sign-in response.",
+     "status": 400
+    },
+    {
+     "headers": {
+      "Cache-Control": "no-store",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+      "Content-Type": "text/html; charset=utf-8",
+      "Referrer-Policy": "no-referrer"
+     },
+     "page": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Hindsight</title>\n<style>\n  :root { --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5d6676; --border: #e3e6eb;\n           --accent: #b4462f; }\n  @media (prefers-color-scheme: dark) {\n    :root { --bg: #111318; --card: #1a1d24; --text: #e8eaef; --muted: #9aa3b2; --border: #2a2e37;\n             --accent: #d0573c; }\n  }\n  * { box-sizing: border-box; }\n  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px;\n         background: var(--bg); color: var(--text);\n         font: 15px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; }\n  main { width: 100%; max-width: 380px; padding: 32px 28px; text-align: center;\n         background: var(--card); border: 1px solid var(--border); border-radius: 14px; }\n  .mark { width: 48px; height: 48px; margin: 0 auto 16px; border-radius: 50%;\n          display: grid; place-items: center; color: #fff; background: var(--accent);\n          font-size: 24px; font-weight: 600; }\n  h1 { margin: 0 0 8px; font-size: 19px; font-weight: 600; }\n  p { margin: 0; color: var(--muted); }\n  .brand { margin-top: 24px; font-size: 12px; letter-spacing: .04em; color: var(--muted); }\n</style>\n</head>\n<body>\n<main>\n  <div class=\"mark\" aria-hidden=\"true\">!</div>\n  <h1>Sign-in not completed</h1>\n  <p>ChatGPT plan usage was not granted. Check the terminal for details.</p>\n  <div class=\"brand\">HINDSIGHT · SIGN IN WITH CHATGPT</div>\n</main>\n</body>\n</html>\n",
+     "status": 200
+    }
+   ],
+   "command": "chatgpt login --port 0",
+   "err": "error: Sign-in was declined in the browser (access_denied).\n",
+   "exit": 1,
+   "files": {
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "Opened your browser to sign in with ChatGPT. Waiting for the callback...\n",
+   "requests": []
+  },
+  {
+   "browser": [],
+   "command": "chatgpt status",
+   "err": "error: No ChatGPT plan credentials at {home}/.hindsight/chatgpt/credentials.json. Run `hindsight-admin chatgpt login` on a machine with a browser (see the chatgpt setup docs for headless servers).\n",
+   "exit": 1,
+   "files": {
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "",
+   "requests": []
+  }
+ ],
+ "chatgpt consent": [
+  {
+   "browser": [
+    "https://auth.openai.com/api/accounts/authorize?client_id=oaiapp_1&ext_agent_host_id=urn%3Auuid%3A{uuid}&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&scope=openid+profile+email+offline_access+resource.invoke+chatgpt.tokens.use.direct&resource=https%3A%2F%2Fapi.openai.com%2Fv1&state={random}&nonce={random}&code_challenge_method=S256&code_challenge={random}&login_hint=b%40example.com&prompt=consent",
+    {
+     "headers": {
+      "Cache-Control": "",
+      "Content-Security-Policy": "",
+      "Content-Type": "text/plain; charset=utf-8",
+      "Referrer-Policy": ""
+     },
+     "page": "Unexpected sign-in response.",
+     "status": 400
+    },
+    {
+     "headers": {
+      "Cache-Control": "no-store",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+      "Content-Type": "text/html; charset=utf-8",
+      "Referrer-Policy": "no-referrer"
+     },
+     "page": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Hindsight</title>\n<style>\n  :root { --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5d6676; --border: #e3e6eb;\n           --accent: #1f8a5b; }\n  @media (prefers-color-scheme: dark) {\n    :root { --bg: #111318; --card: #1a1d24; --text: #e8eaef; --muted: #9aa3b2; --border: #2a2e37;\n             --accent: #2fa36f; }\n  }\n  * { box-sizing: border-box; }\n  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px;\n         background: var(--bg); color: var(--text);\n         font: 15px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; }\n  main { width: 100%; max-width: 380px; padding: 32px 28px; text-align: center;\n         background: var(--card); border: 1px solid var(--border); border-radius: 14px; }\n  .mark { width: 48px; height: 48px; margin: 0 auto 16px; border-radius: 50%;\n          display: grid; place-items: center; color: #fff; background: var(--accent);\n          font-size: 24px; font-weight: 600; }\n  h1 { margin: 0 0 8px; font-size: 19px; font-weight: 600; }\n  p { margin: 0; color: var(--muted); }\n  .brand { margin-top: 24px; font-size: 12px; letter-spacing: .04em; color: var(--muted); }\n</style>\n</head>\n<body>\n<main>\n  <div class=\"mark\" aria-hidden=\"true\">✓</div>\n  <h1>Sign-in received</h1>\n  <p>Hindsight is finishing setup in your terminal. You can close this tab.</p>\n  <div class=\"brand\">HINDSIGHT · SIGN IN WITH CHATGPT</div>\n</main>\n</body>\n</html>\n",
+     "status": 200
+    }
+   ],
+   "command": "chatgpt login --port 0 --enable-plan-usage --no-browser",
+   "err": "",
+   "exit": 0,
+   "files": {
+    ".hindsight/chatgpt/credentials.json": "{\n  \"email\": \"a@example.com\",\n  \"issuer\": \"https://auth.openai.com\",\n  \"subject\": \"user-1\",\n  \"client_id\": \"oaiapp_1\",\n  \"ext_agent_host_id\": \"urn:uuid:{uuid}\",\n  \"id_token\": \"{id_token}\",\n  \"access_token\": \"secret-access\",\n  \"refresh_token\": \"secret-refresh\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 3600.0,\n  \"scopes\": [\n    \"chatgpt.tokens.use.direct\",\n    \"email\",\n    \"offline_access\",\n    \"openid\",\n    \"profile\",\n    \"resource.invoke\"\n  ],\n  \"saved_at\": \"{time}Z\"\n}\n",
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "Open this URL in a browser on this machine to continue:\n\nhttps://auth.openai.com/api/accounts/authorize?client_id=oaiapp_1&ext_agent_host_id=urn%3Auuid%3A{uuid}&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&scope=openid+profile+email+offline_access+resource.invoke+chatgpt.tokens.use.direct&resource=https%3A%2F%2Fapi.openai.com%2Fv1&state={random}&nonce={random}&code_challenge_method=S256&code_challenge={random}&login_hint=b%40example.com&prompt=consent\n\nSigned in as a@example.com; saved {home}/.hindsight/chatgpt/credentials.json.\n",
+   "requests": [
+    {
+     "body": "grant_type=authorization_code&client_id=oaiapp_1&code=code-1&code_verifier={random}&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&resource=https%3A%2F%2Fapi.openai.com%2Fv1",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.openai.com/api/accounts/oauth/token"
+    },
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.openai.com/.well-known/openid-configuration"
+    },
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.openai.com/jwks"
+    }
+   ]
+  }
+ ],
+ "chatgpt endpoint elsewhere": [
+  {
+   "browser": [
+    "https://auth.openai.com/api/accounts/authorize?client_id=dynamic_agent_client&ext_agent_host_id=urn%3Auuid%3A{uuid}&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&scope=openid+profile+email+offline_access+resource.invoke+chatgpt.tokens.use.direct&resource=https%3A%2F%2Fapi.openai.com%2Fv1&state={random}&nonce={random}&code_challenge_method=S256&code_challenge={random}&agent_name_hint=Hindsight",
+    {
+     "headers": {
+      "Cache-Control": "",
+      "Content-Security-Policy": "",
+      "Content-Type": "text/plain; charset=utf-8",
+      "Referrer-Policy": ""
+     },
+     "page": "Unexpected sign-in response.",
+     "status": 400
+    },
+    {
+     "headers": {
+      "Cache-Control": "no-store",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+      "Content-Type": "text/html; charset=utf-8",
+      "Referrer-Policy": "no-referrer"
+     },
+     "page": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Hindsight</title>\n<style>\n  :root { --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5d6676; --border: #e3e6eb;\n           --accent: #1f8a5b; }\n  @media (prefers-color-scheme: dark) {\n    :root { --bg: #111318; --card: #1a1d24; --text: #e8eaef; --muted: #9aa3b2; --border: #2a2e37;\n             --accent: #2fa36f; }\n  }\n  * { box-sizing: border-box; }\n  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px;\n         background: var(--bg); color: var(--text);\n         font: 15px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; }\n  main { width: 100%; max-width: 380px; padding: 32px 28px; text-align: center;\n         background: var(--card); border: 1px solid var(--border); border-radius: 14px; }\n  .mark { width: 48px; height: 48px; margin: 0 auto 16px; border-radius: 50%;\n          display: grid; place-items: center; color: #fff; background: var(--accent);\n          font-size: 24px; font-weight: 600; }\n  h1 { margin: 0 0 8px; font-size: 19px; font-weight: 600; }\n  p { margin: 0; color: var(--muted); }\n  .brand { margin-top: 24px; font-size: 12px; letter-spacing: .04em; color: var(--muted); }\n</style>\n</head>\n<body>\n<main>\n  <div class=\"mark\" aria-hidden=\"true\">✓</div>\n  <h1>Sign-in received</h1>\n  <p>Hindsight is finishing setup in your terminal. You can close this tab.</p>\n  <div class=\"brand\">HINDSIGHT · SIGN IN WITH CHATGPT</div>\n</main>\n</body>\n</html>\n",
+     "status": 200
+    }
+   ],
+   "command": "chatgpt login --port 0",
+   "err": "error: OpenAI discovery returned jwks_uri outside https://auth.openai.com: 'https://evil.example/jwks'\n",
+   "exit": 1,
+   "files": {
+    ".hindsight/chatgpt/credentials.json": "{\n  \"client_id\": \"oaiapp_1\",\n  \"ext_agent_host_id\": \"urn:uuid:{uuid}\",\n  \"scopes\": []\n}\n",
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "Opened your browser to sign in with ChatGPT. Waiting for the callback...\n",
+   "requests": [
+    {
+     "body": "grant_type=authorization_code&client_id=oaiapp_1&code=code-1&code_verifier={random}&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&resource=https%3A%2F%2Fapi.openai.com%2Fv1",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.openai.com/api/accounts/oauth/token"
+    },
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.openai.com/.well-known/openid-configuration"
+    }
+   ]
+  }
+ ],
+ "chatgpt exchange fails": [
+  {
+   "browser": [
+    "https://auth.openai.com/api/accounts/authorize?client_id=dynamic_agent_client&ext_agent_host_id=urn%3Auuid%3A{uuid}&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&scope=openid+profile+email+offline_access+resource.invoke+chatgpt.tokens.use.direct&resource=https%3A%2F%2Fapi.openai.com%2Fv1&state={random}&nonce={random}&code_challenge_method=S256&code_challenge={random}&agent_name_hint=Hindsight",
+    {
+     "headers": {
+      "Cache-Control": "",
+      "Content-Security-Policy": "",
+      "Content-Type": "text/plain; charset=utf-8",
+      "Referrer-Policy": ""
+     },
+     "page": "Unexpected sign-in response.",
+     "status": 400
+    },
+    {
+     "headers": {
+      "Cache-Control": "no-store",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+      "Content-Type": "text/html; charset=utf-8",
+      "Referrer-Policy": "no-referrer"
+     },
+     "page": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Hindsight</title>\n<style>\n  :root { --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5d6676; --border: #e3e6eb;\n           --accent: #1f8a5b; }\n  @media (prefers-color-scheme: dark) {\n    :root { --bg: #111318; --card: #1a1d24; --text: #e8eaef; --muted: #9aa3b2; --border: #2a2e37;\n             --accent: #2fa36f; }\n  }\n  * { box-sizing: border-box; }\n  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px;\n         background: var(--bg); color: var(--text);\n         font: 15px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; }\n  main { width: 100%; max-width: 380px; padding: 32px 28px; text-align: center;\n         background: var(--card); border: 1px solid var(--border); border-radius: 14px; }\n  .mark { width: 48px; height: 48px; margin: 0 auto 16px; border-radius: 50%;\n          display: grid; place-items: center; color: #fff; background: var(--accent);\n          font-size: 24px; font-weight: 600; }\n  h1 { margin: 0 0 8px; font-size: 19px; font-weight: 600; }\n  p { margin: 0; color: var(--muted); }\n  .brand { margin-top: 24px; font-size: 12px; letter-spacing: .04em; color: var(--muted); }\n</style>\n</head>\n<body>\n<main>\n  <div class=\"mark\" aria-hidden=\"true\">✓</div>\n  <h1>Sign-in received</h1>\n  <p>Hindsight is finishing setup in your terminal. You can close this tab.</p>\n  <div class=\"brand\">HINDSIGHT · SIGN IN WITH CHATGPT</div>\n</main>\n</body>\n</html>\n",
+     "status": 200
+    }
+   ],
+   "command": "chatgpt login --port 0",
+   "err": "error: Code exchange failed: HTTP 400 (invalid_grant)\n",
+   "exit": 1,
+   "files": {
+    ".hindsight/chatgpt/credentials.json": "{\n  \"client_id\": \"oaiapp_1\",\n  \"ext_agent_host_id\": \"urn:uuid:{uuid}\",\n  \"scopes\": []\n}\n",
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "Opened your browser to sign in with ChatGPT. Waiting for the callback...\n",
+   "requests": [
+    {
+     "body": "grant_type=authorization_code&client_id=oaiapp_1&code=code-1&code_verifier={random}&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&resource=https%3A%2F%2Fapi.openai.com%2Fv1",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.openai.com/api/accounts/oauth/token"
+    }
+   ]
+  },
+  {
+   "browser": [],
+   "command": "chatgpt status",
+   "err": "",
+   "exit": 0,
+   "files": {
+    ".hindsight/chatgpt/credentials.json": "{\n  \"client_id\": \"oaiapp_1\",\n  \"ext_agent_host_id\": \"urn:uuid:{uuid}\",\n  \"scopes\": []\n}\n",
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "Credential file: {home}/.hindsight/chatgpt/credentials.json\nAccount: (unknown) (subject ?)\nClient id: oaiapp_1\nHost id: urn:uuid:{uuid}\nScopes: (none)\nPlan usage enabled: no\nSigned in: no\nAccess token expires: (unknown)\nUsage and limits: https://chatgpt.com/settings/usage\n",
+   "requests": []
+  },
+  {
+   "browser": [
+    "https://auth.openai.com/api/accounts/authorize?client_id=oaiapp_1&ext_agent_host_id=urn%3Auuid%3A{uuid}&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&scope=openid+profile+email+offline_access+resource.invoke+chatgpt.tokens.use.direct&resource=https%3A%2F%2Fapi.openai.com%2Fv1&state={random}&nonce={random}&code_challenge_method=S256&code_challenge={random}",
+    {
+     "headers": {
+      "Cache-Control": "",
+      "Content-Security-Policy": "",
+      "Content-Type": "text/plain; charset=utf-8",
+      "Referrer-Policy": ""
+     },
+     "page": "Unexpected sign-in response.",
+     "status": 400
+    },
+    {
+     "headers": {
+      "Cache-Control": "no-store",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+      "Content-Type": "text/html; charset=utf-8",
+      "Referrer-Policy": "no-referrer"
+     },
+     "page": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Hindsight</title>\n<style>\n  :root { --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5d6676; --border: #e3e6eb;\n           --accent: #1f8a5b; }\n  @media (prefers-color-scheme: dark) {\n    :root { --bg: #111318; --card: #1a1d24; --text: #e8eaef; --muted: #9aa3b2; --border: #2a2e37;\n             --accent: #2fa36f; }\n  }\n  * { box-sizing: border-box; }\n  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px;\n         background: var(--bg); color: var(--text);\n         font: 15px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; }\n  main { width: 100%; max-width: 380px; padding: 32px 28px; text-align: center;\n         background: var(--card); border: 1px solid var(--border); border-radius: 14px; }\n  .mark { width: 48px; height: 48px; margin: 0 auto 16px; border-radius: 50%;\n          display: grid; place-items: center; color: #fff; background: var(--accent);\n          font-size: 24px; font-weight: 600; }\n  h1 { margin: 0 0 8px; font-size: 19px; font-weight: 600; }\n  p { margin: 0; color: var(--muted); }\n  .brand { margin-top: 24px; font-size: 12px; letter-spacing: .04em; color: var(--muted); }\n</style>\n</head>\n<body>\n<main>\n  <div class=\"mark\" aria-hidden=\"true\">✓</div>\n  <h1>Sign-in received</h1>\n  <p>Hindsight is finishing setup in your terminal. You can close this tab.</p>\n  <div class=\"brand\">HINDSIGHT · SIGN IN WITH CHATGPT</div>\n</main>\n</body>\n</html>\n",
+     "status": 200
+    }
+   ],
+   "command": "chatgpt login --port 0",
+   "err": "",
+   "exit": 0,
+   "files": {
+    ".hindsight/chatgpt/credentials.json": "{\n  \"email\": \"a@example.com\",\n  \"issuer\": \"https://auth.openai.com\",\n  \"subject\": \"user-1\",\n  \"client_id\": \"oaiapp_1\",\n  \"ext_agent_host_id\": \"urn:uuid:{uuid}\",\n  \"id_token\": \"{id_token}\",\n  \"access_token\": \"secret-access\",\n  \"refresh_token\": \"secret-refresh\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 3600.0,\n  \"scopes\": [\n    \"chatgpt.tokens.use.direct\",\n    \"email\",\n    \"offline_access\",\n    \"openid\",\n    \"profile\",\n    \"resource.invoke\"\n  ],\n  \"saved_at\": \"{time}Z\"\n}\n",
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "Opened your browser to sign in with ChatGPT. Waiting for the callback...\nSigned in as a@example.com; saved {home}/.hindsight/chatgpt/credentials.json.\n",
+   "requests": [
+    {
+     "body": "grant_type=authorization_code&client_id=oaiapp_1&code=code-1&code_verifier={random}&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&resource=https%3A%2F%2Fapi.openai.com%2Fv1",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.openai.com/api/accounts/oauth/token"
+    },
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.openai.com/.well-known/openid-configuration"
+    },
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.openai.com/jwks"
+    }
+   ]
+  }
+ ],
+ "chatgpt expired": [
+  {
+   "browser": [
+    "https://auth.openai.com/api/accounts/authorize?client_id=dynamic_agent_client&ext_agent_host_id=urn%3Auuid%3A{uuid}&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&scope=openid+profile+email+offline_access+resource.invoke+chatgpt.tokens.use.direct&resource=https%3A%2F%2Fapi.openai.com%2Fv1&state={random}&nonce={random}&code_challenge_method=S256&code_challenge={random}&agent_name_hint=Hindsight",
+    {
+     "headers": {
+      "Cache-Control": "",
+      "Content-Security-Policy": "",
+      "Content-Type": "text/plain; charset=utf-8",
+      "Referrer-Policy": ""
+     },
+     "page": "Unexpected sign-in response.",
+     "status": 400
+    },
+    {
+     "headers": {
+      "Cache-Control": "no-store",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+      "Content-Type": "text/html; charset=utf-8",
+      "Referrer-Policy": "no-referrer"
+     },
+     "page": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Hindsight</title>\n<style>\n  :root { --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5d6676; --border: #e3e6eb;\n           --accent: #1f8a5b; }\n  @media (prefers-color-scheme: dark) {\n    :root { --bg: #111318; --card: #1a1d24; --text: #e8eaef; --muted: #9aa3b2; --border: #2a2e37;\n             --accent: #2fa36f; }\n  }\n  * { box-sizing: border-box; }\n  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px;\n         background: var(--bg); color: var(--text);\n         font: 15px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; }\n  main { width: 100%; max-width: 380px; padding: 32px 28px; text-align: center;\n         background: var(--card); border: 1px solid var(--border); border-radius: 14px; }\n  .mark { width: 48px; height: 48px; margin: 0 auto 16px; border-radius: 50%;\n          display: grid; place-items: center; color: #fff; background: var(--accent);\n          font-size: 24px; font-weight: 600; }\n  h1 { margin: 0 0 8px; font-size: 19px; font-weight: 600; }\n  p { margin: 0; color: var(--muted); }\n  .brand { margin-top: 24px; font-size: 12px; letter-spacing: .04em; color: var(--muted); }\n</style>\n</head>\n<body>\n<main>\n  <div class=\"mark\" aria-hidden=\"true\">✓</div>\n  <h1>Sign-in received</h1>\n  <p>Hindsight is finishing setup in your terminal. You can close this tab.</p>\n  <div class=\"brand\">HINDSIGHT · SIGN IN WITH CHATGPT</div>\n</main>\n</body>\n</html>\n",
+     "status": 200
+    }
+   ],
+   "command": "chatgpt login --port 0",
+   "err": "error: ID token validation failed: Signature has expired\n",
+   "exit": 1,
+   "files": {
+    ".hindsight/chatgpt/credentials.json": "{\n  \"client_id\": \"oaiapp_1\",\n  \"ext_agent_host_id\": \"urn:uuid:{uuid}\",\n  \"scopes\": []\n}\n",
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "Opened your browser to sign in with ChatGPT. Waiting for the callback...\n",
+   "requests": [
+    {
+     "body": "grant_type=authorization_code&client_id=oaiapp_1&code=code-1&code_verifier={random}&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&resource=https%3A%2F%2Fapi.openai.com%2Fv1",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.openai.com/api/accounts/oauth/token"
+    },
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.openai.com/.well-known/openid-configuration"
+    },
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.openai.com/jwks"
+    }
+   ]
+  }
+ ],
+ "chatgpt import": [
+  {
+   "browser": [],
+   "command": "chatgpt login --from-file ~/laptop.json",
+   "err": "",
+   "exit": 0,
+   "files": {
+    ".hindsight/chatgpt/credentials.json": "{\n  \"email\": \"b@example.com\",\n  \"issuer\": \"https://auth.openai.com\",\n  \"subject\": \"user-1\",\n  \"client_id\": \"oaiapp_1\",\n  \"ext_agent_host_id\": \"urn:uuid:{uuid}\",\n  \"id_token\": \"secret-id\",\n  \"access_token\": \"secret-old\",\n  \"refresh_token\": \"secret-old-refresh\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 3600.0,\n  \"scopes\": [\n    \"chatgpt.tokens.use.direct\",\n    \"openid\"\n  ],\n  \"saved_at\": \"{time}Z\"\n}\n",
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "Imported credentials for b@example.com into {home}/.hindsight/chatgpt/credentials.json (host id urn:uuid:{uuid}). This host now owns refreshes: delete the source copy and do not use or log out of it elsewhere, since the refresh token rotates.\n",
+   "requests": []
+  },
+  {
+   "browser": [],
+   "command": "chatgpt status",
+   "err": "",
+   "exit": 0,
+   "files": {
+    ".hindsight/chatgpt/credentials.json": "{\n  \"email\": \"b@example.com\",\n  \"issuer\": \"https://auth.openai.com\",\n  \"subject\": \"user-1\",\n  \"client_id\": \"oaiapp_1\",\n  \"ext_agent_host_id\": \"urn:uuid:{uuid}\",\n  \"id_token\": \"secret-id\",\n  \"access_token\": \"secret-old\",\n  \"refresh_token\": \"secret-old-refresh\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 3600.0,\n  \"scopes\": [\n    \"chatgpt.tokens.use.direct\",\n    \"openid\"\n  ],\n  \"saved_at\": \"{time}Z\"\n}\n",
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "Credential file: {home}/.hindsight/chatgpt/credentials.json\nAccount: b@example.com (subject user-1)\nClient id: oaiapp_1\nHost id: urn:uuid:{uuid}\nScopes: chatgpt.tokens.use.direct openid\nPlan usage enabled: yes\nSigned in: yes\nAccess token expires: {time}+00:00\nUsage and limits: https://chatgpt.com/settings/usage\n",
+   "requests": []
+  },
+  {
+   "browser": [],
+   "command": "chatgpt login --from-file ~/other.json",
+   "err": "error: {home}/.hindsight/chatgpt/credentials.json belongs to a different registration (subject differs). Use a separate --home per account, or pass --force to replace it.\n",
+   "exit": 1,
+   "files": {
+    ".hindsight/chatgpt/credentials.json": "{\n  \"email\": \"b@example.com\",\n  \"issuer\": \"https://auth.openai.com\",\n  \"subject\": \"user-1\",\n  \"client_id\": \"oaiapp_1\",\n  \"ext_agent_host_id\": \"urn:uuid:{uuid}\",\n  \"id_token\": \"secret-id\",\n  \"access_token\": \"secret-old\",\n  \"refresh_token\": \"secret-old-refresh\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 3600.0,\n  \"scopes\": [\n    \"chatgpt.tokens.use.direct\",\n    \"openid\"\n  ],\n  \"saved_at\": \"{time}Z\"\n}\n",
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "",
+   "requests": []
+  },
+  {
+   "browser": [],
+   "command": "chatgpt login --from-file ~/other.json --force",
+   "err": "",
+   "exit": 0,
+   "files": {
+    ".hindsight/chatgpt/credentials.json": "{\n  \"email\": \"b@example.com\",\n  \"issuer\": \"https://auth.openai.com\",\n  \"subject\": \"user-2\",\n  \"client_id\": \"oaiapp_1\",\n  \"ext_agent_host_id\": \"urn:uuid:{uuid}\",\n  \"id_token\": \"secret-id\",\n  \"access_token\": \"secret-old\",\n  \"refresh_token\": \"secret-old-refresh\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 3600.0,\n  \"scopes\": [\n    \"chatgpt.tokens.use.direct\",\n    \"openid\"\n  ],\n  \"saved_at\": \"{time}Z\"\n}\n",
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "Imported credentials for b@example.com into {home}/.hindsight/chatgpt/credentials.json (host id urn:uuid:{uuid}). This host now owns refreshes: delete the source copy and do not use or log out of it elsewhere, since the refresh token rotates.\n",
+   "requests": []
+  },
+  {
+   "browser": [],
+   "command": "chatgpt login --from-file ~/.hindsight/chatgpt/credentials.json",
+   "err": "Source is already the local credential file.\n",
+   "exit": 1,
+   "files": {
+    ".hindsight/chatgpt/credentials.json": "{\n  \"email\": \"b@example.com\",\n  \"issuer\": \"https://auth.openai.com\",\n  \"subject\": \"user-2\",\n  \"client_id\": \"oaiapp_1\",\n  \"ext_agent_host_id\": \"urn:uuid:{uuid}\",\n  \"id_token\": \"secret-id\",\n  \"access_token\": \"secret-old\",\n  \"refresh_token\": \"secret-old-refresh\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 3600.0,\n  \"scopes\": [\n    \"chatgpt.tokens.use.direct\",\n    \"openid\"\n  ],\n  \"saved_at\": \"{time}Z\"\n}\n",
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "",
+   "requests": []
+  },
+  {
+   "browser": [],
+   "command": "chatgpt login --from-file ~/broken.json",
+   "err": "error: ChatGPT plan credentials at {home}/broken.json are unreadable (JSONDecodeError). Run `hindsight-admin chatgpt login`.\n",
+   "exit": 1,
+   "files": {
+    ".hindsight/chatgpt/credentials.json": "{\n  \"email\": \"b@example.com\",\n  \"issuer\": \"https://auth.openai.com\",\n  \"subject\": \"user-2\",\n  \"client_id\": \"oaiapp_1\",\n  \"ext_agent_host_id\": \"urn:uuid:{uuid}\",\n  \"id_token\": \"secret-id\",\n  \"access_token\": \"secret-old\",\n  \"refresh_token\": \"secret-old-refresh\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 3600.0,\n  \"scopes\": [\n    \"chatgpt.tokens.use.direct\",\n    \"openid\"\n  ],\n  \"saved_at\": \"{time}Z\"\n}\n",
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "",
+   "requests": []
+  },
+  {
+   "browser": [],
+   "command": "chatgpt login --from-file ~/empty.json",
+   "err": "error: {home}/empty.json is not an active chatgpt credential file.\n",
+   "exit": 1,
+   "files": {
+    ".hindsight/chatgpt/credentials.json": "{\n  \"email\": \"b@example.com\",\n  \"issuer\": \"https://auth.openai.com\",\n  \"subject\": \"user-2\",\n  \"client_id\": \"oaiapp_1\",\n  \"ext_agent_host_id\": \"urn:uuid:{uuid}\",\n  \"id_token\": \"secret-id\",\n  \"access_token\": \"secret-old\",\n  \"refresh_token\": \"secret-old-refresh\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 3600.0,\n  \"scopes\": [\n    \"chatgpt.tokens.use.direct\",\n    \"openid\"\n  ],\n  \"saved_at\": \"{time}Z\"\n}\n",
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "",
+   "requests": []
+  },
+  {
+   "browser": [],
+   "command": "chatgpt login --from-file ~/missing.json",
+   "err": "error: No ChatGPT plan credentials at {home}/missing.json. Run `hindsight-admin chatgpt login` on a machine with a browser (see the chatgpt setup docs for headless servers).\n",
+   "exit": 1,
+   "files": {
+    ".hindsight/chatgpt/credentials.json": "{\n  \"email\": \"b@example.com\",\n  \"issuer\": \"https://auth.openai.com\",\n  \"subject\": \"user-2\",\n  \"client_id\": \"oaiapp_1\",\n  \"ext_agent_host_id\": \"urn:uuid:{uuid}\",\n  \"id_token\": \"secret-id\",\n  \"access_token\": \"secret-old\",\n  \"refresh_token\": \"secret-old-refresh\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 3600.0,\n  \"scopes\": [\n    \"chatgpt.tokens.use.direct\",\n    \"openid\"\n  ],\n  \"saved_at\": \"{time}Z\"\n}\n",
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "",
+   "requests": []
+  },
+  {
+   "browser": [],
+   "command": "chatgpt logout --local-only",
+   "err": "",
+   "exit": 0,
+   "files": {
+    ".hindsight/chatgpt/credentials.json": "{\n  \"email\": \"b@example.com\",\n  \"issuer\": \"https://auth.openai.com\",\n  \"subject\": \"user-2\",\n  \"client_id\": \"oaiapp_1\",\n  \"ext_agent_host_id\": \"urn:uuid:{uuid}\",\n  \"token_type\": \"Bearer\",\n  \"scopes\": [\n    \"chatgpt.tokens.use.direct\",\n    \"openid\"\n  ],\n  \"saved_at\": \"{time}Z\"\n}\n",
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "Cleared the local tokens without revoking the session.\n",
+   "requests": []
+  }
+ ],
+ "chatgpt logout without a login": [
+  {
+   "browser": [],
+   "command": "chatgpt logout",
+   "err": "error: No ChatGPT plan credentials at {home}/.hindsight/chatgpt/credentials.json. Run `hindsight-admin chatgpt login` on a machine with a browser (see the chatgpt setup docs for headless servers).\n",
+   "exit": 1,
+   "files": {},
+   "out": "",
+   "requests": []
+  }
+ ],
+ "chatgpt no client": [
+  {
+   "browser": [
+    "https://auth.openai.com/api/accounts/authorize?client_id=dynamic_agent_client&ext_agent_host_id=urn%3Auuid%3A{uuid}&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&scope=openid+profile+email+offline_access+resource.invoke+chatgpt.tokens.use.direct&resource=https%3A%2F%2Fapi.openai.com%2Fv1&state={random}&nonce={random}&code_challenge_method=S256&code_challenge={random}&agent_name_hint=Hindsight",
+    {
+     "headers": {
+      "Cache-Control": "",
+      "Content-Security-Policy": "",
+      "Content-Type": "text/plain; charset=utf-8",
+      "Referrer-Policy": ""
+     },
+     "page": "Unexpected sign-in response.",
+     "status": 400
+    },
+    {
+     "headers": {
+      "Cache-Control": "no-store",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+      "Content-Type": "text/html; charset=utf-8",
+      "Referrer-Policy": "no-referrer"
+     },
+     "page": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Hindsight</title>\n<style>\n  :root { --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5d6676; --border: #e3e6eb;\n           --accent: #1f8a5b; }\n  @media (prefers-color-scheme: dark) {\n    :root { --bg: #111318; --card: #1a1d24; --text: #e8eaef; --muted: #9aa3b2; --border: #2a2e37;\n             --accent: #2fa36f; }\n  }\n  * { box-sizing: border-box; }\n  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px;\n         background: var(--bg); color: var(--text);\n         font: 15px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; }\n  main { width: 100%; max-width: 380px; padding: 32px 28px; text-align: center;\n         background: var(--card); border: 1px solid var(--border); border-radius: 14px; }\n  .mark { width: 48px; height: 48px; margin: 0 auto 16px; border-radius: 50%;\n          display: grid; place-items: center; color: #fff; background: var(--accent);\n          font-size: 24px; font-weight: 600; }\n  h1 { margin: 0 0 8px; font-size: 19px; font-weight: 600; }\n  p { margin: 0; color: var(--muted); }\n  .brand { margin-top: 24px; font-size: 12px; letter-spacing: .04em; color: var(--muted); }\n</style>\n</head>\n<body>\n<main>\n  <div class=\"mark\" aria-hidden=\"true\">✓</div>\n  <h1>Sign-in received</h1>\n  <p>Hindsight is finishing setup in your terminal. You can close this tab.</p>\n  <div class=\"brand\">HINDSIGHT · SIGN IN WITH CHATGPT</div>\n</main>\n</body>\n</html>\n",
+     "status": 200
+    }
+   ],
+   "command": "chatgpt login --port 0",
+   "err": "error: Registration incomplete: the callback carried no issued client_id.\n",
+   "exit": 1,
+   "files": {
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "Opened your browser to sign in with ChatGPT. Waiting for the callback...\n",
+   "requests": []
+  }
+ ],
+ "chatgpt no code": [
+  {
+   "browser": [
+    "https://auth.openai.com/api/accounts/authorize?client_id=dynamic_agent_client&ext_agent_host_id=urn%3Auuid%3A{uuid}&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&scope=openid+profile+email+offline_access+resource.invoke+chatgpt.tokens.use.direct&resource=https%3A%2F%2Fapi.openai.com%2Fv1&state={random}&nonce={random}&code_challenge_method=S256&code_challenge={random}&agent_name_hint=Hindsight",
+    {
+     "headers": {
+      "Cache-Control": "",
+      "Content-Security-Policy": "",
+      "Content-Type": "text/plain; charset=utf-8",
+      "Referrer-Policy": ""
+     },
+     "page": "Unexpected sign-in response.",
+     "status": 400
+    },
+    {
+     "headers": {
+      "Cache-Control": "no-store",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+      "Content-Type": "text/html; charset=utf-8",
+      "Referrer-Policy": "no-referrer"
+     },
+     "page": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Hindsight</title>\n<style>\n  :root { --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5d6676; --border: #e3e6eb;\n           --accent: #1f8a5b; }\n  @media (prefers-color-scheme: dark) {\n    :root { --bg: #111318; --card: #1a1d24; --text: #e8eaef; --muted: #9aa3b2; --border: #2a2e37;\n             --accent: #2fa36f; }\n  }\n  * { box-sizing: border-box; }\n  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px;\n         background: var(--bg); color: var(--text);\n         font: 15px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; }\n  main { width: 100%; max-width: 380px; padding: 32px 28px; text-align: center;\n         background: var(--card); border: 1px solid var(--border); border-radius: 14px; }\n  .mark { width: 48px; height: 48px; margin: 0 auto 16px; border-radius: 50%;\n          display: grid; place-items: center; color: #fff; background: var(--accent);\n          font-size: 24px; font-weight: 600; }\n  h1 { margin: 0 0 8px; font-size: 19px; font-weight: 600; }\n  p { margin: 0; color: var(--muted); }\n  .brand { margin-top: 24px; font-size: 12px; letter-spacing: .04em; color: var(--muted); }\n</style>\n</head>\n<body>\n<main>\n  <div class=\"mark\" aria-hidden=\"true\">✓</div>\n  <h1>Sign-in received</h1>\n  <p>Hindsight is finishing setup in your terminal. You can close this tab.</p>\n  <div class=\"brand\">HINDSIGHT · SIGN IN WITH CHATGPT</div>\n</main>\n</body>\n</html>\n",
+     "status": 200
+    }
+   ],
+   "command": "chatgpt login --port 0",
+   "err": "error: Sign-in callback carried no authorization code.\n",
+   "exit": 1,
+   "files": {
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "Opened your browser to sign in with ChatGPT. Waiting for the callback...\n",
+   "requests": []
+  }
+ ],
+ "chatgpt no refresh token": [
+  {
+   "browser": [
+    "https://auth.openai.com/api/accounts/authorize?client_id=dynamic_agent_client&ext_agent_host_id=urn%3Auuid%3A{uuid}&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&scope=openid+profile+email+offline_access+resource.invoke+chatgpt.tokens.use.direct&resource=https%3A%2F%2Fapi.openai.com%2Fv1&state={random}&nonce={random}&code_challenge_method=S256&code_challenge={random}&agent_name_hint=Hindsight",
+    {
+     "headers": {
+      "Cache-Control": "",
+      "Content-Security-Policy": "",
+      "Content-Type": "text/plain; charset=utf-8",
+      "Referrer-Policy": ""
+     },
+     "page": "Unexpected sign-in response.",
+     "status": 400
+    },
+    {
+     "headers": {
+      "Cache-Control": "no-store",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+      "Content-Type": "text/html; charset=utf-8",
+      "Referrer-Policy": "no-referrer"
+     },
+     "page": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Hindsight</title>\n<style>\n  :root { --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5d6676; --border: #e3e6eb;\n           --accent: #1f8a5b; }\n  @media (prefers-color-scheme: dark) {\n    :root { --bg: #111318; --card: #1a1d24; --text: #e8eaef; --muted: #9aa3b2; --border: #2a2e37;\n             --accent: #2fa36f; }\n  }\n  * { box-sizing: border-box; }\n  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px;\n         background: var(--bg); color: var(--text);\n         font: 15px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; }\n  main { width: 100%; max-width: 380px; padding: 32px 28px; text-align: center;\n         background: var(--card); border: 1px solid var(--border); border-radius: 14px; }\n  .mark { width: 48px; height: 48px; margin: 0 auto 16px; border-radius: 50%;\n          display: grid; place-items: center; color: #fff; background: var(--accent);\n          font-size: 24px; font-weight: 600; }\n  h1 { margin: 0 0 8px; font-size: 19px; font-weight: 600; }\n  p { margin: 0; color: var(--muted); }\n  .brand { margin-top: 24px; font-size: 12px; letter-spacing: .04em; color: var(--muted); }\n</style>\n</head>\n<body>\n<main>\n  <div class=\"mark\" aria-hidden=\"true\">✓</div>\n  <h1>Sign-in received</h1>\n  <p>Hindsight is finishing setup in your terminal. You can close this tab.</p>\n  <div class=\"brand\">HINDSIGHT · SIGN IN WITH CHATGPT</div>\n</main>\n</body>\n</html>\n",
+     "status": 200
+    }
+   ],
+   "command": "chatgpt login --port 0",
+   "err": "error: Token response carried no ID token.\n",
+   "exit": 1,
+   "files": {
+    ".hindsight/chatgpt/credentials.json": "{\n  \"client_id\": \"oaiapp_1\",\n  \"ext_agent_host_id\": \"urn:uuid:{uuid}\",\n  \"scopes\": []\n}\n",
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "Opened your browser to sign in with ChatGPT. Waiting for the callback...\n",
+   "requests": [
+    {
+     "body": "grant_type=authorization_code&client_id=oaiapp_1&code=code-1&code_verifier={random}&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&resource=https%3A%2F%2Fapi.openai.com%2Fv1",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.openai.com/api/accounts/oauth/token"
+    }
+   ]
+  }
+ ],
+ "chatgpt no subject": [
+  {
+   "browser": [
+    "https://auth.openai.com/api/accounts/authorize?client_id=dynamic_agent_client&ext_agent_host_id=urn%3Auuid%3A{uuid}&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&scope=openid+profile+email+offline_access+resource.invoke+chatgpt.tokens.use.direct&resource=https%3A%2F%2Fapi.openai.com%2Fv1&state={random}&nonce={random}&code_challenge_method=S256&code_challenge={random}&agent_name_hint=Hindsight",
+    {
+     "headers": {
+      "Cache-Control": "",
+      "Content-Security-Policy": "",
+      "Content-Type": "text/plain; charset=utf-8",
+      "Referrer-Policy": ""
+     },
+     "page": "Unexpected sign-in response.",
+     "status": 400
+    },
+    {
+     "headers": {
+      "Cache-Control": "no-store",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+      "Content-Type": "text/html; charset=utf-8",
+      "Referrer-Policy": "no-referrer"
+     },
+     "page": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Hindsight</title>\n<style>\n  :root { --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5d6676; --border: #e3e6eb;\n           --accent: #1f8a5b; }\n  @media (prefers-color-scheme: dark) {\n    :root { --bg: #111318; --card: #1a1d24; --text: #e8eaef; --muted: #9aa3b2; --border: #2a2e37;\n             --accent: #2fa36f; }\n  }\n  * { box-sizing: border-box; }\n  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px;\n         background: var(--bg); color: var(--text);\n         font: 15px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; }\n  main { width: 100%; max-width: 380px; padding: 32px 28px; text-align: center;\n         background: var(--card); border: 1px solid var(--border); border-radius: 14px; }\n  .mark { width: 48px; height: 48px; margin: 0 auto 16px; border-radius: 50%;\n          display: grid; place-items: center; color: #fff; background: var(--accent);\n          font-size: 24px; font-weight: 600; }\n  h1 { margin: 0 0 8px; font-size: 19px; font-weight: 600; }\n  p { margin: 0; color: var(--muted); }\n  .brand { margin-top: 24px; font-size: 12px; letter-spacing: .04em; color: var(--muted); }\n</style>\n</head>\n<body>\n<main>\n  <div class=\"mark\" aria-hidden=\"true\">✓</div>\n  <h1>Sign-in received</h1>\n  <p>Hindsight is finishing setup in your terminal. You can close this tab.</p>\n  <div class=\"brand\">HINDSIGHT · SIGN IN WITH CHATGPT</div>\n</main>\n</body>\n</html>\n",
+     "status": 200
+    }
+   ],
+   "command": "chatgpt login --port 0",
+   "err": "error: ID token validation failed: Token is missing the \"sub\" claim\n",
+   "exit": 1,
+   "files": {
+    ".hindsight/chatgpt/credentials.json": "{\n  \"client_id\": \"oaiapp_1\",\n  \"ext_agent_host_id\": \"urn:uuid:{uuid}\",\n  \"scopes\": []\n}\n",
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "Opened your browser to sign in with ChatGPT. Waiting for the callback...\n",
+   "requests": [
+    {
+     "body": "grant_type=authorization_code&client_id=oaiapp_1&code=code-1&code_verifier={random}&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&resource=https%3A%2F%2Fapi.openai.com%2Fv1",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.openai.com/api/accounts/oauth/token"
+    },
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.openai.com/.well-known/openid-configuration"
+    },
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.openai.com/jwks"
+    }
+   ]
+  }
+ ],
+ "chatgpt other account": [
+  {
+   "browser": [
+    "https://auth.openai.com/api/accounts/authorize?client_id=oaiapp_1&ext_agent_host_id=urn%3Auuid%3A{uuid}&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&scope=openid+profile+email+offline_access+resource.invoke+chatgpt.tokens.use.direct&resource=https%3A%2F%2Fapi.openai.com%2Fv1&state={random}&nonce={random}&code_challenge_method=S256&code_challenge={random}&id_token_hint=secret-id&login_hint=b%40example.com",
+    {
+     "headers": {
+      "Cache-Control": "",
+      "Content-Security-Policy": "",
+      "Content-Type": "text/plain; charset=utf-8",
+      "Referrer-Policy": ""
+     },
+     "page": "Unexpected sign-in response.",
+     "status": 400
+    },
+    {
+     "headers": {
+      "Cache-Control": "no-store",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+      "Content-Type": "text/html; charset=utf-8",
+      "Referrer-Policy": "no-referrer"
+     },
+     "page": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Hindsight</title>\n<style>\n  :root { --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5d6676; --border: #e3e6eb;\n           --accent: #1f8a5b; }\n  @media (prefers-color-scheme: dark) {\n    :root { --bg: #111318; --card: #1a1d24; --text: #e8eaef; --muted: #9aa3b2; --border: #2a2e37;\n             --accent: #2fa36f; }\n  }\n  * { box-sizing: border-box; }\n  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px;\n         background: var(--bg); color: var(--text);\n         font: 15px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; }\n  main { width: 100%; max-width: 380px; padding: 32px 28px; text-align: center;\n         background: var(--card); border: 1px solid var(--border); border-radius: 14px; }\n  .mark { width: 48px; height: 48px; margin: 0 auto 16px; border-radius: 50%;\n          display: grid; place-items: center; color: #fff; background: var(--accent);\n          font-size: 24px; font-weight: 600; }\n  h1 { margin: 0 0 8px; font-size: 19px; font-weight: 600; }\n  p { margin: 0; color: var(--muted); }\n  .brand { margin-top: 24px; font-size: 12px; letter-spacing: .04em; color: var(--muted); }\n</style>\n</head>\n<body>\n<main>\n  <div class=\"mark\" aria-hidden=\"true\">✓</div>\n  <h1>Sign-in received</h1>\n  <p>Hindsight is finishing setup in your terminal. You can close this tab.</p>\n  <div class=\"brand\">HINDSIGHT · SIGN IN WITH CHATGPT</div>\n</main>\n</body>\n</html>\n",
+     "status": 200
+    }
+   ],
+   "command": "chatgpt login --port 0",
+   "err": "error: Signed in as a different ChatGPT account than the one stored in {home}/.hindsight/chatgpt/credentials.json. Use a separate HINDSIGHT_API_LLM_CHATGPT_HOME per account.\n",
+   "exit": 1,
+   "files": {
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "Opened your browser to sign in with ChatGPT. Waiting for the callback...\n",
+   "requests": [
+    {
+     "body": "grant_type=authorization_code&client_id=oaiapp_1&code=code-1&code_verifier={random}&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&resource=https%3A%2F%2Fapi.openai.com%2Fv1",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.openai.com/api/accounts/oauth/token"
+    },
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.openai.com/.well-known/openid-configuration"
+    },
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.openai.com/jwks"
+    }
+   ]
+  },
+  {
+   "browser": [],
+   "command": "chatgpt status",
+   "err": "",
+   "exit": 0,
+   "files": {
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "Credential file: {home}/.hindsight/chatgpt/credentials.json\nAccount: b@example.com (subject user-2)\nClient id: oaiapp_1\nHost id: urn:uuid:{uuid}\nScopes: chatgpt.tokens.use.direct openid\nPlan usage enabled: yes\nSigned in: yes\nAccess token expires: {time}+00:00\nUsage and limits: https://chatgpt.com/settings/usage\n",
+   "requests": []
+  }
+ ],
+ "chatgpt other client": [
+  {
+   "browser": [
+    "https://auth.openai.com/api/accounts/authorize?client_id=oaiapp_2&ext_agent_host_id=urn%3Auuid%3A{uuid}&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&scope=openid+profile+email+offline_access+resource.invoke+chatgpt.tokens.use.direct&resource=https%3A%2F%2Fapi.openai.com%2Fv1&state={random}&nonce={random}&code_challenge_method=S256&code_challenge={random}&id_token_hint=secret-id&login_hint=b%40example.com",
+    {
+     "headers": {
+      "Cache-Control": "",
+      "Content-Security-Policy": "",
+      "Content-Type": "text/plain; charset=utf-8",
+      "Referrer-Policy": ""
+     },
+     "page": "Unexpected sign-in response.",
+     "status": 400
+    },
+    {
+     "headers": {
+      "Cache-Control": "no-store",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+      "Content-Type": "text/html; charset=utf-8",
+      "Referrer-Policy": "no-referrer"
+     },
+     "page": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Hindsight</title>\n<style>\n  :root { --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5d6676; --border: #e3e6eb;\n           --accent: #1f8a5b; }\n  @media (prefers-color-scheme: dark) {\n    :root { --bg: #111318; --card: #1a1d24; --text: #e8eaef; --muted: #9aa3b2; --border: #2a2e37;\n             --accent: #2fa36f; }\n  }\n  * { box-sizing: border-box; }\n  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px;\n         background: var(--bg); color: var(--text);\n         font: 15px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; }\n  main { width: 100%; max-width: 380px; padding: 32px 28px; text-align: center;\n         background: var(--card); border: 1px solid var(--border); border-radius: 14px; }\n  .mark { width: 48px; height: 48px; margin: 0 auto 16px; border-radius: 50%;\n          display: grid; place-items: center; color: #fff; background: var(--accent);\n          font-size: 24px; font-weight: 600; }\n  h1 { margin: 0 0 8px; font-size: 19px; font-weight: 600; }\n  p { margin: 0; color: var(--muted); }\n  .brand { margin-top: 24px; font-size: 12px; letter-spacing: .04em; color: var(--muted); }\n</style>\n</head>\n<body>\n<main>\n  <div class=\"mark\" aria-hidden=\"true\">✓</div>\n  <h1>Sign-in received</h1>\n  <p>Hindsight is finishing setup in your terminal. You can close this tab.</p>\n  <div class=\"brand\">HINDSIGHT · SIGN IN WITH CHATGPT</div>\n</main>\n</body>\n</html>\n",
+     "status": 200
+    }
+   ],
+   "command": "chatgpt login --port 0",
+   "err": "error: Sign-in callback returned a different client_id than this registration; rejected.\n",
+   "exit": 1,
+   "files": {
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "Opened your browser to sign in with ChatGPT. Waiting for the callback...\n",
+   "requests": []
+  }
+ ],
+ "chatgpt other failure": [
+  {
+   "browser": [
+    "https://auth.openai.com/api/accounts/authorize?client_id=dynamic_agent_client&ext_agent_host_id=urn%3Auuid%3A{uuid}&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&scope=openid+profile+email+offline_access+resource.invoke+chatgpt.tokens.use.direct&resource=https%3A%2F%2Fapi.openai.com%2Fv1&state={random}&nonce={random}&code_challenge_method=S256&code_challenge={random}&agent_name_hint=Hindsight",
+    {
+     "headers": {
+      "Cache-Control": "",
+      "Content-Security-Policy": "",
+      "Content-Type": "text/plain; charset=utf-8",
+      "Referrer-Policy": ""
+     },
+     "page": "Unexpected sign-in response.",
+     "status": 400
+    },
+    {
+     "headers": {
+      "Cache-Control": "no-store",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+      "Content-Type": "text/html; charset=utf-8",
+      "Referrer-Policy": "no-referrer"
+     },
+     "page": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Hindsight</title>\n<style>\n  :root { --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5d6676; --border: #e3e6eb;\n           --accent: #b4462f; }\n  @media (prefers-color-scheme: dark) {\n    :root { --bg: #111318; --card: #1a1d24; --text: #e8eaef; --muted: #9aa3b2; --border: #2a2e37;\n             --accent: #d0573c; }\n  }\n  * { box-sizing: border-box; }\n  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px;\n         background: var(--bg); color: var(--text);\n         font: 15px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; }\n  main { width: 100%; max-width: 380px; padding: 32px 28px; text-align: center;\n         background: var(--card); border: 1px solid var(--border); border-radius: 14px; }\n  .mark { width: 48px; height: 48px; margin: 0 auto 16px; border-radius: 50%;\n          display: grid; place-items: center; color: #fff; background: var(--accent);\n          font-size: 24px; font-weight: 600; }\n  h1 { margin: 0 0 8px; font-size: 19px; font-weight: 600; }\n  p { margin: 0; color: var(--muted); }\n  .brand { margin-top: 24px; font-size: 12px; letter-spacing: .04em; color: var(--muted); }\n</style>\n</head>\n<body>\n<main>\n  <div class=\"mark\" aria-hidden=\"true\">!</div>\n  <h1>Sign-in not completed</h1>\n  <p>ChatGPT plan usage was not granted. Check the terminal for details.</p>\n  <div class=\"brand\">HINDSIGHT · SIGN IN WITH CHATGPT</div>\n</main>\n</body>\n</html>\n",
+     "status": 200
+    }
+   ],
+   "command": "chatgpt login --port 0",
+   "err": "error: Sign-in failed: server_error\n",
+   "exit": 1,
+   "files": {
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "Opened your browser to sign in with ChatGPT. Waiting for the callback...\n",
+   "requests": []
+  }
+ ],
+ "chatgpt revocation refused": [
+  {
+   "browser": [],
+   "command": "chatgpt logout",
+   "err": "",
+   "exit": 0,
+   "files": {
+    ".hindsight/chatgpt/credentials.json": "{\n  \"email\": \"b@example.com\",\n  \"issuer\": \"https://auth.openai.com\",\n  \"subject\": \"user-1\",\n  \"client_id\": \"oaiapp_1\",\n  \"ext_agent_host_id\": \"urn:uuid:laptop\",\n  \"token_type\": \"Bearer\",\n  \"scopes\": [\n    \"chatgpt.tokens.use.direct\",\n    \"openid\"\n  ],\n  \"saved_at\": \"{time}Z\"\n}\n"
+   },
+   "out": "Signed out locally, but remote revocation was not confirmed. You can disconnect Hindsight in ChatGPT Settings.\n",
+   "requests": [
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.openai.com/.well-known/openid-configuration"
+    },
+    {
+     "body": "token=secret-old-refresh&token_type_hint=refresh_token&client_id=oaiapp_1",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.openai.com/revoke"
+    }
+   ]
+  },
+  {
+   "browser": [],
+   "command": "chatgpt logout",
+   "err": "",
+   "exit": 0,
+   "files": {
+    ".hindsight/chatgpt/credentials.json": "{\n  \"email\": \"b@example.com\",\n  \"issuer\": \"https://auth.openai.com\",\n  \"subject\": \"user-1\",\n  \"client_id\": \"oaiapp_1\",\n  \"ext_agent_host_id\": \"urn:uuid:laptop\",\n  \"token_type\": \"Bearer\",\n  \"scopes\": [\n    \"chatgpt.tokens.use.direct\",\n    \"openid\"\n  ],\n  \"saved_at\": \"{time}Z\"\n}\n"
+   },
+   "out": "Signed out locally, but remote revocation was not confirmed. You can disconnect Hindsight in ChatGPT Settings.\n",
+   "requests": []
+  }
+ ],
+ "chatgpt revocation retried": [
+  {
+   "browser": [],
+   "command": "chatgpt logout",
+   "err": "",
+   "exit": 0,
+   "files": {
+    ".hindsight/chatgpt/credentials.json": "{\n  \"email\": \"b@example.com\",\n  \"issuer\": \"https://auth.openai.com\",\n  \"subject\": \"user-1\",\n  \"client_id\": \"oaiapp_1\",\n  \"ext_agent_host_id\": \"urn:uuid:laptop\",\n  \"token_type\": \"Bearer\",\n  \"scopes\": [\n    \"chatgpt.tokens.use.direct\",\n    \"openid\"\n  ],\n  \"saved_at\": \"{time}Z\"\n}\n"
+   },
+   "out": "Signed out; the session was revoked.\n",
+   "requests": [
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.openai.com/.well-known/openid-configuration"
+    },
+    {
+     "body": "token=secret-old-refresh&token_type_hint=refresh_token&client_id=oaiapp_1",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.openai.com/revoke"
+    },
+    {
+     "body": "token=secret-old-refresh&token_type_hint=refresh_token&client_id=oaiapp_1",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.openai.com/revoke"
+    }
+   ]
+  }
+ ],
+ "chatgpt scope declined": [
+  {
+   "browser": [
+    "https://auth.openai.com/api/accounts/authorize?client_id=dynamic_agent_client&ext_agent_host_id=urn%3Auuid%3A{uuid}&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&scope=openid+profile+email+offline_access+resource.invoke+chatgpt.tokens.use.direct&resource=https%3A%2F%2Fapi.openai.com%2Fv1&state={random}&nonce={random}&code_challenge_method=S256&code_challenge={random}&agent_name_hint=Hindsight",
+    {
+     "headers": {
+      "Cache-Control": "",
+      "Content-Security-Policy": "",
+      "Content-Type": "text/plain; charset=utf-8",
+      "Referrer-Policy": ""
+     },
+     "page": "Unexpected sign-in response.",
+     "status": 400
+    },
+    {
+     "headers": {
+      "Cache-Control": "no-store",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+      "Content-Type": "text/html; charset=utf-8",
+      "Referrer-Policy": "no-referrer"
+     },
+     "page": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Hindsight</title>\n<style>\n  :root { --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5d6676; --border: #e3e6eb;\n           --accent: #1f8a5b; }\n  @media (prefers-color-scheme: dark) {\n    :root { --bg: #111318; --card: #1a1d24; --text: #e8eaef; --muted: #9aa3b2; --border: #2a2e37;\n             --accent: #2fa36f; }\n  }\n  * { box-sizing: border-box; }\n  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px;\n         background: var(--bg); color: var(--text);\n         font: 15px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; }\n  main { width: 100%; max-width: 380px; padding: 32px 28px; text-align: center;\n         background: var(--card); border: 1px solid var(--border); border-radius: 14px; }\n  .mark { width: 48px; height: 48px; margin: 0 auto 16px; border-radius: 50%;\n          display: grid; place-items: center; color: #fff; background: var(--accent);\n          font-size: 24px; font-weight: 600; }\n  h1 { margin: 0 0 8px; font-size: 19px; font-weight: 600; }\n  p { margin: 0; color: var(--muted); }\n  .brand { margin-top: 24px; font-size: 12px; letter-spacing: .04em; color: var(--muted); }\n</style>\n</head>\n<body>\n<main>\n  <div class=\"mark\" aria-hidden=\"true\">✓</div>\n  <h1>Sign-in received</h1>\n  <p>Hindsight is finishing setup in your terminal. You can close this tab.</p>\n  <div class=\"brand\">HINDSIGHT · SIGN IN WITH CHATGPT</div>\n</main>\n</body>\n</html>\n",
+     "status": 200
+    }
+   ],
+   "command": "chatgpt login --port 0",
+   "err": "ChatGPT plan usage was not granted (chatgpt.tokens.use.direct missing); the chatgpt provider will refuse to run. Run login --enable-plan-usage and allow plan usage.\n",
+   "exit": 1,
+   "files": {
+    ".hindsight/chatgpt/credentials.json": "{\n  \"email\": \"a@example.com\",\n  \"issuer\": \"https://auth.openai.com\",\n  \"subject\": \"user-1\",\n  \"client_id\": \"oaiapp_1\",\n  \"ext_agent_host_id\": \"urn:uuid:{uuid}\",\n  \"id_token\": \"{id_token}\",\n  \"access_token\": \"secret-access\",\n  \"refresh_token\": \"secret-refresh\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 3600.0,\n  \"scopes\": [\n    \"email\",\n    \"openid\"\n  ],\n  \"saved_at\": \"{time}Z\"\n}\n",
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "Opened your browser to sign in with ChatGPT. Waiting for the callback...\nSigned in as a@example.com; saved {home}/.hindsight/chatgpt/credentials.json.\n",
+   "requests": [
+    {
+     "body": "grant_type=authorization_code&client_id=oaiapp_1&code=code-1&code_verifier={random}&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&resource=https%3A%2F%2Fapi.openai.com%2Fv1",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.openai.com/api/accounts/oauth/token"
+    },
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.openai.com/.well-known/openid-configuration"
+    },
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.openai.com/jwks"
+    }
+   ]
+  },
+  {
+   "browser": [],
+   "command": "chatgpt status",
+   "err": "",
+   "exit": 0,
+   "files": {
+    ".hindsight/chatgpt/credentials.json": "{\n  \"email\": \"a@example.com\",\n  \"issuer\": \"https://auth.openai.com\",\n  \"subject\": \"user-1\",\n  \"client_id\": \"oaiapp_1\",\n  \"ext_agent_host_id\": \"urn:uuid:{uuid}\",\n  \"id_token\": \"{id_token}\",\n  \"access_token\": \"secret-access\",\n  \"refresh_token\": \"secret-refresh\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 3600.0,\n  \"scopes\": [\n    \"email\",\n    \"openid\"\n  ],\n  \"saved_at\": \"{time}Z\"\n}\n",
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "Credential file: {home}/.hindsight/chatgpt/credentials.json\nAccount: a@example.com (subject user-1)\nClient id: oaiapp_1\nHost id: urn:uuid:{uuid}\nScopes: email openid\nPlan usage enabled: no\nSigned in: yes\nAccess token expires: {time}+00:00\nUsage and limits: https://chatgpt.com/settings/usage\n",
+   "requests": []
+  },
+  {
+   "browser": [
+    "https://auth.openai.com/api/accounts/authorize?client_id=oaiapp_1&ext_agent_host_id=urn%3Auuid%3A{uuid}&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&scope=openid+profile+email+offline_access+resource.invoke+chatgpt.tokens.use.direct&resource=https%3A%2F%2Fapi.openai.com%2Fv1&state={random}&nonce={random}&code_challenge_method=S256&code_challenge={random}&id_token_hint={id_token}&login_hint=a%40example.com&prompt=consent",
+    {
+     "headers": {
+      "Cache-Control": "",
+      "Content-Security-Policy": "",
+      "Content-Type": "text/plain; charset=utf-8",
+      "Referrer-Policy": ""
+     },
+     "page": "Unexpected sign-in response.",
+     "status": 400
+    },
+    {
+     "headers": {
+      "Cache-Control": "no-store",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+      "Content-Type": "text/html; charset=utf-8",
+      "Referrer-Policy": "no-referrer"
+     },
+     "page": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Hindsight</title>\n<style>\n  :root { --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5d6676; --border: #e3e6eb;\n           --accent: #1f8a5b; }\n  @media (prefers-color-scheme: dark) {\n    :root { --bg: #111318; --card: #1a1d24; --text: #e8eaef; --muted: #9aa3b2; --border: #2a2e37;\n             --accent: #2fa36f; }\n  }\n  * { box-sizing: border-box; }\n  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px;\n         background: var(--bg); color: var(--text);\n         font: 15px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; }\n  main { width: 100%; max-width: 380px; padding: 32px 28px; text-align: center;\n         background: var(--card); border: 1px solid var(--border); border-radius: 14px; }\n  .mark { width: 48px; height: 48px; margin: 0 auto 16px; border-radius: 50%;\n          display: grid; place-items: center; color: #fff; background: var(--accent);\n          font-size: 24px; font-weight: 600; }\n  h1 { margin: 0 0 8px; font-size: 19px; font-weight: 600; }\n  p { margin: 0; color: var(--muted); }\n  .brand { margin-top: 24px; font-size: 12px; letter-spacing: .04em; color: var(--muted); }\n</style>\n</head>\n<body>\n<main>\n  <div class=\"mark\" aria-hidden=\"true\">✓</div>\n  <h1>Sign-in received</h1>\n  <p>Hindsight is finishing setup in your terminal. You can close this tab.</p>\n  <div class=\"brand\">HINDSIGHT · SIGN IN WITH CHATGPT</div>\n</main>\n</body>\n</html>\n",
+     "status": 200
+    }
+   ],
+   "command": "chatgpt login --port 0",
+   "err": "ChatGPT plan usage was not granted (chatgpt.tokens.use.direct missing); the chatgpt provider will refuse to run. Run login --enable-plan-usage and allow plan usage.\n",
+   "exit": 1,
+   "files": {
+    ".hindsight/chatgpt/credentials.json": "{\n  \"email\": \"a@example.com\",\n  \"issuer\": \"https://auth.openai.com\",\n  \"subject\": \"user-1\",\n  \"client_id\": \"oaiapp_1\",\n  \"ext_agent_host_id\": \"urn:uuid:{uuid}\",\n  \"id_token\": \"{id_token}\",\n  \"access_token\": \"secret-access\",\n  \"refresh_token\": \"secret-refresh\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 3600.0,\n  \"scopes\": [\n    \"email\",\n    \"openid\"\n  ],\n  \"saved_at\": \"{time}Z\"\n}\n",
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "Opened your browser to sign in with ChatGPT. Waiting for the callback...\nSigned in as a@example.com; saved {home}/.hindsight/chatgpt/credentials.json.\n",
+   "requests": [
+    {
+     "body": "grant_type=authorization_code&client_id=oaiapp_1&code=code-1&code_verifier={random}&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&resource=https%3A%2F%2Fapi.openai.com%2Fv1",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.openai.com/api/accounts/oauth/token"
+    },
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.openai.com/.well-known/openid-configuration"
+    },
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.openai.com/jwks"
+    }
+   ]
+  }
+ ],
+ "chatgpt wrong audience": [
+  {
+   "browser": [
+    "https://auth.openai.com/api/accounts/authorize?client_id=dynamic_agent_client&ext_agent_host_id=urn%3Auuid%3A{uuid}&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&scope=openid+profile+email+offline_access+resource.invoke+chatgpt.tokens.use.direct&resource=https%3A%2F%2Fapi.openai.com%2Fv1&state={random}&nonce={random}&code_challenge_method=S256&code_challenge={random}&agent_name_hint=Hindsight",
+    {
+     "headers": {
+      "Cache-Control": "",
+      "Content-Security-Policy": "",
+      "Content-Type": "text/plain; charset=utf-8",
+      "Referrer-Policy": ""
+     },
+     "page": "Unexpected sign-in response.",
+     "status": 400
+    },
+    {
+     "headers": {
+      "Cache-Control": "no-store",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+      "Content-Type": "text/html; charset=utf-8",
+      "Referrer-Policy": "no-referrer"
+     },
+     "page": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Hindsight</title>\n<style>\n  :root { --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5d6676; --border: #e3e6eb;\n           --accent: #1f8a5b; }\n  @media (prefers-color-scheme: dark) {\n    :root { --bg: #111318; --card: #1a1d24; --text: #e8eaef; --muted: #9aa3b2; --border: #2a2e37;\n             --accent: #2fa36f; }\n  }\n  * { box-sizing: border-box; }\n  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px;\n         background: var(--bg); color: var(--text);\n         font: 15px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; }\n  main { width: 100%; max-width: 380px; padding: 32px 28px; text-align: center;\n         background: var(--card); border: 1px solid var(--border); border-radius: 14px; }\n  .mark { width: 48px; height: 48px; margin: 0 auto 16px; border-radius: 50%;\n          display: grid; place-items: center; color: #fff; background: var(--accent);\n          font-size: 24px; font-weight: 600; }\n  h1 { margin: 0 0 8px; font-size: 19px; font-weight: 600; }\n  p { margin: 0; color: var(--muted); }\n  .brand { margin-top: 24px; font-size: 12px; letter-spacing: .04em; color: var(--muted); }\n</style>\n</head>\n<body>\n<main>\n  <div class=\"mark\" aria-hidden=\"true\">✓</div>\n  <h1>Sign-in received</h1>\n  <p>Hindsight is finishing setup in your terminal. You can close this tab.</p>\n  <div class=\"brand\">HINDSIGHT · SIGN IN WITH CHATGPT</div>\n</main>\n</body>\n</html>\n",
+     "status": 200
+    }
+   ],
+   "command": "chatgpt login --port 0",
+   "err": "error: ID token validation failed: Audience doesn't match\n",
+   "exit": 1,
+   "files": {
+    ".hindsight/chatgpt/credentials.json": "{\n  \"client_id\": \"oaiapp_1\",\n  \"ext_agent_host_id\": \"urn:uuid:{uuid}\",\n  \"scopes\": []\n}\n",
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "Opened your browser to sign in with ChatGPT. Waiting for the callback...\n",
+   "requests": [
+    {
+     "body": "grant_type=authorization_code&client_id=oaiapp_1&code=code-1&code_verifier={random}&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&resource=https%3A%2F%2Fapi.openai.com%2Fv1",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.openai.com/api/accounts/oauth/token"
+    },
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.openai.com/.well-known/openid-configuration"
+    },
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.openai.com/jwks"
+    }
+   ]
+  }
+ ],
+ "chatgpt wrong issuer": [
+  {
+   "browser": [
+    "https://auth.openai.com/api/accounts/authorize?client_id=dynamic_agent_client&ext_agent_host_id=urn%3Auuid%3A{uuid}&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&scope=openid+profile+email+offline_access+resource.invoke+chatgpt.tokens.use.direct&resource=https%3A%2F%2Fapi.openai.com%2Fv1&state={random}&nonce={random}&code_challenge_method=S256&code_challenge={random}&agent_name_hint=Hindsight",
+    {
+     "headers": {
+      "Cache-Control": "",
+      "Content-Security-Policy": "",
+      "Content-Type": "text/plain; charset=utf-8",
+      "Referrer-Policy": ""
+     },
+     "page": "Unexpected sign-in response.",
+     "status": 400
+    },
+    {
+     "headers": {
+      "Cache-Control": "no-store",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+      "Content-Type": "text/html; charset=utf-8",
+      "Referrer-Policy": "no-referrer"
+     },
+     "page": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Hindsight</title>\n<style>\n  :root { --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5d6676; --border: #e3e6eb;\n           --accent: #1f8a5b; }\n  @media (prefers-color-scheme: dark) {\n    :root { --bg: #111318; --card: #1a1d24; --text: #e8eaef; --muted: #9aa3b2; --border: #2a2e37;\n             --accent: #2fa36f; }\n  }\n  * { box-sizing: border-box; }\n  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px;\n         background: var(--bg); color: var(--text);\n         font: 15px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; }\n  main { width: 100%; max-width: 380px; padding: 32px 28px; text-align: center;\n         background: var(--card); border: 1px solid var(--border); border-radius: 14px; }\n  .mark { width: 48px; height: 48px; margin: 0 auto 16px; border-radius: 50%;\n          display: grid; place-items: center; color: #fff; background: var(--accent);\n          font-size: 24px; font-weight: 600; }\n  h1 { margin: 0 0 8px; font-size: 19px; font-weight: 600; }\n  p { margin: 0; color: var(--muted); }\n  .brand { margin-top: 24px; font-size: 12px; letter-spacing: .04em; color: var(--muted); }\n</style>\n</head>\n<body>\n<main>\n  <div class=\"mark\" aria-hidden=\"true\">✓</div>\n  <h1>Sign-in received</h1>\n  <p>Hindsight is finishing setup in your terminal. You can close this tab.</p>\n  <div class=\"brand\">HINDSIGHT · SIGN IN WITH CHATGPT</div>\n</main>\n</body>\n</html>\n",
+     "status": 200
+    }
+   ],
+   "command": "chatgpt login --port 0",
+   "err": "error: ID token validation failed: Invalid issuer\n",
+   "exit": 1,
+   "files": {
+    ".hindsight/chatgpt/credentials.json": "{\n  \"client_id\": \"oaiapp_1\",\n  \"ext_agent_host_id\": \"urn:uuid:{uuid}\",\n  \"scopes\": []\n}\n",
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "Opened your browser to sign in with ChatGPT. Waiting for the callback...\n",
+   "requests": [
+    {
+     "body": "grant_type=authorization_code&client_id=oaiapp_1&code=code-1&code_verifier={random}&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&resource=https%3A%2F%2Fapi.openai.com%2Fv1",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.openai.com/api/accounts/oauth/token"
+    },
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.openai.com/.well-known/openid-configuration"
+    },
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.openai.com/jwks"
+    }
+   ]
+  }
+ ],
+ "chatgpt wrong nonce": [
+  {
+   "browser": [
+    "https://auth.openai.com/api/accounts/authorize?client_id=dynamic_agent_client&ext_agent_host_id=urn%3Auuid%3A{uuid}&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&scope=openid+profile+email+offline_access+resource.invoke+chatgpt.tokens.use.direct&resource=https%3A%2F%2Fapi.openai.com%2Fv1&state={random}&nonce={random}&code_challenge_method=S256&code_challenge={random}&agent_name_hint=Hindsight",
+    {
+     "headers": {
+      "Cache-Control": "",
+      "Content-Security-Policy": "",
+      "Content-Type": "text/plain; charset=utf-8",
+      "Referrer-Policy": ""
+     },
+     "page": "Unexpected sign-in response.",
+     "status": 400
+    },
+    {
+     "headers": {
+      "Cache-Control": "no-store",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+      "Content-Type": "text/html; charset=utf-8",
+      "Referrer-Policy": "no-referrer"
+     },
+     "page": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Hindsight</title>\n<style>\n  :root { --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5d6676; --border: #e3e6eb;\n           --accent: #1f8a5b; }\n  @media (prefers-color-scheme: dark) {\n    :root { --bg: #111318; --card: #1a1d24; --text: #e8eaef; --muted: #9aa3b2; --border: #2a2e37;\n             --accent: #2fa36f; }\n  }\n  * { box-sizing: border-box; }\n  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px;\n         background: var(--bg); color: var(--text);\n         font: 15px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; }\n  main { width: 100%; max-width: 380px; padding: 32px 28px; text-align: center;\n         background: var(--card); border: 1px solid var(--border); border-radius: 14px; }\n  .mark { width: 48px; height: 48px; margin: 0 auto 16px; border-radius: 50%;\n          display: grid; place-items: center; color: #fff; background: var(--accent);\n          font-size: 24px; font-weight: 600; }\n  h1 { margin: 0 0 8px; font-size: 19px; font-weight: 600; }\n  p { margin: 0; color: var(--muted); }\n  .brand { margin-top: 24px; font-size: 12px; letter-spacing: .04em; color: var(--muted); }\n</style>\n</head>\n<body>\n<main>\n  <div class=\"mark\" aria-hidden=\"true\">✓</div>\n  <h1>Sign-in received</h1>\n  <p>Hindsight is finishing setup in your terminal. You can close this tab.</p>\n  <div class=\"brand\">HINDSIGHT · SIGN IN WITH CHATGPT</div>\n</main>\n</body>\n</html>\n",
+     "status": 200
+    }
+   ],
+   "command": "chatgpt login --port 0",
+   "err": "error: ID token nonce did not match this sign-in attempt.\n",
+   "exit": 1,
+   "files": {
+    ".hindsight/chatgpt/credentials.json": "{\n  \"client_id\": \"oaiapp_1\",\n  \"ext_agent_host_id\": \"urn:uuid:{uuid}\",\n  \"scopes\": []\n}\n",
+    ".hindsight/chatgpt/host_id": "urn:uuid:{uuid}\n"
+   },
+   "out": "Opened your browser to sign in with ChatGPT. Waiting for the callback...\n",
+   "requests": [
+    {
+     "body": "grant_type=authorization_code&client_id=oaiapp_1&code=code-1&code_verifier={random}&redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Fauth%2Fcallback&resource=https%3A%2F%2Fapi.openai.com%2Fv1",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.openai.com/api/accounts/oauth/token"
+    },
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.openai.com/.well-known/openid-configuration"
+    },
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.openai.com/jwks"
+    }
+   ]
+  }
+ ],
+ "cloud": [
+  {
+   "browser": [],
+   "command": "cloud status",
+   "err": "",
+   "exit": 0,
+   "files": {},
+   "out": "Not signed in (no {home}/.hindsight/cloud/credentials.json). Run `hindsight-admin cloud login`.\n",
+   "requests": []
+  },
+  {
+   "browser": [
+    "https://ui.hindsight.ai/connect/desktop?port={port}&state={random}&source=hindsight_cli&host={host}",
+    {
+     "headers": {
+      "Cache-Control": "",
+      "Content-Security-Policy": "",
+      "Content-Type": "text/plain; charset=utf-8",
+      "Referrer-Policy": ""
+     },
+     "page": "Unexpected sign-in response.",
+     "status": 400
+    },
+    {
+     "headers": {
+      "Cache-Control": "no-store",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; img-src data:",
+      "Content-Type": "text/html; charset=utf-8",
+      "Referrer-Policy": "no-referrer"
+     },
+     "page": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Signed in · Hindsight</title>\n<style>\n:root{--bg:#F3F5F9;--card:#FFFFFF;--fg:#0D1117;--muted:#525866;--border:rgba(0,0,0,.08);--ok:#00BC7D;--ring:none}\n@media (prefers-color-scheme:dark){:root{--bg:#080C17;--card:#0F1724;--fg:#DCE8FF;--muted:#6E8AAF;\n--border:rgba(100,160,255,.10);--ok:#00D492;--ring:0 0 0 1px rgba(100,160,255,.07),0 1px 3px rgba(0,0,0,.5)}}\n*{box-sizing:border-box}\nbody{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;background:var(--bg);color:var(--fg);\nfont:13px/19px Inter,ui-sans-serif,system-ui,sans-serif}\nmain{width:100%;max-width:448px;padding:21px;text-align:center;background:var(--card);border:1px solid var(--border);\nborder-radius:16px;box-shadow:var(--ring)}\nimg{display:block;margin:0 auto;height:30px}\nsvg{display:block;margin:20px auto 12px;color:var(--ok)}\nh1{margin:0 0 6px;font-size:20px;font-weight:600;letter-spacing:-.01em}\np{margin:0;color:var(--muted)}.small{margin-top:12px;font-size:12px}\n</style></head><body><main>\n<svg width=\"32\" height=\"32\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"\nstroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\n<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/></svg>\n<h1>Signed in to &lt;b&gt;Acme&lt;/b&gt;</h1><p>Your API key is saved. Return to the terminal.</p><p class=\"small\">You can close this tab.</p>\n</main></body></html>",
+     "status": 200
+    }
+   ],
+   "command": "cloud login",
+   "err": "",
+   "exit": 0,
+   "files": {
+    ".hindsight/cloud/credentials.json": "{\n  \"api_key\": \"hsk_new_key_abcd\",\n  \"org_id\": \"org-a\",\n  \"org_name\": \"<b>Acme</b>\",\n  \"cloud_url\": \"https://ui.hindsight.ai\",\n  \"created_at\": \"{time}Z\"\n}\n"
+   },
+   "out": "  This signs you in to Hindsight Cloud and saves an API key for\n  the hindsight decision model. It is billed to your organization's credits.\n\n  · Opened your browser to sign in.\n  Browser didn't open? Use this link:\n\n  https://ui.hindsight.ai/connect/desktop?port={port}&state={random}&source=hindsight_cli&host={host}\n\n  ✓ Signed in to <b>Acme</b>\n\n  Your API key:\n\n  hsk_new_key_abcd\n\n  Saved to {home}/.hindsight/cloud/credentials.json (only you can read it).\n  Keep it secret. Revoke it any time at https://ui.hindsight.ai/api-keys\n\n  Add these to your Hindsight .env, then restart Hindsight:\n\n    HINDSIGHT_API_DECISION_MODEL_PROVIDER=hindsight\n    HINDSIGHT_API_DECISION_MODEL_API_KEY=hsk_new_key_abcd\n\n  Optionally, embeddings and reranking on Hindsight Inference too:\n\n    HINDSIGHT_API_EMBEDDINGS_PROVIDER=hindsight\n    HINDSIGHT_API_EMBEDDINGS_HINDSIGHT_API_KEY=hsk_new_key_abcd\n    HINDSIGHT_API_RERANKER_PROVIDER=hindsight\n    HINDSIGHT_API_RERANKER_HINDSIGHT_API_KEY=hsk_new_key_abcd\n",
+   "requests": []
+  },
+  {
+   "browser": [],
+   "command": "cloud status",
+   "err": "",
+   "exit": 0,
+   "files": {
+    ".hindsight/cloud/credentials.json": "{\n  \"api_key\": \"hsk_new_key_abcd\",\n  \"org_id\": \"org-a\",\n  \"org_name\": \"<b>Acme</b>\",\n  \"cloud_url\": \"https://ui.hindsight.ai\",\n  \"created_at\": \"{time}Z\"\n}\n"
+   },
+   "out": "Credential file: {home}/.hindsight/cloud/credentials.json\nOrganization: <b>Acme</b> (org-a)\nKey: hsk_…abcd\nCloud: https://ui.hindsight.ai\nSigned in: {time}+00:00\n",
+   "requests": []
+  },
+  {
+   "browser": [
+    "https://ui.hindsight.ai/connect/desktop?port={port}&state={random}&source=hindsight_cli&host={host}",
+    {
+     "headers": {
+      "Cache-Control": "",
+      "Content-Security-Policy": "",
+      "Content-Type": "text/plain; charset=utf-8",
+      "Referrer-Policy": ""
+     },
+     "page": "Unexpected sign-in response.",
+     "status": 400
+    },
+    {
+     "headers": {
+      "Cache-Control": "no-store",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; img-src data:",
+      "Content-Type": "text/html; charset=utf-8",
+      "Referrer-Policy": "no-referrer"
+     },
+     "page": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Signed in · Hindsight</title>\n<style>\n:root{--bg:#F3F5F9;--card:#FFFFFF;--fg:#0D1117;--muted:#525866;--border:rgba(0,0,0,.08);--ok:#00BC7D;--ring:none}\n@media (prefers-color-scheme:dark){:root{--bg:#080C17;--card:#0F1724;--fg:#DCE8FF;--muted:#6E8AAF;\n--border:rgba(100,160,255,.10);--ok:#00D492;--ring:0 0 0 1px rgba(100,160,255,.07),0 1px 3px rgba(0,0,0,.5)}}\n*{box-sizing:border-box}\nbody{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;background:var(--bg);color:var(--fg);\nfont:13px/19px Inter,ui-sans-serif,system-ui,sans-serif}\nmain{width:100%;max-width:448px;padding:21px;text-align:center;background:var(--card);border:1px solid var(--border);\nborder-radius:16px;box-shadow:var(--ring)}\nimg{display:block;margin:0 auto;height:30px}\nsvg{display:block;margin:20px auto 12px;color:var(--ok)}\nh1{margin:0 0 6px;font-size:20px;font-weight:600;letter-spacing:-.01em}\np{margin:0;color:var(--muted)}.small{margin-top:12px;font-size:12px}\n</style></head><body><main>\n<svg width=\"32\" height=\"32\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"\nstroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\n<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/></svg>\n<h1>Signed in to &lt;b&gt;Acme&lt;/b&gt;</h1><p>Your API key is saved. Return to the terminal.</p><p class=\"small\">You can close this tab.</p>\n</main></body></html>",
+     "status": 200
+    }
+   ],
+   "command": "cloud login --no-browser",
+   "err": "",
+   "exit": 0,
+   "files": {
+    ".hindsight/cloud/credentials.json": "{\n  \"api_key\": \"hsk_new_key_abcd\",\n  \"org_id\": \"org-a\",\n  \"org_name\": \"<b>Acme</b>\",\n  \"cloud_url\": \"https://ui.hindsight.ai\",\n  \"created_at\": \"{time}Z\"\n}\n"
+   },
+   "out": "  This signs you in to Hindsight Cloud and saves an API key for\n  the hindsight decision model. It is billed to your organization's credits.\n\nOpen this link in a browser on this machine to sign in:\n\nhttps://ui.hindsight.ai/connect/desktop?port={port}&state={random}&source=hindsight_cli&host={host}\n\n  ✓ Signed in to <b>Acme</b>\n\n  Your API key:\n\n  hsk_new_key_abcd\n\n  Saved to {home}/.hindsight/cloud/credentials.json (only you can read it).\n  Keep it secret. Revoke it any time at https://ui.hindsight.ai/api-keys\n\n  Add these to your Hindsight .env, then restart Hindsight:\n\n    HINDSIGHT_API_DECISION_MODEL_PROVIDER=hindsight\n    HINDSIGHT_API_DECISION_MODEL_API_KEY=hsk_new_key_abcd\n\n  Optionally, embeddings and reranking on Hindsight Inference too:\n\n    HINDSIGHT_API_EMBEDDINGS_PROVIDER=hindsight\n    HINDSIGHT_API_EMBEDDINGS_HINDSIGHT_API_KEY=hsk_new_key_abcd\n    HINDSIGHT_API_RERANKER_PROVIDER=hindsight\n    HINDSIGHT_API_RERANKER_HINDSIGHT_API_KEY=hsk_new_key_abcd\n",
+   "requests": []
+  },
+  {
+   "browser": [],
+   "command": "cloud logout",
+   "err": "",
+   "exit": 0,
+   "files": {},
+   "out": "Signed out; removed {home}/.hindsight/cloud/credentials.json. The key stays valid until you revoke it under API Keys.\n",
+   "requests": []
+  },
+  {
+   "browser": [],
+   "command": "cloud status",
+   "err": "",
+   "exit": 0,
+   "files": {},
+   "out": "Not signed in (no {home}/.hindsight/cloud/credentials.json). Run `hindsight-admin cloud login`.\n",
+   "requests": []
+  },
+  {
+   "browser": [],
+   "command": "cloud logout",
+   "err": "",
+   "exit": 0,
+   "files": {},
+   "out": "Signed out; removed {home}/.hindsight/cloud/credentials.json. The key stays valid until you revoke it under API Keys.\n",
+   "requests": []
+  }
+ ],
+ "cloud import": [
+  {
+   "browser": [],
+   "command": "cloud login --from-file ~/laptop.json",
+   "err": "",
+   "exit": 0,
+   "files": {
+    ".hindsight/cloud/credentials.json": "{\n  \"api_key\": \"hsk_copied_9999\",\n  \"org_id\": null,\n  \"org_name\": \"Acme\",\n  \"cloud_url\": \"https://ui.hindsight.ai\",\n  \"created_at\": null\n}\n"
+   },
+   "out": "Saved {home}/.hindsight/cloud/credentials.json.\n",
+   "requests": []
+  },
+  {
+   "browser": [],
+   "command": "cloud status",
+   "err": "",
+   "exit": 0,
+   "files": {
+    ".hindsight/cloud/credentials.json": "{\n  \"api_key\": \"hsk_copied_9999\",\n  \"org_id\": null,\n  \"org_name\": \"Acme\",\n  \"cloud_url\": \"https://ui.hindsight.ai\",\n  \"created_at\": null\n}\n"
+   },
+   "out": "Credential file: {home}/.hindsight/cloud/credentials.json\nOrganization: Acme (?)\nKey: hsk_…9999\nCloud: https://ui.hindsight.ai\nSigned in: (unknown)\n",
+   "requests": []
+  },
+  {
+   "browser": [],
+   "command": "cloud login --from-file ~/.hindsight/cloud/credentials.json",
+   "err": "",
+   "exit": 0,
+   "files": {
+    ".hindsight/cloud/credentials.json": "{\n  \"api_key\": \"hsk_copied_9999\",\n  \"org_id\": null,\n  \"org_name\": \"Acme\",\n  \"cloud_url\": \"https://ui.hindsight.ai\",\n  \"created_at\": null\n}\n"
+   },
+   "out": "Saved {home}/.hindsight/cloud/credentials.json.\n",
+   "requests": []
+  },
+  {
+   "browser": [],
+   "command": "cloud login --from-file ~/missing.json",
+   "err": "error: {home}/missing.json is not a Hindsight Cloud credentials file.\n",
+   "exit": 1,
+   "files": {
+    ".hindsight/cloud/credentials.json": "{\n  \"api_key\": \"hsk_copied_9999\",\n  \"org_id\": null,\n  \"org_name\": \"Acme\",\n  \"cloud_url\": \"https://ui.hindsight.ai\",\n  \"created_at\": null\n}\n"
+   },
+   "out": "",
+   "requests": []
+  },
+  {
+   "browser": [],
+   "command": "cloud login --from-file ~/broken.json",
+   "err": "error: {home}/broken.json is not a Hindsight Cloud credentials file.\n",
+   "exit": 1,
+   "files": {
+    ".hindsight/cloud/credentials.json": "{\n  \"api_key\": \"hsk_copied_9999\",\n  \"org_id\": null,\n  \"org_name\": \"Acme\",\n  \"cloud_url\": \"https://ui.hindsight.ai\",\n  \"created_at\": null\n}\n"
+   },
+   "out": "",
+   "requests": []
+  }
+ ],
+ "cloud no key": [
+  {
+   "browser": [
+    "https://ui.hindsight.ai/connect/desktop?port={port}&state={random}&source=hindsight_cli&host={host}",
+    {
+     "headers": {
+      "Cache-Control": "",
+      "Content-Security-Policy": "",
+      "Content-Type": "text/plain; charset=utf-8",
+      "Referrer-Policy": ""
+     },
+     "page": "Unexpected sign-in response.",
+     "status": 400
+    },
+    {
+     "headers": {
+      "Cache-Control": "no-store",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; img-src data:",
+      "Content-Type": "text/html; charset=utf-8",
+      "Referrer-Policy": "no-referrer"
+     },
+     "page": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Signed in · Hindsight</title>\n<style>\n:root{--bg:#F3F5F9;--card:#FFFFFF;--fg:#0D1117;--muted:#525866;--border:rgba(0,0,0,.08);--ok:#00BC7D;--ring:none}\n@media (prefers-color-scheme:dark){:root{--bg:#080C17;--card:#0F1724;--fg:#DCE8FF;--muted:#6E8AAF;\n--border:rgba(100,160,255,.10);--ok:#00D492;--ring:0 0 0 1px rgba(100,160,255,.07),0 1px 3px rgba(0,0,0,.5)}}\n*{box-sizing:border-box}\nbody{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;background:var(--bg);color:var(--fg);\nfont:13px/19px Inter,ui-sans-serif,system-ui,sans-serif}\nmain{width:100%;max-width:448px;padding:21px;text-align:center;background:var(--card);border:1px solid var(--border);\nborder-radius:16px;box-shadow:var(--ring)}\nimg{display:block;margin:0 auto;height:30px}\nsvg{display:block;margin:20px auto 12px;color:var(--ok)}\nh1{margin:0 0 6px;font-size:20px;font-weight:600;letter-spacing:-.01em}\np{margin:0;color:var(--muted)}.small{margin-top:12px;font-size:12px}\n</style></head><body><main>\n<svg width=\"32\" height=\"32\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"\nstroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\n<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/></svg>\n<h1>Signed in to &lt;b&gt;Acme&lt;/b&gt;</h1><p>Your API key is saved. Return to the terminal.</p><p class=\"small\">You can close this tab.</p>\n</main></body></html>",
+     "status": 200
+    }
+   ],
+   "command": "cloud login",
+   "err": "error: Hindsight Cloud returned no API key.\n",
+   "exit": 1,
+   "files": {},
+   "out": "  This signs you in to Hindsight Cloud and saves an API key for\n  the hindsight decision model. It is billed to your organization's credits.\n\n  · Opened your browser to sign in.\n  Browser didn't open? Use this link:\n\n  https://ui.hindsight.ai/connect/desktop?port={port}&state={random}&source=hindsight_cli&host={host}\n\n",
+   "requests": []
+  },
+  {
+   "browser": [],
+   "command": "cloud status",
+   "err": "",
+   "exit": 0,
+   "files": {},
+   "out": "Not signed in (no {home}/.hindsight/cloud/credentials.json). Run `hindsight-admin cloud login`.\n",
+   "requests": []
+  }
+ ],
+ "cloud no organization": [
+  {
+   "browser": [
+    "https://ui.hindsight.ai/connect/desktop?port={port}&state={random}&source=hindsight_cli&host={host}",
+    {
+     "headers": {
+      "Cache-Control": "",
+      "Content-Security-Policy": "",
+      "Content-Type": "text/plain; charset=utf-8",
+      "Referrer-Policy": ""
+     },
+     "page": "Unexpected sign-in response.",
+     "status": 400
+    },
+    {
+     "headers": {
+      "Cache-Control": "no-store",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; img-src data:",
+      "Content-Type": "text/html; charset=utf-8",
+      "Referrer-Policy": "no-referrer"
+     },
+     "page": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Signed in · Hindsight</title>\n<style>\n:root{--bg:#F3F5F9;--card:#FFFFFF;--fg:#0D1117;--muted:#525866;--border:rgba(0,0,0,.08);--ok:#00BC7D;--ring:none}\n@media (prefers-color-scheme:dark){:root{--bg:#080C17;--card:#0F1724;--fg:#DCE8FF;--muted:#6E8AAF;\n--border:rgba(100,160,255,.10);--ok:#00D492;--ring:0 0 0 1px rgba(100,160,255,.07),0 1px 3px rgba(0,0,0,.5)}}\n*{box-sizing:border-box}\nbody{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;background:var(--bg);color:var(--fg);\nfont:13px/19px Inter,ui-sans-serif,system-ui,sans-serif}\nmain{width:100%;max-width:448px;padding:21px;text-align:center;background:var(--card);border:1px solid var(--border);\nborder-radius:16px;box-shadow:var(--ring)}\nimg{display:block;margin:0 auto;height:30px}\nsvg{display:block;margin:20px auto 12px;color:var(--ok)}\nh1{margin:0 0 6px;font-size:20px;font-weight:600;letter-spacing:-.01em}\np{margin:0;color:var(--muted)}.small{margin-top:12px;font-size:12px}\n</style></head><body><main>\n<svg width=\"32\" height=\"32\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"\nstroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\n<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/></svg>\n<h1>Signed in to Hindsight Cloud</h1><p>Your API key is saved. Return to the terminal.</p><p class=\"small\">You can close this tab.</p>\n</main></body></html>",
+     "status": 200
+    }
+   ],
+   "command": "cloud login",
+   "err": "",
+   "exit": 0,
+   "files": {
+    ".hindsight/cloud/credentials.json": "{\n  \"api_key\": \"hsk_new_key_abcd\",\n  \"org_id\": \"org-a\",\n  \"org_name\": null,\n  \"cloud_url\": \"https://ui.hindsight.ai\",\n  \"created_at\": \"{time}Z\"\n}\n"
+   },
+   "out": "  This signs you in to Hindsight Cloud and saves an API key for\n  the hindsight decision model. It is billed to your organization's credits.\n\n  · Opened your browser to sign in.\n  Browser didn't open? Use this link:\n\n  https://ui.hindsight.ai/connect/desktop?port={port}&state={random}&source=hindsight_cli&host={host}\n\n  ✓ Signed in to org-a\n\n  Your API key:\n\n  hsk_new_key_abcd\n\n  Saved to {home}/.hindsight/cloud/credentials.json (only you can read it).\n  Keep it secret. Revoke it any time at https://ui.hindsight.ai/api-keys\n\n  Add these to your Hindsight .env, then restart Hindsight:\n\n    HINDSIGHT_API_DECISION_MODEL_PROVIDER=hindsight\n    HINDSIGHT_API_DECISION_MODEL_API_KEY=hsk_new_key_abcd\n\n  Optionally, embeddings and reranking on Hindsight Inference too:\n\n    HINDSIGHT_API_EMBEDDINGS_PROVIDER=hindsight\n    HINDSIGHT_API_EMBEDDINGS_HINDSIGHT_API_KEY=hsk_new_key_abcd\n    HINDSIGHT_API_RERANKER_PROVIDER=hindsight\n    HINDSIGHT_API_RERANKER_HINDSIGHT_API_KEY=hsk_new_key_abcd\n",
+   "requests": []
+  },
+  {
+   "browser": [],
+   "command": "cloud status",
+   "err": "",
+   "exit": 0,
+   "files": {
+    ".hindsight/cloud/credentials.json": "{\n  \"api_key\": \"hsk_new_key_abcd\",\n  \"org_id\": \"org-a\",\n  \"org_name\": null,\n  \"cloud_url\": \"https://ui.hindsight.ai\",\n  \"created_at\": \"{time}Z\"\n}\n"
+   },
+   "out": "Credential file: {home}/.hindsight/cloud/credentials.json\nOrganization: (unknown) (org-a)\nKey: hsk_…abcd\nCloud: https://ui.hindsight.ai\nSigned in: {time}+00:00\n",
+   "requests": []
+  }
+ ],
+ "xai": [
+  {
+   "browser": [],
+   "command": "xai-oauth login",
+   "err": "",
+   "exit": 0,
+   "files": {
+    ".hindsight/xai_oauth.json": "{\n  \"auth_mode\": \"xai-oauth-device-code\",\n  \"tokens\": {\n    \"access_token\": \"secret-access\",\n    \"refresh_token\": \"secret-refresh\"\n  },\n  \"expires_at\": 0,\n  \"obtained_at\": 0,\n  \"scope\": \"granted\",\n  \"token_endpoint\": \"https://auth.x.ai/oauth2/token\"\n}"
+   },
+   "out": "\nTo authorize Hindsight against your SuperGrok subscription:\n  1. Open: https://x.ai/device?code=ABCD-1234\n  2. If prompted, enter code: ABCD-1234\nWaiting for approval...\nStored the xai-oauth credential at {home}/.hindsight/xai_oauth.json\n",
+   "requests": [
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.x.ai/.well-known/openid-configuration"
+    },
+    {
+     "body": "client_id={uuid}&scope=openid+profile+email+offline_access+grok-cli%3Aaccess+api%3Aaccess",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.x.ai/oauth2/device/code"
+    },
+    {
+     "body": "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Adevice_code&client_id={uuid}&device_code=secret-device",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.x.ai/oauth2/token"
+    },
+    {
+     "body": "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Adevice_code&client_id={uuid}&device_code=secret-device",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.x.ai/oauth2/token"
+    }
+   ]
+  },
+  {
+   "browser": [],
+   "command": "xai-oauth login --token-path ~/other/xai.json",
+   "err": "",
+   "exit": 0,
+   "files": {
+    ".hindsight/xai_oauth.json": "{\n  \"auth_mode\": \"xai-oauth-device-code\",\n  \"tokens\": {\n    \"access_token\": \"secret-access\",\n    \"refresh_token\": \"secret-refresh\"\n  },\n  \"expires_at\": 0,\n  \"obtained_at\": 0,\n  \"scope\": \"granted\",\n  \"token_endpoint\": \"https://auth.x.ai/oauth2/token\"\n}",
+    "other/xai.json": "{\n  \"auth_mode\": \"xai-oauth-device-code\",\n  \"tokens\": {\n    \"access_token\": \"secret-access\",\n    \"refresh_token\": \"secret-refresh\"\n  },\n  \"expires_at\": 0,\n  \"obtained_at\": 0,\n  \"scope\": \"granted\",\n  \"token_endpoint\": \"https://auth.x.ai/oauth2/token\"\n}"
+   },
+   "out": "\nTo authorize Hindsight against your SuperGrok subscription:\n  1. Open: https://x.ai/device?code=ABCD-1234\n  2. If prompted, enter code: ABCD-1234\nWaiting for approval...\nStored the xai-oauth credential at {home}/other/xai.json\n",
+   "requests": [
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.x.ai/.well-known/openid-configuration"
+    },
+    {
+     "body": "client_id={uuid}&scope=openid+profile+email+offline_access+grok-cli%3Aaccess+api%3Aaccess",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.x.ai/oauth2/device/code"
+    },
+    {
+     "body": "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Adevice_code&client_id={uuid}&device_code=secret-device",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.x.ai/oauth2/token"
+    }
+   ]
+  }
+ ],
+ "xai denied": [
+  {
+   "browser": [],
+   "command": "xai-oauth login",
+   "err": "xai-oauth login failed: xAI device-code polling failed with error access_denied\n",
+   "exit": 1,
+   "files": {},
+   "out": "\nTo authorize Hindsight against your SuperGrok subscription:\n  1. Open: https://x.ai/device?code=ABCD-1234\n  2. If prompted, enter code: ABCD-1234\nWaiting for approval...\n",
+   "requests": [
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.x.ai/.well-known/openid-configuration"
+    },
+    {
+     "body": "client_id={uuid}&scope=openid+profile+email+offline_access+grok-cli%3Aaccess+api%3Aaccess",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.x.ai/oauth2/device/code"
+    },
+    {
+     "body": "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Adevice_code&client_id={uuid}&device_code=secret-device",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.x.ai/oauth2/token"
+    }
+   ]
+  }
+ ],
+ "xai endpoint elsewhere": [
+  {
+   "browser": [],
+   "command": "xai-oauth login",
+   "err": "xai-oauth login failed: xAI OIDC discovery token_endpoint host 'evil.example' is not on the xAI origin (expected x.ai or a *.x.ai subdomain)\n",
+   "exit": 1,
+   "files": {},
+   "out": "",
+   "requests": [
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.x.ai/.well-known/openid-configuration"
+    }
+   ]
+  },
+  {
+   "browser": [],
+   "command": "xai-oauth login",
+   "err": "xai-oauth login failed: xAI OIDC discovery returned HTTP 500\n",
+   "exit": 1,
+   "files": {},
+   "out": "",
+   "requests": [
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.x.ai/.well-known/openid-configuration"
+    }
+   ]
+  },
+  {
+   "browser": [],
+   "command": "xai-oauth login",
+   "err": "xai-oauth login failed: xAI OIDC discovery body has no token_endpoint\n",
+   "exit": 1,
+   "files": {},
+   "out": "",
+   "requests": [
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.x.ai/.well-known/openid-configuration"
+    }
+   ]
+  },
+  {
+   "browser": [],
+   "command": "xai-oauth login",
+   "err": "xai-oauth login failed: xAI OIDC discovery returned a non-HTTPS token_endpoint: 'http://auth.x.ai/token'\n",
+   "exit": 1,
+   "files": {},
+   "out": "",
+   "requests": [
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.x.ai/.well-known/openid-configuration"
+    }
+   ]
+  }
+ ],
+ "xai expired": [
+  {
+   "browser": [],
+   "command": "xai-oauth login",
+   "err": "xai-oauth login failed: The xAI device code expired before it was approved. Start the login again.\n",
+   "exit": 1,
+   "files": {},
+   "out": "\nTo authorize Hindsight against your SuperGrok subscription:\n  1. Open: https://x.ai/device?code=ABCD-1234\n  2. If prompted, enter code: ABCD-1234\nWaiting for approval...\n",
+   "requests": [
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.x.ai/.well-known/openid-configuration"
+    },
+    {
+     "body": "client_id={uuid}&scope=openid+profile+email+offline_access+grok-cli%3Aaccess+api%3Aaccess",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.x.ai/oauth2/device/code"
+    },
+    {
+     "body": "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Adevice_code&client_id={uuid}&device_code=secret-device",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.x.ai/oauth2/token"
+    }
+   ]
+  }
+ ],
+ "xai no device code": [
+  {
+   "browser": [],
+   "command": "xai-oauth login",
+   "err": "xai-oauth login failed: xAI device-code request failed with HTTP 400\n",
+   "exit": 1,
+   "files": {},
+   "out": "",
+   "requests": [
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.x.ai/.well-known/openid-configuration"
+    },
+    {
+     "body": "client_id={uuid}&scope=openid+profile+email+offline_access+grok-cli%3Aaccess+api%3Aaccess",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.x.ai/oauth2/device/code"
+    }
+   ]
+  },
+  {
+   "browser": [],
+   "command": "xai-oauth login",
+   "err": "xai-oauth login failed: xAI device-code response is missing fields: device_code, verification_uri, expires_in\n",
+   "exit": 1,
+   "files": {},
+   "out": "",
+   "requests": [
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.x.ai/.well-known/openid-configuration"
+    },
+    {
+     "body": "client_id={uuid}&scope=openid+profile+email+offline_access+grok-cli%3Aaccess+api%3Aaccess",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.x.ai/oauth2/device/code"
+    }
+   ]
+  },
+  {
+   "browser": [],
+   "command": "xai-oauth login",
+   "err": "xai-oauth login failed: xAI device-code response was not a JSON object\n",
+   "exit": 1,
+   "files": {},
+   "out": "",
+   "requests": [
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.x.ai/.well-known/openid-configuration"
+    },
+    {
+     "body": "client_id={uuid}&scope=openid+profile+email+offline_access+grok-cli%3Aaccess+api%3Aaccess",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.x.ai/oauth2/device/code"
+    }
+   ]
+  },
+  {
+   "browser": [],
+   "command": "xai-oauth login",
+   "err": "xai-oauth login failed: xAI device-code response was not JSON\n",
+   "exit": 1,
+   "files": {},
+   "out": "",
+   "requests": [
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.x.ai/.well-known/openid-configuration"
+    },
+    {
+     "body": "client_id={uuid}&scope=openid+profile+email+offline_access+grok-cli%3Aaccess+api%3Aaccess",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.x.ai/oauth2/device/code"
+    }
+   ]
+  }
+ ],
+ "xai odd answers": [
+  {
+   "browser": [],
+   "command": "xai-oauth login",
+   "err": "xai-oauth login failed: xAI device-code polling failed with error unknown\n",
+   "exit": 1,
+   "files": {},
+   "out": "\nTo authorize Hindsight against your SuperGrok subscription:\n  1. Open: https://x.ai/device?code=ABCD-1234\n  2. If prompted, enter code: ABCD-1234\nWaiting for approval...\n",
+   "requests": [
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.x.ai/.well-known/openid-configuration"
+    },
+    {
+     "body": "client_id={uuid}&scope=openid+profile+email+offline_access+grok-cli%3Aaccess+api%3Aaccess",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.x.ai/oauth2/device/code"
+    },
+    {
+     "body": "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Adevice_code&client_id={uuid}&device_code=secret-device",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.x.ai/oauth2/token"
+    }
+   ]
+  },
+  {
+   "browser": [],
+   "command": "xai-oauth login",
+   "err": "xai-oauth login failed: xAI device-code polling returned a non-JSON HTTP 502 body\n",
+   "exit": 1,
+   "files": {},
+   "out": "\nTo authorize Hindsight against your SuperGrok subscription:\n  1. Open: https://x.ai/device?code=ABCD-1234\n  2. If prompted, enter code: ABCD-1234\nWaiting for approval...\n",
+   "requests": [
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.x.ai/.well-known/openid-configuration"
+    },
+    {
+     "body": "client_id={uuid}&scope=openid+profile+email+offline_access+grok-cli%3Aaccess+api%3Aaccess",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.x.ai/oauth2/device/code"
+    },
+    {
+     "body": "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Adevice_code&client_id={uuid}&device_code=secret-device",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.x.ai/oauth2/token"
+    }
+   ]
+  },
+  {
+   "browser": [],
+   "command": "xai-oauth login",
+   "err": "xai-oauth login failed: xAI device-code token response carried no refresh_token\n",
+   "exit": 1,
+   "files": {},
+   "out": "\nTo authorize Hindsight against your SuperGrok subscription:\n  1. Open: https://x.ai/device?code=ABCD-1234\n  2. If prompted, enter code: ABCD-1234\nWaiting for approval...\n",
+   "requests": [
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.x.ai/.well-known/openid-configuration"
+    },
+    {
+     "body": "client_id={uuid}&scope=openid+profile+email+offline_access+grok-cli%3Aaccess+api%3Aaccess",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.x.ai/oauth2/device/code"
+    },
+    {
+     "body": "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Adevice_code&client_id={uuid}&device_code=secret-device",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.x.ai/oauth2/token"
+    }
+   ]
+  },
+  {
+   "browser": [],
+   "command": "xai-oauth login",
+   "err": "xai-oauth login failed: xAI device-code token response carried no access_token\n",
+   "exit": 1,
+   "files": {},
+   "out": "\nTo authorize Hindsight against your SuperGrok subscription:\n  1. Open: https://x.ai/device?code=ABCD-1234\n  2. If prompted, enter code: ABCD-1234\nWaiting for approval...\n",
+   "requests": [
+    {
+     "body": "",
+     "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "GET",
+     "url": "https://auth.x.ai/.well-known/openid-configuration"
+    },
+    {
+     "body": "client_id={uuid}&scope=openid+profile+email+offline_access+grok-cli%3Aaccess+api%3Aaccess",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.x.ai/oauth2/device/code"
+    },
+    {
+     "body": "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Adevice_code&client_id={uuid}&device_code=secret-device",
+     "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "hindsight/1.4.1"
+     },
+     "method": "POST",
+     "url": "https://auth.x.ai/oauth2/token"
+    }
+   ]
+  }
+ ]
+}

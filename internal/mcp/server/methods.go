@@ -27,7 +27,7 @@ func (h *Handler) newServer(ep Endpoint) *mcp.Server {
 		},
 	})
 	srv.AddReceivingMiddleware(func(next mcp.MethodHandler) mcp.MethodHandler {
-		return func(ctx context.Context, method string, req mcp.Request) (mcp.Result, error) {
+		return h.traced(func(ctx context.Context, method string, req mcp.Request) (mcp.Result, error) {
 			switch method {
 			case "initialize":
 				return h.initialize(ctx, method, req, next)
@@ -60,7 +60,7 @@ func (h *Handler) newServer(ep Endpoint) *mcp.Server {
 				return nil, &jsonrpc.Error{Code: jsonrpc.CodeInvalidParams, Message: "Resource not found: " + pyRepr(uri), Data: json.RawMessage(raw)}
 			}
 			return next(ctx, method, req)
-		}
+		})
 	})
 	return srv
 }
@@ -97,14 +97,14 @@ func (h *Handler) initialize(ctx context.Context, method string, req mcp.Request
 	return initializeResult{ir, []byte(raw + `}`)}, nil
 }
 
-// bankInstructions is the single-bank endpoint's bank mcp_server_instructions, stripped; "" for
-// none. A failed lookup only logs: instructions are guidance, not access.
+// bankInstructions is the bank mcp_server_instructions, stripped, on an endpoint of one bank;
+// "" for none. A failed lookup only logs: instructions are guidance, not access.
 func (h *Handler) bankInstructions(ctx context.Context, req mcp.Request) string {
 	st := h.stateOf(req)
-	if st == nil || st.endpoint != Single || st.bank == "" {
+	if st == nil || st.endpoint == Multi || st.bank == "" {
 		return ""
 	}
-	ctx, st = h.requestState(ctx, Single, req)
+	ctx, st = h.requestState(ctx, st.endpoint, req)
 	v, err := h.o.Backend.ServerInstructions(ctx, st.rc, st.bank)
 	if err != nil {
 		slog.WarnContext(ctx, "Could not load MCP server instructions for bank "+pyRepr(st.bank), "error", err)
@@ -126,21 +126,24 @@ func (h *Handler) requestState(ctx context.Context, ep Endpoint, req mcp.Request
 	return ctx, st
 }
 
-// gate is the per-request tool filter of the session bank: its mcp_enabled_tools, old names
-// canonicalised; every tool when unset.
+// gate is the per-request tool filter: the tools of a feature that is off are hidden, and the
+// session bank's mcp_enabled_tools, old names canonicalised, narrows the rest when set.
 func (h *Handler) gate(ctx context.Context, st *state) (func(string) bool, error) {
+	shown := func(name string) bool {
+		return (!h.o.KnowledgeOff || !catalog.KnowledgeTools[name]) && (!h.o.SessionsOff || !catalog.SessionTools[name])
+	}
 	if st.bank == "" {
-		return func(string) bool { return true }, nil
+		return shown, nil
 	}
 	enabled, err := h.o.Backend.EnabledTools(ctx, st.rc, st.bank)
 	if err != nil {
 		return nil, err
 	}
 	if enabled == nil {
-		return func(string) bool { return true }, nil
+		return shown, nil
 	}
 	set := catalog.CanonicalSet(enabled)
-	return func(name string) bool { return set[name] }, nil
+	return func(name string) bool { return set[name] && shown(name) }, nil
 }
 
 func (h *Handler) listTools(ctx context.Context, ep Endpoint, req mcp.Request) (mcp.Result, error) {
@@ -194,9 +197,12 @@ func (h *Handler) callTool(ctx context.Context, ep Endpoint, req mcp.Request) (m
 		if !allowed(c.Tool) {
 			return nil, &unknownTool{name: c.CalledAs}
 		}
+		st.span.SetStr("fastmcp.component.key", "tool:"+c.Tool+"@")
+		st.span.SetStr("fastmcp.provider.type", "LocalProvider")
 		return h.o.Tools(ctx, c)
 	})
 	if err != nil {
+		failSpan(st.span, err)
 		res = &Result{Text: err.Error(), IsError: true}
 	}
 	return callResult{&mcp.CallToolResult{IsError: res.IsError}, encodeResult(res)}, nil
@@ -206,8 +212,10 @@ type unknownTool struct{ name string }
 
 func (e *unknownTool) Error() string { return "Unknown tool: " + pyRepr(e.name) }
 
+const invalidParamsText = "Invalid request parameters"
+
 func invalidParams() error {
-	return &jsonrpc.Error{Code: jsonrpc.CodeInvalidParams, Message: "Invalid request parameters", Data: json.RawMessage(`""`)}
+	return &jsonrpc.Error{Code: jsonrpc.CodeInvalidParams, Message: invalidParamsText, Data: json.RawMessage(`""`)}
 }
 
 // encodeResult is the CallToolResult wire object: one text item, isError, then

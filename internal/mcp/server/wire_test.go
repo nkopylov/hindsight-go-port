@@ -413,7 +413,9 @@ func replayFile(t *testing.T, wf *wireFile, only map[string]bool) []diff {
 	b := &echoBackend{}
 	a := &recAudit{}
 	tenantStub = strings.HasPrefix(wf.name, "19-")
-	h := New(optionsFor(wf.server, b, a))
+	o := optionsFor(wf.server, b, a)
+	o.KnowledgeOff = true // as the corpus was captured
+	h := New(o)
 	srv := httptest.NewServer(h)
 	defer srv.Close()
 	r := &replayer{t: t, base: srv.URL, client: srv.Client(), sids: map[string]string{}}

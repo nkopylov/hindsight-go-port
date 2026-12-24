@@ -1,0 +1,135 @@
+{
+ "args": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "look"
+     },
+     {
+      "type": "image_url",
+      "image_url": {
+       "url": "not-a-data-uri"
+      }
+     }
+    ]
+   }
+  ],
+  "max_retries": 0,
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "openai",
+   "HINDSIGHT_API_LLM_API_KEY": "test-key",
+   "HINDSIGHT_API_LLM_BASE_URL": "{url}/v1",
+   "HINDSIGHT_API_LLM_MODEL": "m"
+  },
+  "replies": [
+   {
+    "body": {
+     "choices": [
+      {
+       "index": 0,
+       "message": {
+        "role": "assistant",
+        "content": "ok"
+       },
+       "finish_reason": "stop"
+      }
+     ],
+     "usage": {
+      "prompt_tokens": 90,
+      "completion_tokens": 36,
+      "total_tokens": 126
+     }
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": "ok",
+  "usage": {
+   "input_tokens": 90,
+   "output_tokens": 36,
+   "total_tokens": 126,
+   "cached_tokens": 0,
+   "thoughts_tokens": 0
+  },
+  "error": null,
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/v1/chat/completions",
+    "headers": {
+     "authorization": "Bearer test-key",
+     "content-type": "application/json",
+     "user-agent": "hindsight/openai-compatible/1.4.1"
+    },
+    "body": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "You extract facts."
+      },
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "look"
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "not-a-data-uri"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "m"
+    }
+   }
+  ],
+  "sleeps": [],
+  "records": [
+   {
+    "provider": "openai",
+    "model": "m",
+    "scope": "memory",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "look"
+       },
+       {
+        "type": "image_url",
+        "image_url": {
+         "url": "not-a-data-uri"
+        }
+       }
+      ]
+     }
+    ],
+    "response_content": "ok",
+    "finish_reason": "stop",
+    "input_tokens": 90,
+    "output_tokens": 36,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0,
+    "error": null
+   }
+  ]
+ }
+}

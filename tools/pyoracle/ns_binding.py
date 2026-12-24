@@ -54,9 +54,8 @@ def _binding_app():
     app.state.resolve_bank_alias = None
     app.state.refuse_knowledge_bank = None
     for index, ctx in enumerate(fr.iter_route_contexts(app.routes)):
-        r = ctx.original_route
-        if isinstance(r, fr.APIRoute):
-            r.dependant.call = _reached(index, _param_names(r.dependant))
+        if isinstance(ctx.original_route, fr.APIRoute):
+            ctx.dependant.call = _reached(index, _param_names(ctx.dependant))
     _STATE["app"], _STATE["loop"] = app, asyncio.new_event_loop()
     return _STATE["app"], _STATE["loop"]
 

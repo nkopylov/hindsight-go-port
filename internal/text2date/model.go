@@ -168,8 +168,8 @@ func (p *Parser) fold(norms map[string][2][]float32) {
 }
 
 // apply is x @ W + b for rows of x.
-func (l *linear) apply(x []float32, rows int) []float32 {
-	out := make([]float32, rows*l.outN)
+func (l *linear) apply(m *arena, x []float32, rows int) []float32 {
+	out := m.take(rows * l.outN)
 	matmul(out, x, rows, &l.w)
 	for t := range rows {
 		o := out[t*l.outN : (t+1)*l.outN]
@@ -181,8 +181,8 @@ func (l *linear) apply(x []float32, rows int) []float32 {
 }
 
 // residual is (x + y @ W) + b, the order runtime.py writes it in.
-func (l *linear) residual(x, y []float32, rows int) {
-	m := make([]float32, rows*l.outN)
+func (l *linear) residual(a *arena, x, y []float32, rows int) {
+	m := a.take(rows * l.outN)
 	matmul(m, y, rows, &l.w)
 	for t := range rows {
 		xr, mr := x[t*l.outN:(t+1)*l.outN], m[t*l.outN:(t+1)*l.outN]
@@ -229,9 +229,8 @@ func pairwiseSum(a []float32) float32 {
 }
 
 // norm is runtime._norm on each row: LayerNorm without scale and shift.
-func norm(x []float32, rows, d int) []float32 {
-	out := make([]float32, len(x))
-	sq := make([]float32, d)
+func norm(m *arena, x []float32, rows, d int) []float32 {
+	out, sq := m.take(len(x)), m.take(d)
 	eps := float32(1e-5)
 	for t := range rows {
 		xr, o := x[t*d:(t+1)*d], out[t*d:(t+1)*d]
@@ -266,12 +265,12 @@ func softmaxRow(a []float32) {
 }
 
 // attnQKV is runtime._attn_qkv: self-attention over all t rows from the fused q|k|v projection.
-func (p *Parser) attnQKV(qkv []float32, t int) []float32 {
+func (p *Parser) attnQKV(m *arena, qkv []float32, t int) []float32 {
 	d, h := p.d, p.heads
 	hd := d / h
-	out := make([]float32, t*d)
-	q, o, a := make([]float32, t*hd), make([]float32, t*hd), make([]float32, t*t)
-	keys, vals := newPanels(hd, t), newPanels(t, hd)
+	out := m.take(t * d)
+	q, o, a := m.take(t*hd), m.take(t*hd), m.take(t*t)
+	keys, vals := m.panels(hd, t), m.panels(t, hd)
 	for head := range h {
 		for i := range t {
 			row := qkv[i*3*d+head*hd:]
@@ -295,11 +294,10 @@ func (p *Parser) attnQKV(qkv []float32, t int) []float32 {
 
 // attn1 is runtime._attn1: one query row against s cached keys and values, laid out row-major as
 // (s, d) each, heads side by side.
-func (p *Parser) attn1(q, keys, vals []float32, s int) []float32 {
+func (p *Parser) attn1(mem *arena, q, keys, vals []float32, s int) []float32 {
 	d, h := p.d, p.heads
 	hd := d / h
-	out := make([]float32, d)
-	e := make([]float32, s)
+	out, e := mem.take(d), mem.take(s)
 	for head := range h {
 		qh := q[head*hd : head*hd+hd]
 		m := float32(math.Inf(-1))
@@ -329,10 +327,10 @@ func (p *Parser) attn1(q, keys, vals []float32, s int) []float32 {
 }
 
 // conv is runtime._conv: Conv1d over time with padding k//2 and the given stride, then ReLU.
-func conv(l linear, x []float32, t, cin, k, stride int) ([]float32, int) {
+func conv(m *arena, l linear, x []float32, t, cin, k, stride int) ([]float32, int) {
 	pad := k / 2
 	n := (t + 2*pad - k + 1 + stride - 1) / stride
-	win := make([]float32, n*cin*k)
+	win := m.take(n * cin * k)
 	for r := range n {
 		row := win[r*cin*k : (r+1)*cin*k]
 		for c := range cin {
@@ -344,7 +342,7 @@ func conv(l linear, x []float32, t, cin, k, stride int) ([]float32, int) {
 			}
 		}
 	}
-	out := l.apply(win, n)
+	out := l.apply(m, win, n)
 	relu(out)
 	return out, n
 }
@@ -362,29 +360,32 @@ func (p *Parser) code(text string, margins *[]float32) (string, float64) {
 		bs = bs[:MaxBytes]
 	}
 	t, d := len(bs), p.d
-	x := make([]float32, t*p.embDim)
+	m := arenas.Get().(*arena)
+	defer m.free()
+	x := m.take(t * p.embDim)
 	for i, c := range bs {
 		copy(x[i*p.embDim:(i+1)*p.embDim], p.byteEmb[(int(c)+1)*p.embDim:])
 	}
-	x, t = conv(p.conv1, x, t, p.embDim, p.k1, 1)
-	x, t = conv(p.conv2, x, t, p.conv1.outN, p.k2, p.stride)
+	x, t = conv(m, p.conv1, x, t, p.embDim, p.k1, 1)
+	x, t = conv(m, p.conv2, x, t, p.conv1.outN, p.k2, p.stride)
 	for i := range x {
 		x[i] += p.encPos[i]
 	}
 	for i := range p.enc {
-		l := &p.enc[i]
-		att := p.attnQKV(l.qkv.apply(norm(x, t, d), t), t)
-		l.o.residual(x, att, t)
-		y := l.f1.apply(norm(x, t, d), t)
+		l, mark := &p.enc[i], m.off
+		att := p.attnQKV(m, l.qkv.apply(m, norm(m, x, t, d), t), t)
+		l.o.residual(m, x, att, t)
+		y := l.f1.apply(m, norm(m, x, t, d), t)
 		relu(y)
-		l.f2.residual(x, y, t)
+		l.f2.residual(m, x, y, t)
+		m.release(mark)
 	}
-	mem := norm(x, t, d)
+	mem := norm(m, x, t, d)
 	type cross struct{ k, v []float32 }
 	crosses := make([]cross, len(p.dec))
 	for i := range p.dec {
-		kv := p.dec[i].kv.apply(mem, t)
-		c := cross{k: make([]float32, t*d), v: make([]float32, t*d)}
+		kv := p.dec[i].kv.apply(m, mem, t)
+		c := cross{k: m.take(t * d), v: m.take(t * d)}
 		for r := range t {
 			copy(c.k[r*d:(r+1)*d], kv[r*2*d:r*2*d+d])
 			copy(c.v[r*d:(r+1)*d], kv[r*2*d+d:(r+1)*2*d])
@@ -394,29 +395,31 @@ func (p *Parser) code(text string, margins *[]float32) (string, float64) {
 	selfK := make([][]float32, len(p.dec))
 	selfV := make([][]float32, len(p.dec))
 	for i := range p.dec {
-		selfK[i] = make([]float32, MaxOut*d)
-		selfV[i] = make([]float32, MaxOut*d)
+		selfK[i] = m.take(MaxOut * d)
+		selfV[i] = m.take(MaxOut * d)
 	}
 	var out []int
 	tok, low := tokBOS, 1.0
-	y := make([]float32, d)
+	y := m.take(d)
+	state := m.off
 	for step := range MaxOut {
+		m.release(state)
 		for j := range y {
 			y[j] = p.tokEmb[tok*d+j] + p.decPos[step*d+j]
 		}
 		for i := range p.dec {
 			l := &p.dec[i]
-			qkv := l.qkv.apply(norm(y, 1, d), 1)
+			qkv := l.qkv.apply(m, norm(m, y, 1, d), 1)
 			copy(selfK[i][step*d:(step+1)*d], qkv[d:2*d])
 			copy(selfV[i][step*d:(step+1)*d], qkv[2*d:])
-			l.o.residual(y, p.attn1(qkv[:d], selfK[i], selfV[i], step+1), 1)
-			q := l.q.apply(norm(y, 1, d), 1)
-			l.o2.residual(y, p.attn1(q, crosses[i].k, crosses[i].v, t), 1)
-			z := l.f1.apply(norm(y, 1, d), 1)
+			l.o.residual(m, y, p.attn1(m, qkv[:d], selfK[i], selfV[i], step+1), 1)
+			q := l.q.apply(m, norm(m, y, 1, d), 1)
+			l.o2.residual(m, y, p.attn1(m, q, crosses[i].k, crosses[i].v, t), 1)
+			z := l.f1.apply(m, norm(m, y, 1, d), 1)
 			relu(z)
-			l.f2.residual(y, z, 1)
+			l.f2.residual(m, y, z, 1)
 		}
-		logits := p.tokOut.apply(norm(y, 1, d), 1)
+		logits := p.tokOut.apply(m, norm(m, y, 1, d), 1)
 		tok = 0
 		for j, v := range logits {
 			if v > logits[tok] {

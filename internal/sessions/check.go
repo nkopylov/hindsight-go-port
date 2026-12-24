@@ -67,8 +67,9 @@ func overlaps(a, b []string) bool {
 // traceSteps is _trace_steps: reflect's searches and model calls, in the order they started.
 func traceSteps(r *reflect.ReflectResult) []apiresp.TraceStep {
 	type step struct {
-		at int64
-		s  apiresp.TraceStep
+		at  int64
+		seq int
+		s   apiresp.TraceStep
 	}
 	var steps []step
 	for _, t := range r.ToolTrace {
@@ -84,7 +85,7 @@ func traceSteps(r *reflect.ReflectResult) []apiresp.TraceStep {
 		if q, ok := get(t.Input, "query").(string); ok {
 			query = pyfmt.Slice(q, 0, 200)
 		}
-		steps = append(steps, step{t.StartedAtMS, apiresp.TraceStep{Kind: t.Tool, Ms: int(t.DurationMS), Detail: fmt.Sprintf("%s -> %d found", query, found)}})
+		steps = append(steps, step{t.StartedAtMS, t.Seq, apiresp.TraceStep{Kind: t.Tool, Ms: int(t.DurationMS), Detail: fmt.Sprintf("%s -> %d found", query, found)}})
 	}
 	for _, c := range r.LLMTrace {
 		t := apiresp.TraceStep{Kind: c.Scope, Ms: int(c.DurationMS)}
@@ -92,9 +93,9 @@ func traceSteps(r *reflect.ReflectResult) []apiresp.TraceStep {
 			in, out := int(c.InputTokens), int(c.OutputTokens)
 			t.InputTokens, t.OutputTokens = &in, &out
 		}
-		steps = append(steps, step{c.StartedAtMS, t})
+		steps = append(steps, step{c.StartedAtMS, c.Seq, t})
 	}
-	slices.SortStableFunc(steps, func(a, b step) int { return cmp.Compare(a.at, b.at) })
+	slices.SortStableFunc(steps, func(a, b step) int { return cmp.Or(cmp.Compare(a.at, b.at), cmp.Compare(a.seq, b.seq)) })
 	out := make([]apiresp.TraceStep, len(steps))
 	for i, s := range steps {
 		out[i] = s.s

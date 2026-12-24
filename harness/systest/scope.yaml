@@ -1,4 +1,4 @@
-# Scope of the system tests on the Go server (plan phase 5, P5.31; gate G5.6): every element the v1.3.3 suite collects.
+# Scope of the system tests on the Go server (plan phase 5, P5.31; gate G5.6): every element the v1.4.1 suite collects.
 # An out_of_scope element names its row in docs/deviations.md. Frozen by scope.lock before the first full Go run: an element
 # moves to out_of_scope only with a new deviation row. Read by tools/systestcmp.
 "tests/test_01_retain_and_recall.py::test_a_retained_memory_comes_back_from_recall": in_scope
@@ -46,37 +46,37 @@
 "tests/test_10_documents.py::test_the_listing_search_matches_the_text_and_says_where": in_scope
 "tests/test_10_documents.py::test_a_cursor_walk_reads_every_document_once_with_the_first_total": in_scope
 "tests/test_10_documents.py::test_the_listing_takes_the_same_tag_tree_as_recall": in_scope
-"tests/test_110_knowledge_banks.py::test_a_sync_ingest_returns_once_every_document_is_searchable": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_110_knowledge_banks.py::test_an_async_ingest_is_one_operation_the_worker_finishes_even_split_into_children": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_110_knowledge_banks.py::test_a_text_hit_comes_back_with_the_passages_around_it_as_the_budget_allows": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_110_knowledge_banks.py::test_a_traced_search_explains_its_words_its_candidates_and_how_the_budget_filled": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_110_knowledge_banks.py::test_reingesting_skips_what_is_unchanged_and_replaces_what_is_not": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_110_knowledge_banks.py::test_a_banks_own_passage_size_splits_what_it_ingests_and_a_reset_puts_the_servers_back": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_110_knowledge_banks.py::test_one_bad_document_fails_alone": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_110_knowledge_banks.py::test_one_document_twice_in_a_request_is_refused_before_anything_is_stored": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_110_knowledge_banks.py::test_files_are_ingested_and_served_back": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_110_knowledge_banks.py::test_a_file_that_fails_for_good_is_dropped_and_uploading_it_again_starts_over": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_110_knowledge_banks.py::test_deleting_a_document_removes_it_from_search": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_110_knowledge_banks.py::test_a_document_with_a_path_like_id_can_be_read_downloaded_and_deleted": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_111_knowledge_bank_in_reflect.py::test_reflect_hands_the_model_the_linked_documents_as_the_authority": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_111_knowledge_bank_in_reflect.py::test_recall_never_returns_the_linked_documents": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_111_knowledge_bank_in_reflect.py::test_unlinking_takes_the_documents_out_of_reflect": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_111_knowledge_bank_in_reflect.py::test_a_deleted_linked_bank_is_skipped_not_an_error": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_111_knowledge_bank_in_reflect.py::test_reflect_reads_each_hit_with_its_neighbours_from_every_linked_bank": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_111_knowledge_bank_in_reflect.py::test_a_tagged_reflect_reads_only_the_linked_documents_its_tags_allow": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_111_knowledge_bank_in_reflect.py::test_the_banks_media_types_limit_what_reflect_reads": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_112_knowledge_and_memory_banks_stay_apart.py::test_the_two_kinds_of_bank_refuse_each_others_api": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_113_knowledge_search_reranked.py::test_the_rerankers_order_reaches_the_client_and_a_page_goes_with_its_picture": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_113_knowledge_search_reranked.py::test_a_search_can_skip_the_reranker": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_113_knowledge_search_reranked.py::test_a_server_can_make_the_reranker_opt_in": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_113_knowledge_search_reranked.py::test_an_agents_mcp_search_asks_for_the_rerank_like_an_http_search": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
+"tests/test_110_knowledge_banks.py::test_a_sync_ingest_returns_once_every_document_is_searchable": in_scope
+"tests/test_110_knowledge_banks.py::test_an_async_ingest_is_one_operation_the_worker_finishes_even_split_into_children": in_scope
+"tests/test_110_knowledge_banks.py::test_a_text_hit_comes_back_with_the_passages_around_it_as_the_budget_allows": in_scope
+"tests/test_110_knowledge_banks.py::test_a_traced_search_explains_its_words_its_candidates_and_how_the_budget_filled": in_scope
+"tests/test_110_knowledge_banks.py::test_reingesting_skips_what_is_unchanged_and_replaces_what_is_not": in_scope
+"tests/test_110_knowledge_banks.py::test_a_banks_own_passage_size_splits_what_it_ingests_and_a_reset_puts_the_servers_back": in_scope
+"tests/test_110_knowledge_banks.py::test_one_bad_document_fails_alone": in_scope
+"tests/test_110_knowledge_banks.py::test_one_document_twice_in_a_request_is_refused_before_anything_is_stored": in_scope
+"tests/test_110_knowledge_banks.py::test_files_are_ingested_and_served_back": in_scope
+"tests/test_110_knowledge_banks.py::test_a_file_that_fails_for_good_is_dropped_and_uploading_it_again_starts_over": in_scope
+"tests/test_110_knowledge_banks.py::test_deleting_a_document_removes_it_from_search": in_scope
+"tests/test_110_knowledge_banks.py::test_a_document_with_a_path_like_id_can_be_read_downloaded_and_deleted": in_scope
+"tests/test_111_knowledge_bank_in_reflect.py::test_reflect_hands_the_model_the_linked_documents_as_the_authority": in_scope
+"tests/test_111_knowledge_bank_in_reflect.py::test_recall_never_returns_the_linked_documents": in_scope
+"tests/test_111_knowledge_bank_in_reflect.py::test_unlinking_takes_the_documents_out_of_reflect": in_scope
+"tests/test_111_knowledge_bank_in_reflect.py::test_a_deleted_linked_bank_is_skipped_not_an_error": in_scope
+"tests/test_111_knowledge_bank_in_reflect.py::test_reflect_reads_each_hit_with_its_neighbours_from_every_linked_bank": in_scope
+"tests/test_111_knowledge_bank_in_reflect.py::test_a_tagged_reflect_reads_only_the_linked_documents_its_tags_allow": in_scope
+"tests/test_111_knowledge_bank_in_reflect.py::test_the_banks_media_types_limit_what_reflect_reads": in_scope
+"tests/test_112_knowledge_and_memory_banks_stay_apart.py::test_the_two_kinds_of_bank_refuse_each_others_api": in_scope
+"tests/test_113_knowledge_search_reranked.py::test_the_rerankers_order_reaches_the_client_and_a_page_goes_with_its_picture": in_scope
+"tests/test_113_knowledge_search_reranked.py::test_a_search_can_skip_the_reranker": in_scope
+"tests/test_113_knowledge_search_reranked.py::test_a_server_can_make_the_reranker_opt_in": in_scope
+"tests/test_113_knowledge_search_reranked.py::test_an_agents_mcp_search_asks_for_the_rerank_like_an_http_search": in_scope
 "tests/test_114_mcp_server_instructions.py::test_a_connecting_client_receives_the_banks_instructions": in_scope
 "tests/test_114_mcp_server_instructions.py::test_a_bank_without_instructions_sends_none": in_scope
 "tests/test_114_mcp_server_instructions.py::test_the_multi_bank_endpoint_does_not_speak_for_one_bank": in_scope
 "tests/test_114_mcp_server_instructions.py::test_an_oversized_text_is_refused_and_the_old_one_stays": in_scope
-"tests/test_115_knowledge_bank_over_mcp.py::test_an_agent_on_the_banks_endpoint_gets_only_knowledge_tools": {out_of_scope: H-11, reason: "knowledge banks over MCP (D9)"}
+"tests/test_115_knowledge_bank_over_mcp.py::test_an_agent_on_the_banks_endpoint_gets_only_knowledge_tools": in_scope
 "tests/test_115_knowledge_bank_over_mcp.py::test_a_memory_banks_endpoint_has_no_knowledge_tools": in_scope
-"tests/test_115_knowledge_bank_over_mcp.py::test_http_and_mcp_read_and_write_the_same_documents": {out_of_scope: H-11, reason: "knowledge banks over MCP (D9)"}
+"tests/test_115_knowledge_bank_over_mcp.py::test_http_and_mcp_read_and_write_the_same_documents": in_scope
 "tests/test_115_retried_replace_keeps_the_newer_version.py::test_a_retried_older_replace_leaves_the_newer_version_in_place": in_scope
 "tests/test_116_a_blocked_retain_fails_once.py::test_a_blocked_retain_answers_422": in_scope
 "tests/test_116_a_blocked_retain_fails_once.py::test_a_blocked_async_retain_fails_without_a_retry": in_scope
@@ -86,8 +86,8 @@
 "tests/test_116_page_unsays_a_deleted_memory.py::test_a_failed_new_facts_edit_keeps_the_page_and_the_next_refresh_does_both": in_scope
 "tests/test_117_an_oversized_page_is_trimmed.py::test_an_oversized_limit_returns_one_full_page_and_the_rest_is_reachable": in_scope
 "tests/test_118_an_operation_says_when_it_ran.py::test_an_async_retain_says_when_it_ran": in_scope
-"tests/test_118_an_operation_says_when_it_ran.py::test_an_async_ingest_lists_once_and_says_when_it_ran": {out_of_scope: DV-04, reason: "knowledge banks (D9)"}
-"tests/test_119_model_calls_join_the_callers_trace.py::test_model_calls_are_found_by_the_callers_trace": {out_of_scope: DV-L5A, reason: "OpenTelemetry tracing (D9)"}
+"tests/test_118_an_operation_says_when_it_ran.py::test_an_async_ingest_lists_once_and_says_when_it_ran": in_scope
+"tests/test_119_model_calls_join_the_callers_trace.py::test_model_calls_are_found_by_the_callers_trace": in_scope
 "tests/test_11_replace_document.py::test_the_starting_point": in_scope
 "tests/test_11_replace_document.py::test_a_replaced_fact_is_gone_and_its_successor_is_present": in_scope
 "tests/test_11_replace_document.py::test_the_document_text_is_replaced_too": in_scope
@@ -102,7 +102,7 @@
 "tests/test_122_a_folder_first_bank_gets_the_default_template.py::test_a_folder_first_bank_gets_the_default_template": in_scope
 "tests/test_122_a_wordless_query_finds_nothing.py::test_a_wordless_query_finds_nothing": in_scope
 "tests/test_122_mcp_recall_sends_each_context_once.py::test_an_agent_reads_each_context_once": in_scope
-"tests/test_123_an_unusable_page_edit_fails_over.py::test_an_edit_that_misses_the_page_is_answered_by_the_next_member": {out_of_scope: DV-19, reason: "multi-LLM chain (D9)"}
+"tests/test_123_an_unusable_page_edit_fails_over.py::test_an_edit_that_misses_the_page_is_answered_by_the_next_member": in_scope
 "tests/test_124_cited_memories_reopen_by_id.py::test_cited_memories_reopen_in_one_request": in_scope
 "tests/test_125_a_retried_append_keeps_its_place.py::test_a_retried_append_lands_before_the_turn_sent_after_it": in_scope
 "tests/test_125_an_agent_manages_a_document_over_mcp.py::test_an_agent_manages_a_document_over_mcp": in_scope
@@ -119,6 +119,13 @@
 "tests/test_128_scan_chunking_reads_each_task_whole.py::test_the_conversation_is_stored_as_sent_in_one_chunk": in_scope
 "tests/test_128_scan_chunking_reads_each_task_whole.py::test_prose_on_the_same_bank_is_chunked_by_size": in_scope
 "tests/test_128_scan_chunking_reads_each_task_whole.py::test_each_task_and_prose_chunk_is_one_stored_fact": in_scope
+"tests/test_129_a_scan_append_reads_the_new_turns_with_the_ones_they_go_back_to.py::test_only_the_new_turn_is_extracted_and_nothing_is_split_again": in_scope
+"tests/test_129_a_scan_append_reads_the_new_turns_with_the_ones_they_go_back_to.py::test_the_pick_call_reads_the_earlier_outline_and_the_new_turn": in_scope
+"tests/test_129_a_scan_append_reads_the_new_turns_with_the_ones_they_go_back_to.py::test_the_picked_turns_and_only_those_reach_the_new_turns_extraction": in_scope
+"tests/test_129_a_scan_append_reads_the_new_turns_with_the_ones_they_go_back_to.py::test_the_stored_chunk_and_its_facts_are_kept": in_scope
+"tests/test_130_a_long_text_without_a_document_id_is_one_document.py::test_a_long_text_without_a_document_id_is_one_document[False]": in_scope
+"tests/test_130_a_long_text_without_a_document_id_is_one_document.py::test_a_long_text_without_a_document_id_is_one_document[True]": in_scope
+"tests/test_130_any_label_key_survives_retain.py::test_a_label_key_the_schema_builder_refused_still_tags_its_facts": in_scope
 "tests/test_12_append_document.py::test_the_earlier_turn_survives_the_later_one": in_scope
 "tests/test_12_append_document.py::test_the_document_accumulates_the_text": in_scope
 "tests/test_12_append_document.py::test_appending_the_same_turn_twice_does_not_duplicate_the_fact": in_scope
@@ -353,6 +360,7 @@
 "tests/test_47_live_session.py::test_thoughts_without_a_document_check_the_bank_and_save_nothing": in_scope
 "tests/test_47_live_session.py::test_a_replayed_conversation_is_remembered_at_its_own_date": in_scope
 "tests/test_47_live_session.py::test_a_clients_thought_query_is_asked_at_every_check": in_scope
+"tests/test_47_live_session.py::test_sessions_are_independent_and_each_check_links_to_its_model_calls": in_scope
 "tests/test_47_reflect_abstain.py::test_a_reflect_that_finds_nothing_comes_back_empty": {out_of_scope: P3-D8, reason: "the server starts with RERANKER_PROVIDER=typesafe and reflect asks a decision model (plan P5-D11)"}
 "tests/test_47_reflect_abstain.py::test_a_reflect_that_finds_the_decision_answers_with_its_memories": {out_of_scope: P3-D8, reason: "the server starts with RERANKER_PROVIDER=typesafe and reflect asks a decision model (plan P5-D11)"}
 "tests/test_47_reflect_abstain.py::test_without_abstain_the_same_request_answers": {out_of_scope: P3-D8, reason: "the server starts with RERANKER_PROVIDER=typesafe and reflect asks a decision model (plan P5-D11)"}
@@ -372,23 +380,23 @@
 "tests/test_50_banks_and_config.py::test_a_bank_id_at_the_byte_limit_is_accepted": in_scope
 "tests/test_50_banks_and_config.py::test_reflect_default_options_persist_and_are_validated": in_scope
 "tests/test_51_client_contract.py::test_every_convenience_method_has_an_async_variant": in_scope
-"tests/test_52_transfer.py::test_the_facts_arrive": {out_of_scope: DV-04, reason: "document and bank transfer, clone (D9)"}
-"tests/test_52_transfer.py::test_the_derived_layers_are_left_behind_unless_asked_for": {out_of_scope: DV-04, reason: "document and bank transfer, clone (D9)"}
-"tests/test_52_transfer.py::test_observations_come_across_when_requested": {out_of_scope: DV-04, reason: "document and bank transfer, clone (D9)"}
-"tests/test_52_transfer.py::test_an_imported_observation_still_points_at_its_evidence": {out_of_scope: DV-04, reason: "document and bank transfer, clone (D9)"}
-"tests/test_52_transfer.py::test_pages_come_across_when_requested": {out_of_scope: DV-04, reason: "document and bank transfer, clone (D9)"}
-"tests/test_52_transfer.py::test_the_imported_bank_answers_recalls": {out_of_scope: DV-04, reason: "document and bank transfer, clone (D9)"}
-"tests/test_52_transfer.py::test_importing_does_not_touch_the_source": {out_of_scope: DV-04, reason: "document and bank transfer, clone (D9)"}
-"tests/test_52_transfer.py::test_an_imported_mental_model_still_points_at_its_evidence": {out_of_scope: DV-04, reason: "document and bank transfer, clone (D9)"}
-"tests/test_53_bank_transfer.py::test_a_copied_bank_holds_the_same_memories": {out_of_scope: DV-04, reason: "document and bank transfer, clone (D9)"}
-"tests/test_53_bank_transfer.py::test_a_copied_bank_keeps_its_directives": {out_of_scope: DV-04, reason: "document and bank transfer, clone (D9)"}
-"tests/test_53_bank_transfer.py::test_the_memories_can_be_copied_without_the_configuration": {out_of_scope: DV-04, reason: "document and bank transfer, clone (D9)"}
-"tests/test_53_bank_transfer.py::test_the_copy_and_the_original_evolve_apart": {out_of_scope: DV-04, reason: "document and bank transfer, clone (D9)"}
-"tests/test_53_bank_transfer.py::test_restoring_onto_an_existing_bank_is_refused": {out_of_scope: DV-04, reason: "document and bank transfer, clone (D9)"}
-"tests/test_53_bank_transfer.py::test_a_bank_can_be_cloned_in_one_call": {out_of_scope: DV-04, reason: "document and bank transfer, clone (D9)"}
-"tests/test_53_bank_transfer.py::test_a_clone_and_its_source_evolve_apart": {out_of_scope: DV-04, reason: "document and bank transfer, clone (D9)"}
-"tests/test_53_bank_transfer.py::test_a_clone_can_leave_the_configuration_behind": {out_of_scope: DV-04, reason: "document and bank transfer, clone (D9)"}
-"tests/test_53_bank_transfer.py::test_a_deleted_clone_can_be_cloned_again_under_the_same_id": {out_of_scope: DV-04, reason: "document and bank transfer, clone (D9)"}
+"tests/test_52_transfer.py::test_the_facts_arrive": in_scope
+"tests/test_52_transfer.py::test_the_derived_layers_are_left_behind_unless_asked_for": in_scope
+"tests/test_52_transfer.py::test_observations_come_across_when_requested": in_scope
+"tests/test_52_transfer.py::test_an_imported_observation_still_points_at_its_evidence": in_scope
+"tests/test_52_transfer.py::test_pages_come_across_when_requested": in_scope
+"tests/test_52_transfer.py::test_the_imported_bank_answers_recalls": in_scope
+"tests/test_52_transfer.py::test_importing_does_not_touch_the_source": in_scope
+"tests/test_52_transfer.py::test_an_imported_mental_model_still_points_at_its_evidence": in_scope
+"tests/test_53_bank_transfer.py::test_a_copied_bank_holds_the_same_memories": in_scope
+"tests/test_53_bank_transfer.py::test_a_copied_bank_keeps_its_directives": in_scope
+"tests/test_53_bank_transfer.py::test_the_memories_can_be_copied_without_the_configuration": in_scope
+"tests/test_53_bank_transfer.py::test_the_copy_and_the_original_evolve_apart": in_scope
+"tests/test_53_bank_transfer.py::test_restoring_onto_an_existing_bank_is_refused": in_scope
+"tests/test_53_bank_transfer.py::test_a_bank_can_be_cloned_in_one_call": in_scope
+"tests/test_53_bank_transfer.py::test_a_clone_and_its_source_evolve_apart": in_scope
+"tests/test_53_bank_transfer.py::test_a_clone_can_leave_the_configuration_behind": in_scope
+"tests/test_53_bank_transfer.py::test_a_deleted_clone_can_be_cloned_again_under_the_same_id": in_scope
 "tests/test_54_templates_and_preview.py::test_a_template_carries_the_settings_that_were_changed": in_scope
 "tests/test_54_templates_and_preview.py::test_a_template_leaves_untouched_settings_unset": in_scope
 "tests/test_54_templates_and_preview.py::test_a_template_applied_to_a_new_bank_reproduces_the_configuration": in_scope
@@ -408,10 +416,10 @@
 "tests/test_55_bank_aliases.py::test_the_new_id_cannot_be_claimed_by_a_second_bank": in_scope
 "tests/test_55_bank_aliases.py::test_the_bank_can_be_presented_under_the_new_id": in_scope
 "tests/test_55_bank_aliases.py::test_dropping_the_shown_alias_returns_the_bank_to_its_own_id": in_scope
-"tests/test_55_bank_aliases.py::test_a_clone_cannot_take_over_the_new_id": {out_of_scope: DV-04, reason: "document and bank transfer, clone (D9)"}
+"tests/test_55_bank_aliases.py::test_a_clone_cannot_take_over_the_new_id": in_scope
 "tests/test_55_bank_aliases.py::test_deleting_the_bank_frees_the_new_id_at_once": in_scope
 "tests/test_56_template_reapply.py::test_reapplying_an_unchanged_template_refreshes_nothing": in_scope
-"tests/test_57_reembed.py::test_reembed_moves_a_schema_to_a_new_model_while_servers_run": {out_of_scope: DV6-16, reason: "hindsight-admin reembed (D9)"}
+"tests/test_57_reembed.py::test_reembed_moves_a_schema_to_a_new_model_while_servers_run": in_scope
 "tests/test_58_stats_summary.py::test_the_summary_adds_up_the_window": in_scope
 "tests/test_58_stats_summary.py::test_a_window_before_the_activity_is_empty": in_scope
 "tests/test_58_stats_summary.py::test_a_window_longer_than_a_year_is_refused": in_scope
@@ -426,7 +434,7 @@
 "tests/test_62_operation_failures.py::test_a_failed_operation_can_be_retried_after_the_cause_is_fixed": in_scope
 "tests/test_62_operation_failures.py::test_a_batch_retain_reports_a_parent_over_its_items": in_scope
 "tests/test_62_operation_failures.py::test_the_parent_is_excluded_when_a_caller_asks_for_leaves_only": in_scope
-"tests/test_63_file_upload_failures.py::test_a_failed_extraction_is_traceable_to_its_upload": {out_of_scope: DV-04, reason: "attachments and file upload (D9)"}
+"tests/test_63_file_upload_failures.py::test_a_failed_extraction_is_traceable_to_its_upload": in_scope
 "tests/test_64_webhooks.py::test_a_delivery_reaches_the_endpoint": in_scope
 "tests/test_64_webhooks.py::test_the_payload_says_what_happened": in_scope
 "tests/test_64_webhooks.py::test_the_delivery_is_signed_with_the_shared_secret": in_scope
@@ -446,8 +454,8 @@
 "tests/test_65_provider_outages.py::test_a_failed_async_update_keeps_the_previous_version_until_its_retry": in_scope
 "tests/test_65_provider_outages.py::test_a_retain_deferred_to_a_quota_reset_runs_now_on_retry": in_scope
 "tests/test_65_provider_outages.py::test_a_retain_during_a_known_embeddings_outage_waits_without_paying_for_extraction": in_scope
-"tests/test_65c_logged_out_llm_failover.py::test_a_logged_out_primary_fails_over_to_the_next_member": {out_of_scope: DV-19, reason: "ChatGPT provider in a multi-LLM chain (D9)"}
-"tests/test_65d_unusable_reply_failover.py::test_a_schema_echo_is_answered_by_the_next_member": {out_of_scope: DV-19, reason: "multi-LLM chain (D9)"}
+"tests/test_65c_logged_out_llm_failover.py::test_a_logged_out_primary_fails_over_to_the_next_member": in_scope
+"tests/test_65d_unusable_reply_failover.py::test_a_schema_echo_is_answered_by_the_next_member": in_scope
 "tests/test_70_entities_and_graph.py::test_every_named_entity_is_recorded": in_scope
 "tests/test_70_entities_and_graph.py::test_an_entity_named_by_two_documents_is_one_entity": in_scope
 "tests/test_70_entities_and_graph.py::test_the_graph_reaches_a_fact_that_shares_no_words_with_the_query": in_scope
@@ -488,7 +496,7 @@
 "tests/test_75_delete_concurrency.py::test_tag_update_races_delete_of_another_observation_source": in_scope
 "tests/test_76_onnx_embeddings.py::test_real_onnx_memory_lifecycle[cpu]": {out_of_scope: DV-23, reason: "local ONNX embeddings (D9)"}
 "tests/test_77_onnx_reranker.py::test_recall_is_ranked_by_the_onnx_cross_encoder": {out_of_scope: P3-D8, reason: "local ONNX reranker (D9)"}
-"tests/test_78_split_embeddings.py::test_queries_embed_with_the_query_model_and_still_find_stored_facts": {out_of_scope: DV-19, reason: "separate query embeddings"}
+"tests/test_78_split_embeddings.py::test_queries_embed_with_the_query_model_and_still_find_stored_facts": in_scope
 "tests/test_80_bank_isolation.py::test_reading_a_shared_document_id_returns_only_this_banks_copy": in_scope
 "tests/test_80_bank_isolation.py::test_counting_does_not_include_the_neighbours_rows": in_scope
 "tests/test_80_bank_isolation.py::test_recall_never_crosses_the_boundary": in_scope
@@ -530,22 +538,22 @@
 "tests/test_92d_append_keeps_stored_chunks.py::test_the_append_sends_the_model_only_the_chunk_the_new_turn_joins": in_scope
 "tests/test_92d_append_keeps_stored_chunks.py::test_facts_of_untouched_chunks_survive_with_their_dates": in_scope
 "tests/test_92d_append_keeps_stored_chunks.py::test_the_re_cut_chunk_keeps_the_date_it_was_first_retained": in_scope
-"tests/test_93_attachments.py::test_the_image_is_sent_to_the_extraction_model": {out_of_scope: DV-04, reason: "attachments and file upload (D9)"}
-"tests/test_93_attachments.py::test_the_caption_and_the_image_arrive_together": {out_of_scope: DV-04, reason: "attachments and file upload (D9)"}
-"tests/test_93_attachments.py::test_the_attachment_is_stored_against_the_document": {out_of_scope: DV-04, reason: "attachments and file upload (D9)"}
-"tests/test_93_attachments.py::test_the_attachment_hangs_off_the_chunk_it_appeared_in": {out_of_scope: DV-04, reason: "attachments and file upload (D9)"}
-"tests/test_93_attachments.py::test_the_stored_image_is_byte_identical": {out_of_scope: DV-04, reason: "attachments and file upload (D9)"}
-"tests/test_93_attachments.py::test_a_shared_image_stays_fetchable_until_its_last_document_goes": {out_of_scope: DV-04, reason: "attachments and file upload (D9)"}
-"tests/test_93_attachments.py::test_re_retaining_without_the_image_retires_it": {out_of_scope: DV-04, reason: "attachments and file upload (D9)"}
-"tests/test_93_attachments.py::test_clearing_the_bank_retires_its_images": {out_of_scope: DV-04, reason: "attachments and file upload (D9)"}
-"tests/test_93_attachments.py::test_the_fact_drawn_from_the_image_is_recallable": {out_of_scope: DV-04, reason: "attachments and file upload (D9)"}
-"tests/test_93_attachments.py::test_dry_run_multimodal_extraction_via_client": {out_of_scope: DV-04, reason: "attachments and file upload (D9)"}
-"tests/test_93_attachments.py::test_every_document_in_one_batch_sends_its_own_image": {out_of_scope: DV-04, reason: "attachments and file upload (D9)"}
-"tests/test_93_attachments.py::test_each_document_keeps_the_image_it_arrived_with": {out_of_scope: DV-04, reason: "attachments and file upload (D9)"}
-"tests/test_93_attachments.py::test_both_facts_read_off_the_images_are_recallable": {out_of_scope: DV-04, reason: "attachments and file upload (D9)"}
-"tests/test_94_attachments_in_answers.py::test_a_recalled_observation_carries_the_screenshot_behind_it": {out_of_scope: DV-04, reason: "attachments and file upload (D9)"}
-"tests/test_94_attachments_in_answers.py::test_reflect_evidence_carries_the_screenshot_and_where_it_came_from": {out_of_scope: DV-04, reason: "attachments and file upload (D9)"}
-"tests/test_94_attachments_in_answers.py::test_a_page_carries_the_screenshot_its_evidence_came_from": {out_of_scope: DV-04, reason: "attachments and file upload (D9)"}
+"tests/test_93_attachments.py::test_the_image_is_sent_to_the_extraction_model": in_scope
+"tests/test_93_attachments.py::test_the_caption_and_the_image_arrive_together": in_scope
+"tests/test_93_attachments.py::test_the_attachment_is_stored_against_the_document": in_scope
+"tests/test_93_attachments.py::test_the_attachment_hangs_off_the_chunk_it_appeared_in": in_scope
+"tests/test_93_attachments.py::test_the_stored_image_is_byte_identical": in_scope
+"tests/test_93_attachments.py::test_a_shared_image_stays_fetchable_until_its_last_document_goes": in_scope
+"tests/test_93_attachments.py::test_re_retaining_without_the_image_retires_it": in_scope
+"tests/test_93_attachments.py::test_clearing_the_bank_retires_its_images": in_scope
+"tests/test_93_attachments.py::test_the_fact_drawn_from_the_image_is_recallable": in_scope
+"tests/test_93_attachments.py::test_dry_run_multimodal_extraction_via_client": in_scope
+"tests/test_93_attachments.py::test_every_document_in_one_batch_sends_its_own_image": in_scope
+"tests/test_93_attachments.py::test_each_document_keeps_the_image_it_arrived_with": in_scope
+"tests/test_93_attachments.py::test_both_facts_read_off_the_images_are_recallable": in_scope
+"tests/test_94_attachments_in_answers.py::test_a_recalled_observation_carries_the_screenshot_behind_it": in_scope
+"tests/test_94_attachments_in_answers.py::test_reflect_evidence_carries_the_screenshot_and_where_it_came_from": in_scope
+"tests/test_94_attachments_in_answers.py::test_a_page_carries_the_screenshot_its_evidence_came_from": in_scope
 "tests/test_95_model_call_traces.py::test_embedding_and_rerank_calls_are_in_request_history": in_scope
 "tests/test_95_model_call_traces.py::test_deleting_a_bank_deletes_its_request_history": in_scope
 "tests/test_95_model_call_traces.py::test_request_stats_split_by_model_and_operation": in_scope

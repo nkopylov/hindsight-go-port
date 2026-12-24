@@ -2,7 +2,8 @@
 // /v1/chat/completions answers retain fact extraction, consolidation and the startup probe with
 // schema-valid JSON built from the request content, /v1/messages answers the same requests made
 // through Anthropic's Messages API and /v1/models/{model}:generateContent those made through
-// Gemini's, and /v1/embeddings answers with the harness/devstub vectors. The same request always
+// Gemini's, /v1/responses and /model/{model}/converse do so for OpenAI's Responses API and Bedrock's
+// Converse, and /v1/embeddings answers with the harness/devstub vectors. The same request always
 // gets the same bytes; faults are injected by a [[fake-fault:...]] marker in a message, the
 // X-Fake-Fault header or a server-wide default.
 package fakellm
@@ -81,11 +82,15 @@ func (s *Server) logf(format string, args ...any) {
 	}
 }
 
-// Handler serves /v1/chat/completions, /v1/messages, /v1/models/{model}:generateContent and
-// /v1/embeddings (with or without the /v1 prefix).
+// Handler serves /v1/chat/completions, /v1/messages, /v1/responses, {any path}/models/{model}:generateContent,
+// /model/{model}/converse and /v1/embeddings (with or without the /v1 prefix).
 func (s *Server) Handler() http.Handler {
-	serve := http.HandlerFunc(s.serve)
-	messages, generate := Messages(serve), Generate(serve)
+	return allAPIs(http.HandlerFunc(s.serve))
+}
+
+// allAPIs routes every other API to its translation over chat.
+func allAPIs(chat http.Handler) http.Handler {
+	messages, generate, responses, converse := Messages(chat), Generate(chat), Responses(chat), Converse(chat)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		path := apiPath(r.URL.Path)
 		switch {
@@ -93,8 +98,12 @@ func (s *Server) Handler() http.Handler {
 			messages.ServeHTTP(w, r)
 		case r.Method == http.MethodPost && isGenerate(path):
 			generate.ServeHTTP(w, r)
+		case r.Method == http.MethodPost && path == "/responses":
+			responses.ServeHTTP(w, r)
+		case r.Method == http.MethodPost && isConverse(path):
+			converse.ServeHTTP(w, r)
 		default:
-			serve(w, r)
+			chat.ServeHTTP(w, r)
 		}
 	})
 }

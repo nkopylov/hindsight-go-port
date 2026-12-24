@@ -263,11 +263,8 @@ const (
 	vectorIndexLazyCeiling = 1_000_000_000
 )
 
-// inertExtensions are *_EXTENSION variables that are config fields or belong to features the port
-// keeps off (DV-04); they never load code in the port.
+// inertExtensions are *_EXTENSION variables that are config fields or are checked on their own.
 var inertExtensions = []string{"HINDSIGHT_API_VECTOR_EXTENSION", "HINDSIGHT_API_TEXT_SEARCH_EXTENSION", "HINDSIGHT_API_FILE_STORAGE_EXTENSION", "HINDSIGHT_API_KB_STORE_EXTENSION"}
-
-var sidePrefixes = []string{"HINDSIGHT_API_QUERY_EMBEDDINGS_", "HINDSIGHT_API_PASSAGE_EMBEDDINGS_", "HINDSIGHT_API_KB_TEXT_EMBEDDINGS_"}
 
 // checkSupported refuses settings that have no "off" equivalent the port can honour (DV-09, DV-19, DV-54, DV-55,
 // P5-DV-22).
@@ -285,9 +282,6 @@ func checkSupported(c *Config, environ []string) error {
 	if s.DatabaseBackend != "postgresql" {
 		return &UnsupportedError{Msg: fmt.Sprintf("HINDSIGHT_API_DATABASE_BACKEND=%s (only postgresql)", s.DatabaseBackend)}
 	}
-	if s.RetainBatchEnabled {
-		return &UnsupportedError{Msg: "HINDSIGHT_API_RETAIN_BATCH_ENABLED=true (no Batch API client)"}
-	}
 	if s.RetainEntityLookup != "trigram" {
 		return &UnsupportedError{Msg: fmt.Sprintf("HINDSIGHT_API_RETAIN_ENTITY_LOOKUP=%s (only trigram)", s.RetainEntityLookup)}
 	}
@@ -295,6 +289,14 @@ func checkSupported(c *Config, environ []string) error {
 		return &UnsupportedError{Msg: fmt.Sprintf("HINDSIGHT_API_RETAIN_MAX_CONCURRENT=%d (no retain could write; at least 1)", n)}
 	}
 	p := newParser(environ)
+	if s.EnableKB {
+		if s.KBStoreExtension != nil {
+			return &UnsupportedError{Msg: fmt.Sprintf("HINDSIGHT_API_KB_STORE_EXTENSION=%s (a Python class; knowledge banks are stored in Postgres only)", *s.KBStoreExtension)}
+		}
+		if raw := pyStrip(p.envOr(envKBIngestStrategies, "")); raw != "" && raw != "{}" {
+			return &UnsupportedError{Msg: "HINDSIGHT_API_KB_INGEST_STRATEGIES (ingestion strategies are Python classes)"}
+		}
+	}
 	if s.LLMProvider == "anthropic" && (s.LLMAPIKey == nil || *s.LLMAPIKey == "") && p.vars["ANTHROPIC_FEDERATION_RULE_ID"] != "" {
 		return &UnsupportedError{Msg: "ANTHROPIC_FEDERATION_RULE_ID (Workload Identity Federation; set HINDSIGHT_API_LLM_API_KEY)"}
 	}
@@ -305,11 +307,6 @@ func checkSupported(c *Config, environ []string) error {
 	slices.Sort(names)
 	for _, k := range names {
 		v := p.vars[k]
-		for _, prefix := range sidePrefixes {
-			if strings.HasPrefix(k, prefix) {
-				return &UnsupportedError{Msg: k + " (separate embeddings sides)"}
-			}
-		}
 		if !strings.HasPrefix(k, "HINDSIGHT_API_") || !strings.HasSuffix(k, "_EXTENSION") || v == "" || slices.Contains(inertExtensions, k) {
 			continue
 		}

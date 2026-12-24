@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"math"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -108,29 +109,25 @@ func TestFieldTables(t *testing.T) {
 	if conf != 70 {
 		t.Errorf("%d configurable fields, want 70", conf)
 	}
-	for _, name := range ForcedOff {
-		if _, ok := (&Config{}).Lookup(name); !ok {
-			t.Errorf("forced-off flag %s is not a field", name)
-		}
-	}
 }
 
-func TestLoadForcesFlagsOff(t *testing.T) {
-	c, err := Load([]string{"HINDSIGHT_API_ENABLE_KB=true", "HINDSIGHT_API_ENABLE_FILE_UPLOAD_API=true",
-		"HINDSIGHT_API_ENABLE_DOCUMENT_EXPORT_API=true", "HINDSIGHT_API_ENABLE_DOCUMENT_IMPORT_API=true", "HINDSIGHT_API_BASE_PATH=/hs"})
+func TestLoadFlags(t *testing.T) {
+	c, err := Load([]string{"HINDSIGHT_API_ENABLE_KB=true", "HINDSIGHT_API_BASE_PATH=/hs"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	s := c.Static
-	if s.EnableKB || s.EnableFileUploadAPI || s.EnableDocumentExportAPI || s.EnableDocumentImportAPI {
-		t.Errorf("a forced-off flag is on: %+v", []bool{s.EnableKB, s.EnableFileUploadAPI, s.EnableDocumentExportAPI, s.EnableDocumentImportAPI})
+	if !s.EnableKB {
+		t.Error("knowledge banks are off")
+	}
+	if !s.EnableFileUploadAPI || !s.EnableDocumentExportAPI || !s.EnableDocumentImportAPI {
+		t.Error("file upload, document export or import is off by default")
 	}
 	if s.BasePath != "/hs" {
 		t.Errorf("BasePath = %q", s.BasePath)
 	}
-	p, err := Parse([]string{"HINDSIGHT_API_ENABLE_KB=true"})
-	if err != nil || !p.Static.EnableKB {
-		t.Errorf("Parse keeps the env value: %v %v", err, p)
+	if c, err = Load([]string{"HINDSIGHT_API_ENABLE_KB=false"}); err != nil || c.Static.EnableKB {
+		t.Errorf("knowledge banks turned off: %v %v", err, c)
 	}
 }
 
@@ -141,10 +138,12 @@ func TestLoadRefusals(t *testing.T) {
 		{"HINDSIGHT_API_VECTOR_INDEX_MIN_ROWS=1000000000"},
 		{"HINDSIGHT_API_TENANT_EXTENSION=" + apiKeyTenantExtension},
 		{"HINDSIGHT_API_RERANKER_PROVIDER=flashrank", "HINDSIGHT_API_ENABLE_RERANKING=false"},
+		{"HINDSIGHT_API_KB_STORE_EXTENSION=a.b:C", "HINDSIGHT_API_ENABLE_KB=false"},
+		{"HINDSIGHT_API_KB_INGEST_STRATEGIES={}"},
 		{"HINDSIGHT_API_FILE_STORAGE_EXTENSION=x.y:Z"},
 		{"HINDSIGHT_API_OPERATION_VALIDATOR_EXTENSION="},
 		{"HINDSIGHT_API_EXTERNALLY_OWNED_ROUTINES= , "},
-		{"HINDSIGHT_API_DATABASE_BACKEND=PostgreSQL", "HINDSIGHT_API_RETAIN_BATCH_ENABLED=false", "HINDSIGHT_API_RETAIN_ENTITY_LOOKUP=trigram"},
+		{"HINDSIGHT_API_DATABASE_BACKEND=PostgreSQL", "HINDSIGHT_API_RETAIN_BATCH_ENABLED=true", "HINDSIGHT_API_RETAIN_ENTITY_LOOKUP=trigram"},
 	}
 	for _, env := range accepted {
 		if _, err := Load(env); err != nil {
@@ -157,11 +156,11 @@ func TestLoadRefusals(t *testing.T) {
 		{"HINDSIGHT_API_VECTOR_INDEX_MIN_ROWS=500"},
 		{"HINDSIGHT_API_MCP_EXTENSION=a.b:C"},
 		{"HINDSIGHT_API_EXTERNALLY_OWNED_ROUTINES=banks_needing_consolidation"},
-		{"HINDSIGHT_API_PASSAGE_EMBEDDINGS_PROVIDER=openai"},
+		{"HINDSIGHT_API_KB_STORE_EXTENSION=a.b:C"},
+		{`HINDSIGHT_API_KB_INGEST_STRATEGIES={"split": {".zip": "a.b:C"}}`},
 		{`HINDSIGHT_API_LLM_EXTRA_BODY={"t": Infinity}`},
 		{"HINDSIGHT_API_LLM_PROVIDER=anthropic", "ANTHROPIC_FEDERATION_RULE_ID=fdrl_1"},
 		{"HINDSIGHT_API_DATABASE_BACKEND=Oracle"},
-		{"HINDSIGHT_API_RETAIN_BATCH_ENABLED=true"},
 		{"HINDSIGHT_API_RETAIN_ENTITY_LOOKUP=full"},
 		{"HINDSIGHT_API_RETAIN_MAX_CONCURRENT=0"},
 	}
@@ -192,5 +191,24 @@ func TestValuesRendering(t *testing.T) {
 	}
 	if !slices.Contains(CustomFields, "llm_provider") {
 		t.Errorf("CustomFields lacks llm_provider: %v", CustomFields)
+	}
+}
+
+func TestKnowledgeSettings(t *testing.T) {
+	c, err := Load([]string{"HINDSIGHT_API_LLM_API_KEY=k", "HINDSIGHT_API_KB_DISABLED_MEDIA_TYPES=video, IMAGE,", "HINDSIGHT_API_KB_EMBEDDINGS_DIMENSIONS=512",
+		"HINDSIGHT_API_KB_TEXT_EMBEDDINGS_PROVIDER=tei", "HINDSIGHT_API_KB_TEXT_EMBEDDINGS_TEI_URL=http://unused"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := c.Static.KBDisabledMediaTypes; !slices.Equal(got, []string{"image", "video"}) || *c.Static.KBEmbeddingsDimensions != 512 {
+		t.Errorf("media types %v, dimensions %v", got, c.Static.KBEmbeddingsDimensions)
+	}
+	for env, want := range map[string]string{
+		"HINDSIGHT_API_KB_DISABLED_MEDIA_TYPES=pictures":   "unknown media types pictures",
+		"HINDSIGHT_API_KB_TEXT_EMBEDDINGS_NOT_A_SETTING=x": "Unknown kb_text embeddings variable",
+	} {
+		if _, err := Load([]string{"HINDSIGHT_API_LLM_API_KEY=k", env}); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("%s: %v", env, err)
+		}
 	}
 }

@@ -12,6 +12,32 @@ The steps:
 
 ## 1. Check before you start
 
+One command checks most of this section. It reads your settings and your database, changes nothing, and works while
+Hindsight runs. Start it with the environment of your server, in the directory you start the server from:
+
+```sh
+hindsight-api check-switch
+```
+
+For a service, use `--env-file` and `--working-dir` [as with `check-config`](#configuration). With Docker:
+
+```sh
+docker run --rm --network host --env-file hindsight.env ghcr.io/nkopylov/hindsight-go-port check-switch
+```
+
+Each line starts with one of these words:
+
+| Word | Meaning |
+|---|---|
+| `STOP` | the port would refuse to start, or tasks would fail. Solve it first |
+| `LOSE` | something you use is missing here: a setting, the embedder of your knowledge banks, or files outside Postgres |
+| `note` | worth knowing: a migration, or session turns that will be deleted |
+| `ok` | checked, nothing to do |
+
+It exits with 0 when you can switch and 1 when something says `STOP` or the database could not be read. It cannot see
+which routes and MCP tools your clients call, and it does not test your models or keys. The rest of this section
+explains what it looks at.
+
 ### Version and schema
 
 Find the schema revision of your database:
@@ -22,17 +48,17 @@ psql "$HINDSIGHT_API_DATABASE_URL" -c 'SELECT version_num FROM alembic_version'
 
 | Revision | Hindsight version | What this port does on start |
 |---|---|---|
-| `987888d4c7fa` | 1.3.3, 1.4.0 | uses it as it is |
-| `d4f8b2e6a1c9` | 1.3.1, 1.3.2 | migrates it to the schema of 1.3.3 and 1.4.0 |
-| `kbtok1a2b3c4` | 1.3.0 | migrates it to the schema of 1.3.3 and 1.4.0 (8 upstream migrations in one transaction) |
+| `987888d4c7fa` | 1.3.3 to 1.4.1 | uses it as it is |
+| `d4f8b2e6a1c9` | 1.3.1, 1.3.2 | migrates it to the schema of 1.3.3 to 1.4.1 |
+| `kbtok1a2b3c4` | 1.3.0 | migrates it to the schema of 1.3.3 to 1.4.1 (8 upstream migrations in one transaction) |
 | older | before 1.3.0 | refuses to start: run Hindsight 1.3.0 or later once on it first |
-| any other | after 1.4.0 | refuses to start ("which this server does not know"): wait for a port release that follows that version |
+| any other | after 1.4.1 | refuses to start ("which this server does not know"): wait for a port release that follows that version |
 
 **The migration is one-way.** Hindsight below 1.3.3 only warns about a schema it does not know and runs on it
 anyway, so do not point an older Hindsight at a migrated database. Port releases before v0.3.0 refuse it.
 
 **Coming from 1.4.0, check the retention of session turns.** Hindsight 1.4.0 never deletes them, because of a bug
-([#7781](https://github.com/hindsightai/hindsight/issues/7781)). The port deletes turns older than `HINDSIGHT_API_SESSION_RETENTION_DAYS` (7 by default) soon
+([#7781](https://github.com/hindsightai/hindsight/issues/7781), fixed in 1.4.1). The port deletes turns older than `HINDSIGHT_API_SESSION_RETENTION_DAYS` (7 by default) soon
 after it starts, as 1.3.3 did. Set it to `0` first to keep them.
 
 The port reads one schema, `public` unless `HINDSIGHT_API_DATABASE_SCHEMA` says otherwise. Custom tenant
@@ -58,8 +84,10 @@ psql "$HINDSIGHT_API_DATABASE_URL" -c "SELECT format_type(atttypid, atttypmod) F
 |---|---|
 | unset or `local` (the default: `BAAI/bge-small-en-v1.5`, 384 dimensions) | the same; nothing to set. This repo's compose file sets `openai` instead and has no volume for models: use its `local` profile (`tei` with the same model) there |
 | `local` with another `HINDSIGHT_API_EMBEDDINGS_LOCAL_MODEL` | the same for BERT models that use the first token, such as `BAAI/bge-base-en-v1.5`. Other models are refused at startup: use `tei` with [Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference) serving that model |
-| `openai`, `openrouter`, `tei` | the same, with the same model |
-| any other provider (`cohere`, `google`, `litellm`, ...) | not supported; stay on Hindsight |
+| `openai`, `openrouter`, `tei`, `cohere`, `google`, `zeroentropy`, `nvidia`, `litellm`, `requesty`, `hindsight` | the same, with the same model and settings. Those after `tei` were compared with recorded requests and not tried on the live services; see [Hosted embeddings and rerankers](getting-started.md#hosted-embeddings-and-rerankers) |
+| settings of their own for queries or stored texts (`HINDSIGHT_API_QUERY_EMBEDDINGS_*`, `HINDSIGHT_API_PASSAGE_EMBEDDINGS_*`) | the same. So are those of knowledge banks (`HINDSIGHT_API_KB_TEXT_EMBEDDINGS_*`) |
+| `openai-codex` | the same, with the login of the Codex CLI. Compared with recorded requests, not tried live |
+| `onnx`, `litellm-sdk` | not supported; stay on Hindsight |
 
 The port computes the default model's vectors itself. They differ from Hindsight's by at most 4e-7, and a database
 moves in both directions: in a test with 306 memories and 67 recalls, both servers gave the same results on one
@@ -74,15 +102,34 @@ TEI's vectors for the default model are very close to Hindsight's too: on 7 test
 
 - **Reranker.** The default, `local` (`hindsight-ai/hs-rerank-1`), works, on the CPU. Another local reranker is refused
   at startup unless it is built the same way; use `tei` for it. `rrf` (no model; a different ranking), `cohere`,
-  `siliconflow`, `openrouter` and `zeroentropy` work as in Hindsight. Any other reranker is accepted only with
+  `siliconflow`, `openrouter`, `zeroentropy`, `nvidia`, `google`, `alibaba`, `hindsight` and `litellm` work as in
+  Hindsight. `flashrank`, `onnx`, `jina-mlx`, `typesafe` and `litellm-sdk` are accepted only with
   `HINDSIGHT_API_ENABLE_RERANKING=false`.
 - **LLM provider.** These work: `openai`, `anthropic`, `gemini`, `openrouter`, `groq`, `ollama`, `ollama-cloud`,
-  `lmstudio`, `deepseek`, `minimax`, `volcano`, `requesty`, `zai`, `opencode-go`, `atlas`, `meta`, and `none` (no
-  LLM) and `mock`. Write them in lower case. These are refused at startup: `openai-responses`, `fireworks`,
-  `litellm`, `litellmrouter`, `bedrock`, `vertexai`, `llamacpp` (a model in the process), the subscription
-  providers (`claude-code`, `openai-codex`, `chatgpt`, `github-copilot`, `cursor`, `antigravity`, `nous`,
-  `xai-oauth`) and a provider class of your own (`package.module:ClassName`). For a llama.cpp server, or another
+  `lmstudio`, `deepseek`, `minimax`, `volcano`, `requesty`, `zai`, `opencode-go`, `atlas`, `meta`,
+  `openai-responses`, `fireworks`, `vertexai`, `bedrock`, the subscription providers below, and `none` (no LLM) and
+  `mock`. Write them in lower case.
+  These are refused at startup: `litellm`, `litellmrouter`, `llamacpp` (a model in the process) and a provider class of your own (`package.module:ClassName`). For a llama.cpp server, or another
   server with an OpenAI-compatible chat API, use `openai` with its URL.
+- **Subscription providers.** `openai-codex`, `chatgpt`, `xai-oauth` and `nous` use the logins you have: both programs
+  read and write the same files and respect each other's lock. `claude-code`, `cursor`, `antigravity` and
+  `github-copilot` start the vendor's program. Hindsight's Python package brings `claude` along; here you install it on
+  the server's `PATH`, and the Docker images contain none of these programs. None of the eight was tried with a real
+  account. [Set-up and risks](getting-started.md#subscriptions).
+- **`openai-responses`, `fireworks`, `vertexai` and `bedrock`** take the settings they take in Hindsight. They were
+  checked against recorded requests: the port sends what Hindsight sends and reads the same replies the same way.
+  They were not tried against the live services. Try yours before you switch.
+- **Vertex AI** signs in with the key file or Google's application default credentials. A login that needs a client
+  certificate (mTLS) does not work.
+- **Bedrock** needs no LiteLLM here, but sends the requests LiteLLM would send to the Converse API. The differences:
+  - every model goes through Converse. Hindsight sends some others through different Bedrock APIs, among them GPT-5.6
+    and later, Grok and a few old Claude names, so those may behave differently or not work;
+  - model names with another route in front (`invoke/`, `mantle/`, `agent/`, ...) are refused at startup;
+  - what a model accepts (temperature, reasoning, a native schema, the longest answer) comes from a table made from
+    LiteLLM 1.114.2. A newer model gets the behaviour of an unknown one until the port is updated;
+  - `HINDSIGHT_API_LLM_EXTRA_BODY` cannot set `aws_...` keys, `thinking`, `reasoning_effort`, `output_config`, `tools`,
+    `tool_choice` or `response_format`. Use the `AWS_...` variables and `HINDSIGHT_API_LLM_REASONING_EFFORT`;
+  - LiteLLM's own settings (`LITELLM_...`) have no effect.
 - **Ollama** works as in Hindsight: calls that need a JSON answer, and every call once `HINDSIGHT_API_LLM_OLLAMA_NUM_CTX`
   is set, go to its own API (`/api/chat`); images are not sent. Versions of the port before 0.4 used Ollama's
   OpenAI-compatible API for everything and ignored the context size. If you upgrade from one, expect the model to
@@ -90,40 +137,71 @@ TEI's vectors for the default model are very close to Hindsight's too: on 7 test
 - **A separate LLM for one operation** (`HINDSIGHT_API_RETAIN_LLM_PROVIDER`, `..._REFLECT_...`,
   `..._MENTAL_MODEL_REFRESH_...`, `..._CONSOLIDATION_...`) takes the same names. A provider that does not work here
   stops the startup before the database is touched, and the message names the variable.
+- **Several LLMs for one operation** (failover, round-robin, choice by metadata) work as in Hindsight, with the
+  providers that work here ([how to](getting-started.md#several-chat-models)).
 
 ### Features
 
 These are not ported; their routes answer 404, or what Hindsight answers with the feature switched off:
-knowledge banks; file upload, conversion and attachments; document and bank export, import and clone; LLM chains
-(failover between models); the decision model; Azure Entra sign-in; the Batch API; custom extensions (only the
+the decision model; Azure Entra sign-in; custom extensions (only the
 built-in API-key tenant, `ApiKeyTenantExtension`); Postgres extensions other than pgvector (`VECTOR_EXTENSION`,
-`TEXT_SEARCH_EXTENSION` other than the defaults); OpenTelemetry tracing; a read replica for recall; Oracle.
+`TEXT_SEARCH_EXTENSION` other than the defaults); a read replica for recall; Oracle.
 The full list is in [`deviations.md`](deviations.md), and each route's status in [`routes.tsv`](routes.tsv).
 
 Some of these are refused at startup, and [others are ignored with a warning](#settings-that-are-ignored).
 
-`hindsight-admin` has `backup`, `restore`, `worker-status`, `decommission-worker` and `decommission-workers`. For
-`rename-bank`, `repair-bank`, `reembed`, `export-bank`, `import-bank` and the others, use the one of Hindsight
-1.4.0.
-`/metrics` has the HTTP request series only: dashboards and alerts on operations, LLM calls and tokens, the
-database pool or the process find no data.
+`hindsight-admin` has `backup`, `restore`, `run-db-migration`, `repair-bank`, `repair-knowledge-bank`, `rename-bank`, `reembed`,
+`export-bank`, `import-bank`, `worker-status`, `decommission-worker` and `decommission-workers`, with the arguments, output and exit codes of
+Hindsight's. The differences are in
+[`reports/admin-commands.md`](reports/admin-commands.md).
 
-The worker runs 7 of Hindsight's 15 task types: `retain` (`batch_retain`), `graph_maintenance`, `consolidation`,
-`refresh_mental_model`, `webhook_delivery`, `session_sync` and `delete_documents`. A queued task of another type
-fails with `task type ... is not ported yet`. This query lists the ones waiting in your queue; it should return
-no row before you switch:
+`/metrics` and JSON logs keep the original's names and fields: see [Metrics and logs](#metrics-and-logs).
+
+The worker runs all of Hindsight's task types but one, `vector_index_maintenance` (vector indexes built on demand). A queued
+task of this type fails with `task type ... is not ported yet`. `check-switch` names the ones waiting in your queue, and so does this
+query; it should return no row before you switch:
 
 ```sql
 SELECT operation_type, status, count(*) FROM async_operations
 WHERE status IN ('pending', 'processing')
-  AND (operation_type NOT IN ('retain', 'graph_maintenance', 'consolidation', 'refresh_mental_model',
-                              'webhook_delivery', 'session_sync', 'delete_documents')
-       OR task_payload ? '_file_metadata')
+  AND operation_type = 'vector_index_maintenance'
 GROUP BY 1, 2;
 ```
 
 The web UI is Hindsight's own: it is in the port's all-in-one image, and a profile in its Compose file
 ([Web UI](getting-started.md#web-ui)).
+
+#### Knowledge banks
+
+They work with the embedder you already use, unless it is `local`, which is Hindsight's default: that model
+(EmbeddingGemma 2) runs only in Python. `check-switch` says so if you have such banks. The server starts anyway, your
+documents stay readable, and creating, filling or searching a knowledge bank answers 503. Choose
+[another embedder](getting-started.md#knowledge-banks), delete the banks and ingest the documents again, or stay on
+Hindsight.
+
+With the same embedder, both servers can fill and search the same bank: the same files gave the same passages, and the
+same searches the same order and scores. What differs:
+- audio and video are refused, and so are HEIC, AVIF, JPEG 2000, ICO and TIFF pictures with JPEG compression or CMYK;
+- the picture of a PDF page can differ slightly where the PDF does not contain its fonts;
+- ingestion strategies and stores of your own (`KB_INGEST_STRATEGIES`, `KB_STORE_EXTENSION`) are Python classes and are
+  refused at startup;
+- the reranker does not take an Azure Entra login instead of a key.
+
+#### Uploaded files
+
+`markitdown`, the converter Hindsight uses by default, is a Python library. The port has its own code for the same file
+types. `iris` and `llama_parse` work as in Hindsight; they were tried on a stand-in, not on the live services.
+
+| Files | Compared with markitdown |
+|---|---|
+| text, Markdown, CSV, JSON, XML, HTML, notebooks, EPUB, ZIP, mail (`.eml`) | the same |
+| Word (`.docx`), PowerPoint (`.pptx`), Excel (`.xlsx`, `.xls`) | the same, but for whole numbers of 20 digits and more in Excel |
+| PDF | the same words; spaces, line breaks, bullets and ligatures can differ |
+| pictures | read by the model, if `FILE_PARSER_MARKITDOWN_OCR_ENABLED` is on |
+| `.doc`, `.ppt`, `.msg`, audio | refused by both |
+
+A damaged PDF is refused here; Hindsight may store its source as text. The first PDF after a start takes about 1.5
+seconds longer and the server needs about 300 MB for a while: plan for that in a small container.
 
 ### Configuration
 
@@ -145,14 +223,55 @@ For a service, name its environment files and its working directory instead:
 `check-config --env-file /etc/hindsight.env --working-dir /srv/hindsight`. These files are read as systemd reads
 `EnvironmentFile=`: `KEY=VALUE` lines, and a line that starts with `export` is skipped.
 
-`check-config` prints the first setting it refuses, or `ok` after a warning for each setting that has no effect.
+`check-config` prints the settings it refuses, or `ok` after a warning for each setting that has no effect.
 
 These are refused, by `check-config` and at startup before the database is touched. Remove them:
 - `HINDSIGHT_API_DATABASE_BACKEND=oracle`: the port runs on Postgres only;
-- `HINDSIGHT_API_RETAIN_BATCH_ENABLED=true`: there is no Batch API client;
 - `HINDSIGHT_API_RETAIN_ENTITY_LOOKUP` other than `trigram`, the default;
 - `HINDSIGHT_API_TOKENIZER_ENCODING` other than `o200k_base`, the default, and `cl100k_base`;
-- `HINDSIGHT_API_RETAIN_MAX_CONCURRENT` below 1.
+- `HINDSIGHT_API_RETAIN_MAX_CONCURRENT` below 1;
+- `HINDSIGHT_API_KB_INGEST_STRATEGIES` and `HINDSIGHT_API_KB_STORE_EXTENSION`: they name Python classes.
+
+#### Metrics and logs
+
+`/metrics` of the server and of the worker has the series of Hindsight with the same names, labels and
+histogram buckets. Every metric in Hindsight's three Grafana dashboards is there. The settings
+`METRICS_INCLUDE_BANK_ID`, `METRICS_INCLUDE_TENANT`, `METRICS_BACKLOG_ENABLED`, `METRICS_WORKER_LABEL`,
+`RECALL_DIAGNOSTIC_PHASES` and `RECALL_PHASE_SAMPLE_EVERY` work as in Hindsight.
+
+These are missing:
+- `hindsight_event_loop_...`, `python_gc_...`, `python_info`: they describe the Python runtime;
+- the series of custom extensions, which the port does not have;
+- `hindsight_recall_phase_duration_seconds` for the phases `mw_and_routing`, `backend_acquisition` and
+  `hydrate_results`: the port has no such steps. `http_to_handler` still covers everything before the handler;
+- in `target_info`, the labels that describe the Python OpenTelemetry SDK.
+
+A few values mean something else in another runtime: `hindsight_process_threads` counts the operating system's
+threads, and memory and CPU are those of a smaller process, so check alert thresholds on them.
+
+If you upgrade from a version of the port before 0.5: the gauge of requests in progress was named
+`hindsight_http_requests_in_progress`. It is `hindsight_http_requests_in_progress_requests` now, as in Hindsight.
+
+With `LOG_FORMAT=json` every log line is a JSON object on stdout with `severity`, `message`, `timestamp`, `logger`
+and, inside a request, `tenant`; `LOG_JSON_FIELDS` picks some of them. Three differences:
+- the texts of the messages are the port's own;
+- `logger` names the port's part of the code, for example `hindsight_api.worker` instead of
+  `hindsight_api.worker.poller`;
+- there is no `exception` field: the error is in the message.
+
+As in Hindsight, the worker's few start and stop messages stay plain text on stdout, and so does the reason of a
+failed start on stderr. Without the setting, logs are text (`time=... level=... msg=...`) on stderr.
+
+#### Tracing, files in a bucket and the Batch API
+
+- **Tracing.** The `OTEL_...` settings work, over OTLP/HTTP as in Hindsight, with the same spans and attributes. What
+  differs is what names the software (`telemetry.sdk.*`, the user agent) and the stack trace of an error. The span of a
+  decision model does not exist, and `OTEL_PROPAGATORS` and span limits have no effect.
+- **S3, Google Cloud Storage and Azure.** A bucket or container is used as it is. As in Hindsight, changing `FILE_STORAGE_TYPE` does not move the files already
+  stored: they answer 404 afterwards. `check-switch` tries the bucket. Proxy and timeout variables of Hindsight's
+  storage library have no effect. For Azure, `AZURE_USE_AZURE_CLI` and `AZURE_USE_FABRIC_ENDPOINT` are refused at startup.
+- **Batch API.** Let running batch retains finish before you switch. The port does not take over a batch that Hindsight
+  has submitted: it submits those texts again, and you pay for them twice.
 
 #### Settings that are ignored
 
@@ -161,14 +280,13 @@ have set, except those with their default value or switched off. All start with 
 
 | Setting | What you lose |
 |---|---|
-| `LLM_1_...`, `LLM_2_...`, `LLM_STRATEGY`, and the same for one operation (`RETAIN_LLM_1_...`) | failover and load balancing: only the main LLM is called, and when it is down, calls fail |
+| `LLM_1_LITELLMROUTER_CONFIG`, and the same for other numbers and operations | nothing by itself: it belongs to a provider that does not work here. A chain with such a provider is refused at startup |
 | `DECISION_MODEL_...`, `RECALL_DECISION_MODEL_...` and the other operations | the decision model is never called |
 | `READ_DATABASE_URL`, `READ_DB_POOL_...` | recall reads from the main database |
 | `DATABASE_CONNECT_HOOK` | no rotating database password (IAM, Entra): the password in the URL is used |
-| `OTEL_...` | no traces |
-| `METRICS_...`, `RECALL_DIAGNOSTIC_PHASES`, `LOOP_LAG_...`, `LOOP_WATCHDOG_...`, `PROFILE` | no such metrics or diagnostics |
-| `LOG_FORMAT=json`, `LOG_JSON_FIELDS` | logs stay text (`time=... level=... msg=...`), on stderr |
-| `ENABLE_KB`, `KB_...`, `ENABLE_FILE_UPLOAD_API`, `FILE_...`, `VLM_...`, `ENABLE_DOCUMENT_EXPORT_API`, `ENABLE_DOCUMENT_IMPORT_API` | the features stay off |
+| `LOOP_LAG_...`, `LOOP_WATCHDOG_...`, `PROFILE` | no such diagnostics |
+| `KB_EMBEDDINGS_DEVICE`, `KB_WORKER_MEMORY_MB`, `KB_MAX_VIDEO_WORK_SECONDS` | nothing: they belong to Hindsight's local embedder and to video |
+| `FILE_STORAGE_EXTENSION` | files are kept where `FILE_STORAGE_TYPE` says |
 | `EMBEDDINGS_LOCAL_FORCE_CPU`, `..._TRUST_REMOTE_CODE`, `RERANKER_LOCAL_FP16`, `..._BUCKET_BATCHING`, `..._BATCH_SIZE`, `LOCAL_MODELS_SHARED` | local models always run on the CPU with the server's own code, without batches |
 | `EXTENSION_PASSTHROUGH_HEADERS`, `MIGRATION_ISOLATION`, `MIGRATION_CONCURRENCY` | nothing in the port uses them |
 
@@ -185,19 +303,23 @@ Two more, without a warning: an API key set to `azure-entra` is sent as it is, n
 
 ### Bugs of Hindsight that are fixed here
 
-These are reported and were still open upstream at 1.4.0. The port behaves differently on purpose:
+These are open upstream at 1.4.1; those with a number are reported. The port behaves differently on purpose:
 
 | In Hindsight | Here |
 |---|---|
-| A text over `HINDSIGHT_API_RETAIN_BATCH_TOKENS` (10,000 tokens) sent with `async: true` and no `document_id` loses most of its facts, and the operation still completes. Sent synchronously, it is stored as several documents ([#7782](https://github.com/hindsightai/hindsight/issues/7782)) | one document with all its facts |
 | A synchronous request with several documents, together over the same limit: later documents lose the stored text on `append` and keep outdated facts on replace ([#7776](https://github.com/hindsightai/hindsight/issues/7776)) | every document is updated as if it were sent alone |
 | When a reply of the model is too long and the text is split, causal links point at the wrong facts ([#7777](https://github.com/hindsightai/hindsight/issues/7777)) | they point at the right ones |
 | `retain.completed` is sent several times for one changed document, even if storing it then fails ([#7778](https://github.com/hindsightai/hindsight/issues/7778)) | sent once, when the document is stored |
-| Some `entity_labels` names (`_mood`, `model_config`) are accepted, and then every retain of the bank fails ([#7779](https://github.com/hindsightai/hindsight/issues/7779)) | the config update answers 400 and names the label |
 | One malformed entry in a consolidation reply rejects the whole reply and repeats the calls ([#7780](https://github.com/hindsightai/hindsight/issues/7780)) | only that entry is dropped |
-| 1.4.0 never deletes expired session turns, whatever `HINDSIGHT_API_SESSION_RETENTION_DAYS` says ([#7781](https://github.com/hindsightai/hindsight/issues/7781), reported by others) | they are deleted, as in 1.3.3 |
+| A failed operation has no end time, so the web UI shows a duration that keeps growing ([#7855](https://github.com/hindsightai/hindsight/issues/7855)) | the end time is set |
+| `hindsight-admin rename-bank` deletes the stored files of a knowledge bank ([#7807](https://github.com/hindsightai/hindsight/issues/7807)) | they move with the bank |
+| `hindsight-admin reembed`, killed at one point of a second run, later reports `already swapped` and keeps the old vectors ([#7856](https://github.com/hindsightai/hindsight/issues/7856)) | the next run embeds everything |
+| With `gemini-embedding-2` on Vertex AI, a knowledge bank fails on a document of more than one passage ([#7854](https://github.com/hindsightai/hindsight/issues/7854)) | every passage is sent on its own |
 
-Data that Hindsight already stored this way is not repaired. If you have sent long texts without a `document_id`,
+| With the Batch API, Hindsight remembers one batch per operation: a second document can get the facts of the first, a restart can lose facts of a long document, and a retry after a failed batch always fails | every batch is remembered by its texts |
+
+Data that Hindsight already stored this way is not repaired. Hindsight before 1.4.1 also lost most facts of a text over
+10,000 tokens sent with `async: true` and no `document_id` ([#7782](https://github.com/hindsightai/hindsight/issues/7782)). If you have sent long texts without a `document_id`,
 `POST /v1/default/banks/{bank_id}/documents/{document_id}/reprocess` extracts their facts again.
 
 ### Where your data lives
@@ -238,7 +360,7 @@ Your production database is not touched.
    ```
 
    With Docker, the same with `docker run --rm -p 8890:8888 --env-file hindsight.env -e HINDSIGHT_API_DATABASE_URL=...
-   -e HINDSIGHT_API_WORKER_ENABLED=false ghcr.io/nkopylov/hindsight-go-port:0.4.0`. If your database is below
+   -e HINDSIGHT_API_WORKER_ENABLED=false ghcr.io/nkopylov/hindsight-go-port:0.8.0`. If your database is below
    1.3.3, the log shows `Running upgrade ...` lines: the copy is now at 1.3.3.
 
 3. **Compare recall.** Put queries your agents ask in `queries.txt`, one per line, and compare the ids that each
@@ -269,12 +391,12 @@ If something differs and is not listed in [`deviations.md`](deviations.md), plea
 
 ### Running both on one database
 
-Hindsight 1.3.3 and the port can also share one live database (not tested with 1.4.0): both run workers on the same
+Hindsight 1.3.3 and the port can also share one live database (not tested with 1.4.0 and 1.4.1): both run workers on the same
 queue and claim tasks with `SKIP LOCKED`. Give the port `HINDSIGHT_GO_WORKER_CLAIM_PORTED_ONLY=true` and its own
 `HINDSIGHT_API_WORKER_ID`, so that it leaves the task types it does not run to Hindsight. `hsfront` (in the release
 archives) can sit in front of both: it sends each request to the port, and the routes you list with `-python-routes`
 straight to Hindsight. The one production deployment ran this way for nine days, with Hindsight 1.3.0 and earlier port
-releases, before it switched. Hindsight must be 1.4.0 or 1.3.3: an older version on the database the port migrated
+releases, before it switched. Hindsight must be 1.3.3 or later: an older version on the database the port migrated
 runs on a schema it was not written for. Hindsight caches bank settings for a while, so change them through one server
 or restart both.
 
@@ -307,7 +429,7 @@ If you run upstream's `external-pg` Compose file, change the `hindsight` service
 
 ```yaml
   hindsight:
-    image: ghcr.io/nkopylov/hindsight-go-port:0.4.0
+    image: ghcr.io/nkopylov/hindsight-go-port:0.8.0
     ports:
       - "8888:8888"          # for the UI on 9999, add the ui service of this repo's Compose file
     environment:
@@ -380,8 +502,8 @@ absolute path (or put it in `~/.local/bin/`). The production deployment runs thi
 
 - **The database was already at 1.3.3 or 1.4.0** (no `Running upgrade` lines in the port's first log): stop the port and
   start Hindsight again on the same database. What the port wrote is in the same tables and format.
-- **The port migrated the database** from 1.3.0–1.3.2: either upgrade Hindsight to 1.4.0 and start it on the
-  migrated database (the port's migrations produce the same schema as Hindsight 1.4.0's, which is checked by
+- **The port migrated the database** from 1.3.0–1.3.2: either upgrade Hindsight to 1.4.1 and start it on the
+  migrated database (the port's migrations produce the same schema as Hindsight 1.4.1's, which is checked by
   comparing the two catalogs), or restore the dump taken before the switch into an empty database and start your
   old version. A restore loses everything written after the dump.
 

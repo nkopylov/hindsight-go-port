@@ -29,8 +29,8 @@ const (
 // answer_ready, and done lists the text of every memory the searches returned, sorted, and cites
 // them all. Without it such a turn gets the minimal value of its schema, an empty answer.
 func (s *Server) WithReflect() http.Handler {
-	next := s.Handler()
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	next := http.HandlerFunc(s.serve)
+	return allAPIs(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost || !strings.HasSuffix(r.URL.Path, "/chat/completions") {
 			next.ServeHTTP(w, r)
 			return
@@ -50,7 +50,7 @@ func (s *Server) WithReflect() http.Handler {
 		}
 		r.Body = io.NopCloser(bytes.NewReader(body))
 		next.ServeHTTP(w, r)
-	})
+	}))
 }
 
 func reflectAnswer(req *chatRequest) (string, bool) {
@@ -67,14 +67,12 @@ func reflectAnswer(req *chatRequest) (string, bool) {
 	}
 	texts, ids := evidence(users)
 	args := pyjson.NewOrderedMap()
+	sch, _ := extractSchema(req)
+	wrapped := name == "" || sch.node != nil && sch.prop("call").node != nil
 	switch name {
 	case "":
+		name = "answer_ready"
 		args.Set("answer_found", len(texts) > 0)
-		call := pyjson.NewOrderedMap()
-		call.Set("name", "answer_ready")
-		call.Set("arguments", args)
-		args = pyjson.NewOrderedMap()
-		args.Set("call", call)
 	case "done":
 		answer := "Nothing is known about this."
 		if len(texts) > 0 {
@@ -82,7 +80,7 @@ func reflectAnswer(req *chatRequest) (string, bool) {
 		}
 		args.Set("answer_found", len(texts) > 0)
 		field := "answer"
-		if sch, ok := extractSchema(req); ok && sch.prop("markdown").node != nil {
+		if sch.node != nil && sch.prop("markdown").node != nil {
 			field = "markdown"
 		}
 		args.Set(field, answer)
@@ -103,6 +101,9 @@ func reflectAnswer(req *chatRequest) (string, bool) {
 		question, _, _ := strings.Cut(prompt, "\n")
 		args.Set("query", question)
 		args.Set("reason", "hsfakellm")
+	}
+	if wrapped {
+		args = dict("call", dict("name", name, "arguments", args))
 	}
 	out, err := pyjson.Dumps(args, pyjson.Options{})
 	return out, err == nil

@@ -1,5 +1,6 @@
 /bin/
 /dist/
+/out/
 *.test
 *.out
 coverage.*
@@ -21,8 +22,7 @@ __pycache__/
 /.venv-ref/
 /.venv-client/
 /.ref-v1.3.0/
-/.ref-v1.3.3/
-/.ref-v1.4.0/
+/.ref-v1.4.1/
 /.sdk-cache/
 baselines/**/private*
 # prompt goldens are named *.out

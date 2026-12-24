@@ -11,10 +11,14 @@ import (
 	"strings"
 	"time"
 
+	"github.com/jackc/pgx/v5"
+
+	"github.com/nkopylov/hindsight-go-port/internal/attachments"
 	"github.com/nkopylov/hindsight-go-port/internal/configresolver"
 	"github.com/nkopylov/hindsight-go-port/internal/db/fq"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/filestore"
 	"github.com/nkopylov/hindsight-go-port/internal/operations/submit"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
@@ -528,5 +532,54 @@ func (l *Loop) purgeExpiredExportArchives(ctx context.Context, c *pool.Conn, tab
 	return nil
 }
 
-// runAttachmentSweep is a no-op: attachment reclaim is not ported (DV4-7).
-func (l *Loop) runAttachmentSweep(context.Context) error { return nil }
+// attachmentSweepLookback is how far back the sweep looks: a daily run checks an attachment about seven times.
+const attachmentSweepLookback = 7 * 24 * time.Hour
+
+// runAttachmentSweep deletes the attachments of retains that failed before writing their document.
+func (l *Loop) runAttachmentSweep(ctx context.Context) error {
+	e := l.Engine
+	if e == nil {
+		return errNoEngine
+	}
+	before := e.Clock.Now().UTC().Add(-attachments.ReclaimGrace)
+	after := before.Add(-attachmentSweepLookback)
+	type found struct{ Schema, Bank string }
+	var banks []found
+	c, err := l.acquire(ctx)
+	if err == nil {
+		var rows pgx.Rows
+		if rows, err = c.Query(ctx, "SELECT schema_name, bank_id FROM "+e.Names.Routine("banks_with_attachments_in_window")+"($1, $2)", after, before); err == nil {
+			banks, err = pgx.CollectRows(rows, pgx.RowToStructByPos[found])
+		}
+		c.Release()
+	}
+	if err != nil {
+		slog.Warn(fmt.Sprintf("Attachment sweep discovery failed: %v", err))
+		return nil
+	}
+	var removed int64
+	for _, b := range banks {
+		if !l.knownSchema(b.Schema) {
+			continue
+		}
+		n, err := l.sweepBank(fq.WithSchema(ctx, b.Schema), b.Schema, b.Bank, after, before)
+		removed += n
+		if err != nil {
+			slog.Warn(fmt.Sprintf("Attachment sweep failed for bank %s in %s: %v", b.Bank, b.Schema, err))
+		}
+	}
+	if removed > 0 {
+		slog.Info(fmt.Sprintf("Attachment sweep: deleted %d attachment(s) of retains that failed", removed))
+	}
+	return nil
+}
+
+func (l *Loop) sweepBank(ctx context.Context, schema, bankID string, after, before time.Time) (int64, error) {
+	c, err := l.acquire(ctx)
+	if err != nil {
+		return 0, err
+	}
+	defer c.Release()
+	bucket, _ := l.Engine.Files.(*filestore.Bucket)
+	return attachments.Reclaim(ctx, c.Conn, bucket, schema, bankID, after, before, false)
+}

@@ -558,7 +558,7 @@ func genMessages(r *rand.Rand) []any {
 func genCount(r *rand.Rand, enc *tokenizer.Encoding) tcase {
 	msgs := genMessages(r)
 	return tcase{"reflect.count_messages_tokens", om_("messages", msgs), func() (any, error) {
-		n, err := CountMessagesTokens(enc, msgs)
+		n, err := CountMessagesTokens(enc.Count, msgs)
 		return int64(n), err
 	}}
 }

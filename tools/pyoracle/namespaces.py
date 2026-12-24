@@ -21,6 +21,7 @@ NAMES = [
     "ns_jsonschema",
     "ns_llmtrace",
     "ns_embeddings",
+    "ns_kbembed",
     "ns_openaicompat",
     "ns_admin",
     "ns_worker",
@@ -38,5 +39,7 @@ NAMES = [
     "ns_banktemplate",
     "ns_anthropic",
     "ns_gemini",
+    "ns_providers",
     "ns_text2date",
+    "ns_signin",
 ]

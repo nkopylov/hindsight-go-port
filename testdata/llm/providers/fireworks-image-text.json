@@ -1,0 +1,137 @@
+{
+ "args": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "image_url",
+      "image_url": {
+       "url": "data:image/x-odd+xml;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+      }
+     },
+     {
+      "type": "text",
+      "text": "look"
+     }
+    ]
+   }
+  ],
+  "max_retries": 2,
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "fireworks",
+   "HINDSIGHT_API_LLM_API_KEY": "test-key",
+   "HINDSIGHT_API_LLM_BASE_URL": "{url}/inference/v1"
+  },
+  "replies": [
+   {
+    "body": {
+     "choices": [
+      {
+       "index": 0,
+       "message": {
+        "role": "assistant",
+        "content": "ok"
+       },
+       "finish_reason": "stop"
+      }
+     ],
+     "usage": {
+      "prompt_tokens": 90,
+      "completion_tokens": 36,
+      "total_tokens": 126,
+      "prompt_tokens_details": {
+       "cached_tokens": 64
+      }
+     }
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": "ok",
+  "usage": {
+   "input_tokens": 90,
+   "output_tokens": 36,
+   "total_tokens": 126,
+   "cached_tokens": 64,
+   "thoughts_tokens": 0
+  },
+  "error": null,
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/inference/v1/chat/completions",
+    "headers": {
+     "authorization": "Bearer test-key",
+     "content-type": "application/json",
+     "user-agent": "hindsight/openai-compatible/1.4.1"
+    },
+    "body": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "You extract facts."
+      },
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/x-odd+xml;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+         }
+        },
+        {
+         "type": "text",
+         "text": "look"
+        }
+       ]
+      }
+     ],
+     "model": "accounts/fireworks/models/deepseek-v4-flash"
+    }
+   }
+  ],
+  "sleeps": [],
+  "records": [
+   {
+    "provider": "fireworks",
+    "model": "accounts/fireworks/models/deepseek-v4-flash",
+    "scope": "memory",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "image_url",
+        "image_url": {
+         "url": "data:image/x-odd+xml;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+        }
+       },
+       {
+        "type": "text",
+        "text": "look"
+       }
+      ]
+     }
+    ],
+    "response_content": "ok",
+    "finish_reason": "stop",
+    "input_tokens": 90,
+    "output_tokens": 36,
+    "cached_tokens": 64,
+    "thoughts_tokens": 0,
+    "error": null
+   }
+  ]
+ }
+}

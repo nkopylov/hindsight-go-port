@@ -30,3 +30,16 @@ func (LLM) Call(context.Context, llm.CallParams) (llm.Result, error) {
 func (LLM) VerifyConnection(context.Context) error { return nil }
 func (LLM) SupportsAttemptScopedConcurrency() bool { return false }
 func (LLM) Cleanup() error                         { return nil }
+
+// SupportsVision implements llm.VisionReporter.
+func (LLM) SupportsVision() *bool { return new(bool) }
+
+// Unavailable stands in for a provider whose login was missing at startup: every call and probe fails with Err.
+type Unavailable struct{ Err error }
+
+func (u Unavailable) Call(context.Context, llm.CallParams) (llm.Result, error) {
+	return llm.Result{}, u.Err
+}
+func (u Unavailable) VerifyConnection(context.Context) error { return u.Err }
+func (Unavailable) SupportsAttemptScopedConcurrency() bool   { return false }
+func (Unavailable) Cleanup() error                           { return nil }

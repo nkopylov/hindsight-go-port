@@ -8,7 +8,7 @@ port, 9–14 days at the pace of this project. Most users do not need it. The la
 replacement is that the port refuses upstream's defaults: the `local` embeddings and reranker, and the image with a
 database and a UI inside. Fixing that, the native Ollama API, the cheap rows and the catch-up to 1.4.0 (released
 2026-12-21) is about 13–22 ad, 2–3 days. The next 50–75 ad buy what upstream switches on by default or documents
-prominently: export/import/clone, file upload, failover chains, the main cloud providers, metrics and tracing.
+prominently: export/import/clone, file upload, the main cloud providers, metrics and tracing.
 Knowledge banks, the decision model and the subscription logins should wait for a user who asks. Oracle, Python
 extensions, LiteLLM's SDK and byte-equal error texts should be skipped for good. Of the 338 rows in
 [`deviations.md`](../deviations.md), 128 stay by nature, 19 are cheap, 41 need a feature below and 150 have no effect
@@ -40,23 +40,22 @@ done here before, low means a dependency or a quality question is open.
 |---|---|---|---|---|
 | **`local` embeddings and reranker** | ≈2,200 / 10 / 117 | the upstream default; done on 2026-12-21 for the two default models ([report](../reports/local-models.md)) | 4–7 for the two default models | medium |
 | **Web UI and all-in-one image** | ≈60,900 lines of TypeScript | no UI, no database in the image | 2–4 to *run* upstream's UI beside the port | medium |
-| Ollama native API | ≈300 / 4 / 14 | done, except images (they come with the attachments row) | – | – |
-| Other embeddings and rerankers | ≈100–265 each | embeddings: Cohere, Gemini, ZeroEntropy, NVIDIA, Requesty, Hindsight, Codex; rerankers: Alibaba, NVIDIA, Google, Hindsight, Typesafe | 3–5 together | high |
-| Export, import, clone | ≈6,500 / 9 / 115 | 5 routes, 5 task types, 2 admin commands | 14–18 | medium |
-| Attachments and images to the model | ≈2,300 / 30 / 262 (with conversion) | attachment route, image blocks in retain and reflect | 8–12 | medium |
-| File upload and conversion | ≈1,900 (tests above) | `files/retain`, `files/download`, `file_convert_retain` | 5–9 | low |
-| S3, GCS, Azure file storage | in the two rows above | the default store is Postgres | 2–3 | medium |
-| LLM failover chains | 402 / 4 / 99 | several models per operation; ignored with a warning | 5–8 | medium |
-| Missing LLM providers | see below | 15 names and `module:Class` | 18–30 | mixed |
-| Metrics | 1,424 / 7 / 75 | only the HTTP series exist; upstream's dashboards stay partly empty | 3–5 | high |
-| OpenTelemetry tracing | 737 / 7 / 61 | everything; off by default | 3–5 | medium |
-| JSON logs | ≈40 | `LOG_FORMAT=json` | 0.5 | high |
-| Admin commands | ≈2,550 / 8 / 89 | `run-db-migration`, `repair-bank`, `rename-bank`, `reembed`, logins | 3–5 | medium |
-| Knowledge banks, text only | 8,446 + ≈360 shared / 10 / 258 (whole feature) | 22 routes, 10 MCP tools, `/mcp/kb/{id}/`, `knowledge_ingest` | 14–20 | medium |
-| – PDF pages and images | (same) | page rendering, multimodal embedders | +8–12 | low |
+| Ollama native API | ≈300 / 4 / 14 | done, with images since 0.7.0 | – | – |
+| Other embeddings and rerankers | ≈100–265 each | done, checked against recorded requests, not the live services (DV-23, P5-DV-19). Left: embeddings `onnx`, `litellm-sdk`; rerankers `typesafe` (with the decision model), `flashrank`, `onnx`, `jina-mlx`, `litellm-sdk` | – | – |
+| Export, import, clone | ≈6,500 / 9 / 115 | done in 0.7.0 (DV-63) | – | – |
+| Attachments and images to the model | ≈2,300 / 30 / 262 (with conversion) | done in 0.7.0 | – | – |
+| File upload and conversion | ≈1,900 (tests above) | done in 0.7.0 (DV-64) | – | – |
+| S3, GCS, Azure file storage | in the two rows above | done: Postgres, S3 since 0.9.0 (DV-FS1), Google Cloud Storage and Azure after it (DV-FS3). Not tried on the live services | 0 | medium |
+| LLM failover chains | 402 / 4 / 99 | done on 2026-12-22 for the providers the port has, with the Batch API since 0.9.0 (DV-58) | – | – |
+| Missing LLM providers | see below | 3 names and `module:Class`; the subscription ones done in 0.9.0, checked against recorded requests; Claude and Codex also with real accounts (DV-80, DV-OA1) | 1–2, or skip | mixed |
+| Metrics | 1,424 / 7 / 75 | done in 0.5.0; what is left out describes Python or features not ported (DV-MT1) | – | – |
+| OpenTelemetry tracing | 737 / 7 / 61 | done in 0.9.0 (DV-51) | – | – |
+| JSON logs | ≈40 | done in 0.5.0 (DV-MT3) | – | – |
+| Admin commands | ≈2,550 / 8 / 89 | `run-db-migration`, `repair-bank`, `rename-bank`, `reembed` done in 0.5.0 (`docs/reports/admin-commands.md`); `repair-knowledge-bank` in 0.8.0, the logins in 0.9.0 (DV-OA2) | — | — |
+| Knowledge banks: text, Office, PDF, images | 8,446 + ≈360 shared / 10 / 258 (whole feature) | done in 0.8.0 (DV-66 to DV-69). Left: the `local` embedder (EmbeddingGemma 2) | – | – |
 | – audio and video | (same) | cutting media, ffmpeg | +6–8 | low |
 | Decision model | ≈1,690 / 9 / 202 | off by default (`none`) | 6–9 | medium |
-| Batch API | ≈820 / 8 / 82 | off by default | 3–5 | medium |
+| Batch API | ≈820 / 8 / 82 | done in 0.9.0 (DV-BA1), checked against a fake provider | – | – |
 | Other Postgres extensions | ≈1,160 / 6 / 123 | vchord, pgvectorscale, ScaNN; pg_search, pg_textsearch, pgroonga | 6–10 | medium |
 | Lazy vector indexes | part of the row above | `vector_index_maintenance`; off by default | 1.5–2.5 | medium |
 | Read replica | ≈25 | recall reads from a second pool | 0.5–1 | high |
@@ -68,27 +67,22 @@ done here before, low means a dependency or a quality question is open.
 | Oracle | 4,385 / 13 / 127 | everything | 25–40 | low |
 | Custom extensions, validators | 3,923 / 21 / 285 | Python classes cannot be loaded by Go | 10+ for a new mechanism | low |
 
-**The 8 missing task types** belong to these rows: `import_documents`, `export_documents`, `export_bank`,
-`import_bank`, `clone_bank` (export and import), `file_convert_retain` (files), `knowledge_ingest` (knowledge banks),
-`vector_index_maintenance` (lazy indexes). Of the 150 upstream routes 115 are served, 24 are deferred, 6 are answered
+**The missing task type** is `vector_index_maintenance` (lazy indexes). At v0.3.1, of the 150 upstream routes 115 are served, 24 are deferred, 6 are answered
 as switched off and 5 are gone upstream too.
 
 ### LLM providers, one by one
 
 | Provider | Python lines | Effort, ad | Note |
 |---|---|---|---|
-| `openai-responses` | 605 | 1.5–2.5 | plain HTTP |
-| `fireworks` | 380 | 0.5–1 | OpenAI-compatible; most of the code is its Batch API |
-| `vertexai` | part of Gemini + Google sign-in | 1–2 | the Gemini provider exists; new is the login |
-| `bedrock` | through LiteLLM | 2–3 | directly on AWS's Converse API, so not the same requests as Python |
-| `openai-codex` | 1,543 | 2–3 | subscription |
-| `claude-code` | 623 | 2–3 | subscription; needs the CLI beside the server |
-| `chatgpt` | 1,413 | 2–3 | subscription |
-| `xai-oauth` | 1,946 | 2–3 | subscription |
-| `github-copilot` | 711 | 1.5–2.5 | subscription; a Go SDK exists |
-| `cursor` | 478 | 1–2 | subscription |
-| `nous` | 592 | 1 | subscription |
-| `antigravity` | 199 | 0.5–1 | subscription |
+| `openai-responses`, `fireworks`, `vertexai`, `bedrock` | – | done | checked against recorded requests, not the live services (DV-59 to DV-61) |
+| `openai-codex` | 1,543 | done | subscription |
+| `claude-code` | 623 | done | subscription; needs the CLI beside the server |
+| `chatgpt` | 1,413 | done | subscription |
+| `xai-oauth` | 1,946 | done | subscription |
+| `github-copilot` | 711 | done | subscription; a Go SDK exists |
+| `cursor` | 478 | done | subscription |
+| `nous` | 592 | done | subscription |
+| `antigravity` | 199 | done | subscription |
 | `llamacpp` | 473 | 1–2, or skip | starts a llama.cpp server; users can start one and use `openai` with its URL |
 | `litellm` | 603 | skip | a Python library; its proxy works today through `openai` with a URL |
 | `litellmrouter`, `module:Class` | 194 | skip | Python configuration and classes |
@@ -106,12 +100,11 @@ that change without notice.
 | `local` models | inference code; see the experiment below | same texts through Python: vector distance, order after reranking; 2 excluded system tests | no | speed on small amd64 servers; ~0.5–0.9 GB RAM |
 | UI, image | none | drive the UI against both servers | no | the UI calls routes the port lacks |
 | Embeddings, rerankers, plain-HTTP providers | none | recorded requests, as for today's providers | a few cents each to record | small |
-| Bedrock, Vertex | AWS signing, Google login; static | fake server, then one live check | cents | no Python request to compare for Bedrock |
+| Bedrock, Vertex (done, but for the live check) | AWS signing, Google login; static | LiteLLM's and google-genai's requests to a fake server; then one live check | cents | Bedrock's table of models ages with LiteLLM's |
 | Export, import, clone | none | archives exchanged in both directions, database dumps, ≈18 excluded system tests | no | archive must match upstream's version by version |
 | Attachments, file storage | storage SDKs or plain HTTP; static | dumps, HTTP comparison, ≈17 excluded system tests | cents, for images | touches the retain path |
 | File conversion | PDF, DOCX, PPTX, XLSX readers; static | compare extracted text by similarity | no | markitdown has no Go equal: the text, and so the facts, will differ |
-| Failover chains | none | scripted fake models that fail | no | error classes decide the switch |
-| Metrics, tracing, logs | OpenTelemetry for Go; static | compare series, labels and spans of one workload | no | low |
+| Tracing | OpenTelemetry for Go; static | compare spans of one workload | no | low |
 | Knowledge banks | PDF: pdfium has a WebAssembly mode without CGO. Audio and video: ffmpeg, **not static** | ≈25 excluded system tests, dumps, MCP comparison | cents, if a hosted embedder is used | upstream still changes this area most |
 | Decision model, Batch API | extra tokenizers for the first | fakes; ≈23 excluded system tests for the decision model | one small live batch | low use |
 | Postgres extensions | none | schema dumps per extension image | no | every upstream migration must then be tested on each |
@@ -161,10 +154,9 @@ by a handful.
 | P2-DV-34 | Gemini context caching (saves users money) | 1.5–2.5 |
 | DV-53, DV-54, DV-55 | the settings under "Known problems" of v0.3.1 | fixed separately, not counted |
 
-**Rows that need a feature:** knowledge banks H-11, P5-DV-3; attachments P5-DV-6, P5-DV-23, DV-41, DV-44, P2-DV-6,
-P2-DV-27, P3-D14, P3-D17, DV4-7; several of files, transfer and knowledge banks DV-04, DV-52; export and import DV-39,
-FC5-4; providers DV-49, P5-DV-22; Ollama P2-DV-11, DV-L5C; embeddings and rerankers DV-23, P3-D8, P5-DV-19; chains
-DV-19, P2-DV-7; decision model P5-DV-13, DV-L4M2, P3-D16; Batch API P2-DV-5; tracing DV-51, DV-L5A; metrics DV-11,
+**Rows that need a feature:** attachments P5-DV-6, P5-DV-23, DV-41, DV-44, P2-DV-6,
+P2-DV-27, P3-D14, P3-D17, DV4-7; lazy indexes DV-52; export and import FC5-4; providers DV-49, P5-DV-22; Ollama P2-DV-11, DV-L5C; embeddings and rerankers DV-23, P3-D8, P5-DV-19;
+decision model P5-DV-13, DV-L4M2, P3-D16; Batch API P2-DV-5; tracing DV-51, DV-L5A; metrics DV-11,
 DV4-11; Postgres and other extensions DV-09, P5-DV-15, DV-S1, DV-S3, DV-B1, P2-DV-30; admin commands DV6-16; old
 schemas DV-01; Chinese dates P3-D2.
 
@@ -200,6 +192,8 @@ not ported, mostly because their feature is not here, so full parity would raise
 
 ## 4. Recommendation
 
+Written before the order was decided. The current one is in the [roadmap](../../ROADMAP.md).
+
 There are no usage numbers. "Typical" below is an **assumption**, drawn from upstream's defaults, its install guide
 (one `docker run` with only an OpenAI key; Compose with an external database; Helm), its Compose examples and a search
 of its integrations. None of them calls file upload, transfer or attachments; the coding-agent ones use
@@ -209,8 +203,8 @@ sessions, pages and recall, which are ported.
 |---|---|---|---|
 | **0. Now** | 1.4.0; the useful cheap rows | 5–8 | the port is a release behind; ignored settings are the worst surprise for a new user |
 | **1. Drop-in for the default install** | `local` models; upstream's UI in Compose and an all-in-one image; Ollama native | 8–14 | today the documented first command cannot be repeated with the port |
-| **2. On by default or widely documented** | export/import/clone; attachments and file conversion; chains; `openai-responses`, Bedrock, Vertex, Fireworks; other embeddings and rerankers; metrics, tracing, JSON logs; admin commands | 50–76 | one feature at a time, each a release; start with export/import (backup, moving banks) |
-| **3. When someone asks** | text knowledge banks, then PDF and images; decision model; Batch API; subscription logins; `llamacpp`; Postgres extensions and lazy indexes; S3 storage; read replica, password rotation, Entra, workload identity; Windows; Chinese dates; the remaining cheap rows | 65–105 | large or narrow, and checking them needs accounts or machines we do not have |
+| **2. On by default or widely documented** | export/import/clone; attachments and file conversion; tracing; admin commands | 50–76 | one feature at a time, each a release; start with export/import (backup, moving banks) |
+| **3. When someone asks** | the decision model; Batch API; subscription logins; `llamacpp`; Postgres extensions and lazy indexes; S3 storage; read replica, password rotation, Entra, workload identity; Windows; Chinese dates; the remaining cheap rows | 65–105 | large or narrow, and checking them needs accounts or machines we do not have |
 | **Skip for good** | see below | 45–65 or more saved | |
 
 **Stop after tier 1 and look at what users report.** Tiers 0 and 1 are about a tenth of the full work and remove the

@@ -9,6 +9,8 @@ import (
 	"os"
 	"regexp"
 	"strings"
+
+	"github.com/nkopylov/hindsight-go-port/internal/harness/sqlequiv"
 )
 
 // Statement attribution: the harness connection (application_name MarkerApp) logs SELECT 'hsrun:<id>'
@@ -164,7 +166,7 @@ func parseLog(r io.Reader, name, database string, apps []string) (*Log, error) {
 			if ended || !recallTables.MatchString(text) {
 				continue
 			}
-			lg.add(cur, e.App, Stmt{SQL: unquoteSchema(text), Params: params})
+			lg.add(cur, e.App, Stmt{SQL: sqlequiv.TwoDistances(unquoteSchema(text)), Params: params})
 		case "ERROR", "FATAL", "PANIC":
 			if !ended {
 				lg.add(cur, e.App, Stmt{SQL: e.Severity + ": " + e.Message, Params: e.Statement})

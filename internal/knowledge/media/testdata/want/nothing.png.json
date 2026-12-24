@@ -1,0 +1,6 @@
+{
+ "pixels": 512,
+ "bands": true,
+ "drafts": [],
+ "error": "MediaError: audio, video and HEIC images need PyAV, which the slim image does not include: use the full image or install the local-ml extra"
+}

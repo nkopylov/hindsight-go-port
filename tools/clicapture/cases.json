@@ -1,0 +1,4311 @@
+[
+ {
+  "name": "text",
+  "provider": "cursor",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"result\": \"Hello\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "key and conversation",
+  "provider": "cursor",
+  "api_key": "cursor-test-key",
+  "model": "auto",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are terse."
+   },
+   {
+    "role": "system",
+    "content": "Second rule."
+   },
+   {
+    "role": "user",
+    "content": "one"
+   },
+   {
+    "role": "assistant",
+    "content": "two"
+   },
+   {
+    "role": "user",
+    "content": "three"
+   },
+   {
+    "role": "user",
+    "content": ""
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"result\": \"Hello\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "no model",
+  "provider": "cursor",
+  "model": "",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"result\": \"Hello\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "effort is ignored",
+  "provider": "cursor",
+  "effort": "high",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"result\": \"Hello\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "schema",
+  "provider": "cursor",
+  "format": {
+   "name": "Facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "факт": {
+      "type": "string",
+      "description": "what — said"
+     },
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "факт"
+    ]
+   }
+  },
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are terse."
+   },
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"result\": \"{\\\"факт\\\":\\\"a\\\",\\\"n\\\":2}\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "fenced json",
+  "provider": "cursor",
+  "format": {
+   "name": "Facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "факт": {
+      "type": "string",
+      "description": "what — said"
+     },
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "факт"
+    ]
+   }
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"result\": \"Here:\\n```json\\n{\\\"факт\\\": \\\"a\\\"}\\n```\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "repaired json",
+  "provider": "cursor",
+  "format": {
+   "name": "Facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "факт": {
+      "type": "string",
+      "description": "what — said"
+     },
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "факт"
+    ]
+   }
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"result\": \"{\\\"факт\\\": \\\"he said \\\"yes\\\" to it\\\"}\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "unparsable then good",
+  "provider": "cursor",
+  "format": {
+   "name": "Facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "факт": {
+      "type": "string",
+      "description": "what — said"
+     },
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "факт"
+    ]
+   }
+  },
+  "max_retries": 3,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"result\": \"no json here\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ],
+   [
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"result\": \"still none\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ],
+   [
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"result\": \"{\\\"факт\\\":\\\"b\\\"}\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "unparsable to the end",
+  "provider": "cursor",
+  "format": {
+   "name": "Facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "факт": {
+      "type": "string",
+      "description": "what — said"
+     },
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "факт"
+    ]
+   }
+  },
+  "max_retries": 1,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"result\": \"no json here\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "noise around the result",
+  "provider": "cursor",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "cursor-retrieval: tracing to x\n{\"type\": \"system\", \"subtype\": \"init\"}\n{broken\n  {\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"result\": \"first\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"result\": \"second\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n{\"type\":\"result\",\"resu"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "result fields missing",
+  "provider": "cursor",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"type\":\"result\"}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "numbers as strings",
+  "provider": "cursor",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"type\":\"result\",\"result\":\"x\",\"is_error\":\"false\",\"usage\":{\"inputTokens\":\"7\",\"outputTokens\":2.0}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "null usage is no result",
+  "provider": "cursor",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"type\":\"result\",\"result\":\"x\",\"usage\":null}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "no result",
+  "provider": "cursor",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "something else\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "empty output",
+  "provider": "cursor",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": ""
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "exit 1 with stderr",
+  "provider": "cursor",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "out"
+    },
+    {
+     "err": "  not logged in\n"
+    },
+    {
+     "exit": 1
+    }
+   ]
+  ]
+ },
+ {
+  "name": "exit 2 with stdout",
+  "provider": "cursor",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "only stdout\n"
+    },
+    {
+     "exit": 2
+    }
+   ]
+  ]
+ },
+ {
+  "name": "long error is cut",
+  "provider": "cursor",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": ""
+    },
+    {
+     "err": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééEND"
+    },
+    {
+     "exit": 1
+    }
+   ]
+  ]
+ },
+ {
+  "name": "is_error",
+  "provider": "cursor",
+  "max_retries": 2,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": true, \"result\": \"it broke\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "is_error without text",
+  "provider": "cursor",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"error_during_execution\", \"is_error\": true, \"result\": \"\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "policy refusal",
+  "provider": "cursor",
+  "max_retries": 3,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": ""
+    },
+    {
+     "err": "ActionRequiredError: Request blocked We are unable to complete this request because it was Blocked under the model provider's usage guidelines."
+    },
+    {
+     "exit": 1
+    }
+   ]
+  ]
+ },
+ {
+  "name": "policy refusal in the result",
+  "provider": "cursor",
+  "max_retries": 3,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": true, \"result\": \"blocked under the model provider's usage guidelines\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "retry then good",
+  "provider": "cursor",
+  "max_retries": 1,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": ""
+    },
+    {
+     "err": "boom"
+    },
+    {
+     "exit": 1
+    }
+   ],
+   [
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"result\": \"ok\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "timeout",
+  "provider": "cursor",
+  "timeout": 1.0,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "sleep": 20
+    }
+   ]
+  ]
+ },
+ {
+  "name": "stdin not read",
+  "provider": "cursor",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"result\": \"early\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "verify",
+  "provider": "cursor",
+  "verify": true,
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"result\": \"ok\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "verify fails",
+  "provider": "cursor",
+  "verify": true,
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": ""
+    },
+    {
+     "err": "not logged in"
+    },
+    {
+     "exit": 1
+    }
+   ]
+  ]
+ },
+ {
+  "name": "text",
+  "provider": "antigravity",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are terse."
+   },
+   {
+    "role": "system",
+    "content": "Second rule."
+   },
+   {
+    "role": "user",
+    "content": "one"
+   },
+   {
+    "role": "assistant",
+    "content": "two"
+   },
+   {
+    "role": "user",
+    "content": "three"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"event\": \"init\"}\n{\"event\": \"result\", \"result\": {\"status\": \"SUCCESS\", \"response\": \"Hello\", \"usage\": {\"input_tokens\": 21, \"output_tokens\": 4}}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "no model, key unused",
+  "provider": "antigravity",
+  "model": "",
+  "api_key": "unused-key",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"event\": \"result\", \"result\": {\"status\": \"SUCCESS\", \"response\": \"Hello\", \"usage\": {\"input_tokens\": 21, \"output_tokens\": 4}}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "schema",
+  "provider": "antigravity",
+  "format": {
+   "name": "Facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "факт": {
+      "type": "string",
+      "description": "what — said"
+     },
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "факт"
+    ]
+   }
+  },
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are terse."
+   },
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"event\": \"result\", \"result\": {\"status\": \"SUCCESS\", \"response\": \"{\\\"факт\\\":\\\"a\\\"}{\\\"факт\\\":\\\"a\\\"}\", \"usage\": {\"input_tokens\": 21, \"output_tokens\": 4}, \"structured_output\": {\"факт\": \"é\", \"n\": 1}}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "schema without structured output",
+  "provider": "antigravity",
+  "format": {
+   "name": "Facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "факт": {
+      "type": "string",
+      "description": "what — said"
+     },
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "факт"
+    ]
+   }
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"event\": \"result\", \"result\": {\"status\": \"SUCCESS\", \"response\": \"{\\\"факт\\\":\\\"a\\\"}\", \"usage\": {\"input_tokens\": 21, \"output_tokens\": 4}}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "last result wins, noise ignored",
+  "provider": "antigravity",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "log\n {\"event\":\"result\"}\n{oops\n{\"event\": \"result\", \"result\": {\"status\": \"SUCCESS\", \"response\": \"first\", \"usage\": {\"input_tokens\": 21, \"output_tokens\": 4}}}\n{\"event\": \"result\"}\n{\"event\": \"result\", \"result\": {\"status\": \"SUCCESS\", \"response\": \"second\", \"usage\": {\"input_tokens\": 21, \"output_tokens\": 4}}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "null error is no result",
+  "provider": "antigravity",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"event\": \"result\", \"result\": {\"status\": \"SUCCESS\", \"response\": \"Hello\", \"usage\": {\"input_tokens\": 21, \"output_tokens\": 4}, \"error\": null}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "exit code ignored with a result",
+  "provider": "antigravity",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"event\": \"result\", \"result\": {\"status\": \"SUCCESS\", \"response\": \"Hello\", \"usage\": {\"input_tokens\": 21, \"output_tokens\": 4}}}\n"
+    },
+    {
+     "err": "warn"
+    },
+    {
+     "exit": 3
+    }
+   ]
+  ]
+ },
+ {
+  "name": "no result",
+  "provider": "antigravity",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": ""
+    },
+    {
+     "err": "panic: x\n"
+    },
+    {
+     "exit": 2
+    }
+   ]
+  ]
+ },
+ {
+  "name": "no result, stdout",
+  "provider": "antigravity",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "just text\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "error",
+  "provider": "antigravity",
+  "max_retries": 1,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"event\": \"result\", \"result\": {\"status\": \"ERROR\", \"response\": \"Hello\", \"usage\": {\"input_tokens\": 21, \"output_tokens\": 4}, \"error\": \"model overloaded\"}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "error without text",
+  "provider": "antigravity",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"event\": \"result\", \"result\": {\"status\": \"CANCELLED\", \"response\": \"Hello\", \"usage\": {\"input_tokens\": 21, \"output_tokens\": 4}}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "signed out",
+  "provider": "antigravity",
+  "max_retries": 3,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"event\": \"result\", \"result\": {\"status\": \"ERROR\", \"response\": \"Hello\", \"usage\": {\"input_tokens\": 21, \"output_tokens\": 4}, \"error\": \"Authentication failed or timed out\"}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "timeout",
+  "provider": "antigravity",
+  "timeout": 1.5,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "sleep": 20
+    }
+   ]
+  ]
+ },
+ {
+  "name": "verify fails",
+  "provider": "antigravity",
+  "verify": true,
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"event\": \"result\", \"result\": {\"status\": \"ERROR\", \"response\": \"Hello\", \"usage\": {\"input_tokens\": 21, \"output_tokens\": 4}, \"error\": \"authentication failed or timed out\"}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "text",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"Hel\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"thinking\", \"thinking\": \"t\", \"signature\": \"s\"}, {\"type\": \"text\", \"text\": \"lo\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "token",
+  "provider": "claude-code",
+  "api_key": " oauth-test-token ",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"Hel\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"thinking\", \"thinking\": \"t\", \"signature\": \"s\"}, {\"type\": \"text\", \"text\": \"lo\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "effort high",
+  "provider": "claude-code",
+  "effort": "high",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"Hel\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"thinking\", \"thinking\": \"t\", \"signature\": \"s\"}, {\"type\": \"text\", \"text\": \"lo\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "effort none is ignored",
+  "provider": "claude-code",
+  "effort": "none",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"Hel\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"thinking\", \"thinking\": \"t\", \"signature\": \"s\"}, {\"type\": \"text\", \"text\": \"lo\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "no model",
+  "provider": "claude-code",
+  "model": "",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"Hel\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"thinking\", \"thinking\": \"t\", \"signature\": \"s\"}, {\"type\": \"text\", \"text\": \"lo\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "settings file",
+  "provider": "claude-code",
+  "settings": "{\"apiKeyHelper\":\"/bin/echo x\"}",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"Hel\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"thinking\", \"thinking\": \"t\", \"signature\": \"s\"}, {\"type\": \"text\", \"text\": \"lo\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "conversation",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are terse."
+   },
+   {
+    "role": "system",
+    "content": "Second rule."
+   },
+   {
+    "role": "user",
+    "content": "one"
+   },
+   {
+    "role": "assistant",
+    "content": "two"
+   },
+   {
+    "role": "user",
+    "content": "three"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"Hel\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"thinking\", \"thinking\": \"t\", \"signature\": \"s\"}, {\"type\": \"text\", \"text\": \"lo\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "assistant first",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "assistant",
+    "content": "two"
+   },
+   {
+    "role": "user",
+    "content": "three"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"Hel\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"thinking\", \"thinking\": \"t\", \"signature\": \"s\"}, {\"type\": \"text\", \"text\": \"lo\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "schema",
+  "provider": "claude-code",
+  "format": {
+   "name": "Facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "факт": {
+      "type": "string",
+      "description": "what — said"
+     },
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "факт"
+    ]
+   }
+  },
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are terse."
+   },
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"```json\\n{\\\"факт\\\":\\\"a\\\"}\\n```\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "repaired json",
+  "provider": "claude-code",
+  "format": {
+   "name": "Facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "факт": {
+      "type": "string",
+      "description": "what — said"
+     },
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "факт"
+    ]
+   }
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"{\\\"факт\\\": \\\"he said \\\"yes\\\" to it\\\"}\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "unparsable then good",
+  "provider": "claude-code",
+  "format": {
+   "name": "Facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "факт": {
+      "type": "string",
+      "description": "what — said"
+     },
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "факт"
+    ]
+   }
+  },
+  "max_retries": 2,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"nothing\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ],
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"{\\\"факт\\\":\\\"b\\\"}\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": null}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "unparsable to the end",
+  "provider": "claude-code",
+  "format": {
+   "name": "Facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "факт": {
+      "type": "string",
+      "description": "what — said"
+     },
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "факт"
+    ]
+   }
+  },
+  "max_retries": 1,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"nothing\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "no usage, estimated",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are terse."
+   },
+   {
+    "role": "system",
+    "content": "Second rule."
+   },
+   {
+    "role": "user",
+    "content": "one"
+   },
+   {
+    "role": "assistant",
+    "content": "two"
+   },
+   {
+    "role": "user",
+    "content": "three"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"123456789\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": null}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "empty usage, estimated",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"123456789\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "no result message",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"123456789\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "nothing at all",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "error result",
+  "provider": "claude-code",
+  "max_retries": 1,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": true, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"Model overloaded\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 1
+    }
+   ]
+  ]
+ },
+ {
+  "name": "error result, only subtype",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"error_max_turns\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": true, \"num_turns\": 1, \"session_id\": \"s\", \"result\": null, \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 1
+    }
+   ]
+  ]
+ },
+ {
+  "name": "error result, blank",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": true, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"  \", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 1
+    }
+   ]
+  ]
+ },
+ {
+  "name": "policy refusal",
+  "provider": "claude-code",
+  "max_retries": 3,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": true, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"API Error: x can't help. Learn more: https://www.Anthropic.com/legal/aup\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 1
+    }
+   ]
+  ]
+ },
+ {
+  "name": "session limit",
+  "provider": "claude-code",
+  "max_retries": 3,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": true, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"You've hit your session limit · resets 12:20am (UTC)\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 1
+    }
+   ]
+  ]
+ },
+ {
+  "name": "weekly limit, unknown zone",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": true, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"You've hit your weekly limit · resets 5pm (Mars/Base)\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 1
+    }
+   ]
+  ]
+ },
+ {
+  "name": "not logged in",
+  "provider": "claude-code",
+  "max_retries": 3,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": true, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"Not logged in · Please run /login\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 1
+    }
+   ]
+  ]
+ },
+ {
+  "name": "token rejected",
+  "provider": "claude-code",
+  "api_key": "oauth-test-token",
+  "max_retries": 3,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": true, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"Invalid authentication credentials\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 1
+    }
+   ]
+  ]
+ },
+ {
+  "name": "helper key rejected",
+  "provider": "claude-code",
+  "settings": "{}",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": true, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"Invalid authentication credentials\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 1
+    }
+   ]
+  ]
+ },
+ {
+  "name": "exit 1 before initialize",
+  "provider": "claude-code",
+  "max_retries": 1,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "err": "bad flag\n"
+    },
+    {
+     "exit": 1
+    }
+   ]
+  ]
+ },
+ {
+  "name": "exit 0 before initialize",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "exit 1 after the answer",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"x\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "exit": 1
+    }
+   ]
+  ]
+ },
+ {
+  "name": "exit 1 after a good result",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"Hel\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"thinking\", \"thinking\": \"t\", \"signature\": \"s\"}, {\"type\": \"text\", \"text\": \"lo\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 1
+    }
+   ]
+  ]
+ },
+ {
+  "name": "killed by a signal",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "exit": 137
+    }
+   ]
+  ]
+ },
+ {
+  "name": "initialize refused",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"error\",\"request_id\":\"$REQ\",\"error\":\"no such thing\"}}\n"
+    },
+    "read_all"
+   ]
+  ]
+ },
+ {
+  "name": "noise lines",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "[SandboxDebug] hello\n\n"
+    },
+    {
+     "write": "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"Hel\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"thinking\", \"thinking\": \"t\", \"signature\": \"s\"}, {\"type\": \"text\", \"text\": \"lo\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "write": "{\"type\":\"assist"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "bad json",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": oops}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"x\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "line over the limit",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\":\"assistant\",\"x\":\"$PAD\"}\n",
+     "pad": 1048576
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "missing field",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"x\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\"}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "missing block text",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "content is no list",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"content\": \"x\", \"model\": \"m\"}}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "unknown message type",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"brand_new\"}\n"
+    },
+    {
+     "write": "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"Hel\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"thinking\", \"thinking\": \"t\", \"signature\": \"s\"}, {\"type\": \"text\", \"text\": \"lo\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "message without type",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"x\": 1}\n"
+    },
+    {
+     "write": "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"Hel\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"thinking\", \"thinking\": \"t\", \"signature\": \"s\"}, {\"type\": \"text\", \"text\": \"lo\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "rate limit event",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"rate_limit_event\", \"rate_limit_info\": {\"status\": \"allowed\"}, \"uuid\": \"u\", \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"Hel\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"thinking\", \"thinking\": \"t\", \"signature\": \"s\"}, {\"type\": \"text\", \"text\": \"lo\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "control requests",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    {
+     "write": "{\"type\": \"control_request\", \"request_id\": \"r1\", \"request\": {\"subtype\": \"brand_new\"}}\n"
+    },
+    {
+     "sleep": 0.3
+    },
+    {
+     "write": "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"Hel\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"thinking\", \"thinking\": \"t\", \"signature\": \"s\"}, {\"type\": \"text\", \"text\": \"lo\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "control requests before initialize",
+  "provider": "claude-code",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\": \"control_request\", \"request_id\": \"r1\", \"request\": {\"subtype\": \"can_use_tool\", \"tool_name\": \"Bash\", \"input\": {}}}\n"
+    },
+    "read_line",
+    {
+     "write": "{\"type\": \"control_request\", \"request_id\": \"r2\", \"request\": {\"subtype\": \"brand_new\"}}\n"
+    },
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"Hel\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"thinking\", \"thinking\": \"t\", \"signature\": \"s\"}, {\"type\": \"text\", \"text\": \"lo\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "verify",
+  "provider": "claude-code",
+  "verify": true,
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"text\", \"text\": \"Hel\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"assistant\", \"message\": {\"id\": \"m\", \"role\": \"assistant\", \"model\": \"claude-x\", \"content\": [{\"type\": \"thinking\", \"thinking\": \"t\", \"signature\": \"s\"}, {\"type\": \"text\", \"text\": \"lo\"}], \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}, \"session_id\": \"s\"}\n"
+    },
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": false, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"x\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "verify fails",
+  "provider": "claude-code",
+  "verify": true,
+  "scripts": [
+   [
+    "read_line",
+    {
+     "write": "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"$REQ\",\"response\":{\"commands\":[]}}}\n"
+    },
+    "read_line",
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"duration_ms\": 5, \"duration_api_ms\": 4, \"is_error\": true, \"num_turns\": 1, \"session_id\": \"s\", \"result\": \"Not logged in · Please run /login\", \"usage\": {\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 20, \"output_tokens\": 7}}\n"
+    },
+    {
+     "exit": 1
+    }
+   ]
+  ]
+ },
+ {
+  "name": "text",
+  "provider": "github-copilot",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000001",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000002",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000001",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "effort",
+  "provider": "github-copilot",
+  "effort": "xhigh",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000003",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000004",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000003",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "effort none is unset",
+  "provider": "github-copilot",
+  "effort": "none",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000005",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000006",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000005",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "effort unsupported",
+  "provider": "github-copilot",
+  "effort": "minimal",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ]
+ },
+ {
+  "name": "conversation",
+  "provider": "github-copilot",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are terse."
+   },
+   {
+    "role": "system",
+    "content": "Second rule."
+   },
+   {
+    "role": "user",
+    "content": "one"
+   },
+   {
+    "role": "assistant",
+    "content": "two"
+   },
+   {
+    "role": "user",
+    "content": "three"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000007",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000008",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000009",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": null
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000007",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "schema",
+  "provider": "github-copilot",
+  "format": {
+   "name": "Facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "факт": {
+      "type": "string",
+      "description": "what — said"
+     },
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "факт"
+    ]
+   }
+  },
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are terse."
+   },
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000010",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "{\"факт\":\"a\"}",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000011",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000010",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "{\"факт\":\"a\"}",
+          "messageId": "m1"
+         }
+        },
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "repaired json",
+  "provider": "github-copilot",
+  "format": {
+   "name": "Facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "факт": {
+      "type": "string",
+      "description": "what — said"
+     },
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "факт"
+    ]
+   }
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000012",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "{\"факт\": \"he said \"yes\" to it\"}",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000013",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000012",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "{\"факт\": \"he said \"yes\" to it\"}",
+          "messageId": "m1"
+         }
+        },
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "cut json is not repaired",
+  "provider": "github-copilot",
+  "format": {
+   "name": "Facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "факт": {
+      "type": "string",
+      "description": "what — said"
+     },
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "факт"
+    ]
+   }
+  },
+  "max_retries": 1,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000014",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "{\"факт\": \"a\", ",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000015",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "length"
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000014",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "{\"факт\": \"a\", ",
+          "messageId": "m1"
+         }
+        },
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "unparsable then good",
+  "provider": "github-copilot",
+  "format": {
+   "name": "Facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "факт": {
+      "type": "string",
+      "description": "what — said"
+     },
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "факт"
+    ]
+   }
+  },
+  "max_retries": 2,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000016",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "nothing",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000017",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000016",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "nothing",
+          "messageId": "m1"
+         }
+        },
+        "aborted": false
+       }
+      },
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000018",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "{\"факт\":\"b\"}",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000019",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000018",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "{\"факт\":\"b\"}",
+          "messageId": "m1"
+         }
+        },
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "several messages",
+  "provider": "github-copilot",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000020",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "last",
+          "messageId": "m3"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000021",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "first",
+          "messageId": "m2"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000022",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "",
+          "messageId": "m4"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000023",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000020",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "last",
+          "messageId": "m3"
+         }
+        },
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "response only",
+  "provider": "github-copilot",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000024",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000025",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "only here",
+          "messageId": "m1"
+         }
+        },
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "events only",
+  "provider": "github-copilot",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000026",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "from events",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000027",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": null,
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "empty",
+  "provider": "github-copilot",
+  "max_retries": 1,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000028",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": null,
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "content filter",
+  "provider": "github-copilot",
+  "max_retries": 3,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000029",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "content_filter"
+         }
+        }
+       ],
+       "result": {
+        "response": null,
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "model not available",
+  "provider": "github-copilot",
+  "max_retries": 3,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.create": [
+      {
+       "error": {
+        "code": -32000,
+        "message": "Model \"x\" is not available."
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "quota",
+  "provider": "github-copilot",
+  "max_retries": 3,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "error": {
+        "code": -32000,
+        "message": "You have exceeded your monthly quota"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "unauthorized",
+  "provider": "github-copilot",
+  "max_retries": 3,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "error": {
+        "code": -32000,
+        "message": "401 Unauthorized"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "runtime error restarts it",
+  "provider": "github-copilot",
+  "max_retries": 1,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "error": {
+        "code": -32000,
+        "message": "upstream hiccup"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "not authenticated",
+  "provider": "github-copilot",
+  "max_retries": 2,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "auth.getStatus": [
+      {
+       "result": {
+        "isAuthenticated": false
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "process exits",
+  "provider": "github-copilot",
+  "max_retries": 1,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "stderr": "fatal: out of memory\n",
+       "exit": 3
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "process exits at start",
+  "provider": "github-copilot",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "connect": [
+      {
+       "stderr": "bad flag\n",
+       "exit": 2
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "old protocol",
+  "provider": "github-copilot",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "connect": [
+      {
+       "result": {
+        "ok": true,
+        "protocolVersion": 2,
+        "version": "0.1"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "new protocol",
+  "provider": "github-copilot",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "connect": [
+      {
+       "result": {
+        "ok": true,
+        "protocolVersion": 9,
+        "version": "9"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "ping handshake",
+  "provider": "github-copilot",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "connect": [
+      {
+       "error": {
+        "code": -32601,
+        "message": "Unhandled method connect"
+       }
+      }
+     ],
+     "ping": [
+      {
+       "result": {
+        "message": "pong",
+        "timestamp": "2026-12-23T10:00:00.000Z",
+        "protocolVersion": 3
+       }
+      }
+     ],
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000030",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000031",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000030",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "legacy send",
+  "provider": "github-copilot",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.send": [
+      {
+       "result": {
+        "messageId": "q1"
+       },
+       "events_after": [
+        {
+         "id": "00000000-0000-4000-8000-000000000032",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "user.message",
+         "data": {
+          "content": "x",
+          "messageId": "q1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000034",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000035",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000033",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "session.idle",
+         "data": {}
+        }
+       ]
+      }
+     ],
+     "session.sendAndWait": [
+      {
+       "error": {
+        "code": -32601,
+        "message": "Unhandled method session.sendAndWait"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "legacy send, session error",
+  "provider": "github-copilot",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.send": [
+      {
+       "result": {
+        "messageId": "q1"
+       },
+       "events_after": [
+        {
+         "id": "00000000-0000-4000-8000-000000000032",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "user.message",
+         "data": {
+          "content": "x",
+          "messageId": "q1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000036",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "session.error",
+         "data": {
+          "errorType": "query",
+          "message": "it broke"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000033",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "session.idle",
+         "data": {}
+        }
+       ]
+      }
+     ],
+     "session.sendAndWait": [
+      {
+       "error": {
+        "code": -32601,
+        "message": "Unhandled method session.sendAndWait"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "timeout",
+  "provider": "github-copilot",
+  "timeout": 1.0,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "hang": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "session cleanup fails",
+  "provider": "github-copilot",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.detach": [
+      {
+       "error": {
+        "code": -32000,
+        "message": "no"
+       }
+      }
+     ],
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000037",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000038",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000037",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "detach refused",
+  "provider": "github-copilot",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.detach": [
+      {
+       "result": {
+        "success": false,
+        "error": "busy"
+       }
+      }
+     ],
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000039",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000040",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000039",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "unknown request from the runtime",
+  "provider": "github-copilot",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "requests": [
+        {
+         "jsonrpc": "2.0",
+         "id": 77,
+         "method": "brand.new",
+         "params": {}
+        }
+       ],
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000041",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000042",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000041",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "runtime at a URL",
+  "provider": "github-copilot",
+  "url": true,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000043",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000044",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000043",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "runtime url with tls",
+  "provider": "github-copilot",
+  "base_url": "https://localhost:1",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ]
+ },
+ {
+  "name": "runtime url without port",
+  "provider": "github-copilot",
+  "base_url": "localhost",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ]
+ },
+ {
+  "name": "template url",
+  "provider": "github-copilot",
+  "base_url": "https://api.openai.com/v1/",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000045",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000046",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000045",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "verify",
+  "provider": "github-copilot",
+  "verify": true,
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000047",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "ok",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000048",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000047",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "ok",
+          "messageId": "m1"
+         }
+        },
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "verify fails",
+  "provider": "github-copilot",
+  "verify": true,
+  "scripts": [
+   {
+    "answers": {
+     "auth.getStatus": [
+      {
+       "result": {
+        "isAuthenticated": false
+       }
+      }
+     ]
+    }
+   }
+  ]
+ }
+]

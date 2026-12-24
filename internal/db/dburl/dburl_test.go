@@ -71,3 +71,19 @@ func TestApplicationName(t *testing.T) {
 		}
 	}
 }
+
+func TestToLibpqURLBrackets(t *testing.T) {
+	for in, want := range map[string]string{
+		"postgres://u:p@[::1]:5432/db": "postgresql://u:p@[::1]:5432/db",
+		"postgres:////var/run":         "postgresql:////var/run",
+	} {
+		if got, err := ToLibpqURL(in); err != nil || got != want {
+			t.Errorf("ToLibpqURL(%q) = %q, %v, want %q", in, got, err, want)
+		}
+	}
+	for _, in := range []string{"postgres://h[::1]/db", "postgres://[::1]x/db", "postgres://[::1]@h/db"} {
+		if got, err := ToLibpqURL(in); err == nil {
+			t.Errorf("ToLibpqURL(%q) = %q, want an error", in, got)
+		}
+	}
+}

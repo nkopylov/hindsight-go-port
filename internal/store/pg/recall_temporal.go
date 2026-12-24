@@ -75,7 +75,8 @@ func (s *Store) TemporalPoolSQL(ctx context.Context, q TemporalQuery) (Statement
 	for _, ft := range q.FactTypes {
 		arms = append(arms, `(
         SELECT * FROM (
-        SELECT `+temporalPoolCols+`, 1 - (embedding <=> $1::vector) AS similarity
+        SELECT `+temporalPoolCols+`, 1 - distance AS similarity FROM (
+        SELECT `+temporalPoolCols+`, embedding <=> $1::vector AS distance
         FROM `+table+`
         WHERE bank_id = $2
           AND fact_type = '`+ft+`'
@@ -93,8 +94,9 @@ func (s *Store) TemporalPoolSQL(ctx context.Context, q TemporalQuery) (Statement
           `+tagsClause+`
           `+groupsClause+`
           `+window+`
-        ORDER BY embedding <=> $1::vector
+        ORDER BY distance
         LIMIT `+strconv.Itoa(TemporalPoolSize)+`
+        ) nearest
         ) temporal_`+ft+`
         WHERE similarity >= $5
         )`)

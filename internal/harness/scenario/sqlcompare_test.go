@@ -26,12 +26,15 @@ func TestSQLCanon(t *testing.T) {
 	}
 	for q, noise := range map[string]bool{
 		"SELECT current_setting('jit') AS cur, set_config('jit', 'off', false) AS new": true,
-		"RESET ALL": true,
-		"-- ping":   true,
-		"SELECT EXISTS(SELECT 1 FROM async_operations WHERE status = 'pending' AND task_payload IS NOT NULL LIMIT 1)": true,
-		"SELECT * FROM <schema>.schemas_with_expired_rows($1, $2, $3)":                                                true,
-		"SELECT status FROM async_operations WHERE operation_id = $1":                                                 false,
-		"SELECT original_text FROM <schema>.documents WHERE id = $1":                                                  false,
+		"RESET ALL":               true,
+		"SELECT pg_backend_pid()": true,
+		"-- ping":                 true,
+		"SELECT EXISTS(SELECT 1 FROM async_operations WHERE status = 'pending' AND task_payload IS NOT NULL LIMIT 1)":                                                           true,
+		"SELECT * FROM <schema>.schemas_with_expired_rows($1, $2, $3)":                                                                                                          true,
+		"SELECT COALESCE((SELECT udt_name::text FROM information_schema.columns WHERE table_schema = $1 AND table_name = 'kb_passages' AND column_name = 'search_vector'), '')": true,
+		"SELECT search_vector FROM <schema>.kb_passages WHERE id = $1":                                                                                                          false,
+		"SELECT status FROM async_operations WHERE operation_id = $1":                                                                                                           false,
+		"SELECT original_text FROM <schema>.documents WHERE id = $1":                                                                                                            false,
 	} {
 		if SQLNoise(q) != noise {
 			t.Errorf("SQLNoise(%q) != %t", q, noise)

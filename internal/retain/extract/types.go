@@ -28,12 +28,14 @@ type Fact struct {
 
 // Content is the part of a retain content item extraction reads.
 type Content struct {
-	Content           string
-	Context           string
-	EventDate         *pyiso.Zoned
-	Metadata          *pyjson.OrderedMap
-	Tags              []string
-	ObservationScopes any
+	Content   string
+	Context   string
+	EventDate *pyiso.Zoned
+	// EventDateDefaulted: the item had no date, and EventDate is the time of this attempt.
+	EventDateDefaulted bool
+	Metadata           *pyjson.OrderedMap
+	Tags               []string
+	ObservationScopes  any
 	// AgentName primes a narrator; neither retain nor the dry run sets it.
 	AgentName string
 	// ContextBefore and ContextAfter are the neighbouring chunks of the same document, shown as

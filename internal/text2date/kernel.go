@@ -13,8 +13,10 @@ type panels struct {
 }
 
 func newPanels(k, n int) panels {
-	return panels{w: make([]float32, (n+lanes-1)/lanes*lanes*k), k: k, n: n}
+	return panels{w: make([]float32, panelSize(k, n)), k: k, n: n}
 }
+
+func panelSize(k, n int) int { return (n + lanes - 1) / lanes * lanes * k }
 
 // at is the weight of input i for output j.
 func (p *panels) at(i, j int) *float32 { return &p.w[(j/lanes*p.k+i)*lanes+j%lanes] }

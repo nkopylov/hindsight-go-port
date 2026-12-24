@@ -7,6 +7,7 @@ import (
 	"net/http"
 
 	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
+	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/directives"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
@@ -16,6 +17,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/binding"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/errmap"
 	"github.com/nkopylov/hindsight-go-port/internal/mentalmodels"
+	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/reflect"
 	"github.com/nkopylov/hindsight-go-port/internal/reflect/tools"
@@ -31,7 +33,6 @@ const reflectPath = "/v1/default/banks/{bank_id}/reflect"
 type reflecter struct {
 	s         *Server
 	svc       *reflect.Service
-	store     *pg.Store
 	admission *admission.Controller
 }
 
@@ -43,7 +44,7 @@ func (s *Server) registerReflect() error {
 	if err != nil {
 		return err
 	}
-	rf := &reflecter{s: s, svc: svc, store: svc.Store, admission: admission.FromConfig(&s.d.Engine.Config.Static)}
+	rf := &reflecter{s: s, svc: svc, admission: admission.FromConfig(&s.d.Engine.Config.Static)}
 	return s.Handle(http.MethodPost, reflectPath, rf.reflect)
 }
 
@@ -86,7 +87,7 @@ func (s *Server) reflectService() (*reflect.Service, error) {
 	s.reflectSvc = &reflect.Service{
 		Engine: e, Banks: s.banks, Directives: directives.New(e, s.banks), Store: store,
 		Tools: &tools.Tools{Names: e.Names, Store: store, MentalModels: mentalmodels.New(e, s.banks, embedDocs),
-			Recaller: recaller, Encoding: enc, Static: st},
+			Recaller: recaller, Encoding: enc, Static: st, Knowledge: s.knowledge},
 		ResolveTagGroups: ents.ResolveFuzzyTagGroups, EmbedQuery: embedQuery, LLM: provider, Encoding: enc,
 	}
 	return s.reflectSvc, nil
@@ -177,7 +178,10 @@ func (rf *reflecter) reflect(w http.ResponseWriter, r *http.Request, b *binding.
 		toolCalls, _ = inc.Get("tool_calls")
 	}
 
+	started := clock.MonoNow()
 	res, err := rf.svc.Reflect(r.Context(), req)
+	rf.s.d.Metrics.RecordOperation(r.Context(), metrics.Operation{Name: "reflect", Source: "api", BankID: bankID, Budget: req.Budget,
+		Duration: clock.Since(started), Outcome: operationOutcome(r.Context(), err)})
 	if err != nil {
 		writeReflectError(w, r, bankID, err)
 		return
@@ -242,8 +246,7 @@ func stringMap(m *pyjson.OrderedMap) *apiresp.Map[string] {
 }
 
 // basedOn is the evidence block: the memories (world, experience, opinion, observation), the
-// mental models and the directives. Resolving the attachments a memory was drawn from is not
-// ported, so finding any is an error.
+// mental models and the directives.
 func (rf *reflecter) basedOn(ctx context.Context, rc *engine.RequestContext, bankID string, b *reflect.BasedOn) (*apiresp.ReflectBasedOn, error) {
 	out := &apiresp.ReflectBasedOn{Memories: []apiresp.ReflectFact{}, MentalModels: []apiresp.ReflectMentalModel{},
 		Directives: []apiresp.ReflectDirective{}}
@@ -271,24 +274,12 @@ func (rf *reflecter) basedOn(ctx context.Context, rc *engine.RequestContext, ban
 	for _, d := range b.Directives {
 		out.Directives = append(out.Directives, apiresp.ReflectDirective{ID: d.ID, Name: d.Name, Content: d.Content})
 	}
-	if len(ids) == 0 {
-		return out, nil
-	}
-	ctx, err := rf.s.d.Engine.Authenticate(ctx, rc)
+	found, err := rf.s.attachments().ForMemories(ctx, rc, bankID, ids, observations)
 	if err != nil {
 		return nil, err
 	}
-	c, err := rf.s.d.Engine.Pool.Acquire(ctx)
-	if err != nil {
-		return nil, err
-	}
-	defer c.Release()
-	found, err := rf.store.RecallAttachmentRefs(ctx, c.Conn, bankID, ids, observations)
-	if err != nil {
-		return nil, err
-	}
-	if found {
-		return nil, errors.New("reflect: resolving memory attachments is not implemented")
+	for i := range out.Memories {
+		out.Memories[i].Attachments = attachmentModels(bankID, found[*out.Memories[i].ID])
 	}
 	return out, nil
 }

@@ -11,7 +11,6 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/binding"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/errmap"
-	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/providers"
 	"github.com/nkopylov/hindsight-go-port/internal/mentalmodels"
 	"github.com/nkopylov/hindsight-go-port/internal/mentalmodels/refresh"
@@ -43,17 +42,11 @@ func (s *Server) MentalModelRefresh() (*refresh.Service, error) {
 	if err != nil {
 		return nil, err
 	}
-	var provider *llm.Provider
-	if rs.LLM != nil {
-		p := *rs.LLM
-		p.Defaults = llm.ResolveOperationDefaults(st).MentalModelRefresh
-		if providers.RefreshOverride(st) {
-			if p.Impl, p.Name, p.Model, err = providers.New(providers.ForOperation(e.Config, providers.MentalModelRefresh),
-				p.Defaults.Timeout, e.Clock, p.Recorder); err != nil {
-				return nil, err
-			}
+	provider := rs.LLM
+	if provider != nil && providers.OwnRefreshLLM(st) {
+		if provider, err = providers.LLM(e.Config, providers.MentalModelRefresh, e.Clock, provider.Recorder); err != nil {
+			return nil, err
 		}
-		provider = &p
 	}
 	refreshReflect := *rs
 	refreshReflect.LLM = provider

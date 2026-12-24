@@ -42,8 +42,11 @@ type Options struct {
 	Schemas []string
 	// Configured is HINDSIGHT_API_DATABASE_SCHEMA: the one schema that carries the routines.
 	Configured string
-	// Dim is the embedding dimension of the model (P1.35).
+	// Dim is the embedding dimension of the model (P1.35); 0 leaves the columns as they are, a new
+	// schema getting the migrations' own.
 	Dim int
+	// SkipReconcile leaves out the rebuild of missing text-search indexes and the check of the knowledge banks' backends.
+	SkipReconcile bool
 	// RunMigrations is HINDSIGHT_API_RUN_MIGRATIONS_ON_STARTUP; false verifies only (DV-17).
 	RunMigrations bool
 	// Overlay is the migration chain; nil is the embedded one (DefaultOverlay).
@@ -199,16 +202,25 @@ func migrate(ctx context.Context, conn *pgx.Conn, schema string, o Options) (a A
 	if err := ov.apply(ctx, conn, schema, from, pending, ddl.Params{Schema: fq.Quote(schema), Dim: bootstrapDim(o.Dim)}, o.OnApply); err != nil {
 		return "", err
 	}
+	kbTextSearchOff := false
 	if a != Bootstrapped || len(pending) > 0 {
-		if err := verify(ctx, conn, schema, ov.Head()); err != nil {
+		err := verify(ctx, conn, schema, ov.Head())
+		if kbTextSearchOff = kbTextSearchOnly(err); err != nil && !kbTextSearchOff {
 			return "", err
 		}
 	}
-	if err := ensureEmbeddingDimension(ctx, conn, schema, o.Dim); err != nil {
-		return "", err
+	if o.Dim != 0 {
+		if err := ensureEmbeddingDimension(ctx, conn, schema, o.Dim); err != nil {
+			return "", err
+		}
 	}
-	if err := ensureTextSearch(ctx, conn, schema); err != nil {
-		return "", err
+	if !o.SkipReconcile {
+		if err := ensureTextSearch(ctx, conn, schema); err != nil {
+			return "", err
+		}
+		if err := ensureKnowledgeBackends(ctx, conn, schema, kbTextSearchOff); err != nil {
+			return "", err
+		}
 	}
 	return a, nil
 }
@@ -231,8 +243,15 @@ func verifyOnly(ctx context.Context, conn *pgx.Conn, schema string, dim int, ov 
 		}
 		return "", re
 	}
-	if err := verify(ctx, conn, schema, head); err != nil {
+	verr := verify(ctx, conn, schema, head)
+	if verr != nil && !kbTextSearchOnly(verr) {
+		return "", verr
+	}
+	if err := CheckKnowledgeBackends(ctx, conn, schema); err != nil {
 		return "", err
+	}
+	if verr != nil {
+		return "", verr
 	}
 	if err := checkReconciled(ctx, conn, schema, dim); err != nil {
 		return "", err
@@ -337,7 +356,7 @@ func revision(ctx context.Context, conn *pgx.Conn, schema string) ([]string, boo
 
 // bootstrap creates the schema from the embedded DDL in one transaction.
 func bootstrap(ctx context.Context, conn *pgx.Conn, schema string, o Options) error {
-	slog.Info(fmt.Sprintf("Bootstrapping schema '%s' at revision %s (dimension %d)", schema, headRevision, o.Dim))
+	slog.Info(fmt.Sprintf("Bootstrapping schema '%s' at revision %s (dimension %d)", schema, headRevision, bootstrapDim(o.Dim)))
 	for _, ext := range []string{"pg_trgm", "btree_gin"} {
 		if err := createExtension(ctx, conn, ext, false); err != nil {
 			return fmt.Errorf("schema %q: extension %s is required: %w", schema, ext, err)
@@ -371,9 +390,9 @@ func bootstrap(ctx context.Context, conn *pgx.Conn, schema string, o Options) er
 }
 
 // bootstrapDim is the dimension the DDL is rendered at: one over the HNSW limit is created at the
-// migrations' 384 so the dimension step fails as the reference does.
+// migrations' 384 so the dimension step fails as the reference does, and so is an unset one.
 func bootstrapDim(dim int) int {
-	if dim > hnswMaxDim {
+	if dim == 0 || dim > hnswMaxDim {
 		return migrationsDim
 	}
 	return dim

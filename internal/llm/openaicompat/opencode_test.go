@@ -52,3 +52,19 @@ func TestConfiguredGatewayGetsTheSessionHeader(t *testing.T) {
 		t.Errorf("headers %v", req.headers)
 	}
 }
+
+// "auto" gives the Responses API the same prompt_cache_key as chat completions, on OpenAI's own hosts only.
+func TestAutoCacheAffinity(t *testing.T) {
+	for _, c := range []struct {
+		provider, base string
+		want           affinityMode
+	}{
+		{"openai-responses", "", affinityOpenAIKey}, {"openai-responses", "https://eu.api.openai.com/v1", affinityOpenAIKey},
+		{"openai-responses", "https://api.x.ai/v1", affinityXAI}, {"openai-responses", "https://gw.example/v1", affinityNone},
+		{"openai", "", affinityOpenAIKey}, {"fireworks", "", affinityNone},
+	} {
+		if got := resolveCacheAffinity(affinityAuto, c.provider, c.base); got != c.want {
+			t.Errorf("%s at %q: %s, want %s", c.provider, c.base, got, c.want)
+		}
+	}
+}

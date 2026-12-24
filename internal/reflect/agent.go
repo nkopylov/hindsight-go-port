@@ -13,6 +13,7 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/doc"
+	knowledge "github.com/nkopylov/hindsight-go-port/internal/knowledge/service"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/toolschema"
 	reflectp "github.com/nkopylov/hindsight-go-port/internal/prompts/reflect"
@@ -22,6 +23,8 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/reflect/present"
 	"github.com/nkopylov/hindsight-go-port/internal/reflect/tools"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
+	"github.com/nkopylov/hindsight-go-port/internal/tracing"
+	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors"
 )
 
 const (
@@ -62,7 +65,7 @@ type ToolFuncs struct {
 	SearchMentalModels func(ctx context.Context, query any, maxResults int) (*pyjson.OrderedMap, error)
 	ReadMentalModels   func(ctx context.Context, ids []any, maxTokens int) (*pyjson.OrderedMap, error)
 	SearchObservations func(ctx context.Context, query any, maxTokens int) (*pyjson.OrderedMap, error)
-	Recall             func(ctx context.Context, query any, maxTokens, maxChunkTokens int) (*pyjson.OrderedMap, error)
+	Recall             func(ctx context.Context, query any, maxTokens, maxChunkTokens int) (*pyjson.OrderedMap, []knowledge.Picture, error)
 	Expand             func(ctx context.Context, ids []any) (*pyjson.OrderedMap, error)
 }
 
@@ -84,6 +87,7 @@ type ToolCall struct {
 	Output      *pyjson.OrderedMap
 	DurationMS  int64
 	StartedAtMS int64
+	Seq         int // place among the tool and LLM calls of the run: starts can share a millisecond
 	Iteration   int
 }
 
@@ -92,6 +96,7 @@ type LLMCall struct {
 	Scope        string
 	DurationMS   int64
 	StartedAtMS  int64
+	Seq          int // as ToolCall.Seq
 	InputTokens  int64
 	OutputTokens int64
 }
@@ -204,6 +209,7 @@ type agent struct {
 	enabled  map[string]bool
 
 	messages  []llm.Message
+	counts    map[string]int
 	presenter *present.Presenter
 
 	directivesApplied []DirectiveInfo
@@ -213,7 +219,9 @@ type agent struct {
 	toolSummary       []summaryEntry
 	llmTrace          []LLMCall
 	contextHistory    []historyEntry
-	usage             llm.TokenUsage
+	// pictures are all the knowledge-bank pictures the model was shown.
+	pictures []knowledge.Picture
+	usage    llm.TokenUsage
 
 	availableMemoryIDs      map[string]bool
 	availableMentalModelIDs map[string]bool
@@ -366,8 +374,12 @@ func (a *agent) nowMS() int64 { return a.p.Clock.Now().UnixMilli() }
 
 func (a *agent) recordLLM(scope string, d time.Duration, in, out int64) {
 	ms := d.Milliseconds()
-	a.llmTrace = append(a.llmTrace, LLMCall{Scope: scope, DurationMS: ms, StartedAtMS: a.nowMS() - ms,
-		InputTokens: in, OutputTokens: out})
+	a.traceLLM(LLMCall{Scope: scope, DurationMS: ms, StartedAtMS: a.nowMS() - ms, InputTokens: in, OutputTokens: out})
+}
+
+func (a *agent) traceLLM(c LLMCall) {
+	c.Seq = len(a.llmTrace) + len(a.toolTrace)
+	a.llmTrace = append(a.llmTrace, c)
 }
 
 func (a *agent) addUsage(r *llm.ToolCallResult) {
@@ -383,8 +395,21 @@ func (a *agent) messageValues() []any {
 	return out
 }
 
+// countText remembers: every turn counts the whole conversation again.
+func (a *agent) countText(s string) int {
+	n, ok := a.counts[s]
+	if !ok {
+		n = a.p.Encoding.Count(s)
+		if a.counts == nil {
+			a.counts = map[string]int{}
+		}
+		a.counts[s] = n
+	}
+	return n
+}
+
 func (a *agent) countTokens() (int, error) {
-	return reflectp.CountMessagesTokens(a.p.Encoding, a.messageValues())
+	return reflectp.CountMessagesTokens(a.countText, a.messageValues())
 }
 
 func (a *agent) anyAvailableIDs() bool {
@@ -593,8 +618,33 @@ func (a *agent) noCallError(result *llm.ToolCallResult, iteration int, choice ll
 
 type toolOutcome struct {
 	output     *pyjson.OrderedMap
+	pictures   []knowledge.Picture
 	durationMS int64
 	err        error
+}
+
+func endToolSpan(ctx context.Context, span *tracing.Span, tc llm.ToolCall, args *pyjson.OrderedMap, o *toolOutcome) {
+	span.SetStr("hindsight.tool.name", normalizeToolName(tc.Name))
+	span.SetStr("hindsight.tool.id", tc.ID)
+	if text, err := pyjson.Dumps(args, pyjson.Options{}); err == nil {
+		span.SetStr("hindsight.tool.arguments", text)
+	}
+	switch {
+	case o.err != nil && cancelled(ctx, o.err):
+		span.End()
+		return
+	case o.err != nil:
+		span.SetStatus(tracing.StatusError, pyerrors.Str(o.err))
+		span.RecordError(o.err)
+	default:
+		if msg, failed := o.output.Get("error"); failed {
+			span.SetStatus(tracing.StatusError, pyStr(msg))
+		} else {
+			span.SetStatus(tracing.StatusOK, "")
+		}
+	}
+	span.SetInt("hindsight.tool.duration_ms", o.durationMS)
+	span.End()
 }
 
 // runTools answers one turn's calls: an unknown name gets an error result, the others run in
@@ -633,12 +683,21 @@ func (a *agent) runTools(ctx context.Context, iteration int, calls []llm.ToolCal
 		go func() {
 			defer wg.Done()
 			start := clock.MonoNow()
-			out, err := a.executeTool(ctx, tc.Name, resolved[i], ceiling)
-			outcomes[i] = toolOutcome{output: out, durationMS: clock.Since(start).Milliseconds(), err: err}
+			o := &outcomes[i]
+			ctx, span := ctx, (*tracing.Span)(nil)
+			if tracing.Enabled() {
+				ctx, span = tracing.Start(ctx, "hindsight.reflect_tool_exec."+normalizeToolName(tc.Name))
+			}
+			o.output, o.pictures, o.err = a.executeTool(ctx, tc.Name, resolved[i], ceiling)
+			o.durationMS = clock.Since(start).Milliseconds()
+			if span.Recording() {
+				endToolSpan(ctx, span, tc, resolved[i], o)
+			}
 		}()
 	}
 	wg.Wait()
 	a.totalToolsCalled += len(allowed)
+	var pictures []knowledge.Picture
 
 	for i, tc := range allowed {
 		o := outcomes[i]
@@ -653,9 +712,14 @@ func (a *agent) runTools(ctx context.Context, iteration int, calls []llm.ToolCal
 		if err := a.takeResult(iteration, allowedPos[i], tc, o, ceiling, startedAt, outputs); err != nil {
 			return err
 		}
+		pictures = append(pictures, o.pictures...)
 	}
 	for i, out := range outputs {
 		a.messages = append(a.messages, llm.Message{Role: "tool", ToolCallID: wire[i], Content: out})
+	}
+	if len(pictures) > 0 {
+		a.pictures = append(a.pictures, pictures...)
+		a.messages = append(a.messages, llm.Message{Role: "user", Parts: pictureParts(pictures)})
 	}
 	return nil
 }
@@ -751,7 +815,8 @@ func (a *agent) takeResult(iteration, pos int, tc llm.ToolCall, o toolOutcome, c
 		}
 	}
 	a.toolTrace = append(a.toolTrace, ToolCall{Tool: tc.Name, Reason: reason, Input: input, Output: output,
-		DurationMS: o.durationMS, StartedAtMS: startedAt, Iteration: iteration + 1})
+		DurationMS: o.durationMS, StartedAtMS: startedAt,
+		Seq: len(a.llmTrace) + len(a.toolTrace), Iteration: iteration + 1})
 	chars := 0
 	if s, err := pyjson.Dumps(output, pyjson.Options{}); err == nil {
 		chars = pyfmt.Len(s)

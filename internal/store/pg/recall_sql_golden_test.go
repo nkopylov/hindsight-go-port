@@ -14,6 +14,7 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/db/fq"
+	"github.com/nkopylov/hindsight-go-port/internal/harness/sqlequiv"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
@@ -134,7 +135,7 @@ func compareStatement(t *testing.T, i int, want goldenStatement, kind string, go
 	if want.Kind != kind {
 		t.Fatalf("statement %d: golden %s, Go %s", i, want.Kind, kind)
 	}
-	if g := dv07(got.SQL); g != want.SQL {
+	if g := sqlequiv.TwoDistances(dv07(got.SQL)); g != want.SQL {
 		t.Errorf("statement %d (%s) SQL differs\npython %q\n    go %q", i, kind, want.SQL, g)
 	}
 	var wantArgs any

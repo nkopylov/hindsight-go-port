@@ -6,7 +6,7 @@ Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, 
 
 --- a/hindsight_api/engine/memory_engine.py
 +++ b/hindsight_api/engine/memory_engine.py
-@@ -11817,6 +11817,28 @@
+@@ -11829,6 +11829,28 @@
                              source_row_by_id = await store.recall_source_facts(
                                  conn=sf_conn, fq_table=fq_table, bank_id=request.bank_id, unit_ids=source_ids_ordered
                              )

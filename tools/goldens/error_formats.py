@@ -111,6 +111,14 @@ MRO_CLASSES = [
     ("asyncpg.exceptions._base", "UnknownPostgresError"),
     ("json", "JSONDecodeError"),
     ("pydantic", "ValidationError"),
+    ("hindsight_api.knowledge.media", "MediaError"),
+    ("hindsight_api.knowledge.media", "MediaWorkError"),
+    ("hindsight_api.knowledge.embedders", "UnsupportedModalityError"),
+    ("hindsight_api.engine.aiohttp_session", "UpstreamHTTPError"),
+] + [
+    ("aiohttp", n) for n in ("ClientError", "ClientConnectionError", "ClientOSError", "ClientConnectorError", "ClientConnectorDNSError",
+                             "ClientPayloadError", "ClientResponseError", "ServerConnectionError", "ServerDisconnectedError",
+                             "ServerTimeoutError", "SocketTimeoutError", "ConnectionTimeoutError")
 ] + [
     ("openai", n) for n in ("APIStatusError", "BadRequestError", "AuthenticationError", "PermissionDeniedError", "NotFoundError",
                             "ConflictError", "UnprocessableEntityError", "RateLimitError", "InternalServerError",

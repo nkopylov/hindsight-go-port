@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	"github.com/nkopylov/hindsight-go-port/internal/pyre"
 	"log/slog"
 	"math"
@@ -36,6 +37,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/tags"
 	"github.com/nkopylov/hindsight-go-port/internal/temporal"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
+	"github.com/nkopylov/hindsight-go-port/internal/tracing"
 )
 
 // ValidFactTypes are the fact types a recall may ask for, sorted.
@@ -99,6 +101,9 @@ type Request struct {
 	// QueryEmbedding is the query already embedded for retrieval; nil embeds Query.
 	QueryEmbedding []float64
 	Trace          bool
+	// Alongside runs beside the search, with the query as searched and the bank's configuration. Recall waits for it;
+	// one that fails, or that searches nothing, cancels it or never starts it.
+	Alongside func(ctx context.Context, query string, cfg *pyjson.OrderedMap)
 }
 
 // Scores are a fact's per-stage scores; Reranker is nil when no cross-encoder scored it.
@@ -318,11 +323,15 @@ type settings struct {
 }
 
 // Recall runs one recall.
-func (s *Service) Recall(ctx context.Context, req Request) (*Result, error) {
-	ctx, err := s.d.Authenticate(ctx, req.RC)
+func (s *Service) Recall(ctx context.Context, req Request) (result *Result, err error) {
+	m := metrics.Default()
+	started := clock.MonoNow()
+	defer func() { m.RecordRecallPhase(ctx, "recall_async_body", clock.Since(started), true) }()
+	ctx, err = s.d.Authenticate(ctx, req.RC)
 	if err != nil {
 		return nil, err
 	}
+	m.RecordRecallPhase(ctx, "engine_auth", clock.Since(started), false)
 	req.Query = TruncateQuery(llm.SanitizeText(req.Query), s.d.Static.RecallMaxQueryTokens, s.d.Encoding)
 	factTypes, err := FactTypes(req.FactTypes)
 	if err != nil {
@@ -346,15 +355,19 @@ func (s *Service) Recall(ctx context.Context, req Request) (*Result, error) {
 	if len(pyre.TokenizeQuery(req.Query)) == 0 {
 		return &Result{NoTypes: true}, nil
 	}
+	tagsStart := clock.MonoNow()
 	if s.d.ResolveTagGroups != nil {
 		if req.TagGroups, err = s.d.ResolveTagGroups(ctx, req.BankID, req.TagGroups); err != nil {
 			return nil, err
 		}
 	}
+	m.RecordRecallPhase(ctx, "fuzzy_tags", clock.Since(tagsStart), false)
+	configStart := clock.MonoNow()
 	cfg, err := s.d.BankConfig(ctx, req.BankID)
 	if err != nil {
 		return nil, err
 	}
+	m.RecordRecallPhase(ctx, "bank_config", clock.Since(configStart), false)
 	thinking, err := budget.ResolveThinkingBudget(cfg, req.Budget, req.MaxTokens)
 	if err != nil {
 		return nil, err
@@ -379,6 +392,31 @@ func (s *Service) Recall(ctx context.Context, req Request) (*Result, error) {
 		slog.DebugContext(ctx, trace.QueryPreviewLine(st.recallID, req.Query))
 	}
 
+	ctx, span := tracing.Start(ctx, "hindsight.recall")
+	defer span.End()
+	if span.Recording() {
+		span.SetStr("hindsight.bank_id", req.BankID)
+		span.SetStr("hindsight.query", pyfmt.Slice(req.Query, 0, spanQueryChars))
+		span.SetStr("hindsight.fact_types", strings.Join(factTypes, ","))
+		span.SetInt("hindsight.thinking_budget", int64(thinking))
+		span.SetInt("hindsight.max_tokens", int64(req.MaxTokens))
+	}
+
+	if req.Alongside != nil {
+		beside, cancel := context.WithCancel(ctx)
+		done := make(chan struct{})
+		go func() {
+			defer close(done)
+			req.Alongside(beside, req.Query, cfg)
+		}()
+		defer func() {
+			if err != nil {
+				cancel()
+			}
+			<-done
+			cancel()
+		}()
+	}
 	semStart := clock.MonoNow()
 	select {
 	case s.sem <- struct{}{}:
@@ -387,13 +425,16 @@ func (s *Service) Recall(ctx context.Context, req Request) (*Result, error) {
 	}
 	defer func() { <-s.sem }()
 	st.semaphoreWait = clock.Since(semStart)
+	m.RecordRecallPhase(ctx, "semaphore_acquire", st.semaphoreWait, false)
 	var res *Result
 	for attempt := 0; ; attempt++ {
 		if attempt > maxSearchRetries {
 			return nil, &pyval.Exception{Class: "Exception", Msg: RetriesExceeded}
 		}
+		searchStart := clock.MonoNow()
 		res, err = s.search(ctx, st)
 		if err == nil {
+			m.RecordRecallPhase(ctx, "search_with_retries", clock.Since(searchStart), true)
 			break
 		}
 		if ctx.Err() != nil {
@@ -459,12 +500,14 @@ func strategyBoosts(raw config.JSON) fusion.Boosts {
 }
 
 func (s *Service) search(ctx context.Context, st settings) (*Result, error) {
+	started := clock.MonoNow()
 	now, err := scoring.ScoringNow(st.req.QuestionDate, s.d.Clock)
 	if err != nil {
 		return nil, err
 	}
 	st.tracer = trace.New(st.req.Trace, trace.Query{Text: st.req.Query, Timestamp: now, Budget: st.thinkingBudget,
 		MaxTokens: st.req.MaxTokens, Tags: st.req.Tags, TagsMatch: string(st.req.TagsMatch)})
+	metrics.Default().RecordRecallPhase(ctx, "swr_prelude", clock.Since(started), false)
 	res, err := s.searchStages(ctx, st, now)
 	if err != nil && ctx.Err() == nil {
 		return nil, &SearchError{Class: pyClass(err), Err: err}
@@ -472,8 +515,29 @@ func (s *Service) search(ctx context.Context, st settings) (*Result, error) {
 	return res, err
 }
 
+// recordPhases puts the tracer's phases into the metrics, without the two that have no step here and are always 0.
+func recordPhases(ctx context.Context, tr *trace.Tracer) {
+	for _, p := range tr.Phases() {
+		if p.Name != "backend_acquisition" && p.Name != "hydrate_results" {
+			metrics.Default().RecordRecallPhase(ctx, p.Name, p.Duration, p.Diagnostic())
+		}
+	}
+}
+
+// spanQueryChars is how much of the query the spans of a recall show.
+const spanQueryChars = 100
+
+func endRerankSpan(span *tracing.Span, scored, dropped int) {
+	span.SetInt("hindsight.scored_count", int64(scored))
+	if dropped > 0 {
+		span.SetInt("hindsight.pre_filtered_count", int64(dropped))
+	}
+	span.End()
+}
+
 func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) (*Result, error) {
 	req, cfg, tr := st.req, s.d.Static, st.tracer
+	defer recordPhases(ctx, tr)
 	tr.AddPhase("backend_acquisition", 0)
 	started := clock.MonoNow()
 	mark := started
@@ -482,6 +546,11 @@ func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) 
 		mark = clock.MonoNow()
 	}
 
+	span := tracing.StartLeaf(ctx, "hindsight.recall_embedding")
+	if span.Recording() {
+		span.SetStr("hindsight.bank_id", req.BankID)
+		span.SetStr("hindsight.query", pyfmt.Slice(req.Query, 0, spanQueryChars))
+	}
 	var embedding []float64
 	var window *temporal.Window
 	g, gctx := errgroup.WithContext(ctx)
@@ -498,7 +567,9 @@ func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) 
 		window = s.temporalWindow(st)
 		return nil
 	})
-	if err := g.Wait(); err != nil {
+	err := g.Wait()
+	span.End()
+	if err != nil {
 		return nil, err
 	}
 	tr.Embedding(embedding)
@@ -521,7 +592,13 @@ func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) 
 	}
 	extraction := clock.Since(extractStart)
 	storeStart := clock.MonoNow()
+	if span = tracing.StartLeaf(ctx, "hindsight.recall_retrieval"); span.Recording() {
+		span.SetStr("hindsight.bank_id", req.BankID)
+		span.SetStr("hindsight.fact_types", strings.Join(st.factTypes, ","))
+		span.SetInt("hindsight.thinking_budget", int64(st.thinkingBudget))
+	}
 	arms, err := recall.RetrieveAll(ctx, s.d.Memories, s.d.Pool, recall.ConnectionBudget(req.ConnectionBudget, cfg.RecallConnectionBudget), cfg, q, graph)
+	span.End()
 	if err != nil {
 		return nil, err
 	}
@@ -551,15 +628,26 @@ func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) 
 	if len(arms.Temporal) > 0 {
 		lists = append(lists, arms.Temporal)
 	}
+	span = tracing.StartLeaf(ctx, "hindsight.recall_fusion")
+	span.SetStr("hindsight.bank_id", req.BankID)
+	span.SetInt("hindsight.semantic_count", int64(len(arms.Semantic)))
+	span.SetInt("hindsight.bm25_count", int64(len(arms.BM25)))
+	span.SetInt("hindsight.graph_count", int64(len(arms.Graph)))
+	span.SetInt("hindsight.temporal_count", int64(len(arms.Temporal)))
 	var merged []*recall.MergedCandidate
 	if st.reranking == Interleave {
 		merged = fusion.InterleaveFusion(lists)
 	} else {
 		merged = fusion.ReciprocalRankFusion(lists, fusion.DefaultK)
 	}
+	span.SetInt("hindsight.merged_count", int64(len(merged)))
+	span.End()
 	tr.Merged(merged)
 	boosts := strategyBoosts(cfg.RecallStrategyBoosts)
 	phase("rrf_merge", "candidates_merged", len(merged))
+	span = tracing.StartLeaf(ctx, "hindsight.recall_rerank")
+	span.SetStr("hindsight.bank_id", req.BankID)
+	span.SetInt("hindsight.candidates_count", int64(len(merged)))
 	trimmed := fusion.TrimMergedCandidates(merged, st.rerankerMaxCandidates, boosts)
 	merged = trimmed.Kept
 	if trimmed.Dropped > 0 {
@@ -573,6 +661,7 @@ func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) 
 	if st.reranking == CrossEncoder {
 		r, err := s.d.Reranker.Rerank(ctx, req.Query, merged)
 		if err != nil {
+			endRerankSpan(span, 0, trimmed.Dropped)
 			return nil, err
 		}
 		scored, served = r.Results, r.Provider
@@ -592,6 +681,8 @@ func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) 
 			scored[i] = recall.NewScoredResult(mc)
 		}
 	}
+
+	endRerankSpan(span, len(scored), trimmed.Dropped)
 
 	rerankKind := "cross-encoder"
 	if st.reranking != CrossEncoder {

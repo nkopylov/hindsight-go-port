@@ -166,9 +166,9 @@ func isASCIIDigits(s string) bool {
 }
 
 // pyIPString is str(ip): dotted quad for IPv4; for IPv6 lowercase hextets with the longest run
-// (first on ties, length > 1) of zero hextets compressed to "::", never dotted, plus "%scope".
+// (first on ties, length > 1) of zero hextets compressed to "::", dotted only when IPv4-mapped, plus "%scope".
 func pyIPString(a netip.Addr) string {
-	if a.Is4() {
+	if a.Is4() || a.Is4In6() {
 		return a.String()
 	}
 	b := a.As16()

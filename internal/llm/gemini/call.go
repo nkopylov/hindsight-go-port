@@ -101,12 +101,20 @@ func connectionError(err error) *llm.TransportError {
 
 // send makes the HTTP request; a connection that failed is tried once more after 1 to 10 s.
 func (l *LLM) send(ctx context.Context, payload []byte) (*http.Response, error) {
+	header, err := l.header(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return l.sendTo(ctx, http.MethodPost, l.endpoint, header, payload)
+}
+
+func (l *LLM) sendTo(ctx context.Context, method, url string, header http.Header, payload []byte) (*http.Response, error) {
 	for attempt := 0; ; attempt++ {
-		req, err := http.NewRequestWithContext(ctx, http.MethodPost, l.endpoint, bytes.NewReader(payload))
+		req, err := http.NewRequestWithContext(ctx, method, url, bytes.NewReader(payload))
 		if err != nil {
 			return nil, err
 		}
-		req.Header = l.header()
+		req.Header = header.Clone()
 		resp, err := l.client().Do(req)
 		if err == nil {
 			return resp, nil
@@ -340,10 +348,11 @@ func (l *LLM) recordRetried(ctx context.Context, p llm.CallParams, err error, st
 }
 
 func (l *LLM) record(ctx context.Context, r llm.CallRecord) {
+	r.Provider, r.Model = l.name, l.opts.Model
+	r.Measure(ctx)
 	if l.Recorder == nil {
 		return
 	}
-	r.Provider, r.Model = Provider, l.opts.Model
 	l.Recorder.RecordLLMCall(ctx, r)
 }
 

@@ -1,0 +1,98 @@
+{
+ "args": {
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "xai-oauth"
+  },
+  "home": {
+   ".hindsight/xai_oauth.json": {
+    "auth_mode": "xai-oauth-device-code",
+    "tokens": {
+     "access_token": "xai-1",
+     "refresh_token": "refresh-1"
+    },
+    "expires_at": null,
+    "obtained_at": 1796641800.0,
+    "scope": "api:access",
+    "token_endpoint": "https://x.ai.example/token"
+   }
+  },
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": "Anna moved to Munich. Вчера шёл дождь."
+   }
+  ],
+  "replies": [
+   {
+    "body": {
+     "id": "c1",
+     "object": "chat.completion",
+     "created": 1,
+     "model": "m",
+     "choices": [
+      {
+       "index": 0,
+       "message": {
+        "role": "assistant",
+        "content": "ok"
+       },
+       "finish_reason": "stop"
+      }
+     ],
+     "usage": {
+      "prompt_tokens": 90,
+      "completion_tokens": 36,
+      "total_tokens": 126,
+      "prompt_tokens_details": {
+       "cached_tokens": 64
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 25
+      }
+     }
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": null,
+  "usage": null,
+  "error": {
+   "class": "XaiOAuthDiscoveryError",
+   "message": "xAI OIDC discovery token_endpoint host 'x.ai.example' is not on the xAI origin (expected x.ai or a *.x.ai subdomain)"
+  },
+  "requests": [],
+  "sleeps": [],
+  "records": [
+   {
+    "provider": "xai-oauth",
+    "model": "grok-4.5",
+    "scope": "memory",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": "Anna moved to Munich. Вчера шёл дождь."
+     }
+    ],
+    "response_content": null,
+    "finish_reason": null,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0,
+    "error": "XaiOAuthDiscoveryError"
+   }
+  ],
+  "home": {
+   ".hindsight/xai_oauth.json": "{\"auth_mode\": \"xai-oauth-device-code\", \"tokens\": {\"access_token\": \"xai-1\", \"refresh_token\": \"refresh-1\"}, \"expires_at\": null, \"obtained_at\": 1796641800.0, \"scope\": \"api:access\", \"token_endpoint\": \"https://x.ai.example/token\"}"
+  }
+ }
+}

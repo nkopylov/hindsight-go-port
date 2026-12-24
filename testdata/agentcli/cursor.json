@@ -1,0 +1,1876 @@
+[
+ {
+  "name": "text",
+  "provider": "cursor",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"result\": \"Hello\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "content": "Hello",
+   "usage": [
+    11,
+    3,
+    14,
+    0,
+    0
+   ],
+   "launches": [
+    {
+     "argv": [
+      "cursor-agent",
+      "-p",
+      "--output-format",
+      "json",
+      "--trust",
+      "--mode",
+      "ask",
+      "--model",
+      "some-model"
+     ],
+     "cwd": "<hindsight-cursor-ws->",
+     "stdin": "Привет, \"world\" 🦀",
+     "files": {
+      "cli-config.json": "{\"version\": 1, \"permissions\": {\"allow\": [], \"deny\": [\"Shell(*)\", \"AwaitShell(*)\", \"Read(*)\", \"Write(*)\", \"Delete(*)\", \"StrReplace(*)\", \"EditNotebook(*)\", \"Grep(*)\", \"Glob(*)\", \"ReadLints(*)\", \"WebSearch(*)\", \"WebFetch(*)\", \"Task(*)\", \"TodoWrite(*)\", \"GetDynamicTools(*)\", \"CallDynamicTool(*)\", \"FetchMcpResource(*)\", \"CreateGoal(*)\", \"UpdateGoal(*)\", \"GenerateImage(*)\"]}}"
+     },
+     "set": {
+      "CURSOR_CONFIG_DIR": "<hindsight-cursor-cfg->",
+      "NO_COLOR": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "response": "Hello",
+     "input": 11,
+     "output": 3,
+     "finish_reason": "stop"
+    }
+   ]
+  }
+ },
+ {
+  "name": "key and conversation",
+  "provider": "cursor",
+  "api_key": "cursor-test-key",
+  "model": "auto",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are terse."
+   },
+   {
+    "role": "system",
+    "content": "Second rule."
+   },
+   {
+    "role": "user",
+    "content": "one"
+   },
+   {
+    "role": "assistant",
+    "content": "two"
+   },
+   {
+    "role": "user",
+    "content": "three"
+   },
+   {
+    "role": "user",
+    "content": ""
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"result\": \"Hello\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "content": "Hello",
+   "usage": [
+    11,
+    3,
+    14,
+    0,
+    0
+   ],
+   "launches": [
+    {
+     "argv": [
+      "cursor-agent",
+      "-p",
+      "--output-format",
+      "json",
+      "--trust",
+      "--mode",
+      "ask",
+      "--model",
+      "auto"
+     ],
+     "cwd": "<hindsight-cursor-ws->",
+     "stdin": "You are terse.\n\nSecond rule.\n\none\n\n[Previous assistant response: two]\n\nthree",
+     "files": {
+      "cli-config.json": "{\"version\": 1, \"permissions\": {\"allow\": [], \"deny\": [\"Shell(*)\", \"AwaitShell(*)\", \"Read(*)\", \"Write(*)\", \"Delete(*)\", \"StrReplace(*)\", \"EditNotebook(*)\", \"Grep(*)\", \"Glob(*)\", \"ReadLints(*)\", \"WebSearch(*)\", \"WebFetch(*)\", \"Task(*)\", \"TodoWrite(*)\", \"GetDynamicTools(*)\", \"CallDynamicTool(*)\", \"FetchMcpResource(*)\", \"CreateGoal(*)\", \"UpdateGoal(*)\", \"GenerateImage(*)\"]}}"
+     },
+     "set": {
+      "CURSOR_API_KEY": "cursor-test-key",
+      "CURSOR_CONFIG_DIR": "<hindsight-cursor-cfg->",
+      "NO_COLOR": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "response": "Hello",
+     "input": 11,
+     "output": 3,
+     "finish_reason": "stop"
+    }
+   ]
+  }
+ },
+ {
+  "name": "no model",
+  "provider": "cursor",
+  "model": "",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"result\": \"Hello\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "content": "Hello",
+   "usage": [
+    11,
+    3,
+    14,
+    0,
+    0
+   ],
+   "launches": [
+    {
+     "argv": [
+      "cursor-agent",
+      "-p",
+      "--output-format",
+      "json",
+      "--trust",
+      "--mode",
+      "ask"
+     ],
+     "cwd": "<hindsight-cursor-ws->",
+     "stdin": "Привет, \"world\" 🦀",
+     "files": {
+      "cli-config.json": "{\"version\": 1, \"permissions\": {\"allow\": [], \"deny\": [\"Shell(*)\", \"AwaitShell(*)\", \"Read(*)\", \"Write(*)\", \"Delete(*)\", \"StrReplace(*)\", \"EditNotebook(*)\", \"Grep(*)\", \"Glob(*)\", \"ReadLints(*)\", \"WebSearch(*)\", \"WebFetch(*)\", \"Task(*)\", \"TodoWrite(*)\", \"GetDynamicTools(*)\", \"CallDynamicTool(*)\", \"FetchMcpResource(*)\", \"CreateGoal(*)\", \"UpdateGoal(*)\", \"GenerateImage(*)\"]}}"
+     },
+     "set": {
+      "CURSOR_CONFIG_DIR": "<hindsight-cursor-cfg->",
+      "NO_COLOR": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "response": "Hello",
+     "input": 11,
+     "output": 3,
+     "finish_reason": "stop"
+    }
+   ]
+  }
+ },
+ {
+  "name": "effort is ignored",
+  "provider": "cursor",
+  "effort": "high",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"result\": \"Hello\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "content": "Hello",
+   "usage": [
+    11,
+    3,
+    14,
+    0,
+    0
+   ],
+   "launches": [
+    {
+     "argv": [
+      "cursor-agent",
+      "-p",
+      "--output-format",
+      "json",
+      "--trust",
+      "--mode",
+      "ask",
+      "--model",
+      "some-model"
+     ],
+     "cwd": "<hindsight-cursor-ws->",
+     "stdin": "Привет, \"world\" 🦀",
+     "files": {
+      "cli-config.json": "{\"version\": 1, \"permissions\": {\"allow\": [], \"deny\": [\"Shell(*)\", \"AwaitShell(*)\", \"Read(*)\", \"Write(*)\", \"Delete(*)\", \"StrReplace(*)\", \"EditNotebook(*)\", \"Grep(*)\", \"Glob(*)\", \"ReadLints(*)\", \"WebSearch(*)\", \"WebFetch(*)\", \"Task(*)\", \"TodoWrite(*)\", \"GetDynamicTools(*)\", \"CallDynamicTool(*)\", \"FetchMcpResource(*)\", \"CreateGoal(*)\", \"UpdateGoal(*)\", \"GenerateImage(*)\"]}}"
+     },
+     "set": {
+      "CURSOR_CONFIG_DIR": "<hindsight-cursor-cfg->",
+      "NO_COLOR": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "response": "Hello",
+     "input": 11,
+     "output": 3,
+     "finish_reason": "stop"
+    }
+   ]
+  }
+ },
+ {
+  "name": "schema",
+  "provider": "cursor",
+  "format": {
+   "name": "Facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "факт": {
+      "type": "string",
+      "description": "what — said"
+     },
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "факт"
+    ]
+   }
+  },
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are terse."
+   },
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"result\": \"{\\\"факт\\\":\\\"a\\\",\\\"n\\\":2}\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "content": {
+    "факт": "a",
+    "n": 2
+   },
+   "usage": [
+    11,
+    3,
+    14,
+    0,
+    0
+   ],
+   "launches": [
+    {
+     "argv": [
+      "cursor-agent",
+      "-p",
+      "--output-format",
+      "json",
+      "--trust",
+      "--mode",
+      "ask",
+      "--model",
+      "some-model"
+     ],
+     "cwd": "<hindsight-cursor-ws->",
+     "stdin": "You are terse.\n\nПривет, \"world\" 🦀\n\nYou must respond with valid JSON matching this schema:\n{\"type\":\"object\",\"properties\":{\"факт\":{\"type\":\"string\",\"description\":\"what — said\"},\"n\":{\"type\":\"integer\"}},\"required\":[\"факт\"]}\n\nRespond with ONLY the JSON, no markdown formatting.",
+     "files": {
+      "cli-config.json": "{\"version\": 1, \"permissions\": {\"allow\": [], \"deny\": [\"Shell(*)\", \"AwaitShell(*)\", \"Read(*)\", \"Write(*)\", \"Delete(*)\", \"StrReplace(*)\", \"EditNotebook(*)\", \"Grep(*)\", \"Glob(*)\", \"ReadLints(*)\", \"WebSearch(*)\", \"WebFetch(*)\", \"Task(*)\", \"TodoWrite(*)\", \"GetDynamicTools(*)\", \"CallDynamicTool(*)\", \"FetchMcpResource(*)\", \"CreateGoal(*)\", \"UpdateGoal(*)\", \"GenerateImage(*)\"]}}"
+     },
+     "set": {
+      "CURSOR_CONFIG_DIR": "<hindsight-cursor-cfg->",
+      "NO_COLOR": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "response": "{\"\\u0444\\u0430\\u043a\\u0442\": \"a\", \"n\": 2}",
+     "input": 11,
+     "output": 3,
+     "finish_reason": "stop"
+    }
+   ]
+  }
+ },
+ {
+  "name": "fenced json",
+  "provider": "cursor",
+  "format": {
+   "name": "Facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "факт": {
+      "type": "string",
+      "description": "what — said"
+     },
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "факт"
+    ]
+   }
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"result\": \"Here:\\n```json\\n{\\\"факт\\\": \\\"a\\\"}\\n```\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "content": {
+    "факт": "a"
+   },
+   "usage": [
+    11,
+    3,
+    14,
+    0,
+    0
+   ],
+   "launches": [
+    {
+     "argv": [
+      "cursor-agent",
+      "-p",
+      "--output-format",
+      "json",
+      "--trust",
+      "--mode",
+      "ask",
+      "--model",
+      "some-model"
+     ],
+     "cwd": "<hindsight-cursor-ws->",
+     "stdin": "Привет, \"world\" 🦀\n\nYou must respond with valid JSON matching this schema:\n{\"type\":\"object\",\"properties\":{\"факт\":{\"type\":\"string\",\"description\":\"what — said\"},\"n\":{\"type\":\"integer\"}},\"required\":[\"факт\"]}\n\nRespond with ONLY the JSON, no markdown formatting.",
+     "files": {
+      "cli-config.json": "{\"version\": 1, \"permissions\": {\"allow\": [], \"deny\": [\"Shell(*)\", \"AwaitShell(*)\", \"Read(*)\", \"Write(*)\", \"Delete(*)\", \"StrReplace(*)\", \"EditNotebook(*)\", \"Grep(*)\", \"Glob(*)\", \"ReadLints(*)\", \"WebSearch(*)\", \"WebFetch(*)\", \"Task(*)\", \"TodoWrite(*)\", \"GetDynamicTools(*)\", \"CallDynamicTool(*)\", \"FetchMcpResource(*)\", \"CreateGoal(*)\", \"UpdateGoal(*)\", \"GenerateImage(*)\"]}}"
+     },
+     "set": {
+      "CURSOR_CONFIG_DIR": "<hindsight-cursor-cfg->",
+      "NO_COLOR": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "response": "{\"\\u0444\\u0430\\u043a\\u0442\": \"a\"}",
+     "input": 11,
+     "output": 3,
+     "finish_reason": "stop"
+    }
+   ]
+  }
+ },
+ {
+  "name": "repaired json",
+  "provider": "cursor",
+  "format": {
+   "name": "Facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "факт": {
+      "type": "string",
+      "description": "what — said"
+     },
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "факт"
+    ]
+   }
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"result\": \"{\\\"факт\\\": \\\"he said \\\"yes\\\" to it\\\"}\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "content": {
+    "факт": "he said \"yes\" to it"
+   },
+   "usage": [
+    11,
+    3,
+    14,
+    0,
+    0
+   ],
+   "launches": [
+    {
+     "argv": [
+      "cursor-agent",
+      "-p",
+      "--output-format",
+      "json",
+      "--trust",
+      "--mode",
+      "ask",
+      "--model",
+      "some-model"
+     ],
+     "cwd": "<hindsight-cursor-ws->",
+     "stdin": "Привет, \"world\" 🦀\n\nYou must respond with valid JSON matching this schema:\n{\"type\":\"object\",\"properties\":{\"факт\":{\"type\":\"string\",\"description\":\"what — said\"},\"n\":{\"type\":\"integer\"}},\"required\":[\"факт\"]}\n\nRespond with ONLY the JSON, no markdown formatting.",
+     "files": {
+      "cli-config.json": "{\"version\": 1, \"permissions\": {\"allow\": [], \"deny\": [\"Shell(*)\", \"AwaitShell(*)\", \"Read(*)\", \"Write(*)\", \"Delete(*)\", \"StrReplace(*)\", \"EditNotebook(*)\", \"Grep(*)\", \"Glob(*)\", \"ReadLints(*)\", \"WebSearch(*)\", \"WebFetch(*)\", \"Task(*)\", \"TodoWrite(*)\", \"GetDynamicTools(*)\", \"CallDynamicTool(*)\", \"FetchMcpResource(*)\", \"CreateGoal(*)\", \"UpdateGoal(*)\", \"GenerateImage(*)\"]}}"
+     },
+     "set": {
+      "CURSOR_CONFIG_DIR": "<hindsight-cursor-cfg->",
+      "NO_COLOR": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "response": "{\"\\u0444\\u0430\\u043a\\u0442\": \"he said \\\"yes\\\" to it\"}",
+     "input": 11,
+     "output": 3,
+     "finish_reason": "stop"
+    }
+   ]
+  }
+ },
+ {
+  "name": "unparsable then good",
+  "provider": "cursor",
+  "format": {
+   "name": "Facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "факт": {
+      "type": "string",
+      "description": "what — said"
+     },
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "факт"
+    ]
+   }
+  },
+  "max_retries": 3,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"result\": \"no json here\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ],
+   [
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"result\": \"still none\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ],
+   [
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"result\": \"{\\\"факт\\\":\\\"b\\\"}\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "content": {
+    "факт": "b"
+   },
+   "usage": [
+    11,
+    3,
+    14,
+    0,
+    0
+   ],
+   "launches": [
+    {
+     "argv": [
+      "cursor-agent",
+      "-p",
+      "--output-format",
+      "json",
+      "--trust",
+      "--mode",
+      "ask",
+      "--model",
+      "some-model"
+     ],
+     "cwd": "<hindsight-cursor-ws->",
+     "stdin": "Привет, \"world\" 🦀\n\nYou must respond with valid JSON matching this schema:\n{\"type\":\"object\",\"properties\":{\"факт\":{\"type\":\"string\",\"description\":\"what — said\"},\"n\":{\"type\":\"integer\"}},\"required\":[\"факт\"]}\n\nRespond with ONLY the JSON, no markdown formatting.",
+     "files": {
+      "cli-config.json": "{\"version\": 1, \"permissions\": {\"allow\": [], \"deny\": [\"Shell(*)\", \"AwaitShell(*)\", \"Read(*)\", \"Write(*)\", \"Delete(*)\", \"StrReplace(*)\", \"EditNotebook(*)\", \"Grep(*)\", \"Glob(*)\", \"ReadLints(*)\", \"WebSearch(*)\", \"WebFetch(*)\", \"Task(*)\", \"TodoWrite(*)\", \"GetDynamicTools(*)\", \"CallDynamicTool(*)\", \"FetchMcpResource(*)\", \"CreateGoal(*)\", \"UpdateGoal(*)\", \"GenerateImage(*)\"]}}"
+     },
+     "set": {
+      "CURSOR_CONFIG_DIR": "<hindsight-cursor-cfg->",
+      "NO_COLOR": "1"
+     }
+    },
+    {
+     "argv": [
+      "cursor-agent",
+      "-p",
+      "--output-format",
+      "json",
+      "--trust",
+      "--mode",
+      "ask",
+      "--model",
+      "some-model"
+     ],
+     "cwd": "<hindsight-cursor-ws->",
+     "stdin": "Привет, \"world\" 🦀\n\nYou must respond with valid JSON matching this schema:\n{\"type\":\"object\",\"properties\":{\"факт\":{\"type\":\"string\",\"description\":\"what — said\"},\"n\":{\"type\":\"integer\"}},\"required\":[\"факт\"]}\n\nRespond with ONLY the JSON, no markdown formatting.",
+     "files": {
+      "cli-config.json": "{\"version\": 1, \"permissions\": {\"allow\": [], \"deny\": [\"Shell(*)\", \"AwaitShell(*)\", \"Read(*)\", \"Write(*)\", \"Delete(*)\", \"StrReplace(*)\", \"EditNotebook(*)\", \"Grep(*)\", \"Glob(*)\", \"ReadLints(*)\", \"WebSearch(*)\", \"WebFetch(*)\", \"Task(*)\", \"TodoWrite(*)\", \"GetDynamicTools(*)\", \"CallDynamicTool(*)\", \"FetchMcpResource(*)\", \"CreateGoal(*)\", \"UpdateGoal(*)\", \"GenerateImage(*)\"]}}"
+     },
+     "set": {
+      "CURSOR_CONFIG_DIR": "<hindsight-cursor-cfg->",
+      "NO_COLOR": "1"
+     }
+    },
+    {
+     "argv": [
+      "cursor-agent",
+      "-p",
+      "--output-format",
+      "json",
+      "--trust",
+      "--mode",
+      "ask",
+      "--model",
+      "some-model"
+     ],
+     "cwd": "<hindsight-cursor-ws->",
+     "stdin": "Привет, \"world\" 🦀\n\nYou must respond with valid JSON matching this schema:\n{\"type\":\"object\",\"properties\":{\"факт\":{\"type\":\"string\",\"description\":\"what — said\"},\"n\":{\"type\":\"integer\"}},\"required\":[\"факт\"]}\n\nRespond with ONLY the JSON, no markdown formatting.",
+     "files": {
+      "cli-config.json": "{\"version\": 1, \"permissions\": {\"allow\": [], \"deny\": [\"Shell(*)\", \"AwaitShell(*)\", \"Read(*)\", \"Write(*)\", \"Delete(*)\", \"StrReplace(*)\", \"EditNotebook(*)\", \"Grep(*)\", \"Glob(*)\", \"ReadLints(*)\", \"WebSearch(*)\", \"WebFetch(*)\", \"Task(*)\", \"TodoWrite(*)\", \"GetDynamicTools(*)\", \"CallDynamicTool(*)\", \"FetchMcpResource(*)\", \"CreateGoal(*)\", \"UpdateGoal(*)\", \"GenerateImage(*)\"]}}"
+     },
+     "set": {
+      "CURSOR_CONFIG_DIR": "<hindsight-cursor-cfg->",
+      "NO_COLOR": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "input": 11,
+     "output": 3,
+     "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+    },
+    {
+     "input": 11,
+     "output": 3,
+     "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+    },
+    {
+     "response": "{\"\\u0444\\u0430\\u043a\\u0442\": \"b\"}",
+     "input": 11,
+     "output": 3,
+     "finish_reason": "stop"
+    }
+   ],
+   "sleeps": [
+    1.0,
+    2.0
+   ]
+  }
+ },
+ {
+  "name": "unparsable to the end",
+  "provider": "cursor",
+  "format": {
+   "name": "Facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "факт": {
+      "type": "string",
+      "description": "what — said"
+     },
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "факт"
+    ]
+   }
+  },
+  "max_retries": 1,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"result\": \"no json here\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "JSONDecodeError",
+    "message": "Expecting value: line 1 column 1 (char 0)"
+   },
+   "launches": [
+    {
+     "argv": [
+      "cursor-agent",
+      "-p",
+      "--output-format",
+      "json",
+      "--trust",
+      "--mode",
+      "ask",
+      "--model",
+      "some-model"
+     ],
+     "cwd": "<hindsight-cursor-ws->",
+     "stdin": "Привет, \"world\" 🦀\n\nYou must respond with valid JSON matching this schema:\n{\"type\":\"object\",\"properties\":{\"факт\":{\"type\":\"string\",\"description\":\"what — said\"},\"n\":{\"type\":\"integer\"}},\"required\":[\"факт\"]}\n\nRespond with ONLY the JSON, no markdown formatting.",
+     "files": {
+      "cli-config.json": "{\"version\": 1, \"permissions\": {\"allow\": [], \"deny\": [\"Shell(*)\", \"AwaitShell(*)\", \"Read(*)\", \"Write(*)\", \"Delete(*)\", \"StrReplace(*)\", \"EditNotebook(*)\", \"Grep(*)\", \"Glob(*)\", \"ReadLints(*)\", \"WebSearch(*)\", \"WebFetch(*)\", \"Task(*)\", \"TodoWrite(*)\", \"GetDynamicTools(*)\", \"CallDynamicTool(*)\", \"FetchMcpResource(*)\", \"CreateGoal(*)\", \"UpdateGoal(*)\", \"GenerateImage(*)\"]}}"
+     },
+     "set": {
+      "CURSOR_CONFIG_DIR": "<hindsight-cursor-cfg->",
+      "NO_COLOR": "1"
+     }
+    },
+    {
+     "argv": [
+      "cursor-agent",
+      "-p",
+      "--output-format",
+      "json",
+      "--trust",
+      "--mode",
+      "ask",
+      "--model",
+      "some-model"
+     ],
+     "cwd": "<hindsight-cursor-ws->",
+     "stdin": "Привет, \"world\" 🦀\n\nYou must respond with valid JSON matching this schema:\n{\"type\":\"object\",\"properties\":{\"факт\":{\"type\":\"string\",\"description\":\"what — said\"},\"n\":{\"type\":\"integer\"}},\"required\":[\"факт\"]}\n\nRespond with ONLY the JSON, no markdown formatting.",
+     "files": {
+      "cli-config.json": "{\"version\": 1, \"permissions\": {\"allow\": [], \"deny\": [\"Shell(*)\", \"AwaitShell(*)\", \"Read(*)\", \"Write(*)\", \"Delete(*)\", \"StrReplace(*)\", \"EditNotebook(*)\", \"Grep(*)\", \"Glob(*)\", \"ReadLints(*)\", \"WebSearch(*)\", \"WebFetch(*)\", \"Task(*)\", \"TodoWrite(*)\", \"GetDynamicTools(*)\", \"CallDynamicTool(*)\", \"FetchMcpResource(*)\", \"CreateGoal(*)\", \"UpdateGoal(*)\", \"GenerateImage(*)\"]}}"
+     },
+     "set": {
+      "CURSOR_CONFIG_DIR": "<hindsight-cursor-cfg->",
+      "NO_COLOR": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "input": 11,
+     "output": 3,
+     "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+    }
+   ],
+   "sleeps": [
+    1.0
+   ]
+  }
+ },
+ {
+  "name": "noise around the result",
+  "provider": "cursor",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "cursor-retrieval: tracing to x\n{\"type\": \"system\", \"subtype\": \"init\"}\n{broken\n  {\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"result\": \"first\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"result\": \"second\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n{\"type\":\"result\",\"resu"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "content": "second",
+   "usage": [
+    11,
+    3,
+    14,
+    0,
+    0
+   ],
+   "launches": [
+    {
+     "argv": [
+      "cursor-agent",
+      "-p",
+      "--output-format",
+      "json",
+      "--trust",
+      "--mode",
+      "ask",
+      "--model",
+      "some-model"
+     ],
+     "cwd": "<hindsight-cursor-ws->",
+     "stdin": "Привет, \"world\" 🦀",
+     "files": {
+      "cli-config.json": "{\"version\": 1, \"permissions\": {\"allow\": [], \"deny\": [\"Shell(*)\", \"AwaitShell(*)\", \"Read(*)\", \"Write(*)\", \"Delete(*)\", \"StrReplace(*)\", \"EditNotebook(*)\", \"Grep(*)\", \"Glob(*)\", \"ReadLints(*)\", \"WebSearch(*)\", \"WebFetch(*)\", \"Task(*)\", \"TodoWrite(*)\", \"GetDynamicTools(*)\", \"CallDynamicTool(*)\", \"FetchMcpResource(*)\", \"CreateGoal(*)\", \"UpdateGoal(*)\", \"GenerateImage(*)\"]}}"
+     },
+     "set": {
+      "CURSOR_CONFIG_DIR": "<hindsight-cursor-cfg->",
+      "NO_COLOR": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "response": "second",
+     "input": 11,
+     "output": 3,
+     "finish_reason": "stop"
+    }
+   ]
+  }
+ },
+ {
+  "name": "result fields missing",
+  "provider": "cursor",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"type\":\"result\"}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "content": "",
+   "usage": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "launches": [
+    {
+     "argv": [
+      "cursor-agent",
+      "-p",
+      "--output-format",
+      "json",
+      "--trust",
+      "--mode",
+      "ask",
+      "--model",
+      "some-model"
+     ],
+     "cwd": "<hindsight-cursor-ws->",
+     "stdin": "Привет, \"world\" 🦀",
+     "files": {
+      "cli-config.json": "{\"version\": 1, \"permissions\": {\"allow\": [], \"deny\": [\"Shell(*)\", \"AwaitShell(*)\", \"Read(*)\", \"Write(*)\", \"Delete(*)\", \"StrReplace(*)\", \"EditNotebook(*)\", \"Grep(*)\", \"Glob(*)\", \"ReadLints(*)\", \"WebSearch(*)\", \"WebFetch(*)\", \"Task(*)\", \"TodoWrite(*)\", \"GetDynamicTools(*)\", \"CallDynamicTool(*)\", \"FetchMcpResource(*)\", \"CreateGoal(*)\", \"UpdateGoal(*)\", \"GenerateImage(*)\"]}}"
+     },
+     "set": {
+      "CURSOR_CONFIG_DIR": "<hindsight-cursor-cfg->",
+      "NO_COLOR": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "response": "",
+     "finish_reason": "stop"
+    }
+   ]
+  }
+ },
+ {
+  "name": "numbers as strings",
+  "provider": "cursor",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"type\":\"result\",\"result\":\"x\",\"is_error\":\"false\",\"usage\":{\"inputTokens\":\"7\",\"outputTokens\":2.0}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "content": "x",
+   "usage": [
+    7,
+    2,
+    9,
+    0,
+    0
+   ],
+   "launches": [
+    {
+     "argv": [
+      "cursor-agent",
+      "-p",
+      "--output-format",
+      "json",
+      "--trust",
+      "--mode",
+      "ask",
+      "--model",
+      "some-model"
+     ],
+     "cwd": "<hindsight-cursor-ws->",
+     "stdin": "Привет, \"world\" 🦀",
+     "files": {
+      "cli-config.json": "{\"version\": 1, \"permissions\": {\"allow\": [], \"deny\": [\"Shell(*)\", \"AwaitShell(*)\", \"Read(*)\", \"Write(*)\", \"Delete(*)\", \"StrReplace(*)\", \"EditNotebook(*)\", \"Grep(*)\", \"Glob(*)\", \"ReadLints(*)\", \"WebSearch(*)\", \"WebFetch(*)\", \"Task(*)\", \"TodoWrite(*)\", \"GetDynamicTools(*)\", \"CallDynamicTool(*)\", \"FetchMcpResource(*)\", \"CreateGoal(*)\", \"UpdateGoal(*)\", \"GenerateImage(*)\"]}}"
+     },
+     "set": {
+      "CURSOR_CONFIG_DIR": "<hindsight-cursor-cfg->",
+      "NO_COLOR": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "response": "x",
+     "input": 7,
+     "output": 2,
+     "finish_reason": "stop"
+    }
+   ]
+  }
+ },
+ {
+  "name": "null usage is no result",
+  "provider": "cursor",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"type\":\"result\",\"result\":\"x\",\"usage\":null}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "RuntimeError",
+    "message": "cursor-agent produced no result object: {\"type\":\"result\",\"result\":\"x\",\"usage\":null}\n"
+   },
+   "launches": [
+    {
+     "argv": [
+      "cursor-agent",
+      "-p",
+      "--output-format",
+      "json",
+      "--trust",
+      "--mode",
+      "ask",
+      "--model",
+      "some-model"
+     ],
+     "cwd": "<hindsight-cursor-ws->",
+     "stdin": "Привет, \"world\" 🦀",
+     "files": {
+      "cli-config.json": "{\"version\": 1, \"permissions\": {\"allow\": [], \"deny\": [\"Shell(*)\", \"AwaitShell(*)\", \"Read(*)\", \"Write(*)\", \"Delete(*)\", \"StrReplace(*)\", \"EditNotebook(*)\", \"Grep(*)\", \"Glob(*)\", \"ReadLints(*)\", \"WebSearch(*)\", \"WebFetch(*)\", \"Task(*)\", \"TodoWrite(*)\", \"GetDynamicTools(*)\", \"CallDynamicTool(*)\", \"FetchMcpResource(*)\", \"CreateGoal(*)\", \"UpdateGoal(*)\", \"GenerateImage(*)\"]}}"
+     },
+     "set": {
+      "CURSOR_CONFIG_DIR": "<hindsight-cursor-cfg->",
+      "NO_COLOR": "1"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "no result",
+  "provider": "cursor",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "something else\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "RuntimeError",
+    "message": "cursor-agent produced no result object: something else\n"
+   },
+   "launches": [
+    {
+     "argv": [
+      "cursor-agent",
+      "-p",
+      "--output-format",
+      "json",
+      "--trust",
+      "--mode",
+      "ask",
+      "--model",
+      "some-model"
+     ],
+     "cwd": "<hindsight-cursor-ws->",
+     "stdin": "Привет, \"world\" 🦀",
+     "files": {
+      "cli-config.json": "{\"version\": 1, \"permissions\": {\"allow\": [], \"deny\": [\"Shell(*)\", \"AwaitShell(*)\", \"Read(*)\", \"Write(*)\", \"Delete(*)\", \"StrReplace(*)\", \"EditNotebook(*)\", \"Grep(*)\", \"Glob(*)\", \"ReadLints(*)\", \"WebSearch(*)\", \"WebFetch(*)\", \"Task(*)\", \"TodoWrite(*)\", \"GetDynamicTools(*)\", \"CallDynamicTool(*)\", \"FetchMcpResource(*)\", \"CreateGoal(*)\", \"UpdateGoal(*)\", \"GenerateImage(*)\"]}}"
+     },
+     "set": {
+      "CURSOR_CONFIG_DIR": "<hindsight-cursor-cfg->",
+      "NO_COLOR": "1"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "empty output",
+  "provider": "cursor",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": ""
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "RuntimeError",
+    "message": "cursor-agent produced no result object: "
+   },
+   "launches": [
+    {
+     "argv": [
+      "cursor-agent",
+      "-p",
+      "--output-format",
+      "json",
+      "--trust",
+      "--mode",
+      "ask",
+      "--model",
+      "some-model"
+     ],
+     "cwd": "<hindsight-cursor-ws->",
+     "stdin": "Привет, \"world\" 🦀",
+     "files": {
+      "cli-config.json": "{\"version\": 1, \"permissions\": {\"allow\": [], \"deny\": [\"Shell(*)\", \"AwaitShell(*)\", \"Read(*)\", \"Write(*)\", \"Delete(*)\", \"StrReplace(*)\", \"EditNotebook(*)\", \"Grep(*)\", \"Glob(*)\", \"ReadLints(*)\", \"WebSearch(*)\", \"WebFetch(*)\", \"Task(*)\", \"TodoWrite(*)\", \"GetDynamicTools(*)\", \"CallDynamicTool(*)\", \"FetchMcpResource(*)\", \"CreateGoal(*)\", \"UpdateGoal(*)\", \"GenerateImage(*)\"]}}"
+     },
+     "set": {
+      "CURSOR_CONFIG_DIR": "<hindsight-cursor-cfg->",
+      "NO_COLOR": "1"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "exit 1 with stderr",
+  "provider": "cursor",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "out"
+    },
+    {
+     "err": "  not logged in\n"
+    },
+    {
+     "exit": 1
+    }
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "RuntimeError",
+    "message": "cursor-agent exited with 1: not logged in"
+   },
+   "launches": [
+    {
+     "argv": [
+      "cursor-agent",
+      "-p",
+      "--output-format",
+      "json",
+      "--trust",
+      "--mode",
+      "ask",
+      "--model",
+      "some-model"
+     ],
+     "cwd": "<hindsight-cursor-ws->",
+     "stdin": "Привет, \"world\" 🦀",
+     "files": {
+      "cli-config.json": "{\"version\": 1, \"permissions\": {\"allow\": [], \"deny\": [\"Shell(*)\", \"AwaitShell(*)\", \"Read(*)\", \"Write(*)\", \"Delete(*)\", \"StrReplace(*)\", \"EditNotebook(*)\", \"Grep(*)\", \"Glob(*)\", \"ReadLints(*)\", \"WebSearch(*)\", \"WebFetch(*)\", \"Task(*)\", \"TodoWrite(*)\", \"GetDynamicTools(*)\", \"CallDynamicTool(*)\", \"FetchMcpResource(*)\", \"CreateGoal(*)\", \"UpdateGoal(*)\", \"GenerateImage(*)\"]}}"
+     },
+     "set": {
+      "CURSOR_CONFIG_DIR": "<hindsight-cursor-cfg->",
+      "NO_COLOR": "1"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "exit 2 with stdout",
+  "provider": "cursor",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "only stdout\n"
+    },
+    {
+     "exit": 2
+    }
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "RuntimeError",
+    "message": "cursor-agent exited with 2: only stdout"
+   },
+   "launches": [
+    {
+     "argv": [
+      "cursor-agent",
+      "-p",
+      "--output-format",
+      "json",
+      "--trust",
+      "--mode",
+      "ask",
+      "--model",
+      "some-model"
+     ],
+     "cwd": "<hindsight-cursor-ws->",
+     "stdin": "Привет, \"world\" 🦀",
+     "files": {
+      "cli-config.json": "{\"version\": 1, \"permissions\": {\"allow\": [], \"deny\": [\"Shell(*)\", \"AwaitShell(*)\", \"Read(*)\", \"Write(*)\", \"Delete(*)\", \"StrReplace(*)\", \"EditNotebook(*)\", \"Grep(*)\", \"Glob(*)\", \"ReadLints(*)\", \"WebSearch(*)\", \"WebFetch(*)\", \"Task(*)\", \"TodoWrite(*)\", \"GetDynamicTools(*)\", \"CallDynamicTool(*)\", \"FetchMcpResource(*)\", \"CreateGoal(*)\", \"UpdateGoal(*)\", \"GenerateImage(*)\"]}}"
+     },
+     "set": {
+      "CURSOR_CONFIG_DIR": "<hindsight-cursor-cfg->",
+      "NO_COLOR": "1"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "long error is cut",
+  "provider": "cursor",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": ""
+    },
+    {
+     "err": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééEND"
+    },
+    {
+     "exit": 1
+    }
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "RuntimeError",
+    "message": "cursor-agent exited with 1: éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééEND"
+   },
+   "launches": [
+    {
+     "argv": [
+      "cursor-agent",
+      "-p",
+      "--output-format",
+      "json",
+      "--trust",
+      "--mode",
+      "ask",
+      "--model",
+      "some-model"
+     ],
+     "cwd": "<hindsight-cursor-ws->",
+     "stdin": "Привет, \"world\" 🦀",
+     "files": {
+      "cli-config.json": "{\"version\": 1, \"permissions\": {\"allow\": [], \"deny\": [\"Shell(*)\", \"AwaitShell(*)\", \"Read(*)\", \"Write(*)\", \"Delete(*)\", \"StrReplace(*)\", \"EditNotebook(*)\", \"Grep(*)\", \"Glob(*)\", \"ReadLints(*)\", \"WebSearch(*)\", \"WebFetch(*)\", \"Task(*)\", \"TodoWrite(*)\", \"GetDynamicTools(*)\", \"CallDynamicTool(*)\", \"FetchMcpResource(*)\", \"CreateGoal(*)\", \"UpdateGoal(*)\", \"GenerateImage(*)\"]}}"
+     },
+     "set": {
+      "CURSOR_CONFIG_DIR": "<hindsight-cursor-cfg->",
+      "NO_COLOR": "1"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "is_error",
+  "provider": "cursor",
+  "max_retries": 2,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": true, \"result\": \"it broke\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "RuntimeError",
+    "message": "cursor-agent reported an error: it broke"
+   },
+   "launches": [
+    {
+     "argv": [
+      "cursor-agent",
+      "-p",
+      "--output-format",
+      "json",
+      "--trust",
+      "--mode",
+      "ask",
+      "--model",
+      "some-model"
+     ],
+     "cwd": "<hindsight-cursor-ws->",
+     "stdin": "Привет, \"world\" 🦀",
+     "files": {
+      "cli-config.json": "{\"version\": 1, \"permissions\": {\"allow\": [], \"deny\": [\"Shell(*)\", \"AwaitShell(*)\", \"Read(*)\", \"Write(*)\", \"Delete(*)\", \"StrReplace(*)\", \"EditNotebook(*)\", \"Grep(*)\", \"Glob(*)\", \"ReadLints(*)\", \"WebSearch(*)\", \"WebFetch(*)\", \"Task(*)\", \"TodoWrite(*)\", \"GetDynamicTools(*)\", \"CallDynamicTool(*)\", \"FetchMcpResource(*)\", \"CreateGoal(*)\", \"UpdateGoal(*)\", \"GenerateImage(*)\"]}}"
+     },
+     "set": {
+      "CURSOR_CONFIG_DIR": "<hindsight-cursor-cfg->",
+      "NO_COLOR": "1"
+     }
+    },
+    {
+     "argv": [
+      "cursor-agent",
+      "-p",
+      "--output-format",
+      "json",
+      "--trust",
+      "--mode",
+      "ask",
+      "--model",
+      "some-model"
+     ],
+     "cwd": "<hindsight-cursor-ws->",
+     "stdin": "Привет, \"world\" 🦀",
+     "files": {
+      "cli-config.json": "{\"version\": 1, \"permissions\": {\"allow\": [], \"deny\": [\"Shell(*)\", \"AwaitShell(*)\", \"Read(*)\", \"Write(*)\", \"Delete(*)\", \"StrReplace(*)\", \"EditNotebook(*)\", \"Grep(*)\", \"Glob(*)\", \"ReadLints(*)\", \"WebSearch(*)\", \"WebFetch(*)\", \"Task(*)\", \"TodoWrite(*)\", \"GetDynamicTools(*)\", \"CallDynamicTool(*)\", \"FetchMcpResource(*)\", \"CreateGoal(*)\", \"UpdateGoal(*)\", \"GenerateImage(*)\"]}}"
+     },
+     "set": {
+      "CURSOR_CONFIG_DIR": "<hindsight-cursor-cfg->",
+      "NO_COLOR": "1"
+     }
+    },
+    {
+     "argv": [
+      "cursor-agent",
+      "-p",
+      "--output-format",
+      "json",
+      "--trust",
+      "--mode",
+      "ask",
+      "--model",
+      "some-model"
+     ],
+     "cwd": "<hindsight-cursor-ws->",
+     "stdin": "Привет, \"world\" 🦀",
+     "files": {
+      "cli-config.json": "{\"version\": 1, \"permissions\": {\"allow\": [], \"deny\": [\"Shell(*)\", \"AwaitShell(*)\", \"Read(*)\", \"Write(*)\", \"Delete(*)\", \"StrReplace(*)\", \"EditNotebook(*)\", \"Grep(*)\", \"Glob(*)\", \"ReadLints(*)\", \"WebSearch(*)\", \"WebFetch(*)\", \"Task(*)\", \"TodoWrite(*)\", \"GetDynamicTools(*)\", \"CallDynamicTool(*)\", \"FetchMcpResource(*)\", \"CreateGoal(*)\", \"UpdateGoal(*)\", \"GenerateImage(*)\"]}}"
+     },
+     "set": {
+      "CURSOR_CONFIG_DIR": "<hindsight-cursor-cfg->",
+      "NO_COLOR": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "error": "RuntimeError: cursor-agent reported an error: it broke"
+    },
+    {
+     "error": "RuntimeError: cursor-agent reported an error: it broke"
+    }
+   ],
+   "sleeps": [
+    1.0,
+    2.0
+   ]
+  }
+ },
+ {
+  "name": "is_error without text",
+  "provider": "cursor",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"error_during_execution\", \"is_error\": true, \"result\": \"\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "RuntimeError",
+    "message": "cursor-agent reported an error: error_during_execution"
+   },
+   "launches": [
+    {
+     "argv": [
+      "cursor-agent",
+      "-p",
+      "--output-format",
+      "json",
+      "--trust",
+      "--mode",
+      "ask",
+      "--model",
+      "some-model"
+     ],
+     "cwd": "<hindsight-cursor-ws->",
+     "stdin": "Привет, \"world\" 🦀",
+     "files": {
+      "cli-config.json": "{\"version\": 1, \"permissions\": {\"allow\": [], \"deny\": [\"Shell(*)\", \"AwaitShell(*)\", \"Read(*)\", \"Write(*)\", \"Delete(*)\", \"StrReplace(*)\", \"EditNotebook(*)\", \"Grep(*)\", \"Glob(*)\", \"ReadLints(*)\", \"WebSearch(*)\", \"WebFetch(*)\", \"Task(*)\", \"TodoWrite(*)\", \"GetDynamicTools(*)\", \"CallDynamicTool(*)\", \"FetchMcpResource(*)\", \"CreateGoal(*)\", \"UpdateGoal(*)\", \"GenerateImage(*)\"]}}"
+     },
+     "set": {
+      "CURSOR_CONFIG_DIR": "<hindsight-cursor-cfg->",
+      "NO_COLOR": "1"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "policy refusal",
+  "provider": "cursor",
+  "max_retries": 3,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": ""
+    },
+    {
+     "err": "ActionRequiredError: Request blocked We are unable to complete this request because it was Blocked under the model provider's usage guidelines."
+    },
+    {
+     "exit": 1
+    }
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "ProviderContentPolicyError",
+    "message": "cursor-agent exited with 1: ActionRequiredError: Request blocked We are unable to complete this request because it was Blocked under the model provider's usage guidelines."
+   },
+   "launches": [
+    {
+     "argv": [
+      "cursor-agent",
+      "-p",
+      "--output-format",
+      "json",
+      "--trust",
+      "--mode",
+      "ask",
+      "--model",
+      "some-model"
+     ],
+     "cwd": "<hindsight-cursor-ws->",
+     "stdin": "Привет, \"world\" 🦀",
+     "files": {
+      "cli-config.json": "{\"version\": 1, \"permissions\": {\"allow\": [], \"deny\": [\"Shell(*)\", \"AwaitShell(*)\", \"Read(*)\", \"Write(*)\", \"Delete(*)\", \"StrReplace(*)\", \"EditNotebook(*)\", \"Grep(*)\", \"Glob(*)\", \"ReadLints(*)\", \"WebSearch(*)\", \"WebFetch(*)\", \"Task(*)\", \"TodoWrite(*)\", \"GetDynamicTools(*)\", \"CallDynamicTool(*)\", \"FetchMcpResource(*)\", \"CreateGoal(*)\", \"UpdateGoal(*)\", \"GenerateImage(*)\"]}}"
+     },
+     "set": {
+      "CURSOR_CONFIG_DIR": "<hindsight-cursor-cfg->",
+      "NO_COLOR": "1"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "policy refusal in the result",
+  "provider": "cursor",
+  "max_retries": 3,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": true, \"result\": \"blocked under the model provider's usage guidelines\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "ProviderContentPolicyError",
+    "message": "cursor-agent reported an error: blocked under the model provider's usage guidelines"
+   },
+   "launches": [
+    {
+     "argv": [
+      "cursor-agent",
+      "-p",
+      "--output-format",
+      "json",
+      "--trust",
+      "--mode",
+      "ask",
+      "--model",
+      "some-model"
+     ],
+     "cwd": "<hindsight-cursor-ws->",
+     "stdin": "Привет, \"world\" 🦀",
+     "files": {
+      "cli-config.json": "{\"version\": 1, \"permissions\": {\"allow\": [], \"deny\": [\"Shell(*)\", \"AwaitShell(*)\", \"Read(*)\", \"Write(*)\", \"Delete(*)\", \"StrReplace(*)\", \"EditNotebook(*)\", \"Grep(*)\", \"Glob(*)\", \"ReadLints(*)\", \"WebSearch(*)\", \"WebFetch(*)\", \"Task(*)\", \"TodoWrite(*)\", \"GetDynamicTools(*)\", \"CallDynamicTool(*)\", \"FetchMcpResource(*)\", \"CreateGoal(*)\", \"UpdateGoal(*)\", \"GenerateImage(*)\"]}}"
+     },
+     "set": {
+      "CURSOR_CONFIG_DIR": "<hindsight-cursor-cfg->",
+      "NO_COLOR": "1"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "retry then good",
+  "provider": "cursor",
+  "max_retries": 1,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": ""
+    },
+    {
+     "err": "boom"
+    },
+    {
+     "exit": 1
+    }
+   ],
+   [
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"result\": \"ok\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "content": "ok",
+   "usage": [
+    11,
+    3,
+    14,
+    0,
+    0
+   ],
+   "launches": [
+    {
+     "argv": [
+      "cursor-agent",
+      "-p",
+      "--output-format",
+      "json",
+      "--trust",
+      "--mode",
+      "ask",
+      "--model",
+      "some-model"
+     ],
+     "cwd": "<hindsight-cursor-ws->",
+     "stdin": "Привет, \"world\" 🦀",
+     "files": {
+      "cli-config.json": "{\"version\": 1, \"permissions\": {\"allow\": [], \"deny\": [\"Shell(*)\", \"AwaitShell(*)\", \"Read(*)\", \"Write(*)\", \"Delete(*)\", \"StrReplace(*)\", \"EditNotebook(*)\", \"Grep(*)\", \"Glob(*)\", \"ReadLints(*)\", \"WebSearch(*)\", \"WebFetch(*)\", \"Task(*)\", \"TodoWrite(*)\", \"GetDynamicTools(*)\", \"CallDynamicTool(*)\", \"FetchMcpResource(*)\", \"CreateGoal(*)\", \"UpdateGoal(*)\", \"GenerateImage(*)\"]}}"
+     },
+     "set": {
+      "CURSOR_CONFIG_DIR": "<hindsight-cursor-cfg->",
+      "NO_COLOR": "1"
+     }
+    },
+    {
+     "argv": [
+      "cursor-agent",
+      "-p",
+      "--output-format",
+      "json",
+      "--trust",
+      "--mode",
+      "ask",
+      "--model",
+      "some-model"
+     ],
+     "cwd": "<hindsight-cursor-ws->",
+     "stdin": "Привет, \"world\" 🦀",
+     "files": {
+      "cli-config.json": "{\"version\": 1, \"permissions\": {\"allow\": [], \"deny\": [\"Shell(*)\", \"AwaitShell(*)\", \"Read(*)\", \"Write(*)\", \"Delete(*)\", \"StrReplace(*)\", \"EditNotebook(*)\", \"Grep(*)\", \"Glob(*)\", \"ReadLints(*)\", \"WebSearch(*)\", \"WebFetch(*)\", \"Task(*)\", \"TodoWrite(*)\", \"GetDynamicTools(*)\", \"CallDynamicTool(*)\", \"FetchMcpResource(*)\", \"CreateGoal(*)\", \"UpdateGoal(*)\", \"GenerateImage(*)\"]}}"
+     },
+     "set": {
+      "CURSOR_CONFIG_DIR": "<hindsight-cursor-cfg->",
+      "NO_COLOR": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "error": "RuntimeError: cursor-agent exited with 1: boom"
+    },
+    {
+     "response": "ok",
+     "input": 11,
+     "output": 3,
+     "finish_reason": "stop"
+    }
+   ],
+   "sleeps": [
+    1.0
+   ]
+  }
+ },
+ {
+  "name": "timeout",
+  "provider": "cursor",
+  "timeout": 1.0,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    "read_all",
+    {
+     "sleep": 20
+    }
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "TimeoutError",
+    "message": "cursor-agent did not answer within 1.0s. Raise HINDSIGHT_API_LLM_TIMEOUT / HINDSIGHT_API_REFLECT_LLM_TIMEOUT: an agent CLI turn is slower than a chat-completions request."
+   },
+   "launches": [
+    {
+     "argv": [
+      "cursor-agent",
+      "-p",
+      "--output-format",
+      "json",
+      "--trust",
+      "--mode",
+      "ask",
+      "--model",
+      "some-model"
+     ],
+     "cwd": "<hindsight-cursor-ws->",
+     "stdin": "Привет, \"world\" 🦀",
+     "files": {
+      "cli-config.json": "{\"version\": 1, \"permissions\": {\"allow\": [], \"deny\": [\"Shell(*)\", \"AwaitShell(*)\", \"Read(*)\", \"Write(*)\", \"Delete(*)\", \"StrReplace(*)\", \"EditNotebook(*)\", \"Grep(*)\", \"Glob(*)\", \"ReadLints(*)\", \"WebSearch(*)\", \"WebFetch(*)\", \"Task(*)\", \"TodoWrite(*)\", \"GetDynamicTools(*)\", \"CallDynamicTool(*)\", \"FetchMcpResource(*)\", \"CreateGoal(*)\", \"UpdateGoal(*)\", \"GenerateImage(*)\"]}}"
+     },
+     "set": {
+      "CURSOR_CONFIG_DIR": "<hindsight-cursor-cfg->",
+      "NO_COLOR": "1"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "stdin not read",
+  "provider": "cursor",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   [
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"result\": \"early\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "content": "early",
+   "usage": [
+    11,
+    3,
+    14,
+    0,
+    0
+   ],
+   "launches": [
+    {
+     "argv": [
+      "cursor-agent",
+      "-p",
+      "--output-format",
+      "json",
+      "--trust",
+      "--mode",
+      "ask",
+      "--model",
+      "some-model"
+     ],
+     "cwd": "<hindsight-cursor-ws->",
+     "files": {
+      "cli-config.json": "{\"version\": 1, \"permissions\": {\"allow\": [], \"deny\": [\"Shell(*)\", \"AwaitShell(*)\", \"Read(*)\", \"Write(*)\", \"Delete(*)\", \"StrReplace(*)\", \"EditNotebook(*)\", \"Grep(*)\", \"Glob(*)\", \"ReadLints(*)\", \"WebSearch(*)\", \"WebFetch(*)\", \"Task(*)\", \"TodoWrite(*)\", \"GetDynamicTools(*)\", \"CallDynamicTool(*)\", \"FetchMcpResource(*)\", \"CreateGoal(*)\", \"UpdateGoal(*)\", \"GenerateImage(*)\"]}}"
+     },
+     "set": {
+      "CURSOR_CONFIG_DIR": "<hindsight-cursor-cfg->",
+      "NO_COLOR": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "response": "early",
+     "input": 11,
+     "output": 3,
+     "finish_reason": "stop"
+    }
+   ]
+  }
+ },
+ {
+  "name": "verify",
+  "provider": "cursor",
+  "verify": true,
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"result\": \"ok\", \"usage\": {\"inputTokens\": 11, \"outputTokens\": 3}}\n"
+    },
+    {
+     "exit": 0
+    }
+   ]
+  ],
+  "want": {
+   "launches": [
+    {
+     "argv": [
+      "cursor-agent",
+      "-p",
+      "--output-format",
+      "json",
+      "--trust",
+      "--mode",
+      "ask",
+      "--model",
+      "some-model"
+     ],
+     "cwd": "<hindsight-cursor-ws->",
+     "stdin": "test",
+     "files": {
+      "cli-config.json": "{\"version\": 1, \"permissions\": {\"allow\": [], \"deny\": [\"Shell(*)\", \"AwaitShell(*)\", \"Read(*)\", \"Write(*)\", \"Delete(*)\", \"StrReplace(*)\", \"EditNotebook(*)\", \"Grep(*)\", \"Glob(*)\", \"ReadLints(*)\", \"WebSearch(*)\", \"WebFetch(*)\", \"Task(*)\", \"TodoWrite(*)\", \"GetDynamicTools(*)\", \"CallDynamicTool(*)\", \"FetchMcpResource(*)\", \"CreateGoal(*)\", \"UpdateGoal(*)\", \"GenerateImage(*)\"]}}"
+     },
+     "set": {
+      "CURSOR_CONFIG_DIR": "<hindsight-cursor-cfg->",
+      "NO_COLOR": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "response": "ok",
+     "input": 11,
+     "output": 3,
+     "finish_reason": "stop"
+    }
+   ]
+  }
+ },
+ {
+  "name": "verify fails",
+  "provider": "cursor",
+  "verify": true,
+  "scripts": [
+   [
+    "read_all",
+    {
+     "write": ""
+    },
+    {
+     "err": "not logged in"
+    },
+    {
+     "exit": 1
+    }
+   ]
+  ],
+  "want": {
+   "error": {
+    "class": "RuntimeError",
+    "message": "Failed to verify cursor connection: cursor-agent exited with 1: not logged in"
+   },
+   "launches": [
+    {
+     "argv": [
+      "cursor-agent",
+      "-p",
+      "--output-format",
+      "json",
+      "--trust",
+      "--mode",
+      "ask",
+      "--model",
+      "some-model"
+     ],
+     "cwd": "<hindsight-cursor-ws->",
+     "stdin": "test",
+     "files": {
+      "cli-config.json": "{\"version\": 1, \"permissions\": {\"allow\": [], \"deny\": [\"Shell(*)\", \"AwaitShell(*)\", \"Read(*)\", \"Write(*)\", \"Delete(*)\", \"StrReplace(*)\", \"EditNotebook(*)\", \"Grep(*)\", \"Glob(*)\", \"ReadLints(*)\", \"WebSearch(*)\", \"WebFetch(*)\", \"Task(*)\", \"TodoWrite(*)\", \"GetDynamicTools(*)\", \"CallDynamicTool(*)\", \"FetchMcpResource(*)\", \"CreateGoal(*)\", \"UpdateGoal(*)\", \"GenerateImage(*)\"]}}"
+     },
+     "set": {
+      "CURSOR_CONFIG_DIR": "<hindsight-cursor-cfg->",
+      "NO_COLOR": "1"
+     }
+    }
+   ]
+  }
+ }
+]

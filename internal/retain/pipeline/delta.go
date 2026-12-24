@@ -125,7 +125,7 @@ func BuildDeltaContents(contents []Content, chunks []string, toProcess []int, da
 		if z, ok := dates[i]; ok {
 			date = z
 		}
-		c := Content{Content: chunks[i], Context: t.Context, EventDate: date, Metadata: t.Metadata,
+		c := Content{Content: chunks[i], Context: t.Context, EventDate: date, EventDateDefaulted: t.EventDateDefaulted, Metadata: t.Metadata,
 			Entities: t.Entities, ResolveEntities: t.ResolveEntities, Tags: t.Tags, ObservationScopes: t.ObservationScopes,
 			EarlierText: earlier}
 		if i > 0 {
@@ -350,9 +350,7 @@ func (p *Pipeline) tryDelta(ctx context.Context, req Request, prep *Prep, change
 	for _, l := range allIDs {
 		total += len(l)
 	}
-	if total == 0 {
-		p.countDocumentUnits(ctx, &stream{bankID: req.BankID, docID: prep.DocumentID})
-	}
+	p.recordDocument(ctx, req.BankID, prep.DocumentID, total)
 	return &Result{MemoryIDs: allIDs, Usage: usage, ProcessedContentTokens: &processed}, nil
 }
 

@@ -3,11 +3,10 @@
 package tokenizer
 
 import (
+	"math"
 	"strings"
 	"sync"
 	"unicode/utf8"
-
-	tiktokenloader "github.com/pkoukk/tiktoken-go-loader"
 
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 )
@@ -28,14 +27,13 @@ func (e *UnknownEncodingError) Error() string {
 // Encoding is a loaded vocabulary, safe for concurrent use.
 type Encoding struct {
 	name  string
-	ranks map[string]int
+	ranks *vocab
 	split func(s string, i int) int
 }
 
 type loaded struct {
 	once sync.Once
 	enc  *Encoding
-	err  error
 }
 
 var encodings = map[string]*loaded{"o200k_base": {}, "cl100k_base": {}}
@@ -46,16 +44,10 @@ func Get(name string) (*Encoding, error) {
 	if !ok {
 		return nil, &UnknownEncodingError{Name: name}
 	}
-	l.once.Do(func() { l.enc, l.err = load(name) })
-	return l.enc, l.err
-}
-
-func load(name string) (*Encoding, error) {
-	ranks, err := tiktokenloader.NewOfflineLoader().LoadTiktokenBpe(name + ".tiktoken")
-	if err != nil {
-		return nil, err
-	}
-	return &Encoding{name: name, ranks: ranks, split: splitters[name]}, nil
+	l.once.Do(func() {
+		l.enc = &Encoding{name: name, ranks: newVocab(vocabularies[name]), split: splitters[name]}
+	})
+	return l.enc, nil
 }
 
 // EmbeddingEncoding names the vocabulary of an OpenAI embedding model given by its exact
@@ -132,13 +124,24 @@ func (e *Encoding) encode(s string, emit func(end int)) {
 	}
 }
 
+// shortPiece is up to how many bytes a piece is merged without a heap, in memory on the stack.
+const shortPiece = 64
+
 // bytePairEncode merges the lowest-ranked adjacent pair of piece, leftmost first, until no
 // pair has a rank.
 func (e *Encoding) bytePairEncode(piece string, base int, emit func(end int)) {
-	if _, ok := e.ranks[piece]; ok {
+	if _, ok := e.ranks.rank(piece); ok {
 		emit(base + len(piece))
 		return
 	}
+	if len(piece) <= shortPiece {
+		e.mergeShort(piece, base, emit)
+		return
+	}
+	e.mergeLong(piece, base, emit)
+}
+
+func (e *Encoding) mergeLong(piece string, base int, emit func(end int)) {
 	n := len(piece)
 	next, prev, rank := make([]int, n), make([]int, n), make([]int, n)
 	pairRank := func(i int) int {
@@ -146,7 +149,7 @@ func (e *Encoding) bytePairEncode(piece string, base int, emit func(end int)) {
 		if j == n {
 			return -1
 		}
-		if r, ok := e.ranks[piece[i:next[j]]]; ok {
+		if r, ok := e.ranks.rank(piece[i:next[j]]); ok {
 			return r
 		}
 		return -1
@@ -182,6 +185,50 @@ func (e *Encoding) bytePairEncode(piece string, base int, emit func(end int)) {
 	}
 	for i := 0; i < n; i = next[i] {
 		emit(base + next[i])
+	}
+}
+
+// mergeShort keeps the start of each part and the rank of the part joined with the next one.
+func (e *Encoding) mergeShort(piece string, base int, emit func(end int)) {
+	const none = math.MaxInt32
+	var starts [shortPiece + 1]int
+	var ranks [shortPiece + 1]int32
+	n := len(piece)
+	joined := func(i int) int32 {
+		if i+2 > n {
+			return none
+		}
+		if r, ok := e.ranks.rank(piece[starts[i]:starts[i+2]]); ok {
+			return int32(r)
+		}
+		return none
+	}
+	for i := range n + 1 {
+		starts[i] = i
+	}
+	for i := range n {
+		ranks[i] = joined(i)
+	}
+	for {
+		at := 0
+		for i := 1; i < n; i++ {
+			if ranks[i] < ranks[at] {
+				at = i
+			}
+		}
+		if ranks[at] == none {
+			break
+		}
+		copy(starts[at+1:n], starts[at+2:n+1])
+		copy(ranks[at+1:n-1], ranks[at+2:n])
+		n--
+		ranks[at] = joined(at)
+		if at > 0 {
+			ranks[at-1] = joined(at - 1)
+		}
+	}
+	for _, end := range starts[1 : n+1] {
+		emit(base + end)
 	}
 }
 

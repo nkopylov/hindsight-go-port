@@ -1,0 +1,15 @@
+{
+ "pixels": 512,
+ "bands": true,
+ "drafts": [
+  {
+   "text": null,
+   "embed_text": null,
+   "mime": "image/png",
+   "page": 1,
+   "same": true
+  }
+ ],
+ "judged": true,
+ "query": true
+}

@@ -1,0 +1,99 @@
+{
+ "args": {
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "none",
+   "HINDSIGHT_API_EMBEDDINGS_PROVIDER": "openai-codex",
+   "HINDSIGHT_API_EMBEDDINGS_OPENAI_DIMENSIONS": "2",
+   "HINDSIGHT_API_EMBEDDINGS_OPENAI_API_KEY": "unused",
+   "HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL": "https://unused.example/v1",
+   "HINDSIGHT_API_EMBEDDINGS_OPENAI_EXTRA_BODY": "{\"unused\": true}",
+   "HINDSIGHT_API_EMBEDDINGS_PASSAGE_PREFIX": "passage: "
+  },
+  "home": {
+   ".codex/auth.json": {
+    "auth_mode": "chatgpt",
+    "OPENAI_API_KEY": null,
+    "tokens": {
+     "id_token": "id-1",
+     "access_token": "eyJhbGciOiAibm9uZSJ9.eyJleHAiOiAxNzk2NjQ4NDAwLCAic3ViIjogImZyZXNoIn0.c2ln",
+     "refresh_token": "refresh-1",
+     "account_id": "acct-1"
+    },
+    "last_refresh": "2026-12-01T00:00:00Z"
+   }
+  },
+  "embed": [
+   [
+    "one",
+    "two"
+   ]
+  ],
+  "replies": [
+   {
+    "body": {
+     "object": "list",
+     "data": [
+      {
+       "object": "embedding",
+       "index": 0,
+       "embedding": "AACAPwAAAEA="
+      },
+      {
+       "object": "embedding",
+       "index": 1,
+       "embedding": "AACAPwAAAEA="
+      }
+     ],
+     "model": "m",
+     "usage": {
+      "prompt_tokens": 3,
+      "total_tokens": 3
+     }
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": [
+   "openai-codex:text-embedding-3-small:2",
+   [
+    [
+     1.0,
+     2.0
+    ],
+    [
+     1.0,
+     2.0
+    ]
+   ]
+  ],
+  "usage": null,
+  "error": null,
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://api.openai.com/v1/embeddings",
+    "headers": {
+     "accept": "application/json",
+     "authorization": "Bearer eyJhbGciOiAibm9uZSJ9.eyJleHAiOiAxNzk2NjQ4NDAwLCAic3ViIjogImZyZXNoIn0.c2ln",
+     "content-type": "application/json",
+     "user-agent": "hindsight/openai-compatible/1.4.1"
+    },
+    "body": {
+     "dimensions": 2,
+     "encoding_format": "base64",
+     "input": [
+      "passage: one",
+      "passage: two"
+     ],
+     "model": "text-embedding-3-small"
+    }
+   }
+  ],
+  "sleeps": [],
+  "records": [],
+  "home": {
+   ".codex/auth.json": "{\"auth_mode\": \"chatgpt\", \"OPENAI_API_KEY\": null, \"tokens\": {\"id_token\": \"id-1\", \"access_token\": \"eyJhbGciOiAibm9uZSJ9.eyJleHAiOiAxNzk2NjQ4NDAwLCAic3ViIjogImZyZXNoIn0.c2ln\", \"refresh_token\": \"refresh-1\", \"account_id\": \"acct-1\"}, \"last_refresh\": \"2026-12-01T00:00:00Z\"}"
+  }
+ }
+}

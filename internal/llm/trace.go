@@ -5,6 +5,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 )
 
@@ -20,6 +21,15 @@ type CallRecord struct {
 	FinishReason    string
 	ToolCalls       []ToolCall
 	Err             error
+	// ServedBy is the upstream a gateway routed the call to, when it said.
+	ServedBy *string
+}
+
+// Measure counts the call in the server's metrics.
+func (r CallRecord) Measure(ctx context.Context) {
+	metrics.Default().RecordLLMCall(ctx, metrics.LLMCall{Provider: r.Provider, Model: r.Model, Scope: r.Scope, Duration: r.Duration,
+		InputTokens: r.Usage.InputTokens, OutputTokens: r.Usage.OutputTokens, CachedTokens: r.Usage.CachedTokens,
+		ThoughtsTokens: r.Usage.ThoughtsTokens, Success: r.Err == nil})
 }
 
 // Recorder writes call records (the llm_requests trace).

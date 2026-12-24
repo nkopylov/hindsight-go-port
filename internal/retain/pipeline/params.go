@@ -36,8 +36,8 @@ type Content struct {
 
 // Extract is the part of c fact extraction reads.
 func (c Content) Extract() extract.Content {
-	return extract.Content{Content: c.Content, Context: c.Context, EventDate: c.EventDate, Metadata: c.Metadata,
-		Tags: c.Tags, ObservationScopes: c.ObservationScopes, ContextBefore: c.ContextBefore, ContextAfter: c.ContextAfter,
+	return extract.Content{Content: c.Content, Context: c.Context, EventDate: c.EventDate,
+		EventDateDefaulted: c.EventDateDefaulted, Metadata: c.Metadata, Tags: c.Tags, ObservationScopes: c.ObservationScopes, ContextBefore: c.ContextBefore, ContextAfter: c.ContextAfter,
 		EarlierText: c.EarlierText, DocumentChunkIndex: c.DocumentChunkIndex, DocumentChunkCount: c.DocumentChunkCount}
 }
 

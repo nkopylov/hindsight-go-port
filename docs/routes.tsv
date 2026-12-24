@@ -3,28 +3,28 @@ index	method	path	handler	operation_id	in_schema	status_code	response_model	phas
 1	GET, HEAD	/docs	swagger_ui_html		false	0		1	implemented
 2	GET, HEAD	/docs/oauth2-redirect	swagger_ui_redirect		false	0		1	implemented
 3	GET, HEAD	/redoc	redoc_html		false	0		1	implemented
-4	POST	/v1/default/knowledge-banks	create_bank	create_knowledge_bank	true	200	KnowledgeBankResponse	deferred	deferred-404
-5	GET	/v1/default/knowledge-banks	list_banks	list_knowledge_banks	true	200	KnowledgeBankListResponse	deferred	deferred-404
-6	GET	/v1/default/knowledge-banks/{bank_id}	get_bank	get_knowledge_bank	true	200	KnowledgeBankResponse	deferred	deferred-404
-7	DELETE	/v1/default/knowledge-banks/{bank_id}	delete_bank	delete_knowledge_bank	true	200	KnowledgeDeletedResponse	deferred	deferred-404
-8	GET	/v1/default/knowledge-banks/{bank_id}/config	get_bank_config	get_knowledge_bank_config	true	200	KnowledgeBankConfigResponse	deferred	deferred-404
-9	PATCH	/v1/default/knowledge-banks/{bank_id}/config	update_bank_config	update_knowledge_bank_config	true	200	KnowledgeBankConfigResponse	deferred	deferred-404
-10	DELETE	/v1/default/knowledge-banks/{bank_id}/config	reset_bank_config	reset_knowledge_bank_config	true	200	KnowledgeBankConfigResponse	deferred	deferred-404
-11	GET	/v1/default/knowledge-banks/{bank_id}/stats/timeseries	get_timeseries	get_knowledge_bank_timeseries	true	200	KnowledgeTimeseriesResponse	deferred	deferred-404
-12	POST	/v1/default/knowledge-banks/{bank_id}/files/ingest	ingest_files	ingest_knowledge_files	true	202	KnowledgeIngestResponse	deferred	deferred-404
-13	POST	/v1/default/knowledge-banks/{bank_id}/ingest	ingest_texts	ingest_knowledge_texts	true	200	KnowledgeIngestResponse	deferred	deferred-404
-14	GET	/v1/default/knowledge-banks/{bank_id}/documents	list_documents	list_knowledge_documents	true	200	KnowledgeDocumentListResponse	deferred	deferred-404
-15	GET	/v1/default/knowledge-banks/{bank_id}/documents/{document_id:path}/file	get_file	get_knowledge_document_file	true	200		deferred	deferred-404
-16	GET	/v1/default/knowledge-banks/{bank_id}/documents/{document_id:path}/passages/{index}/media	get_passage_media	get_knowledge_passage_media	true	200		deferred	deferred-404
-17	GET	/v1/default/knowledge-banks/{bank_id}/documents/{document_id:path}	get_document	get_knowledge_document	true	200	KnowledgeDocumentDetailResponse	deferred	deferred-404
-18	DELETE	/v1/default/knowledge-banks/{bank_id}/documents/{document_id:path}	delete_document	delete_knowledge_document	true	200	KnowledgeDeletedResponse	deferred	deferred-404
-19	GET	/v1/default/knowledge-banks/{bank_id}/operations	list_operations	list_knowledge_bank_operations	true	200	OperationsListResponse	deferred	deferred-404
-20	GET	/v1/default/knowledge-banks/{bank_id}/operations/{operation_id}	get_operation	get_knowledge_bank_operation	true	200	OperationStatusResponse	deferred	deferred-404
-21	DELETE	/v1/default/knowledge-banks/{bank_id}/operations/{operation_id}	cancel_operation	cancel_knowledge_bank_operation	true	200	CancelOperationResponse	deferred	deferred-404
-22	POST	/v1/default/knowledge-banks/{bank_id}/operations/{operation_id}/retry	retry_operation	retry_knowledge_bank_operation	true	200	RetryOperationResponse	deferred	deferred-404
-23	DELETE	/v1/default/knowledge-banks/{bank_id}/operations/{operation_id}/delete	delete_operation	delete_knowledge_bank_operation	true	200	DeleteOperationResponse	deferred	deferred-404
-24	GET	/v1/default/knowledge-banks/{bank_id}/tags	list_tags	list_knowledge_bank_tags	true	200	KnowledgeTagsResponse	deferred	deferred-404
-25	POST	/v1/default/knowledge-banks/{bank_id}/search	search	search_knowledge_bank	true	200	KnowledgeSearchResponse	deferred	deferred-404
+4	POST	/v1/default/knowledge-banks	create_bank	create_knowledge_bank	true	200	KnowledgeBankResponse	8	implemented
+5	GET	/v1/default/knowledge-banks	list_banks	list_knowledge_banks	true	200	KnowledgeBankListResponse	8	implemented
+6	GET	/v1/default/knowledge-banks/{bank_id}	get_bank	get_knowledge_bank	true	200	KnowledgeBankResponse	8	implemented
+7	DELETE	/v1/default/knowledge-banks/{bank_id}	delete_bank	delete_knowledge_bank	true	200	KnowledgeDeletedResponse	8	implemented
+8	GET	/v1/default/knowledge-banks/{bank_id}/config	get_bank_config	get_knowledge_bank_config	true	200	KnowledgeBankConfigResponse	8	implemented
+9	PATCH	/v1/default/knowledge-banks/{bank_id}/config	update_bank_config	update_knowledge_bank_config	true	200	KnowledgeBankConfigResponse	8	implemented
+10	DELETE	/v1/default/knowledge-banks/{bank_id}/config	reset_bank_config	reset_knowledge_bank_config	true	200	KnowledgeBankConfigResponse	8	implemented
+11	GET	/v1/default/knowledge-banks/{bank_id}/stats/timeseries	get_timeseries	get_knowledge_bank_timeseries	true	200	KnowledgeTimeseriesResponse	8	implemented
+12	POST	/v1/default/knowledge-banks/{bank_id}/files/ingest	ingest_files	ingest_knowledge_files	true	202	KnowledgeIngestResponse	8	implemented
+13	POST	/v1/default/knowledge-banks/{bank_id}/ingest	ingest_texts	ingest_knowledge_texts	true	200	KnowledgeIngestResponse	8	implemented
+14	GET	/v1/default/knowledge-banks/{bank_id}/documents	list_documents	list_knowledge_documents	true	200	KnowledgeDocumentListResponse	8	implemented
+15	GET	/v1/default/knowledge-banks/{bank_id}/documents/{document_id:path}/file	get_file	get_knowledge_document_file	true	200		8	implemented
+16	GET	/v1/default/knowledge-banks/{bank_id}/documents/{document_id:path}/passages/{index}/media	get_passage_media	get_knowledge_passage_media	true	200		8	implemented
+17	GET	/v1/default/knowledge-banks/{bank_id}/documents/{document_id:path}	get_document	get_knowledge_document	true	200	KnowledgeDocumentDetailResponse	8	implemented
+18	DELETE	/v1/default/knowledge-banks/{bank_id}/documents/{document_id:path}	delete_document	delete_knowledge_document	true	200	KnowledgeDeletedResponse	8	implemented
+19	GET	/v1/default/knowledge-banks/{bank_id}/operations	list_operations	list_knowledge_bank_operations	true	200	OperationsListResponse	8	implemented
+20	GET	/v1/default/knowledge-banks/{bank_id}/operations/{operation_id}	get_operation	get_knowledge_bank_operation	true	200	OperationStatusResponse	8	implemented
+21	DELETE	/v1/default/knowledge-banks/{bank_id}/operations/{operation_id}	cancel_operation	cancel_knowledge_bank_operation	true	200	CancelOperationResponse	8	implemented
+22	POST	/v1/default/knowledge-banks/{bank_id}/operations/{operation_id}/retry	retry_operation	retry_knowledge_bank_operation	true	200	RetryOperationResponse	8	implemented
+23	DELETE	/v1/default/knowledge-banks/{bank_id}/operations/{operation_id}/delete	delete_operation	delete_knowledge_bank_operation	true	200	DeleteOperationResponse	8	implemented
+24	GET	/v1/default/knowledge-banks/{bank_id}/tags	list_tags	list_knowledge_bank_tags	true	200	KnowledgeTagsResponse	8	implemented
+25	POST	/v1/default/knowledge-banks/{bank_id}/search	search	search_knowledge_bank	true	200	KnowledgeSearchResponse	8	implemented
 26	GET	/health	health_endpoint	health_endpoint_health_get	true	200		1	implemented
 27	GET	/health/ready	readiness_endpoint	get_readiness	true	200		1	implemented
 28	GET	/health/live	liveness_endpoint	get_liveness	true	200	LivenessResponse	1	implemented
@@ -119,13 +119,13 @@ index	method	path	handler	operation_id	in_schema	status_code	response_model	phas
 117	POST	/v1/default/banks/{bank_id}/import	api_import_bank_template	import_bank_template	true	200	BankTemplateImportResponse	5	implemented
 118	GET	/v1/default/banks/{bank_id}/export	api_export_bank_template	export_bank_template	true	200	BankTemplateManifest	5	implemented
 119	GET	/v1/default/banks/{bank_id}/document-transfer	api_export_documents_removed	export_documents_sync_removed	true	200		later	gone-410
-120	POST	/v1/default/banks/{bank_id}/document-transfer/export	api_export_documents	export_documents	true	202	DocumentExportSubmitResponse	later	flag-off
-121	POST	/v1/default/banks/{bank_id}/document-transfer	api_import_documents	import_documents	true	202	DocumentImportSubmitResponse	later	flag-off
-122	POST	/v1/default/banks/{bank_id}/transfer/export	api_bank_transfer_export	export_bank_transfer	true	202	BankTransferSubmitResponse	later	flag-off
-123	POST	/v1/default/banks/{bank_id}/transfer/import	api_bank_transfer_import	import_bank_transfer	true	202	BankTransferSubmitResponse	later	flag-off
-124	POST	/v1/default/banks/{bank_id}/clone	api_clone_bank	clone_bank	true	202	BankTransferSubmitResponse	later	flag-off
-125	GET	/v1/default/banks/{bank_id}/attachments/{attachment_id}	api_get_bank_attachment	get_bank_attachment	true	200		deferred	deferred-404
-126	GET	/v1/default/files/download/{key:path}	api_download_file	download_file	true	200		later	flag-off
+120	POST	/v1/default/banks/{bank_id}/document-transfer/export	api_export_documents	export_documents	true	202	DocumentExportSubmitResponse	later	implemented
+121	POST	/v1/default/banks/{bank_id}/document-transfer	api_import_documents	import_documents	true	202	DocumentImportSubmitResponse	later	implemented
+122	POST	/v1/default/banks/{bank_id}/transfer/export	api_bank_transfer_export	export_bank_transfer	true	202	BankTransferSubmitResponse	later	implemented
+123	POST	/v1/default/banks/{bank_id}/transfer/import	api_bank_transfer_import	import_bank_transfer	true	202	BankTransferSubmitResponse	later	implemented
+124	POST	/v1/default/banks/{bank_id}/clone	api_clone_bank	clone_bank	true	202	BankTransferSubmitResponse	later	implemented
+125	GET	/v1/default/banks/{bank_id}/attachments/{attachment_id}	api_get_bank_attachment	get_bank_attachment	true	200		8	implemented
+126	GET	/v1/default/files/download/{key:path}	api_download_file	download_file	true	200		later	implemented
 127	GET	/v1/bank-template-schema	api_get_bank_template_schema	get_bank_template_schema	true	200		1	implemented
 128	DELETE	/v1/default/banks/{bank_id}/observations	api_clear_observations	clear_observations	true	200	DeleteResponse	4	implemented
 129	GET	/v1/default/banks/{bank_id}/observations/scopes	api_list_observation_scopes	list_observation_scopes	true	200	ObservationScopesResponse	4	implemented
@@ -142,7 +142,7 @@ index	method	path	handler	operation_id	in_schema	status_code	response_model	phas
 140	PATCH	/v1/default/banks/{bank_id}/webhooks/{webhook_id}	api_update_webhook	update_webhook	true	200	WebhookResponse	4	implemented
 141	GET	/v1/default/banks/{bank_id}/webhooks/{webhook_id}/deliveries	api_list_webhook_deliveries	list_webhook_deliveries	true	200	WebhookDeliveryListResponse	4	implemented
 142	POST	/v1/default/banks/{bank_id}/memories	api_retain	retain_memories	true	200	RetainResponse	2	implemented
-143	POST	/v1/default/banks/{bank_id}/files/retain	api_file_retain	file_retain	true	200	FileRetainResponse	deferred	deferred-404
+143	POST	/v1/default/banks/{bank_id}/files/retain	api_file_retain	file_retain	true	200	FileRetainResponse	1.4.0	implemented
 144	DELETE	/v1/default/banks/{bank_id}/memories	api_clear_bank_memories	clear_bank_memories	true	200	DeleteResponse	1	implemented
 145	GET	/v1/default/banks/{bank_id}/audit-logs	api_list_audit_logs	list_audit_logs	true	200	AuditLogListResponse	1	implemented
 146	GET	/v1/default/banks/{bank_id}/audit-logs/stats	api_audit_log_stats	audit_log_stats	true	200	AuditLogStatsResponse	1	implemented

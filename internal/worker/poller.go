@@ -11,6 +11,8 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/jackc/pgx/v5"
+
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/db/fq"
@@ -18,6 +20,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/queue"
@@ -288,7 +291,7 @@ func hasCapacity(reserved []queue.Reservation, shared int) bool {
 func (p *Poller) scanActive(ctx context.Context, c *tx.Conn) (bool, error) {
 	if p.routine == nil {
 		var installed bool
-		if err := c.QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM pg_proc p "+
+		if err := c.Prepared(pgx.QueryExecModeExec).QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM pg_proc p "+
 			"JOIN pg_namespace n ON p.pronamespace = n.oid "+
 			"WHERE n.nspname = $1 AND p.proname = $2)", "public", "schemas_with_pending_work").Scan(&installed); err != nil {
 			return false, err
@@ -296,7 +299,7 @@ func (p *Poller) scanActive(ctx context.Context, c *tx.Conn) (bool, error) {
 		p.routine = &installed
 	}
 	if *p.routine {
-		rows, err := c.Query(ctx, "SELECT * FROM public.schemas_with_pending_work()")
+		rows, err := c.Prepared(pgx.QueryExecModeExec).Query(ctx, "SELECT * FROM public.schemas_with_pending_work()")
 		if err != nil {
 			return false, err
 		}
@@ -316,7 +319,7 @@ func (p *Poller) scanActive(ctx context.Context, c *tx.Conn) (bool, error) {
 		return found, rows.Err()
 	}
 	var has bool
-	err := c.QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM "+p.table()+" "+
+	err := c.Prepared(pgx.QueryExecModeExec).QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM "+p.table()+" "+
 		"WHERE status = 'pending' AND task_payload IS NOT NULL LIMIT 1)").Scan(&has)
 	return err == nil && has, nil
 }
@@ -555,11 +558,33 @@ func (p *Poller) notifyWallTimeout(ctx context.Context, t *Task, msg, stageName 
 	p.OnWallTimeout(ctx, t, msg, stageName)
 }
 
+// operationLabel is the operation label of a task's metrics: every retain type counts as retain.
+func operationLabel(t *Task, taskType string) string {
+	op := payloadString(t, "operation_type")
+	if op == "" {
+		op = taskType
+	}
+	switch op {
+	case "batch_retain", "file_convert_retain":
+		return "retain"
+	}
+	return op
+}
+
 func (p *Poller) run(ctx context.Context, t *Task) {
 	ctx = llm.MarkBackground(ctx)
 	taskType := payloadString(t, "type")
 	if taskType == "" {
 		taskType = "unknown"
+	}
+	started := clock.MonoNow()
+	record := func(outcome metrics.Outcome) {
+		bankID := payloadString(t, "bank_id")
+		if bankID == "" {
+			bankID = "unknown"
+		}
+		metrics.Default().RecordOperation(ctx, metrics.Operation{Name: operationLabel(t, taskType), Source: "worker",
+			BankID: bankID, Duration: clock.Since(started), Outcome: outcome})
 	}
 	err := p.execute(ctx, t, taskType, stage.NewHolder("executor."+taskType))
 	uniform := p.Uniform
@@ -577,7 +602,9 @@ func (p *Poller) run(ctx context.Context, t *Task) {
 	case ActionNone:
 		return
 	case ActionCompleted:
-		p.writeTerminal(ctx, t, "completed", func(id string) error { return rows.completed(ctx, id) })
+		if p.writeTerminal(ctx, t, "completed", func(id string) error { return rows.completed(ctx, id) }) {
+			record(metrics.Success)
+		}
 	case ActionDefer:
 		write := func(id string) error { return rows.deferred(ctx, id, a.At, a.Message, a.Metadata) }
 		if a.Direct {
@@ -600,6 +627,7 @@ func (p *Poller) run(ctx context.Context, t *Task) {
 			slog.ErrorContext(ctx, fmt.Sprintf("Task %s failed: %s", t.OperationID, a.Message))
 		}
 		p.writeTerminal(ctx, t, "failed", func(id string) error { return rows.failed(ctx, id, a.Message) })
+		record(metrics.Failure)
 		if a.NotifyStage != "" {
 			p.notifyWallTimeout(ctx, t, a.Message, a.NotifyStage)
 		}

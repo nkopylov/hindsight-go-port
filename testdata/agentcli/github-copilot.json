@@ -1,0 +1,3340 @@
+[
+ {
+  "name": "text",
+  "provider": "github-copilot",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000001",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000002",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000001",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "want": {
+   "content": "Hello",
+   "usage": [
+    30,
+    5,
+    35,
+    10,
+    2
+   ],
+   "launches": [
+    {
+     "argv": [
+      "copilot-runtime",
+      "--headless",
+      "--no-auto-update",
+      "--log-level",
+      "info",
+      "--session-idle-timeout",
+      "300",
+      "--stdio"
+     ],
+     "cwd": "<tmp>",
+     "files": {
+      "config.json": "{\"lastLoggedInUser\":\"someone\"}"
+     },
+     "frames": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"connect\",\"params\":{\"supportedTaskKinds\":[\"agent\",\"client\",\"shell\"]}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"auth.getStatus\",\"params\":{}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.create\",\"params\":{\"model\":\"some-model\",\"isExperimentalMode\":false,\"tools\":[],\"systemMessage\":{\"mode\":\"replace\",\"content\":\"Act as a stateless language-model backend and follow the supplied conversation.\"},\"availableTools\":[],\"requestPermission\":false,\"requestElicitation\":false,\"requestExitPlanMode\":false,\"requestAutoModeSwitch\":false,\"streaming\":false,\"includeSubAgentStreamingEvents\":false,\"enableSessionTelemetry\":false,\"enableFileChangeTracking\":false,\"mcpOAuthTokenStorage\":\"in-memory\",\"embeddingCacheStorage\":\"in-memory\",\"envValueMode\":\"direct\",\"customAgentsLocalOnly\":true,\"enableConfigDiscovery\":false,\"skipEmbeddingRetrieval\":true,\"enableOnDemandInstructionDiscovery\":false,\"enableFileHooks\":false,\"enableHostGitOperations\":false,\"enableSessionStore\":false,\"enableSkills\":false,\"memory\":{\"enabled\":false},\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.options.update\",\"params\":{\"coauthorEnabled\":false,\"customAgentsLocalOnly\":true,\"manageScheduleEnabled\":false,\"skipCustomInstructions\":true,\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.sendAndWait\",\"params\":{\"sessionId\":\"<uuid>\",\"prompt\":\"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.detach\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.delete\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"runtime.shutdown\",\"params\":{}}"
+     ],
+     "set": {
+      "COPILOT_HOME": "<hindsight-github-copilot->",
+      "COPILOT_RUNTIME_PROCESS_FILE_LOGGING": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "response": "Hello",
+     "input": 30,
+     "output": 5,
+     "cached": 10,
+     "thoughts": 2,
+     "finish_reason": "stop"
+    }
+   ]
+  }
+ },
+ {
+  "name": "effort",
+  "provider": "github-copilot",
+  "effort": "xhigh",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000003",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000004",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000003",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "want": {
+   "content": "Hello",
+   "usage": [
+    30,
+    5,
+    35,
+    10,
+    2
+   ],
+   "launches": [
+    {
+     "argv": [
+      "copilot-runtime",
+      "--headless",
+      "--no-auto-update",
+      "--log-level",
+      "info",
+      "--session-idle-timeout",
+      "300",
+      "--stdio"
+     ],
+     "cwd": "<tmp>",
+     "files": {
+      "config.json": "{\"lastLoggedInUser\":\"someone\"}"
+     },
+     "frames": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"connect\",\"params\":{\"supportedTaskKinds\":[\"agent\",\"client\",\"shell\"]}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"auth.getStatus\",\"params\":{}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.create\",\"params\":{\"model\":\"some-model\",\"reasoningEffort\":\"xhigh\",\"isExperimentalMode\":false,\"tools\":[],\"systemMessage\":{\"mode\":\"replace\",\"content\":\"Act as a stateless language-model backend and follow the supplied conversation.\"},\"availableTools\":[],\"requestPermission\":false,\"requestElicitation\":false,\"requestExitPlanMode\":false,\"requestAutoModeSwitch\":false,\"streaming\":false,\"includeSubAgentStreamingEvents\":false,\"enableSessionTelemetry\":false,\"enableFileChangeTracking\":false,\"mcpOAuthTokenStorage\":\"in-memory\",\"embeddingCacheStorage\":\"in-memory\",\"envValueMode\":\"direct\",\"customAgentsLocalOnly\":true,\"enableConfigDiscovery\":false,\"skipEmbeddingRetrieval\":true,\"enableOnDemandInstructionDiscovery\":false,\"enableFileHooks\":false,\"enableHostGitOperations\":false,\"enableSessionStore\":false,\"enableSkills\":false,\"memory\":{\"enabled\":false},\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.options.update\",\"params\":{\"coauthorEnabled\":false,\"customAgentsLocalOnly\":true,\"manageScheduleEnabled\":false,\"skipCustomInstructions\":true,\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.sendAndWait\",\"params\":{\"sessionId\":\"<uuid>\",\"prompt\":\"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.detach\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.delete\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"runtime.shutdown\",\"params\":{}}"
+     ],
+     "set": {
+      "COPILOT_HOME": "<hindsight-github-copilot->",
+      "COPILOT_RUNTIME_PROCESS_FILE_LOGGING": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "response": "Hello",
+     "input": 30,
+     "output": 5,
+     "cached": 10,
+     "thoughts": 2,
+     "finish_reason": "stop"
+    }
+   ]
+  }
+ },
+ {
+  "name": "effort none is unset",
+  "provider": "github-copilot",
+  "effort": "none",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000005",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000006",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000005",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "want": {
+   "content": "Hello",
+   "usage": [
+    30,
+    5,
+    35,
+    10,
+    2
+   ],
+   "launches": [
+    {
+     "argv": [
+      "copilot-runtime",
+      "--headless",
+      "--no-auto-update",
+      "--log-level",
+      "info",
+      "--session-idle-timeout",
+      "300",
+      "--stdio"
+     ],
+     "cwd": "<tmp>",
+     "files": {
+      "config.json": "{\"lastLoggedInUser\":\"someone\"}"
+     },
+     "frames": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"connect\",\"params\":{\"supportedTaskKinds\":[\"agent\",\"client\",\"shell\"]}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"auth.getStatus\",\"params\":{}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.create\",\"params\":{\"model\":\"some-model\",\"isExperimentalMode\":false,\"tools\":[],\"systemMessage\":{\"mode\":\"replace\",\"content\":\"Act as a stateless language-model backend and follow the supplied conversation.\"},\"availableTools\":[],\"requestPermission\":false,\"requestElicitation\":false,\"requestExitPlanMode\":false,\"requestAutoModeSwitch\":false,\"streaming\":false,\"includeSubAgentStreamingEvents\":false,\"enableSessionTelemetry\":false,\"enableFileChangeTracking\":false,\"mcpOAuthTokenStorage\":\"in-memory\",\"embeddingCacheStorage\":\"in-memory\",\"envValueMode\":\"direct\",\"customAgentsLocalOnly\":true,\"enableConfigDiscovery\":false,\"skipEmbeddingRetrieval\":true,\"enableOnDemandInstructionDiscovery\":false,\"enableFileHooks\":false,\"enableHostGitOperations\":false,\"enableSessionStore\":false,\"enableSkills\":false,\"memory\":{\"enabled\":false},\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.options.update\",\"params\":{\"coauthorEnabled\":false,\"customAgentsLocalOnly\":true,\"manageScheduleEnabled\":false,\"skipCustomInstructions\":true,\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.sendAndWait\",\"params\":{\"sessionId\":\"<uuid>\",\"prompt\":\"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.detach\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.delete\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"runtime.shutdown\",\"params\":{}}"
+     ],
+     "set": {
+      "COPILOT_HOME": "<hindsight-github-copilot->",
+      "COPILOT_RUNTIME_PROCESS_FILE_LOGGING": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "response": "Hello",
+     "input": 30,
+     "output": 5,
+     "cached": 10,
+     "thoughts": 2,
+     "finish_reason": "stop"
+    }
+   ]
+  }
+ },
+ {
+  "name": "effort unsupported",
+  "provider": "github-copilot",
+  "effort": "minimal",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "want": {
+   "error": {
+    "class": "ValueError",
+    "message": "Unsupported GitHub Copilot reasoning effort 'minimal'. Use one of: high, low, max, medium, xhigh, or leave it unset."
+   }
+  }
+ },
+ {
+  "name": "conversation",
+  "provider": "github-copilot",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are terse."
+   },
+   {
+    "role": "system",
+    "content": "Second rule."
+   },
+   {
+    "role": "user",
+    "content": "one"
+   },
+   {
+    "role": "assistant",
+    "content": "two"
+   },
+   {
+    "role": "user",
+    "content": "three"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000007",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000008",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000009",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": null
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000007",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "want": {
+   "content": "Hello",
+   "usage": [
+    60,
+    10,
+    70,
+    20,
+    4
+   ],
+   "launches": [
+    {
+     "argv": [
+      "copilot-runtime",
+      "--headless",
+      "--no-auto-update",
+      "--log-level",
+      "info",
+      "--session-idle-timeout",
+      "300",
+      "--stdio"
+     ],
+     "cwd": "<tmp>",
+     "files": {
+      "config.json": "{\"lastLoggedInUser\":\"someone\"}"
+     },
+     "frames": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"connect\",\"params\":{\"supportedTaskKinds\":[\"agent\",\"client\",\"shell\"]}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"auth.getStatus\",\"params\":{}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.create\",\"params\":{\"model\":\"some-model\",\"isExperimentalMode\":false,\"tools\":[],\"systemMessage\":{\"mode\":\"replace\",\"content\":\"You are terse.\\n\\nSecond rule.\"},\"availableTools\":[],\"requestPermission\":false,\"requestElicitation\":false,\"requestExitPlanMode\":false,\"requestAutoModeSwitch\":false,\"streaming\":false,\"includeSubAgentStreamingEvents\":false,\"enableSessionTelemetry\":false,\"enableFileChangeTracking\":false,\"mcpOAuthTokenStorage\":\"in-memory\",\"embeddingCacheStorage\":\"in-memory\",\"envValueMode\":\"direct\",\"customAgentsLocalOnly\":true,\"enableConfigDiscovery\":false,\"skipEmbeddingRetrieval\":true,\"enableOnDemandInstructionDiscovery\":false,\"enableFileHooks\":false,\"enableHostGitOperations\":false,\"enableSessionStore\":false,\"enableSkills\":false,\"memory\":{\"enabled\":false},\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.options.update\",\"params\":{\"coauthorEnabled\":false,\"customAgentsLocalOnly\":true,\"manageScheduleEnabled\":false,\"skipCustomInstructions\":true,\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.sendAndWait\",\"params\":{\"sessionId\":\"<uuid>\",\"prompt\":\"Continue the conversation represented by the JSON messages below. Produce only the next assistant turn.\\n\\n<conversation_messages>[{\\\"role\\\": \\\"user\\\", \\\"content\\\": \\\"one\\\"}, {\\\"role\\\": \\\"assistant\\\", \\\"content\\\": \\\"two\\\"}, {\\\"role\\\": \\\"user\\\", \\\"content\\\": \\\"three\\\"}]</conversation_messages>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.detach\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.delete\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"runtime.shutdown\",\"params\":{}}"
+     ],
+     "set": {
+      "COPILOT_HOME": "<hindsight-github-copilot->",
+      "COPILOT_RUNTIME_PROCESS_FILE_LOGGING": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "response": "Hello",
+     "input": 60,
+     "output": 10,
+     "cached": 20,
+     "thoughts": 4,
+     "finish_reason": "stop"
+    }
+   ]
+  }
+ },
+ {
+  "name": "schema",
+  "provider": "github-copilot",
+  "format": {
+   "name": "Facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "факт": {
+      "type": "string",
+      "description": "what — said"
+     },
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "факт"
+    ]
+   }
+  },
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are terse."
+   },
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000010",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "{\"факт\":\"a\"}",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000011",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000010",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "{\"факт\":\"a\"}",
+          "messageId": "m1"
+         }
+        },
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "want": {
+   "content": {
+    "факт": "a"
+   },
+   "usage": [
+    30,
+    5,
+    35,
+    10,
+    2
+   ],
+   "launches": [
+    {
+     "argv": [
+      "copilot-runtime",
+      "--headless",
+      "--no-auto-update",
+      "--log-level",
+      "info",
+      "--session-idle-timeout",
+      "300",
+      "--stdio"
+     ],
+     "cwd": "<tmp>",
+     "files": {
+      "config.json": "{\"lastLoggedInUser\":\"someone\"}"
+     },
+     "frames": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"connect\",\"params\":{\"supportedTaskKinds\":[\"agent\",\"client\",\"shell\"]}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"auth.getStatus\",\"params\":{}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.create\",\"params\":{\"model\":\"some-model\",\"isExperimentalMode\":false,\"tools\":[],\"systemMessage\":{\"mode\":\"replace\",\"content\":\"You are terse.\\n\\nRespond with only valid JSON matching this schema, no prose and no code fence:\\n{\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"\\u0444\\u0430\\u043a\\u0442\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"what \\u2014 said\\\"},\\\"n\\\":{\\\"type\\\":\\\"integer\\\"}},\\\"required\\\":[\\\"\\u0444\\u0430\\u043a\\u0442\\\"]}\"},\"availableTools\":[],\"requestPermission\":false,\"requestElicitation\":false,\"requestExitPlanMode\":false,\"requestAutoModeSwitch\":false,\"streaming\":false,\"includeSubAgentStreamingEvents\":false,\"enableSessionTelemetry\":false,\"enableFileChangeTracking\":false,\"mcpOAuthTokenStorage\":\"in-memory\",\"embeddingCacheStorage\":\"in-memory\",\"envValueMode\":\"direct\",\"customAgentsLocalOnly\":true,\"enableConfigDiscovery\":false,\"skipEmbeddingRetrieval\":true,\"enableOnDemandInstructionDiscovery\":false,\"enableFileHooks\":false,\"enableHostGitOperations\":false,\"enableSessionStore\":false,\"enableSkills\":false,\"memory\":{\"enabled\":false},\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.options.update\",\"params\":{\"coauthorEnabled\":false,\"customAgentsLocalOnly\":true,\"manageScheduleEnabled\":false,\"skipCustomInstructions\":true,\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.sendAndWait\",\"params\":{\"sessionId\":\"<uuid>\",\"prompt\":\"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.detach\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.delete\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"runtime.shutdown\",\"params\":{}}"
+     ],
+     "set": {
+      "COPILOT_HOME": "<hindsight-github-copilot->",
+      "COPILOT_RUNTIME_PROCESS_FILE_LOGGING": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "response": "{\"\\u0444\\u0430\\u043a\\u0442\": \"a\"}",
+     "input": 30,
+     "output": 5,
+     "cached": 10,
+     "thoughts": 2,
+     "finish_reason": "stop"
+    }
+   ]
+  }
+ },
+ {
+  "name": "repaired json",
+  "provider": "github-copilot",
+  "format": {
+   "name": "Facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "факт": {
+      "type": "string",
+      "description": "what — said"
+     },
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "факт"
+    ]
+   }
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000012",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "{\"факт\": \"he said \"yes\" to it\"}",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000013",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000012",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "{\"факт\": \"he said \"yes\" to it\"}",
+          "messageId": "m1"
+         }
+        },
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "want": {
+   "content": {
+    "факт": "he said \"yes\" to it"
+   },
+   "usage": [
+    30,
+    5,
+    35,
+    10,
+    2
+   ],
+   "launches": [
+    {
+     "argv": [
+      "copilot-runtime",
+      "--headless",
+      "--no-auto-update",
+      "--log-level",
+      "info",
+      "--session-idle-timeout",
+      "300",
+      "--stdio"
+     ],
+     "cwd": "<tmp>",
+     "files": {
+      "config.json": "{\"lastLoggedInUser\":\"someone\"}"
+     },
+     "frames": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"connect\",\"params\":{\"supportedTaskKinds\":[\"agent\",\"client\",\"shell\"]}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"auth.getStatus\",\"params\":{}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.create\",\"params\":{\"model\":\"some-model\",\"isExperimentalMode\":false,\"tools\":[],\"systemMessage\":{\"mode\":\"replace\",\"content\":\"Act as a stateless language-model backend and follow the supplied conversation.\\n\\nRespond with only valid JSON matching this schema, no prose and no code fence:\\n{\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"\\u0444\\u0430\\u043a\\u0442\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"what \\u2014 said\\\"},\\\"n\\\":{\\\"type\\\":\\\"integer\\\"}},\\\"required\\\":[\\\"\\u0444\\u0430\\u043a\\u0442\\\"]}\"},\"availableTools\":[],\"requestPermission\":false,\"requestElicitation\":false,\"requestExitPlanMode\":false,\"requestAutoModeSwitch\":false,\"streaming\":false,\"includeSubAgentStreamingEvents\":false,\"enableSessionTelemetry\":false,\"enableFileChangeTracking\":false,\"mcpOAuthTokenStorage\":\"in-memory\",\"embeddingCacheStorage\":\"in-memory\",\"envValueMode\":\"direct\",\"customAgentsLocalOnly\":true,\"enableConfigDiscovery\":false,\"skipEmbeddingRetrieval\":true,\"enableOnDemandInstructionDiscovery\":false,\"enableFileHooks\":false,\"enableHostGitOperations\":false,\"enableSessionStore\":false,\"enableSkills\":false,\"memory\":{\"enabled\":false},\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.options.update\",\"params\":{\"coauthorEnabled\":false,\"customAgentsLocalOnly\":true,\"manageScheduleEnabled\":false,\"skipCustomInstructions\":true,\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.sendAndWait\",\"params\":{\"sessionId\":\"<uuid>\",\"prompt\":\"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.detach\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.delete\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"runtime.shutdown\",\"params\":{}}"
+     ],
+     "set": {
+      "COPILOT_HOME": "<hindsight-github-copilot->",
+      "COPILOT_RUNTIME_PROCESS_FILE_LOGGING": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "response": "{\"\\u0444\\u0430\\u043a\\u0442\": \"he said \\\"yes\\\" to it\"}",
+     "input": 30,
+     "output": 5,
+     "cached": 10,
+     "thoughts": 2,
+     "finish_reason": "stop"
+    }
+   ]
+  }
+ },
+ {
+  "name": "cut json is not repaired",
+  "provider": "github-copilot",
+  "format": {
+   "name": "Facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "факт": {
+      "type": "string",
+      "description": "what — said"
+     },
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "факт"
+    ]
+   }
+  },
+  "max_retries": 1,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000014",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "{\"факт\": \"a\", ",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000015",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "length"
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000014",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "{\"факт\": \"a\", ",
+          "messageId": "m1"
+         }
+        },
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "want": {
+   "error": {
+    "class": "JSONDecodeError",
+    "message": "Expecting property name enclosed in double quotes: line 1 column 15 (char 14)"
+   },
+   "launches": [
+    {
+     "argv": [
+      "copilot-runtime",
+      "--headless",
+      "--no-auto-update",
+      "--log-level",
+      "info",
+      "--session-idle-timeout",
+      "300",
+      "--stdio"
+     ],
+     "cwd": "<tmp>",
+     "files": {
+      "config.json": "{\"lastLoggedInUser\":\"someone\"}"
+     },
+     "frames": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"connect\",\"params\":{\"supportedTaskKinds\":[\"agent\",\"client\",\"shell\"]}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"auth.getStatus\",\"params\":{}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.create\",\"params\":{\"model\":\"some-model\",\"isExperimentalMode\":false,\"tools\":[],\"systemMessage\":{\"mode\":\"replace\",\"content\":\"Act as a stateless language-model backend and follow the supplied conversation.\\n\\nRespond with only valid JSON matching this schema, no prose and no code fence:\\n{\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"\\u0444\\u0430\\u043a\\u0442\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"what \\u2014 said\\\"},\\\"n\\\":{\\\"type\\\":\\\"integer\\\"}},\\\"required\\\":[\\\"\\u0444\\u0430\\u043a\\u0442\\\"]}\"},\"availableTools\":[],\"requestPermission\":false,\"requestElicitation\":false,\"requestExitPlanMode\":false,\"requestAutoModeSwitch\":false,\"streaming\":false,\"includeSubAgentStreamingEvents\":false,\"enableSessionTelemetry\":false,\"enableFileChangeTracking\":false,\"mcpOAuthTokenStorage\":\"in-memory\",\"embeddingCacheStorage\":\"in-memory\",\"envValueMode\":\"direct\",\"customAgentsLocalOnly\":true,\"enableConfigDiscovery\":false,\"skipEmbeddingRetrieval\":true,\"enableOnDemandInstructionDiscovery\":false,\"enableFileHooks\":false,\"enableHostGitOperations\":false,\"enableSessionStore\":false,\"enableSkills\":false,\"memory\":{\"enabled\":false},\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.options.update\",\"params\":{\"coauthorEnabled\":false,\"customAgentsLocalOnly\":true,\"manageScheduleEnabled\":false,\"skipCustomInstructions\":true,\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.sendAndWait\",\"params\":{\"sessionId\":\"<uuid>\",\"prompt\":\"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.detach\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.delete\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.create\",\"params\":{\"model\":\"some-model\",\"isExperimentalMode\":false,\"tools\":[],\"systemMessage\":{\"mode\":\"replace\",\"content\":\"Act as a stateless language-model backend and follow the supplied conversation.\\n\\nRespond with only valid JSON matching this schema, no prose and no code fence:\\n{\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"\\u0444\\u0430\\u043a\\u0442\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"what \\u2014 said\\\"},\\\"n\\\":{\\\"type\\\":\\\"integer\\\"}},\\\"required\\\":[\\\"\\u0444\\u0430\\u043a\\u0442\\\"]}\"},\"availableTools\":[],\"requestPermission\":false,\"requestElicitation\":false,\"requestExitPlanMode\":false,\"requestAutoModeSwitch\":false,\"streaming\":false,\"includeSubAgentStreamingEvents\":false,\"enableSessionTelemetry\":false,\"enableFileChangeTracking\":false,\"mcpOAuthTokenStorage\":\"in-memory\",\"embeddingCacheStorage\":\"in-memory\",\"envValueMode\":\"direct\",\"customAgentsLocalOnly\":true,\"enableConfigDiscovery\":false,\"skipEmbeddingRetrieval\":true,\"enableOnDemandInstructionDiscovery\":false,\"enableFileHooks\":false,\"enableHostGitOperations\":false,\"enableSessionStore\":false,\"enableSkills\":false,\"memory\":{\"enabled\":false},\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.options.update\",\"params\":{\"coauthorEnabled\":false,\"customAgentsLocalOnly\":true,\"manageScheduleEnabled\":false,\"skipCustomInstructions\":true,\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.sendAndWait\",\"params\":{\"sessionId\":\"<uuid>\",\"prompt\":\"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.detach\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.delete\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"runtime.shutdown\",\"params\":{}}"
+     ],
+     "set": {
+      "COPILOT_HOME": "<hindsight-github-copilot->",
+      "COPILOT_RUNTIME_PROCESS_FILE_LOGGING": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "input": 30,
+     "output": 5,
+     "cached": 10,
+     "thoughts": 2,
+     "error": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 15 (char 14)"
+    }
+   ],
+   "sleeps": [
+    1.0
+   ]
+  }
+ },
+ {
+  "name": "unparsable then good",
+  "provider": "github-copilot",
+  "format": {
+   "name": "Facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "факт": {
+      "type": "string",
+      "description": "what — said"
+     },
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "факт"
+    ]
+   }
+  },
+  "max_retries": 2,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000016",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "nothing",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000017",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000016",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "nothing",
+          "messageId": "m1"
+         }
+        },
+        "aborted": false
+       }
+      },
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000018",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "{\"факт\":\"b\"}",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000019",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000018",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "{\"факт\":\"b\"}",
+          "messageId": "m1"
+         }
+        },
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "want": {
+   "content": {
+    "факт": "b"
+   },
+   "usage": [
+    30,
+    5,
+    35,
+    10,
+    2
+   ],
+   "launches": [
+    {
+     "argv": [
+      "copilot-runtime",
+      "--headless",
+      "--no-auto-update",
+      "--log-level",
+      "info",
+      "--session-idle-timeout",
+      "300",
+      "--stdio"
+     ],
+     "cwd": "<tmp>",
+     "files": {
+      "config.json": "{\"lastLoggedInUser\":\"someone\"}"
+     },
+     "frames": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"connect\",\"params\":{\"supportedTaskKinds\":[\"agent\",\"client\",\"shell\"]}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"auth.getStatus\",\"params\":{}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.create\",\"params\":{\"model\":\"some-model\",\"isExperimentalMode\":false,\"tools\":[],\"systemMessage\":{\"mode\":\"replace\",\"content\":\"Act as a stateless language-model backend and follow the supplied conversation.\\n\\nRespond with only valid JSON matching this schema, no prose and no code fence:\\n{\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"\\u0444\\u0430\\u043a\\u0442\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"what \\u2014 said\\\"},\\\"n\\\":{\\\"type\\\":\\\"integer\\\"}},\\\"required\\\":[\\\"\\u0444\\u0430\\u043a\\u0442\\\"]}\"},\"availableTools\":[],\"requestPermission\":false,\"requestElicitation\":false,\"requestExitPlanMode\":false,\"requestAutoModeSwitch\":false,\"streaming\":false,\"includeSubAgentStreamingEvents\":false,\"enableSessionTelemetry\":false,\"enableFileChangeTracking\":false,\"mcpOAuthTokenStorage\":\"in-memory\",\"embeddingCacheStorage\":\"in-memory\",\"envValueMode\":\"direct\",\"customAgentsLocalOnly\":true,\"enableConfigDiscovery\":false,\"skipEmbeddingRetrieval\":true,\"enableOnDemandInstructionDiscovery\":false,\"enableFileHooks\":false,\"enableHostGitOperations\":false,\"enableSessionStore\":false,\"enableSkills\":false,\"memory\":{\"enabled\":false},\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.options.update\",\"params\":{\"coauthorEnabled\":false,\"customAgentsLocalOnly\":true,\"manageScheduleEnabled\":false,\"skipCustomInstructions\":true,\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.sendAndWait\",\"params\":{\"sessionId\":\"<uuid>\",\"prompt\":\"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.detach\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.delete\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.create\",\"params\":{\"model\":\"some-model\",\"isExperimentalMode\":false,\"tools\":[],\"systemMessage\":{\"mode\":\"replace\",\"content\":\"Act as a stateless language-model backend and follow the supplied conversation.\\n\\nRespond with only valid JSON matching this schema, no prose and no code fence:\\n{\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"\\u0444\\u0430\\u043a\\u0442\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"what \\u2014 said\\\"},\\\"n\\\":{\\\"type\\\":\\\"integer\\\"}},\\\"required\\\":[\\\"\\u0444\\u0430\\u043a\\u0442\\\"]}\"},\"availableTools\":[],\"requestPermission\":false,\"requestElicitation\":false,\"requestExitPlanMode\":false,\"requestAutoModeSwitch\":false,\"streaming\":false,\"includeSubAgentStreamingEvents\":false,\"enableSessionTelemetry\":false,\"enableFileChangeTracking\":false,\"mcpOAuthTokenStorage\":\"in-memory\",\"embeddingCacheStorage\":\"in-memory\",\"envValueMode\":\"direct\",\"customAgentsLocalOnly\":true,\"enableConfigDiscovery\":false,\"skipEmbeddingRetrieval\":true,\"enableOnDemandInstructionDiscovery\":false,\"enableFileHooks\":false,\"enableHostGitOperations\":false,\"enableSessionStore\":false,\"enableSkills\":false,\"memory\":{\"enabled\":false},\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.options.update\",\"params\":{\"coauthorEnabled\":false,\"customAgentsLocalOnly\":true,\"manageScheduleEnabled\":false,\"skipCustomInstructions\":true,\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.sendAndWait\",\"params\":{\"sessionId\":\"<uuid>\",\"prompt\":\"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.detach\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.delete\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"runtime.shutdown\",\"params\":{}}"
+     ],
+     "set": {
+      "COPILOT_HOME": "<hindsight-github-copilot->",
+      "COPILOT_RUNTIME_PROCESS_FILE_LOGGING": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "input": 30,
+     "output": 5,
+     "cached": 10,
+     "thoughts": 2,
+     "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+    },
+    {
+     "response": "{\"\\u0444\\u0430\\u043a\\u0442\": \"b\"}",
+     "input": 30,
+     "output": 5,
+     "cached": 10,
+     "thoughts": 2,
+     "finish_reason": "stop"
+    }
+   ],
+   "sleeps": [
+    1.0
+   ]
+  }
+ },
+ {
+  "name": "several messages",
+  "provider": "github-copilot",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000020",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "last",
+          "messageId": "m3"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000021",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "first",
+          "messageId": "m2"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000022",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "",
+          "messageId": "m4"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000023",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000020",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "last",
+          "messageId": "m3"
+         }
+        },
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "want": {
+   "content": "first",
+   "usage": [
+    30,
+    5,
+    35,
+    10,
+    2
+   ],
+   "launches": [
+    {
+     "argv": [
+      "copilot-runtime",
+      "--headless",
+      "--no-auto-update",
+      "--log-level",
+      "info",
+      "--session-idle-timeout",
+      "300",
+      "--stdio"
+     ],
+     "cwd": "<tmp>",
+     "files": {
+      "config.json": "{\"lastLoggedInUser\":\"someone\"}"
+     },
+     "frames": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"connect\",\"params\":{\"supportedTaskKinds\":[\"agent\",\"client\",\"shell\"]}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"auth.getStatus\",\"params\":{}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.create\",\"params\":{\"model\":\"some-model\",\"isExperimentalMode\":false,\"tools\":[],\"systemMessage\":{\"mode\":\"replace\",\"content\":\"Act as a stateless language-model backend and follow the supplied conversation.\"},\"availableTools\":[],\"requestPermission\":false,\"requestElicitation\":false,\"requestExitPlanMode\":false,\"requestAutoModeSwitch\":false,\"streaming\":false,\"includeSubAgentStreamingEvents\":false,\"enableSessionTelemetry\":false,\"enableFileChangeTracking\":false,\"mcpOAuthTokenStorage\":\"in-memory\",\"embeddingCacheStorage\":\"in-memory\",\"envValueMode\":\"direct\",\"customAgentsLocalOnly\":true,\"enableConfigDiscovery\":false,\"skipEmbeddingRetrieval\":true,\"enableOnDemandInstructionDiscovery\":false,\"enableFileHooks\":false,\"enableHostGitOperations\":false,\"enableSessionStore\":false,\"enableSkills\":false,\"memory\":{\"enabled\":false},\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.options.update\",\"params\":{\"coauthorEnabled\":false,\"customAgentsLocalOnly\":true,\"manageScheduleEnabled\":false,\"skipCustomInstructions\":true,\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.sendAndWait\",\"params\":{\"sessionId\":\"<uuid>\",\"prompt\":\"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.detach\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.delete\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"runtime.shutdown\",\"params\":{}}"
+     ],
+     "set": {
+      "COPILOT_HOME": "<hindsight-github-copilot->",
+      "COPILOT_RUNTIME_PROCESS_FILE_LOGGING": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "response": "first",
+     "input": 30,
+     "output": 5,
+     "cached": 10,
+     "thoughts": 2,
+     "finish_reason": "stop"
+    }
+   ]
+  }
+ },
+ {
+  "name": "response only",
+  "provider": "github-copilot",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000024",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000025",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "only here",
+          "messageId": "m1"
+         }
+        },
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "want": {
+   "content": "only here",
+   "usage": [
+    30,
+    5,
+    35,
+    10,
+    2
+   ],
+   "launches": [
+    {
+     "argv": [
+      "copilot-runtime",
+      "--headless",
+      "--no-auto-update",
+      "--log-level",
+      "info",
+      "--session-idle-timeout",
+      "300",
+      "--stdio"
+     ],
+     "cwd": "<tmp>",
+     "files": {
+      "config.json": "{\"lastLoggedInUser\":\"someone\"}"
+     },
+     "frames": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"connect\",\"params\":{\"supportedTaskKinds\":[\"agent\",\"client\",\"shell\"]}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"auth.getStatus\",\"params\":{}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.create\",\"params\":{\"model\":\"some-model\",\"isExperimentalMode\":false,\"tools\":[],\"systemMessage\":{\"mode\":\"replace\",\"content\":\"Act as a stateless language-model backend and follow the supplied conversation.\"},\"availableTools\":[],\"requestPermission\":false,\"requestElicitation\":false,\"requestExitPlanMode\":false,\"requestAutoModeSwitch\":false,\"streaming\":false,\"includeSubAgentStreamingEvents\":false,\"enableSessionTelemetry\":false,\"enableFileChangeTracking\":false,\"mcpOAuthTokenStorage\":\"in-memory\",\"embeddingCacheStorage\":\"in-memory\",\"envValueMode\":\"direct\",\"customAgentsLocalOnly\":true,\"enableConfigDiscovery\":false,\"skipEmbeddingRetrieval\":true,\"enableOnDemandInstructionDiscovery\":false,\"enableFileHooks\":false,\"enableHostGitOperations\":false,\"enableSessionStore\":false,\"enableSkills\":false,\"memory\":{\"enabled\":false},\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.options.update\",\"params\":{\"coauthorEnabled\":false,\"customAgentsLocalOnly\":true,\"manageScheduleEnabled\":false,\"skipCustomInstructions\":true,\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.sendAndWait\",\"params\":{\"sessionId\":\"<uuid>\",\"prompt\":\"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.detach\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.delete\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"runtime.shutdown\",\"params\":{}}"
+     ],
+     "set": {
+      "COPILOT_HOME": "<hindsight-github-copilot->",
+      "COPILOT_RUNTIME_PROCESS_FILE_LOGGING": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "response": "only here",
+     "input": 30,
+     "output": 5,
+     "cached": 10,
+     "thoughts": 2,
+     "finish_reason": "stop"
+    }
+   ]
+  }
+ },
+ {
+  "name": "events only",
+  "provider": "github-copilot",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000026",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "from events",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000027",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": null,
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "want": {
+   "content": "from events",
+   "usage": [
+    30,
+    5,
+    35,
+    10,
+    2
+   ],
+   "launches": [
+    {
+     "argv": [
+      "copilot-runtime",
+      "--headless",
+      "--no-auto-update",
+      "--log-level",
+      "info",
+      "--session-idle-timeout",
+      "300",
+      "--stdio"
+     ],
+     "cwd": "<tmp>",
+     "files": {
+      "config.json": "{\"lastLoggedInUser\":\"someone\"}"
+     },
+     "frames": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"connect\",\"params\":{\"supportedTaskKinds\":[\"agent\",\"client\",\"shell\"]}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"auth.getStatus\",\"params\":{}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.create\",\"params\":{\"model\":\"some-model\",\"isExperimentalMode\":false,\"tools\":[],\"systemMessage\":{\"mode\":\"replace\",\"content\":\"Act as a stateless language-model backend and follow the supplied conversation.\"},\"availableTools\":[],\"requestPermission\":false,\"requestElicitation\":false,\"requestExitPlanMode\":false,\"requestAutoModeSwitch\":false,\"streaming\":false,\"includeSubAgentStreamingEvents\":false,\"enableSessionTelemetry\":false,\"enableFileChangeTracking\":false,\"mcpOAuthTokenStorage\":\"in-memory\",\"embeddingCacheStorage\":\"in-memory\",\"envValueMode\":\"direct\",\"customAgentsLocalOnly\":true,\"enableConfigDiscovery\":false,\"skipEmbeddingRetrieval\":true,\"enableOnDemandInstructionDiscovery\":false,\"enableFileHooks\":false,\"enableHostGitOperations\":false,\"enableSessionStore\":false,\"enableSkills\":false,\"memory\":{\"enabled\":false},\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.options.update\",\"params\":{\"coauthorEnabled\":false,\"customAgentsLocalOnly\":true,\"manageScheduleEnabled\":false,\"skipCustomInstructions\":true,\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.sendAndWait\",\"params\":{\"sessionId\":\"<uuid>\",\"prompt\":\"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.detach\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.delete\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"runtime.shutdown\",\"params\":{}}"
+     ],
+     "set": {
+      "COPILOT_HOME": "<hindsight-github-copilot->",
+      "COPILOT_RUNTIME_PROCESS_FILE_LOGGING": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "response": "from events",
+     "input": 30,
+     "output": 5,
+     "cached": 10,
+     "thoughts": 2,
+     "finish_reason": "stop"
+    }
+   ]
+  }
+ },
+ {
+  "name": "empty",
+  "provider": "github-copilot",
+  "max_retries": 1,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000028",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": null,
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "want": {
+   "error": {
+    "class": "RuntimeError",
+    "message": "GitHub Copilot returned an empty response"
+   },
+   "launches": [
+    {
+     "argv": [
+      "copilot-runtime",
+      "--headless",
+      "--no-auto-update",
+      "--log-level",
+      "info",
+      "--session-idle-timeout",
+      "300",
+      "--stdio"
+     ],
+     "cwd": "<tmp>",
+     "files": {
+      "config.json": "{\"lastLoggedInUser\":\"someone\"}"
+     },
+     "frames": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"connect\",\"params\":{\"supportedTaskKinds\":[\"agent\",\"client\",\"shell\"]}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"auth.getStatus\",\"params\":{}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.create\",\"params\":{\"model\":\"some-model\",\"isExperimentalMode\":false,\"tools\":[],\"systemMessage\":{\"mode\":\"replace\",\"content\":\"Act as a stateless language-model backend and follow the supplied conversation.\"},\"availableTools\":[],\"requestPermission\":false,\"requestElicitation\":false,\"requestExitPlanMode\":false,\"requestAutoModeSwitch\":false,\"streaming\":false,\"includeSubAgentStreamingEvents\":false,\"enableSessionTelemetry\":false,\"enableFileChangeTracking\":false,\"mcpOAuthTokenStorage\":\"in-memory\",\"embeddingCacheStorage\":\"in-memory\",\"envValueMode\":\"direct\",\"customAgentsLocalOnly\":true,\"enableConfigDiscovery\":false,\"skipEmbeddingRetrieval\":true,\"enableOnDemandInstructionDiscovery\":false,\"enableFileHooks\":false,\"enableHostGitOperations\":false,\"enableSessionStore\":false,\"enableSkills\":false,\"memory\":{\"enabled\":false},\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.options.update\",\"params\":{\"coauthorEnabled\":false,\"customAgentsLocalOnly\":true,\"manageScheduleEnabled\":false,\"skipCustomInstructions\":true,\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.sendAndWait\",\"params\":{\"sessionId\":\"<uuid>\",\"prompt\":\"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.detach\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.delete\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.create\",\"params\":{\"model\":\"some-model\",\"isExperimentalMode\":false,\"tools\":[],\"systemMessage\":{\"mode\":\"replace\",\"content\":\"Act as a stateless language-model backend and follow the supplied conversation.\"},\"availableTools\":[],\"requestPermission\":false,\"requestElicitation\":false,\"requestExitPlanMode\":false,\"requestAutoModeSwitch\":false,\"streaming\":false,\"includeSubAgentStreamingEvents\":false,\"enableSessionTelemetry\":false,\"enableFileChangeTracking\":false,\"mcpOAuthTokenStorage\":\"in-memory\",\"embeddingCacheStorage\":\"in-memory\",\"envValueMode\":\"direct\",\"customAgentsLocalOnly\":true,\"enableConfigDiscovery\":false,\"skipEmbeddingRetrieval\":true,\"enableOnDemandInstructionDiscovery\":false,\"enableFileHooks\":false,\"enableHostGitOperations\":false,\"enableSessionStore\":false,\"enableSkills\":false,\"memory\":{\"enabled\":false},\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.options.update\",\"params\":{\"coauthorEnabled\":false,\"customAgentsLocalOnly\":true,\"manageScheduleEnabled\":false,\"skipCustomInstructions\":true,\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.sendAndWait\",\"params\":{\"sessionId\":\"<uuid>\",\"prompt\":\"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.detach\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.delete\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"runtime.shutdown\",\"params\":{}}"
+     ],
+     "set": {
+      "COPILOT_HOME": "<hindsight-github-copilot->",
+      "COPILOT_RUNTIME_PROCESS_FILE_LOGGING": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "input": 30,
+     "output": 5,
+     "cached": 10,
+     "thoughts": 2,
+     "error": "RuntimeError: GitHub Copilot returned an empty response"
+    }
+   ],
+   "sleeps": [
+    1.0
+   ]
+  }
+ },
+ {
+  "name": "content filter",
+  "provider": "github-copilot",
+  "max_retries": 3,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000029",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "content_filter"
+         }
+        }
+       ],
+       "result": {
+        "response": null,
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "want": {
+   "error": {
+    "class": "ProviderContentPolicyError",
+    "message": "GitHub Copilot blocked the request (model=some-model, scope=test, finish_reason=content_filter); not retrying"
+   },
+   "launches": [
+    {
+     "argv": [
+      "copilot-runtime",
+      "--headless",
+      "--no-auto-update",
+      "--log-level",
+      "info",
+      "--session-idle-timeout",
+      "300",
+      "--stdio"
+     ],
+     "cwd": "<tmp>",
+     "files": {
+      "config.json": "{\"lastLoggedInUser\":\"someone\"}"
+     },
+     "frames": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"connect\",\"params\":{\"supportedTaskKinds\":[\"agent\",\"client\",\"shell\"]}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"auth.getStatus\",\"params\":{}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.create\",\"params\":{\"model\":\"some-model\",\"isExperimentalMode\":false,\"tools\":[],\"systemMessage\":{\"mode\":\"replace\",\"content\":\"Act as a stateless language-model backend and follow the supplied conversation.\"},\"availableTools\":[],\"requestPermission\":false,\"requestElicitation\":false,\"requestExitPlanMode\":false,\"requestAutoModeSwitch\":false,\"streaming\":false,\"includeSubAgentStreamingEvents\":false,\"enableSessionTelemetry\":false,\"enableFileChangeTracking\":false,\"mcpOAuthTokenStorage\":\"in-memory\",\"embeddingCacheStorage\":\"in-memory\",\"envValueMode\":\"direct\",\"customAgentsLocalOnly\":true,\"enableConfigDiscovery\":false,\"skipEmbeddingRetrieval\":true,\"enableOnDemandInstructionDiscovery\":false,\"enableFileHooks\":false,\"enableHostGitOperations\":false,\"enableSessionStore\":false,\"enableSkills\":false,\"memory\":{\"enabled\":false},\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.options.update\",\"params\":{\"coauthorEnabled\":false,\"customAgentsLocalOnly\":true,\"manageScheduleEnabled\":false,\"skipCustomInstructions\":true,\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.sendAndWait\",\"params\":{\"sessionId\":\"<uuid>\",\"prompt\":\"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.detach\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.delete\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"runtime.shutdown\",\"params\":{}}"
+     ],
+     "set": {
+      "COPILOT_HOME": "<hindsight-github-copilot->",
+      "COPILOT_RUNTIME_PROCESS_FILE_LOGGING": "1"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "model not available",
+  "provider": "github-copilot",
+  "max_retries": 3,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.create": [
+      {
+       "error": {
+        "code": -32000,
+        "message": "Model \"x\" is not available."
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "want": {
+   "error": {
+    "class": "RuntimeError",
+    "message": "GitHub Copilot rejected the request configuration: JSON-RPC Error -32000: Model \"x\" is not available."
+   },
+   "launches": [
+    {
+     "argv": [
+      "copilot-runtime",
+      "--headless",
+      "--no-auto-update",
+      "--log-level",
+      "info",
+      "--session-idle-timeout",
+      "300",
+      "--stdio"
+     ],
+     "cwd": "<tmp>",
+     "files": {
+      "config.json": "{\"lastLoggedInUser\":\"someone\"}"
+     },
+     "frames": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"connect\",\"params\":{\"supportedTaskKinds\":[\"agent\",\"client\",\"shell\"]}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"auth.getStatus\",\"params\":{}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.create\",\"params\":{\"model\":\"some-model\",\"isExperimentalMode\":false,\"tools\":[],\"systemMessage\":{\"mode\":\"replace\",\"content\":\"Act as a stateless language-model backend and follow the supplied conversation.\"},\"availableTools\":[],\"requestPermission\":false,\"requestElicitation\":false,\"requestExitPlanMode\":false,\"requestAutoModeSwitch\":false,\"streaming\":false,\"includeSubAgentStreamingEvents\":false,\"enableSessionTelemetry\":false,\"enableFileChangeTracking\":false,\"mcpOAuthTokenStorage\":\"in-memory\",\"embeddingCacheStorage\":\"in-memory\",\"envValueMode\":\"direct\",\"customAgentsLocalOnly\":true,\"enableConfigDiscovery\":false,\"skipEmbeddingRetrieval\":true,\"enableOnDemandInstructionDiscovery\":false,\"enableFileHooks\":false,\"enableHostGitOperations\":false,\"enableSessionStore\":false,\"enableSkills\":false,\"memory\":{\"enabled\":false},\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"runtime.shutdown\",\"params\":{}}"
+     ],
+     "set": {
+      "COPILOT_HOME": "<hindsight-github-copilot->",
+      "COPILOT_RUNTIME_PROCESS_FILE_LOGGING": "1"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "quota",
+  "provider": "github-copilot",
+  "max_retries": 3,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "error": {
+        "code": -32000,
+        "message": "You have exceeded your monthly quota"
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "want": {
+   "error": {
+    "class": "RuntimeError",
+    "message": "GitHub Copilot usage limit reached: JSON-RPC Error -32000: You have exceeded your monthly quota"
+   },
+   "launches": [
+    {
+     "argv": [
+      "copilot-runtime",
+      "--headless",
+      "--no-auto-update",
+      "--log-level",
+      "info",
+      "--session-idle-timeout",
+      "300",
+      "--stdio"
+     ],
+     "cwd": "<tmp>",
+     "files": {
+      "config.json": "{\"lastLoggedInUser\":\"someone\"}"
+     },
+     "frames": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"connect\",\"params\":{\"supportedTaskKinds\":[\"agent\",\"client\",\"shell\"]}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"auth.getStatus\",\"params\":{}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.create\",\"params\":{\"model\":\"some-model\",\"isExperimentalMode\":false,\"tools\":[],\"systemMessage\":{\"mode\":\"replace\",\"content\":\"Act as a stateless language-model backend and follow the supplied conversation.\"},\"availableTools\":[],\"requestPermission\":false,\"requestElicitation\":false,\"requestExitPlanMode\":false,\"requestAutoModeSwitch\":false,\"streaming\":false,\"includeSubAgentStreamingEvents\":false,\"enableSessionTelemetry\":false,\"enableFileChangeTracking\":false,\"mcpOAuthTokenStorage\":\"in-memory\",\"embeddingCacheStorage\":\"in-memory\",\"envValueMode\":\"direct\",\"customAgentsLocalOnly\":true,\"enableConfigDiscovery\":false,\"skipEmbeddingRetrieval\":true,\"enableOnDemandInstructionDiscovery\":false,\"enableFileHooks\":false,\"enableHostGitOperations\":false,\"enableSessionStore\":false,\"enableSkills\":false,\"memory\":{\"enabled\":false},\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.options.update\",\"params\":{\"coauthorEnabled\":false,\"customAgentsLocalOnly\":true,\"manageScheduleEnabled\":false,\"skipCustomInstructions\":true,\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.sendAndWait\",\"params\":{\"sessionId\":\"<uuid>\",\"prompt\":\"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}}"
+     ],
+     "set": {
+      "COPILOT_HOME": "<hindsight-github-copilot->",
+      "COPILOT_RUNTIME_PROCESS_FILE_LOGGING": "1"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "unauthorized",
+  "provider": "github-copilot",
+  "max_retries": 3,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "error": {
+        "code": -32000,
+        "message": "401 Unauthorized"
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "want": {
+   "error": {
+    "class": "RuntimeError",
+    "message": "GitHub Copilot authentication failed. Start Copilot CLI and sign in, or set COPILOT_GITHUB_TOKEN, GH_TOKEN, or GITHUB_TOKEN. HINDSIGHT_API_LLM_API_KEY is not used by this provider."
+   },
+   "launches": [
+    {
+     "argv": [
+      "copilot-runtime",
+      "--headless",
+      "--no-auto-update",
+      "--log-level",
+      "info",
+      "--session-idle-timeout",
+      "300",
+      "--stdio"
+     ],
+     "cwd": "<tmp>",
+     "files": {
+      "config.json": "{\"lastLoggedInUser\":\"someone\"}"
+     },
+     "frames": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"connect\",\"params\":{\"supportedTaskKinds\":[\"agent\",\"client\",\"shell\"]}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"auth.getStatus\",\"params\":{}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.create\",\"params\":{\"model\":\"some-model\",\"isExperimentalMode\":false,\"tools\":[],\"systemMessage\":{\"mode\":\"replace\",\"content\":\"Act as a stateless language-model backend and follow the supplied conversation.\"},\"availableTools\":[],\"requestPermission\":false,\"requestElicitation\":false,\"requestExitPlanMode\":false,\"requestAutoModeSwitch\":false,\"streaming\":false,\"includeSubAgentStreamingEvents\":false,\"enableSessionTelemetry\":false,\"enableFileChangeTracking\":false,\"mcpOAuthTokenStorage\":\"in-memory\",\"embeddingCacheStorage\":\"in-memory\",\"envValueMode\":\"direct\",\"customAgentsLocalOnly\":true,\"enableConfigDiscovery\":false,\"skipEmbeddingRetrieval\":true,\"enableOnDemandInstructionDiscovery\":false,\"enableFileHooks\":false,\"enableHostGitOperations\":false,\"enableSessionStore\":false,\"enableSkills\":false,\"memory\":{\"enabled\":false},\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.options.update\",\"params\":{\"coauthorEnabled\":false,\"customAgentsLocalOnly\":true,\"manageScheduleEnabled\":false,\"skipCustomInstructions\":true,\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.sendAndWait\",\"params\":{\"sessionId\":\"<uuid>\",\"prompt\":\"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}}"
+     ],
+     "set": {
+      "COPILOT_HOME": "<hindsight-github-copilot->",
+      "COPILOT_RUNTIME_PROCESS_FILE_LOGGING": "1"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "runtime error restarts it",
+  "provider": "github-copilot",
+  "max_retries": 1,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "error": {
+        "code": -32000,
+        "message": "upstream hiccup"
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "want": {
+   "error": {
+    "class": "JsonRpcError",
+    "message": "JSON-RPC Error -32000: upstream hiccup"
+   },
+   "launches": [
+    {
+     "argv": [
+      "copilot-runtime",
+      "--headless",
+      "--no-auto-update",
+      "--log-level",
+      "info",
+      "--session-idle-timeout",
+      "300",
+      "--stdio"
+     ],
+     "cwd": "<tmp>",
+     "files": {
+      "config.json": "{\"lastLoggedInUser\":\"someone\"}"
+     },
+     "frames": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"connect\",\"params\":{\"supportedTaskKinds\":[\"agent\",\"client\",\"shell\"]}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"auth.getStatus\",\"params\":{}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.create\",\"params\":{\"model\":\"some-model\",\"isExperimentalMode\":false,\"tools\":[],\"systemMessage\":{\"mode\":\"replace\",\"content\":\"Act as a stateless language-model backend and follow the supplied conversation.\"},\"availableTools\":[],\"requestPermission\":false,\"requestElicitation\":false,\"requestExitPlanMode\":false,\"requestAutoModeSwitch\":false,\"streaming\":false,\"includeSubAgentStreamingEvents\":false,\"enableSessionTelemetry\":false,\"enableFileChangeTracking\":false,\"mcpOAuthTokenStorage\":\"in-memory\",\"embeddingCacheStorage\":\"in-memory\",\"envValueMode\":\"direct\",\"customAgentsLocalOnly\":true,\"enableConfigDiscovery\":false,\"skipEmbeddingRetrieval\":true,\"enableOnDemandInstructionDiscovery\":false,\"enableFileHooks\":false,\"enableHostGitOperations\":false,\"enableSessionStore\":false,\"enableSkills\":false,\"memory\":{\"enabled\":false},\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.options.update\",\"params\":{\"coauthorEnabled\":false,\"customAgentsLocalOnly\":true,\"manageScheduleEnabled\":false,\"skipCustomInstructions\":true,\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.sendAndWait\",\"params\":{\"sessionId\":\"<uuid>\",\"prompt\":\"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}}"
+     ],
+     "set": {
+      "COPILOT_HOME": "<hindsight-github-copilot->",
+      "COPILOT_RUNTIME_PROCESS_FILE_LOGGING": "1"
+     }
+    },
+    {
+     "argv": [
+      "copilot-runtime",
+      "--headless",
+      "--no-auto-update",
+      "--log-level",
+      "info",
+      "--session-idle-timeout",
+      "300",
+      "--stdio"
+     ],
+     "cwd": "<tmp>",
+     "files": {
+      "config.json": "{\"lastLoggedInUser\":\"someone\"}"
+     },
+     "frames": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"connect\",\"params\":{\"supportedTaskKinds\":[\"agent\",\"client\",\"shell\"]}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"auth.getStatus\",\"params\":{}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.create\",\"params\":{\"model\":\"some-model\",\"isExperimentalMode\":false,\"tools\":[],\"systemMessage\":{\"mode\":\"replace\",\"content\":\"Act as a stateless language-model backend and follow the supplied conversation.\"},\"availableTools\":[],\"requestPermission\":false,\"requestElicitation\":false,\"requestExitPlanMode\":false,\"requestAutoModeSwitch\":false,\"streaming\":false,\"includeSubAgentStreamingEvents\":false,\"enableSessionTelemetry\":false,\"enableFileChangeTracking\":false,\"mcpOAuthTokenStorage\":\"in-memory\",\"embeddingCacheStorage\":\"in-memory\",\"envValueMode\":\"direct\",\"customAgentsLocalOnly\":true,\"enableConfigDiscovery\":false,\"skipEmbeddingRetrieval\":true,\"enableOnDemandInstructionDiscovery\":false,\"enableFileHooks\":false,\"enableHostGitOperations\":false,\"enableSessionStore\":false,\"enableSkills\":false,\"memory\":{\"enabled\":false},\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.options.update\",\"params\":{\"coauthorEnabled\":false,\"customAgentsLocalOnly\":true,\"manageScheduleEnabled\":false,\"skipCustomInstructions\":true,\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.sendAndWait\",\"params\":{\"sessionId\":\"<uuid>\",\"prompt\":\"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}}"
+     ],
+     "set": {
+      "COPILOT_HOME": "<hindsight-github-copilot->",
+      "COPILOT_RUNTIME_PROCESS_FILE_LOGGING": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "error": "JsonRpcError: JSON-RPC Error -32000: upstream hiccup"
+    }
+   ],
+   "sleeps": [
+    1.0
+   ]
+  }
+ },
+ {
+  "name": "not authenticated",
+  "provider": "github-copilot",
+  "max_retries": 2,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "auth.getStatus": [
+      {
+       "result": {
+        "isAuthenticated": false
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "want": {
+   "error": {
+    "class": "RuntimeError",
+    "message": "GitHub Copilot authentication failed. Start Copilot CLI and sign in, or set COPILOT_GITHUB_TOKEN, GH_TOKEN, or GITHUB_TOKEN. HINDSIGHT_API_LLM_API_KEY is not used by this provider."
+   },
+   "launches": [
+    {
+     "argv": [
+      "copilot-runtime",
+      "--headless",
+      "--no-auto-update",
+      "--log-level",
+      "info",
+      "--session-idle-timeout",
+      "300",
+      "--stdio"
+     ],
+     "cwd": "<tmp>",
+     "files": {
+      "config.json": "{\"lastLoggedInUser\":\"someone\"}"
+     },
+     "frames": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"connect\",\"params\":{\"supportedTaskKinds\":[\"agent\",\"client\",\"shell\"]}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"auth.getStatus\",\"params\":{}}"
+     ],
+     "set": {
+      "COPILOT_HOME": "<hindsight-github-copilot->",
+      "COPILOT_RUNTIME_PROCESS_FILE_LOGGING": "1"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "process exits",
+  "provider": "github-copilot",
+  "max_retries": 1,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "stderr": "fatal: out of memory\n",
+       "exit": 3
+      }
+     ]
+    }
+   }
+  ],
+  "want": {
+   "error": {
+    "class": "ProcessExitedError",
+    "message": "CLI process exited with code 3\nstderr: fatal: out of memory"
+   },
+   "launches": [
+    {
+     "argv": [
+      "copilot-runtime",
+      "--headless",
+      "--no-auto-update",
+      "--log-level",
+      "info",
+      "--session-idle-timeout",
+      "300",
+      "--stdio"
+     ],
+     "cwd": "<tmp>",
+     "files": {
+      "config.json": "{\"lastLoggedInUser\":\"someone\"}"
+     },
+     "frames": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"connect\",\"params\":{\"supportedTaskKinds\":[\"agent\",\"client\",\"shell\"]}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"auth.getStatus\",\"params\":{}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.create\",\"params\":{\"model\":\"some-model\",\"isExperimentalMode\":false,\"tools\":[],\"systemMessage\":{\"mode\":\"replace\",\"content\":\"Act as a stateless language-model backend and follow the supplied conversation.\"},\"availableTools\":[],\"requestPermission\":false,\"requestElicitation\":false,\"requestExitPlanMode\":false,\"requestAutoModeSwitch\":false,\"streaming\":false,\"includeSubAgentStreamingEvents\":false,\"enableSessionTelemetry\":false,\"enableFileChangeTracking\":false,\"mcpOAuthTokenStorage\":\"in-memory\",\"embeddingCacheStorage\":\"in-memory\",\"envValueMode\":\"direct\",\"customAgentsLocalOnly\":true,\"enableConfigDiscovery\":false,\"skipEmbeddingRetrieval\":true,\"enableOnDemandInstructionDiscovery\":false,\"enableFileHooks\":false,\"enableHostGitOperations\":false,\"enableSessionStore\":false,\"enableSkills\":false,\"memory\":{\"enabled\":false},\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.options.update\",\"params\":{\"coauthorEnabled\":false,\"customAgentsLocalOnly\":true,\"manageScheduleEnabled\":false,\"skipCustomInstructions\":true,\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.sendAndWait\",\"params\":{\"sessionId\":\"<uuid>\",\"prompt\":\"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}}"
+     ],
+     "set": {
+      "COPILOT_HOME": "<hindsight-github-copilot->",
+      "COPILOT_RUNTIME_PROCESS_FILE_LOGGING": "1"
+     }
+    },
+    {
+     "argv": [
+      "copilot-runtime",
+      "--headless",
+      "--no-auto-update",
+      "--log-level",
+      "info",
+      "--session-idle-timeout",
+      "300",
+      "--stdio"
+     ],
+     "cwd": "<tmp>",
+     "files": {
+      "config.json": "{\"lastLoggedInUser\":\"someone\"}"
+     },
+     "frames": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"connect\",\"params\":{\"supportedTaskKinds\":[\"agent\",\"client\",\"shell\"]}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"auth.getStatus\",\"params\":{}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.create\",\"params\":{\"model\":\"some-model\",\"isExperimentalMode\":false,\"tools\":[],\"systemMessage\":{\"mode\":\"replace\",\"content\":\"Act as a stateless language-model backend and follow the supplied conversation.\"},\"availableTools\":[],\"requestPermission\":false,\"requestElicitation\":false,\"requestExitPlanMode\":false,\"requestAutoModeSwitch\":false,\"streaming\":false,\"includeSubAgentStreamingEvents\":false,\"enableSessionTelemetry\":false,\"enableFileChangeTracking\":false,\"mcpOAuthTokenStorage\":\"in-memory\",\"embeddingCacheStorage\":\"in-memory\",\"envValueMode\":\"direct\",\"customAgentsLocalOnly\":true,\"enableConfigDiscovery\":false,\"skipEmbeddingRetrieval\":true,\"enableOnDemandInstructionDiscovery\":false,\"enableFileHooks\":false,\"enableHostGitOperations\":false,\"enableSessionStore\":false,\"enableSkills\":false,\"memory\":{\"enabled\":false},\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.options.update\",\"params\":{\"coauthorEnabled\":false,\"customAgentsLocalOnly\":true,\"manageScheduleEnabled\":false,\"skipCustomInstructions\":true,\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.sendAndWait\",\"params\":{\"sessionId\":\"<uuid>\",\"prompt\":\"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}}"
+     ],
+     "set": {
+      "COPILOT_HOME": "<hindsight-github-copilot->",
+      "COPILOT_RUNTIME_PROCESS_FILE_LOGGING": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "error": "ProcessExitedError: CLI process exited with code 3\nstderr: fatal: out of memory"
+    }
+   ],
+   "sleeps": [
+    1.0
+   ]
+  }
+ },
+ {
+  "name": "process exits at start",
+  "provider": "github-copilot",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "connect": [
+      {
+       "stderr": "bad flag\n",
+       "exit": 2
+      }
+     ]
+    }
+   }
+  ],
+  "want": {
+   "error": {
+    "class": "RuntimeError",
+    "message": "CLI process exited with code 2\nstderr: bad flag"
+   },
+   "launches": [
+    {
+     "argv": [
+      "copilot-runtime",
+      "--headless",
+      "--no-auto-update",
+      "--log-level",
+      "info",
+      "--session-idle-timeout",
+      "300",
+      "--stdio"
+     ],
+     "cwd": "<tmp>",
+     "files": {
+      "config.json": "{\"lastLoggedInUser\":\"someone\"}"
+     },
+     "frames": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"connect\",\"params\":{\"supportedTaskKinds\":[\"agent\",\"client\",\"shell\"]}}"
+     ],
+     "set": {
+      "COPILOT_HOME": "<hindsight-github-copilot->",
+      "COPILOT_RUNTIME_PROCESS_FILE_LOGGING": "1"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "old protocol",
+  "provider": "github-copilot",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "connect": [
+      {
+       "result": {
+        "ok": true,
+        "protocolVersion": 2,
+        "version": "0.1"
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "want": {
+   "error": {
+    "class": "RuntimeError",
+    "message": "SDK protocol version mismatch: SDK supports versions 3-3, but server reports version 2. Please update your SDK or server to ensure compatibility."
+   },
+   "launches": [
+    {
+     "argv": [
+      "copilot-runtime",
+      "--headless",
+      "--no-auto-update",
+      "--log-level",
+      "info",
+      "--session-idle-timeout",
+      "300",
+      "--stdio"
+     ],
+     "cwd": "<tmp>",
+     "files": {
+      "config.json": "{\"lastLoggedInUser\":\"someone\"}"
+     },
+     "frames": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"connect\",\"params\":{\"supportedTaskKinds\":[\"agent\",\"client\",\"shell\"]}}"
+     ],
+     "set": {
+      "COPILOT_HOME": "<hindsight-github-copilot->",
+      "COPILOT_RUNTIME_PROCESS_FILE_LOGGING": "1"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "new protocol",
+  "provider": "github-copilot",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "connect": [
+      {
+       "result": {
+        "ok": true,
+        "protocolVersion": 9,
+        "version": "9"
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "want": {
+   "error": {
+    "class": "RuntimeError",
+    "message": "SDK protocol version mismatch: SDK supports versions 3-3, but server reports version 9. Please update your SDK or server to ensure compatibility."
+   },
+   "launches": [
+    {
+     "argv": [
+      "copilot-runtime",
+      "--headless",
+      "--no-auto-update",
+      "--log-level",
+      "info",
+      "--session-idle-timeout",
+      "300",
+      "--stdio"
+     ],
+     "cwd": "<tmp>",
+     "files": {
+      "config.json": "{\"lastLoggedInUser\":\"someone\"}"
+     },
+     "frames": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"connect\",\"params\":{\"supportedTaskKinds\":[\"agent\",\"client\",\"shell\"]}}"
+     ],
+     "set": {
+      "COPILOT_HOME": "<hindsight-github-copilot->",
+      "COPILOT_RUNTIME_PROCESS_FILE_LOGGING": "1"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "ping handshake",
+  "provider": "github-copilot",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "connect": [
+      {
+       "error": {
+        "code": -32601,
+        "message": "Unhandled method connect"
+       }
+      }
+     ],
+     "ping": [
+      {
+       "result": {
+        "message": "pong",
+        "timestamp": "2026-12-23T10:00:00.000Z",
+        "protocolVersion": 3
+       }
+      }
+     ],
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000030",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000031",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000030",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "want": {
+   "content": "Hello",
+   "usage": [
+    30,
+    5,
+    35,
+    10,
+    2
+   ],
+   "launches": [
+    {
+     "argv": [
+      "copilot-runtime",
+      "--headless",
+      "--no-auto-update",
+      "--log-level",
+      "info",
+      "--session-idle-timeout",
+      "300",
+      "--stdio"
+     ],
+     "cwd": "<tmp>",
+     "files": {
+      "config.json": "{\"lastLoggedInUser\":\"someone\"}"
+     },
+     "frames": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"connect\",\"params\":{\"supportedTaskKinds\":[\"agent\",\"client\",\"shell\"]}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"ping\",\"params\":{\"message\":null}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"auth.getStatus\",\"params\":{}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.create\",\"params\":{\"model\":\"some-model\",\"isExperimentalMode\":false,\"tools\":[],\"systemMessage\":{\"mode\":\"replace\",\"content\":\"Act as a stateless language-model backend and follow the supplied conversation.\"},\"availableTools\":[],\"requestPermission\":false,\"requestElicitation\":false,\"requestExitPlanMode\":false,\"requestAutoModeSwitch\":false,\"streaming\":false,\"includeSubAgentStreamingEvents\":false,\"enableSessionTelemetry\":false,\"enableFileChangeTracking\":false,\"mcpOAuthTokenStorage\":\"in-memory\",\"embeddingCacheStorage\":\"in-memory\",\"envValueMode\":\"direct\",\"customAgentsLocalOnly\":true,\"enableConfigDiscovery\":false,\"skipEmbeddingRetrieval\":true,\"enableOnDemandInstructionDiscovery\":false,\"enableFileHooks\":false,\"enableHostGitOperations\":false,\"enableSessionStore\":false,\"enableSkills\":false,\"memory\":{\"enabled\":false},\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.options.update\",\"params\":{\"coauthorEnabled\":false,\"customAgentsLocalOnly\":true,\"manageScheduleEnabled\":false,\"skipCustomInstructions\":true,\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.sendAndWait\",\"params\":{\"sessionId\":\"<uuid>\",\"prompt\":\"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.detach\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.delete\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"runtime.shutdown\",\"params\":{}}"
+     ],
+     "set": {
+      "COPILOT_HOME": "<hindsight-github-copilot->",
+      "COPILOT_RUNTIME_PROCESS_FILE_LOGGING": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "response": "Hello",
+     "input": 30,
+     "output": 5,
+     "cached": 10,
+     "thoughts": 2,
+     "finish_reason": "stop"
+    }
+   ]
+  }
+ },
+ {
+  "name": "legacy send",
+  "provider": "github-copilot",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.send": [
+      {
+       "result": {
+        "messageId": "q1"
+       },
+       "events_after": [
+        {
+         "id": "00000000-0000-4000-8000-000000000032",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "user.message",
+         "data": {
+          "content": "x",
+          "messageId": "q1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000034",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000035",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000033",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "session.idle",
+         "data": {}
+        }
+       ]
+      }
+     ],
+     "session.sendAndWait": [
+      {
+       "error": {
+        "code": -32601,
+        "message": "Unhandled method session.sendAndWait"
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "want": {
+   "content": "Hello",
+   "usage": [
+    30,
+    5,
+    35,
+    10,
+    2
+   ],
+   "launches": [
+    {
+     "argv": [
+      "copilot-runtime",
+      "--headless",
+      "--no-auto-update",
+      "--log-level",
+      "info",
+      "--session-idle-timeout",
+      "300",
+      "--stdio"
+     ],
+     "cwd": "<tmp>",
+     "files": {
+      "config.json": "{\"lastLoggedInUser\":\"someone\"}"
+     },
+     "frames": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"connect\",\"params\":{\"supportedTaskKinds\":[\"agent\",\"client\",\"shell\"]}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"auth.getStatus\",\"params\":{}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.create\",\"params\":{\"model\":\"some-model\",\"isExperimentalMode\":false,\"tools\":[],\"systemMessage\":{\"mode\":\"replace\",\"content\":\"Act as a stateless language-model backend and follow the supplied conversation.\"},\"availableTools\":[],\"requestPermission\":false,\"requestElicitation\":false,\"requestExitPlanMode\":false,\"requestAutoModeSwitch\":false,\"streaming\":false,\"includeSubAgentStreamingEvents\":false,\"enableSessionTelemetry\":false,\"enableFileChangeTracking\":false,\"mcpOAuthTokenStorage\":\"in-memory\",\"embeddingCacheStorage\":\"in-memory\",\"envValueMode\":\"direct\",\"customAgentsLocalOnly\":true,\"enableConfigDiscovery\":false,\"skipEmbeddingRetrieval\":true,\"enableOnDemandInstructionDiscovery\":false,\"enableFileHooks\":false,\"enableHostGitOperations\":false,\"enableSessionStore\":false,\"enableSkills\":false,\"memory\":{\"enabled\":false},\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.options.update\",\"params\":{\"coauthorEnabled\":false,\"customAgentsLocalOnly\":true,\"manageScheduleEnabled\":false,\"skipCustomInstructions\":true,\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.sendAndWait\",\"params\":{\"sessionId\":\"<uuid>\",\"prompt\":\"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.send\",\"params\":{\"sessionId\":\"<uuid>\",\"prompt\":\"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.detach\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.delete\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"runtime.shutdown\",\"params\":{}}"
+     ],
+     "set": {
+      "COPILOT_HOME": "<hindsight-github-copilot->",
+      "COPILOT_RUNTIME_PROCESS_FILE_LOGGING": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "response": "Hello",
+     "input": 30,
+     "output": 5,
+     "cached": 10,
+     "thoughts": 2,
+     "finish_reason": "stop"
+    }
+   ]
+  }
+ },
+ {
+  "name": "legacy send, session error",
+  "provider": "github-copilot",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.send": [
+      {
+       "result": {
+        "messageId": "q1"
+       },
+       "events_after": [
+        {
+         "id": "00000000-0000-4000-8000-000000000032",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "user.message",
+         "data": {
+          "content": "x",
+          "messageId": "q1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000036",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "session.error",
+         "data": {
+          "errorType": "query",
+          "message": "it broke"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000033",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "session.idle",
+         "data": {}
+        }
+       ]
+      }
+     ],
+     "session.sendAndWait": [
+      {
+       "error": {
+        "code": -32601,
+        "message": "Unhandled method session.sendAndWait"
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "want": {
+   "error": {
+    "class": "Exception",
+    "message": "Session error: it broke"
+   },
+   "launches": [
+    {
+     "argv": [
+      "copilot-runtime",
+      "--headless",
+      "--no-auto-update",
+      "--log-level",
+      "info",
+      "--session-idle-timeout",
+      "300",
+      "--stdio"
+     ],
+     "cwd": "<tmp>",
+     "files": {
+      "config.json": "{\"lastLoggedInUser\":\"someone\"}"
+     },
+     "frames": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"connect\",\"params\":{\"supportedTaskKinds\":[\"agent\",\"client\",\"shell\"]}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"auth.getStatus\",\"params\":{}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.create\",\"params\":{\"model\":\"some-model\",\"isExperimentalMode\":false,\"tools\":[],\"systemMessage\":{\"mode\":\"replace\",\"content\":\"Act as a stateless language-model backend and follow the supplied conversation.\"},\"availableTools\":[],\"requestPermission\":false,\"requestElicitation\":false,\"requestExitPlanMode\":false,\"requestAutoModeSwitch\":false,\"streaming\":false,\"includeSubAgentStreamingEvents\":false,\"enableSessionTelemetry\":false,\"enableFileChangeTracking\":false,\"mcpOAuthTokenStorage\":\"in-memory\",\"embeddingCacheStorage\":\"in-memory\",\"envValueMode\":\"direct\",\"customAgentsLocalOnly\":true,\"enableConfigDiscovery\":false,\"skipEmbeddingRetrieval\":true,\"enableOnDemandInstructionDiscovery\":false,\"enableFileHooks\":false,\"enableHostGitOperations\":false,\"enableSessionStore\":false,\"enableSkills\":false,\"memory\":{\"enabled\":false},\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.options.update\",\"params\":{\"coauthorEnabled\":false,\"customAgentsLocalOnly\":true,\"manageScheduleEnabled\":false,\"skipCustomInstructions\":true,\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.sendAndWait\",\"params\":{\"sessionId\":\"<uuid>\",\"prompt\":\"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.send\",\"params\":{\"sessionId\":\"<uuid>\",\"prompt\":\"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.detach\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.delete\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"runtime.shutdown\",\"params\":{}}"
+     ],
+     "set": {
+      "COPILOT_HOME": "<hindsight-github-copilot->",
+      "COPILOT_RUNTIME_PROCESS_FILE_LOGGING": "1"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "timeout",
+  "provider": "github-copilot",
+  "timeout": 1.0,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "hang": true
+      }
+     ]
+    }
+   }
+  ],
+  "want": {
+   "error": {
+    "class": "TimeoutError",
+    "message": ""
+   },
+   "launches": [
+    {
+     "argv": [
+      "copilot-runtime",
+      "--headless",
+      "--no-auto-update",
+      "--log-level",
+      "info",
+      "--session-idle-timeout",
+      "300",
+      "--stdio"
+     ],
+     "cwd": "<tmp>",
+     "files": {
+      "config.json": "{\"lastLoggedInUser\":\"someone\"}"
+     },
+     "frames": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"connect\",\"params\":{\"supportedTaskKinds\":[\"agent\",\"client\",\"shell\"]}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"auth.getStatus\",\"params\":{}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.create\",\"params\":{\"model\":\"some-model\",\"isExperimentalMode\":false,\"tools\":[],\"systemMessage\":{\"mode\":\"replace\",\"content\":\"Act as a stateless language-model backend and follow the supplied conversation.\"},\"availableTools\":[],\"requestPermission\":false,\"requestElicitation\":false,\"requestExitPlanMode\":false,\"requestAutoModeSwitch\":false,\"streaming\":false,\"includeSubAgentStreamingEvents\":false,\"enableSessionTelemetry\":false,\"enableFileChangeTracking\":false,\"mcpOAuthTokenStorage\":\"in-memory\",\"embeddingCacheStorage\":\"in-memory\",\"envValueMode\":\"direct\",\"customAgentsLocalOnly\":true,\"enableConfigDiscovery\":false,\"skipEmbeddingRetrieval\":true,\"enableOnDemandInstructionDiscovery\":false,\"enableFileHooks\":false,\"enableHostGitOperations\":false,\"enableSessionStore\":false,\"enableSkills\":false,\"memory\":{\"enabled\":false},\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.options.update\",\"params\":{\"coauthorEnabled\":false,\"customAgentsLocalOnly\":true,\"manageScheduleEnabled\":false,\"skipCustomInstructions\":true,\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.sendAndWait\",\"params\":{\"sessionId\":\"<uuid>\",\"prompt\":\"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}}",
+      "{\"jsonrpc\":\"2.0\",\"method\":\"$/cancelRequest\",\"params\":{\"id\":\"<uuid>\"}}"
+     ],
+     "set": {
+      "COPILOT_HOME": "<hindsight-github-copilot->",
+      "COPILOT_RUNTIME_PROCESS_FILE_LOGGING": "1"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "session cleanup fails",
+  "provider": "github-copilot",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.detach": [
+      {
+       "error": {
+        "code": -32000,
+        "message": "no"
+       }
+      }
+     ],
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000037",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000038",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000037",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "want": {
+   "content": "Hello",
+   "usage": [
+    30,
+    5,
+    35,
+    10,
+    2
+   ],
+   "launches": [
+    {
+     "argv": [
+      "copilot-runtime",
+      "--headless",
+      "--no-auto-update",
+      "--log-level",
+      "info",
+      "--session-idle-timeout",
+      "300",
+      "--stdio"
+     ],
+     "cwd": "<tmp>",
+     "files": {
+      "config.json": "{\"lastLoggedInUser\":\"someone\"}"
+     },
+     "frames": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"connect\",\"params\":{\"supportedTaskKinds\":[\"agent\",\"client\",\"shell\"]}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"auth.getStatus\",\"params\":{}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.create\",\"params\":{\"model\":\"some-model\",\"isExperimentalMode\":false,\"tools\":[],\"systemMessage\":{\"mode\":\"replace\",\"content\":\"Act as a stateless language-model backend and follow the supplied conversation.\"},\"availableTools\":[],\"requestPermission\":false,\"requestElicitation\":false,\"requestExitPlanMode\":false,\"requestAutoModeSwitch\":false,\"streaming\":false,\"includeSubAgentStreamingEvents\":false,\"enableSessionTelemetry\":false,\"enableFileChangeTracking\":false,\"mcpOAuthTokenStorage\":\"in-memory\",\"embeddingCacheStorage\":\"in-memory\",\"envValueMode\":\"direct\",\"customAgentsLocalOnly\":true,\"enableConfigDiscovery\":false,\"skipEmbeddingRetrieval\":true,\"enableOnDemandInstructionDiscovery\":false,\"enableFileHooks\":false,\"enableHostGitOperations\":false,\"enableSessionStore\":false,\"enableSkills\":false,\"memory\":{\"enabled\":false},\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.options.update\",\"params\":{\"coauthorEnabled\":false,\"customAgentsLocalOnly\":true,\"manageScheduleEnabled\":false,\"skipCustomInstructions\":true,\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.sendAndWait\",\"params\":{\"sessionId\":\"<uuid>\",\"prompt\":\"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.detach\",\"params\":{\"sessionId\":\"<uuid>\"}}"
+     ],
+     "set": {
+      "COPILOT_HOME": "<hindsight-github-copilot->",
+      "COPILOT_RUNTIME_PROCESS_FILE_LOGGING": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "response": "Hello",
+     "input": 30,
+     "output": 5,
+     "cached": 10,
+     "thoughts": 2,
+     "finish_reason": "stop"
+    }
+   ]
+  }
+ },
+ {
+  "name": "detach refused",
+  "provider": "github-copilot",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.detach": [
+      {
+       "result": {
+        "success": false,
+        "error": "busy"
+       }
+      }
+     ],
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000039",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000040",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000039",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "want": {
+   "content": "Hello",
+   "usage": [
+    30,
+    5,
+    35,
+    10,
+    2
+   ],
+   "launches": [
+    {
+     "argv": [
+      "copilot-runtime",
+      "--headless",
+      "--no-auto-update",
+      "--log-level",
+      "info",
+      "--session-idle-timeout",
+      "300",
+      "--stdio"
+     ],
+     "cwd": "<tmp>",
+     "files": {
+      "config.json": "{\"lastLoggedInUser\":\"someone\"}"
+     },
+     "frames": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"connect\",\"params\":{\"supportedTaskKinds\":[\"agent\",\"client\",\"shell\"]}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"auth.getStatus\",\"params\":{}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.create\",\"params\":{\"model\":\"some-model\",\"isExperimentalMode\":false,\"tools\":[],\"systemMessage\":{\"mode\":\"replace\",\"content\":\"Act as a stateless language-model backend and follow the supplied conversation.\"},\"availableTools\":[],\"requestPermission\":false,\"requestElicitation\":false,\"requestExitPlanMode\":false,\"requestAutoModeSwitch\":false,\"streaming\":false,\"includeSubAgentStreamingEvents\":false,\"enableSessionTelemetry\":false,\"enableFileChangeTracking\":false,\"mcpOAuthTokenStorage\":\"in-memory\",\"embeddingCacheStorage\":\"in-memory\",\"envValueMode\":\"direct\",\"customAgentsLocalOnly\":true,\"enableConfigDiscovery\":false,\"skipEmbeddingRetrieval\":true,\"enableOnDemandInstructionDiscovery\":false,\"enableFileHooks\":false,\"enableHostGitOperations\":false,\"enableSessionStore\":false,\"enableSkills\":false,\"memory\":{\"enabled\":false},\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.options.update\",\"params\":{\"coauthorEnabled\":false,\"customAgentsLocalOnly\":true,\"manageScheduleEnabled\":false,\"skipCustomInstructions\":true,\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.sendAndWait\",\"params\":{\"sessionId\":\"<uuid>\",\"prompt\":\"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.detach\",\"params\":{\"sessionId\":\"<uuid>\"}}"
+     ],
+     "set": {
+      "COPILOT_HOME": "<hindsight-github-copilot->",
+      "COPILOT_RUNTIME_PROCESS_FILE_LOGGING": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "response": "Hello",
+     "input": 30,
+     "output": 5,
+     "cached": 10,
+     "thoughts": 2,
+     "finish_reason": "stop"
+    }
+   ]
+  }
+ },
+ {
+  "name": "unknown request from the runtime",
+  "provider": "github-copilot",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "requests": [
+        {
+         "jsonrpc": "2.0",
+         "id": 77,
+         "method": "brand.new",
+         "params": {}
+        }
+       ],
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000041",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000042",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000041",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "want": {
+   "content": "Hello",
+   "usage": [
+    30,
+    5,
+    35,
+    10,
+    2
+   ],
+   "launches": [
+    {
+     "argv": [
+      "copilot-runtime",
+      "--headless",
+      "--no-auto-update",
+      "--log-level",
+      "info",
+      "--session-idle-timeout",
+      "300",
+      "--stdio"
+     ],
+     "cwd": "<tmp>",
+     "files": {
+      "config.json": "{\"lastLoggedInUser\":\"someone\"}"
+     },
+     "frames": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"connect\",\"params\":{\"supportedTaskKinds\":[\"agent\",\"client\",\"shell\"]}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"auth.getStatus\",\"params\":{}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.create\",\"params\":{\"model\":\"some-model\",\"isExperimentalMode\":false,\"tools\":[],\"systemMessage\":{\"mode\":\"replace\",\"content\":\"Act as a stateless language-model backend and follow the supplied conversation.\"},\"availableTools\":[],\"requestPermission\":false,\"requestElicitation\":false,\"requestExitPlanMode\":false,\"requestAutoModeSwitch\":false,\"streaming\":false,\"includeSubAgentStreamingEvents\":false,\"enableSessionTelemetry\":false,\"enableFileChangeTracking\":false,\"mcpOAuthTokenStorage\":\"in-memory\",\"embeddingCacheStorage\":\"in-memory\",\"envValueMode\":\"direct\",\"customAgentsLocalOnly\":true,\"enableConfigDiscovery\":false,\"skipEmbeddingRetrieval\":true,\"enableOnDemandInstructionDiscovery\":false,\"enableFileHooks\":false,\"enableHostGitOperations\":false,\"enableSessionStore\":false,\"enableSkills\":false,\"memory\":{\"enabled\":false},\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.options.update\",\"params\":{\"coauthorEnabled\":false,\"customAgentsLocalOnly\":true,\"manageScheduleEnabled\":false,\"skipCustomInstructions\":true,\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.sendAndWait\",\"params\":{\"sessionId\":\"<uuid>\",\"prompt\":\"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":77,\"error\":{\"code\":-32601,\"message\":\"Method not found: brand.new\",\"data\":null}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.detach\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.delete\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"runtime.shutdown\",\"params\":{}}"
+     ],
+     "set": {
+      "COPILOT_HOME": "<hindsight-github-copilot->",
+      "COPILOT_RUNTIME_PROCESS_FILE_LOGGING": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "response": "Hello",
+     "input": 30,
+     "output": 5,
+     "cached": 10,
+     "thoughts": 2,
+     "finish_reason": "stop"
+    }
+   ]
+  }
+ },
+ {
+  "name": "runtime at a URL",
+  "provider": "github-copilot",
+  "url": true,
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000043",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000044",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000043",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "want": {
+   "content": "Hello",
+   "usage": [
+    30,
+    5,
+    35,
+    10,
+    2
+   ],
+   "launches": [
+    {
+     "argv": [
+      "copilot-runtime"
+     ],
+     "frames": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"connect\",\"params\":{\"supportedTaskKinds\":[\"agent\",\"client\",\"shell\"]}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"auth.getStatus\",\"params\":{}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.create\",\"params\":{\"model\":\"some-model\",\"isExperimentalMode\":false,\"tools\":[],\"systemMessage\":{\"mode\":\"replace\",\"content\":\"Act as a stateless language-model backend and follow the supplied conversation.\"},\"availableTools\":[],\"requestPermission\":false,\"requestElicitation\":false,\"requestExitPlanMode\":false,\"requestAutoModeSwitch\":false,\"streaming\":false,\"includeSubAgentStreamingEvents\":false,\"enableSessionTelemetry\":false,\"enableFileChangeTracking\":false,\"mcpOAuthTokenStorage\":\"in-memory\",\"embeddingCacheStorage\":\"in-memory\",\"envValueMode\":\"direct\",\"customAgentsLocalOnly\":true,\"enableConfigDiscovery\":false,\"skipEmbeddingRetrieval\":true,\"enableOnDemandInstructionDiscovery\":false,\"enableFileHooks\":false,\"enableHostGitOperations\":false,\"enableSessionStore\":false,\"enableSkills\":false,\"memory\":{\"enabled\":false},\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.options.update\",\"params\":{\"coauthorEnabled\":false,\"customAgentsLocalOnly\":true,\"manageScheduleEnabled\":false,\"skipCustomInstructions\":true,\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.sendAndWait\",\"params\":{\"sessionId\":\"<uuid>\",\"prompt\":\"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.detach\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.delete\",\"params\":{\"sessionId\":\"<uuid>\"}}"
+     ]
+    }
+   ],
+   "spans": [
+    {
+     "response": "Hello",
+     "input": 30,
+     "output": 5,
+     "cached": 10,
+     "thoughts": 2,
+     "finish_reason": "stop"
+    }
+   ]
+  }
+ },
+ {
+  "name": "runtime url with tls",
+  "provider": "github-copilot",
+  "base_url": "https://localhost:1",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "want": {
+   "error": {
+    "class": "ValueError",
+    "message": "HTTPS runtime connections are not supported: this transport uses plaintext TCP, not TLS"
+   }
+  }
+ },
+ {
+  "name": "runtime url without port",
+  "provider": "github-copilot",
+  "base_url": "localhost",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "want": {
+   "error": {
+    "class": "ValueError",
+    "message": "Invalid cli_url format: localhost"
+   }
+  }
+ },
+ {
+  "name": "template url",
+  "provider": "github-copilot",
+  "base_url": "https://api.openai.com/v1/",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Привет, \"world\" 🦀"
+   }
+  ],
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000045",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000046",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000045",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "Hello",
+          "messageId": "m1"
+         }
+        },
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "want": {
+   "content": "Hello",
+   "usage": [
+    30,
+    5,
+    35,
+    10,
+    2
+   ],
+   "launches": [
+    {
+     "argv": [
+      "copilot-runtime",
+      "--headless",
+      "--no-auto-update",
+      "--log-level",
+      "info",
+      "--session-idle-timeout",
+      "300",
+      "--stdio"
+     ],
+     "cwd": "<tmp>",
+     "files": {
+      "config.json": "{\"lastLoggedInUser\":\"someone\"}"
+     },
+     "frames": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"connect\",\"params\":{\"supportedTaskKinds\":[\"agent\",\"client\",\"shell\"]}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"auth.getStatus\",\"params\":{}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.create\",\"params\":{\"model\":\"some-model\",\"isExperimentalMode\":false,\"tools\":[],\"systemMessage\":{\"mode\":\"replace\",\"content\":\"Act as a stateless language-model backend and follow the supplied conversation.\"},\"availableTools\":[],\"requestPermission\":false,\"requestElicitation\":false,\"requestExitPlanMode\":false,\"requestAutoModeSwitch\":false,\"streaming\":false,\"includeSubAgentStreamingEvents\":false,\"enableSessionTelemetry\":false,\"enableFileChangeTracking\":false,\"mcpOAuthTokenStorage\":\"in-memory\",\"embeddingCacheStorage\":\"in-memory\",\"envValueMode\":\"direct\",\"customAgentsLocalOnly\":true,\"enableConfigDiscovery\":false,\"skipEmbeddingRetrieval\":true,\"enableOnDemandInstructionDiscovery\":false,\"enableFileHooks\":false,\"enableHostGitOperations\":false,\"enableSessionStore\":false,\"enableSkills\":false,\"memory\":{\"enabled\":false},\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.options.update\",\"params\":{\"coauthorEnabled\":false,\"customAgentsLocalOnly\":true,\"manageScheduleEnabled\":false,\"skipCustomInstructions\":true,\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.sendAndWait\",\"params\":{\"sessionId\":\"<uuid>\",\"prompt\":\"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442, \\\"world\\\" \\ud83e\\udd80\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.detach\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.delete\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"runtime.shutdown\",\"params\":{}}"
+     ],
+     "set": {
+      "COPILOT_HOME": "<hindsight-github-copilot->",
+      "COPILOT_RUNTIME_PROCESS_FILE_LOGGING": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "response": "Hello",
+     "input": 30,
+     "output": 5,
+     "cached": 10,
+     "thoughts": 2,
+     "finish_reason": "stop"
+    }
+   ]
+  }
+ },
+ {
+  "name": "verify",
+  "provider": "github-copilot",
+  "verify": true,
+  "scripts": [
+   {
+    "answers": {
+     "session.sendAndWait": [
+      {
+       "events": [
+        {
+         "id": "00000000-0000-4000-8000-000000000047",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "ok",
+          "messageId": "m1"
+         }
+        },
+        {
+         "id": "00000000-0000-4000-8000-000000000048",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.usage",
+         "data": {
+          "model": "gpt",
+          "inputTokens": 30,
+          "outputTokens": 5,
+          "cacheReadTokens": 10,
+          "reasoningTokens": 2,
+          "finishReason": "stop"
+         }
+        }
+       ],
+       "result": {
+        "response": {
+         "id": "00000000-0000-4000-8000-000000000047",
+         "timestamp": "2026-12-23T10:00:00.000Z",
+         "parentId": null,
+         "type": "assistant.message",
+         "data": {
+          "content": "ok",
+          "messageId": "m1"
+         }
+        },
+        "aborted": false
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "want": {
+   "launches": [
+    {
+     "argv": [
+      "copilot-runtime",
+      "--headless",
+      "--no-auto-update",
+      "--log-level",
+      "info",
+      "--session-idle-timeout",
+      "300",
+      "--stdio"
+     ],
+     "cwd": "<tmp>",
+     "files": {
+      "config.json": "{\"lastLoggedInUser\":\"someone\"}"
+     },
+     "frames": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"connect\",\"params\":{\"supportedTaskKinds\":[\"agent\",\"client\",\"shell\"]}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"auth.getStatus\",\"params\":{}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.create\",\"params\":{\"model\":\"some-model\",\"isExperimentalMode\":false,\"tools\":[],\"systemMessage\":{\"mode\":\"replace\",\"content\":\"Act as a stateless language-model backend and follow the supplied conversation.\"},\"availableTools\":[],\"requestPermission\":false,\"requestElicitation\":false,\"requestExitPlanMode\":false,\"requestAutoModeSwitch\":false,\"streaming\":false,\"includeSubAgentStreamingEvents\":false,\"enableSessionTelemetry\":false,\"enableFileChangeTracking\":false,\"mcpOAuthTokenStorage\":\"in-memory\",\"embeddingCacheStorage\":\"in-memory\",\"envValueMode\":\"direct\",\"customAgentsLocalOnly\":true,\"enableConfigDiscovery\":false,\"skipEmbeddingRetrieval\":true,\"enableOnDemandInstructionDiscovery\":false,\"enableFileHooks\":false,\"enableHostGitOperations\":false,\"enableSessionStore\":false,\"enableSkills\":false,\"memory\":{\"enabled\":false},\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.options.update\",\"params\":{\"coauthorEnabled\":false,\"customAgentsLocalOnly\":true,\"manageScheduleEnabled\":false,\"skipCustomInstructions\":true,\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.sendAndWait\",\"params\":{\"sessionId\":\"<uuid>\",\"prompt\":\"Reply with exactly: ok\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.detach\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"session.delete\",\"params\":{\"sessionId\":\"<uuid>\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"runtime.shutdown\",\"params\":{}}"
+     ],
+     "set": {
+      "COPILOT_HOME": "<hindsight-github-copilot->",
+      "COPILOT_RUNTIME_PROCESS_FILE_LOGGING": "1"
+     }
+    }
+   ],
+   "spans": [
+    {
+     "response": "ok",
+     "input": 30,
+     "output": 5,
+     "cached": 10,
+     "thoughts": 2,
+     "finish_reason": "stop"
+    }
+   ]
+  }
+ },
+ {
+  "name": "verify fails",
+  "provider": "github-copilot",
+  "verify": true,
+  "scripts": [
+   {
+    "answers": {
+     "auth.getStatus": [
+      {
+       "result": {
+        "isAuthenticated": false
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "want": {
+   "error": {
+    "class": "RuntimeError",
+    "message": "GitHub Copilot connection verification failed: GitHub Copilot is not authenticated. Start Copilot CLI and sign in, or set COPILOT_GITHUB_TOKEN, GH_TOKEN, or GITHUB_TOKEN."
+   },
+   "launches": [
+    {
+     "argv": [
+      "copilot-runtime",
+      "--headless",
+      "--no-auto-update",
+      "--log-level",
+      "info",
+      "--session-idle-timeout",
+      "300",
+      "--stdio"
+     ],
+     "cwd": "<tmp>",
+     "files": {
+      "config.json": "{\"lastLoggedInUser\":\"someone\"}"
+     },
+     "frames": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"connect\",\"params\":{\"supportedTaskKinds\":[\"agent\",\"client\",\"shell\"]}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"<uuid>\",\"method\":\"auth.getStatus\",\"params\":{}}"
+     ],
+     "set": {
+      "COPILOT_HOME": "<hindsight-github-copilot->",
+      "COPILOT_RUNTIME_PROCESS_FILE_LOGGING": "1"
+     }
+    }
+   ]
+  }
+ }
+]

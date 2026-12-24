@@ -6,7 +6,9 @@ import (
 	"fmt"
 	"strings"
 	"sync"
+	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/attachments"
 	"github.com/nkopylov/hindsight-go-port/internal/entitylabels"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/jsonschema"
@@ -38,7 +40,9 @@ type Settings struct {
 	Temperature         *float64
 	StrictSchema        bool
 	MaxCompletionTokens int
-	BatchEnabled        bool
+	// BatchEnabled sends the chunks through the provider's Batch API, asked for its state every BatchPollInterval.
+	BatchEnabled      bool
+	BatchPollInterval time.Duration
 	// Chunking is retain_chunking: "fixed", or "scan" (package scan).
 	Chunking string
 	// ChunkContextTokens is retain_chunk_context_tokens: the neighbours' share, 0 for none.
@@ -52,6 +56,12 @@ type Extractor struct {
 	Provider string
 	Model    string
 	Settings Settings
+	// Attachments resolves placeholders in what a chunk's call shows; nil sends them as text.
+	Attachments attachments.Source
+	// Vision answers the calls that carry attachments.
+	Vision *llm.Provider
+	// Operation keeps the state of batches; nil when no queued operation runs the retain.
+	Operation Operation
 }
 
 // Result is one extraction pass: facts in chunk order, one entry per chunk, summed usage.
@@ -71,9 +81,6 @@ type Error struct {
 func (e *Error) Error() string   { return e.Msg }
 func (e *Error) Unwrap() error   { return e.Err }
 func (e *Error) PyClass() string { return e.Class }
-
-// ErrBatchAPI is returned for retain_batch_enabled (P2-DV-5).
-var ErrBatchAPI = errors.New("retain_batch_enabled: the provider Batch API path is not supported")
 
 func runtimeError(msg string) error { return &Error{Class: "RuntimeError", Msg: msg} }
 
@@ -174,13 +181,25 @@ func (x *Extractor) fromChunk(ctx context.Context, p *prepared, text string, in 
 	if err != nil {
 		return nil, usage, err
 	}
+	user := llm.Message{Role: "user", Content: parts.UserMessage}
+	if ids := attachments.PlaceholderIDs(parts.UserMessage); x.Attachments != nil && ids != nil {
+		loaded, err := x.Attachments.Load(ctx, ids)
+		if err != nil {
+			return nil, usage, err
+		}
+		user.Parts = attachments.PromptParts(parts.UserMessage, loaded)
+		seeing := *x
+		seeing.LLM, seeing.Provider, seeing.Model = x.Vision, x.Vision.Name, x.Vision.Model
+		x = &seeing
+		ctx = llm.WithSafetySettings(ctx, nil)
+	}
 	s := x.Settings
 	outer := s.MaxRetries + 1
 	expected := parts.Schema.FactKeys()
 	var hint *string
 	var refused any
 	for attempt := 0; attempt < outer; attempt++ {
-		messages := []llm.Message{{Role: "system", Content: parts.SystemPrompt}, {Role: "user", Content: parts.UserMessage}}
+		messages := []llm.Message{{Role: "system", Content: parts.SystemPrompt}, user}
 		if hint != nil {
 			if messages, err = llm.ReaskMessages(messages, refused, *hint); err != nil {
 				return nil, usage, err
@@ -190,6 +209,7 @@ func (x *Extractor) fromChunk(ctx context.Context, p *prepared, text string, in 
 		res, err := x.LLM.Call(ctx, llm.Request{
 			Messages: messages, ResponseFormat: p.schema, Scope: "retain_extract_facts", Temperature: s.Temperature,
 			StrictSchema: &strict, MaxCompletionTokens: &maxTokens, InitialBackoff: &ib, MaxBackoff: &mb, SkipValidation: true,
+			AcceptReply: func(r llm.Result) bool { return CoerceFactResponse(r.Content) != nil },
 		})
 		if err != nil {
 			if isOpenAIBadRequest(err) {
@@ -319,20 +339,21 @@ func (x *Extractor) chunkText(text string) []string {
 // fromText extracts one content: its chunks concurrently, all awaited; any failed chunk fails the
 // content with an error classified over every failed chunk.
 func (x *Extractor) fromText(ctx context.Context, p *prepared, c Content) (ContentResult, llm.TokenUsage, error) {
+	if l, ok := x.LLM.(*llm.Provider); ok {
+		if m := l.RouteFor(c.Metadata); m != l {
+			routed := *x
+			routed.LLM, routed.Provider, routed.Model = m, m.Name, m.Model
+			x = &routed
+		}
+	}
 	chunks := x.chunkText(c.Content)
 	meta := metadataItems(c.Metadata)
 	out := make([]chunkOutcome, len(chunks))
 	neighbours := x.chunkNeighbours(chunks, c.ContextBefore, c.ContextAfter)
 	var wg sync.WaitGroup
 	for i, text := range chunks {
-		in := chunkInput{index: i, total: len(chunks), content: c, metadata: meta}
-		if c.DocumentChunkIndex != nil {
-			in.index, in.total = *c.DocumentChunkIndex, 0
-			if c.DocumentChunkCount != nil {
-				in.total = *c.DocumentChunkCount
-			}
-		}
-		in.before, in.after = neighbours[i][0], neighbours[i][1]
+		in := chunkInput{content: c, metadata: meta, before: neighbours[i][0], after: neighbours[i][1]}
+		in.index, in.total = chunkLabel(c, i, len(chunks))
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
@@ -369,6 +390,17 @@ func (x *Extractor) fromText(ctx context.Context, p *prepared, c Content) (Conte
 		}
 	}
 	return ContentResult{}, usage, classifyChunkFailures(errs, len(chunks), strings.Join(summary, ", "))
+}
+
+// chunkLabel is the place of chunk i of n in its document; total 0 is unknown.
+func chunkLabel(c Content, i, n int) (index, total int) {
+	switch {
+	case c.DocumentChunkIndex == nil:
+		return i, n
+	case c.DocumentChunkCount == nil:
+		return *c.DocumentChunkIndex, 0
+	}
+	return *c.DocumentChunkIndex, *c.DocumentChunkCount
 }
 
 func classifyChunkFailures(errs []error, total int, summary string) error {
@@ -423,7 +455,7 @@ func (x *Extractor) FromContents(ctx context.Context, contents []Content) (Resul
 		return x.fromContentsScan(ctx, contents)
 	}
 	if x.Settings.BatchEnabled {
-		return Result{}, ErrBatchAPI
+		return x.fromContentsBatch(ctx, contents)
 	}
 	p, err := x.prepare()
 	if err != nil {

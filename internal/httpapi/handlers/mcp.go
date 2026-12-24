@@ -70,10 +70,12 @@ func (s *Server) WithMCP(environ []string, next http.Handler) (http.Handler, err
 	return mcpserver.New(mcpserver.Options{
 		Prefix: mcpPrefix, AuthToken: c.Static.MCPAuthToken, DefaultBank: lookupEnv(environ, envMCPBank),
 		Stateless: c.Static.MCPStateless, Version: version.API,
-		Catalog: catalog.Options{Instructions: c.Static.MCPInstructions, EnabledTools: c.Bank.MCPEnabledTools},
-		Backend: &mcpserver.EngineBackend{Engine: s.d.Engine, Banks: s.banks, MCPAuthDisabled: mcpserver.MCPAuthDisabled(environ)},
-		Tools:   (&tools.Tools{Engine: eng, Sessions: &tools.SessionTools{Reader: s.Sessions(), Enabled: c.Static.EnableSessions}}).Call,
-		Audit:   s.audit, Next: next,
+		Catalog:      catalog.Options{Instructions: c.Static.MCPInstructions, EnabledTools: c.Bank.MCPEnabledTools},
+		Backend:      &mcpserver.EngineBackend{Engine: s.d.Engine, Banks: s.banks, MCPAuthDisabled: mcpserver.MCPAuthDisabled(environ)},
+		KnowledgeOff: !c.Static.EnableKB, SessionsOff: !c.Static.EnableSessions,
+		Tools: (&tools.Tools{Engine: eng, Sessions: &tools.SessionTools{Reader: s.Sessions(), Enabled: c.Static.EnableSessions},
+			Knowledge: s.knowledgeTools()}).Call,
+		Audit: s.audit, Next: next,
 	}), nil
 }
 

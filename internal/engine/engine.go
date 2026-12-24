@@ -14,6 +14,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/configresolver"
 	"github.com/nkopylov/hindsight-go-port/internal/db/fq"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
+	"github.com/nkopylov/hindsight-go-port/internal/filestore"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 )
@@ -25,6 +26,7 @@ type Engine struct {
 	Names    fq.Names
 	Resolver *configresolver.Resolver
 	Clock    clock.Clock
+	Files    filestore.Store
 	// DefaultBankTemplate applies the server's default bank template to a bank this process has
 	// just created; nil when nothing installed it.
 	DefaultBankTemplate func(ctx context.Context, rc *RequestContext, bankID string)
@@ -41,6 +43,7 @@ func New(cfg *config.Config, p *pool.Pool, auth apikey.Authenticator, clk clock.
 		Names:    names,
 		Resolver: configresolver.New(cfg, p, names),
 		Clock:    clk,
+		Files:    filestore.Open(&cfg.Static, p, names),
 		auth:     auth,
 	}
 }
@@ -95,7 +98,8 @@ func (e *ErrValidation) Error() string { return "Operation validation failed: " 
 // ErrValue is invalid input found by the engine: the API answers 400 with Msg.
 type ErrValue struct{ Msg string }
 
-func (e *ErrValue) Error() string { return e.Msg }
+func (e *ErrValue) Error() string   { return e.Msg }
+func (e *ErrValue) PyClass() string { return "ValueError" }
 
 // ErrNotFound is an engine lookup that found nothing; each route answers its own 404 text.
 var ErrNotFound = errors.New("engine: not found")

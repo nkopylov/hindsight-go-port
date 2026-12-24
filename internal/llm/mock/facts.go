@@ -2,6 +2,7 @@ package mock
 
 import (
 	"fmt"
+	"strings"
 	"unicode/utf8"
 
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
@@ -17,10 +18,30 @@ const (
 	fallbackFactRunes = 200
 )
 
+// userText is a user message's text, without its attachments.
+func userText(m llm.Message) string {
+	if m.Parts == nil {
+		return m.Content
+	}
+	var texts []string
+	for _, p := range m.Parts {
+		part, ok := p.(*pyjson.OrderedMap)
+		if !ok {
+			continue
+		}
+		if kind, _ := part.Get("type"); kind == "text" {
+			v, _ := part.Get("text")
+			s, _ := v.(string)
+			texts = append(texts, s)
+		}
+	}
+	return strings.Join(texts, " ")
+}
+
 func firstUserText(msgs []llm.Message) string {
 	for _, m := range msgs {
 		if m.Role == "user" {
-			return m.Content
+			return userText(m)
 		}
 	}
 	return ""

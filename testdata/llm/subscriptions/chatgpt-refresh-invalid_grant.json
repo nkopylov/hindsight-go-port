@@ -1,0 +1,93 @@
+{
+ "args": {
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "chatgpt"
+  },
+  "home": {
+   ".hindsight/chatgpt/credentials.json": {
+    "email": "a@example.com",
+    "issuer": "https://auth.openai.com",
+    "subject": "user-1",
+    "client_id": "client-1",
+    "ext_agent_host_id": "urn:uuid:1",
+    "id_token": "id-1",
+    "access_token": "eyJhbGciOiAibm9uZSJ9.eyJleHAiOiAxNzk2NjQ1MDAwLCAic3ViIjogInN0YWxlIn0.c2ln",
+    "refresh_token": "refresh-1",
+    "token_type": "Bearer",
+    "expires_in": 3600,
+    "scopes": [
+     "chatgpt.tokens.use.direct",
+     "email",
+     "openid"
+    ],
+    "saved_at": "2026-12-07T11:00:00Z"
+   }
+  },
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": "Anna moved to Munich. Вчера шёл дождь."
+   }
+  ],
+  "replies": [
+   {
+    "status": 400,
+    "body": {
+     "error": "invalid_grant"
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": null,
+  "usage": null,
+  "error": {
+   "class": "ChatGPTLoginRequiredError",
+   "message": "ChatGPT plan refresh token is no longer usable (invalid_grant). Run `hindsight-admin chatgpt login`."
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://auth.openai.com/api/accounts/oauth/token",
+    "headers": {
+     "accept": "application/json",
+     "content-type": "application/x-www-form-urlencoded",
+     "user-agent": "hindsight/1.4.1"
+    },
+    "body": "grant_type=refresh_token&client_id=client-1&refresh_token=refresh-1&resource=https%3A%2F%2Fapi.openai.com%2Fv1"
+   }
+  ],
+  "sleeps": [],
+  "records": [
+   {
+    "provider": "chatgpt",
+    "model": "gpt-6-luna",
+    "scope": "memory",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": "Anna moved to Munich. Вчера шёл дождь."
+     }
+    ],
+    "response_content": null,
+    "finish_reason": null,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0,
+    "error": "ChatGPTLoginRequiredError"
+   }
+  ],
+  "home": {
+   ".hindsight/chatgpt/credentials.json": "{\n  \"email\": \"a@example.com\",\n  \"issuer\": \"https://auth.openai.com\",\n  \"subject\": \"user-1\",\n  \"client_id\": \"client-1\",\n  \"ext_agent_host_id\": \"urn:uuid:1\",\n  \"id_token\": \"id-1\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 3600.0,\n  \"scopes\": [\n    \"chatgpt.tokens.use.direct\",\n    \"email\",\n    \"openid\"\n  ],\n  \"saved_at\": \"2026-12-07T11:00:00Z\",\n  \"last_auth_error\": \"invalid_grant\"\n}\n"
+  }
+ }
+}

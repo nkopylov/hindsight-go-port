@@ -3,6 +3,7 @@ package scoring
 import (
 	"math"
 	"math/big"
+	"sync/atomic"
 )
 
 // Correctly rounded log, pow and exp, as the reference's libm gives them in practice; Go's math
@@ -31,6 +32,21 @@ func atanhSeries(z *big.Float, prec uint) *big.Float {
 		}
 		sum.Add(sum, term)
 	}
+}
+
+// smallLogs holds the logarithms of small whole numbers, which is what proof counts are.
+var smallLogs [256]atomic.Uint64
+
+func crLogInt(n int64) float64 {
+	if n < 2 || n >= int64(len(smallLogs)) {
+		return crLog(float64(n))
+	}
+	if bits := smallLogs[n].Load(); bits != 0 {
+		return math.Float64frombits(bits)
+	}
+	v := crLog(float64(n))
+	smallLogs[n].Store(math.Float64bits(v))
+	return v
 }
 
 // crLog is math.log for a finite x > 0, correctly rounded.

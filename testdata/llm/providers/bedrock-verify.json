@@ -1,0 +1,89 @@
+{
+ "args": {
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "bedrock",
+   "HINDSIGHT_API_LLM_BASE_URL": "{url}",
+   "AWS_ACCESS_KEY_ID": "id",
+   "AWS_SECRET_ACCESS_KEY": "secret",
+   "AWS_REGION": "eu-central-1"
+  },
+  "verify": true,
+  "replies": [
+   {
+    "body": {
+     "output": {
+      "message": {
+       "role": "assistant",
+       "content": [
+        {
+         "text": "ok"
+        }
+       ]
+      }
+     },
+     "stopReason": "end_turn",
+     "usage": {
+      "inputTokens": 26,
+      "outputTokens": 36,
+      "totalTokens": 126,
+      "cacheReadInputTokens": 64,
+      "cacheWriteInputTokens": 0
+     }
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": null,
+  "usage": null,
+  "error": null,
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/model/us.amazon.nova-2-lite-v1%3A0/converse",
+    "headers": {
+     "authorization": "AWS4-HMAC-SHA256 Credential=id/{date}/eu-central-1/bedrock/aws4_request, SignedHeaders=content-type;host;x-amz-date, Signature={signature}",
+     "content-type": "application/json",
+     "x-amz-date": "{date}"
+    },
+    "body": {
+     "inferenceConfig": {
+      "temperature": 0.0,
+      "maxTokens": 50
+     },
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "text": "test"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "sleeps": [],
+  "records": [
+   {
+    "provider": "bedrock",
+    "model": "bedrock/us.amazon.nova-2-lite-v1:0",
+    "scope": "verification",
+    "messages": [
+     {
+      "role": "user",
+      "content": "test"
+     }
+    ],
+    "response_content": "ok",
+    "finish_reason": "stop",
+    "input_tokens": 90,
+    "output_tokens": 36,
+    "cached_tokens": 64,
+    "thoughts_tokens": 0,
+    "error": null
+   }
+  ]
+ }
+}

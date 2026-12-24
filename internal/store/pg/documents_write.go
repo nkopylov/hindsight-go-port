@@ -95,27 +95,7 @@ func (s *Store) DropDocumentAttachments(ctx context.Context, c *tx.Conn, bankID,
 	if _, err := c.Exec(ctx, "DELETE FROM "+att+" WHERE bank_id = $1 AND document_id = $2", bankID, documentID); err != nil {
 		return nil, err
 	}
-	var wanted []string
-	for _, k := range keys {
-		if !containsString(wanted, k) {
-			wanted = append(wanted, k)
-		}
-	}
-	rows, err = c.Query(ctx, "SELECT DISTINCT storage_key FROM "+att+" WHERE bank_id = $1 AND storage_key = ANY($2::text[])", bankID, wanted)
-	if err != nil {
-		return nil, err
-	}
-	named, err := pgx.CollectRows(rows, pgx.RowTo[string])
-	if err != nil {
-		return nil, err
-	}
-	var out []string
-	for _, k := range wanted {
-		if !containsString(named, k) {
-			out = append(out, k)
-		}
-	}
-	return out, nil
+	return s.UnnamedStorageKeys(ctx, c, bankID, keys)
 }
 
 func containsString(l []string, s string) bool {

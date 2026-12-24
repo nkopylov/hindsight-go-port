@@ -127,15 +127,17 @@ func envsOfFields(t *testing.T) (byField map[string][]string, all []string) {
 func TestIgnoredListIsComplete(t *testing.T) {
 	names := portNames(t)
 	byField, all := envsOfFields(t)
-	used := map[string]bool{}
+	// Refused at startup, so nothing else reads them.
+	used := map[string]bool{"HINDSIGHT_API_KB_STORE_EXTENSION": true, "HINDSIGHT_API_KB_INGEST_STRATEGIES": true}
 	fields := 0
 	for _, part := range []reflect.Type{reflect.TypeFor[StaticConfig](), reflect.TypeFor[BankConfig]()} {
 		for i := range part.NumField() {
 			f := part.Field(i)
 			py := f.Tag.Get("py")
 			fields++
-			// profile, graph_retriever: other things in the port have these names too.
-			if slices.Contains(ForcedOff, py) || py == "profile" || py == "graph_retriever" || !names["."+f.Name] && !names[`"`+py+`"`] {
+			// profile, graph_retriever: other things in the port have these names too. file_storage_extension: only
+			// hindsight-admin reads it, the server ignores it.
+			if py == "profile" || py == "graph_retriever" || py == "file_storage_extension" || !names["."+f.Name] && !names[`"`+py+`"`] {
 				continue
 			}
 			for _, e := range byField[f.Name] {
@@ -161,20 +163,19 @@ func TestIgnoredListIsComplete(t *testing.T) {
 
 func TestIgnored(t *testing.T) {
 	got := Ignored([]string{
-		"HINDSIGHT_API_RETAIN_LLM_1_PROVIDER=openai", "HINDSIGHT_API_LLM_2_API_KEY=secret-key", "HINDSIGHT_API_RETAIN_LLM_STRATEGY=failover",
-		"HINDSIGHT_API_OTEL_TRACES_ENABLED=true", "HINDSIGHT_API_DECISION_MODEL_PROVIDER=typesafe", "HINDSIGHT_API_KB_EMBEDDINGS_DIMENSIONS=5",
+		"HINDSIGHT_API_RETAIN_LLM_1_CODEX_HOME=/x", "HINDSIGHT_API_LLM_2_LITELLMROUTER_CONFIG=secret-key", "HINDSIGHT_API_LLM_1_PROVIDER=openai",
+		"HINDSIGHT_API_LLM_1_API_KEY=k", `HINDSIGHT_API_LLM_STRATEGY={"mode":"failover"}`,
+		"HINDSIGHT_API_DECISION_MODEL_PROVIDER=typesafe", "HINDSIGHT_API_KB_EMBEDDINGS_DEVICE=cpu",
 		// defaults, switches turned off, settings that work, and strangers
 		"HINDSIGHT_API_LOG_FORMAT=text", "HINDSIGHT_API_METRICS_INCLUDE_BANK_ID=False", "HINDSIGHT_API_ENABLE_KB=false", "HINDSIGHT_API_LOOP_WATCHDOG_ENABLED=true",
 		"HINDSIGHT_API_RECALL_DECISION_MODEL_PROVIDER=none", "HINDSIGHT_API_MIGRATION_CONCURRENCY=1", "HINDSIGHT_API_READ_DATABASE_URL=",
-		"HINDSIGHT_API_PORT=9", "HINDSIGHT_API_RERANKER_1_PROVIDER=rrf", "HINDSIGHT_API_LLM_MODEL=x", "HOME=/x", "HINDSIGHT_API_NOPE=1",
+		"HINDSIGHT_API_OTEL_TRACES_ENABLED=true", "HINDSIGHT_API_PORT=9", "HINDSIGHT_API_RERANKER_1_PROVIDER=rrf", "HINDSIGHT_API_LLM_MODEL=x", "HOME=/x", "HINDSIGHT_API_NOPE=1",
 		"HINDSIGHT_API_RERANKER_LOCAL_FP16=true", "HINDSIGHT_API_RERANKER_LOCAL_MODEL=x", "HINDSIGHT_API_EMBEDDINGS_LOCAL_MAX_CONCURRENT=2",
 	})
 	want := []string{
-		"HINDSIGHT_API_LLM_2_API_KEY, HINDSIGHT_API_RETAIN_LLM_1_PROVIDER, HINDSIGHT_API_RETAIN_LLM_STRATEGY set without effect: " +
-			"there is no failover or routing between models, only the main model is called",
 		"HINDSIGHT_API_DECISION_MODEL_PROVIDER set without effect: decision models are not available",
-		"HINDSIGHT_API_OTEL_TRACES_ENABLED set without effect: there is no tracing",
-		"HINDSIGHT_API_KB_EMBEDDINGS_DIMENSIONS set without effect: knowledge banks are not available",
+		"HINDSIGHT_API_KB_EMBEDDINGS_DEVICE set without effect: only the local embedder and the audio and video splitters of Hindsight's Python server read it",
+		"HINDSIGHT_API_LLM_2_LITELLMROUTER_CONFIG set without effect: this LLM provider is not available",
 		"HINDSIGHT_API_RERANKER_LOCAL_FP16 set without effect: local models always run on the CPU with the server's own code, without batches",
 	}
 	if !slices.Equal(got, want) {

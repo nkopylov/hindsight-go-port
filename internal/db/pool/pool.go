@@ -16,10 +16,13 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/db/dburl"
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings/dimension"
+	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kb"
+	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 )
 
@@ -85,6 +88,13 @@ type Pool struct {
 	commandTimeout time.Duration
 }
 
+const (
+	descriptionCacheCapacity = 128
+	statementCacheCapacity   = 64
+
+	retryKey = "hindsight.retry_settings"
+)
+
 // Open creates the pool and checks that a connection can be made.
 func Open(ctx context.Context, opts Options) (*Pool, error) {
 	url, err := dburl.ToLibpqURL(opts.URL)
@@ -98,8 +108,8 @@ func Open(ctx context.Context, opts Options) (*Pool, error) {
 	cfg.MinConns = int32(opts.MinSize)
 	cfg.MaxConns = int32(opts.MaxSize)
 	cfg.ConnConfig.DefaultQueryExecMode = pgx.QueryExecModeExec
-	cfg.ConnConfig.StatementCacheCapacity = 0
-	cfg.ConnConfig.DescriptionCacheCapacity = 0
+	cfg.ConnConfig.StatementCacheCapacity = statementCacheCapacity
+	cfg.ConnConfig.DescriptionCacheCapacity = descriptionCacheCapacity
 	if opts.AcquireTimeout > 0 {
 		cfg.ConnConfig.ConnectTimeout = opts.AcquireTimeout
 	}
@@ -107,9 +117,17 @@ func Open(ctx context.Context, opts Options) (*Pool, error) {
 		cfg.ConnConfig.Tracer = opts.Tracer
 	}
 	p := &Pool{opts: opts, appName: dburl.ApplicationName(url), rejected: map[string]bool{}, commandTimeout: opts.CommandTimeout}
-	cfg.AfterConnect = func(ctx context.Context, c *pgx.Conn) error { return p.setup(ctx, c, true) }
+	cfg.AfterConnect = func(ctx context.Context, c *pgx.Conn) error {
+		if err := p.setup(ctx, c, true); err != nil {
+			return err
+		}
+		return p.markDirect(ctx, c)
+	}
 	if opts.SetupOnAcquire || p.appName != "" {
 		cfg.PrepareConn = func(ctx context.Context, c *pgx.Conn) (bool, error) {
+			if c.PgConn().CustomData()[tx.DirectKey] != nil {
+				return true, nil
+			}
 			if err := p.setup(ctx, c, opts.SetupOnAcquire); err != nil {
 				return false, err
 			}
@@ -147,6 +165,21 @@ func (p *Pool) setup(ctx context.Context, c *pgx.Conn, settings bool) error {
 		return nil
 	}
 	return p.applySettings(ctx, c)
+}
+
+// markDirect notes that c talks to its own server process: there the settings outlive a release and
+// need no second sending. A pooler in between answers with a process id of its own making.
+func (p *Pool) markDirect(ctx context.Context, c *pgx.Conn) error {
+	ctx, cancel := p.bound(ctx)
+	defer cancel()
+	var pid uint32
+	if err := c.QueryRow(ctx, "SELECT pg_backend_pid()").Scan(&pid); err != nil {
+		return err
+	}
+	if pid == c.PgConn().PID() && c.PgConn().CustomData()[retryKey] == nil {
+		c.PgConn().CustomData()[tx.DirectKey] = true
+	}
+	return nil
 }
 
 func (p *Pool) bound(ctx context.Context) (context.Context, context.CancelFunc) {
@@ -198,6 +231,7 @@ func (p *Pool) applySettings(ctx context.Context, c *pgx.Conn) error {
 			continue
 		}
 		slog.Debug(fmt.Sprintf("Could not set %s — retrying it on the next acquire", s.Name))
+		c.PgConn().CustomData()[retryKey] = true
 	}
 	return nil
 }
@@ -227,13 +261,19 @@ func (p *Pool) Acquire(ctx context.Context) (*Conn, error) {
 		actx, cancel = context.WithTimeout(ctx, p.opts.AcquireTimeout)
 		defer cancel()
 	}
+	m := metrics.Default()
+	m.BeginAcquire()
+	start := clock.MonoNow()
 	pc, err := p.pg.Acquire(actx)
+	waited := clock.Since(start)
+	m.EndAcquire(ctx, waited, err == nil)
 	if err != nil {
 		if ctx.Err() == nil && errors.Is(err, context.DeadlineExceeded) {
 			return nil, fmt.Errorf("%w: %w", ErrAcquireTimeout, err)
 		}
 		return nil, err
 	}
+	kb.Record(ctx, "pg.acquire", waited.Seconds())
 	return &Conn{Conn: tx.New(pc.Conn(), p.commandTimeout), pc: pc}, nil
 }
 

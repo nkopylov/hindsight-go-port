@@ -1,7 +1,7 @@
 #!/bin/sh
 # Later-phase gates (phase5.sh, phase4.sh, scripts/p3/gate.sh) in one long-lived ubuntu:24.04 container on this
-# Mac (OrbStack), with the server's platform facts where they matter: glibc, UTC, CPython 3.12.3 built from source
-# for .venv-ref (H-67: uv's aarch64 3.12.3 hashes str with fnv, Ubuntu's carries backports), PG 18.7/pgvector 0.8.7
+# Mac (OrbStack), with the server's platform facts where they matter: glibc, UTC, CPython 3.12.11 built from source
+# for .venv-ref (H-67: uv's aarch64 build hashes str with fnv, Ubuntu's carries backports), PG 18.7/pgvector 0.8.7
 # from pg0. --init reaps the postmasters pg0 daemonizes (pg0 stop waits for their pid). linux/arm64 by default: Rosetta is
 # off in OrbStack, so linux/amd64 runs under qemu at about 1/10 speed.
 #   linux-gates.sh up [--rev REV] [--platform linux/arm64|linux/amd64]  clean clone of REV, container, toolchains

@@ -10,6 +10,8 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+
+	"github.com/nkopylov/hindsight-go-port/internal/harness/sqlequiv"
 )
 
 // SQLMultisets reads dir/sql.jsonl as step -> SQL text -> count. Boot statements, SQLNoise and the
@@ -143,7 +145,8 @@ func isBegin(q string) bool {
 }
 
 // sqlCanon writes transaction control the same way for asyncpg ("BEGIN;", "SAVEPOINT
-// __asyncpg_savepoint_1__") and pgx ("begin", "savepoint sp_1"): savepoint names are dropped.
+// __asyncpg_savepoint_1__") and pgx ("begin", "savepoint sp_1"): savepoint names are dropped. A vector
+// search is written as Hindsight does (DV-62).
 func sqlCanon(q string) string {
 	u := strings.ToUpper(strings.TrimSuffix(strings.TrimSpace(q), ";"))
 	for _, w := range []string{"BEGIN", "COMMIT", "ROLLBACK"} {
@@ -156,7 +159,7 @@ func sqlCanon(q string) string {
 			return strings.TrimSpace(w)
 		}
 	}
-	return bankVectorIndex.ReplaceAllString(q, "${1}_<bank>")
+	return sqlequiv.TwoDistances(bankVectorIndex.ReplaceAllString(q, "${1}_<bank>"))
 }
 
 // bankVectorIndex is a per-bank vector index name; its suffix is the bank's random internal_id (H-45).
@@ -236,8 +239,9 @@ var (
 		"information_schema.tables", "pg_constraint WHERE conname", "FROM pg_class t JOIN pg_namespace n ON n.oid = t.relnamespace",
 		"FROM pg_stat_activity", "<schema>.schemas_with_expired_rows(", "<schema>.banks_needing_consolidation()",
 		"<schema>.mental_models_with_cron()", "<schema>.banks_with_attachments_in_window(",
-		"<schema>.alembic_version", "pg_get_expr(", "pg_get_constraintdef(", "FROM pg_indexes", "pg_get_function_identity_arguments("}
-	noiseExact = []string{"-- ping", "SELECT 1",
+		"<schema>.alembic_version", "pg_get_expr(", "pg_get_constraintdef(", "FROM pg_indexes", "pg_get_function_identity_arguments(",
+		"table_name = 'kb_passages' AND column_name = 'search_vector'"}
+	noiseExact = []string{"-- ping", "SELECT 1", "SELECT pg_backend_pid()",
 		"SELECT COUNT(*) FROM <schema>.memory_units WHERE embedding IS NOT NULL",
 		"SELECT COUNT(*) FROM <schema>.mental_models WHERE embedding IS NOT NULL"}
 	idlePoll = regexp.MustCompile(`^SELECT EXISTS\(SELECT 1 FROM (?:<schema>\.)?async_operations WHERE status = 'pending' AND task_payload IS NOT NULL LIMIT 1\)$`)

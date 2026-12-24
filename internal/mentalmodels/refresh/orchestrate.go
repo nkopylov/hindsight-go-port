@@ -20,6 +20,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/reflect"
 	"github.com/nkopylov/hindsight-go-port/internal/tasks"
+	"github.com/nkopylov/hindsight-go-port/internal/tracing"
 	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors"
 )
 
@@ -120,8 +121,8 @@ func (s *Service) model(ctx context.Context, rc *engine.RequestContext, bankID, 
 // pass that found nothing new only the watermark. A pass that cannot produce a document leaves
 // the content and watermark alone, records the failure and returns a MentalModelRefreshError.
 // Nil without error when the bank has no such model.
-func (s *Service) Refresh(ctx context.Context, rc *engine.RequestContext, bankID, id string, mode refreshtypes.RefreshMode) (*mentalmodels.Row, error) {
-	ctx, err := s.Engine.Authenticate(ctx, rc)
+func (s *Service) Refresh(ctx context.Context, rc *engine.RequestContext, bankID, id string, mode refreshtypes.RefreshMode) (_ *mentalmodels.Row, err error) {
+	ctx, err = s.Engine.Authenticate(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
@@ -129,6 +130,8 @@ func (s *Service) Refresh(ctx context.Context, rc *engine.RequestContext, bankID
 	if err != nil || mm == nil {
 		return nil, err
 	}
+	ctx, span := tracing.StartOperation(ctx, "mental_model_refresh", bankID)
+	defer func() { span.Finish(err) }()
 	ctx = llm.OperationRun(ctx, &bankID, "refresh_mental_model")
 	run, err := ExecuteRefresh(ctx, s.runDeps(bankID, id), *mm, Params{RC: rc, BankID: bankID, Mode: mode})
 	var toolErr *reflect.ToolExecutionError
@@ -251,7 +254,9 @@ func (s *Service) DryRun(ctx context.Context, rc *engine.RequestContext, bankID,
 	if err != nil || mm == nil {
 		return nil, err
 	}
-	run, err := ExecuteRefresh(ctx, s.runDeps(bankID, id), *mm, Params{RC: rc, BankID: bankID, OperationLabel: "dry_run_refresh_mental_model"})
+	spanCtx, span := tracing.StartOperation(ctx, "mental_model_dry_run_refresh", bankID)
+	run, err := ExecuteRefresh(spanCtx, s.runDeps(bankID, id), *mm, Params{RC: rc, BankID: bankID, OperationLabel: "dry_run_refresh_mental_model"})
+	span.Finish(err)
 	if err != nil || run == nil {
 		return nil, err
 	}

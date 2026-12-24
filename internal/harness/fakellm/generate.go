@@ -23,8 +23,7 @@ func Generate(chat http.Handler) http.Handler {
 }
 
 func isGenerate(path string) bool {
-	model, ok := strings.CutPrefix(path, "/models/")
-	return ok && strings.HasSuffix(model, ":generateContent")
+	return strings.Contains(path, "/models/") && strings.HasSuffix(path, ":generateContent")
 }
 
 func generateText(content obj) string {

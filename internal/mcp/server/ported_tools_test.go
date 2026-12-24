@@ -209,11 +209,13 @@ func TestPortedLegacyTokenRefusesTenantKey(t *testing.T) {
 	srv := httptest.NewServer(h)
 	defer srv.Close()
 	r := &replayer{t: t, base: srv.URL, client: srv.Client()}
-	st, _, body := r.send("POST", "/mcp/", [][2]string{{"Authorization", "Bearer tenant-secret-key"},
-		{"Content-Type", "application/json"}, {"Accept", "application/json, text/event-stream"}},
-		[]byte(`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}`), false)
-	if st != 401 {
-		t.Fatalf("status %d %s", st, body)
+	for _, path := range []string{"/mcp/", "/mcp/kb/k/"} {
+		st, _, body := r.send("POST", path, [][2]string{{"Authorization", "Bearer tenant-secret-key"},
+			{"Content-Type", "application/json"}, {"Accept", "application/json, text/event-stream"}},
+			[]byte(`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}`), false)
+		if st != 401 {
+			t.Fatalf("%s: status %d %s", path, st, body)
+		}
 	}
 }
 
@@ -293,7 +295,7 @@ func TestPortedServerInstructionsOnInitialize(t *testing.T) {
 		hs := append([][2]string{{"Accept", "application/json, text/event-stream"}, {"Content-Type", "application/json"}}, tc.header...)
 		st, _, body := r.send("POST", tc.path, hs, init, false)
 		msg := string(sseMessage(t, body))
-		if st != 200 || !strings.HasSuffix(msg, `"serverInfo":{"name":"hindsight-mcp-server","version":"1.4.0"}`+tc.want+`}}`) {
+		if st != 200 || !strings.HasSuffix(msg, `"serverInfo":{"name":"hindsight-mcp-server","version":"1.4.1"}`+tc.want+`}}`) {
 			t.Errorf("%s: %d %s", tc.path, st, msg)
 		}
 	}
@@ -314,7 +316,7 @@ func TestPortedServerInstructionsInitializeResult(t *testing.T) {
 		}
 		return string(sseMessage(t, body))
 	}
-	plain := `"serverInfo":{"name":"hindsight-mcp-server","version":"1.4.0"}}}`
+	plain := `"serverInfo":{"name":"hindsight-mcp-server","version":"1.4.1"}}}`
 	t.Run("test_initialize_result_returned_by_the_middleware_carries_the_instructions", func(t *testing.T) {
 		if msg := initialize("/mcp/withinstr/"); !strings.HasSuffix(msg, `,"instructions":"Bank instr — для withinstr"}}`) {
 			t.Errorf("%s", msg)

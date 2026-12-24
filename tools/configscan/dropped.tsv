@@ -1,27 +1,12 @@
 # Reference HindsightConfig fields the port does not carry: field<TAB>reason. Configurable fields cannot be listed.
-llm_members	multi-LLM failover members (08 §11.2 drop: multi-LLM strategy)
-llm_strategy	multi-LLM strategy (08 §11.2 drop)
-retain_llm_members	multi-LLM failover members (08 §11.2 drop)
-retain_llm_strategy	multi-LLM strategy (08 §11.2 drop)
-reflect_llm_members	multi-LLM failover members (08 §11.2 drop)
-reflect_llm_strategy	multi-LLM strategy (08 §11.2 drop)
-consolidation_llm_members	multi-LLM failover members (08 §11.2 drop)
-consolidation_llm_strategy	multi-LLM strategy (08 §11.2 drop)
-mental_model_refresh_llm_members	multi-LLM failover members (08 §11.2 drop)
-mental_model_refresh_llm_strategy	multi-LLM strategy (08 §11.2 drop)
-query_embeddings	embeddings side; Go refuses to start when a side is set (DV-19)
-passage_embeddings	embeddings side; Go refuses to start when a side is set (DV-19)
-kb_text_embeddings	embeddings side; Go refuses to start when a side is set (DV-19)
-kb_disabled_media_types	knowledge banks (D9)
-kb_max_file_mb_by_media_type	knowledge banks (D9)
+query_embeddings	embeddings side; read by config.EmbeddingsSide
+passage_embeddings	embeddings side; read by config.EmbeddingsSide
+kb_text_embeddings	embeddings side; read by config.EmbeddingsSide
 llm_litellmrouter_config	LiteLLM router (08 §11.2 drop: per-op LITELLMROUTER_CONFIG)
 retain_llm_litellmrouter_config	LiteLLM router (08 §11.2 drop)
 reflect_llm_litellmrouter_config	LiteLLM router (08 §11.2 drop)
 consolidation_llm_litellmrouter_config	LiteLLM router (08 §11.2 drop)
 mental_model_refresh_llm_litellmrouter_config	LiteLLM router (08 §11.2 drop)
-embeddings_cohere_output_dimensions	non-kept embeddings provider (08 §11.2 drop)
 embeddings_litellm_sdk_output_dimensions	non-kept embeddings provider (08 §11.2 drop)
 reranker_typesafe_max_concurrent	non-kept reranker provider (08 §11.2 drop)
-kb_embeddings_dimensions	knowledge banks (D9)
-kb_ingest_strategies	knowledge banks (D9)
-reflect_kb_search_budget	knowledge banks (D9)
+kb_ingest_strategies	Python classes; Go refuses to start when it is set

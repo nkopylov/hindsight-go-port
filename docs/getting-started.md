@@ -72,11 +72,11 @@ file was read. The main ones:
 | `HINDSIGHT_API_LLM_BASE_URL` | chat API base URL | for example `https://api.openai.com/v1`, `https://openrouter.ai/api/v1`, `https://api.anthropic.com` (no `/v1`), `http://localhost:11434/v1` |
 | `HINDSIGHT_API_LLM_API_KEY` | chat API key | not needed for `ollama` and `lmstudio` |
 | `HINDSIGHT_API_LLM_MODEL` | chat model | default per provider, `gpt-6-luna` for `openai` |
-| `HINDSIGHT_API_EMBEDDINGS_PROVIDER` | embeddings | `local` (default, a model inside the server), `openai` (any OpenAI-compatible endpoint), `openrouter` or `tei` |
+| `HINDSIGHT_API_EMBEDDINGS_PROVIDER` | embeddings | `local` (default, a model inside the server), `openai` (any OpenAI-compatible endpoint), `openrouter`, `tei` or one of the [other hosted ones](#hosted-embeddings-and-rerankers) |
 | `HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL`, `_MODEL`, `_API_KEY` | for `openai` | default `https://api.openai.com/v1`, `text-embedding-3-small`; the key defaults to `HINDSIGHT_API_LLM_API_KEY` |
 | `HINDSIGHT_API_EMBEDDINGS_OPENROUTER_MODEL`, `_API_KEY` | for `openrouter` | the key defaults to `HINDSIGHT_API_LLM_API_KEY` |
 | `HINDSIGHT_API_EMBEDDINGS_TEI_URL` | for `tei` | the TEI server, for example `http://tei-embed` in compose |
-| `HINDSIGHT_API_RERANKER_PROVIDER` | reranker | `local` (default, a model inside the server), `rrf` (no model), `tei`, `cohere`, `siliconflow`, `openrouter`, `zeroentropy` |
+| `HINDSIGHT_API_RERANKER_PROVIDER` | reranker | `local` (default, a model inside the server), `rrf` (no model), `tei`, `cohere`, `siliconflow`, `openrouter`, `zeroentropy` or one of the [other hosted ones](#hosted-embeddings-and-rerankers) |
 | `HINDSIGHT_API_RERANKER_TEI_URL` | for `tei` | the TEI server, for example `http://tei-rerank` in compose |
 
 Pick the embedding model before you store anything. The first start fixes the vector dimension in the schema
@@ -157,8 +157,129 @@ HINDSIGHT_API_RERANKER_PROVIDER=rrf
 ```
 
 For a llama.cpp server, use `HINDSIGHT_API_LLM_PROVIDER=openai` with its URL. The `llamacpp` provider, which
-loads a model into the server process in the original, is refused at startup, and so are `litellm`, `bedrock`,
-`vertexai` and the subscription providers.
+loads a model into the server process in the original, is refused at startup, and so is `litellm`.
+
+The four below were checked against recorded requests of the original and a local fake server, not against the live
+services. They are for chat only: embeddings need their own settings, as with Anthropic above, or the default local
+model.
+
+**OpenAI's Responses API**, with the same key as for `openai`:
+
+```sh
+HINDSIGHT_API_LLM_PROVIDER=openai-responses
+HINDSIGHT_API_LLM_API_KEY=sk-...
+HINDSIGHT_API_LLM_MODEL=gpt-5.6
+```
+
+**Fireworks:**
+
+```sh
+HINDSIGHT_API_LLM_PROVIDER=fireworks
+HINDSIGHT_API_LLM_API_KEY=...
+HINDSIGHT_API_LLM_MODEL=accounts/fireworks/models/deepseek-v4-flash
+```
+
+**Google Vertex AI:**
+
+```sh
+HINDSIGHT_API_LLM_PROVIDER=vertexai
+HINDSIGHT_API_LLM_VERTEXAI_PROJECT_ID=my-project
+HINDSIGHT_API_LLM_VERTEXAI_REGION=us-central1
+HINDSIGHT_API_LLM_MODEL=google/gemini-3.1-flash-lite
+# the key file of a service account; in a container, mount it
+HINDSIGHT_API_LLM_VERTEXAI_SERVICE_ACCOUNT_KEY=/secrets/vertex.json
+```
+
+Without the key file the server uses Google's application default credentials: `GOOGLE_APPLICATION_CREDENTIALS`, the
+login of `gcloud auth application-default login`, or the service account of the machine it runs on.
+
+**Amazon Bedrock:**
+
+```sh
+HINDSIGHT_API_LLM_PROVIDER=bedrock
+HINDSIGHT_API_LLM_MODEL=us.amazon.nova-2-lite-v1:0
+AWS_REGION=us-east-1
+AWS_ACCESS_KEY_ID=...
+AWS_SECRET_ACCESS_KEY=...
+```
+
+The AWS credentials can come from anywhere the AWS command line finds them: variables, a profile (`AWS_PROFILE`), SSO,
+or the role of the container or machine. A Bedrock API key works too, as `HINDSIGHT_API_LLM_API_KEY` or
+`AWS_BEARER_TOKEN_BEDROCK`. `HINDSIGHT_API_LLM_BEDROCK_SERVICE_TIER` is `flex`, `priority` or `reserved`.
+[Differences from the original](migrate-from-hindsight.md#reranker-and-llm).
+
+### Subscriptions
+
+Eight providers use a subscription instead of an API key. Leave `HINDSIGHT_API_LLM_API_KEY` empty where the table does not
+name a token.
+
+| `HINDSIGHT_API_LLM_PROVIDER` | Sign in, as the user that runs the server |
+|---|---|
+| `openai-codex` | with the Codex CLI; `HINDSIGHT_API_LLM_CODEX_HOME` names another directory for its login |
+| `chatgpt` | `hindsight-admin chatgpt login` |
+| `xai-oauth` | `hindsight-admin xai-oauth login` |
+| `nous` | with Hermes: `hermes portal` |
+| `claude-code` | install `claude` on the server's `PATH` and sign in with it, or put its token in `HINDSIGHT_API_LLM_API_KEY` |
+| `cursor` | install `cursor-agent`; its key in `HINDSIGHT_API_LLM_API_KEY` |
+| `antigravity` | install `agy` and sign in with it; its home directory must persist |
+| `github-copilot` | a token in `COPILOT_GITHUB_TOKEN` or `GH_TOKEN`; the program is found through `COPILOT_CLI_PATH` or in Copilot's cache |
+
+Read this first:
+
+- **Your account carries the risk.** As in Hindsight, `openai-codex` signs its requests as the Codex CLI, and `xai-oauth`
+  and `nous` use the client ids of the Grok CLI and Hermes. The vendor may block this or see it as a breach of its terms.
+  Check them; an API key avoids the question.
+- **You may still pay per token.** If the server's environment has `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`, the vendor's
+  program can use it instead of the subscription. Hindsight does the same. Remove the variable if you do not want this.
+- **Keep the login file writable.** Refresh tokens work once, so the server must be able to store the next one.
+- **The Docker images contain none of the vendors' programs.** Add the one you need to an image of your own.
+- **Two of the eight were tried with a real account:** `claude-code` and `openai-codex`, with one retain, recall and reflect each.
+  The others were compared with Hindsight on recorded requests only.
+
+### Batch API
+
+`HINDSIGHT_API_RETAIN_BATCH_ENABLED=true` extracts facts through the provider's cheaper Batch API. It works with `openai`,
+`groq`, `anthropic`, `gemini` and `fireworks` (which also needs `HINDSIGHT_API_FIREWORKS_ACCOUNT_ID`). Only retains with
+`async=true` are accepted then. A retain keeps its worker slot until the batch is done, which can take hours, and
+`HINDSIGHT_API_RETAIN_WALL_TIMEOUT` still applies. Tested against a fake provider, not the live services.
+
+### Hosted embeddings and rerankers
+
+Set `HINDSIGHT_API_EMBEDDINGS_PROVIDER` or `HINDSIGHT_API_RERANKER_PROVIDER` to the name in the first column. The
+variables below follow `HINDSIGHT_API_EMBEDDINGS_` or `HINDSIGHT_API_RERANKER_`, unless they are given in full. They
+are the original's, with the same defaults.
+
+| Embeddings | Needed | Optional (default) |
+|---|---|---|
+| `cohere` | `COHERE_API_KEY` | `COHERE_MODEL` (`embed-english-v3.0`), `COHERE_BASE_URL`, `COHERE_OUTPUT_DIMENSIONS` |
+| `google`, Gemini API | `GEMINI_API_KEY` | `GEMINI_MODEL` (`gemini-embedding-001`), `GEMINI_OUTPUT_DIMENSIONALITY` (768), `GEMINI_BATCH_SIZE` (100), `GEMINI_FORCE_IPV4` |
+| `google`, Vertex AI | `VERTEXAI_PROJECT_ID` | `VERTEXAI_REGION` (`us-central1`), `VERTEXAI_SERVICE_ACCOUNT_KEY` (a key file; without it, Google's application default credentials), and the `GEMINI_` ones above |
+| `zeroentropy` | `ZEROENTROPY_API_KEY` | `ZEROENTROPY_MODEL` (`zembed-1`), `ZEROENTROPY_DIMENSIONS` (1280), `ZEROENTROPY_BASE_URL`, `ZEROENTROPY_ENCODING_FORMAT` (`float`), `ZEROENTROPY_LATENCY`, `ZEROENTROPY_BATCH_SIZE` (100) |
+| `nvidia` | `NVIDIA_API_KEY` | `NVIDIA_MODEL` (`nvidia/llama-nemotron-embed-vl-1b-v2`), `NVIDIA_DIMENSIONS` (1024), `NVIDIA_BASE_URL`, `NVIDIA_BATCH_SIZE` (100) |
+| `litellm` (a LiteLLM proxy) | | `LITELLM_API_BASE` (`http://localhost:4000`), `LITELLM_API_KEY`, `LITELLM_MODEL` (`text-embedding-3-small`), `LITELLM_DIMENSIONS` |
+| `requesty` | `REQUESTY_API_KEY` | `REQUESTY_MODEL` (`openai/text-embedding-3-small`) |
+| `hindsight` (Hindsight's own service) | `HINDSIGHT_API_KEY` | |
+
+| Reranker | Needed | Optional (default) |
+|---|---|---|
+| `nvidia` | `NVIDIA_API_KEY` | `NVIDIA_MODEL` (`nvidia/llama-nemotron-rerank-vl-1b-v2`), `NVIDIA_BASE_URL`, `NVIDIA_BATCH_SIZE` (512), `NVIDIA_MAX_CONCURRENT` (8), `NVIDIA_TIMEOUT` |
+| `google` (Discovery Engine) | `GOOGLE_PROJECT_ID` | `GOOGLE_MODEL` (`semantic-ranker-default-004`), `GOOGLE_SERVICE_ACCOUNT_KEY` (as above), `GOOGLE_TIMEOUT` |
+| `alibaba` | `ALIBABA_API_KEY` | `ALIBABA_MODEL` (`qwen3-rerank`), `ALIBABA_BASE_URL`, `ALIBABA_INSTRUCT`, `ALIBABA_TIMEOUT` |
+| `litellm` (a LiteLLM proxy) | | `LITELLM_API_BASE` (`http://localhost:4000`), `LITELLM_API_KEY`, `LITELLM_MODEL` (`cohere/rerank-english-v3.0`), `LITELLM_TIMEOUT` |
+| `hindsight` (Hindsight's own service) | `HINDSIGHT_API_KEY` | |
+
+- **How this was tested.** The requests, answers and errors of the providers in these two tables were compared with
+  Hindsight's own code against recorded and scripted answers. They were **not** tried on the live services. If one does
+  not work for you, please open an issue.
+- **Shared keys.** `HINDSIGHT_API_COHERE_API_KEY`, `HINDSIGHT_API_REQUESTY_API_KEY`, `HINDSIGHT_API_LITELLM_API_KEY` and
+  `HINDSIGHT_API_LITELLM_API_BASE` serve where the longer name is not set, for ZeroEntropy embeddings
+  `ZEROENTROPY_API_KEY`. Gemini and Requesty embeddings fall back to `HINDSIGHT_API_LLM_API_KEY`, the Google settings to
+  `HINDSIGHT_API_LLM_VERTEXAI_PROJECT_ID`, `_REGION` and `_SERVICE_ACCOUNT_KEY`. `hindsight` also takes the key that
+  `hindsight-admin cloud login` saves in `~/.hindsight/cloud`.
+- **Different settings for queries and stored texts.** `HINDSIGHT_API_QUERY_EMBEDDINGS_*` applies to the texts you search
+  with and `HINDSIGHT_API_PASSAGE_EMBEDDINGS_*` to the stored ones, for example
+  `HINDSIGHT_API_QUERY_EMBEDDINGS_PROVIDER`. What you leave out is taken from `HINDSIGHT_API_EMBEDDINGS_*`. Both sides must
+  make vectors of the same model family and size.
 
 ### Models inside the server
 
@@ -252,6 +373,144 @@ vectors are not byte-equal to the original's sentence-transformers ones. On 7 te
 was 1.7e-7 and the lowest cosine similarity 0.99999998. In one test, the port with TEI recalled from such a
 database in the same order as 1.3.0 for 6 of 6 queries ([report](reports/tei-providers.md)).
 
+### Several chat models
+
+An operation can have more than one chat model: a second one for when the first fails, or several that share the
+load. The `HINDSIGHT_API_LLM_*` settings are model 0. Add the others with a number, and say how to choose:
+
+```sh
+HINDSIGHT_API_LLM_PROVIDER=openrouter
+HINDSIGHT_API_LLM_API_KEY=...
+HINDSIGHT_API_LLM_MODEL=...
+
+HINDSIGHT_API_LLM_1_PROVIDER=ollama
+HINDSIGHT_API_LLM_1_BASE_URL=http://host.docker.internal:11434/v1
+HINDSIGHT_API_LLM_1_MODEL=...
+
+HINDSIGHT_API_LLM_STRATEGY={"mode": "failover"}
+```
+
+| Strategy | What happens |
+|---|---|
+| `{"mode": "failover"}` | model 0 answers; when it fails or its reply cannot be used, the next one is asked |
+| `{"mode": "round-robin", "weights": [3, 1]}` | the models take turns, here three calls to one; a failed call goes to the next model. Without `weights` all get the same share |
+| `{"mode": "metadata", "routes": [{"key": "tier", "value": "gold", "member": 1}]}` | retain only: an item whose metadata has `tier` = `gold` goes to model 1, everything else to model 0. No failover |
+
+- A model that failed is asked last for 60 seconds, then for twice as long after each further failure, up to an hour.
+  `"cooldown_seconds"` in the strategy changes the 60; 0 switches this off.
+- Numbers start at 1 without gaps. Each model takes `_PROVIDER`, `_API_KEY`, `_MODEL`, `_BASE_URL`,
+  `_REASONING_EFFORT`, `_EXTRA_BODY`, `_DEFAULT_HEADERS`, `_TIMEOUT`, `_MAX_RETRIES`, `_CACHE_AFFINITY`,
+  `_GEMINI_SERVICE_TIER`, `_BEDROCK_SERVICE_TIER`, `_VERTEXAI_PROJECT_ID`, `_VERTEXAI_REGION` and
+  `_VERTEXAI_SERVICE_ACCOUNT_KEY`. A key, base URL, extra body or Bedrock tier is not taken over from model 0. The
+  `AWS_...` variables hold for all models.
+- A model is retried `HINDSIGHT_API_LLM_MAX_RETRIES` times before the next one is asked. A lower number, or a shorter
+  `_TIMEOUT`, makes the switch faster.
+- One operation can have its own models and strategy: `HINDSIGHT_API_RETAIN_LLM_1_PROVIDER`,
+  `HINDSIGHT_API_RETAIN_LLM_STRATEGY`, and the same with `REFLECT`, `CONSOLIDATION` and `MENTAL_MODEL_REFRESH`.
+- The strategy and the numbered models are needed together. With only one of them, only model 0 is called, and as in
+  Hindsight nothing warns about it.
+
+## Knowledge banks
+
+A knowledge bank keeps documents word for word and finds passages in them. No chat model is involved, only an embedder,
+and you must choose it: Hindsight's default runs only in Python. Until you do, the server works, and a request to a
+knowledge bank answers with an error that names the setting.
+
+| `HINDSIGHT_API_KB_EMBEDDINGS_PROVIDER` | Embeds | Needs |
+|---|---|---|
+| `text` | text, with the embedder of your memory banks | nothing |
+| `openai` | text; images if the server behind the URL takes them (`HINDSIGHT_API_KB_EMBEDDINGS_MODALITIES`) | `..._BASE_URL` and `..._MODEL`, and `..._API_KEY` if the server asks for one |
+| `gemini` | text and images | `..._API_KEY` |
+| `vertex` | text and images | `HINDSIGHT_API_EMBEDDINGS_VERTEXAI_PROJECT_ID` and a Google login, as for the `vertexai` chat provider |
+| `voyage`, `cohere` | text and images | `..._API_KEY` |
+
+`...` is `HINDSIGHT_API_KB_EMBEDDINGS`. All knowledge banks share one embedder. Vectors of different models cannot be
+mixed: after changing it, delete the knowledge banks and ingest the documents again. The hosted ones were checked against recorded requests, not on the
+live services.
+
+```sh
+B=http://localhost:8888/v1/default/knowledge-banks
+curl -X POST $B -H 'Content-Type: application/json' -d '{"bank_id":"handbook"}'
+curl -X POST $B/handbook/ingest -H 'Content-Type: application/json' \
+  -d '{"items":[{"document_id":"travel","text":"Flights over six hours may be booked in premium economy."}]}'
+curl -X POST $B/handbook/search -H 'Content-Type: application/json' -d '{"query":"Which class for a long flight?"}'
+```
+
+Files go to `$B/handbook/files/ingest`: text, Office files, PDF and images. With `text`, a PDF is found by its text
+only. Audio, video, HEIC and AVIF are refused. **Memory:** a PDF of 200 pages takes the server to about 500 MB, one of
+200 scanned pages to about 1.1 GB, and so does one very large picture.
+
+Over MCP, `http://localhost:8888/mcp/kb/handbook/` has the tools of one knowledge bank. A memory bank can be linked to
+knowledge banks; its `reflect` then searches them too.
+
+## Files in S3, Google Cloud Storage or Azure
+
+Uploaded files are kept in Postgres. Files already there are not moved when you change this.
+
+### S3
+
+Or a compatible store:
+
+```sh
+HINDSIGHT_API_FILE_STORAGE_TYPE=s3
+HINDSIGHT_API_FILE_STORAGE_S3_BUCKET=my-bucket
+HINDSIGHT_API_FILE_STORAGE_S3_REGION=eu-central-1
+# only for a store that is not AWS; http:// is allowed
+HINDSIGHT_API_FILE_STORAGE_S3_ENDPOINT=https://s3.example.com
+HINDSIGHT_API_FILE_STORAGE_S3_ACCESS_KEY_ID=...
+HINDSIGHT_API_FILE_STORAGE_S3_SECRET_ACCESS_KEY=...
+```
+
+Without the two keys, the server uses the `AWS_...` variables, web identity, or the role of the container or machine, but
+not `~/.aws`. Tested with SeaweedFS, not with AWS.
+
+### Google Cloud Storage
+
+```sh
+HINDSIGHT_API_FILE_STORAGE_TYPE=gcs
+HINDSIGHT_API_FILE_STORAGE_GCS_BUCKET=my-bucket
+# the content of a service account's key file
+HINDSIGHT_API_FILE_STORAGE_GCS_SERVICE_ACCOUNT_KEY='{"type": "service_account", ...}'
+```
+
+Without the key, the server uses Google's Application Default Credentials: the file in `GOOGLE_APPLICATION_CREDENTIALS`,
+`gcloud auth application-default login`, workload identity, or the service account of the machine. Exports need a
+service account, to sign their download links. If its key is not on the machine, Google signs them, and the account needs the role
+*Service Account Token Creator* on itself.
+
+### Azure Blob Storage
+
+```sh
+HINDSIGHT_API_FILE_STORAGE_TYPE=azure
+HINDSIGHT_API_FILE_STORAGE_AZURE_CONTAINER=my-container
+HINDSIGHT_API_FILE_STORAGE_AZURE_ACCOUNT_NAME=myaccount
+HINDSIGHT_API_FILE_STORAGE_AZURE_ACCOUNT_KEY=...
+```
+
+Without the key, the server uses the first of these that is set, else the managed identity of the machine:
+
+| Sign-in | Variables |
+|---|---|
+| Workload identity | `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_FEDERATED_TOKEN_FILE` |
+| Client secret | `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_CLIENT_SECRET` |
+| Shared access signature | `AZURE_STORAGE_SAS_TOKEN`. Exports fail with it: it cannot sign their download links |
+
+`AZURE_CREDENTIAL_TYPE` chooses one of them. The login of the Azure CLI is not used. An identity needs the role
+*Storage Blob Data Contributor*, and *Storage Blob Delegator* for download links.
+
+Google Cloud Storage and Azure were tested against fake servers and Hindsight's own client, not against the live services.
+
+## Tracing
+
+```sh
+HINDSIGHT_API_OTEL_TRACES_ENABLED=true
+HINDSIGHT_API_OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
+```
+
+The server and the worker send the spans of Hindsight over OTLP/HTTP: requests, retain, recall, reflect, consolidation and
+every model call. **The spans of model calls contain the prompts and the answers**, so send them only where your memories
+may go.
+
 ## Web UI
 
 The all-in-one image has it. With Compose, add the `ui` profile:
@@ -266,8 +525,7 @@ It is on http://localhost:9999 (`HINDSIGHT_UI_PORT` changes the port). If the se
 
 This is Hindsight's own UI, unchanged, in the version that matches the server's API. Its pages and actions were
 compared on this server and on Hindsight 1.3.3 with the same data, and they show the same, except for the features
-the port does not have. The UI hides or disables those by itself: the knowledge banks pages, "Upload Files", export
-and import of documents, and "Clone Bank".
+the port does not have. The UI hides those by itself.
 
 ## Require an API key
 
@@ -402,8 +660,22 @@ docker compose up -d --wait
 Or use `hindsight-admin backup FILE.zip` and `hindsight-admin restore FILE.zip`, with
 `HINDSIGHT_API_DATABASE_URL` set. Their files are interchangeable with the Python original's.
 
+**Other maintenance.** Run these with the server's settings (`docker compose exec hindsight hindsight-admin …`),
+after a backup:
+
+- `hindsight-admin rename-bank --from OLD --to NEW` gives a bank another id and keeps everything in it. Stop the
+  clients of the bank first. `--dry-run` shows what would move.
+- `hindsight-admin repair-bank --all` rebuilds missing vector indexes and removes observations whose source memory is
+  gone. `--dry-run` only reports.
+- `hindsight-admin reembed --schema public` moves the stored vectors to another embedding model. Run it with the
+  **new** model's `HINDSIGHT_API_EMBEDDINGS_*` settings (`docker compose exec -e NAME=VALUE …`) while
+  the server still runs with the old ones. Then restart the server with the new settings and run
+  `hindsight-admin reembed --schema public --finish`. Between the two, the database refuses new vectors from a
+  server on the old model. If the command is interrupted, run it again.
+- `hindsight-admin run-db-migration` applies the schema changes that the server otherwise applies at startup.
+
 **Upgrade.** The compose file runs the `latest` image unless `HINDSIGHT_VERSION` is set in `.env`. To control
-upgrades, pin a version (`HINDSIGHT_VERSION=0.4.0`). Then back up, change the version, and run
+upgrades, pin a version (`HINDSIGHT_VERSION=0.8.0`). Then back up, change the version, and run
 `docker compose pull && docker compose up -d --wait`. The server applies schema changes at startup. Release
 notes are on the [Releases](https://github.com/nkopylov/hindsight-go-port/releases) page.
 
@@ -421,7 +693,7 @@ README has [memory numbers](../README.md#why-use-it) in production.
 
 ## What is different from Hindsight
 
-The port serves the same API but leaves out some features: file upload, knowledge banks, export and import, and
+The port serves the same API but leaves out some features, such as file storage outside Postgres and
 non-Postgres backends. The short list is in the README's
 [Differences from Hindsight](../README.md#differences-from-hindsight), and every behaviour difference is in
 [`deviations.md`](deviations.md). If you find a difference that is not listed there, open an issue with the

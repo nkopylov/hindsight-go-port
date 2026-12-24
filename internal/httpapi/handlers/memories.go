@@ -24,6 +24,7 @@ import (
 func init() { registrars = append(registrars, (*Server).registerMemories) }
 
 type memoryRoutes struct {
+	s     *Server
 	mem   *memories.Service
 	cur   *curation.Service
 	hist  *history.Service
@@ -34,7 +35,7 @@ func (s *Server) registerMemories() error {
 	if s.banks == nil {
 		return nil
 	}
-	m := memoryRoutes{mem: memories.New(s.d.Engine, s.banks), cur: s.curation(), hist: history.New(s.d.Engine), graph: graphview.New(s.d.Engine, s.banks)}
+	m := memoryRoutes{s: s, mem: memories.New(s.d.Engine, s.banks), cur: s.curation(), hist: history.New(s.d.Engine), graph: graphview.New(s.d.Engine, s.banks)}
 	const memory = "/v1/default/banks/{bank_id}/memories/{memory_id}"
 	for _, r := range []struct {
 		path string
@@ -67,6 +68,14 @@ func (m memoryRoutes) getMany(w http.ResponseWriter, r *http.Request, b *binding
 	}
 	found, err := m.mem.GetMany(r.Context(), RequestContext(r), bankID, req.Ids)
 	if err != nil {
+		WriteError(w, err, "/v1/default/banks/"+bankID+"/memories/get")
+		return
+	}
+	items := make([]*pyjson.OrderedMap, 0, found.Items.Len())
+	for _, v := range found.Items.All() {
+		items = append(items, v.(*pyjson.OrderedMap))
+	}
+	if err := m.s.attachToMemories(r.Context(), RequestContext(r), bankID, items); err != nil {
 		WriteError(w, err, "/v1/default/banks/"+bankID+"/memories/get")
 		return
 	}
@@ -143,6 +152,9 @@ func (m memoryRoutes) update(w http.ResponseWriter, r *http.Request, b *binding.
 	if err == nil && data == nil {
 		err = errmap.New(http.StatusNotFound, fmt.Sprintf("Memory unit '%s' not found", memoryID))
 	}
+	if err == nil {
+		err = m.s.attachToMemories(r.Context(), RequestContext(r), bankID, []*pyjson.OrderedMap{data})
+	}
 	if err != nil {
 		WriteError(w, err, "PATCH /v1/default/banks/"+bankID+"/memories/"+memoryID)
 		return
@@ -205,6 +217,18 @@ func (m memoryRoutes) list(w http.ResponseWriter, r *http.Request, b *binding.Bo
 		WriteError(w, err, where)
 		return
 	}
+	var ids, observations []string
+	for _, it := range page.Items {
+		ids = append(ids, it.ID)
+		if it.FactType == "observation" {
+			observations = append(observations, it.ID)
+		}
+	}
+	attached, err := m.s.attachments().ForMemories(r.Context(), RequestContext(r), bankID, ids, observations)
+	if err != nil {
+		WriteError(w, err, where)
+		return
+	}
 	resp := apiresp.ListMemoryUnitsResponse{Items: make([]apiresp.MemoryUnitListItem, len(page.Items)),
 		Total: int(page.Total), Limit: int(page.Limit), Offset: int(page.Offset)}
 	for i, it := range page.Items {
@@ -220,6 +244,9 @@ func (m memoryRoutes) list(w http.ResponseWriter, r *http.Request, b *binding.Bo
 			Tags: it.Tags, Metadata: object(md), ConsolidatedAt: it.ConsolidatedAt,
 			ConsolidationFailedAt: it.ConsolidationFailedAt, State: it.State, InvalidationReason: it.InvalidationReason,
 			InvalidatedAt: it.InvalidatedAt, EditedAt: it.EditedAt, UpdatedAt: it.UpdatedAt, SourceMemoryIDs: it.SourceMemoryIDs}
+		if l := attachmentObjects(bankID, attached[it.ID]); l != nil {
+			resp.Items[i].Extra.Set("attachments", apiresp.Any{V: l})
+		}
 	}
 	writeModel(w, resp)
 }
@@ -230,6 +257,9 @@ func (m memoryRoutes) get(w http.ResponseWriter, r *http.Request, b *binding.Bou
 	data, err := m.mem.Get(r.Context(), RequestContext(r), bankID, memoryID)
 	if err == nil && data == nil {
 		err = errmap.New(http.StatusNotFound, fmt.Sprintf("Memory unit '%s' not found", memoryID))
+	}
+	if err == nil {
+		err = m.s.attachToMemories(r.Context(), RequestContext(r), bankID, []*pyjson.OrderedMap{data})
 	}
 	if err != nil {
 		WriteError(w, err, "/v1/default/banks/"+bankID+"/memories/"+memoryID)

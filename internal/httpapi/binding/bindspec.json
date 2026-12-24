@@ -1,5 +1,212 @@
 {
  "definitions": {
+  "hindsight_api.api.http.FileRetainRequest": {
+   "cls": "FileRetainRequest",
+   "config": {
+    "title": "FileRetainRequest"
+   },
+   "ref": "hindsight_api.api.http.FileRetainRequest",
+   "schema": {
+    "function": {
+     "name": "hindsight_api.api.http.FileRetainRequest.reject_misplaced_file_metadata",
+     "type": "no-info"
+    },
+    "schema": {
+     "fields": [
+      {
+       "name": "parser",
+       "schema": {
+        "default": null,
+        "schema": {
+         "schema": {
+          "choices": [
+           {
+            "schema": {
+             "type": "str"
+            }
+           },
+           {
+            "schema": {
+             "items_schema": {
+              "type": "str"
+             },
+             "type": "list"
+            }
+           }
+          ],
+          "type": "union"
+         },
+         "type": "nullable"
+        },
+        "type": "default"
+       },
+       "type": "model-field"
+      },
+      {
+       "name": "files_metadata",
+       "schema": {
+        "default": null,
+        "schema": {
+         "schema": {
+          "items_schema": {
+           "cls": "FileRetainMetadata",
+           "config": {
+            "title": "FileRetainMetadata"
+           },
+           "ref": "hindsight_api.api.http.FileRetainMetadata",
+           "schema": {
+            "fields": [
+             {
+              "name": "document_id",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "str"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "context",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "str"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "metadata",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "keys_schema": {
+                  "type": "str"
+                 },
+                 "type": "dict",
+                 "values_schema": {
+                  "type": "any"
+                 }
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "tags",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "items_schema": {
+                  "type": "str"
+                 },
+                 "type": "list"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "timestamp",
+              "schema": {
+               "default": null,
+               "schema": {
+                "function": {
+                 "name": "hindsight_api.api.http.FileRetainMetadata._reject_placeholder_timestamp",
+                 "type": "no-info"
+                },
+                "schema": {
+                 "schema": {
+                  "type": "str"
+                 },
+                 "type": "nullable"
+                },
+                "type": "function-after"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "parser",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "choices": [
+                  {
+                   "schema": {
+                    "type": "str"
+                   }
+                  },
+                  {
+                   "schema": {
+                    "items_schema": {
+                     "type": "str"
+                    },
+                    "type": "list"
+                   }
+                  }
+                 ],
+                 "type": "union"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "strategy",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "str"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             }
+            ],
+            "model_name": "FileRetainMetadata",
+            "type": "model-fields"
+           },
+           "type": "model"
+          },
+          "type": "list"
+         },
+         "type": "nullable"
+        },
+        "type": "default"
+       },
+       "type": "model-field"
+      }
+     ],
+     "model_name": "FileRetainRequest",
+     "type": "model-fields"
+    },
+    "type": "function-before"
+   },
+   "type": "model"
+  },
   "hindsight_api.engine.retain.entity_labels.MapField": {
    "cls": "MapField",
    "config": {
@@ -322,6 +529,89 @@
      }
     ],
     "model_name": "TagGroupOr",
+    "type": "model-fields"
+   },
+   "type": "model"
+  },
+  "hindsight_api.knowledge.routes.KnowledgeIngestFilesOptions": {
+   "cls": "KnowledgeIngestFilesOptions",
+   "config": {
+    "title": "KnowledgeIngestFilesOptions"
+   },
+   "ref": "hindsight_api.knowledge.routes.KnowledgeIngestFilesOptions",
+   "schema": {
+    "fields": [
+     {
+      "name": "files",
+      "schema": {
+       "default_factory": "builtins.list",
+       "default_factory_takes_data": false,
+       "schema": {
+        "items_schema": {
+         "cls": "KnowledgeIngestFileOptions",
+         "config": {
+          "title": "KnowledgeIngestFileOptions"
+         },
+         "ref": "hindsight_api.knowledge.routes.KnowledgeIngestFileOptions",
+         "schema": {
+          "fields": [
+           {
+            "name": "document_id",
+            "schema": {
+             "default": null,
+             "schema": {
+              "schema": {
+               "type": "str"
+              },
+              "type": "nullable"
+             },
+             "type": "default"
+            },
+            "type": "model-field"
+           },
+           {
+            "name": "tags",
+            "schema": {
+             "default_factory": "builtins.list",
+             "default_factory_takes_data": false,
+             "schema": {
+              "items_schema": {
+               "type": "str"
+              },
+              "type": "list"
+             },
+             "type": "default"
+            },
+            "type": "model-field"
+           },
+           {
+            "name": "strategy",
+            "schema": {
+             "default": null,
+             "schema": {
+              "schema": {
+               "type": "str"
+              },
+              "type": "nullable"
+             },
+             "type": "default"
+            },
+            "type": "model-field"
+           }
+          ],
+          "model_name": "KnowledgeIngestFileOptions",
+          "type": "model-fields"
+         },
+         "type": "model"
+        },
+        "type": "list"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     }
+    ],
+    "model_name": "KnowledgeIngestFilesOptions",
     "type": "model-fields"
    },
    "type": "model"

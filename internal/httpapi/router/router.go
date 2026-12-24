@@ -216,6 +216,22 @@ func (rt *Router) Label(r *http.Request) string {
 	return UnmatchedLabel
 }
 
+// SpanLabel is Label as the reference's tracing reads the routes: without a full match the last method-only match
+// counts, not the first.
+func (rt *Router) SpanLabel(r *http.Request) string {
+	rp, label := routePath(DecodedPath(r), rt.rootPath), UnmatchedLabel
+	for i := range rt.routes {
+		c := &rt.routes[i]
+		if _, ok := c.params(rp); ok {
+			label = c.route.Template
+			if c.methods[r.Method] {
+				break
+			}
+		}
+	}
+	return label
+}
+
 type ctxKey struct{}
 
 // FromContext returns the match of the request being served.
@@ -276,3 +292,6 @@ func requestPath(r *http.Request) string {
 
 // DecodedPath is the request's percent-decoded path, base path included.
 func DecodedPath(r *http.Request) string { return unquote(requestPath(r)) }
+
+// DecodedQuery is the request's query, percent-decoded as a whole.
+func DecodedQuery(r *http.Request) string { return unquote(r.URL.RawQuery) }

@@ -19,6 +19,9 @@ import (
 // is a turn without calls. A PrefixCacher gets one reply schema for every turn of a conversation
 // (any declared function) and a cache marker on what the next turn sends again.
 func (p *Provider) CallWithTools(ctx context.Context, tp ToolCallParams) (*ToolCallResult, error) {
+	if p.chain != nil {
+		return p.chain.callWithTools(ctx, tp)
+	}
 	if tp.Scope == "" {
 		tp.Scope = "tools"
 	}
@@ -240,7 +243,7 @@ func messageDict(m Message) *pyjson.OrderedMap {
 	case m.Role == "tool":
 		return objectOf("role", "tool", "tool_call_id", m.ToolCallID, "content", m.Content)
 	}
-	return objectOf("role", m.Role, "content", m.Content)
+	return objectOf("role", m.Role, "content", m.ContentValue())
 }
 
 func textMessages(raw []any) ([]Message, error) {

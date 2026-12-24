@@ -41,6 +41,15 @@ func (g *Generator) NewHex() string {
 	return hex.EncodeToString(u[:])
 }
 
+// Fill fills p with random bytes from the source; it panics if the source fails.
+func (g *Generator) Fill(p []byte) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if _, err := io.ReadFull(g.src, p); err != nil {
+		panic(fmt.Errorf("ids: %w", err))
+	}
+}
+
 func NewUUID() uuid.UUID { return Default.NewUUID() }
 
 func NewHex() string { return Default.NewHex() }

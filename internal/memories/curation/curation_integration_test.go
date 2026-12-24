@@ -65,6 +65,8 @@ func open(t *testing.T) *env {
 		}
 		return [][]float64{{1, 0, 0}}, nil
 	})
+	v.exec("DELETE FROM memory_units")
+	v.exec("DELETE FROM invalidated_memory_units")
 	v.exec("DELETE FROM banks")
 	v.exec("DELETE FROM async_operations")
 	v.exec("DELETE FROM entities")

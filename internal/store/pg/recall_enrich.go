@@ -30,7 +30,7 @@ func (s *Store) RecallObservationSourceIDs(ctx context.Context, c *tx.Conn, bank
 	if !ok {
 		return map[string][]string{}, nil
 	}
-	recs, err := fetchRecall(ctx, c, st)
+	recs, err := fetchPrepared(ctx, c, st)
 	if err != nil {
 		return nil, err
 	}
@@ -74,7 +74,7 @@ type RecallChunk struct {
 
 // RecallChunks reads the chunks in chunkIDs by id.
 func (s *Store) RecallChunks(ctx context.Context, c *tx.Conn, chunkIDs []string) (map[string]RecallChunk, error) {
-	recs, err := fetchRecall(ctx, c, s.RecallChunksSQL(ctx, chunkIDs))
+	recs, err := fetchPrepared(ctx, c, s.RecallChunksSQL(ctx, chunkIDs))
 	if err != nil {
 		return nil, err
 	}
@@ -93,7 +93,7 @@ func (s *Store) RecallChunks(ctx context.Context, c *tx.Conn, chunkIDs []string)
 func (s *Store) RecallDocumentsTags(ctx context.Context, c *tx.Conn, bankID string, documentIDs []string, f RecallFilter) (map[string][]string, error) {
 	out := map[string][]string{}
 	for _, st := range s.VisibleDocumentsSQL(ctx, bankID, documentIDs, f) {
-		recs, err := fetchRecall(ctx, c, st)
+		recs, err := fetchPrepared(ctx, c, st)
 		if err != nil {
 			return nil, err
 		}
@@ -108,7 +108,7 @@ func (s *Store) RecallDocumentsTags(ctx context.Context, c *tx.Conn, bankID stri
 // RecallObservationSources reads each observation's source ids in the order of observationIDs;
 // ids that are not observations are absent.
 func (s *Store) RecallObservationSources(ctx context.Context, c *tx.Conn, observationIDs []string) ([]budget.ObservationSources, error) {
-	recs, err := fetchRecall(ctx, c, s.ObservationSourcesSQL(ctx, observationIDs))
+	recs, err := fetchPrepared(ctx, c, s.ObservationSourcesSQL(ctx, observationIDs))
 	if err != nil {
 		return nil, err
 	}
@@ -121,7 +121,7 @@ func (s *Store) RecallObservationSources(ctx context.Context, c *tx.Conn, observ
 
 // RecallSourceFacts reads the display columns of the bank's units in unitIDs, by id.
 func (s *Store) RecallSourceFacts(ctx context.Context, c *tx.Conn, bankID string, unitIDs []string) (map[string]*recall.RetrievalResult, error) {
-	recs, err := fetchRecall(ctx, c, s.SourceFactsSQL(ctx, bankID, unitIDs))
+	recs, err := fetchPrepared(ctx, c, s.SourceFactsSQL(ctx, bankID, unitIDs))
 	if err != nil {
 		return nil, err
 	}
@@ -150,7 +150,7 @@ func (s *Store) RecallEntityMap(ctx context.Context, c *tx.Conn, unitIDs []strin
 	if !ok {
 		return out, nil
 	}
-	recs, err := fetchRecall(ctx, c, st)
+	recs, err := fetchPrepared(ctx, c, st)
 	if err != nil {
 		return nil, err
 	}

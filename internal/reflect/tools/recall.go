@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	knowledge "github.com/nkopylov/hindsight-go-port/internal/knowledge/service"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/recall/pipeline"
 	"github.com/nkopylov/hindsight-go-port/internal/reflect/present"
@@ -51,6 +52,10 @@ type RecallOptions struct {
 	// FactTypes empty recalls world and experience; other types than those two are dropped.
 	FactTypes     []string
 	IncludeChunks bool
+	// IncludeDocuments adds the passages of the knowledge banks the bank links.
+	IncludeDocuments bool
+	// MaxPictures is how many of those passages' pictures to return.
+	MaxPictures int
 }
 
 // DefaultRecallOptions are the tool's defaults.
@@ -125,8 +130,9 @@ func trimmed(m *pyjson.OrderedMap) *pyjson.OrderedMap {
 }
 
 // Recall is recall: raw world and experience facts, with the source chunks they came
-// from, each chunk dated by the first returned fact that cites it.
-func (t *Tools) Recall(ctx context.Context, rc *engine.RequestContext, bankID, query string, o RecallOptions) (*pyjson.OrderedMap, error) {
+// from, each chunk dated by the first returned fact that cites it. The pictures are those of the linked
+// documents, which name them.
+func (t *Tools) Recall(ctx context.Context, rc *engine.RequestContext, bankID, query string, o RecallOptions) (*pyjson.OrderedMap, []knowledge.Picture, error) {
 	requested := o.FactTypes
 	if len(requested) == 0 {
 		requested = []string{"experience", "world"}
@@ -145,9 +151,15 @@ func (t *Tools) Recall(ctx context.Context, rc *engine.RequestContext, bankID, q
 	req = pipeline.ReflectOptions(req)
 	budget := o.ConnectionBudget
 	req.ConnectionBudget = &budget
+	var hits []knowledge.LinkedHit
+	if o.IncludeDocuments && t.Knowledge != nil {
+		req.Alongside = func(ctx context.Context, query string, cfg *pyjson.OrderedMap) {
+			hits = t.linkedDocuments(ctx, rc, bankID, query, cfg, o)
+		}
+	}
 	res, err := t.Recaller.Recall(ctx, req)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 
 	chunkDates := map[string]string{}
@@ -175,8 +187,12 @@ func (t *Tools) Recall(ctx context.Context, rc *engine.RequestContext, bankID, q
 		chunks.Set(c.ID, present.PruneNulls(m))
 	}
 	out := pyjson.NewOrderedMap()
+	var pictures []knowledge.Picture
+	if len(hits) > 0 {
+		pictures = t.setDocuments(ctx, rc, out, hits, o.MaxPictures)
+	}
 	out.Set("query", query)
 	out.Set("memories", memories)
 	out.Set("chunks", chunks)
-	return out, nil
+	return out, pictures, nil
 }

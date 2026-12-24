@@ -1,0 +1,100 @@
+{
+ "args": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "see"
+     },
+     {
+      "type": "file",
+      "file": {
+       "file_data": "data:application/pdf;base64,JVBERi0xLjQK",
+       "filename": "it's.pdf"
+      }
+     }
+    ]
+   }
+  ],
+  "max_retries": 2,
+  "format": {
+   "kind": "retain"
+  },
+  "scope": "retain_extract_facts",
+  "temperature": 0.1,
+  "max_completion_tokens": 64000,
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "ollama",
+   "HINDSIGHT_API_LLM_BASE_URL": "{url}/v1",
+   "HINDSIGHT_API_LLM_MODEL": "m"
+  },
+  "replies": [
+   {
+    "body": {
+     "message": {
+      "role": "assistant",
+      "content": "{\"facts\": []}"
+     },
+     "done": true,
+     "done_reason": "stop",
+     "prompt_eval_count": 9,
+     "eval_count": 3
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": null,
+  "usage": null,
+  "error": {
+   "class": "ValueError",
+   "message": "Ollama cannot read 'file' attachments (it's.pdf); only images are supported. Use a provider with document input (e.g. Gemini, Anthropic) as the vision provider, or send the document's text instead.",
+   "transient": false,
+   "status": null
+  },
+  "requests": [],
+  "sleeps": [],
+  "records": [
+   {
+    "provider": "ollama",
+    "model": "m",
+    "scope": "retain_extract_facts",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "see"
+       },
+       {
+        "type": "file",
+        "file": {
+         "file_data": "data:application/pdf;base64,JVBERi0xLjQK",
+         "filename": "it's.pdf"
+        }
+       }
+      ]
+     }
+    ],
+    "response_content": null,
+    "finish_reason": null,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0,
+    "error": "ValueError"
+   }
+  ]
+ }
+}

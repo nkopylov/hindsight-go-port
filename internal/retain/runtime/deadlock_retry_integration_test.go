@@ -20,7 +20,7 @@ func (a *appendEnv) deadlockOnce(bankID string) {
 		END $$ LANGUAGE plpgsql`)
 	a.exec(`CREATE OR REPLACE TRIGGER deadlock_once BEFORE INSERT ON ` + appendSchema + `.memory_units
 		FOR EACH ROW EXECUTE FUNCTION ` + appendSchema + `.deadlock_once()`)
-	a.t.Cleanup(func() { a.exec(`DROP TRIGGER IF EXISTS deadlock_once ON ` + appendSchema + `.memory_units`) })
+	a.t.Cleanup(func() { a.exec(`DROP FUNCTION IF EXISTS ` + appendSchema + `.deadlock_once() CASCADE`) })
 }
 
 func (a *appendEnv) deadlockFired() bool {

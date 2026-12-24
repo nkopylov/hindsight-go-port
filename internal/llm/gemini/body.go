@@ -73,7 +73,7 @@ func extraSettings(extra *pyjson.OrderedMap) (map[string]any, error) {
 		}
 		i := slices.IndexFunc(settings, func(s setting) bool { return s.name == name && s.valid != nil })
 		if i < 0 {
-			return nil, fmt.Errorf("HINDSIGHT_API_LLM_EXTRA_BODY: %q is not a generation setting the gemini provider supports", k)
+			return nil, fmt.Errorf("HINDSIGHT_API_LLM_EXTRA_BODY: %q is not a generation setting this provider supports", k)
 		}
 		if !settings[i].valid(v) {
 			return nil, fmt.Errorf("HINDSIGHT_API_LLM_EXTRA_BODY: %q has an unsupported value", k)
@@ -134,6 +134,35 @@ func textContent(role, text string) *pyjson.OrderedMap {
 	return c
 }
 
+// userContent is a user turn; its attachments go as inline data.
+func userContent(m llm.Message) *pyjson.OrderedMap {
+	if m.Parts == nil {
+		return textContent("user", m.Content)
+	}
+	parts := []any{}
+	for _, p := range m.Parts {
+		var url string
+		switch get(p, "type") {
+		case "text":
+			parts = append(parts, llm.Object("text", get(p, "text")))
+			continue
+		case "image_url":
+			url, _ = get(get(p, "image_url"), "url").(string)
+		case "file":
+			url, _ = get(get(p, "file"), "file_data").(string)
+		default:
+			continue
+		}
+		media, data, ok := llm.ParseDataURI(url)
+		if !ok {
+			parts = append(parts, llm.Object("text", "[image at "+url+"]"))
+			continue
+		}
+		parts = append(parts, llm.Object("inlineData", llm.Object("data", data, "mime_type", media)))
+	}
+	return llm.Object("parts", parts, "role", "user")
+}
+
 // buildBody is the request of one call; with schemaInPrompt the response schema goes into the
 // system instruction instead of the generation config.
 func (l *LLM) buildBody(ctx context.Context, p llm.CallParams, schemaInPrompt bool) (*pyjson.OrderedMap, error) {
@@ -148,7 +177,7 @@ func (l *LLM) buildBody(ctx context.Context, p llm.CallParams, schemaInPrompt bo
 		case m.Role == "assistant":
 			contents = append(contents, textContent("model", m.Content))
 		default:
-			contents = append(contents, textContent("user", m.Content))
+			contents = append(contents, userContent(m))
 		}
 	}
 
@@ -173,7 +202,7 @@ func (l *LLM) buildBody(ctx context.Context, p llm.CallParams, schemaInPrompt bo
 			system += "\n\nYou must respond with valid JSON matching this schema:\n" + text
 		} else {
 			config["response_mime_type"] = "application/json"
-			name, schema, err := responseSchema(p.ResponseFormat, f)
+			name, schema, err := responseSchema(p.ResponseFormat, f, l.signIn != nil)
 			if err != nil {
 				return nil, err
 			}
@@ -223,7 +252,7 @@ func (l *LLM) buildBody(ctx context.Context, p llm.CallParams, schemaInPrompt bo
 // responseSchema is the generation setting that carries f's schema: a tool turn's schema goes out
 // as full JSON Schema, a model's as the API's own schema message. A model with a tagged union is
 // sent as its union-free schema, without additionalProperties, which the API has no field for.
-func responseSchema(format llm.ResponseFormat, f modelFormat) (string, any, error) {
+func responseSchema(format llm.ResponseFormat, f modelFormat, vertex bool) (string, any, error) {
 	if _, ok := format.(*toolschema.Format); ok {
 		return "response_json_schema", f.Provider(), nil
 	}
@@ -231,7 +260,7 @@ func responseSchema(format llm.ResponseFormat, f modelFormat) (string, any, erro
 	if schema == nil {
 		schema = withoutAdditionalProperties(f.Provider()).(*pyjson.OrderedMap)
 	}
-	s, err := apiSchema(schema)
+	s, err := apiSchema(schema, vertex)
 	return "response_schema", s, err
 }
 
@@ -254,3 +283,6 @@ func safetySettings(v any) ([]any, error) {
 	}
 	return out, nil
 }
+
+// SupportsVision implements llm.VisionReporter.
+func (l *LLM) SupportsVision() *bool { yes := true; return &yes }

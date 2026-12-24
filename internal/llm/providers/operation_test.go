@@ -77,7 +77,7 @@ func TestOperationModelsReachUpstream(t *testing.T) {
 	req := llm.Request{Messages: []llm.Message{{Role: "user", Content: "hi"}}}
 	ctx := context.Background()
 
-	retainImpl, _, retainModel, err := retainrt.LLMImpl(e, clk, rec)
+	ret, _, err := retainrt.RetainLLM(e, clk, rec)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -89,27 +89,22 @@ func TestOperationModelsReachUpstream(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	refreshImpl, _, refreshModel, err := providers.New(providers.ForOperation(c, providers.MentalModelRefresh), nil, clk, rec)
+	refresh, err := providers.LLM(c, providers.MentalModelRefresh, clk, rec)
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, tc := range []struct {
-		op, want, model string
-		call            func() error
+		op, want string
+		p        *llm.Provider
 	}{
-		{"retain", "retain-model", retainModel, func() error { _, err := retainImpl.Call(ctx, llm.CallParams{Messages: req.Messages}); return err }},
-		{"reflect", "reflect-model", refl.Model, func() error { _, err := refl.Call(ctx, req); return err }},
-		{"consolidation", "consolidation-model", cons.Model, func() error { _, err := cons.Call(ctx, req); return err }},
-		{"mental_model_refresh", "refresh-model", refreshModel, func() error {
-			_, err := refreshImpl.Call(ctx, llm.CallParams{Messages: req.Messages})
-			return err
-		}},
+		{"retain", "retain-model", ret}, {"reflect", "reflect-model", refl},
+		{"consolidation", "consolidation-model", cons}, {"mental_model_refresh", "refresh-model", refresh},
 	} {
-		if err := tc.call(); err != nil {
+		if _, err := tc.p.Call(ctx, req); err != nil {
 			t.Fatalf("%s: %v", tc.op, err)
 		}
-		if got := log.last(t); got != tc.want || tc.model != tc.want {
-			t.Errorf("%s: upstream saw model %q, provider reports %q; want %q", tc.op, got, tc.model, tc.want)
+		if got := log.last(t); got != tc.want || tc.p.Model != tc.want {
+			t.Errorf("%s: upstream saw model %q, provider reports %q; want %q", tc.op, got, tc.p.Model, tc.want)
 		}
 	}
 }

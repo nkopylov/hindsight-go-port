@@ -5,14 +5,15 @@ package llm
 
 import "context"
 
-// Message is one chat message. Callers send text (P2-DV-6). In a tool-calling conversation
+// Message is one chat message. In a tool-calling conversation
 // an assistant message may carry the calls it made and a "tool" message the id of the call it
 // answers.
 type Message struct {
 	Role    string `json:"role"`
 	Content string `json:"content"`
-	// Parts, when set, is the content as text parts and Content is unused: the turns of a tool
-	// conversation sent to a PrefixCacher.
+	// Parts, when set, is the content as OpenAI-style parts and Content is unused: a turn that carries
+	// attachments (text, image_url and file parts, each provider translates them), or the text parts of a
+	// tool conversation sent to a PrefixCacher.
 	Parts      []any      `json:"-"`
 	ToolCalls  []ToolCall `json:"-"`
 	ToolCallID string     `json:"-"`
@@ -45,6 +46,8 @@ type Request struct {
 	MaxBackoff          *float64
 	SkipValidation      bool
 	StrictSchema        *bool
+	// AcceptReply reports whether the caller can use a reply: a chain tries its next member when not.
+	AcceptReply func(Result) bool
 }
 
 // CallParams is a Request with the retry policy and strict-schema flag resolved, as a provider
@@ -76,6 +79,9 @@ type Interface interface {
 // PrefixCacher is an implementation that caches the prompt up to a cache_control marker on a content
 // part, and keeps that cache only while the response schema stays the same.
 type PrefixCacher interface{ CachesMarkedPrefix() bool }
+
+// VisionReporter is an implementation that knows whether its model reads images; nil is unknown.
+type VisionReporter interface{ SupportsVision() *bool }
 
 // Result is one call's response and cost. Content is the text, or the parsed JSON value (nil,
 // bool, string, int64, *big.Int, float64, []any, *pyjson.OrderedMap) when a ResponseFormat was

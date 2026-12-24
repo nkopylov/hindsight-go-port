@@ -88,7 +88,7 @@ func (s *Service) EnsureBankExists(ctx context.Context, rc *engine.RequestContex
 		return false, err
 	}
 	if c != nil {
-		return s.createBankRowOnConn(ctx, c, bankID)
+		return s.CreateBankRowOnConn(ctx, c, bankID)
 	}
 	var created bool
 	err = pool.Retry(ctx, pool.DefaultMaxRetries, func(ctx context.Context) error {
@@ -98,7 +98,7 @@ func (s *Service) EnsureBankExists(ctx context.Context, rc *engine.RequestContex
 		}
 		defer ac.Release()
 		return ac.Transaction(ctx, func(ctx context.Context) error {
-			created, err = s.createBankRowOnConn(ctx, ac.Conn, bankID)
+			created, err = s.CreateBankRowOnConn(ctx, ac.Conn, bankID)
 			return err
 		})
 	})
@@ -134,10 +134,10 @@ func (s *Service) ApplyDefaultTemplate(ctx context.Context, rc *engine.RequestCo
 	}
 }
 
-// createBankRowOnConn inserts the default bank row unless it exists, refusing an id that is
+// CreateBankRowOnConn inserts the default bank row unless it exists, refusing an id that is
 // already an alias; a fresh row gets its per-bank vector indexes in the same transaction.
-func (s *Service) createBankRowOnConn(ctx context.Context, c *tx.Conn, bankID string) (bool, error) {
-	if err := s.refuseAliasAsBankID(ctx, c, bankID); err != nil {
+func (s *Service) CreateBankRowOnConn(ctx context.Context, c *tx.Conn, bankID string) (bool, error) {
+	if err := s.RefuseAliasAsBankID(ctx, c, bankID); err != nil {
 		return false, err
 	}
 	internalID := ids.NewUUID()

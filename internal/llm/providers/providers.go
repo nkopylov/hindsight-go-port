@@ -11,6 +11,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/anthropic"
+	"github.com/nkopylov/hindsight-go-port/internal/llm/bedrock"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/gemini"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/mock"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/none"
@@ -19,13 +20,13 @@ import (
 
 // Supported are the LLM provider names New builds.
 func Supported() []string {
-	return append(slices.Clone(openaicompat.Providers), "anthropic", gemini.Provider, "mock", none.Provider)
+	all := append(slices.Clone(openaicompat.Providers), "anthropic", bedrock.Provider, gemini.Provider, gemini.VertexProvider, "mock", none.Provider)
+	return append(append(all, subscriptions...), agents...)
 }
 
 // notPorted are the providers Hindsight has and this port does not (DV-49); its custom
 // "package.module:ClassName" ones are told by their colon.
-var notPorted = []string{"openai-responses", "llamacpp", "vertexai", "openai-codex", "chatgpt", "claude-code", "cursor",
-	"antigravity", "github-copilot", "litellm", "litellmrouter", "bedrock", "fireworks", "nous", "xai-oauth"}
+var notPorted = []string{"llamacpp", "litellm", "litellmrouter"}
 
 func checkProvider(name string) error {
 	works := Supported()
@@ -46,6 +47,12 @@ func New(c *config.Config, timeout *float64, clk clock.Clock, rec llm.Recorder) 
 	s := &c.Static
 	if err := checkProvider(s.LLMProvider); err != nil {
 		return nil, "", "", err
+	}
+	if slices.Contains(subscriptions, s.LLMProvider) {
+		return newSubscription(s, timeout, clk, rec)
+	}
+	if slices.Contains(agents, s.LLMProvider) {
+		return newAgent(s, timeout, rec)
 	}
 	switch s.LLMProvider {
 	case "mock":
@@ -69,7 +76,23 @@ func New(c *config.Config, timeout *float64, clk clock.Clock, rec llm.Recorder) 
 			l.Recorder = rec
 		}
 		return l, s.LLMProvider, s.LLMModel, nil
-	case gemini.Provider:
+	case bedrock.Provider:
+		o, err := bedrock.OptionsFromConfig(s)
+		if err != nil {
+			return nil, "", "", err
+		}
+		if timeout != nil {
+			o.Timeout = *timeout
+		}
+		l, err := bedrock.New(o)
+		if err != nil {
+			return nil, "", "", err
+		}
+		if rec != nil {
+			l.Recorder = rec
+		}
+		return l, s.LLMProvider, s.LLMModel, nil
+	case gemini.Provider, gemini.VertexProvider:
 		o, err := gemini.OptionsFromConfig(c)
 		if err != nil {
 			return nil, "", "", err
@@ -84,7 +107,7 @@ func New(c *config.Config, timeout *float64, clk clock.Clock, rec llm.Recorder) 
 		if rec != nil {
 			l.Recorder = rec
 		}
-		return l, s.LLMProvider, s.LLMModel, nil
+		return l, s.LLMProvider, l.Model(), nil
 	}
 	o, err := openaicompat.OptionsFromConfig(s)
 	if err != nil {
@@ -164,6 +187,57 @@ func ForOperation(c *config.Config, op string) *config.Config {
 	return &oc
 }
 
+func ownVision(s *config.StaticConfig) bool {
+	return or(s.VLMProvider, nil) != nil || or(s.VLMModel, nil) != nil || or(s.VLMAPIKey, nil) != nil || or(s.VLMBaseURL, nil) != nil
+}
+
+// vision is the model of HINDSIGHT_API_VLM_*: what is unset is retain's, except the base URL of a
+// provider named here.
+func vision(c *config.Config) member {
+	m := primary(c, Retain)
+	s, st := &c.Static, &m.cfg.Static
+	st.LLMProvider = deref(or(s.VLMProvider, &st.LLMProvider))
+	st.LLMAPIKey = or(s.VLMAPIKey, st.LLMAPIKey)
+	st.LLMModel = deref(or(s.VLMModel, &st.LLMModel))
+	if or(s.VLMProvider, nil) != nil {
+		st.LLMBaseURL = nil
+	}
+	st.LLMBaseURL = or(s.VLMBaseURL, st.LLMBaseURL)
+	st.LLMReasoningEffort = or(s.VLMReasoningEffort, st.LLMReasoningEffort)
+	st.LLMCacheAffinity = or(s.VLMCacheAffinity, st.LLMCacheAffinity)
+	if jsonTruthy(s.VLMExtraBody) {
+		st.LLMExtraBody = s.VLMExtraBody
+	}
+	d := &m.defaults
+	d.Timeout = first(s.VLMTimeout, d.Timeout)
+	d.MaxRetries = first(s.VLMMaxRetries, d.MaxRetries)
+	d.InitialBackoff = first(s.VLMInitialBackoff, d.InitialBackoff)
+	d.MaxBackoff = first(s.VLMMaxBackoff, d.MaxBackoff)
+	return m
+}
+
+func first[T any](v, fallback *T) *T {
+	if v != nil {
+		return v
+	}
+	return fallback
+}
+
+// Vision is the model that reads retained attachments: its own when HINDSIGHT_API_VLM_* names one,
+// without the fallbacks of retain's chain, else retain itself.
+func Vision(c *config.Config, retain *llm.Provider, clk clock.Clock, rec llm.Recorder) (*llm.Provider, error) {
+	if !ownVision(&c.Static) {
+		return retain, nil
+	}
+	permits, err := llm.SharedPermits(&c.Static)
+	if err != nil {
+		return nil, err
+	}
+	m := vision(c)
+	m.env = "HINDSIGHT_API_VLM_"
+	return m.provider(permits, clk, rec)
+}
+
 func or(v, fallback *string) *string {
 	if v != nil && *v != "" {
 		return v
@@ -193,5 +267,6 @@ func RefreshOverride(s *config.StaticConfig) bool {
 		s.MentalModelRefreshLLMBaseURL != nil || s.MentalModelRefreshLLMMaxConcurrent != nil || s.MentalModelRefreshLLMMaxRetries != nil ||
 		s.MentalModelRefreshLLMInitialBackoff != nil || s.MentalModelRefreshLLMMaxBackoff != nil || s.MentalModelRefreshLLMTimeout != nil ||
 		s.MentalModelRefreshLLMReasoningEffort != nil || s.MentalModelRefreshLLMCacheAffinity != nil ||
+		len(s.MentalModelRefreshLLMMembers) > 0 || s.MentalModelRefreshLLMStrategy != nil ||
 		!slices.Contains([]string{"", "null", "{}", "[]"}, string(bytes.TrimSpace(s.MentalModelRefreshLLMExtraBody)))
 }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel xml:base="https://example.com/feed/">
+<title>
+  The feed
+</title><link>https://example.com</link><description>About &lt;b&gt;things&lt;/b&gt;</description>
+<item><title>First</title><pubDate>Mon, 05 Jan 2026 10:00:00 GMT</pubDate>
+<description>&lt;p&gt;Hello &lt;a href="post/1"&gt;there&lt;/a&gt;&lt;/p&gt;</description>
+<content:encoded><![CDATA[<h2>Body</h2><p>Text <img src="/a.png"></p>]]></content:encoded></item>
+<item><title>Second</title><description>plain &amp;amp; simple</description></item>
+<item><description>No title</description></item>
+</channel></rss>

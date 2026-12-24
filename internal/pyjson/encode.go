@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -40,46 +41,58 @@ func Dumps(v any, o Options) (string, error) {
 	if o.Separators != nil {
 		e.item, e.key = o.Separators[0], o.Separators[1]
 	}
-	if err := e.value(v, 0); err != nil {
+	buf := buffers.Get().(*[]byte)
+	e.b = (*buf)[:0]
+	err := e.value(v, 0)
+	out := string(e.b)
+	if cap(e.b) <= maxBuffer {
+		*buf = e.b
+		buffers.Put(buf)
+	}
+	if err != nil {
 		return "", err
 	}
-	return e.b.String(), nil
+	return out, nil
 }
 
 type encoder struct {
 	o         Options
 	item, key string
-	b         strings.Builder
+	b         []byte
 }
+
+const maxBuffer = 1 << 20
+
+var buffers = sync.Pool{New: func() any { return new([]byte) }}
 
 func (e *encoder) value(v any, level int) error {
 	switch x := v.(type) {
 	case nil:
-		e.b.WriteString("null")
+		e.b = append(e.b, "null"...)
 	case string:
 		return e.str(x)
 	case bool:
-		e.b.WriteString(strconv.FormatBool(x))
+		e.b = strconv.AppendBool(e.b, x)
 	case int:
-		e.b.WriteString(strconv.Itoa(x))
+		e.b = strconv.AppendInt(e.b, int64(x), 10)
 	case int64:
-		e.b.WriteString(strconv.FormatInt(x, 10))
+		e.b = strconv.AppendInt(e.b, x, 10)
 	case float64:
-		e.b.WriteString(floatRepr(x))
+		e.b = append(e.b, floatRepr(x)...)
 	case *big.Int:
 		if x == nil {
-			e.b.WriteString("null")
+			e.b = append(e.b, "null"...)
 		} else {
-			e.b.WriteString(x.String())
+			e.b = append(e.b, x.String()...)
 		}
 	case []any:
 		return e.list(len(x), func(i int) any { return x[i] }, level)
 	case *OrderedMap:
 		if x == nil {
-			e.b.WriteString("null")
+			e.b = append(e.b, "null"...)
 			return nil
 		}
-		return e.dict(x.keys, func(k string) any { return x.vals[k] }, level)
+		return e.ordered(x, level)
 	default:
 		return e.reflected(v, level)
 	}
@@ -91,20 +104,20 @@ func (e *encoder) reflected(v any, level int) error {
 	switch rv.Kind() {
 	case reflect.Pointer:
 		if rv.IsNil() {
-			e.b.WriteString("null")
+			e.b = append(e.b, "null"...)
 			return nil
 		}
 		return e.value(rv.Elem().Interface(), level)
 	case reflect.String:
 		return e.str(rv.String())
 	case reflect.Bool:
-		e.b.WriteString(strconv.FormatBool(rv.Bool()))
+		e.b = strconv.AppendBool(e.b, rv.Bool())
 	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
-		e.b.WriteString(strconv.FormatInt(rv.Int(), 10))
+		e.b = strconv.AppendInt(e.b, rv.Int(), 10)
 	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64, reflect.Uintptr:
-		e.b.WriteString(strconv.FormatUint(rv.Uint(), 10))
+		e.b = strconv.AppendUint(e.b, rv.Uint(), 10)
 	case reflect.Float32, reflect.Float64:
-		e.b.WriteString(floatRepr(rv.Float()))
+		e.b = append(e.b, floatRepr(rv.Float())...)
 	case reflect.Slice:
 		if rv.Type().Elem().Kind() == reflect.Uint8 {
 			return e.fallback(v)
@@ -157,32 +170,32 @@ func pyTypeName(v any) string {
 }
 
 func (e *encoder) open(c byte, level int) (string, int) {
-	e.b.WriteByte(c)
+	e.b = append(e.b, c)
 	if e.o.Indent == nil {
 		return "", level
 	}
 	level++
 	nl := "\n" + strings.Repeat(*e.o.Indent, level)
-	e.b.WriteString(nl)
+	e.b = append(e.b, nl...)
 	return nl, level
 }
 
 func (e *encoder) close(c byte, level int) {
 	if e.o.Indent != nil {
-		e.b.WriteString("\n" + strings.Repeat(*e.o.Indent, level-1))
+		e.b = append(e.b, "\n"+strings.Repeat(*e.o.Indent, level-1)...)
 	}
-	e.b.WriteByte(c)
+	e.b = append(e.b, c)
 }
 
 func (e *encoder) list(n int, at func(int) any, level int) error {
 	if n == 0 {
-		e.b.WriteString("[]")
+		e.b = append(e.b, "[]"...)
 		return nil
 	}
 	nl, level := e.open('[', level)
 	for i := range n {
 		if i > 0 {
-			e.b.WriteString(e.item + nl)
+			e.b = append(append(e.b, e.item...), nl...)
 		}
 		if err := e.value(at(i), level); err != nil {
 			return err
@@ -194,22 +207,38 @@ func (e *encoder) list(n int, at func(int) any, level int) error {
 
 func (e *encoder) dict(keys []string, get func(string) any, level int) error {
 	if len(keys) == 0 {
-		e.b.WriteString("{}")
+		e.b = append(e.b, "{}"...)
 		return nil
 	}
 	if e.o.SortKeys {
 		keys = slices.Sorted(slices.Values(keys))
 	}
+	return e.entries(len(keys), func(i int) (string, any) { return keys[i], get(keys[i]) }, level)
+}
+
+func (e *encoder) ordered(m *OrderedMap, level int) error {
+	if len(m.keys) == 0 {
+		e.b = append(e.b, "{}"...)
+		return nil
+	}
+	if e.o.SortKeys {
+		return e.dict(m.keys, func(k string) any { v, _ := m.Get(k); return v }, level)
+	}
+	return e.entries(len(m.keys), func(i int) (string, any) { return m.keys[i], m.vals[i] }, level)
+}
+
+func (e *encoder) entries(n int, at func(int) (string, any), level int) error {
 	nl, level := e.open('{', level)
-	for i, k := range keys {
+	for i := range n {
+		k, v := at(i)
 		if i > 0 {
-			e.b.WriteString(e.item + nl)
+			e.b = append(append(e.b, e.item...), nl...)
 		}
 		if err := e.str(k); err != nil {
 			return err
 		}
-		e.b.WriteString(e.key)
-		if err := e.value(get(k), level); err != nil {
+		e.b = append(e.b, e.key...)
+		if err := e.value(v, level); err != nil {
 			return err
 		}
 	}
@@ -220,21 +249,21 @@ func (e *encoder) dict(keys []string, get func(string) any, level int) error {
 const hexDigits = "0123456789abcdef"
 
 func (e *encoder) u4(c rune) {
-	e.b.WriteString(`\u`)
+	e.b = append(e.b, `\u`...)
 	for shift := 12; shift >= 0; shift -= 4 {
-		e.b.WriteByte(hexDigits[c>>shift&0xf])
+		e.b = append(e.b, hexDigits[c>>shift&0xf])
 	}
 }
 
 func (e *encoder) str(s string) error {
-	e.b.WriteByte('"')
+	e.b = append(e.b, '"')
 	for i := 0; i < len(s); {
 		plain := i
 		for plain < len(s) && s[plain] >= 0x20 && s[plain] <= 0x7e && s[plain] != '"' && s[plain] != '\\' {
 			plain++
 		}
 		if plain > i {
-			e.b.WriteString(s[i:plain])
+			e.b = append(e.b, s[i:plain]...)
 			i = plain
 			continue
 		}
@@ -244,23 +273,23 @@ func (e *encoder) str(s string) error {
 		}
 		switch {
 		case c == '"':
-			e.b.WriteString(`\"`)
+			e.b = append(e.b, `\"`...)
 		case c == '\\':
-			e.b.WriteString(`\\`)
+			e.b = append(e.b, `\\`...)
 		case c == '\n':
-			e.b.WriteString(`\n`)
+			e.b = append(e.b, `\n`...)
 		case c == '\r':
-			e.b.WriteString(`\r`)
+			e.b = append(e.b, `\r`...)
 		case c == '\t':
-			e.b.WriteString(`\t`)
+			e.b = append(e.b, `\t`...)
 		case c == '\b':
-			e.b.WriteString(`\b`)
+			e.b = append(e.b, `\b`...)
 		case c == '\f':
-			e.b.WriteString(`\f`)
+			e.b = append(e.b, `\f`...)
 		case c < 0x20:
 			e.u4(c)
 		case c <= 0x7e || !e.o.EnsureASCII:
-			e.b.WriteString(s[i : i+n])
+			e.b = append(e.b, s[i:i+n]...)
 		case c >= 0x10000:
 			c -= 0x10000
 			e.u4(0xd800 | c>>10)
@@ -270,7 +299,7 @@ func (e *encoder) str(s string) error {
 		}
 		i += n
 	}
-	e.b.WriteByte('"')
+	e.b = append(e.b, '"')
 	return nil
 }
 

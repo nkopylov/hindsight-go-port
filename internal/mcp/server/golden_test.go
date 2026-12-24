@@ -11,7 +11,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/version"
 )
 
-const goldenDir = "../../../testdata/mcp/kb-off"
+const goldenDir = "../../../testdata/mcp"
 
 // sseMessage is the data line of a one-event SSE body.
 func sseMessage(t *testing.T, body []byte) []byte {
@@ -25,18 +25,22 @@ func sseMessage(t *testing.T, body []byte) []byte {
 	return nil
 }
 
-// TestWireGolden: initialize and tools/list on the three endpoints, in the three captured
+// TestWireGolden: initialize and tools/list on the three endpoints, in the captured
 // profiles, are the captured JSON-RPC messages byte for byte.
 func TestWireGolden(t *testing.T) {
 	instructions := "  Всегда сначала recall — then retain.\n"
 	enabled := []string{"recall", "retain", "", "search_knowledge_base", "list_banks", "no_such_tool"}
+	withKnowledge := append(enabled[:len(enabled):len(enabled)], "search_knowledge_bank", "list_knowledge_banks")
 	profiles := []struct {
 		dir string
 		set func(*Options)
 	}{
-		{"", func(*Options) {}},
-		{"instructions", func(o *Options) { o.Catalog.Instructions = &instructions }},
-		{"enabled-tools", func(o *Options) { o.Catalog.EnabledTools = &enabled }},
+		{"prod", func(*Options) {}},
+		{"prod/instructions", func(o *Options) { o.Catalog.Instructions = &instructions }},
+		{"prod/enabled-tools", func(o *Options) { o.Catalog.EnabledTools = &withKnowledge }},
+		{"kb-off", func(o *Options) { o.KnowledgeOff = true }},
+		{"kb-off/instructions", func(o *Options) { o.KnowledgeOff, o.Catalog.Instructions = true, &instructions }},
+		{"kb-off/enabled-tools", func(o *Options) { o.KnowledgeOff, o.Catalog.EnabledTools = true, &enabled }},
 	}
 	endpoints := map[string]string{"multi": "/mcp/", "single": "/mcp/b1/", "kb": "/mcp/kb/k1/"}
 	for _, p := range profiles {

@@ -1,0 +1,59 @@
+{
+ "args": {
+  "env": {
+   "HINDSIGHT_API_LLM_PROVIDER": "bedrock",
+   "HINDSIGHT_API_LLM_BASE_URL": "{url}",
+   "AWS_ACCESS_KEY_ID": "id",
+   "AWS_SECRET_ACCESS_KEY": "secret",
+   "AWS_REGION": "eu-central-1"
+  },
+  "verify": true,
+  "replies": [
+   {
+    "status": 401,
+    "body": {
+     "message": "bad key"
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": null,
+  "usage": null,
+  "error": {
+   "class": "RuntimeError",
+   "message": "Failed to verify LiteLLM connection: litellm.AuthenticationError: BedrockException - {\"message\": \"bad key\"}",
+   "transient": false,
+   "status": null
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/model/us.amazon.nova-2-lite-v1%3A0/converse",
+    "headers": {
+     "authorization": "AWS4-HMAC-SHA256 Credential=id/{date}/eu-central-1/bedrock/aws4_request, SignedHeaders=content-type;host;x-amz-date, Signature={signature}",
+     "content-type": "application/json",
+     "x-amz-date": "{date}"
+    },
+    "body": {
+     "inferenceConfig": {
+      "temperature": 0.0,
+      "maxTokens": 50
+     },
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "text": "test"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "sleeps": [],
+  "records": []
+ }
+}

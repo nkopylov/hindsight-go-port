@@ -30,9 +30,6 @@ type Field struct {
 	Credential   bool
 }
 
-// ForcedOff are the feature flags the port keeps false whatever the environment says (DV-04).
-var ForcedOff = []string{"enable_kb", "enable_file_upload_api", "enable_document_export_api", "enable_document_import_api"}
-
 // Error is an invalid configuration, rejected at startup with the original message.
 type Error struct{ Msg string }
 
@@ -46,21 +43,27 @@ func (e *UnsupportedError) Error() string { return "unsupported configuration: "
 // FromOS loads the configuration from the process environment.
 func FromOS() (*Config, error) { return Load(os.Environ()) }
 
-// Load parses environ (KEY=value entries, the last duplicate wins), validates it, forces the
-// ForcedOff flags to false and refuses settings the port does not support.
+// Load parses environ (KEY=value entries, the last duplicate wins), validates it and refuses settings the port does
+// not support.
 func Load(environ []string) (*Config, error) {
 	c, err := Parse(environ)
 	if err != nil {
 		return nil, err
 	}
-	c.forceOff()
 	if err := checkSupported(c, environ); err != nil {
 		return nil, err
+	}
+	passage, err := EmbeddingsSide(environ, PassageSide)
+	if err != nil {
+		return nil, err
+	}
+	if passage != nil {
+		c.Static.useEmbeddingsOf(passage)
 	}
 	return c, nil
 }
 
-// Parse is Load without the port-specific steps (forced flags, refusals).
+// Parse is Load without the port-specific refusals.
 func Parse(environ []string) (*Config, error) {
 	p := newParser(environ)
 	c := &Config{}
@@ -72,23 +75,22 @@ func Parse(environ []string) (*Config, error) {
 		return nil, p.err
 	}
 	p.sizeReflectBudget(c)
+	for _, side := range []string{QuerySide, PassageSide, KBTextSide} {
+		if _, err := EmbeddingsSide(environ, side); err != nil {
+			return nil, err
+		}
+	}
 	if err := c.validate(); err != nil {
 		return nil, err
 	}
 	return c, nil
 }
 
-func (c *Config) forceOff() {
-	c.Static.EnableKB = false
-	c.Static.EnableFileUploadAPI = false
-	c.Static.EnableDocumentExportAPI = false
-	c.Static.EnableDocumentImportAPI = false
-}
-
 type parser struct {
 	vars map[string]string
 	read map[string]bool // the names looked up
 	pre  prelude
+	side string // the prefix whose variables win over HINDSIGHT_API_EMBEDDINGS_
 	err  error
 }
 

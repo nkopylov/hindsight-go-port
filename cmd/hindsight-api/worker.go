@@ -22,14 +22,17 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pg0"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
+	"github.com/nkopylov/hindsight-go-port/internal/filestore"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/errmap"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/handlers"
+	"github.com/nkopylov/hindsight-go-port/internal/llm/agentcli"
+	"github.com/nkopylov/hindsight-go-port/internal/llm/providers"
 	"github.com/nkopylov/hindsight-go-port/internal/llmtrace"
 	"github.com/nkopylov/hindsight-go-port/internal/maintenance"
 	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
-	retainruntime "github.com/nkopylov/hindsight-go-port/internal/retain/runtime"
+	"github.com/nkopylov/hindsight-go-port/internal/tracing"
 	"github.com/nkopylov/hindsight-go-port/internal/version"
 )
 
@@ -179,6 +182,11 @@ type signalWatch struct {
 	backstop  *time.Timer
 }
 
+func exitNow(code int) {
+	agentcli.Kill()
+	os.Exit(code)
+}
+
 func watchSignals(sigs <-chan os.Signal, stdout io.Writer, hardLimit time.Duration, exit func(int), force func()) *signalWatch {
 	s := &signalWatch{requested: make(chan struct{}), done: make(chan struct{})}
 	go func() {
@@ -264,7 +272,7 @@ func runWorker(args, environ []string, stdout, stderr io.Writer) int {
 		_, _ = fmt.Fprintf(stderr, "hindsight-api worker: error: %v\n", err)
 		return 2
 	}
-	slog.SetDefault(slog.New(slog.NewTextHandler(stderr, &slog.HandlerOptions{Level: slogLevel(cfg.Static.LogLevel)})))
+	setLogger(environ, slogLevel(cfg.Static.LogLevel), stderr)
 	warnIgnored(environ)
 	filterCfg := cfg.Static
 	filterCfg.WorkerEnabled = true
@@ -300,7 +308,8 @@ func runWorker(args, environ []string, stdout, stderr io.Writer) int {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return 1
 	}
-	if err := checkModels(cfg, allow); err != nil {
+	_, err = filestore.Check(&cfg.Static, environ)
+	if err := errors.Join(append(checkModels(cfg, allow), err)...); err != nil {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return exitStartup
 	}
@@ -312,7 +321,7 @@ func runWorker(args, environ []string, stdout, stderr io.Writer) int {
 	sigs := make(chan os.Signal, 2)
 	signal.Notify(sigs, syscall.SIGINT, syscall.SIGTERM)
 	defer signal.Stop(sigs)
-	watch := watchSignals(sigs, stdout, workerHardExit, os.Exit, func() {
+	watch := watchSignals(sigs, stdout, workerHardExit, exitNow, func() {
 		pgMu.Lock()
 		defer pgMu.Unlock()
 		stopPg0(pg)
@@ -329,6 +338,10 @@ func runWorker(args, environ []string, stdout, stderr io.Writer) int {
 	}()
 
 	cfg.Static.RunMigrationsOnStartup = false
+	reg := metrics.NewWith(metrics.FromConfig(metrics.ServiceWorker, &cfg.Static))
+	getenv := func(name string) string { return lastValue(environ, name) }
+	tracing.Init(&cfg.Static, "hindsight-worker", getenv, clk)
+	defer tracing.Shutdown()
 	eng, emb, ce, started0, err := startEngine(ctx, cfg, environ, auth, clk)
 	if err != nil {
 		slog.Error("Worker startup failed", "error", err)
@@ -350,14 +363,16 @@ func runWorker(args, environ []string, stdout, stderr io.Writer) int {
 			closeWithin(eng.Close, workerEngineClose, workerCloseGrace)
 		}
 	}()
+	defer measureEngine(ctx, eng, reg)()
 	probeTrace := llmtrace.NewRecorder(&cfg.Static, func() *pool.Pool { return eng.Pool }, eng.Names, clk)
-	if err := retainruntime.VerifyStartupLLM(ctx, eng, clk, probeTrace); err != nil {
-		slog.Warn(fmt.Sprintf("LLM connection verification skipped: %v", err))
-	}
+	defer agentcli.Shutdown()
+	providers.VerifyStartup(ctx, cfg, clk, probeTrace)
+	metrics.SetDefault(reg) // after the check call, which the original's worker does not count
 	_, _ = fmt.Fprintf(stdout, "Database connected: %s\n", cfg.Static.DatabaseURL)
 	_, _ = fmt.Fprintf(stdout, "No tenant extension configured, using schema: %s\n", cfg.Static.DatabaseSchema)
 
-	srv, err := handlers.New(handlers.Deps{Engine: eng, Config: cfg, Metrics: metrics.New(), Started: started, Embeddings: emb, Reranker: ce})
+	srv, err := handlers.New(handlers.Deps{Engine: eng, Config: cfg, Metrics: reg, Started: started, Embeddings: emb, Reranker: ce,
+		NewKnowledge: newKnowledge(eng, environ, emb)})
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return exitStartup
@@ -373,7 +388,7 @@ func runWorker(args, environ []string, stdout, stderr io.Writer) int {
 	maint.Archives = srv.Banks()
 	maint.Start(ctx)
 
-	app := &workerApp{workerID: workerID, state: poller, started: started, health: eng.HealthCheck, metrics: metrics.New()}
+	app := &workerApp{workerID: workerID, state: poller, started: started, health: eng.HealthCheck, metrics: reg}
 	addr := net.JoinHostPort(o.httpHost, strconv.Itoa(o.httpPort))
 	ln, err := net.Listen("tcp", addr)
 	if err != nil {
@@ -417,6 +432,7 @@ func runWorker(args, environ []string, stdout, stderr io.Writer) int {
 	srv.Drain()
 	engClosed = true
 	closeWithin(eng.Close, workerEngineClose, workerCloseGrace)
+	tracing.Shutdown()
 	_, _ = fmt.Fprintln(stdout, "Worker shutdown complete")
 	return 0
 }

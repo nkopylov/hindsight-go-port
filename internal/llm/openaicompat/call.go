@@ -70,12 +70,12 @@ func exponential(attempt int, initial, maxBackoff float64) float64 {
 	return math.Min(initial*math.Ldexp(1, attempt), maxBackoff)
 }
 
-func (l *LLM) endpoint() string {
+func (l *LLM) endpoint(path string) string {
 	base := cmp.Or(l.baseURL, os.Getenv("OPENAI_BASE_URL"), "https://api.openai.com/v1")
 	if !strings.HasSuffix(base, "/") {
 		base += "/"
 	}
-	u := base + "chat/completions"
+	u := base + path
 	if len(l.query) > 0 {
 		q := make([]string, len(l.query))
 		for i, kv := range l.query {
@@ -121,41 +121,81 @@ func (l *LLM) attempt(ctx context.Context, p llm.CallParams, name string, attemp
 }
 
 func (l *LLM) post(ctx context.Context, req request, payload []byte) (any, error) {
-	hr, err := http.NewRequestWithContext(ctx, http.MethodPost, l.endpoint(), bytes.NewReader(payload))
+	if l.login != nil {
+		return l.askPlan(ctx, req, payload)
+	}
+	token := l.opts.APIKey
+	if l.Token != nil {
+		token = l.Token()
+	}
+	return l.send(ctx, req, payload, token, func(resp *http.Response) (any, error) {
+		data, err := io.ReadAll(resp.Body)
+		if err != nil {
+			return nil, transportFailure(err)
+		}
+		v, err := pyjson.Loads(data)
+		if err != nil {
+			return nil, classed(err)
+		}
+		return v, nil
+	})
+}
+
+// send posts payload; read reads a successful answer.
+func (l *LLM) send(ctx context.Context, req request, payload []byte, token string, read func(*http.Response) (any, error)) (any, error) {
+	hr, err := l.newRequest(ctx, http.MethodPost, req.path, "application/json", token, payload)
 	if err != nil {
 		return nil, err
-	}
-	hr.Header.Set("Accept", "application/json")
-	hr.Header.Set("Content-Type", "application/json")
-	hr.Header.Set("Authorization", "Bearer "+l.opts.APIKey)
-	for _, h := range l.headers {
-		hr.Header.Set(h[0], h[1])
 	}
 	for _, h := range req.headers {
 		hr.Header.Set(h[0], h[1])
 	}
 	resp, err := l.client().Do(hr)
-	var data []byte
-	if err == nil {
-		data, err = io.ReadAll(resp.Body)
-		_ = resp.Body.Close()
-	}
 	if err != nil {
-		var ne net.Error
-		if errors.As(err, &ne) && ne.Timeout() {
-			return nil, &llm.TransportError{Class: "APITimeoutError", Msg: "Request timed out.", Err: err}
-		}
-		return nil, &llm.TransportError{Class: "APIConnectionError", Msg: "Connection error.", Err: err}
+		return nil, transportFailure(err)
+	}
+	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode >= 400 {
+		data, err := io.ReadAll(resp.Body)
+		return nil, failure(resp, data, err)
+	}
+	return read(resp)
+}
+
+func (l *LLM) newRequest(ctx context.Context, method, path, contentType, token string, payload []byte) (*http.Request, error) {
+	hr, err := http.NewRequestWithContext(ctx, method, l.endpoint(path), bytes.NewReader(payload))
+	if err != nil {
+		return nil, err
+	}
+	hr.Header.Set("Accept", "application/json")
+	if contentType != "" {
+		hr.Header.Set("Content-Type", contentType)
+	}
+	hr.Header.Set("Authorization", "Bearer "+token)
+	for _, h := range l.headers {
+		hr.Header.Set(h[0], h[1])
+	}
+	return hr, nil
+}
+
+// failure is the SDK's error of an exchange; err is what sending the request or reading the answer gave.
+func failure(resp *http.Response, data []byte, err error) error {
+	if err != nil {
+		return transportFailure(err)
 	}
 	if resp.StatusCode >= 400 {
 		api, se := newAPIStatus(resp.StatusCode, resp.Header, data)
-		return nil, &statusFailure{api: api, err: se}
+		return &statusFailure{api: api, err: se}
 	}
-	v, err := pyjson.Loads(data)
-	if err != nil {
-		return nil, classed(err)
+	return nil
+}
+
+func transportFailure(err error) error {
+	var ne net.Error
+	if errors.As(err, &ne) && ne.Timeout() {
+		return &llm.TransportError{Class: "APITimeoutError", Msg: "Request timed out.", Err: err}
 	}
-	return v, nil
+	return &llm.TransportError{Class: "APIConnectionError", Msg: "Connection error.", Err: err}
 }
 
 // Call runs one request with up to MaxRetries retries: transport failures and retryable empty
@@ -167,7 +207,20 @@ func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 		return l.callOllama(ctx, p)
 	}
 	start := clock.MonoNow()
-	req := l.buildRequest(ctx, p)
+	responses := l.opts.Provider == responsesProvider || l.login != nil
+	var req request
+	var traced []llm.Message
+	if responses {
+		req = l.responsesRequest(ctx, p)
+		traced = bodyMessages(req.body, "input")
+		p.Messages = traced
+	} else {
+		req = l.buildRequest(ctx, p)
+		traced = bodyMessages(req.body, "messages")
+	}
+	if l.login != nil {
+		req.body = planBody(req.body)
+	}
 	text, err := pyjson.Dumps(req.body, pyjson.Options{Separators: &[2]string{",", ":"}})
 	if err != nil {
 		return llm.Result{}, err
@@ -204,7 +257,7 @@ func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 				if qd := l.quotaDefer(sf.api, p.Scope, p.MaxBackoff); qd != nil {
 					return llm.Result{}, qd
 				}
-				if sf.api.code == 400 && p.ResponseFormat != nil {
+				if sf.api.code == 400 && p.ResponseFormat != nil && !responses {
 					if result := toolUseFailed(p.ResponseFormat, sf.api.body); result != nil {
 						return l.recovered(ctx, p, result, start)
 					}
@@ -224,9 +277,21 @@ func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 		}
 
 		usage := visibleUsage(resp)
+		if responses {
+			usage = responsesUsage(resp)
+		}
 		stash = &usage
 		llm.SetResponseUsage(ctx, usage)
-		content, choice, err := l.content(resp, p.Scope, p.ResponseFormat)
+		var content, finish string
+		complete := true
+		if responses {
+			content, finish, err = responsesReply(resp)
+		} else {
+			var choice any
+			content, choice, err = l.content(resp, p.Scope, p.ResponseFormat)
+			finish = finishReasonText(choice)
+			complete = slices.Contains(completedFinishReasons, finish)
+		}
 		if err != nil {
 			var re *llm.ResponseError
 			if errors.As(err, &re) {
@@ -246,8 +311,7 @@ func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 		if p.ResponseFormat == nil {
 			result = stripReasoningTags(content)
 		} else {
-			fr, _ := get(choice, "finish_reason").(string)
-			result, err = ParseJSONReply(stripReasoningTags(content), p, slices.Contains(completedFinishReasons, fr))
+			result, err = ParseJSONReply(stripReasoningTags(content), p, complete)
 			if isDecodeError(err) {
 				lastErr = err
 				if last {
@@ -264,8 +328,8 @@ func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 			}
 		}
 		l.record(ctx, llm.CallRecord{
-			Scope: p.Scope, Messages: bodyMessages(req.body), ResponseContent: spanText(result), Usage: usage,
-			Duration: clock.Since(start), FinishReason: finishReasonText(choice),
+			Scope: p.Scope, Messages: traced, ResponseContent: spanText(result), Usage: usage,
+			Duration: clock.Since(start), FinishReason: finish, ServedBy: servedBy(resp),
 		})
 		return llm.Result{Content: result, Usage: usage}, nil
 	}
@@ -295,21 +359,23 @@ func (l *LLM) recordRetried(ctx context.Context, p llm.CallParams, err error, st
 }
 
 func (l *LLM) record(ctx context.Context, r llm.CallRecord) {
+	r.Provider, r.Model = l.opts.Provider, l.opts.Model
+	r.Measure(ctx)
 	if l.Recorder == nil {
 		return
 	}
-	r.Provider, r.Model = l.opts.Provider, l.opts.Model
 	l.Recorder.RecordLLMCall(ctx, r)
 }
 
-func bodyMessages(body *pyjson.OrderedMap) []llm.Message {
-	v, _ := body.Get("messages")
+func bodyMessages(body *pyjson.OrderedMap, key string) []llm.Message {
+	v, _ := body.Get(key)
 	list, _ := v.([]any)
 	out := make([]llm.Message, len(list))
 	for i, m := range list {
 		role, _ := get(m, "role").(string)
 		content, _ := get(m, "content").(string)
-		out[i] = llm.Message{Role: role, Content: content}
+		parts, _ := get(m, "content").([]any)
+		out[i] = llm.Message{Role: role, Content: content, Parts: parts}
 	}
 	return out
 }
