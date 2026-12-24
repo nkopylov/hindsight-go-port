@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 2026-12-24, with v0.11.0. This is an order of work, not a promise: there are no dates, and it changes when
+Updated 2026-12-24, with v0.12.0. This is an order of work, not a promise: there are no dates, and it changes when
 users ask for something else.
 
 **The goal is that a Hindsight user can switch to this port without giving anything up.** The port uses the same
@@ -73,18 +73,21 @@ behaviour inside and takes the same settings.
       ([how](docs/getting-started.md#rights-by-tags)). Hindsight has the checks for this but no ready extension, so the setting
       is the port's own.
 
-## 0.13.0: your own code, decision model, cloud details (in progress)
+## 0.13.0: your own code, the decision model, cloud sign-ins (in progress)
 
-- [x] Your own Go code compiled into the server: sign-in, checks of operations, model choice, memory defense, routes and MCP
-      tools ([how](docs/plugins.md)), with a skill for coding agents that ports a Python class.
-- [ ] The decision model of Hindsight 1.4, which ranks memories and saves calls to the chat model.
-- [x] A read replica for recall, database password rotation, Entra sign-in for Azure, workload identity for Anthropic, prompt
-      caching for Gemini.
+- [x] Plugins in Go that you compile into your own server with one command, for every place where Hindsight takes a Python
+      class: sign-in, the choice of the model, memory defense, checks of operations, HTTP routes and MCP tools
+      ([how](docs/plugins.md)).
+- [x] A skill for coding agents that rewrites a Python extension as a plugin, moves its tests and compares both.
+- [ ] The decision model, with the reranker `typesafe`.
+- [x] A read replica for recall, a database password that changes while the server runs, sign-in with Azure Entra and
+      Anthropic workload identity, and prompt caching for Gemini.
 
 ## When someone asks
 
-The port and the Python server side by side on one database, `llamacpp`, Hindsight's default embedder
-for knowledge banks (EmbeddingGemma 2) inside the server, other Postgres extensions, vector indexes on demand, HEIC and AVIF pictures, and Windows.
+The port and the Python server side by side on one database, `llamacpp`, Hindsight's default embedder for knowledge banks
+(EmbeddingGemma 2) inside the server, other Postgres extensions, vector indexes on demand, HEIC and AVIF pictures, and
+Windows.
 
 ## Not planned
 

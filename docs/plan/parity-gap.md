@@ -1,6 +1,6 @@
 # What is left to full parity
 
-**Where it stands on 2026-12-24, with v0.11.0.** Tiers 0, 1 and 2 of the recommendation below are done, and from tier 3 the Batch
+**Where it stands on 2026-12-24, with v0.12.0.** Tiers 0, 1 and 2 of the recommendation below are done, and from tier 3 the Batch
 API, the subscriptions, S3, Google Cloud Storage and Azure, knowledge banks with audio and video, and Hindsight's three ready extensions. Every HTTP route of
 Hindsight 1.4.1 is there except the 5 that Hindsight itself has removed, and 14 of 15 task types run. What is left:
 
@@ -83,7 +83,7 @@ done here before, low means a dependency or a quality question is open.
 | Chinese date rules | 1,845 | only for the optional `dateparser` analyzer; the default one reads Chinese already | 3–4 | medium |
 | Schemas older than 1.3.0 | 121 migrations | refused; running Hindsight 1.3.x once is the way round | 4–8 | medium |
 | Oracle | 4,385 / 13 / 127 | everything | 25–40 | low |
-| Custom extensions, validators | 3,923 / 21 / 285 | Python classes cannot be loaded by Go; `bank-llm-routing` (DV-81), `static-keys-tenant` (DV-82) and `supabase-tenant` (DV-83) are built in since 0.11.0; the tag scopes of a validator are a setting of the port (DV-84) | 10+ for a new mechanism | low |
+| Custom extensions, validators | 3,923 / 21 / 285 | Python classes cannot be loaded by Go; `bank-llm-routing` (DV-81), `static-keys-tenant` (DV-82) and `supabase-tenant` (DV-83) are built in since 0.11.0; the tag scopes of a validator are a setting of the port since 0.12.0 (DV-84) | 10+ for a new mechanism | low |
 
 **The missing task type** is `vector_index_maintenance` (lazy indexes). At v0.3.1, of the 150 upstream routes 115 are served, 24 are deferred, 6 are answered
 as switched off and 5 are gone upstream too.
