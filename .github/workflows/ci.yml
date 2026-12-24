@@ -113,6 +113,8 @@ jobs:
           go-version-file: go.mod
       - name: deviations table (docs/deviations.md)
         run: go run ./tools/devcheck
+      - name: file names that Go modules allow (Windows refuses nul.txt, so the module proxy does too)
+        run: "! git ls-files | grep -iE '(^|/)(con|prn|aux|nul|com[0-9]|lpt[0-9])(\\.[^/]*)?(/|$)'"
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"

@@ -8,12 +8,12 @@
     "source": "github",
     "id": "1501250938"
   },
-  "version": "0.10.0",
+  "version": "0.10.1",
   "websiteUrl": "https://github.com/nkopylov/hindsight-go-port#quick-start",
   "packages": [
     {
       "registryType": "oci",
-      "identifier": "ghcr.io/nkopylov/hindsight-go-port:0.10.0",
+      "identifier": "ghcr.io/nkopylov/hindsight-go-port:0.10.1",
       "runtimeHint": "docker",
       "runtimeArguments": [
         {
