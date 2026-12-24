@@ -210,7 +210,7 @@ or the role of the container or machine. A Bedrock API key works too, as `HINDSI
 
 **Gemini and Vertex AI keep the long system prompts in the provider's prompt cache**, which makes repeated calls cheaper;
 the provider also charges for storing them. Prompts too short to be cached are sent as usual, and so are all when the
-cache fails. `HINDSIGHT_API_LLM_PROMPT_CACHE_ENABLED=false` switches it off.
+cache fails or the model has no such cache. Gemini 4 has only its own automatic one. `HINDSIGHT_API_LLM_PROMPT_CACHE_ENABLED=false` switches it off.
 
 ### Sign in without an API key
 

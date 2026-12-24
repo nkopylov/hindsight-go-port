@@ -132,6 +132,13 @@ func TestFailedCreationIsRemembered(t *testing.T) {
 	if e := l.cache.entries["S"]; len(s.creates) != 1 || time.Until(e.until) < 45*time.Minute {
 		t.Errorf("too small: %d creations, next in %v", len(s.creates), time.Until(e.until))
 	}
+	s.create = func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNotFound) }
+	callOnce(t, l, "S1", true)
+	if e := l.cache.entries["S1"]; time.Until(e.until) < 45*time.Minute {
+		t.Errorf("a model without this cache: next in %v", time.Until(e.until))
+	}
+	s.creates = s.creates[:1]
+	delete(l.cache.entries, "S1")
 	s.create = func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusInternalServerError) }
 	for range 3 {
 		callOnce(t, l, "S2", true)

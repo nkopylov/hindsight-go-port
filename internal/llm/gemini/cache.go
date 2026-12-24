@@ -20,7 +20,7 @@ const (
 	cacheTTL           = "3300s"
 	cacheFreshFor      = 50 * time.Minute
 	cacheCreateTimeout = 30 * time.Second
-	// A prompt too short to cache stays too short; other failures may pass.
+	// A prompt too short or a model without this cache (400, 404) stays so; other failures may pass.
 	cacheRetryAfter = time.Minute
 )
 
@@ -117,7 +117,10 @@ func (l *LLM) fillCache(ctx context.Context, e *cachedPrompt, system string) {
 		slog.DebugContext(ctx, fmt.Sprintf("Gemini does not cache this prompt (model=%s, reason=%v)", l.opts.Model, err))
 		return
 	}
-	e.until = clock.MonoNow().Add(cacheRetryAfter)
+	var refused *llm.StatusError
+	if !errors.As(err, &refused) || refused.Status != http.StatusBadRequest && refused.Status != http.StatusNotFound {
+		e.until = clock.MonoNow().Add(cacheRetryAfter)
+	}
 	slog.WarnContext(ctx, fmt.Sprintf("Gemini prompt cache could not be created (model=%s), calls go without it: %v", l.opts.Model, err))
 }
 
