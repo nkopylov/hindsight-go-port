@@ -208,6 +208,49 @@ or the role of the container or machine. A Bedrock API key works too, as `HINDSI
 `AWS_BEARER_TOKEN_BEDROCK`. `HINDSIGHT_API_LLM_BEDROCK_SERVICE_TIER` is `flex`, `priority` or `reserved`.
 [Differences from the original](migrate-from-hindsight.md#reranker-and-llm).
 
+**Gemini and Vertex AI keep the long system prompts in the provider's prompt cache**, which makes repeated calls cheaper;
+the provider also charges for storing them. Prompts too short to be cached are sent as usual, and so are all when the
+cache fails. `HINDSIGHT_API_LLM_PROMPT_CACHE_ENABLED=false` switches it off.
+
+### Sign in without an API key
+
+**Azure OpenAI and Foundry, with Microsoft Entra ID.** Write `azure-entra` where the key would be:
+
+```sh
+HINDSIGHT_API_LLM_PROVIDER=openai
+HINDSIGHT_API_LLM_BASE_URL=https://my-resource.openai.azure.com/openai/v1
+HINDSIGHT_API_LLM_MODEL=my-deployment
+HINDSIGHT_API_LLM_API_KEY=azure-entra
+```
+
+It also works in `HINDSIGHT_API_EMBEDDINGS_OPENAI_API_KEY`, `HINDSIGHT_API_RERANKER_COHERE_API_KEY` and
+`HINDSIGHT_API_FILE_PARSER_MARKITDOWN_OCR_API_KEY`. The server takes the first identity it finds:
+
+| Identity | Variables |
+|---|---|
+| Service principal | `AZURE_TENANT_ID`, `AZURE_CLIENT_ID` and `AZURE_CLIENT_SECRET`, or `AZURE_CLIENT_CERTIFICATE_PATH` (a PEM file with the certificate and its key, without a password) |
+| Workload identity (AKS) | `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_FEDERATED_TOKEN_FILE`; AKS sets them |
+| Managed identity | none; `AZURE_CLIENT_ID` for a user-assigned one |
+| Azure CLI (`az login`) | none; the program `az` must be on the `PATH`, which it is not in the images |
+
+`AZURE_TOKEN_CREDENTIALS` chooses one: `prod` (the first three), `dev` (the CLI), or a name such as
+`ManagedIdentityCredential`. The identity needs the role *Cognitive Services User* on the resource.
+
+**Anthropic, with Workload Identity Federation.** Leave `HINDSIGHT_API_LLM_API_KEY` unset. The server exchanges the
+identity token of your platform for a short-lived access token and renews it:
+
+```sh
+HINDSIGHT_API_LLM_PROVIDER=anthropic
+HINDSIGHT_API_LLM_MODEL=claude-sonnet-5-6
+ANTHROPIC_FEDERATION_RULE_ID=fdrl_...
+ANTHROPIC_ORGANIZATION_ID=...
+ANTHROPIC_SERVICE_ACCOUNT_ID=svac_...
+# for example a projected service account token of Kubernetes; the file is read again for each renewal
+ANTHROPIC_IDENTITY_TOKEN_FILE=/var/run/secrets/anthropic/token
+```
+
+Both were tested against fake servers and the vendors' own libraries, not against the live services.
+
 ### Subscriptions
 
 Eight providers use a subscription instead of an API key. Leave `HINDSIGHT_API_LLM_API_KEY` empty where the table does not
@@ -576,6 +619,47 @@ Without the key, the server uses the first of these that is set, else the manage
 *Storage Blob Data Contributor*, and *Storage Blob Delegator* for download links.
 
 Google Cloud Storage and Azure were tested against fake servers and Hindsight's own client, not against the live services.
+
+## The database
+
+### A read replica
+
+```sh
+HINDSIGHT_API_READ_DATABASE_URL=postgresql://hindsight:...@replica:5432/hindsight
+```
+
+The searches of recall, reflect and consolidation then read from the replica; everything else stays on the main database.
+`HINDSIGHT_API_READ_DB_POOL_MIN_SIZE` (5) and `..._MAX_SIZE` (100) are the size of its pool.
+
+- A replica that is behind gives older results: a memory just stored can be missing from a recall, and
+  consolidation can miss an observation it has just written.
+- There is no way back to the main database. While the replica is down, recall answers 500, and a server that is started
+  then stops with an error. `/health` looks only at the main database, so watch the replica yourself.
+
+### A password that changes
+
+Some databases want a new password every few minutes. Give the server a command that prints the current one, as a JSON
+list of the program and its arguments. No shell reads it. `{host}`, `{port}`, `{user}` and `{database}` are filled in.
+
+```sh
+HINDSIGHT_API_DATABASE_URL=postgresql://hindsight@db.example.com:5432/hindsight?sslmode=require
+# Amazon RDS and Aurora, IAM
+HINDSIGHT_GO_DATABASE_PASSWORD_COMMAND='["aws", "rds", "generate-db-auth-token", "--hostname", "{host}", "--port", "{port}", "--username", "{user}", "--region", "eu-central-1"]'
+# Google Cloud SQL, IAM
+HINDSIGHT_GO_DATABASE_PASSWORD_COMMAND='["gcloud", "sql", "generate-login-token"]'
+# Azure Database for PostgreSQL, Entra ID
+HINDSIGHT_GO_DATABASE_PASSWORD_COMMAND='["az", "account", "get-access-token", "--resource-type", "oss-rdbms", "--query", "accessToken", "--output", "tsv"]'
+# a file that something else renews
+HINDSIGHT_GO_DATABASE_PASSWORD_COMMAND='["cat", "/run/secrets/db-password"]'
+```
+
+The command may also print a whole `postgresql://` URL, which then replaces the server, user and database. An answer is
+used for one minute, and the command is asked again when the database refuses it. Open connections stay open. The setting
+covers the read replica, the worker, migrations and `hindsight-admin`. The command has 30 seconds.
+
+The small image contains no other programs, not even `cat`. Build your own with the program in it, like
+[the one with `ffmpeg`](#audio-and-video). The three cloud commands are from the vendors' documentation and were not
+tried on the live services.
 
 ## Tracing
 

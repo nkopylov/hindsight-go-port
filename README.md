@@ -60,7 +60,7 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
 
 - **Not ported:** the `llamacpp` provider (a chat model inside the
   server process); Oracle and other non-Postgres backends, and Postgres extensions other than pgvector; the LLM provider LiteLLM; the decision
-  model; Azure Entra sign-in; custom extensions (built in are one API key,
+  model; custom extensions (built in are one API key,
   [a key per user](docs/getting-started.md#a-key-per-user), [Supabase sign-in](docs/getting-started.md#sign-in-with-supabase),
   memory defense and
   [a model or key per bank](docs/getting-started.md#a-model-or-key-per-bank); the port adds
@@ -74,6 +74,10 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
   work as in Hindsight, and so do the risks: some sign in under the name of the vendor's own program, which the vendor may
   not allow ([read this first](docs/getting-started.md#subscriptions)). Claude and Codex were tried with
   real accounts, the others only against recorded requests.
+- **A database password that changes** is read from a command, not from a Python function
+  ([how](docs/getting-started.md#a-password-that-changes)).
+- **Sign-in without a key** at Azure (`azure-entra`) and Anthropic (Workload Identity Federation) was compared with the
+  requests of the vendors' own libraries, not tried on the live services.
 - **The Batch API and files in S3, Google Cloud Storage or Azure** were tested against fake services and one S3-compatible
   store (SeaweedFS), not against the live services. So was Supabase sign-in.
 - **Bedrock, Vertex AI, Fireworks and `openai-responses`** were checked against the requests the original sends, not
@@ -86,7 +90,7 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
   embeddings `onnx` and `litellm-sdk`, the rerankers `flashrank`, `onnx`, `jina-mlx`, `typesafe` and
   `litellm-sdk`.
 - **Configuration** is the original's, `.env` file included. Settings of features that are not ported have no effect:
-  the decision model, a read replica, database password rotation. The server and
+  for example the decision model. The server and
   `check-config` name the ones you have set.
   [The list](docs/migrate-from-hindsight.md#settings-that-are-ignored).
 - **Schema.** A database from Hindsight 1.3.0 to 1.3.2 is migrated on start to the schema of 1.3.3 to 1.4.1 (one

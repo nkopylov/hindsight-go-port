@@ -143,13 +143,13 @@ TEI's vectors for the default model are very close to Hindsight's too: on 7 test
 
 ### Features
 
-These are not ported: the decision model; Azure Entra sign-in; custom extensions (built in are the
+These are not ported: the decision model; custom extensions (built in are the
 API-key tenant `ApiKeyTenantExtension`, [`StaticKeysTenantExtension`](getting-started.md#a-key-per-user),
 [`SupabaseTenantExtension`](getting-started.md#sign-in-with-supabase),
 `MemoryDefenseRegexExtension` and [`BankLLMRoutingExtension`](getting-started.md#a-model-or-key-per-bank), under the
 same settings; a Python `OperationValidatorExtension` that limits keys to tags can become
 [a setting of the port](getting-started.md#rights-by-tags)); Postgres extensions other than pgvector (`VECTOR_EXTENSION`,
-`TEXT_SEARCH_EXTENSION` other than the defaults); a read replica for recall; Oracle.
+`TEXT_SEARCH_EXTENSION` other than the defaults); Oracle.
 Every HTTP route of Hindsight is there. The full list of differences is in [`deviations.md`](deviations.md).
 
 Some of these are refused at startup, and [others are ignored with a warning](#settings-that-are-ignored).
@@ -191,8 +191,7 @@ same searches the same order and scores. What differs:
 - HEIC, AVIF, JPEG 2000, ICO and TIFF pictures with JPEG compression or CMYK are refused;
 - the picture of a PDF page can differ slightly where the PDF does not contain its fonts;
 - ingestion strategies and stores of your own (`KB_INGEST_STRATEGIES`, `KB_STORE_EXTENSION`) are Python classes and are
-  refused at startup;
-- the reranker does not take an Azure Entra login instead of a key.
+  refused at startup.
 
 #### Uploaded files
 
@@ -280,6 +279,22 @@ failed start on stderr. Without the setting, logs are text (`time=... level=... 
 - **Batch API.** Let running batch retains finish before you switch. The port does not take over a batch that Hindsight
   has submitted: it submits those texts again, and you pay for them twice.
 
+#### Sign-in without a key, database passwords and a read replica
+
+- **`DATABASE_CONNECT_HOOK`** names a Python function, so the server refuses it at startup. Set
+  `HINDSIGHT_GO_DATABASE_PASSWORD_COMMAND` instead, a command that prints the password
+  ([how](getting-started.md#a-password-that-changes)). It is also used for migrations and by `hindsight-admin`, where
+  Hindsight's hook is not. It changes the password or the whole URL, not other options of the connection.
+- **`READ_DATABASE_URL`** works as in Hindsight, and so do `READ_DB_POOL_MIN_SIZE` and `READ_DB_POOL_MAX_SIZE`.
+- **`azure-entra`** as an API key works in the same places as in Hindsight. The identity can be a service principal,
+  a workload identity, a managed identity of a virtual machine, AKS, App Service or Container Apps, or the login of the
+  Azure CLI. Not supported: the logins of PowerShell, the Azure Developer CLI and Visual Studio Code, a user name with a
+  password, Azure Arc, Service Fabric, Azure ML and Cloud Shell, and certificates that are not PEM or have a password.
+- **`ANTHROPIC_FEDERATION_RULE_ID`** works. Profiles of Anthropic's library do not: `ANTHROPIC_PROFILE` and
+  `ANTHROPIC_CONFIG_DIR` together with it stop the startup, and `~/.config/anthropic` is not read.
+- **`LLM_PROMPT_CACHE_ENABLED`** (on by default) caches the system prompts of Gemini and Vertex AI as in Hindsight. A call
+  waits at most 2 seconds for the cache, then goes without it.
+
 #### Settings that are ignored
 
 The port starts with these settings and does nothing with them. `check-config` and the server's log name the ones you
@@ -289,18 +304,15 @@ have set, except those with their default value or switched off. All start with 
 |---|---|
 | `LLM_1_LITELLMROUTER_CONFIG`, and the same for other numbers and operations | nothing by itself: it belongs to a provider that does not work here. A chain with such a provider is refused at startup |
 | `DECISION_MODEL_...`, `RECALL_DECISION_MODEL_...` and the other operations | the decision model is never called |
-| `READ_DATABASE_URL`, `READ_DB_POOL_...` | recall reads from the main database |
-| `DATABASE_CONNECT_HOOK` | no rotating database password (IAM, Entra): the password in the URL is used |
 | `LOOP_LAG_...`, `LOOP_WATCHDOG_...`, `PROFILE`, `LLM_HTTP_LOG_LEVEL`, `LLM_DEBUG_DUMP_4XX`, `DB_ACQUIRE_WARN_THRESHOLD_MS` | no such diagnostics |
 | `KB_EMBEDDINGS_DEVICE`, `KB_WORKER_MEMORY_MB` | nothing: they belong to Hindsight's local embedder and its worker processes |
-| `LLM_PROMPT_CACHE_ENABLED` | Gemini calls do not use a prompt cache, so they can cost more |
 | `GRAPH_RETRIEVER` | there is one graph search, `link_expansion`, Hindsight's default |
 | `FILE_STORAGE_EXTENSION` | files are kept where `FILE_STORAGE_TYPE` says |
 | `EMBEDDINGS_LOCAL_FORCE_CPU`, `..._TRUST_REMOTE_CODE`, `RERANKER_LOCAL_FP16`, `..._BUCKET_BATCHING`, `..._BATCH_SIZE`, `LOCAL_MODELS_SHARED` | local models always run on the CPU with the server's own code, without batches |
 | `EXTENSION_PASSTHROUGH_HEADERS`, `MIGRATION_ISOLATION`, `MIGRATION_CONCURRENCY`, `BANK_STATS_CACHE_MAX_ENTRIES`, `RETAIN_BATCH_DOCUMENT_WRITES`, `RETAIN_STORE_MAX_CONCURRENT` | nothing in the port uses them |
 | settings of a provider or Postgres extension that is not ported (`LLAMACPP_...`, `EMBEDDINGS_ONNX_...`, `RERANKER_FLASHRANK_...` and others) | nothing by themselves |
 
-Two more, without a warning: an API key set to `azure-entra` is sent as it is, not exchanged for a token; and
+One more, without a warning:
 `OPENAI_ORG_ID`, `OPENAI_PROJECT_ID` and `OPENAI_CUSTOM_HEADERS` apply to the chat model but not to embeddings.
 
 #### Commands and options

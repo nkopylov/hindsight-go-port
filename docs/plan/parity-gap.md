@@ -8,13 +8,12 @@ Hindsight 1.4.1 is there except the 5 that Hindsight itself has removed, and 14 
 |---|---|
 | Decision model, with the reranker `typesafe` | 6–9 |
 | Other Postgres extensions, and vector indexes on demand | 7.5–12.5 |
-| Read replica, password rotation, Entra and Anthropic workload identity | 2.5–5 |
 | Chinese rules of the optional date analyzer | 3–4 |
 | Windows | 2–4 |
 | `llamacpp` | 1–2, or skip |
 | EmbeddingGemma 2 inside the server; HEIC and AVIF pictures | not estimated |
 
-That is about 22–37 ad without the last row, and none of it is on by default in Hindsight except EmbeddingGemma 2, the
+That is about 20–32 ad without the last row, and none of it is on by default in Hindsight except EmbeddingGemma 2, the
 embedder of knowledge banks. The table in section 1 is kept up to date; the rest of this page is the estimate as it was written.
 
 ---
@@ -77,9 +76,9 @@ done here before, low means a dependency or a quality question is open.
 | Batch API | ≈820 / 8 / 82 | done in 0.9.0 (DV-BA1), checked against a fake provider | – | – |
 | Other Postgres extensions | ≈1,160 / 6 / 123 | vchord, pgvectorscale, ScaNN; pg_search, pg_textsearch, pgroonga | 6–10 | medium |
 | Lazy vector indexes | part of the row above | `vector_index_maintenance`; off by default | 1.5–2.5 | medium |
-| Read replica | ≈25 | recall reads from a second pool | 0.5–1 | high |
-| Password rotation | small | upstream's hook is a Python function; Go needs a command or built-in IAM login | 1–2 | medium |
-| Entra sign-in | 59 / – / 3 | Azure OpenAI without a key | 0.5–1 | medium |
+| Read replica | ≈25 | done on 2026-12-24 | – | – |
+| Password rotation | small | done on 2026-12-24 with a command in place of the Python function (DV-DB1) | – | – |
+| Entra sign-in | 59 / – / 3 | done on 2026-12-24 (DV-AZ1), checked against recorded requests; so is Anthropic's workload identity (DV-WI1) | – | – |
 | Windows | – | the build fails in two packages at first try (`pg0`, `worker`: signals, `getrusage`) | 2–4 | low |
 | Chinese date rules | 1,845 | only for the optional `dateparser` analyzer; the default one reads Chinese already | 3–4 | medium |
 | Schemas older than 1.3.0 | 121 migrations | refused; running Hindsight 1.3.x once is the way round | 4–8 | medium |

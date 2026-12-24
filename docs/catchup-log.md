@@ -333,7 +333,7 @@ pages, L5 API, MCP, LLM, worker and admin, L6 sessions. S1 marks a commit whose 
 | `939cb51cc` | test: fix the open flaky-test issues (#7615, #7645) | defer | port | L4 | a reflect prompt changes (the subject says test) |
 | `7ff344e46` | fix(retain): a reprocess resumed after a worker restart skips the sub-batches it already committed | port | port | L1 | reprocess resume |
 | `6038a52c4` | feat(memories): bulk invalidate endpoint for many memories in one call | port | port | L5 | new route: bulk invalidate |
-| `fa38f77f7` | feat(api): sign in to Azure OpenAI / Foundry with Microsoft Entra ID | port | skip | — | Azure Entra sign-in (D9) |
+| `fa38f77f7` | feat(api): sign in to Azure OpenAI / Foundry with Microsoft Entra ID | port | skip | — | Azure Entra sign-in (D9); ported on 2026-12-24 (DV-AZ1) |
 | `8c67c156b` | feat(retain): scan chunking for conversations, and a concise prompt that keeps threads whole | port | port | L1 | scan chunking and a concise prompt |
 | `2c4fa7689` | fix(prompts): bank text with braces reaches the model as written | port | port | L1 | bank text with braces in retain, consolidation and reflect prompts |
 | `157ad86da` | fix(migrations): add the archive -> documents cascade in every tenant schema | port | port | S1 | edits revision `c9a1b2d3e4f5` and adds the tenant cascade |
