@@ -76,16 +76,16 @@ In your own module, run `go mod tidy` after adding the import if you want to tes
 the start, so a server never runs without a check you count on.
 
 `--with` takes a directory or a published package with a version (`--with github.com/mycompany/hs-quota@v1.2.0`), and can be repeated.
-`--server v0.13.0` picks the version of the server; keep it fixed in a build script.
+`--server v0.13.1` picks the version of the server; keep it fixed in a build script.
 
 ### In a container
 
 ```dockerfile
 FROM golang:1.26 AS build
 COPY quota /src/quota
-RUN CGO_ENABLED=0 go run github.com/nkopylov/hindsight-go-port/cmd/hindsight-build@v0.13.0 --with /src/quota -o /out
+RUN CGO_ENABLED=0 go run github.com/nkopylov/hindsight-go-port/cmd/hindsight-build@v0.13.1 --with /src/quota -o /out
 
-FROM ghcr.io/nkopylov/hindsight-go-port:0.13.0
+FROM ghcr.io/nkopylov/hindsight-go-port:0.13.1
 COPY --from=build /out/ /usr/local/bin/
 ```
 
