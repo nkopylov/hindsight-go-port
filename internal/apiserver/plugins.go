@@ -33,6 +33,7 @@ func startPlugins(ctx context.Context, set *plugins.Set, auth apikey.Authenticat
 	if err := set.Start(ctx, &plugins.Host{Handler: h, BasePath: st.BasePath, Pool: eng.Pool.Raw(), Provision: eng.Provision}); err != nil {
 		return err
 	}
+	eng.Resolver.UseTenant(set.Tenant)
 	if set.Tenant == nil || !st.RunMigrationsOnStartup {
 		return nil
 	}

@@ -20,6 +20,8 @@ type EngineBackend struct {
 	Banks  *banks.Service
 	// MCPAuthDisabled is the API-key extension's mcp_auth_disabled: MCP requests skip the key check.
 	MCPAuthDisabled bool
+	// Extra are the tools of an MCP plugin.
+	Extra []catalog.Tool
 }
 
 // MCPAuthDisabled reads HINDSIGHT_API_TENANT_MCP_AUTH_DISABLED for the API-key extension.
@@ -67,6 +69,9 @@ func (b *EngineBackend) EnabledTools(ctx context.Context, rc *engine.RequestCont
 	offered := catalog.CanonicalSet(names)
 	if names == nil {
 		offered = catalog.All()
+		for _, t := range b.Extra {
+			offered[t.Name] = true
+		}
 	}
 	var keep []string
 	if err := b.Engine.Ask(ctx, "filter_mcp_tools", func(v plugin.OperationValidator) (err error) {

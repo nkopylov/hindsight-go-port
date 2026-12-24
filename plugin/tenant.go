@@ -15,6 +15,20 @@ type Tenant interface {
 	Tenants(ctx context.Context) ([]TenantSchema, error)
 }
 
+// TenantConfig is a Tenant that also has settings of its own for a caller. They lie between the server's settings and
+// the bank's.
+type TenantConfig interface {
+	// Config names settings as the bank config API does, such as retain_extraction_mode. It is asked on every read of a
+	// bank's settings, so keep it fast. After an error the server's settings apply.
+	Config(ctx context.Context, c Caller) (map[string]any, error)
+}
+
+// TenantConfigFields is a Tenant that also limits which settings of a bank a caller may see and change.
+type TenantConfigFields interface {
+	// ConfigFields are the names of those settings; nil allows all and an empty list none.
+	ConfigFields(ctx context.Context, c Caller, bank string) ([]string, error)
+}
+
 // Caller is who a request comes from.
 type Caller struct {
 	// Schema is the Postgres schema of the caller's memories. It is created before the first request that needs it.

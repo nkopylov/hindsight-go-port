@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"slices"
 	"strings"
 	"sync/atomic"
 
@@ -24,6 +25,7 @@ func init() {
 	plugin.RegisterLLMRequest("acme", func(s plugin.Settings) (plugin.LLMRequest, error) { return &router{url: s["url"]}, nil })
 	plugin.RegisterMemoryDefense("acme", func(plugin.Settings) (plugin.MemoryDefense, error) { return defense{}, nil })
 	plugin.RegisterHTTP("acme", func(plugin.Settings) (plugin.HTTP, error) { return &routes{}, nil })
+	plugin.RegisterOperationValidator("acme", func(plugin.Settings) (plugin.OperationValidator, error) { return &rules{}, nil })
 	plugin.RegisterMCP("acme", func(plugin.Settings) (plugin.MCP, error) { return &tools{}, nil })
 }
 
@@ -48,7 +50,21 @@ func (t *tenant) Authenticate(ctx context.Context, r plugin.Request) (plugin.Cal
 		return plugin.Caller{}, errors.New("the user directory is down")
 	}
 	_, err := t.host.Database().Exec(ctx, "INSERT INTO acme.users VALUES ($1) ON CONFLICT DO NOTHING", user)
-	return plugin.Caller{Schema: "acme_" + user, TenantID: user}, err
+	return plugin.Caller{Schema: "acme_" + user, TenantID: user, Data: plan{trial: user == "bruno"}}, err
+}
+
+// plan is what the sign-in tells rules about a user.
+type plan struct{ trial bool }
+
+func (t *tenant) Config(_ context.Context, c plugin.Caller) (map[string]any, error) {
+	return map[string]any{"retain_mission": "Notes of " + c.TenantID}, nil
+}
+
+func (t *tenant) ConfigFields(_ context.Context, c plugin.Caller, _ string) ([]string, error) {
+	if c.TenantID == "bruno" {
+		return []string{"retain_mission"}, nil
+	}
+	return nil, nil
 }
 
 func (t *tenant) Tenants(ctx context.Context) ([]plugin.TenantSchema, error) {
@@ -66,6 +82,42 @@ func (t *tenant) Tenants(ctx context.Context) ([]plugin.TenantSchema, error) {
 		out = append(out, plugin.TenantSchema{Schema: "acme_" + name, ID: name})
 	}
 	return out, rows.Err()
+}
+
+// rules keep trial users from recall, mark the memories with who wrote them and count the retains of the background.
+type rules struct {
+	plugin.AllowAll
+	host plugin.Host
+}
+
+func (r *rules) Start(ctx context.Context, h plugin.Host) error {
+	r.host = h
+	_, err := h.Database().Exec(ctx, "CREATE TABLE IF NOT EXISTS acme.retains (name text, operation text, tokens int)")
+	return err
+}
+
+func (r *rules) ValidateRecall(_ context.Context, q *plugin.RecallRequest) error {
+	if p, ok := q.By.Data.(plan); ok && p.trial {
+		return &plugin.Rejection{Reason: "recall is not in the trial", Status: http.StatusPaymentRequired}
+	}
+	return nil
+}
+
+func (r *rules) FilterRetainFacts(_ context.Context, q *plugin.RetainFacts) ([]plugin.Review, error) {
+	out := make([]plugin.Review, len(q.Facts))
+	for i, f := range q.Facts {
+		out[i].Tags = append(f.Tags, "by:"+q.By.TenantID)
+	}
+	return out, nil
+}
+
+func (r *rules) OnRetainComplete(ctx context.Context, q *plugin.RetainResult) error {
+	_, err := r.host.Database().Exec(ctx, "INSERT INTO acme.retains VALUES ($1, $2, $3)", q.By.TenantID, q.By.OperationID, q.TotalTokens)
+	return err
+}
+
+func (r *rules) FilterMCPTools(_ context.Context, _ plugin.Actor, _ string, tools []string) ([]string, error) {
+	return slices.DeleteFunc(slices.Clone(tools), func(name string) bool { return name == "delete_bank" }), nil
 }
 
 // router gives every user a key of their own and one bank another model.

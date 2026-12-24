@@ -36,7 +36,7 @@ func (s *Service) configState(ctx context.Context, bankID string) (*ConfigState,
 	if err != nil {
 		return nil, asEngineError(err)
 	}
-	return &ConfigState{Config: cfg, Overrides: overrides}, nil
+	return &ConfigState{Config: s.e.Resolver.Visible(ctx, bankID, cfg), Overrides: overrides}, nil
 }
 
 // GetConfig is the bank's resolved configuration; 404 for a bank that does not exist.

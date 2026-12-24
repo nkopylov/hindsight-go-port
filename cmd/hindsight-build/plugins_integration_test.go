@@ -85,7 +85,8 @@ func TestPlugins(t *testing.T) {
 		"HINDSIGHT_API_RERANKER_PROVIDER=rrf", "HINDSIGHT_API_ENABLE_AUTO_CONSOLIDATION=false",
 		"HINDSIGHT_API_TENANT_EXTENSION=acme", "HINDSIGHT_API_TENANT_SECRET=s3cret", "HINDSIGHT_API_EXTENSION_PASSTHROUGH_HEADERS=X-Acme-User",
 		"HINDSIGHT_API_LLM_REQUEST_EXTENSION=acme", "HINDSIGHT_API_LLM_REQUEST_URL=" + model.URL + "/v1",
-		"HINDSIGHT_API_MEMORY_DEFENSE_EXTENSION=acme", "HINDSIGHT_API_HTTP_EXTENSION=acme", "HINDSIGHT_API_MCP_EXTENSION=acme"}
+		"HINDSIGHT_API_MEMORY_DEFENSE_EXTENSION=acme", "HINDSIGHT_API_HTTP_EXTENSION=acme", "HINDSIGHT_API_MCP_EXTENSION=acme",
+		"HINDSIGHT_API_OPERATION_VALIDATOR_EXTENSION=acme"}
 	program := func(name string, env []string, args ...string) *exec.Cmd {
 		c := exec.CommandContext(ctx, filepath.Join(bin, name), args...)
 		c.Dir, c.Env = bin, env
@@ -189,6 +190,34 @@ func TestPlugins(t *testing.T) {
 	}
 	mu.Unlock()
 
+	s, b, h = call("ada", "GET", banks+"own/memories/list", "")
+	want("a reviewed memory", 200, `"by:ada"`, s, b, h)
+	s, b, h = call("ada", "POST", banks+"own/memories/recall", `{"query":"tea"}`)
+	want("recall", 200, "", s, b, h)
+	s, b, h = call("bruno", "POST", banks+"own/memories/recall", `{"query":"tea"}`)
+	want("a refused recall", 402, "recall is not in the trial", s, b, h)
+	s, b, h = call("ada", "POST", banks+"own/memories", `{"items":[{"content":"Ada likes cake.","document_id":"cake"}],"async":true}`)
+	want("a retain in the background", 200, "operation_id", s, b, h)
+	for i := 0; ; i++ {
+		if sql("SELECT count(*) FROM acme.retains WHERE name = 'ada' AND operation <> '' AND tokens > 0", &n); n == 1 {
+			break
+		} else if i == 200 {
+			t.Error("the validator was not told of the retain in the background")
+			break
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+
+	s, b, h = call("ada", "GET", banks+"own/config", "")
+	want("the tenant's setting", 200, `"retain_mission":"Notes of ada"`, s, b, h)
+	want("every setting", 200, `"retain_extraction_mode"`, s, b, h)
+	s, b, h = call("bruno", "GET", banks+"own/config", "")
+	want("the visible setting", 200, `{"bank_id":"own","config":{"retain_mission":"Notes of bruno"}`, s, b, h)
+	s, b, h = call("bruno", "PATCH", banks+"own/config", `{"updates":{"retain_mission":"Mine","retain_extraction_mode":"verbose"}}`)
+	want("a setting out of reach", 400, "Not allowed to modify fields: ['retain_extraction_mode']. Your permissions allow: ['retain_mission']...", s, b, h)
+	s, b, h = call("bruno", "PATCH", banks+"own/config", `{"updates":{"retain_mission":"Mine"}}`)
+	want("a setting of the bank", 200, `"config":{"retain_mission":"Mine"}`, s, b, h)
+
 	s, b, h = call("ada", "PUT", banks+"guarded", `{}`)
 	want("create", 200, "", s, b, h)
 	s, b, h = call("ada", "PATCH", banks+"guarded/config", policy)
@@ -224,6 +253,9 @@ func TestPlugins(t *testing.T) {
 	s, b, h = rpc("ada", "tools/list", "{}")
 	want("the tool", 200, `"acme_greet","description":"Greets a person.","inputSchema":{"type":"object"`, s, b, h)
 	want("the server's own tools", 200, `"name":"recall"`, s, b, h)
+	if strings.Contains(b, `"name":"delete_bank"`) {
+		t.Error("the hidden tool is listed")
+	}
 	s, b, h = rpc("ada", "tools/call", `{"name":"acme_greet","arguments":{"name":"Ada"}}`)
 	want("a call", 200, "Hello Ada, call 1 in own for ada", s, b, h)
 	s, b, h = rpc("ada", "tools/call", `{"name":"acme_greet","arguments":{}}`)

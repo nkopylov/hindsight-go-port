@@ -53,7 +53,7 @@ func (r *Resolver) ValidateForBank(ctx context.Context, bankID string, updates *
 			projected = v.Updates
 		}
 	}
-	return r.Validate(ctx, bankID, updates, projected)
+	return r.validate(ctx, bankID, updates, projected, true)
 }
 
 func isValueError(err error) bool {
@@ -65,6 +65,11 @@ func isValueError(err error) bool {
 // HINDSIGHT_API_* names; only configurable, non-credential fields are accepted. projected, when
 // non-nil, replaces the bank's stored overrides as the base of the cross-field checks.
 func (r *Resolver) Validate(ctx context.Context, bankID string, updates, projected *pyjson.OrderedMap) (*Validated, error) {
+	return r.validate(ctx, bankID, updates, projected, false)
+}
+
+// validate is Validate; a client's update may only have fields that the client is allowed to change.
+func (r *Resolver) validate(ctx context.Context, bankID string, updates, projected *pyjson.OrderedMap, client bool) (*Validated, error) {
 	norm := NormalizeDict(updates)
 	keys := norm.Keys()
 
@@ -91,6 +96,11 @@ func (r *Resolver) Validate(ctx context.Context, bankID string, updates, project
 		return nil, valueErrorf("Unknown configuration fields: %s. Valid configurable fields: %s...", sortedRepr(invalid), pyval.ReprStrings(configurableHead))
 	}
 
+	if client {
+		if err := r.checkAllowed(ctx, bankID, keys); err != nil {
+			return nil, err
+		}
+	}
 	if err := validateValueTypes(norm); err != nil {
 		return nil, err
 	}
@@ -154,7 +164,7 @@ func (r *Resolver) Validate(ctx context.Context, bankID string, updates, project
 
 	out := &Validated{Updates: norm}
 	if slices.ContainsFunc(keys, func(k string) bool { return crossFieldConstrained[k] }) {
-		out.parent = r.global
+		out.parent = r.base(ctx)
 		current := projected
 		if current == nil {
 			var err error
