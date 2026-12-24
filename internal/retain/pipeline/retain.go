@@ -131,7 +131,11 @@ func (p *Pipeline) RetainBatch(ctx context.Context, req Request) (Result, error)
 		return Result{}, err
 	}
 	if prep.Groups != nil {
-		results, err := runGroups(ctx, len(prep.Groups), func(i int) (Result, error) {
+		limit := 1
+		if req.Settings.Extractor.Settings.BatchEnabled {
+			limit = batchGroups
+		}
+		results, err := runGroups(ctx, len(prep.Groups), limit, func(i int) (Result, error) {
 			g := prep.Groups[i]
 			sub := req
 			sub.Items, sub.DocumentID, sub.DocumentBodyHash = g.Items, g.DocumentID, nil

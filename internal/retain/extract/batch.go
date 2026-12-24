@@ -186,16 +186,25 @@ func (x *Extractor) batchBody(provider *llm.Provider, p *prepared, user string) 
 	return body
 }
 
+// maxFailedPolls is how many polls in a row may fail for a passing reason before the operation does.
+const maxFailedPolls = 10
+
 // awaitBatch polls until the batch is completed. It takes no LLM permit.
 func (x *Extractor) awaitBatch(ctx context.Context, b llm.Batcher, id string) error {
-	start := clock.MonoNow()
+	start, failed := clock.MonoNow(), 0
 	for {
 		s, err := b.BatchStatus(ctx, id)
 		if err != nil {
-			return err
+			if failed++; ctx.Err() != nil || failed == maxFailedPolls || !llm.IsTransientRemoteError(err) {
+				return err
+			}
+			slog.WarnContext(ctx, fmt.Sprintf("Batch %s: poll failed (%d in a row), asking again: %v", id, failed, err))
+			s = llm.BatchStatus{}
+		} else {
+			failed = 0
+			slog.InfoContext(ctx, fmt.Sprintf("Batch %s: status=%s, completed=%d/%d, elapsed=%.0fs", id, s.Status, s.Completed, s.Total,
+				clock.Since(start).Seconds()))
 		}
-		slog.InfoContext(ctx, fmt.Sprintf("Batch %s: status=%s, completed=%d/%d, elapsed=%.0fs", id, s.Status, s.Completed, s.Total,
-			clock.Since(start).Seconds()))
 		switch s.Status {
 		case "completed":
 			return nil
