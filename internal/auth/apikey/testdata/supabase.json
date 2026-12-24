@@ -1,0 +1,874 @@
+{
+ "now": 1800000000.5,
+ "url": "https://test.supabase.co",
+ "keys": [
+  {
+   "kty": "RSA",
+   "n": "tvJgoFCQaypiNECHcX7zJGdH10MizdA9vjrD72egLkyjnocuTvJiwZJt41Y8tizhov4o1D84HoQshUbeHWbppYBD6OapyicaTRef7ujby6GEdcveQ7n_a3vLx9rzm8AcDEMfx8S7nXPuYLt1pfFL1hOgns4w_tJKY4u2drbX5gDVAGK-IG5q2lbGe6swnVgox_JdoIKjhRPbKY92MMLOC407cVhzjW_1PDpqDNZ1fkYTJJoLcWTNeEcPH_WPT02nbSKzVTq-pEnFKJRbGtYbLx6ctsVKGP957yQR3fLGUBBBa_54TEhcNxGOb3oHfXdb83heYV1OMlJxPqCnNkc_Fw",
+   "e": "AQAB",
+   "kid": "rsa",
+   "alg": "RS256",
+   "use": "sig"
+  },
+  {
+   "kty": "EC",
+   "crv": "P-256",
+   "x": "EeFlY-kX1A52Inw_FNPSzFdgLZNC39UgPUeoTyV4PYg",
+   "y": "9uUoPxArTfCM_qG1SbzMAVDgxjXpiDUe9onzIdOao-Y",
+   "kid": "ec",
+   "alg": "ES256",
+   "use": "sig"
+  },
+  {
+   "kty": "EC",
+   "crv": "P-256",
+   "x": "OheBVblCveToj9B84iTPNQQgICjtFsysuZ4iaJVS5dA",
+   "y": "N-aSeoUK_l7aQZmeM6uAq7QSBVsoppreps504we5qP8",
+   "kid": "ec-no-alg"
+  },
+  {
+   "kty": "RSA",
+   "n": "1BZdpyVOQakL61m0GsNJpF8SoFn9orVS-yF9oVt6P7ifcjjc_vNoAuR7R4fgvvak06R_EEf_DPrntkayiykkgSVZRNDiT43hGBERNHQwU81rqVtq6btTj7S59_nTafIniek07jxkn1vyFDz_utBOJWzugAkppzNhe7IYrnl9ZDYU9Zb9z2w-ITrxmkIzGCedJOdlzkGYoHDDbss4ZJU7rLB_C7Z5RqL_fN6rAej06LdOQ-QNlE5aT51zchWnm2JIO6Z_Tgbln4wqa0mhRcB_YYgyFyMZflt_HGf2LsS9gF00Yncy09nZHBJQZL1fgVr0u7OvmU-4hPYRFM-o9UwhYw",
+   "e": "AQAB"
+  }
+ ],
+ "users": {
+  "legacy-good-token-000001": [
+   200,
+   {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+   }
+  ],
+  "legacy-401-token-0000001": [
+   401,
+   {}
+  ],
+  "legacy-403-token-0000001": [
+   403,
+   {}
+  ],
+  "legacy-500-token-0000001": [
+   500,
+   {}
+  ],
+  "legacy-no-id-token-00001": [
+   200,
+   {}
+  ],
+  "legacy-null-id-token-001": [
+   200,
+   {
+    "id": null
+   }
+  ],
+  "legacy-bad-id-token-0001": [
+   200,
+   {
+    "id": "x"
+   }
+  ]
+ },
+ "configs": [
+  {
+   "config": {},
+   "error": "HINDSIGHT_API_TENANT_SUPABASE_URL is required. Set it to your Supabase project URL (e.g., https://xxx.supabase.co)"
+  },
+  {
+   "config": {
+    "supabase_url": ""
+   },
+   "error": "HINDSIGHT_API_TENANT_SUPABASE_URL is required. Set it to your Supabase project URL (e.g., https://xxx.supabase.co)"
+  },
+  {
+   "config": {
+    "supabase_url": "/"
+   },
+   "error": "HINDSIGHT_API_TENANT_SUPABASE_URL is required. Set it to your Supabase project URL (e.g., https://xxx.supabase.co)"
+  },
+  {
+   "config": {
+    "supabase_url": "https://test.supabase.co"
+   },
+   "url": "https://test.supabase.co",
+   "prefix": "user"
+  },
+  {
+   "config": {
+    "supabase_url": "https://test.supabase.co///",
+    "schema_prefix": "Team_1"
+   },
+   "url": "https://test.supabase.co",
+   "prefix": "Team_1"
+  },
+  {
+   "config": {
+    "supabase_url": "https://test.supabase.co",
+    "schema_prefix": ""
+   },
+   "error": "Invalid schema_prefix ''. Must be a valid Postgres identifier (letters, digits, underscores, starting with a letter or underscore)."
+  },
+  {
+   "config": {
+    "supabase_url": "https://test.supabase.co",
+    "schema_prefix": "1a"
+   },
+   "error": "Invalid schema_prefix '1a'. Must be a valid Postgres identifier (letters, digits, underscores, starting with a letter or underscore)."
+  },
+  {
+   "config": {
+    "supabase_url": "https://test.supabase.co",
+    "schema_prefix": "a-b"
+   },
+   "error": "Invalid schema_prefix 'a-b'. Must be a valid Postgres identifier (letters, digits, underscores, starting with a letter or underscore)."
+  },
+  {
+   "config": {
+    "supabase_url": "https://test.supabase.co",
+    "schema_prefix": "a;drop schema public"
+   },
+   "error": "Invalid schema_prefix 'a;drop schema public'. Must be a valid Postgres identifier (letters, digits, underscores, starting with a letter or underscore)."
+  }
+ ],
+ "starts": [
+  {
+   "keys": 4,
+   "service": null,
+   "error": null,
+   "local": true,
+   "requests": [
+    [
+     "/auth/v1/.well-known/jwks.json",
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "keys": 4,
+   "service": "",
+   "error": null,
+   "local": true,
+   "requests": [
+    [
+     "/auth/v1/.well-known/jwks.json",
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "keys": 4,
+   "service": "service",
+   "error": null,
+   "local": true,
+   "requests": [
+    [
+     "/auth/v1/.well-known/jwks.json",
+     null,
+     null
+    ],
+    [
+     "/auth/v1/health",
+     "service",
+     null
+    ]
+   ]
+  },
+  {
+   "keys": 0,
+   "service": null,
+   "error": "HINDSIGHT_API_TENANT_SUPABASE_SERVICE_KEY is required when JWKS is not available. Either enable asymmetric JWT signing in your Supabase project or provide the service_role key.",
+   "requests": [
+    [
+     "/auth/v1/.well-known/jwks.json",
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "keys": 0,
+   "service": "",
+   "error": "HINDSIGHT_API_TENANT_SUPABASE_SERVICE_KEY is required when JWKS is not available. Either enable asymmetric JWT signing in your Supabase project or provide the service_role key.",
+   "requests": [
+    [
+     "/auth/v1/.well-known/jwks.json",
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "keys": 0,
+   "service": "service",
+   "error": null,
+   "local": false,
+   "requests": [
+    [
+     "/auth/v1/.well-known/jwks.json",
+     null,
+     null
+    ],
+    [
+     "/auth/v1/health",
+     "service",
+     null
+    ]
+   ]
+  },
+  {
+   "keys": null,
+   "service": null,
+   "error": "HINDSIGHT_API_TENANT_SUPABASE_SERVICE_KEY is required when JWKS is not available. Either enable asymmetric JWT signing in your Supabase project or provide the service_role key.",
+   "requests": [
+    [
+     "/auth/v1/.well-known/jwks.json",
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "keys": null,
+   "service": "",
+   "error": "HINDSIGHT_API_TENANT_SUPABASE_SERVICE_KEY is required when JWKS is not available. Either enable asymmetric JWT signing in your Supabase project or provide the service_role key.",
+   "requests": [
+    [
+     "/auth/v1/.well-known/jwks.json",
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "keys": null,
+   "service": "service",
+   "error": null,
+   "local": false,
+   "requests": [
+    [
+     "/auth/v1/.well-known/jwks.json",
+     null,
+     null
+    ],
+    [
+     "/auth/v1/health",
+     "service",
+     null
+    ]
+   ]
+  }
+ ],
+ "tokens": [
+  {
+   "name": "no key",
+   "token": null,
+   "answer": "Authentication failed: Missing Authorization header. Expected: Bearer <supabase_jwt>"
+  },
+  {
+   "name": "empty",
+   "token": "",
+   "answer": "Authentication failed: Missing Authorization header. Expected: Bearer <supabase_jwt>"
+  },
+  {
+   "name": "short",
+   "token": "a.b.c",
+   "answer": "Authentication failed: Invalid token format"
+  },
+  {
+   "name": "19",
+   "token": "xxxxxxxxxxxxxxxxxxx",
+   "answer": "Authentication failed: Invalid token format"
+  },
+  {
+   "name": "20",
+   "token": "xxxxxxxxxxxxxxxxxxxx",
+   "answer": "Authentication failed: Invalid token"
+  },
+  {
+   "name": "good rsa",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.Ikz1pYPc4d9qusxVzfxO5fPHtjAM0ZIoEX1b8TifqRcJnzMFW3naVmAoWmUURijrzrkeOdL2JPpHHO8euYW-pUphjXVBoViv1EavK_TrmGFkRbTJkNXxZ8qBqGbML3S2NjmPb_CCSj1ufBfgzKZk9TRyc96n6B6m_FXvb3dU-nir8A2UjP2-u3BeWq9bZe2okGQbnIfQjeGeRtYiwZyAnp4aCgq-TzaqPMrVnm0TZTyhPImb3KmiESngjtor94-p3i4WDJtvZvR233R8_bFrJ5XaFjcceh829Hjmz06xkn9yt4s-LpG4mUMmfochmrWFD15Bl3Qb-DRpnb5PphnxEg",
+   "answer": [
+    "user_a1b2c3d4_e5f6_7890_abcd_ef1234567890"
+   ]
+  },
+  {
+   "name": "good ec",
+   "token": "eyJhbGciOiAiRVMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAiZWMifQ.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.7ZziK4er0ijI81KdGPAnGEgVmDnxqVU1v2TK8xoj3_TWAbYUg1cW2G3JhW1mx5AQ4PvRZifu2xj6WjTInCXYCA",
+   "answer": [
+    "user_a1b2c3d4_e5f6_7890_abcd_ef1234567890"
+   ]
+  },
+  {
+   "name": "ec without alg",
+   "token": "eyJhbGciOiAiRVMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAiZWMtbm8tYWxnIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.DRmfxxt2hAgQC4Z46eV83ZY--5AWWLnbQbASCVuipNv4MUyrAc4jnC3TUioUPYayql1v7SU9ZkD8z1YJkcdMfg",
+   "answer": [
+    "user_a1b2c3d4_e5f6_7890_abcd_ef1234567890"
+   ]
+  },
+  {
+   "name": "wrong rsa key",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.GScrq6fbWp2LCJraqNRCTZp_waNVNqPsZKnJLwIvkV57CS7BaCtVyoF70tG3Y-mpofeAEBNovHx3W7vw8csSBrI9HUmoDdM51fakwP0BN_TMR0b9oxxfZot6CYW6s2Hyo5H3PQDncBJ8hD9WeP8BN15Jq5Wu8CVH4Z-2vJc_g9SYHPOFvHvQVABD5QfBtlCX4xq6RGIXTJuNajo9zIpygPNqi73Ea1l7fh8ADHC7pRYwHon2NWIyjIMySJY5u-iHApWUZx2op1ojdl7PdRwlIPsjUMfJ-20-FcKIB0iTXOEsGvhh_KZHdqjcFF6YwTCetzQKG6ght_OaS2cXV0ngSQ",
+   "answer": "Authentication failed: Invalid token"
+  },
+  {
+   "name": "wrong ec key",
+   "token": "eyJhbGciOiAiRVMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAiZWMifQ.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.rRjN3aPHb9FVHvi4XdyagA6scH02yjw1sOqZVlSiiZS54BM3SILJiolKum3ehuQZfc_yj8ztF66Utny9ChnMYA",
+   "answer": "Authentication failed: Invalid token"
+  },
+  {
+   "name": "unknown kid",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAib3RoZXIifQ.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.h3Z5qfKPLY9HrMS9Bw5CciVf3vBVrh9QVlY8IQK9nEdHSjTovp7JwRoEAYvBKQN5tXBZoKsUbSyoF9CDTdVhr7MThk_a0lmHEAk2sLNhx9I0A-0hRK5CmUQLBs6-Kw7BDh0t1Nkm3s2HyIRJni4vRfAOPrTaezAVxNmtwSLrzGc1XrP5Z7L--nuhOGBtw8uu-DkN2cOvd6Y7FDOXGFpKvi8jQUQuaNg-EGYwc2eqR0fmj3gxF-gAsH10MJR29Ht8qWjjl0Skp6mkufTUj4hJBISL4j0Z2VUfFf57DoyQqrhTXM2erHJNxevYWY13oHbNxF0hIaNKy2pbasiQu3TJEA",
+   "answer": "Authentication failed: Unable to find signing key for token"
+  },
+  {
+   "name": "kid no",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCJ9.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.BE26I6NS3W_slQyHu6N_cjjCBqey9k1aFaLf4Le9Ejdc6hgCdR_cwkxz7WRWVs5yYMfyr6bpCdrvd48TKGh0996H0y71yXa6gX25Oh1GuoQCAwkhH4yqiac8ayK_n9fq0J9oUpI6OAxxJ0vlg4qY0xbYE4BMMtlRHe8Gbbu5TG3GOLOkvLwOlILSNV7gGtjE5--zn6JSGHvM3RYcPwv0TVBZ60LENESyAoDc_qQjQPruEuvXQ7i0dTXP4mcO8whjgERBFb8xarpChhsH-r5aSuQalSCUOQ52nP0HXYR3exSDrzNb6uBWH-lmxRNvF9v0yfD7ydKA1oOk1PFTgGr_cQ",
+   "answer": "Authentication failed: Token missing key ID (kid) header"
+  },
+  {
+   "name": "kid empty",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAiIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.l26oYRQVOmjLON-v5yGbe6CUs4nVkSGQzz7qP_tEPjaC7sGmtWdAxPhe6asXsqGtw6lp0D1bHJ1HnSs-7pDi21sy3dvQX4WlgpKEFyQYsOA9kAbV03-09T7MxVu9Hi13hvvEJpqAShxUi_ILxeuFMLX-4lhBLghbsh6erzRZ6a36TQ-iALv561Z6uXrih3L5ZFZsSvDqesAOUziRQXe_bzcH0Hb6H0gcQ34610e2QAF-UNvvZNB3rwTmVl_EAut0_UkHH09dqKDO2Rmqb-juNwnEo6a7FG5QqTHQ-d-SLGyWuqducVoy5swq8Sl4MFMz6GjiJrqabLhRsofhW2lNyg",
+   "answer": "Authentication failed: Token missing key ID (kid) header"
+  },
+  {
+   "name": "kid null",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiBudWxsfQ.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.YbYKq5ZAxqRS7TrbRDAN844mBdognsQZmYMqf99BAbqeoBC7OaoiSSSqYFpZF4FK4xpkj17iOsKLFpkkiO0Y4FdYwIQ9hbAxZEwJ6sPoirre9idfOnCqzoxzlLeEtTWXKDP9zsPYWVh4fNBk3m6n3EXV_Vk5UQEMzYNeZ_OjSb8VufYu4mRBYS5Hvks4nzJ9aYddawlPHWKeeMNrlu8nsReNi3dlJ1bq2xTrF7MwULRyuaGaa9vFNXbw2bNLBs7SMmadQ6tQFTBLgoDDChMqGY23_TINUSZt75y47aYKCWPETz-GAgWKrTQ2RkpBi_-Q1EhETwRwk4qBO2ornnTRzg",
+   "answer": "Authentication failed: Token verification failed: Key ID header parameter must be a string"
+  },
+  {
+   "name": "kid number",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAxfQ.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.VumRPgi-FN0ed0yp8hUuk9MhW1y3POqYdLZkL9v-uA-2D6imAat8pj02EYRT8ERZjzwzZ98kTOcaljnpMWY-yj3oBl8k9RVnWICSsEesKcLlFWy5sA5ltNTSy0W2bkYIkaY6hDAw0vfGhWFe4xkA6sxV_Z7ImrUVcxwW1jiYI5GfjWx_D28q2jmYI9bu9oa0zBc3T2JLaHUpGNo6_FCIb-NAgtpCTzL2k_p0LNGXH9_oOi3_lUuzdlW889Ih8wAVLPHfuLjDgbW5aZxozZZJudIvaWW4bfni2BHo6W-p4kRHX-gxAGxSrSfycYY-w8U4v0ttfN7GCPSyVLbZMCxOUg",
+   "answer": "Authentication failed: Token verification failed: Key ID header parameter must be a string"
+  },
+  {
+   "name": "alg none",
+   "token": "eyJhbGciOiAibm9uZSIsICJ0eXAiOiAiSldUIiwgImtpZCI6ICJyc2EifQ.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.mUNEIUIX70I8BGhjbGGx5-kGDQ9eNLPUkYF6mMMiOfs3BcN3xev4m8SCFMx32Dou9CMee5S9ItW7CidPYEAiPeaFd40VPSVp055VoMyslcy_wxnV_weWB6tP3O-qZa65sTeMoeRQFRFc11Jc65D8OidvbSrX9SicPLM8is2Eapkj8SlzX-zW8h8qizO5EjRXsKxGKFeRsAWqh2E38iyt7Vg8jlAeLG4Ce5Upgq0c3mrMhTXDOVn55evENb0n6X5aAxeCOjC8nsrRQP7zIq0a7QWaZIInsiHZbHSdybR7oLYktgAM0HFlY8kOgZ_tGJ9W8-k24J54C_RswOZrqJP8xA",
+   "answer": "Authentication failed: Token verification failed: The specified alg value is not allowed"
+  },
+  {
+   "name": "alg None",
+   "token": "eyJhbGciOiBudWxsLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.dNoGankzNVLYK9RIzYP-gjKWLFsDseCAQP4sr_3XZ3SyJnR8hfWHT-2EK041I9yNQRbY17ffvWYGkzrIvzs7DegEST27-k_6bWkkm0du7Uh864p9NZ2fgJQeTGCim7nd1ZreXx3IXAYVkSypF6BLFDcHqWjICu6K3oRYuIlMKT5kLzupp4RnmTIHOoXm5QUEgMHVm88KrGiTg63tsD1SrAH3t9T7pNa04U_l0aMCi1gJWN0QFps1lYv7ULrGxMlTYriCv8apxIaHeclG0ZapBgLsdI34V0aBOo7xz0LUz5AU9kh6vC_3m0Jc1DPmDbf01CCbLyNm204u4I-icSE07w",
+   "answer": "Authentication failed: Token verification failed: The specified alg value is not allowed"
+  },
+  {
+   "name": "alg HS256",
+   "token": "eyJhbGciOiAiSFMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.Ph1HjwCA6OhYP53t9HtcRuWcC1RibdxN3XsVlL4PMeM1bIMFpFf3P8GP6o5CUEeYHsnhZkJCvtSZO-HlzPGF8ehmdBqx1OgpGQ0TMD41aNejldStvGdfDDJz74mkpGdhm2DjEIM7s4SZGtAPDD5PGba8wgUsqIM1bmpojRaPmAoroiEPftStALj7G1OVAXiCGdBDPKHglXa65IQsby1f-s1Mme2OMm7VHmfWCbK5Kw3o-aCrKqtG3aqeMWkIRZD8u9KN-hTh3fEMJGahTRPpfYSZoSrU60Yl5fHrLrbRQ8ARDFNo6ojBGcj02BJtZXUW_UtuToRN-nnldga2biqmZw",
+   "answer": "Authentication failed: Token verification failed: The specified alg value is not allowed"
+  },
+  {
+   "name": "alg RS512",
+   "token": "eyJhbGciOiAiUlM1MTIiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.lGIWJSO-15hFXOm85Re1vMdD2A1J_SYfYEmzlgNnN8Zmo358Og5HV30TQcduBeRXhivFO-T-Cfz7g1ebTAzyWD1hKrc_E3loZs6l4Z4ENP7Rm-CV_ClO1FaFeIqAfMZTVlyjMSrWIR-StaPM6F_274gNxpP4TdVJHUg9HQLpBVVUZvrypmxgpZKyH3afiT4TDMGyc-7dr6T2jTFwq6AZF3_3SXzpftnzUrQa8E1cdQcEZ1oKzpe9S_MAwEvn6CnKuQnfrSi62tNEex0O6itAHVnWfiykQLr0hKV9dGB0Zvu5rKSn1-9PvvLX2qVoMlRxmtGvIzOGpfWNN08Y0K8pmA",
+   "answer": "Authentication failed: Token verification failed: The specified alg value is not allowed"
+  },
+  {
+   "name": "alg PS256",
+   "token": "eyJhbGciOiAiUFMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.Cr0ZMr-FeWQAEeXnQWlPJ4wgFcwSKQqNmEuB8ccxFgQ57LTLkxkBO5FmF2K6yTNMiq7b7CTVxbvsO5W-uHplH25T5-HQnNJAo7ojACgoJwDYj1qjrrnlLidCPbFcRjXsZ-nIe4A5wLAwr74uUMN661tAzxY2ad4SJMMEAueBSI7a_FTtE4qaUyZyetk-SyAk_v_2HXXyNi6ujJukXe4ZYMzR2T26eLyoyd9AJ9_UvVGOOGCJD47qE41YUUE2npzuXcAR4DiMCcVZ-LChicsHXAjBPlQIiPOKo3Epu7jzGsJJ5EEzI3tCiW4eJfRWmAAcmN54Jend_6UIBndufx3RRA",
+   "answer": "Authentication failed: Token verification failed: The specified alg value is not allowed"
+  },
+  {
+   "name": "alg ES384",
+   "token": "eyJhbGciOiAiRVMzODQiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.eRhT2PzI3lATJWYSpyc-upMKPqepFEdhEApOxQja_PaTbd7qPN8lz6_Zcs7yKKovT42p9yvFkQaSVoYdGx6t__zu7sPByQFjgeP-C-cePsR0D9ig-s2zo2JJ8njVbW4sDY_2YXKB5_JqUN21Sbs_zMDZb2uXZVM7jXu985s7CaKMXwgqdWB1fMGzSSqoj__HXFdY3_ys7SKDgeyf8yiDaSbKW7hKACu27JfUasxMWadaEcRj-M3aYguUqAft3HO_k8tpU8Jgx2FhbmknSuRePjVTfry59RrqQSWj6zbcDCAt19hIgVmd08c2A2KQXt8miunZ-rMMdYime8_djEIIYg",
+   "answer": "Authentication failed: Token verification failed: The specified alg value is not allowed"
+  },
+  {
+   "name": "alg rs256",
+   "token": "eyJhbGciOiAicnMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.q6QQSzhycbhfVtGKWVU2gmvfbjaXZljnr0CzIeTJsppPzcGoxcYmdca26jpyTtAk8ulyVyLHaPcnNmsFg-hh8qi-VmYgFSxO6tSuD-q3G_E6BcgYwUYUGSyoqeLaf64Yx_tplXzLBSK-H95OkrI9g0yqIVKxuvWbewHLM2MoX5zHi4TSS1Hi1DzttzHsK8XuFkiHT13HyYrSvJD5bSY9-U-Ooll7uBywr0GoudgU5l6o0dXTuyXsUBkpFGq3PwEz5qMSFfdoogsiHp9T7s0t-ZC414ZMzaj9wNJEKGrVcbEW5eL8i_6L1WWXsBnEUBEQuONjbByGJKBlT6WDhuW01A",
+   "answer": "Authentication failed: Token verification failed: The specified alg value is not allowed"
+  },
+  {
+   "name": "alg ",
+   "token": "eyJhbGciOiAiIiwgInR5cCI6ICJKV1QiLCAia2lkIjogInJzYSJ9.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.i-cVJ_OQqmQT1G7kd4cimNak27EqDEhiUecsXRCHnyOF8DwbUyS0mPRcJp3zcmvmV2o9tvX5P6HgD7s8nB3HVsR74aWqvKN-uVuzjWjzl9KNDLRQjz7GhCm6e_r6Lo3SMbnzHZu0C7wpmuQ0iktZ1Tborb3OZcGD6HJaSNhHU6q120QZ-E_eFvg84h0kGbIOONuD0R5ntWbsA2iERWK5Ut5WpeiUetnjegijiLFATYSeUb2pYA5L-BrbYYbv7t5PR2d4h-re4A0cExD6SuHqc1OdjBid7QJY8nb8qfUm2rVTDmFNrPLkvALeuiHCK6QTRznZgBZCjyRr-5i7SnMijQ",
+   "answer": "Authentication failed: Token verification failed: The specified alg value is not allowed"
+  },
+  {
+   "name": "alg 5",
+   "token": "eyJhbGciOiA1LCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.Ow9z9mM81h2oQjnlEGtEOY7gW85L6CoxnHIFqNv_68sfMcnAAC3NrAzziSZShRfCOaorcKeaeFmcgjk3NzuDoReKA8vNAFH9RXiCJE-b-X3naimTB6FSC4r1J3iaOi2Xc0BYdfYh8TpxPbvOPc1ALzHSMal3wo72LOJEzyKilbfnxgCbwHs7Tc1DQ57J_tWKrdQXQa-oI-hOshMsYkf5waUdsWTt6Sx4XZa10iNDDe_8Aql2o_-5JK_5PcLHwo0yxCi7X9ZqeV2PnItg0m71MbCzy7MvSdh8A3w5KWGrtdtV1agE7alm6AAB_7OVl4Pb-XJRBsJanoooJImqyUN4UQ",
+   "answer": "Authentication failed: Token verification failed: The specified alg value is not allowed"
+  },
+  {
+   "name": "alg ['RS256']",
+   "token": "eyJhbGciOiBbIlJTMjU2Il0sICJ0eXAiOiAiSldUIiwgImtpZCI6ICJyc2EifQ.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.ppcuupD4Yr9lJ-t05QLxLLvU_JBZFciMGjgKvpzLxz5uuzr3ERLNnKnQjINYTNL9lSeBVRgDwrqOG3dLSHP49xzpjJo1FqtIW7Kf1083FWij_4YcIrrka1oo9uOApB09TDDlLsx0FPnoFR-jziqlhcxrPti42Rz0Dhi-D8nT9xL2cojwbgV_ajvYEy1vUZTSlOYM1N831r_P3wg2qkfXKA2Q3Ucqo8mQIAvcbNGEbKkQgFRQVYri1g0lFcqgaWvkLfRpdB8yRiRJQKWopJcHDOrTSXM5VHzB3da8i55kuOU24HLQrGr8NGcuO9_dWyGDR545gT9JWdI0zByRCxV5rg",
+   "answer": "Authentication failed: Token verification failed: The specified alg value is not allowed"
+  },
+  {
+   "name": "alg Ellipsis",
+   "token": "eyJ0eXAiOiAiSldUIiwgImtpZCI6ICJyc2EifQ.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.PMZ4_JWV37WT8MS8PX0vil24y928aRUoWNU52lKjnvbVd6B0u4GZGPw-ZysTDaN72nLE7-FtjoTB8c4kpyMXBa5e0Vvq8ISrJCxu-2Qo_aWi7MLrqjIIsLYCbl8NoMx-c9-zDLyPaghaqNYYJqlzC3rvaJ8VHZh4_fmGfpdTh_WTJJi6Dezsgl1LJDqSms0FbAvt29QL9-cpY-wG6wSA5zJXPWMHuZqASrHQuqh3buw6fPwipKoLVSrfwP_K487S49HEEqDmNNVpL2R4hJiT-8yFLN1qoYFaEcIoSa_0V26m04dJ3I8-P9-R8fDN-bdpOwwpJFqpF9NIBZ9ubPQxNg",
+   "answer": "Authentication failed: Token verification failed: Algorithm not specified"
+  },
+  {
+   "name": "alg ES256 with rsa",
+   "token": "eyJhbGciOiAiRVMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.ZrmtHIPxpgI76OmMiE0O8kztFWHtIcN9Fw-WC5975YFLNd-yRYV4VQ46QEooCH2pY0A24BmLyWZrWN7y8LwTOIcjyfpULWEIAbt89ar2CX5eujK9sqL6n298tfi4uY29oN5GKM41_XUUCZ8-VUU1R9qQy05T3HaIDwtORLVMMDXjEQs_NIgj-3gQ4UC2w6QBCSXLDZ0BpofV_j1ww9MOLMKc2yIu3dqPN7MlTn6KNdhK8QX5pgsg-S-VdETsBNnBYpezBATlm-LxPXfw-k-Nj-_BJKnfWO8rwDjlxg_D4Lo6rmlEhIk_ptWs1SymWfkjnaC5veDJ0ZEuxaWH_bFIbw",
+   "answer": "Authentication failed: Token verification failed: Expecting a PEM-formatted key."
+  },
+  {
+   "name": "alg RS256 with ec",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAiZWMifQ.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.D9lGh73ozeisShsJ88wOOJqHA2eXlTe_I2VTP4AZl0sxG9mKHcgScPXhhgArAbz7YfC7uIXgQh5zo10mZKOAFg",
+   "answer": "Authentication failed: Token verification failed: Expecting a PEM-formatted key."
+  },
+  {
+   "name": "none unsigned",
+   "token": "eyJhbGciOiAibm9uZSIsICJ0eXAiOiAiSldUIiwgImtpZCI6ICJyc2EifQ.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.",
+   "answer": "Authentication failed: Token verification failed: The specified alg value is not allowed"
+  },
+  {
+   "name": "hmac with the public key",
+   "token": "eyJhbGciOiAiSFMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.HFT-vgm7ktltdkKp5LLiz8or7-gK0Lz_hxp0Cec5C9M",
+   "answer": "Authentication failed: Token verification failed: The specified alg value is not allowed"
+  },
+  {
+   "name": "crit empty",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIiwgImNyaXQiOiBbXX0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.GYENYYQLIzgXekAzRTdrXw_9wIcmTIJ8nurBsLgWSH-npiaHeSRANYXGr1f85i7lnQCgZFNBb4qiUKoEMly_hYP6x5D9tAHYHZU4q60k_MvypQBRRAk1cc7GQ3pmBHzopH5XvXnWXpkPdJCzXSHh4GnplDAwpWDvjWOcFWMnUZq6OlwI0Bu8cf916o42JbTHTFwl6U0jA0n67m4-svzs6enepHXJiP2HeVYLL4U-1wbe-H8BTTkg6FvCm8qmSonXI3QIE6aG-wc5JlhOWbvHBxG4HvnKlWafDlTf-oYRxoBXOmRRMSX3ad6uaD-e4_DOtlyHIdqW1EXh-HXFbAwBWQ",
+   "answer": "Authentication failed: Token verification failed: Invalid 'crit' header: must be a non-empty list"
+  },
+  {
+   "name": "crit text",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIiwgImNyaXQiOiAiYjY0In0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.TpTzfqciMzJs6gRNr6Vj6DBKrbSMi_iGG-YMjMFekF5HEpH72vLcRpeRfSgjbbSCTteiRHz6L_DFoVo7L4PjSWle7F_f6dzY_eB2t_jMhvYjIkUPGQePwPH1n8BIraTSquwo5XUKXHHAuoGvWMSndTjqZlpVX-dNIuJ-nO8ZT0Hvtu0McVvgL33wRL1MFqpLn_WiHuDXhm_oFw-imaWURi3GMINcBqsU4vmgeNWU4m0Zl5DoQtM5IfY6CtAKUXPJ2AlRyUwcXH9VaXXQ98g6H3iaYYURg58WygLR9U_9cvIModGqwwK0QwhpWf9JRrKPW_iC05e0_FjKDogcfe8Lkg",
+   "answer": "Authentication failed: Token verification failed: Invalid 'crit' header: must be a non-empty list"
+  },
+  {
+   "name": "crit number",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIiwgImNyaXQiOiBbMV19.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.qjOhGWrsxZJvpYzXxHfIeNdovrEis9X8_Cm97ndLI2jmdJdn6OGwPJVwBN3UHVvozY8y_QiEa2sr4fn9g24DB_Hf8JPWzYiMK0a1O9qQZG9INenemFpPuL6ekvPmakJX4ylWeznSpwSWGL9baNxL0jjhhTTZjIJdDlfMnTFJD5oN_UF4dB8YHx1hMBbEq76IOamGQ_swNE8LibotI8GgeCXcMwdzCrYwtDfHf602vZ6ODSD8rHX_IyTlZr618qzdgSufV8YbEqbWwkSLvqH01r5ttzAJN8qkKFmh6sc7LbbQaEWBWlKK7ZYCOnwiYF1cjyAFkJf9IACLMI2V5XNxIQ",
+   "answer": "Authentication failed: Token verification failed: Invalid 'crit' header: values must be strings"
+  },
+  {
+   "name": "crit unknown",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIiwgImNyaXQiOiBbImV4cCJdfQ.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.nK1WrjPF051S-0L_72kiWC5R3t8L4y71C9kNjO5lYFc0pcT6rY_A-mVigJge53jaE-V1KxcdFtT_c3Vz_NlqZFZ0L_qFDBWto1c35okPHbwenscMY_1AeweQToUXAvS4Qv2gfP_DvGFP7i0GUlaGPlczLZ2Q-Gt76OV9mo6lNYQIq4yMOBhHST2GdtRj8QUS5CBu3gWCA3NMI3p7f8ImMFf-Qa5KFszZEQhcCmK2ViknKvuB3TSxkU7ZZlvM7pAHb2HvaUcP7rK1gCW2AIR1j2AUVh-2RG4ngklKFMBo1nqTj9qpL4s1cMpACbZrCJvjnJ9lv5RfrVl13nGuhoEwYw",
+   "answer": "Authentication failed: Token verification failed: Unsupported critical extension: exp"
+  },
+  {
+   "name": "crit missing",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIiwgImNyaXQiOiBbImI2NCJdfQ.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.nxebnKW3IJSn3DDqifQo8VKY1-4SL9VdIAX-shGj7ogtIO3NhWetlDS47Fw3f7EtT8A1KvcA3-qTFElmnw3SP6Mkd7IFacmSSkkf4fW4AEQX9NnZpvsPIsYNsO_IDsUgJmpSLgZ6Y5xpDQ4KHU8JMz-xwg8Ap9Co8TJflBDvHbMaRGC2vrbM_xh0TjVgtHBUK4ugEk14aubs2sE6ZEr4ut2Mt9AgQAtvuq_O_yrCI2hHvUSGPEepc-9xy1U2BxEPWgSC9vjj4wHOWGfLWXDnW09CURegMzeb2u5TNSg6DoIR6VmKj7Q_d4XBCUc8wq67arFjBnmuUfGXtWLiLUvEIw",
+   "answer": "Authentication failed: Token verification failed: Critical extension 'b64' is missing from headers"
+  },
+  {
+   "name": "b64 true in crit",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIiwgImNyaXQiOiBbImI2NCJdLCAiYjY0IjogdHJ1ZX0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.Ex5n-ci3LTgjfyjvwxuGzhXWxVpkHpWYu07yhTjeorb937495i94Z7wpgq-1hBo5CJE4B6orsuRk7oXu8Y7o4VMhd3YDm-RYeuomSV2OhjiXNP5CWd8KQFiIPeA7agjACNm_kRyMHjsodNa0W-Q_UKKkqRYmAmRWtkRyeQUeqy2UhiRVi524LbETXfnIdYFZ50ABbRGWItsxDahB08adkgOnL0QZAApST9qtyx0h0y1TH9URvKiiO85yhAgW09DGmEpA1sjw_5KtnLHN5alkDcjLtvxlDedYu3Uuuz_Te0hPc8KjtKWbtnB83697_EoKatrvUrzOWeYBY4cqdxC3rQ",
+   "answer": [
+    "user_a1b2c3d4_e5f6_7890_abcd_ef1234567890"
+   ]
+  },
+  {
+   "name": "b64 false",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIiwgImNyaXQiOiBbImI2NCJdLCAiYjY0IjogZmFsc2V9.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.FJh8QbfGr3xS26ah1djEdwRVqD3gd_6dn3y-Acj-tlxpdNFNSLxYWZiIi2PnvRzeRSNw5dqF7QqoGrmQjSg6dD1pZaHIK7Tps2V5mH4hrKGnvbHCiGxWMOXKf2aPk57m_PDDtWLGz8Pog55Ohdij9h0lz6qqm68ZvL1SvNFZRy3ZPZJq6LWQ5xWT4qqGNhYkN8JwxnyqiBL0-0HEHgeGVdpKnQJ6-XbhcsS4sYeonOhQdnZ2cR6kELfBb6oDqdlVP9ZkiGCldaaP3lfFvwYd0352tgrTH04F7u2ewRMIUj4ZDMQcQDKsRM7eIx-41QNZvHgpttm9c-0DUdGt8OvBWg",
+   "answer": "Authentication failed: Invalid token"
+  },
+  {
+   "name": "no signature",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9",
+   "answer": "Authentication failed: Invalid token"
+  },
+  {
+   "name": "empty signature",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.",
+   "answer": "Authentication failed: Invalid token"
+  },
+  {
+   "name": "four parts",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.Ikz1pYPc4d9qusxVzfxO5fPHtjAM0ZIoEX1b8TifqRcJnzMFW3naVmAoWmUURijrzrkeOdL2JPpHHO8euYW-pUphjXVBoViv1EavK_TrmGFkRbTJkNXxZ8qBqGbML3S2NjmPb_CCSj1ufBfgzKZk9TRyc96n6B6m_FXvb3dU-nir8A2UjP2-u3BeWq9bZe2okGQbnIfQjeGeRtYiwZyAnp4aCgq-TzaqPMrVnm0TZTyhPImb3KmiESngjtor94-p3i4WDJtvZvR233R8_bFrJ5XaFjcceh829Hjmz06xkn9yt4s-LpG4mUMmfochmrWFD15Bl3Qb-DRpnb5PphnxEg.x",
+   "answer": "Authentication failed: Invalid token"
+  },
+  {
+   "name": "changed signature",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.Akz1pYPc4d9qusxVzfxO5fPHtjAM0ZIoEX1b8TifqRcJnzMFW3naVmAoWmUURijrzrkeOdL2JPpHHO8euYW-pUphjXVBoViv1EavK_TrmGFkRbTJkNXxZ8qBqGbML3S2NjmPb_CCSj1ufBfgzKZk9TRyc96n6B6m_FXvb3dU-nir8A2UjP2-u3BeWq9bZe2okGQbnIfQjeGeRtYiwZyAnp4aCgq-TzaqPMrVnm0TZTyhPImb3KmiESngjtor94-p3i4WDJtvZvR233R8_bFrJ5XaFjcceh829Hjmz06xkn9yt4s-LpG4mUMmfochmrWFD15Bl3Qb-DRpnb5PphnxEg",
+   "answer": "Authentication failed: Invalid token"
+  },
+  {
+   "name": "short ec signature",
+   "token": "eyJhbGciOiAiRVMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAiZWMifQ.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
+   "answer": "Authentication failed: Invalid token"
+  },
+  {
+   "name": "zero ec signature",
+   "token": "eyJhbGciOiAiRVMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAiZWMifQ.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "answer": "Authentication failed: Invalid token"
+  },
+  {
+   "name": "der ec signature",
+   "token": "eyJhbGciOiAiRVMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAiZWMifQ.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.MEQCIAmI57_3hQBKC7J7xdeQHth38A1K4aFeZjQcUIPYKsLjAiAK_KLqFBG8bubKib86gEIRDu8Dn0mKBcNkStqaHdGdAA",
+   "answer": "Authentication failed: Invalid token"
+  },
+  {
+   "name": "padded signature",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.Ikz1pYPc4d9qusxVzfxO5fPHtjAM0ZIoEX1b8TifqRcJnzMFW3naVmAoWmUURijrzrkeOdL2JPpHHO8euYW-pUphjXVBoViv1EavK_TrmGFkRbTJkNXxZ8qBqGbML3S2NjmPb_CCSj1ufBfgzKZk9TRyc96n6B6m_FXvb3dU-nir8A2UjP2-u3BeWq9bZe2okGQbnIfQjeGeRtYiwZyAnp4aCgq-TzaqPMrVnm0TZTyhPImb3KmiESngjtor94-p3i4WDJtvZvR233R8_bFrJ5XaFjcceh829Hjmz06xkn9yt4s-LpG4mUMmfochmrWFD15Bl3Qb-DRpnb5PphnxEg==",
+   "answer": [
+    "user_a1b2c3d4_e5f6_7890_abcd_ef1234567890"
+   ]
+  },
+  {
+   "name": "overpadded",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.Ikz1pYPc4d9qusxVzfxO5fPHtjAM0ZIoEX1b8TifqRcJnzMFW3naVmAoWmUURijrzrkeOdL2JPpHHO8euYW-pUphjXVBoViv1EavK_TrmGFkRbTJkNXxZ8qBqGbML3S2NjmPb_CCSj1ufBfgzKZk9TRyc96n6B6m_FXvb3dU-nir8A2UjP2-u3BeWq9bZe2okGQbnIfQjeGeRtYiwZyAnp4aCgq-TzaqPMrVnm0TZTyhPImb3KmiESngjtor94-p3i4WDJtvZvR233R8_bFrJ5XaFjcceh829Hjmz06xkn9yt4s-LpG4mUMmfochmrWFD15Bl3Qb-DRpnb5PphnxEg===",
+   "answer": "Authentication failed: Invalid token"
+  },
+  {
+   "name": "one =",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.Ikz1pYPc4d9qusxVzfxO5fPHtjAM0ZIoEX1b8TifqRcJnzMFW3naVmAoWmUURijrzrkeOdL2JPpHHO8euYW-pUphjXVBoViv1EavK_TrmGFkRbTJkNXxZ8qBqGbML3S2NjmPb_CCSj1ufBfgzKZk9TRyc96n6B6m_FXvb3dU-nir8A2UjP2-u3BeWq9bZe2okGQbnIfQjeGeRtYiwZyAnp4aCgq-TzaqPMrVnm0TZTyhPImb3KmiESngjtor94-p3i4WDJtvZvR233R8_bFrJ5XaFjcceh829Hjmz06xkn9yt4s-LpG4mUMmfochmrWFD15Bl3Qb-DRpnb5PphnxEg=",
+   "answer": "Authentication failed: Invalid token"
+  },
+  {
+   "name": "newline",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.Ikz1pYPc4d9qusxVzfxO5fPHtjAM0ZIoEX1b8TifqRcJnzMFW3naVmAoWmUURijrzrkeOdL2JPpHHO8euYW-pUphjXVBoViv1EavK_TrmGFkRbTJkNXxZ8qBqGbML3S2NjmPb_CCSj1ufBfgzKZk9TRyc96n6B6m_FXvb3dU-nir8A2UjP2-u3BeWq9bZe2okGQbnIfQjeGeRtYiwZyAnp4aCgq-TzaqPMrVnm0TZTyhPImb3KmiESngjtor94-p3i4WDJtvZvR233R8_bFrJ5XaFjcceh829Hjmz06xkn9yt4s-LpG4mUMmfochmrWFD15Bl3Qb-DRpnb5PphnxEg\n",
+   "answer": "Authentication failed: Invalid token"
+  },
+  {
+   "name": "space",
+   "token": " eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.Ikz1pYPc4d9qusxVzfxO5fPHtjAM0ZIoEX1b8TifqRcJnzMFW3naVmAoWmUURijrzrkeOdL2JPpHHO8euYW-pUphjXVBoViv1EavK_TrmGFkRbTJkNXxZ8qBqGbML3S2NjmPb_CCSj1ufBfgzKZk9TRyc96n6B6m_FXvb3dU-nir8A2UjP2-u3BeWq9bZe2okGQbnIfQjeGeRtYiwZyAnp4aCgq-TzaqPMrVnm0TZTyhPImb3KmiESngjtor94-p3i4WDJtvZvR233R8_bFrJ5XaFjcceh829Hjmz06xkn9yt4s-LpG4mUMmfochmrWFD15Bl3Qb-DRpnb5PphnxEg",
+   "answer": "Authentication failed: Invalid token"
+  },
+  {
+   "name": "other spelling",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.Ikz1pYPc4d9qusxVzfxO5fPHtjAM0ZIoEX1b8TifqRcJnzMFW3naVmAoWmUURijrzrkeOdL2JPpHHO8euYW-pUphjXVBoViv1EavK_TrmGFkRbTJkNXxZ8qBqGbML3S2NjmPb_CCSj1ufBfgzKZk9TRyc96n6B6m_FXvb3dU-nir8A2UjP2-u3BeWq9bZe2okGQbnIfQjeGeRtYiwZyAnp4aCgq-TzaqPMrVnm0TZTyhPImb3KmiESngjtor94-p3i4WDJtvZvR233R8_bFrJ5XaFjcceh829Hjmz06xkn9yt4s-LpG4mUMmfochmrWFD15Bl3Qb-DRpnb5PphnxEh",
+   "answer": "Authentication failed: Invalid token"
+  },
+  {
+   "name": "claims swapped",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiMDk4NzY1NDMyMWZlLWRjYmEtMDk4Ny02ZjVlLTRkM2MyYjFhIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.Ikz1pYPc4d9qusxVzfxO5fPHtjAM0ZIoEX1b8TifqRcJnzMFW3naVmAoWmUURijrzrkeOdL2JPpHHO8euYW-pUphjXVBoViv1EavK_TrmGFkRbTJkNXxZ8qBqGbML3S2NjmPb_CCSj1ufBfgzKZk9TRyc96n6B6m_FXvb3dU-nir8A2UjP2-u3BeWq9bZe2okGQbnIfQjeGeRtYiwZyAnp4aCgq-TzaqPMrVnm0TZTyhPImb3KmiESngjtor94-p3i4WDJtvZvR233R8_bFrJ5XaFjcceh829Hjmz06xkn9yt4s-LpG4mUMmfochmrWFD15Bl3Qb-DRpnb5PphnxEg",
+   "answer": "Authentication failed: Invalid token"
+  },
+  {
+   "name": "claims text",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.ImEi.flnAL2Qn2MNHMDry1UpvoqsZTLhYH_54oEwFSq65yg3FT4WZddZ26m34FmTMgRgCpLQDLFJlR8dM4O6d2eEAid06-Bwq2yhLYK7zjqhyPY44QLHXP1yk_q8jRjrgCOLcHC7wl6tb42m2qPLN2ezWhaiEVVAB-Uwq-tArmfBKLGZ-_MIBnJ7g5Blx9BmTLTZNF9auZGO-PXQVHdD02NPIFQGH5yQ_RE_Jzg72E4N5UGHpoEqCpYO9HfjeNx0CBjzPSmuu384FsJwsG6z3OxxDyzrYitZ-HeO2zVlU8ot8i7z-O2pLSSQO7hqTR65oijsr5Z-GoB8K1YSB2IGGAutg7g",
+   "answer": "Authentication failed: Invalid token"
+  },
+  {
+   "name": "header text",
+   "token": "ImEi.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.NFJwk5ryVMZ-_MptqcrC0vnsnJmKaXapw2TqFTIFvCBZYxLiyDNM66XSt2m9NwiAifK6W-PDlgB9xDwZOkcHYrbW63Dg-vxDzYrEEToBapGybiPg6DFtOGcMgIz6EJYCEVWK1DSujBRLbNKmozeTG8Fq2KOaz0OjOEznWWiGt0JsrDyYwHO_v24Zl7fUxmFhK3rwj8S7EOsq_pDuk4fmIc9zm2OUMRZTxUqBYOQoPVqBd-BnfTG_00nlujdSKVzz-PI6t1DjeLJ8FkcaasrEDJQDocFnNC2hfajha32fTEaCN60bxk88u4xIDhz8_8cSBwR7LjJ0vdYSRX6YEZiwqQ",
+   "answer": "Authentication failed: Invalid token"
+  },
+  {
+   "name": "claims list",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.W10.TwdFZaycnXazZvCtrc12DLU7GBJsUR9HpzArJjzb66hH60idN8znGY-W_hRc1X8o4OMJvoSaQ8JBs4KNSef2lfaNr-Mk5890Nsi0SiM62gF449_fo1OguEVgIxGQNg_mY7iaWIpzeuGjFVzxsu_MfWr5s2FKxNU20BvvXHzl_tYf6dx-jnI9S3M_tUw9WvGztPfF8dqbQ2f_CLh8WZLSUgVJoXFxO-zt9y3dY1dn_tRTgy5wVhqCf1RNY-Mzhv_GNeiM0KrW-57whPkXi2Xh0KkgxV-l6x_lhzqeualz8g-GAT2bvZuRpG97KcPFs65CkA_5tYfjG2w0nmV2KjJVPQ",
+   "answer": "Authentication failed: Invalid token"
+  },
+  {
+   "name": "header list",
+   "token": "W10.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.mg0CMK6pjjJy8M-6xwASnIlcDvXxxcKR6VG-HNQMZ68iwx9XI7K2bYN0LjkswadiEnhqwacjjdSr2eaxzz7_eO99zfsa8kA_nFQIh54JcqFRfRbdyKeA6UcC9l0n8QX1BbKS8GIQj2HmAme7_4AjEPfsNgz_njraeEBT84VDSdhv4A3XfOQc2FQaQ-1a5YlnSYf-L17Wx-vBC0bgPhYQ_OAwujsrys6DbPhlcGMeKvh6xrllw67k4DOHthR0ESlcaDasaPdtAZKojknJuUWbErN15V9orKyTvZIVYw29Clq8uLRUk6zie0sUmKFMiuAjabzTIj_Rbezsm7S5cmcuwg",
+   "answer": "Authentication failed: Invalid token"
+  },
+  {
+   "name": "claims broken",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.ew.cKWoIp5DeCWfNk3tHdL0KcLiX1z7cK8R_nsag5u02mNRRXTcZmOcWgZB0W4J0eK1jVwl8Zv-I4uE1mHmH7kZE6-nnlfYQJ9N6QQ93QikIOj25L75WxztWeSLBxJj5OzpIza5Qw5j0b9M0QqklqY0zuj7hpzjzmuPaJWkEEiN71mLDX67xLaU49t0ykUilapTFGh9e6hDoqB9if4Ttmn1wLxA7yZRPj1PrYjvp7-ZgTc3BnL15P_s0aspj-QCyKrCqMLIJk-CYDUeMp0dEjdwL1vRsQwXSQkg3ZKQCEABjY632nnSMDeQlw4fAqYHMKVjH0a45dyV-cjqcew3mniu-Q",
+   "answer": "Authentication failed: Invalid token"
+  },
+  {
+   "name": "header broken",
+   "token": "ew.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.FsIdPAKZ2s9ymTNlm2vX29YSMZAQLhgPQQBV7EeXLRUTOHPUEpvDneQ5OHZpxoqJIWGvQo7qLaEtSHPkbW2r5l18dxsEU_MVtrjsI_2C6OVDBfpzkT6B8mFCVpz2yoShhoYta31S2wLPDFB0HS8-ExxIDxPjLT0_31-699xGQVY3KzYzAs4lLCskRLNQXUXFcHvdOuWoyXv-5zGf0-2p2yTYT6CG_o5pGegLWy1_UC_WuUpZAAieLUYecgeDv8RlyHxwHfEUa0ZNtPWJd90errwWuarn6kAB_F6Wtm3ewuwt_9TU7IyJKmpSmmaJNsGSnrekKCOY0teKldsi_yNj3w",
+   "answer": "Authentication failed: Invalid token"
+  },
+  {
+   "name": "claims empty",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0..Dv6ZQqSzyDMl-1_mxssAGxZLYMUZW8OdR1wug8a-ECjmsKMUd9NvGG3ZuTLSCMzsdqJsoScsIPvOFUMfLcibccNF4NI6Qvv9rBnoEkIrULlHP7j4gfiLr_2KfHbTGJjUFeTIx48mTO6InSwz05iUdH8X5xP-bT0wbV4f3gtI18wpPSyhTtzwHc9l97rwU5ODcS4m02YGGxT5Ls2fVs3OM0nAjC60E71YXuyAyxEwgvn4sa7GsD-DeEq6DGakIELqfQaps0N24t4Prj4twkI7G_tJRrYd0f_0nYWfFDbohTp65StC4-L0kKwEXIFk45yru1eJFAncF2piMjZRyry2ew",
+   "answer": "Authentication failed: Invalid token"
+  },
+  {
+   "name": "header empty",
+   "token": ".eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.W0Y4N1bHIG_HLjvJoSoQkNBEqfwgyCW-nf61nl7gFBebOC-sgSQ9CfF6LKx_pybdMvEuQqA3UuBprLAPN2C9-9dQ_bJqBHRUExGFGv28Ze1eYZg2jwC2wa46G1caMnLKuFmTJr5BWLlT1JeeUAWTc01DRwZezidJ5_2k-6gQ8oKnY0Pu5MS5N2fUUkIcd32Bxyq3a-5bfX-WU16cg7ehIJsS-VLPguKjUqkHQck7FD06OTfxeIXi4WWQY0yn9rTeCs4H9gqeIEMySbHpO58BRWxhtdPN91vuIaGKQoF6zP6t5vIIWsFvSjEiFPuPtXZrBPrZjEYfo6OlBoyaoOfa-g",
+   "answer": "Authentication failed: Invalid token"
+  },
+  {
+   "name": "claims not utf-8",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJhIjoi_yJ9.rjznoqEcO3GmWZz59XwB90IIdGkY-Ga2WTlU_AvbT2N_2xjdDp0HuSVjuYotZsLDeVndLc6m5RLaellj8jOFMWdCntNMXH3p0tEmPzcr_xELbhO2mlb9ZfX0BXil4JLWeD4SbOc2JpNq6_hu2O9Rk_UDklWvYttDFEQ9RflsJ9o4vXMDOkVKkedviTAH3wCt8M8NStaqPthLYahpr4xR0nZIokMiLzt_a7u5EQTD0oFxduohdLKt5Z1vDCUaryGCWOOE-OhHsgmJE-R2-o9HIRrWg5Mha3-S5II7rCrZ3gAvQlCRTL4pn09FM8emTcsZSeIpsxc7rLuWuZSt90vbjg",
+   "answer": "Authentication failed: Invalid token"
+  },
+  {
+   "name": "header not utf-8",
+   "token": "eyJhIjoi_yJ9.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.Lyk5OV7ZxDDvaQhcqLjHlHk9bSVfKhhOBodlzMtuxBC72kZxG72doLHxUfeV77fogwSlTMFWtbYOQJQc2fN8omYdjgFgVJOkA5guYDywNK2UZIfzjhddzXpBYsGm0CE-ciYus66BMUD2sF2Ka3ce14WLZ5wvrQOKGQ4irLDlMWkG2QIjmhOId7JFNjeIMBw_MjF3DklaNzAD3UbcCe5hfbDXh7EI_CcWfqFSJj8-6snXXMrj8uH8llIJ5hL7Rct1HOPsnnSX4Zi3-hiZgbQp6aEYhXZoYxbLO4nWe6cyd-FHScmxvPms5TfNn8GZ9dXZVPHpDW_C1Q_GK_u9bB_OEw",
+   "answer": "Authentication failed: Invalid token"
+  },
+  {
+   "name": "claim twice",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCIsInN1YiI6IngifQ.M5FVm2eVBlkj1Ul20va1DlUbNHQTUwFuEAsuMrGmfiB16oE56pK-NZFqOhfDmrKi_B9yqdwtxi8n2_9r52rkmb7-eGf9Cgv5n3RE3hAh5CSA2baLj9HEK99n7ya_1_qjUurpGGP1nCcGwyz297-okZb2SVH84VJnFZgCx8EH9OXylFK82JdnxeiGUfOKiOY-jhOnfLIMqueISf3qKnsr1IebjLeRnCt6w3JsDWhZ9IdZWpDKygBnY2Eog-qQXntEX4HeCAPZ6KGxwEGFnv0L0ebMHMWXglkMWVrQKJmwsfx5HtY1EJX0efWkEXWvr-vLH1lhZ5fZeL5tBMZfR4uFAA",
+   "answer": "Authentication failed: Invalid user ID format in token"
+  },
+  {
+   "name": "no sub",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJhdWQiOiAiYXV0aGVudGljYXRlZCIsICJpc3MiOiAiaHR0cHM6Ly90ZXN0LnN1cGFiYXNlLmNvL2F1dGgvdjEiLCAiZXhwIjogMTgwMDAwMzYwMCwgImlhdCI6IDE4MDAwMDAwMDAsICJyb2xlIjogImF1dGhlbnRpY2F0ZWQifQ.op4a0vuBlI3ZRj3l2us0atj6m_QzVYGaM2AiCl7DUjoXTOEx1WFV9ia0Ye9ZqRqxVeEd3R5lvPV0XWN9nLR30omlaaRURYnQ5xNTb-CCX_FL8PtwQBKlytWeovylfsyidXcM_6Khb1DsuUa_sXNVxomP30RKwxyDB63oJoFaPzh3B8h1XHIECzO2mIDczrnEiSGbPh-cu1ZwM2BRpEmB2W4FC_CGtQ19KnqNEJZDKmPFBfKT692372WPS9o0vKlg6nHFrqoTxUtSFjBL53JmpDL4ToSmj3GJSAOgBoz4ufzBHDs1qhP6cKVnwmsSvNl-aAijRVH6k0IlQ_ESzvoiFA",
+   "answer": "Authentication failed: Token valid but missing subject (sub) claim"
+  },
+  {
+   "name": "empty sub",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.C5hTwDhyzAiZY6mOKJodEXzqbzoEVkKfY47U6EbSC-0ClF0hF1OucPJhhCKBDFX5RXgok6aOnSvcxGiyJBtSVgp4el8SVhJfemR9fHzDjfAKzqd6UlnaMCDWeg3_MF-FUQvxEfTAGO3BFALIYTNh1CJ_Idv5BBTWYzzwDR3AcUSMvsPdHOSXVg9td78KUiFpoZG_6YYJFwbgFcG3PmWswD5bYmEj2GbELmSNdDXTvZZ-PDZXbH0tHfJMGMTIqwBNki8Fqk2k50f1AwKewbyuef7_np7j4hF2Q7WUny7t-PF2RPTmyeEOv0Wsraw96V7OY9zHWFL7FIe2VWXUr7PWOw",
+   "answer": "Authentication failed: Token valid but missing subject (sub) claim"
+  },
+  {
+   "name": "null sub",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiBudWxsLCAiYXVkIjogImF1dGhlbnRpY2F0ZWQiLCAiaXNzIjogImh0dHBzOi8vdGVzdC5zdXBhYmFzZS5jby9hdXRoL3YxIiwgImV4cCI6IDE4MDAwMDM2MDAsICJpYXQiOiAxODAwMDAwMDAwLCAicm9sZSI6ICJhdXRoZW50aWNhdGVkIn0.juAbI4577Z3_O-7LqOVWAYlRytbNwuv81pO-fS3zymDEj2248o2gIJOLU1y4AZJ4sO6LydZc-8okB-sFM3I9TLpezd0_CknxI-nSrOXt161WdBNjTZtZUeoYy3xHoBOgVRnON3fGqv-DJqYFHbjISavaLtek0LsbBNrU9kxVTSznG2U9QLJbR6017FRXU3-uosfDqpchpVwO4DfzHQIzr3Mg5AKPBlaxasbo9SXANE6OD7gbfKa3xGqbl3pw7OjDFpnQKHIc574fkXmos90B3_WPvcGyXl0Df9-iEdTPgfd5lmFuNH4qg4EmxQLIu9LAV8RYQ-urKMVq4kxXJCDIAA",
+   "answer": "Authentication failed: Token verification failed: Subject must be a string"
+  },
+  {
+   "name": "number sub",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAxLCAiYXVkIjogImF1dGhlbnRpY2F0ZWQiLCAiaXNzIjogImh0dHBzOi8vdGVzdC5zdXBhYmFzZS5jby9hdXRoL3YxIiwgImV4cCI6IDE4MDAwMDM2MDAsICJpYXQiOiAxODAwMDAwMDAwLCAicm9sZSI6ICJhdXRoZW50aWNhdGVkIn0.mrPT0O-4EaGcptZlkuUagwjrNzeCas9y04s3_b2AZ6Elf8fRQUsofF2n4fFgDbOuf-mRyE6TxDHXw-Z-lGZfHqDOAwG48SvDxRmRCyr79i706TEfgWyKnP95dv4KIraW9Xd3hFYekSYfN2D2zh6AcgMRbIxrrd6z6-72oriK6c_CiAlRA2ZB0I_0EK1u7XGpT78rZ7D3S8OuRka1HNteNKeuLCGIdPTjxodCYW2bihT6eQoKJ2vnxBKN_PS3AM-5SFzSeOq4jdk8nYWZJxn5Qg0aSPejOqLLHHHNSjfSRe73a2QfWyUlj9Ouw8e0tmsXZZY8jD7pXgcE75v2rHQ6Ig",
+   "answer": "Authentication failed: Token verification failed: Subject must be a string"
+  },
+  {
+   "name": "sub not a uuid",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAieDsgZHJvcCBzY2hlbWEgcHVibGljIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.Y67VxEOlhzupWz8NnGKnjKh30eTtX76DNWD2vcfRpf7CeMJ1kP5ukIJHi9hx6G41UmPHgHn40cVg_o1ymMM7gw3PfSMWHCh6jypgotmHOHBGao-yQZiDHyqfy0BwxTNefdM_NRsrfXtSltmgiICCEYoz_TZ7YBtBYEn2kNkt-RzJFkdhPBMY6YSKqP9MBJmXjLVu2G2U1PVF0pPNufnt9HgtD56-YuvwkYSVyS8PD_vPHA2e_1SAaxsFa2kF1wSzq1VkTrtw2LGl9oF0OX9mrl_0K37T4FmBwV1Q4s2IY7NVE7DM56ZPQ6pYG6YPY6M4_ih8ep5XIshy3EBzcxHYdw",
+   "answer": "Authentication failed: Invalid user ID format in token"
+  },
+  {
+   "name": "sub without hyphens",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDRlNWY2Nzg5MGFiY2RlZjEyMzQ1Njc4OTAiLCAiYXVkIjogImF1dGhlbnRpY2F0ZWQiLCAiaXNzIjogImh0dHBzOi8vdGVzdC5zdXBhYmFzZS5jby9hdXRoL3YxIiwgImV4cCI6IDE4MDAwMDM2MDAsICJpYXQiOiAxODAwMDAwMDAwLCAicm9sZSI6ICJhdXRoZW50aWNhdGVkIn0.jvBVTQ5-a3KnoImuZlYr3H1RVTr02B2qzvfaTCp2hZHkYkULWNYMCBdt8MUe9hqa44I8cU0hR6g8z17sD-OQTu7t_Tl5nTHliGHuzSR2X0r8uVtLKW-YUqLyimMp6KuI2GEiKQAUz2tJA-TEIYSH0LDadpJYHffzxFuWzzGaC_DwNeYiBMv7Wewm52TEv1MjPNXheZZ4pJSLdomSBubSNFQLtnFMTehjj-c14Q_lllbUqOTjuQ_37f_5BHQ271voZ60PURXsLPGv_zT2enpHNhR9sDA9oQ_un0qauGlhRGwoUliEi0raTgT_v0JTUM5FKTJ_R-_eMy6ySGCYUycdXw",
+   "answer": "Authentication failed: Invalid user ID format in token"
+  },
+  {
+   "name": "sub with a space",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwICIsICJhdWQiOiAiYXV0aGVudGljYXRlZCIsICJpc3MiOiAiaHR0cHM6Ly90ZXN0LnN1cGFiYXNlLmNvL2F1dGgvdjEiLCAiZXhwIjogMTgwMDAwMzYwMCwgImlhdCI6IDE4MDAwMDAwMDAsICJyb2xlIjogImF1dGhlbnRpY2F0ZWQifQ.fHhiE9GAx1lDlwANwwtTMtMFMtfzgGVrQtQCINaTL0G73ZpefSCU37w3W2LG4Ertehg63GnBecnhylu2OxuTmx7CHiE8YIfaMFruduvVRpI9dn239UC0tVpDTgZHipmoGcizNBBpLDTEdhXQWUAqgILaYuuFEzPd1C3uVNe5-yy7NhHtpQJtvug2rvwUpwGEtJ4Tdj1MZlWfVk3qfefILheY3pkohznvM0h385DXvFoe4gOpEW_gESIOgLEIkFucza345Orthxe0sbE4yarTTK3wUqxqVwdwSV2chRbGq1j36YOW1Ume36GrV8B1MxX2G3wPLXwCA-Ony07oWROGTw",
+   "answer": "Authentication failed: Invalid user ID format in token"
+  },
+  {
+   "name": "no aud",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.rSxy73Y6Y_PazFcUYupRJTTFzE1syMyfSNmg7vOYDuHlabJitRbe3rLEM1AEYqGxGslM4Bsv34A2N_LovsmhrH2B94kMaZtZWoBEGRutXAGsCX3p3Pz7z8dkZjIDUlhqBS3qHuOU1FoFQg_9ls3tELnm8DzJKpBd9HruaKtwTN4ZP4T7mF5tKU5isAY8DycXqD3iCpcuSvjCM9W78GyPQL36gPR89oaZoLDbfPMARiZm-Lmku40df3VdBLf01_OMCDRP0KfGvWpgJrm88saeW_q_G-vLkVohdaZoiSioLOAaqOjLakMyPnDw59M4aox3vAcx5LjSUBo5hO4ZA57FvA",
+   "answer": "Authentication failed: Token verification failed: Token is missing the \"aud\" claim"
+  },
+  {
+   "name": "null aud",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6IG51bGwsICJpc3MiOiAiaHR0cHM6Ly90ZXN0LnN1cGFiYXNlLmNvL2F1dGgvdjEiLCAiZXhwIjogMTgwMDAwMzYwMCwgImlhdCI6IDE4MDAwMDAwMDAsICJyb2xlIjogImF1dGhlbnRpY2F0ZWQifQ.OsaDyeY-QEar3g2kchHVyOq-MdDhhOaCwnFW7P_v_qZR8joBHDKZVcJ0UGabTE2ouoUDT1IALYpXD02bzGIMNuTAM0MF6DelTeEqNeUqvXLIY9Pw9lZz6fYDtjiM9sXFgxNK4KbWjfiMT_FHnqUvaOkAorwRaBXw_Z0q59NvKWanggTHVMYw7PwFD64gMPrPLBqDunnUdqgX2-nBG06s9Y6LiCPsChTy5wqG698y5HdDjkXanmbrBBdlg4BIN7rk0pMpgweBykDgGjcLwYfSsv-ha9sM7wDiFm3Oq2e421EVuBOGKjZ6Lfc4DFqxWdwLd4nRssKnJRHjsV4NHyVr4g",
+   "answer": "Authentication failed: Token verification failed: Token is missing the \"aud\" claim"
+  },
+  {
+   "name": "empty aud",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICIiLCAiaXNzIjogImh0dHBzOi8vdGVzdC5zdXBhYmFzZS5jby9hdXRoL3YxIiwgImV4cCI6IDE4MDAwMDM2MDAsICJpYXQiOiAxODAwMDAwMDAwLCAicm9sZSI6ICJhdXRoZW50aWNhdGVkIn0.aYaaNSYaZli32o1Vg5tx1JPVOmdOwqYyuhAc-fSqoOTPkzst7nX6FB6Bb2Wvb7DLRyuAB9hlQRTgnWzh-sMVMqQFxn-13U74DJNClEObWwAddK-p5d6fu23tBBD3Ft0hmOBGb3dNw0EFGCOlPT-LCMSgHJuyR04HU8Y6O6hM8pIXha5NVyomGgDF_mlpxM_72SO_yo92Z1-G-yZPfIxMpoEsqsmBAczNRmBOeSCfgdwP7TVh6hVEK-xNXrJXVvv3K79LC4SArBf7n0cFFhFsC7_BZKsw3b5pkeTspVsRhlisvTgPx_p6NnIq1rtOKtu4PSrBkmKOVZQB2mQUuyXjag",
+   "answer": "Authentication failed: Token verification failed: Token is missing the \"aud\" claim"
+  },
+  {
+   "name": "empty aud list",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6IFtdLCAiaXNzIjogImh0dHBzOi8vdGVzdC5zdXBhYmFzZS5jby9hdXRoL3YxIiwgImV4cCI6IDE4MDAwMDM2MDAsICJpYXQiOiAxODAwMDAwMDAwLCAicm9sZSI6ICJhdXRoZW50aWNhdGVkIn0.NWt8eaSXE3DinT9ZaINbGibnye-gJUPFFBb8nj1YmAz6Tm-gh6IReSE4iB0gFdtebJDfnzbOiWBxAiw4k9k0613emZxOQ7-PRGhDGDtkKX_0Cc1pw3UIb8T1fOjEzHqqPTsuAX9-zMLqjMRRevyBpW19JD6zm9NVWkGujCruNgzzy5JzxJmbWkKota7IX8pC8DK6xbVIRRiouQex658rkSm7rwrSSHe6c6FTCDjixuTq_1dWCNtlUDkQkkGq8CyNB7QbuCkDnKIUYmg9G-UMdXjCk1IUNyXR-VSmn60FZIVpdW6pW963HQpC6_X4Jt_h4eJM3_3kI9UEZY_LFAPHGQ",
+   "answer": "Authentication failed: Token verification failed: Token is missing the \"aud\" claim"
+  },
+  {
+   "name": "other aud",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhbm9uIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.omdGN9GhB4xCdyzdKoUiWxBVS2BU2Rz9D3_eRt0SDozqCrmrzECwQNfNNq1vSKiijddwPlwzwQBlpJoWwN6znyWhvG0ze8OkK9bQHNfv4eGhU-j4xuG3tpk5LTSp5cD9tJWanMZUI3xEw6NYE5LKR5wbHatby9SWY6qDAu8G8Dv5OlPgT6QRQV4e9hn9DcQ6xOPt6O294TAwFF9MToJcWkS_Wg52GobCpGPBEQlzzXp4ATCWZG1AjjjIGkdCCCAiDR2b_gQbbLm9xJuYSIs2tfXx5xl-jDGYxAsSKVBKhuhRTnYtzoCoAFvk1Zb8vG_UrPdrlnNS6CbHJBJPGt8U1w",
+   "answer": "Authentication failed: Invalid token audience"
+  },
+  {
+   "name": "aud list",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6IFsieCIsICJhdXRoZW50aWNhdGVkIl0sICJpc3MiOiAiaHR0cHM6Ly90ZXN0LnN1cGFiYXNlLmNvL2F1dGgvdjEiLCAiZXhwIjogMTgwMDAwMzYwMCwgImlhdCI6IDE4MDAwMDAwMDAsICJyb2xlIjogImF1dGhlbnRpY2F0ZWQifQ.JgR5-T61V8m1y_l6MqGMxixWnMJwcTKK401BDr25aOmKrrk5HxcgMMS4t-YxoR8zeUeHZAGFnOX7v7Be334xrkepdk90-y2zcXr9pFX13w7YL3YmknUJF7ljuLZQDoHWk1pnwc_dDfsmGwFMyz-8TQSHCWi8W1OuLbBp6b04kU5gotsHeDI3OoXym42nJ16IRvk2bbdkvXXXbCp7S3B6eF0pif4t1CdqVWT7Po4IgOSB6oghvJjOqNkfOZEtDR1MtB6G-DNk_BG5t6GFE9B-1MeOS6UY5FZILCtnF8zVr-JtSym1RL9xRMMC_FbU4ckVI7stucxACtWtwkMi1DVaTw",
+   "answer": [
+    "user_a1b2c3d4_e5f6_7890_abcd_ef1234567890"
+   ]
+  },
+  {
+   "name": "aud list with a number",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6IFsxLCAiYXV0aGVudGljYXRlZCJdLCAiaXNzIjogImh0dHBzOi8vdGVzdC5zdXBhYmFzZS5jby9hdXRoL3YxIiwgImV4cCI6IDE4MDAwMDM2MDAsICJpYXQiOiAxODAwMDAwMDAwLCAicm9sZSI6ICJhdXRoZW50aWNhdGVkIn0.g7_AoIEYF5uQo9CgebUsvDz9ARToSHZKhm6q9Xf8or-GCKG95ShALJyvGZIkdH3oK7DQpjjLcHvAuq7qTm6qxnbUt7STKrAJfX2L9-d92yTT17rFJn0vXRIUn_sQFP-EHzhF75DZnUVuTzrdIsFzWR7uyXV7dAEGksdJh5dUyYvDcbBCKKwfSbNU97g_tvJauRBl9tRO7gU3uuO5rK2-pxG3MRscg1DhA46MjW8fdEF2rxchkPl1idRGVuequiGe8uJFqGWxXSv-A_Kc0pN-C70ZJaE0yitlagTrmykzVnXr25mVvkTWKSkr79Mp1Lq3AdUBP1p_hhXFr4lE2AQimg",
+   "answer": "Authentication failed: Invalid token audience"
+  },
+  {
+   "name": "aud object",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6IHsiYXV0aGVudGljYXRlZCI6IDF9LCAiaXNzIjogImh0dHBzOi8vdGVzdC5zdXBhYmFzZS5jby9hdXRoL3YxIiwgImV4cCI6IDE4MDAwMDM2MDAsICJpYXQiOiAxODAwMDAwMDAwLCAicm9sZSI6ICJhdXRoZW50aWNhdGVkIn0.AyJMeLZPSlTl3M3mo1bELVDsUHUyJQnnzOrpLktvrVI9gSe5IrhgrjF6HdR65NLTFZyeWh4DUdErvvfqekrLxVkIsNNEmOBIZ3lng5zGaWeR9XHCSWPb0YzaUUu2GkLvazMCMSCAHWBw28MsBPTMES6YAiWuqfZ_XMCCJtrEfMq6LAOLUqQQHnVAykiIsps1CIgzxqjda96Q7R7dkh5G0mL7yOQ6-ewc2v_twiW2k_kpYahhDoNt9XTnYKGnkx-YOLduJQyWj_q8n-GQYu0OK3szeYpjX-0gAfbwPAuG84YE9SJrZHwzbxcUsgegZljF4pepxkRusLEpFZ5hUSLDdw",
+   "answer": "Authentication failed: Invalid token audience"
+  },
+  {
+   "name": "aud list without",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6IFsieCJdLCAiaXNzIjogImh0dHBzOi8vdGVzdC5zdXBhYmFzZS5jby9hdXRoL3YxIiwgImV4cCI6IDE4MDAwMDM2MDAsICJpYXQiOiAxODAwMDAwMDAwLCAicm9sZSI6ICJhdXRoZW50aWNhdGVkIn0.TlC0piIipc6HfGeXOtlAhVoMuJ2644Dfjfq2mqUUMn2iruvtNn7Y2_bv-SitIwz0kajWYmTZvQQ76tlTS_ndZu2qMJfj9YP7m7CdY-qyuQBTH_VZZt63wM0OfcZZNGKfOH4lJPVDtj-5OvN15-nl9-mKDv7-YUe9W13Z_7as0InXpCMUn7k0kVpAQCQc-VlVCYBqvOFHyqi7SJqoItMQ0E_t8_8lhfvKTC_oIg2Ace77IIBvo1ImRD60QqU88htC5Co9gQtr34SmWmaGP9Zh12kOb3cgZHG5bJruoX1RV_gavGlHWfZ3i1X6ifOjc6_IYqu4YB0VvbQPUqFo5l8dxw",
+   "answer": "Authentication failed: Invalid token audience"
+  },
+  {
+   "name": "aud number",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6IDcsICJpc3MiOiAiaHR0cHM6Ly90ZXN0LnN1cGFiYXNlLmNvL2F1dGgvdjEiLCAiZXhwIjogMTgwMDAwMzYwMCwgImlhdCI6IDE4MDAwMDAwMDAsICJyb2xlIjogImF1dGhlbnRpY2F0ZWQifQ.OnUroUGPFKevomVFhTPlyEbnyVDd6lVNIg-DcqA6uQ8MeqIkinSPpj0rAQcw2vXRyRrENFpm87mPdbAx8izD9BYdSvCb4M9VfOueSDvKgXhOKvijllsR0dTlQUPgMMBkJdDyUuWsba6PzwdkLkVGJmG-oq8D5y8pqJ0D8ZJ03VsJMyACmFE5haz3cePXLvZWvoNVir4bLWP1lAelqscXtN1XnESnzdFQNdm3PmsQRe13KXuNeiIMrSRwVIL6Nko3H-oUlR4VzSccqTjXSPwPv_jN2rUnFIoYLLz61RnawJ1Dk64Y7bI9qj4kEUU3KdnshKClhh6EFx3N99WPwBBNUQ",
+   "answer": "Authentication failed: Invalid token audience"
+  },
+  {
+   "name": "no iss",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImV4cCI6IDE4MDAwMDM2MDAsICJpYXQiOiAxODAwMDAwMDAwLCAicm9sZSI6ICJhdXRoZW50aWNhdGVkIn0.pV3C6DafanIoRpLsqB_aL6BvonJ-aouIVZq2-fWq4SdvNIZos-I9Ugn234eau1fhyFvz6jSXiwsQ-a57iCnTgHJILpEEW3IkVIT-r2w3eaOpvLJpIkOycBF6-INExogw5RKmF1Bner-qhJu7h-N00YlXOO_Oqoy89tpzQlf_fr80e8Rp8rLDJeR_aKVCYXFjFZTW8MiGR_ae9oNa-PiDOl_F_c0A9nl6iHqgksi0nYHUy-7ABanNQgBGpsOZ9CXrZJ2PXOsxtyra4DOP2HKrrb9B4t4368XSai-eMzdB3t984OUV-PYZPphdBT2_cdS0DWD4AJcy6GBUgzMyt8uqFQ",
+   "answer": "Authentication failed: Token verification failed: Token is missing the \"iss\" claim"
+  },
+  {
+   "name": "null iss",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6IG51bGwsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.UcddpYyUNKEPaC8o77eZW89eoyQ-eRy7a4GhxsmBG-IzeEG_JBSPsdUpQbybP_FHfPZRVZU-upSuk8HIJGGMU9RPAuTRQplT9GbXhpeOLyb9Snuw90DaJBDOuXTKDVSM1ThUorHWvhbEIA1sdW4ZT9hR1Q8wiFumrcF35gItyXVfG1TkC52Wdo4Dxm96XY83n0d_a4NquSECpCbW1dyvJ1KZpB4yMBHC74Wiy8_N0qg01FBwJoHT4611ra0NbluR-YfJuV8DYwep7w3LbjNDUNd9DgcIY4oFxb5e25BIi9jPs-i5r2-soEdYRlToah1VRlqQBFN_2DHRITa8o95Gjg",
+   "answer": "Authentication failed: Invalid token issuer"
+  },
+  {
+   "name": "other iss",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL2V2aWwuc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.QYDDq3ZjgTIolzoQBy25hr7SRmXk7FeZenkrq0HDGjE_46aSBxTDp75FouM3n3Q3HHjPF5sMLhdBJi-8bMDCEc7iSHrlzn2Aa_abT0bHvI98vDteD1wIDHRIC2H3bpOS17XcZk8phYQc7ndXKQKRWhtQ7jLPlrtUk4NQGSyJmBm6iHeDoRut2jWX3WnYHo19OWJ52-MXSUrzGNuQQOVJqcAp1Op0qXWP_bmylxbjuklIlly3d3453JQUlWY8U39awQuw0ws5cVSYZFI7mY2DvfRhhNR8yNA4I4WU0Gc7Dq0Lmt_E2ShjLtMFd_gYsE1nlDPmLNRY548nW8gkfu-gmg",
+   "answer": "Authentication failed: Invalid token issuer"
+  },
+  {
+   "name": "iss slash",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MS8iLCAiZXhwIjogMTgwMDAwMzYwMCwgImlhdCI6IDE4MDAwMDAwMDAsICJyb2xlIjogImF1dGhlbnRpY2F0ZWQifQ.BMiALkiKHdlPcFPdXJJkgXs2cqdvzEappIVOAckiH_JsqWW0Hey_Hm12XattUJOcmW1eVf2RotHkaauw7apUaYQXrLm0Qm9kRLNGqMoqryLl4Jb4tnCuxHnknWiSQCJtEvISXdLHup4jc41_lpOnTfOdsEgJP7O_zK52CtBlAB8r4YNj6Ld5sF3RdJuwOEV8Q_GhxSl26Wt2firlEl-sEWSIlpnHT5TMyiBBjvBUChdiK7PXDqG-2HaUHCoC84e9lW6WYvXyGuQ_yPayVB8hqpmMqtEUIDny_-nEuoDhisyVJaybEVhZr3a_I0PYVbO3P9NiZxTT4MNU0l1Utndt5g",
+   "answer": "Authentication failed: Invalid token issuer"
+  },
+  {
+   "name": "iss list",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6IFsiaHR0cHM6Ly90ZXN0LnN1cGFiYXNlLmNvL2F1dGgvdjEiXSwgImV4cCI6IDE4MDAwMDM2MDAsICJpYXQiOiAxODAwMDAwMDAwLCAicm9sZSI6ICJhdXRoZW50aWNhdGVkIn0.GOaNhmMvBVusMD2Soqp3Zi-CxnZfm_Mgp2ndVzl8t137Qg_MpOt7qxt6bNpSuL84A8ZorI2JzkAz9BMKiuCiRk6Nv2UmSndSmL9cn09G9aOuWyaXQUsp9RrloD4jjSz9hDkhkJfMVS06jQpjbdxDPMGEaXt8Y8d0g_1O13_yTfTrpOysHusrYv4LL0TZYtlhU-000VwUCLSJ-GFeLTGsBQlD-NkNrPNeFSj8MN2NOWODJtt48x2jX1T8EXdvwtRju4s4JvptOP2qRfxi1Kw3CPzuk-nZYCHq3MI3roO-zVgXLluDDDdvEuGhKFXDVPgB84swaBz3Io5qrsCdrGIN1Q",
+   "answer": "Authentication failed: Invalid token issuer"
+  },
+  {
+   "name": "expired",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAwMDAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.K-FJf94Fo728d5iK-3u_jrkjziL4HuuIrAr0-v9yMXs3FaZyGdAlqRvGNNB_S95HdCM3kiOJS12qLFfS2x9WC7JV_zCULRtPvH8lPp4jygaZX-F8XIB8nnMUnH-Ue7hOUusNtwu1XH6tlIZmSqWq5OgHe3dLEXRXsvG4_zuF-h8PFY7NOvkuVF48QlqkdeaHeuzwZWAJwvBsOKxg1DNHQVrMmnRk8xQlGNdpTCy2jaxzypkrhbfSZhIr6Puvs4dmZu4oGMVDMpq7-wth71uePUgitzIDSKJ652QNDInD4OphAZ0K0CEIEMWUOtqfZTbNey5reGpqk_XlQtjabEwdbg",
+   "answer": "Authentication failed: Token has expired"
+  },
+  {
+   "name": "ends now",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAwMDAxLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.rCF6baQHAFCfl0l6KTsrHh0v3Nsp1vtilYrp9a8UB8uc41QtwU5lctp2Dfdk73ZIQkqHCj_PPzCyHRg3xNWkJpqMu500Wrw2vATXLcE39671BaUXeTrqAe-mukxLhjVI7_u5R5Ka-QCURI3OR7HdHDI1j9aNgt_8AsIw6eiiFmiUKswKHW1FnlKAUd-rmBIsNBAMBgjl8zLhIpOr6eVkavoregxG9ZLNModfgC8rC7HVhhDmVSd92iCYFE_IKxHWoZlPS-w87LAPpI0lC6PNMRWHSPtgyzxY68ZNLC_-j2Rg5TvRmE1hx1D0JwZ0APkn7zpGJBycOAx_rMineAx_ow",
+   "answer": [
+    "user_a1b2c3d4_e5f6_7890_abcd_ef1234567890"
+   ]
+  },
+  {
+   "name": "no exp",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJpYXQiOiAxODAwMDAwMDAwLCAicm9sZSI6ICJhdXRoZW50aWNhdGVkIn0.fT7Mb3Apl4_7MWPsCS6pkKHPBvJsZZncEJQ_hUj74NiX5f_Ydm7F_he5FP6P3FBROorq5RCXFwVgbAD3NjoURiIHl7px6r9lJt2iPrcAYKVsA_d30YJ_w5E0ArE8smNGpJiLHZp20pNXRCyRDQHD5jQfsFGnm_-YUTGSduaUvfeqqYR7xttWHjM1f-sJhH8O13-bmpd-C5hFs6klqpkyyBhibOdediY8RyBvX-xI0poT-f1bGDlzHD980TEWFaW3Cs_ewZCBdYbQxwizdKXMfRYQ_CwwWavnqBFIh-1Hk_zzNwoXPrY7A7Bl0qLg-8AeiTEIKHqOO1jz3JXXcFsDvQ",
+   "answer": [
+    "user_a1b2c3d4_e5f6_7890_abcd_ef1234567890"
+   ]
+  },
+  {
+   "name": "null exp",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiBudWxsLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.NVRo4cefROR942vO5jg6Ans-_gsPbE0nIYS8IiKwt3mzOTY8Q-dEQc-E0lQO58njKpDRPlZE3hYDmOwDmP1gbogx-mHZKE6NeGIU2eaanAnCa6PFBY5sOERvDe1ycVrIbO5u8u-dS50i3kgL0TzJM5Wxcwc-GSpwUav1Qu0dREJD1_Vh-p4_B_vO076YMXczTFNivIHwT1okmGWed0bMaazxcrYVk7r1xcnzfriaMKzFkm67RCSUG6xaqa6_-_rLZb_Ux8yagiBlgVNMcqf3NdMoyJ-Vt8RtVd1CaF5vm-oJZXJs4GM5SXS6lQ8hk06UISG0MM67DgAJezjztArKww",
+   "answer": "Authentication failed: Invalid token"
+  },
+  {
+   "name": "text exp",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAic29vbiIsICJpYXQiOiAxODAwMDAwMDAwLCAicm9sZSI6ICJhdXRoZW50aWNhdGVkIn0.nOo-mPoDp7ttF1YNBgf-N9187Mv5AAWvd2BkX4xXKWscVHTrXn1Bf30CPPibofzW_gdDydKtB1UQbLRwxLtn05n-zHJm31EUyqhkEUJj77ydnG9pw9_YfquuvMXziXziYgfM7kxtCmrvGhZNCBucw8KYZwf_zZu54bTpLQuMNa8HG2b-qmRTqEsm6IiNQsNFP1wA-20hIyaDBFOOooRNOiVBiRrdo-IeIYCFhRmxLF7QEazy8BzipsAFKhfd2zFBDDu6BPRPrbyG5UyqFlYqR6299DrfDXDvyDVp7mh8y3gOMhQhiHMWHzdBrEHqEPS2KNA5etFU-OY_En0URcsCUg",
+   "answer": "Authentication failed: Invalid token"
+  },
+  {
+   "name": "exp in text",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAiMTgwMDAwMDAwOSIsICJpYXQiOiAxODAwMDAwMDAwLCAicm9sZSI6ICJhdXRoZW50aWNhdGVkIn0.JSu02KFFe3jWyO-6kKCWpBfkIW8PMbu3cL8S1ggl7GlbFdXjUcegDVN2by3A7fy_NzjoXZyE6u0TzIHVtEcw3_iUEC1gIGpz-moYFG5oW-CC1OV539OqIBHn10dosZEEK-hd89GrvBfrAAECshWeLHlepvQ61pWEih-uJhD7axeNIZ3k8fB86Tm7OzRc8dib67_rKwLyKnZWwfYCFJr-hh7hKItaSUmR39sOgeliqIAagjZFnGBNwceysKJ5ppARbV44lEP9i7wYsAYnOtS6L4hbESZS_BSbbRTn3QUuAqVpisIsFtpVndPO1MF5vEKFaDd_19OhiTAZ7u-iFLDBEw",
+   "answer": [
+    "user_a1b2c3d4_e5f6_7890_abcd_ef1234567890"
+   ]
+  },
+  {
+   "name": "old exp in text",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAiMTc5OTk5OTk5MSIsICJpYXQiOiAxODAwMDAwMDAwLCAicm9sZSI6ICJhdXRoZW50aWNhdGVkIn0.V2hZiA3L9heFgmRd6i0OPYJUaWU0KHBBQCvJSWWpWlYounYLp72Xa1Oj0h9CSIvfBdCw0HwSYDBLctkpkYf5WPRU4ibpIwuCGxwVAuzkjjFiC4bQAVIcU06kQGo1v7dgc0bFbQpb7DrKO6ZlRr2fMCMkCkl7CGTq5Svl4923hKypbCAtKdx0_MORuqztkF8PcVgWrASzpdV8JBsrljLiwwXA6_RV-7OIBaY00q1KxZk8HpZakIyt78omvbokEK49SAHBgj0h1dd4j3DA3pCIvEaLE2Mooldozbf9jrbKomrFrDAeINYZ7ZTqoMwNe8sc7Syjgss8UuUmUSw0czUO7w",
+   "answer": "Authentication failed: Token has expired"
+  },
+  {
+   "name": "float exp",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAwMDAwLjksICJpYXQiOiAxODAwMDAwMDAwLCAicm9sZSI6ICJhdXRoZW50aWNhdGVkIn0.ZVX3BC7zKop0P89REMQEUYEHdDdPuqBrAIDXL2rowkk-Qvv_7txqmt5-K-zS57nMzXVtezOSrG_Tbgxg7oMSkjpOabQahCbu2F4aCjHvzby3btn24Wn72r2fpMdajUqSjZnd21eCeAXX8qpBl4kW-lLp4ZD0IgjdxKiHW7U2ouw_Sp410RYPuhKC46G6DMTXfktpbnXNNT1tm_MpGoJvgXsNPFGofIoY849ZvYD8YUsBxrQhZ2jd3gVZpvl1Xxt89jmA2hR9nG53KnOTHrY4jzk9Ud-exRbekEaAxoDzBbUauc7O1CTYHgpiZi7zeeecBdRGL5X-1i5r5n7cly2xUw",
+   "answer": "Authentication failed: Token has expired"
+  },
+  {
+   "name": "huge exp",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCwgImlhdCI6IDE4MDAwMDAwMDAsICJyb2xlIjogImF1dGhlbnRpY2F0ZWQifQ.XBbFQezlwSPmJKP3eyE1HXZDyCak-W2DBlJyJMp-hIvxCJF_EfLyIxFUYuv4emOaGLN6cSH63nyeiUA9_DRXNFKO_KHX94UajgzZw8A2I3K-ywdkdOV8GSz_OHQ0JO--tt9xvToFRk0vuAsx5wDd5LPJ1KtuVUlMtT9ja-GtUgH4ZIOiUjP0llGrcUZhAY1p1qSpv-J3sQdFM-swes2fyu5Jp88Jd-CT6EOVd2yzZ-Ih6fmbaLIj96mSMUVWbln96t2PuFVCF-1xIM45sp6GASKXCvgc2vlh6ehSc9ZHSF91NHOTE5fXigJ6LejHN-84vRNGi3B84TfZMcfBa-XHJg",
+   "answer": [
+    "user_a1b2c3d4_e5f6_7890_abcd_ef1234567890"
+   ]
+  },
+  {
+   "name": "true exp",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiB0cnVlLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.pFNIp1PZQrLkKmRHazbN0aJvs3cYva5UN4ySL8YdJm_fYpnMt6S04LJxro_Jwbd4f_FVX-l1Qy_dPCfaQIhvZ3Y5Bgh1pFKC9_R-ZCYhNluUVfLw_-1VaVq4YbfJh53TqKPmGsXmD49teEsd2Jc2KZlzZk-2QCJnMh2dxfd43LKcgHl2_NI8rwHP3cqeNy_y8pnJjLUph3vhfTkGOA1zT2CZlOBcHNnSu7ysL4eCLZ0m4PshmfXih9tBkR-d6Sg0sqR92f3MFSC3gmhMeKvDRwHVaFBaga9FYe-PL3e_HyA8MD1LQwQ869CzTwdt4Qi1wosQXzyBSekwAdFapE383g",
+   "answer": "Authentication failed: Token has expired"
+  },
+  {
+   "name": "inf exp",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiBJbmZpbml0eSwgImlhdCI6IDE4MDAwMDAwMDAsICJyb2xlIjogImF1dGhlbnRpY2F0ZWQifQ.S371_fnYI6okmGtqVspfxoQglsCEBlO9QaWTKQ6Wy0yTuyH66BR_BN0hIiG04fq4za_FchQduae4uISaE2uqhHgSDtA-zBCF42kJ5eU04xQLldHGFRYu1lzFppZYNYmrFoqK_m0Nw5XJgeUzvL2YDFmGIVw4csD9rOXS1CdYbH4gh6h6rZ7VQmL0xa8xT0tleQGE2DmxcQEmgpkso0jYi9NNT1zpSuN5AiAJjOebzMBd2FUBgiipZYYH3_aMCI1rZRWJDI_K2zEKIcSeJ838uB3LEGCSAJNpOILC_oBzVmEu7e8jRVvEB07wZU7-UUoJBF0QeACvKybrXSqiSxhfrg",
+   "answer": "Authentication failed: Invalid token"
+  },
+  {
+   "name": "nan exp",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiBOYU4sICJpYXQiOiAxODAwMDAwMDAwLCAicm9sZSI6ICJhdXRoZW50aWNhdGVkIn0.VHLPzD1mnvC1VlUS3XXg_PCqEamA_mykOZOizsreYMMf1VgGuuIzLO7LTx3o0vVEQcEBlwCgqUaaDFa7KqKZDMKThPANraWPv9t1yrzIRvl1EylvTaposu7iUIyePVQjr6zZ8SgYT04viiKlbW3R1qjszNr1QoEvNR1WXTY-JyuYVDQ5IXwriEJjr_cXqaFtzC2cAXSwQCHc4drglpLcRjbHjPvHELpzpidM2AnF-jx4D4uN83NdUnYVNz7WaltohckEeeq0xGNgffnlhFujmDllwcP-Y95LYI4euytIYN7IGfwT-INbO8Z9ldcUoEmAuJgjk1tgYXq3GRwvja0-kQ",
+   "answer": "Authentication failed: Invalid token"
+  },
+  {
+   "name": "float exp ok",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAwMDAxLjIsICJpYXQiOiAxODAwMDAwMDAwLCAicm9sZSI6ICJhdXRoZW50aWNhdGVkIn0.mJDLPXxYIP27LYD-UTOL2HCiggGcO0xQjv1HZL5nrtsLVz-r7K5eez8GOEG7MUvLiI9kxh5o8oFQ1rvNgYiuKRJHDRlfl8UUdhoFnqnAqGPRu6oEC94JEFcdss8199dvCLFB57fpBklCgCrKGCflr9Yd_4XuK8ggC-zLc7q1VXjHsrYl_NcMKwX9UHvHz3C2OuMezMrRZPjiGBeff1LtXu55C1rFKfyX9HvcJUp_VAys4FXM7c--eEx_ZIihcYHlj5OkdZyDH87bE5UkGNKbasepbR_ETITePakCwZCAryXlVxPUh-6LeyR5r97g0tT_zBMC8c05Hts2HXZGLg6IFA",
+   "answer": [
+    "user_a1b2c3d4_e5f6_7890_abcd_ef1234567890"
+   ]
+  },
+  {
+   "name": "future iat",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMSwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.saG_y3CN9s34-86rnsAtEX0Y8PEmwgXyUeb_Qq910YenyR-iVqZUX8AOnZ4uwHiPYFESyOZQDDNkTU8RTcg9C1lHW8XtIJfO_15BgsWBD5O2oWDbsgyQ2VUOThriff17qmSuH73iJ5BxY7GU6NiFfbiMpKkgOKxkwcPlR4-BdhC7oCf-ClG0POuMEWiO61kTxDEw_6Y-oZMKjGLil3P2isDveT0litFyQbA6PFpDY1y0XB5Zc24eb9fA8PiqUKXeB9BAiG_NvPa6XLzxBovjivzonHvYZmlsksyMYWoy4PU-XBcrwvUo_XcNMm5zEgcOF2-YRGc6CFXck5McjAvh7w",
+   "answer": "Authentication failed: Token verification failed: The token is not yet valid (iat)"
+  },
+  {
+   "name": "text iat",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogIngiLCAicm9sZSI6ICJhdXRoZW50aWNhdGVkIn0.LCRKVvdHTr-cvUb0p8zVr7duQbOaRO3BgBlPBe3o2hB3ahgeyPB2OPOneTcnU93kcRxoNAcrggd4Ru2zvAXtF785h1PcHMjZMH4imWpPKdJAk4Dsx41rjeaU3GWnWH8FYVnqTU_0uOlqVOsXdtubSdbiE34dgavKwMv_XESEqlMqz87BmU0fk2uydaxi5BtDtrpF6Z75u90gWcg3l0ODMrFGaPpQ93MpVCPKOLwRiYFuSaq_Ga0RB9riMGZ66cRECQoKtAenBvj1hhFw5wSvmBjT2JTaumixxhBLPnPWnInfLhT1l7HfxoVgyYfOhr3a6lFrfuZRqsOr-ABovaP8yA",
+   "answer": "Authentication failed: Token verification failed: Issued At claim (iat) must be an integer."
+  },
+  {
+   "name": "null iat",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogbnVsbCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.FZvfqnSUb43t7O0sCz5Be-wmn2wYqqtGqHawJVWnQ_Z9W1OwyWS6XQyuLKhUavncMSpo7zrSIdO_EY_1J1JA6tXNPsztruoIStnlOOwAPfLFX-o3bT4IHeabRkd3mayCewqCLm1HCxh53aKTL_eMajtUAUYTNOtWZZ9QJNRXLsw_two2mSkFlos0-h9sFueuML_O5q7UU10lOUxm2DBZSSCZ1Lp2hfg4CqfjZYtzGjBF7iM2NXE-9vyB7lNh37MUmmJtIpowmnYbb1S2AqmatGk0rI8AO9ewb1-VITEbaYrxpZvxIsLSM08V9tpl-9LZoOrZ27njJNcmUwb5wp0EbA",
+   "answer": "Authentication failed: Token verification failed: Issued At claim (iat) must be an integer."
+  },
+  {
+   "name": "no iat",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAicm9sZSI6ICJhdXRoZW50aWNhdGVkIn0.jtH3wdaX-JykNL992yDzsjNkE9o9r1JFje8efD4ETm-tHAeXsHbDenOVG7e1XV-nGs85eOrIMfLP4RLAZrwH2F0YGD9Ogq7YinuzdLvn3g7ksxMRpOne5XZm_-VTGd_Lc6EAewQJCHUg3688MScNnTmv4IPWepPeUVp6UXP8YoenmZAyG9IfOtVkdr2ekxfoxpIDrre0wPgTpvDOo-DWwm7oMVMf7WkBaAnBefErZ8yz30DQKFOeyTSQ-Cbf-HJQcs0ujeOijPEVMYhfuIEZuLmdeisJOS72-fNSFNkyXKZd_oyqjIn7gkZm0V3rByHDjUtF2f1ZVTaAeymviv5J_g",
+   "answer": [
+    "user_a1b2c3d4_e5f6_7890_abcd_ef1234567890"
+   ]
+  },
+  {
+   "name": "future nbf",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCIsICJuYmYiOiAxODAwMDAwMDAxfQ.n_6jF2-884ay0tRni1Fk4gLSAJCCbYt2cbs86eqHGzLbN2OXq_PzoCmeq1iuKVp2E4IjIY6NyiVeqVO3lLqysOG5kuI8lOSj1qkk8K40vt0tuuD-O1N84oe2xNAXMd1lzb_JoQyThDZopiy-ThSNyj0BQkW9XrqPfaF7GAKI2bJocgUekwZTQjRVwcy-3e9VPAePuEUCg-SeNVTYoWY5yxU__QlW9RgNS6kFV9Mwmml2BhFRzav2j-sh7HQqKsG9tBwIJ5xSnpTAev7g5wq88UfrKuldceYXr9ZSc9560M1g3tZJNJ-CDbXjTclqR0BhYashxeSyJtuvVsIiucJV1g",
+   "answer": "Authentication failed: Token verification failed: The token is not yet valid (nbf)"
+  },
+  {
+   "name": "past nbf",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCIsICJuYmYiOiAxODAwMDAwMDAwfQ.reHBZou6Fsm2h2DZhGmhf-WwF9KKiBRMrjwbWPh2cnUKMTPzdZNQ6usGADAyx0q8SkzmlFf2Hosmeji3s0MazLlJfUymmD_fDfnOSAJ_MjdhitJ5U3uDlmZypisdF9sFzVATsmD5hPMqXTeVlDhIsNjr7FZG-BuRWpJiJTumoSXnuefMDqaMvmve1Ak0Kyqk7PafRxgNtUV-lKBpMhQ1wIS-EiqWJdXrCGZkW7E0Z6KcxU6dQfv3BNHA7eFoW9wNtLsm9KjhoKXH34MpDZ3ZRhr1w_1pJbxLBK47LrwRCD2QAxdqE09_deYC_HYqsr856m8eb46mVbIpXna0cqxVbw",
+   "answer": [
+    "user_a1b2c3d4_e5f6_7890_abcd_ef1234567890"
+   ]
+  },
+  {
+   "name": "text nbf",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCIsICJuYmYiOiAieCJ9.ahcxFojBk0Owh5ofucTcFbWJy0rUZsYOnVXo_dYla3V2zNQtLclkQCYVscnbc7fpIb2UpczwqSwu566dGogyelhanhY9SEBHBsTk3r6msue_ND0oYXNQKJMUvtZ3Pn2X4KJow1KTpIpY-GRWXgtxMRW4oNUb3pAUtWSB4LVsEQHWSMnD3o5klj9U1uQkSaCGEOEXn26aLIQpWrwSPJY9FtehMHKDljUSrDQHgj8HD7QmXgHHf58clLhjiRozEvwYflizhd-x2tuhUfeiyqN0HC8Rr1S95MA2g1BIRpdhuc3da5SwPb6cwrf_OjPpYN6eoXiS4y3Tq9qpqDfoXUmzeg",
+   "answer": "Authentication failed: Invalid token"
+  },
+  {
+   "name": "jti",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCIsICJqdGkiOiAieCJ9.GTZY4mngnnbjJ5MdG-DFC3JgrUZWSzS-PxFEFDWPu-6EMefQGUx2sLdHLVbe538nu-Jd9waFWC8uRR-gvdt0O8C8wjcBLu-1c_DUWdmKj-LHCER7c6id7cSmXO_yBWYLEy1DF6ZFrPPy3fsIz08O2MmPgC_RHiRcNIkYp-m8ZKQCLoMGhi4slP-5CpNNDAT990JsuQnYy-8G_cumWjg9Lw-fMqqV16eWLpAdTAIz_TpEZKQZklGBPtKQYWkT6uqlDcSqCX19cMCMhKPnleeDT4EWQDW023K2e3lCYNMIn1YCGIKVeKzvYu-sVA0nZT0_3kHj7K5pjv6aQAc6IBml8Q",
+   "answer": [
+    "user_a1b2c3d4_e5f6_7890_abcd_ef1234567890"
+   ]
+  },
+  {
+   "name": "number jti",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCIsICJqdGkiOiAxfQ.F73MuE9Pb-oYRERULrv83M2XjuR-gx2uXv8JIf8V9Qa5c6IdyxWI0yuCki1yUJk74XepQEWqFYoED6Xvq27U7rGmL39xTP_K-eC7-EJJ_dPYMRlGcYQ-K2BByvLx8jyTEJ6fBfk1QI2v-pJwqb6RIJNgxKK__QS98QIOiNMICTSwmwVjz4h4PAiBJA0XdB9Y_FOF9xwW2Ec98irj_g9svV-GkB-p3pYI_gW8SJyQmxN4fw2uoNbPmPTsEalqbJ6M_PqKFzNvde7eZoRjt-DLkYEjS1yPHj5714qOevMRcERZhePLkXlqjDE3loTu3uEk3EkCYgmPV_XbvSD4mzGtOQ",
+   "answer": "Authentication failed: Token verification failed: JWT ID must be a string"
+  },
+  {
+   "name": "null jti",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJhdXRoZW50aWNhdGVkIiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxODAwMDAzNjAwLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCIsICJqdGkiOiBudWxsfQ.TD0HwODcffgF4rLg9fP5wpsMyVWCkkf7TXSWrDsyXKHPBuyQPGkPClQKP1XYsWBquvJMNjInD8KKdYvKLEISr-NTAbI7nnQREznG_s6yKLkQhSug8P6Nm6hiDJjhHJ7rrno5tgQwkLkGJqqXeguZtInHl0GseMD2yvlFl8mWBd64amIs3IUd4FsYjCTToxgFZVpplJmg8DFo8FtkexIxcz74I-OQv8T7kv7EGONfE1yGL9xm0tEtgyuNm31wIBNysQEX1YWe6C_ws7mA4-iPRFyJf3-UHmK1Ifn47AzH6BaLBrG3TbGSQ6rjeWjzc8mErSwyIAmSnlmApU9NjIP1kw",
+   "answer": "Authentication failed: Token verification failed: JWT ID must be a string"
+  },
+  {
+   "name": "expired and other aud",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJ4IiwgImlzcyI6ICJodHRwczovL3Rlc3Quc3VwYWJhc2UuY28vYXV0aC92MSIsICJleHAiOiAxLCAiaWF0IjogMTgwMDAwMDAwMCwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.LUkBiPaB-K4wyhIfvh3g6wXYkd22KtxAAIazq76cLP8-DnW1xVIoHXDoORTkfbXCLEtZuqdUi4VTm88k5D2IhCVfPEGcTs5TXe76pfIEWKsJogSMYGnTKVbe1hjct7OxBjtE-LGF7HDAGcobGxlNRpZUfKByw2FcSeI1EX15k8G-cm7tMvANzEwlNGMyRL53Idtpnix6p7lzhDoCet0lb7ewzUzo8VjOqvUZq08pvxmz-sGoO_6u0WifWU_Y73RMtRDTiTaFjb3jffOCbCN6LudECo8gLTZvhxeB7PlqmG3hLDeoIkEmyI2rjqTpj3SQkgbK-INYHy_Wj9BVKA7JLg",
+   "answer": "Authentication failed: Token has expired"
+  },
+  {
+   "name": "other iss and aud",
+   "token": "eyJhbGciOiAiUlMyNTYiLCAidHlwIjogIkpXVCIsICJraWQiOiAicnNhIn0.eyJzdWIiOiAiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwgImF1ZCI6ICJ4IiwgImlzcyI6ICJ4IiwgImV4cCI6IDE4MDAwMDM2MDAsICJpYXQiOiAxODAwMDAwMDAwLCAicm9sZSI6ICJhdXRoZW50aWNhdGVkIn0.sjisW0lyqc034Wc0xiYf2K7zn7VVbdxdqDh-clO1Ffljn3uxqF_JsV6UTWwBxdBnfEClzruJTF1IHO0GrfAIQQCk7_dNYifNY9h2TTlXtD1zKD5caOG3FVtIQ58Ffz73xl3ycu3kpdbAHpBAT687_WpEPRC57dTU3yZub1giEVxy64Vp-h2doR20KUsZxClDLI-SXkqaIBcNBvMRPElqRbu8cRgNZ6kaUcGXAnJPggSYy5bqIuoI_6vmN9_qLT_w-WRpp0pBApYla7_mgdNYQ2kM-J2zUylN5f1yp3I-fsj9Un6NuGums8iUrsAd-l8881ADq83RTTmtTEq_yLw4wg",
+   "answer": "Authentication failed: Invalid token issuer"
+  }
+ ],
+ "legacy": [
+  {
+   "token": "legacy-good-token-000001",
+   "answer": [
+    "user_a1b2c3d4_e5f6_7890_abcd_ef1234567890"
+   ]
+  },
+  {
+   "token": "legacy-401-token-0000001",
+   "answer": "Authentication failed: Invalid or expired token"
+  },
+  {
+   "token": "legacy-403-token-0000001",
+   "answer": "Authentication failed: Authentication failed: 403"
+  },
+  {
+   "token": "legacy-500-token-0000001",
+   "answer": "Authentication failed: Authentication failed: 500"
+  },
+  {
+   "token": "legacy-no-id-token-00001",
+   "answer": "Authentication failed: Token valid but no user ID found"
+  },
+  {
+   "token": "legacy-null-id-token-001",
+   "answer": "Authentication failed: Token valid but no user ID found"
+  },
+  {
+   "token": "legacy-bad-id-token-0001",
+   "answer": "Authentication failed: Invalid user ID format in token"
+  }
+ ],
+ "legacy_request": [
+  "/auth/v1/user",
+  "service",
+  "Bearer legacy-bad-id-token-0001"
+ ]
+}

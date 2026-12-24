@@ -90,7 +90,7 @@ func baseSchema(cfg *config.Config) string {
 }
 
 // schemas is the one asked for, else the base schema and the tenant extension's.
-func (c *cli) schemas(cfg *config.Config, a args) ([]string, error) {
+func (c *cli) schemas(ctx context.Context, cfg *config.Config, a args) ([]string, error) {
 	if s := a.values["schema"]; s != "" {
 		return []string{s}, nil
 	}
@@ -104,6 +104,14 @@ func (c *cli) schemas(cfg *config.Config, a args) ([]string, error) {
 		if t.Schema != "" && !slices.Contains(out, t.Schema) {
 			out = append(out, t.Schema)
 		}
+	}
+	if s, ok := auth.(*apikey.Supabase); ok {
+		conn, err := c.connect(ctx, cfg.Static.DatabaseURL)
+		if err != nil {
+			return nil, err
+		}
+		defer func() { _ = conn.Close(context.Background()) }()
+		return s.Schemas(ctx, conn, out...)
 	}
 	return out, nil
 }
@@ -138,7 +146,7 @@ func (c *cli) runDBMigration(ctx context.Context, a args) error {
 	if skip {
 		c.echo("Skipping post-migration extension reconcile (--skip-extension-reconcile).")
 	}
-	schemas, err := c.schemas(cfg, a)
+	schemas, err := c.schemas(ctx, cfg, a)
 	if err != nil {
 		return err
 	}
@@ -174,7 +182,7 @@ func (c *cli) repairBank(ctx context.Context, a args) error {
 			return err
 		}
 	}
-	if o.Schemas, err = c.schemas(cfg, a); err != nil {
+	if o.Schemas, err = c.schemas(ctx, cfg, a); err != nil {
 		return err
 	}
 	target, scope := "all banks", "base schema and all discovered tenant schemas"
@@ -221,7 +229,7 @@ func (c *cli) repairKnowledgeBank(ctx context.Context, a args) error {
 	if err != nil {
 		return err
 	}
-	schemas, err := c.schemas(cfg, a)
+	schemas, err := c.schemas(ctx, cfg, a)
 	if err != nil {
 		return err
 	}
@@ -335,7 +343,7 @@ func (c *cli) reembed(ctx context.Context, a args) error {
 	if err != nil {
 		return err
 	}
-	schemas, err := c.schemas(cfg, a)
+	schemas, err := c.schemas(ctx, cfg, a)
 	if err != nil {
 		return err
 	}

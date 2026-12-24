@@ -641,6 +641,26 @@ A user can have several keys.
 - The server creates the schemas at its start, or at a user's first request with
   `HINDSIGHT_API_RUN_MIGRATIONS_ON_STARTUP=false`. `hindsight-admin run-db-migration` does all of them at once.
 
+### Sign in with Supabase
+
+If your application already has users in [Supabase](https://supabase.com) Auth, they can use Hindsight with the token they
+have:
+
+```sh
+HINDSIGHT_API_TENANT_EXTENSION=hindsight_ext_supabase_tenant:SupabaseTenantExtension
+HINDSIGHT_API_TENANT_SUPABASE_URL=https://your-project.supabase.co
+```
+
+This is Hindsight's `supabase-tenant` extension, built in. A client sends the user's token as `Authorization: Bearer …`,
+and each user gets a Postgres schema of their own at the first request (`user_` and the user's id). What is said above about
+[existing banks and separate workers](#a-key-per-user) holds here too.
+
+- Tokens are checked in the server with the project's public keys. **Projects with the older HS256 signing** have none: set
+  `HINDSIGHT_API_TENANT_SUPABASE_SERVICE_KEY` to the `service_role` key, and the server asks Supabase about every request.
+- If Supabase cannot be reached at the start and there is no service key, the server does not start.
+- The start checks the schema of every user, about 20 ms each. With thousands of users set
+  `HINDSIGHT_API_RUN_MIGRATIONS_ON_STARTUP=false` and run `hindsight-admin run-db-migration` after an update.
+
 ## Keep secrets out of memories
 
 A bank can remove keys, card numbers and similar from what it is given, or refuse the item. It is off until you set it

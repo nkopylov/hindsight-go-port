@@ -144,11 +144,16 @@ func (r *switchReport) database(ctx context.Context, environ []string) bool {
 func (r *switchReport) schemas(ctx context.Context, tx pgx.Tx, cfg *config.Config, environ []string) error {
 	names := []string{cmp.Or(cfg.Static.DatabaseSchema, "public")}
 	if a, err := apikey.FromEnv(environ, names[0]); err == nil {
-		if _, users := a.(*apikey.StaticKeys); !users {
+		if !apikey.PerUser(a) {
 			names = nil
 		}
 		for _, t := range a.Tenants() {
 			names = append(names, cmp.Or(t.Schema, "public"))
+		}
+		if s, ok := a.(*apikey.Supabase); ok {
+			if names, err = s.Schemas(ctx, tx, names...); err != nil {
+				return err
+			}
 		}
 	}
 	var missing []string

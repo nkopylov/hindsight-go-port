@@ -62,7 +62,7 @@ anyway, so do not point an older Hindsight at a migrated database. Port releases
 after it starts, as 1.3.3 did. Set it to `0` first to keep them.
 
 The port reads one schema, `public` unless `HINDSIGHT_API_DATABASE_SCHEMA` says otherwise. With Hindsight's
-`static-keys-tenant` extension it reads one per user, as Hindsight does
+`static-keys-tenant` or `supabase-tenant` extension it reads one per user, as Hindsight does
 ([how](getting-started.md#a-key-per-user)). Other tenant extensions that spread banks over several schemas are refused.
 
 ### Embeddings model
@@ -145,6 +145,7 @@ TEI's vectors for the default model are very close to Hindsight's too: on 7 test
 
 These are not ported: the decision model; Azure Entra sign-in; custom extensions (built in are the
 API-key tenant `ApiKeyTenantExtension`, [`StaticKeysTenantExtension`](getting-started.md#a-key-per-user),
+[`SupabaseTenantExtension`](getting-started.md#sign-in-with-supabase),
 `MemoryDefenseRegexExtension` and [`BankLLMRoutingExtension`](getting-started.md#a-model-or-key-per-bank), under the
 same settings); Postgres extensions other than pgvector (`VECTOR_EXTENSION`,
 `TEXT_SEARCH_EXTENSION` other than the defaults); a read replica for recall; Oracle.
