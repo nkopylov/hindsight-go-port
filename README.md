@@ -181,7 +181,7 @@ is missing here.
 
 v0.8.0 (December 2026) follows Hindsight 1.4.1. Before each release the port is checked against the Python original:
 the same requests to both servers, the same scenarios with recorded model answers, and upstream's own system tests and
-SDK test suites. Of the 572 system tests of 1.4.1, the 520 that do not need a missing feature all pass
+SDK test suites. Of the 572 system tests of 1.4.1, the 522 that do not need a missing feature all pass
 ([report](docs/reports/systest-1.4.1.md)); the SDK suites were last run with 1.3.3. One small production
 deployment, a personal assistant with one bank on a 4 GB host, has run on it alone since 2026-12-18. Expect rough edges at
 higher load.
