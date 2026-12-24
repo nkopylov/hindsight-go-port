@@ -65,7 +65,8 @@ behaviour inside and takes the same settings.
 - [x] A model and a key per bank and operation, with the settings of `bank-llm-routing`.
 - [x] The setting that names Hindsight's built-in memory defense no longer stops the start.
 - [x] An API key per user, each with a Postgres schema of their own (`static-keys-tenant`).
-- [ ] Keys that see and write only some tags of a bank.
+- [ ] Keys that see and write only some tags of a bank. Hindsight has the checks for this but no ready extension, so the
+  settings will be the port's own.
 - [x] Sign-in with Supabase (`supabase-tenant`).
 
 ## When someone asks
