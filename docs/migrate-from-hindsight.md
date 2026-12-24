@@ -143,7 +143,7 @@ TEI's vectors for the default model are very close to Hindsight's too: on 7 test
 ### Features
 
 These are not ported; their routes answer 404, or what Hindsight answers with the feature switched off:
-file storage in Google Cloud Storage and Azure; the decision model; Azure Entra sign-in; custom extensions (only the
+the decision model; Azure Entra sign-in; custom extensions (only the
 built-in API-key tenant, `ApiKeyTenantExtension`); Postgres extensions other than pgvector (`VECTOR_EXTENSION`,
 `TEXT_SEARCH_EXTENSION` other than the defaults); a read replica for recall; Oracle.
 The full list is in [`deviations.md`](deviations.md), and each route's status in [`routes.tsv`](routes.tsv).
@@ -152,9 +152,7 @@ Some of these are refused at startup, and [others are ignored with a warning](#s
 
 `hindsight-admin` has `backup`, `restore`, `run-db-migration`, `repair-bank`, `repair-knowledge-bank`, `rename-bank`, `reembed`,
 `export-bank`, `import-bank`, `worker-status`, `decommission-worker` and `decommission-workers`, with the arguments, output and exit codes of
-Hindsight's. Use Hindsight's own for
-`rename-bank`, `export-bank`, `import-bank` and `repair-bank --attachments` if your files are in GCS or Azure: the
-port refuses these then, before it changes anything. The differences are in
+Hindsight's. The differences are in
 [`reports/admin-commands.md`](reports/admin-commands.md).
 
 `/metrics` and JSON logs keep the original's names and fields: see [Metrics and logs](#metrics-and-logs).
@@ -264,14 +262,14 @@ and, inside a request, `tenant`; `LOG_JSON_FIELDS` picks some of them. Three dif
 As in Hindsight, the worker's few start and stop messages stay plain text on stdout, and so does the reason of a
 failed start on stderr. Without the setting, logs are text (`time=... level=... msg=...`) on stderr.
 
-#### Tracing, files in S3 and the Batch API
+#### Tracing, files in a bucket and the Batch API
 
 - **Tracing.** The `OTEL_...` settings work, over OTLP/HTTP as in Hindsight, with the same spans and attributes. What
   differs is what names the software (`telemetry.sdk.*`, the user agent) and the stack trace of an error. The span of a
   decision model does not exist, and `OTEL_PROPAGATORS` and span limits have no effect.
-- **S3.** A bucket is used as it is. As in Hindsight, changing `FILE_STORAGE_TYPE` does not move the files already
-  stored: they answer 404 afterwards. `check-switch` tries the bucket. Proxy and timeout variables of Hindsight's S3
-  library have no effect.
+- **S3, Google Cloud Storage and Azure.** A bucket or container is used as it is. As in Hindsight, changing `FILE_STORAGE_TYPE` does not move the files already
+  stored: they answer 404 afterwards. `check-switch` tries the bucket. Proxy and timeout variables of Hindsight's
+  storage library have no effect. For Azure, `AZURE_USE_AZURE_CLI` and `AZURE_USE_FABRIC_ENDPOINT` are refused at startup.
 - **Batch API.** Let running batch retains finish before you switch. The port does not take over a batch that Hindsight
   has submitted: it submits those texts again, and you pay for them twice.
 
@@ -288,7 +286,7 @@ have set, except those with their default value or switched off. All start with 
 | `DATABASE_CONNECT_HOOK` | no rotating database password (IAM, Entra): the password in the URL is used |
 | `LOOP_LAG_...`, `LOOP_WATCHDOG_...`, `PROFILE` | no such diagnostics |
 | `KB_EMBEDDINGS_DEVICE`, `KB_WORKER_MEMORY_MB`, `KB_MAX_VIDEO_WORK_SECONDS` | nothing: they belong to Hindsight's local embedder and to video |
-| `FILE_STORAGE_GCS_...`, `FILE_STORAGE_AZURE_...` | files are kept in Postgres or S3. With `FILE_STORAGE_TYPE` set to another storage, uploads, attachments and exports fail |
+| `FILE_STORAGE_EXTENSION` | files are kept where `FILE_STORAGE_TYPE` says |
 | `EMBEDDINGS_LOCAL_FORCE_CPU`, `..._TRUST_REMOTE_CODE`, `RERANKER_LOCAL_FP16`, `..._BUCKET_BATCHING`, `..._BATCH_SIZE`, `LOCAL_MODELS_SHARED` | local models always run on the CPU with the server's own code, without batches |
 | `EXTENSION_PASSTHROUGH_HEADERS`, `MIGRATION_ISOLATION`, `MIGRATION_CONCURRENCY` | nothing in the port uses them |
 

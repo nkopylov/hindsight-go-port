@@ -37,8 +37,8 @@ The numbers are rows of [`deviations.md`](../deviations.md).
 - **Files of a knowledge bank survive `rename-bank`** (DV-AD1). Hindsight deletes them: they are stored under the
   old id, it copies only attachments and documents, and then clears the old id's files. The port moves all files in
   the same transaction as the rows.
-- **Files outside PostgreSQL are refused** (DV-AD2) by `rename-bank` and `repair-bank --attachments`, before any
-  change. The port cannot read S3, GCS or Azure. If the storage type is not set and files are missing from the
+- **Files that cannot be found are refused** (DV-AD2) by `rename-bank` and `repair-bank --attachments`, before any
+  change: with `HINDSIGHT_API_FILE_STORAGE_EXTENSION` set, the port does not know where they are. If the storage type is not set and files are missing from the
   database, it refuses too, and says how to go on if they are lost.
 - **Foreign keys of a killed `rename-bank` are restored** by the next one (DV-AD3).
 - **`reembed` cannot be taken for finished when it is not** (DV-AD4). Killed at one point, Hindsight's next run

@@ -263,10 +263,9 @@ func (r *switchReport) queue(ctx context.Context, tx pgx.Tx, table func(string) 
 	return nil
 }
 
-// files looks one stored file up when they are in S3.
+// files looks one stored file up when they are in a bucket.
 func (r *switchReport) files(ctx context.Context, tx pgx.Tx, table func(string) string, cfg *config.Config, environ []string) error {
-	t := cfg.Static.FileStorageType
-	if t == "native" {
+	if cfg.Static.FileStorageType == "native" {
 		return nil
 	}
 	var n int64
@@ -275,27 +274,23 @@ func (r *switchReport) files(ctx context.Context, tx pgx.Tx, table func(string) 
 		" UNION ALL SELECT storage_key FROM "+table("kb_documents")+" WHERE storage_key IS NOT NULL) f").Scan(&n, &key); err != nil {
 		return err
 	}
-	if t != "s3" {
-		r.loses("files in %q storage (%d attachments and documents): only files in Postgres and S3 can be stored and read here", t, n)
-		return nil
-	}
-	bucket, err := filestore.OpenS3(&cfg.Static, environ)
+	bucket, err := filestore.OpenBucket(&cfg.Static, environ)
 	if err != nil {
 		return nil // among the settings
 	}
 	if key == nil {
-		r.ok("files are kept in S3; there is none yet to try the bucket with")
+		r.ok("files are kept in %s; there is none yet to try the bucket with", bucket.Storage)
 		return nil
 	}
 	_, err = bucket.Size(ctx, *key)
 	var missing *filestore.NotFoundError
 	switch {
 	case errors.As(err, &missing):
-		r.note("the file %s is not in the bucket. Files stored before the change to S3 stay in Postgres, where Hindsight does not read them either", *key)
+		r.note("the file %s is not in the bucket. Files stored before the change to %s stay in Postgres, where Hindsight does not read them either", *key, bucket.Storage)
 	case err != nil:
-		r.stops("the S3 bucket with %d attachments and documents cannot be read: %v", n, err)
+		r.stops("the %s bucket with %d attachments and documents cannot be read: %v", bucket.Storage, n, err)
 	default:
-		r.ok("the S3 bucket with %d attachments and documents can be read", n)
+		r.ok("the %s bucket with %d attachments and documents can be read", bucket.Storage, n)
 	}
 	return nil
 }

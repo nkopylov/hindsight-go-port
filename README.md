@@ -58,7 +58,7 @@ What these numbers mean:
 
 The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/deviations.md).
 
-- **Not ported:** file storage in Google Cloud Storage and Azure; the `llamacpp` provider (a chat model inside the
+- **Not ported:** the `llamacpp` provider (a chat model inside the
   server process); Oracle and other non-Postgres backends, and Postgres extensions other than pgvector; the LLM provider LiteLLM; the decision
   model; Azure Entra sign-in; custom extensions (only the built-in API-key tenant). Their
   routes answer 404, or what Hindsight answers with the feature switched off ([`docs/routes.tsv`](docs/routes.tsv)).
@@ -68,8 +68,8 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
 - **Subscriptions instead of an API key** (Codex, ChatGPT, xAI, Nous, Claude Code, Cursor, Antigravity, GitHub Copilot)
   work as in Hindsight, and so do the risks: some sign in under the name of the vendor's own program, which the vendor may
   not allow ([read this first](docs/getting-started.md#subscriptions)). Tested against recorded requests, not with real accounts.
-- **The Batch API and S3** were tested against fake providers and one S3-compatible store (SeaweedFS), not against the
-  live services or AWS.
+- **The Batch API and files in S3, Google Cloud Storage or Azure** were tested against fake services and one S3-compatible
+  store (SeaweedFS), not against the live services.
 - **Bedrock, Vertex AI, Fireworks and `openai-responses`** were checked against the requests the original sends, not
   against the live services. [Bedrock differs in some points](docs/migrate-from-hindsight.md#reranker-and-llm).
 - **Embeddings and reranker.** Upstream's default, `local`, works: the same two models run inside the server, on the

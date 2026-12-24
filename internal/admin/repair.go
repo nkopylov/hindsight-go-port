@@ -25,7 +25,7 @@ type RepairOptions struct {
 	DryRun      bool
 	Attachments bool // also delete attachments their document does not reference
 	// Bucket has the files of the attachments; nil means the database has them.
-	Bucket *filestore.S3
+	Bucket *filestore.Bucket
 	// FilesLost accepts attachments without bytes in the database.
 	FilesLost bool
 	// MinRows is HINDSIGHT_API_VECTOR_INDEX_MIN_ROWS.

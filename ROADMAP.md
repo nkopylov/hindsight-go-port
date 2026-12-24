@@ -52,10 +52,14 @@ What is missing today: [Differences from Hindsight](README.md#differences-from-h
 - [x] Providers that sign in with a subscription: Codex, ChatGPT, xAI, Nous, Claude Code, Cursor, Antigravity and GitHub
       Copilot. Not yet tried with real accounts.
 
+## Next release
+
+- [x] Files in Google Cloud Storage and Azure Blob Storage. Not yet tried on the live services.
+
 ## When someone asks
 
 The port and the Python server side by side on one database, the decision model, `llamacpp`,
-other Postgres extensions, Google and Azure file storage, a read replica,
+other Postgres extensions, a read replica,
 database password rotation, Entra sign-in, and Windows.
 
 ## Not planned

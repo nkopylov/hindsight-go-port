@@ -33,7 +33,7 @@ func queryStrings(ctx context.Context, c *tx.Conn, sql string, args ...any) ([]s
 // Reclaim deletes the bank's attachments stored from after until before that their
 // document's text does not reference, with their files, and counts them (dryRun: only counts). The files are in
 // bucket, or in the database if it is nil.
-func Reclaim(ctx context.Context, c *tx.Conn, bucket *filestore.S3, schema, bankID string, after, before time.Time, dryRun bool) (int64, error) {
+func Reclaim(ctx context.Context, c *tx.Conn, bucket *filestore.Bucket, schema, bankID string, after, before time.Time, dryRun bool) (int64, error) {
 	attachments := pg.TableExplicit("attachments", schema)
 	var inFlight *time.Time
 	if err := c.QueryRow(ctx, "SELECT MIN(created_at) FROM "+pg.TableExplicit("async_operations", schema)+" "+

@@ -75,7 +75,7 @@ func TestRealS3(t *testing.T) {
 		t.Errorf("Delete of a missing key: %v", err)
 	}
 	wrong, _ := realS3(t, "wrong")
-	var refused *S3Error
+	var refused *BucketError
 	if err := wrong.Put(ctx, "k", []byte("x")); !errors.As(err, &refused) || refused.Status != http.StatusForbidden ||
 		!strings.HasPrefix(err.Error(), "The operation lacked the necessary privileges to complete for path k: Error performing PUT ") {
 		t.Errorf("wrong key: %v", err)

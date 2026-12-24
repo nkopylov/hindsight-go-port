@@ -580,6 +580,6 @@ func (l *Loop) sweepBank(ctx context.Context, schema, bankID string, after, befo
 		return 0, err
 	}
 	defer c.Release()
-	bucket, _ := l.Engine.Files.(*filestore.S3)
+	bucket, _ := l.Engine.Files.(*filestore.Bucket)
 	return attachments.Reclaim(ctx, c.Conn, bucket, schema, bankID, after, before, false)
 }
