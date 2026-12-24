@@ -6,7 +6,7 @@ FROM ghcr.io/vectorize-io/hindsight-control-plane:1.4.1@sha256:2916acd0ef1c4a66c
 # The UI serves its images unscaled; sharp, the image scaler, is 36 MB of LGPL libraries.
 RUN rm -r /app/control-plane/node_modules/@img /app/control-plane/node_modules/sharp
 
-FROM node:24.24.0-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6 AS node
+FROM node:26.15.1-trixie-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS node
 
 FROM scratch AS pg0-amd64
 ADD --chmod=755 --checksum=sha256:bdcad70fc450c1c09157fa019a7f0a80279dc17c0a4ef2423b30108865e202d8 \
