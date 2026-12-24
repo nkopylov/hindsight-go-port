@@ -39,7 +39,8 @@ type Host interface {
 	// Client calls this server's own HTTP API in the process, without the network: any URL reaches it, such as
 	// http://hindsight/v1/default/banks. Requests are signed in like those of any client.
 	Client() *http.Client
-	// Database is the server's connection pool. Name the schema in every statement.
+	// Database is the server's connection pool. Name the schema in every statement, and keep tables of your own in a schema of
+	// your own: the server does not start when it finds an unknown table in one of its schemas.
 	Database() *pgxpool.Pool
 	// Migrate creates a schema or brings it up to date. Requests of a tenant do that by themselves.
 	Migrate(ctx context.Context, schema string) error
