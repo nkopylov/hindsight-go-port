@@ -31,20 +31,25 @@ type decisionProviderDefaults struct {
 	DefaultURLFitsRequests bool
 }
 
-func (s *StaticConfig) decisionSetting(op, name string) *string {
-	table := map[string]map[string]*string{
-		"recall":        {"provider": s.RecallDecisionModelProvider, "api_key": s.RecallDecisionModelAPIKey, "model": s.RecallDecisionModelModel, "base_url": s.RecallDecisionModelBaseURL},
-		"reflect":       {"provider": s.ReflectDecisionModelProvider, "api_key": s.ReflectDecisionModelAPIKey, "model": s.ReflectDecisionModelModel, "base_url": s.ReflectDecisionModelBaseURL},
-		"consolidation": {"provider": s.ConsolidationDecisionModelProvider, "api_key": s.ConsolidationDecisionModelAPIKey, "model": s.ConsolidationDecisionModelModel, "base_url": s.ConsolidationDecisionModelBaseURL},
-		"":              {"provider": &s.DecisionModelProvider, "api_key": s.DecisionModelAPIKey, "model": s.DecisionModelModel, "base_url": s.DecisionModelBaseURL},
+type decisionSettings struct{ provider, apiKey, model, baseURL *string }
+
+func (s *StaticConfig) decisionSettings(op string) decisionSettings {
+	switch op {
+	case "recall":
+		return decisionSettings{s.RecallDecisionModelProvider, s.RecallDecisionModelAPIKey, s.RecallDecisionModelModel, s.RecallDecisionModelBaseURL}
+	case "reflect":
+		return decisionSettings{s.ReflectDecisionModelProvider, s.ReflectDecisionModelAPIKey, s.ReflectDecisionModelModel, s.ReflectDecisionModelBaseURL}
+	case "consolidation":
+		return decisionSettings{s.ConsolidationDecisionModelProvider, s.ConsolidationDecisionModelAPIKey, s.ConsolidationDecisionModelModel, s.ConsolidationDecisionModelBaseURL}
 	}
-	return table[op][name]
+	return decisionSettings{}
 }
 
 // DecisionModel is the decision model op ("recall", "reflect", "consolidation") uses, nil without one. An own
 // setting of the operation wins; the shared key, model and URL count only for the shared provider.
 func (s *StaticConfig) DecisionModel(op string) (*DecisionModel, error) {
-	provider := pyLower(orStr(s.decisionSetting(op, "provider"), orStr(&s.DecisionModelProvider, pyDefaultDecisionModelProvider)))
+	own := s.decisionSettings(op)
+	provider := pyLower(orStr(own.provider, orStr(&s.DecisionModelProvider, pyDefaultDecisionModelProvider)))
 	if !slices.Contains(pyDecisionModelProviders, provider) {
 		return nil, cfgErr("Unknown decision model provider for %s: %s. Supported: %s", op, pyRepr(provider), strings.Join(pyDecisionModelProviders, ", "))
 	}
@@ -53,16 +58,15 @@ func (s *StaticConfig) DecisionModel(op string) (*DecisionModel, error) {
 	}
 	defaults := pyDecisionModelProviderDefaults[provider]
 	inherits := provider == pyLower(s.DecisionModelProvider)
-	setting := func(name string) string {
-		v := s.decisionSetting(op, name)
+	setting := func(v, shared *string) string {
 		if v == nil && inherits {
-			v = s.decisionSetting("", name)
+			v = shared
 		}
 		return orStr(v, "")
 	}
 	d := &DecisionModel{Provider: provider, Timeout: s.DecisionModelTimeout, MaxConcurrent: s.DecisionModelMaxConcurrent,
 		MaxQuestions: defaults.MaxQuestions, Vision: s.DecisionModelVision}
-	if d.BaseURL = setting("base_url"); d.BaseURL == "" {
+	if d.BaseURL = setting(own.baseURL, s.DecisionModelBaseURL); d.BaseURL == "" {
 		d.BaseURL = orStr(defaults.BaseURL, "")
 	}
 	switch {
@@ -97,7 +101,7 @@ func (s *StaticConfig) DecisionModel(op string) (*DecisionModel, error) {
 	opEnv := func(setting string) string {
 		return "HINDSIGHT_API_" + strings.ToUpper(op) + "_DECISION_MODEL_" + setting
 	}
-	d.APIKey = setting("api_key")
+	d.APIKey = setting(own.apiKey, s.DecisionModelAPIKey)
 	if d.APIKey == "" && provider == "gemini" && s.LLMProvider == "gemini" {
 		d.APIKey = orStr(s.LLMAPIKey, "")
 	}
@@ -115,7 +119,7 @@ func (s *StaticConfig) DecisionModel(op string) (*DecisionModel, error) {
 	if err := required(d.APIKey, "API_KEY"); err != nil {
 		return nil, err
 	}
-	if d.Model = setting("model"); d.Model == "" {
+	if d.Model = setting(own.model, s.DecisionModelModel); d.Model == "" {
 		d.Model = defaults.Model
 	}
 	return d, required(d.BaseURL, "BASE_URL")
