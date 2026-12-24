@@ -233,7 +233,8 @@ Read this first:
   program can use it instead of the subscription. Hindsight does the same. Remove the variable if you do not want this.
 - **Keep the login file writable.** Refresh tokens work once, so the server must be able to store the next one.
 - **The Docker images contain none of the vendors' programs.** Add the one you need to an image of your own.
-- **None of the eight was tried with a real account.** They were compared with Hindsight on recorded requests.
+- **Two of the eight were tried with a real account:** `claude-code` and `openai-codex`, with one retain, recall and reflect each.
+  The others were compared with Hindsight on recorded requests only.
 
 ### Batch API
 
