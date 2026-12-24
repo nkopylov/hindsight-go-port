@@ -113,8 +113,8 @@ func object(kv ...any) *pyjson.OrderedMap {
 
 func customID(chunk int) string { return fmt.Sprintf("chunk_%d", chunk) }
 
-// batchKey identifies the chunks of a batch over a restart. The date is left out: a content without one gets
-// the time of the attempt.
+// batchKey identifies the chunks of a batch over a restart, so a date that is only the time of the attempt is
+// left out.
 func batchKey(contents []Content, chunks []batchChunk) string {
 	h := sha256.New()
 	for _, ch := range chunks {
@@ -123,7 +123,11 @@ func batchKey(contents []Content, chunks []batchChunk) string {
 		if c.DocumentChunkIndex != nil {
 			index = *c.DocumentChunkIndex
 		}
-		_, _ = fmt.Fprintf(h, "%d %q %q %q\n", index, c.Context, pyStr(c.Metadata), ch.text)
+		date := ""
+		if c.EventDate != nil && !c.EventDateDefaulted {
+			date = c.EventDate.Isoformat()
+		}
+		_, _ = fmt.Fprintf(h, "%d %q %q %q %q\n", index, date, c.Context, pyStr(c.Metadata), ch.text)
 	}
 	return hex.EncodeToString(h.Sum(nil))[:16]
 }

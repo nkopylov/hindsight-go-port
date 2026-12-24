@@ -11,6 +11,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/operations"
+	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 )
 
@@ -248,4 +249,28 @@ func get(v any, key string) any {
 	}
 	x, _ := m.Get(key)
 	return x
+}
+
+// The same text on two given dates is two batches; the time of an attempt does not make a new one.
+func TestBatchKeyDates(t *testing.T) {
+	impl := &batchImpl{account: "a", replies: []llm.BatchResult{factReply("chunk_0", "A")}}
+	x, _ := batchExtractor(t, &llm.Provider{Name: "openai", Impl: impl}, nil)
+	submitted := func(day int, defaulted bool) int {
+		t.Helper()
+		date := pyiso.Zoned{DateTime: pyiso.DateTime{Year: 2024, Month: 6, Day: day, Aware: true}}
+		c := []Content{{Content: "I ran today.", EventDate: &date, EventDateDefaulted: defaulted, Metadata: pyjson.NewOrderedMap()}}
+		if _, err := x.FromContents(context.Background(), c); err != nil {
+			t.Fatal(err)
+		}
+		return len(impl.submitted)
+	}
+	for i, c := range []struct {
+		day       int
+		defaulted bool
+		want      int
+	}{{1, false, 1}, {2, false, 2}, {1, false, 2}, {3, true, 3}, {4, true, 3}} {
+		if got := submitted(c.day, c.defaulted); got != c.want {
+			t.Errorf("step %d: %d batches submitted, want %d", i, got, c.want)
+		}
+	}
 }
