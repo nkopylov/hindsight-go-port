@@ -250,6 +250,7 @@ func run(args, environ []string, stderr io.Writer) int {
 	}
 	probeTrace := llmtrace.NewRecorder(&cfg.Static, func() *pool.Pool { return eng.Pool }, eng.Names, clk)
 	defer agentcli.Shutdown()
+	cfg.Routes.Log()
 	providers.VerifyStartup(ctx, cfg, clk, probeTrace)
 
 	srv, err := handlers.New(handlers.Deps{Engine: eng, Config: cfg, Metrics: reg, Started: started, Embeddings: emb, Reranker: ce,

@@ -410,6 +410,33 @@ HINDSIGHT_API_LLM_STRATEGY={"mode": "failover"}
 - The strategy and the numbered models are needed together. With only one of them, only model 0 is called, and as in
   Hindsight nothing warns about it.
 
+### A model or key per bank
+
+Hindsight's `bank-llm-routing` extension is built in: it picks the model, or only the key, of each call by its bank and
+operation. With an LLM gateway in front, a key per bank shows what each project spends.
+
+```sh
+HINDSIGHT_API_LLM_REQUEST_EXTENSION=hindsight_ext_bank_llm_routing:BankLLMRoutingExtension
+HINDSIGHT_API_LLM_REQUEST_ROUTES='[
+  {"bank": "acme-*", "operation": "reflect", "llm": {"provider": "openai", "model": "gpt-6.2-sol", "api_key": "sk-1"}},
+  {"bank": "acme-*", "api_key": "sk-acme"},
+  {"bank": "globex-*", "api_key": "sk-globex", "headers": {"x-team": "globex"}}
+]'
+```
+
+The first route that matches wins. `bank`, `operation` and `model` are patterns (`*`, `?`, `[ab]`, case-sensitive);
+`provider` and `schema` must be equal. A route sets at least one of `llm`, `api_key` and `headers`; an `llm` gets none of
+the server's credentials.
+
+- **A bank without a route is refused**, so nothing is billed to the server's key by mistake.
+  `HINDSIGHT_API_LLM_REQUEST_UNMATCHED=server` sends it to the server's model instead.
+- **Give the server and every separate worker the same settings.**
+- A key or headers alone work with OpenAI-compatible providers and `anthropic`. For the others, route to a whole `llm`.
+- With [several chat models](#several-chat-models) each model asks for itself. Add `provider` or `model` to a route
+  whose key belongs to one of them.
+- `HINDSIGHT_API_RETAIN_BATCH_ENABLED=true` stops the start. Embeddings and the reranker keep their own keys, and the
+  model check at startup uses the server's.
+
 ## Knowledge banks
 
 A knowledge bank keeps documents word for word and finds passages in them. No chat model is involved, only an embedder,
@@ -591,6 +618,19 @@ Then every request to `/v1/...` and `/mcp/...` needs `Authorization: Bearer <key
 
 `HINDSIGHT_API_MCP_AUTH_TOKEN` is a different, older switch. It protects only `/mcp/`; the HTTP API stays
 open.
+
+## Keep secrets out of memories
+
+A bank can remove keys, card numbers and similar from what it is given, or refuse the item. It is off until you set it
+for the bank:
+
+```sh
+curl -X PATCH http://localhost:8888/v1/default/banks/my-agent/config -H 'Content-Type: application/json' \
+  -d '{"updates": {"memory_defense": {"enabled": true, "rules": [{"on": "sensitive_data", "action": "redact"}]}}}'
+```
+
+`redact` writes `[REDACTED:openai_key]` in place of the value, `block` refuses the item. `"exclude": ["credit_card"]` in the
+rule leaves one kind alone. It finds known patterns only, the same ones as in Hindsight.
 
 ## Connect an agent over MCP
 

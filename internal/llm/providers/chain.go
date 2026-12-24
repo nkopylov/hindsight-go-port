@@ -146,6 +146,7 @@ func LLM(c *config.Config, op string, clk clock.Clock, rec llm.Recorder) (*llm.P
 		if built[i], err = m.provider(permits, clk, rec); err != nil {
 			return nil, err
 		}
+		built[i].Router = router(c, permits, clk, rec)
 	}
 	if strategy == nil {
 		return built[0], nil

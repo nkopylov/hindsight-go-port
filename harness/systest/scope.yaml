@@ -567,9 +567,9 @@
 "tests/test_95g_model_call_full_payload.py::test_list_shows_a_preview_and_get_returns_the_full_call": in_scope
 "tests/test_96_llm_reasoning_usage.py::test_reasoning_usage_is_visible_in_llm_request_history": in_scope
 "tests/test_97_extraction_shape_recovery.py::test_a_drifted_extraction_is_corrected_and_the_facts_survive": in_scope
-"tests/test_98_bank_llm_routing.py::test_every_operation_bills_the_bank_key": {out_of_scope: DV-09, reason: "the server runs a Python extension class"}
-"tests/test_98_bank_llm_routing.py::test_two_banks_are_billed_to_two_keys": {out_of_scope: DV-09, reason: "the server runs a Python extension class"}
-"tests/test_98_bank_llm_routing.py::test_a_bank_can_run_on_an_llm_of_its_own": {out_of_scope: DV-09, reason: "the server runs a Python extension class"}
-"tests/test_98_bank_llm_routing.py::test_a_bank_with_no_key_is_refused_not_billed_to_the_server": {out_of_scope: DV-09, reason: "the server runs a Python extension class"}
+"tests/test_98_bank_llm_routing.py::test_every_operation_bills_the_bank_key": in_scope
+"tests/test_98_bank_llm_routing.py::test_two_banks_are_billed_to_two_keys": in_scope
+"tests/test_98_bank_llm_routing.py::test_a_bank_can_run_on_an_llm_of_its_own": in_scope
+"tests/test_98_bank_llm_routing.py::test_a_bank_with_no_key_is_refused_not_billed_to_the_server": in_scope
 "tests/test_99_anthropic_workload_identity.py::test_every_model_call_carries_the_exchanged_token": {out_of_scope: P5-DV-22, reason: "Anthropic workload identity federation (plan P5-D16)"}
 "tests/test_99b_custom_llm_provider.py::test_every_model_call_goes_through_the_custom_provider": {out_of_scope: P5-DV-22, reason: "LLM_PROVIDER names a Python class (plan P5-D14)"}

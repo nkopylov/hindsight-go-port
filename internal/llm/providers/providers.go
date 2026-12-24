@@ -235,7 +235,11 @@ func Vision(c *config.Config, retain *llm.Provider, clk clock.Clock, rec llm.Rec
 	}
 	m := vision(c)
 	m.env = "HINDSIGHT_API_VLM_"
-	return m.provider(permits, clk, rec)
+	p, err := m.provider(permits, clk, rec)
+	if err == nil {
+		p.Router = router(c, permits, clk, rec)
+	}
+	return p, err
 }
 
 func or(v, fallback *string) *string {

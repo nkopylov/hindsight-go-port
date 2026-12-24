@@ -363,3 +363,21 @@ func (l *LLM) random() float64 {
 }
 
 func seconds(s float64) time.Duration { return time.Duration(s * float64(time.Second)) }
+
+// TakesCredentials reports whether a call can carry its own key: not on Ollama's native route, the Responses API or
+// a subscription, as in Hindsight.
+func (l *LLM) TakesCredentials() bool {
+	return l.opts.Provider != "ollama" && l.opts.Provider != responsesProvider && l.login == nil && l.Token == nil
+}
+
+// HeaderNames are the configured headers and those of the SDK's variables.
+func (l *LLM) HeaderNames() []string { return Names(l.headers) }
+
+// Names are the names of headers.
+func Names(headers [][2]string) []string {
+	out := make([]string, len(headers))
+	for i, h := range headers {
+		out[i] = h[0]
+	}
+	return out
+}

@@ -185,6 +185,9 @@ func checkModels(cfg *config.Config, allow *queue.Allow) (errs []error) {
 			errs = append(errs, err)
 		}
 	}
+	if err := providers.CheckRoutes(cfg); err != nil {
+		errs = append(errs, err)
+	}
 	if s := &cfg.Static; len(errs) == 0 && s.RetainBatchEnabled && !s.SkipLLMVerification && s.LLMProvider != "none" {
 		retain, err := providers.LLM(cfg, providers.Retain, clock.Real{}, nil)
 		if err == nil {

@@ -45,6 +45,7 @@ func (l *LLM) post(ctx context.Context, p llm.CallParams, req request, payload [
 	for _, h := range req.headers {
 		hr.Header.Set(h[0], h[1])
 	}
+	llm.Apply(hr)
 	resp, err := l.client.Do(hr)
 	var data []byte
 	if err == nil {
