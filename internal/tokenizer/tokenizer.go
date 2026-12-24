@@ -63,12 +63,20 @@ func Get(name string) (*Encoding, error) {
 	return enc, nil
 }
 
+// CheckModel is the error of GetModel, without loading a vocabulary.
+func CheckModel(name string) error {
+	if _, ok := encodings[name]; !ok {
+		return &UnknownEncodingError{Name: name, available: append(slices.Clone(supported), Jev)}
+	}
+	return nil
+}
+
 // GetModel is Get, with Jev among the names: for a budget in one model's own tokens.
 func GetModel(name string) (*Encoding, error) {
-	l, ok := encodings[name]
-	if !ok {
-		return nil, &UnknownEncodingError{Name: name, available: append(slices.Clone(supported), Jev)}
+	if err := CheckModel(name); err != nil {
+		return nil, err
 	}
+	l := encodings[name]
 	l.once.Do(func() {
 		l.enc = &Encoding{name: name, ranks: vocabularies[name](), split: splitters[name], jev: name == Jev,
 			nfc: name == "qwen3.5" || name == "hs-decide-1-flash"}

@@ -18,7 +18,7 @@ MIT License (full text in `third_party/text2date/LICENSE`).
 ## toktok and the Qwen vocabulary
 
 `internal/tokenizer/jev.go` is a Go port of the Jev estimate of toktok 0.5.0
-(https://crates.io/crates/toktok-rs). Copyright (c) 2026 Vectorize. MIT License.
+(https://crates.io/crates/toktok-rs). Copyright (c) 2026 Nicolò Boschi. MIT License.
 
 `internal/tokenizer/vocab/qwen35.bin.gz` holds the tokens and merges of Qwen3.5's tokenizer
 (https://huggingface.co/Qwen) in another file layout. Copyright (c) Alibaba Cloud. Apache License 2.0

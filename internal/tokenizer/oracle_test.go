@@ -224,7 +224,7 @@ func genTruncateMany(r *rand.Rand, e *Encoding) oracleCase {
 
 // genSurrogates sends text with lone surrogates in surrogatepass UTF-8 (DV-12), hex encoded.
 func genSurrogates(r *rand.Rand, e *Encoding) oracleCase {
-	s := withSurrogates(r)
+	s := e.withSurrogates(r)
 	h := hex.EncodeToString([]byte(s))
 	switch r.IntN(3) {
 	case 0:
@@ -245,7 +245,7 @@ func genSurrogates(r *rand.Rand, e *Encoding) oracleCase {
 		}
 	default:
 		n := []int{0, 1, 2, 5, 64}[r.IntN(5)]
-		texts := []string{s, withSurrogates(r)}
+		texts := []string{s, e.withSurrogates(r)}
 		hs := []string{h, hex.EncodeToString([]byte(texts[1]))}
 		return oracleCase{
 			call:  oracle.BatchCall{Fn: "tokenizer.truncate_many", Args: map[string]any{"texts_hex": hs, "max_tokens": n, "encoding": e.Name()}},
@@ -320,12 +320,23 @@ var ranges = [][2]rune{
 	{0x10000, 0x1ffff}, {0x20000, 0x3ffff}, {0xe0000, 0xe01ef}, {0x0, 0x10ffff},
 }
 
-// randText is randText without the runs of over 30 combining marks Go normalizes in another way (DV-DM1).
+// normalizes is false for a run of over 30 combining marks, which Go normalizes in another way (DV-DM1).
+func (e *Encoding) normalizes(s string) bool {
+	return !e.nfc || strings.Count(norm.NFC.String(s), "\u034f") == strings.Count(s, "\u034f")
+}
+
 func (e *Encoding) randText(r *rand.Rand, size int) (string, string) {
 	for {
-		s, label := randText(r, size)
-		if !e.nfc || strings.Count(norm.NFC.String(s), "\u034f") == strings.Count(s, "\u034f") {
+		if s, label := randText(r, size); e.normalizes(s) {
 			return s, label
+		}
+	}
+}
+
+func (e *Encoding) withSurrogates(r *rand.Rand) string {
+	for {
+		if s := withSurrogates(r); e.normalizes(s) {
+			return s
 		}
 	}
 }
