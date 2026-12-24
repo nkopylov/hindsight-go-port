@@ -284,7 +284,8 @@ Read this first:
 `HINDSIGHT_API_RETAIN_BATCH_ENABLED=true` extracts facts through the provider's cheaper Batch API. It works with `openai`,
 `groq`, `anthropic`, `gemini` and `fireworks` (which also needs `HINDSIGHT_API_FIREWORKS_ACCOUNT_ID`). Only retains with
 `async=true` are accepted then. A retain keeps its worker slot until the batch is done, which can take hours, and
-`HINDSIGHT_API_RETAIN_WALL_TIMEOUT` still applies. Up to 8 documents of one call wait for their batches at once. Tested against a fake provider, not the live services.
+`HINDSIGHT_API_RETAIN_WALL_TIMEOUT` still applies. Up to 8 documents of one call wait for their batches at once. Tested
+against a fake provider, not the live services.
 
 ### Hosted embeddings and rerankers
 
@@ -963,7 +964,7 @@ after a backup:
 - `hindsight-admin run-db-migration` applies the schema changes that the server otherwise applies at startup.
 
 **Upgrade.** The compose file runs the `latest` image unless `HINDSIGHT_VERSION` is set in `.env`. To control
-upgrades, pin a version (`HINDSIGHT_VERSION=0.12.0`). Then back up, change the version, and run
+upgrades, pin a version (`HINDSIGHT_VERSION=0.13.0`). Then back up, change the version, and run
 `docker compose pull && docker compose up -d --wait`. The server applies schema changes at startup. Release
 notes are on the [Releases](https://github.com/nkopylov/hindsight-go-port/releases) page.
 
