@@ -5,6 +5,7 @@ NAMES = [
     "ns_tags",
     "ns_config",
     "ns_decision",
+    "ns_reflect_decision",
     "ns_dotenv",
     "ns_routing",
     "ns_pyjson",
