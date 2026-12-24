@@ -122,7 +122,7 @@ HINDSIGHT_API_LLM_EXTRA_BODY={"think": true, "options": {"seed": 1}}
 ```
 
 The hosted examples below were checked with `check-config` and a server start against the real API with a
-placeholder key. No paid calls were made in testing.
+placeholder key. No model was called with them.
 
 **OpenAI** for both: [`.env.example`](../.env.example) as it is, with your key.
 
@@ -446,7 +446,7 @@ knowledge banks; its `reflect` then searches them too.
 
 ### Audio and video
 
-The server needs the programs `ffmpeg` and `ffprobe` on its `PATH`; it starts them itself. With a binary, install them
+In releases after 0.9.0, so an image built as below needs one of those. The server needs the programs `ffmpeg` and `ffprobe` on its `PATH`; it starts them itself. With a binary, install them
 with `apt-get install ffmpeg`, `apk add ffmpeg` or `brew install ffmpeg`. No setting and no restart is needed. The images
 do not contain them. Build your own from the small one:
 
@@ -512,6 +512,8 @@ not `~/.aws`. Tested with SeaweedFS, not with AWS.
 
 ### Google Cloud Storage
 
+In releases after 0.9.0.
+
 ```sh
 HINDSIGHT_API_FILE_STORAGE_TYPE=gcs
 HINDSIGHT_API_FILE_STORAGE_GCS_BUCKET=my-bucket
@@ -525,6 +527,8 @@ service account, to sign their download links. If its key is not on the machine,
 *Service Account Token Creator* on itself.
 
 ### Azure Blob Storage
+
+In releases after 0.9.0.
 
 ```sh
 HINDSIGHT_API_FILE_STORAGE_TYPE=azure
@@ -595,7 +599,8 @@ The server speaks MCP over streamable HTTP on its own port:
 | Endpoint | Tools | Bank |
 |---|---|---|
 | `http://localhost:8888/mcp/{bank_id}/` | 41 | fixed by the URL; use this for one agent |
-| `http://localhost:8888/mcp/` | 44 | the tool's `bank_id` argument, else the `X-Bank-Id` header, else the bank `default` |
+| `http://localhost:8888/mcp/` | 54, 10 of them for knowledge banks | the tool's `bank_id` argument, else the `X-Bank-Id` header, else the bank `default` |
+| `http://localhost:8888/mcp/kb/{bank_id}/` | 8 | one knowledge bank, fixed by the URL |
 
 A bank is one agent's or one user's memory. The first retain into a bank creates it.
 
@@ -684,9 +689,8 @@ console.log((await client.recall('my-agent', 'What does the user work on?')).res
 console.log((await client.reflect('my-agent', 'What does the user do?')).text);
 ```
 
-For everything else, see the [Hindsight documentation](https://github.com/hindsightai/hindsight). Routes
-the port does not serve are listed in [`routes.tsv`](routes.tsv) and in the README's
-[Differences from Hindsight](../README.md#differences-from-hindsight).
+For everything else, see the [Hindsight documentation](https://github.com/hindsightai/hindsight). What the port does not
+have is in the README's [Differences from Hindsight](../README.md#differences-from-hindsight).
 
 ## Run it
 
@@ -721,7 +725,7 @@ after a backup:
 - `hindsight-admin run-db-migration` applies the schema changes that the server otherwise applies at startup.
 
 **Upgrade.** The compose file runs the `latest` image unless `HINDSIGHT_VERSION` is set in `.env`. To control
-upgrades, pin a version (`HINDSIGHT_VERSION=0.8.0`). Then back up, change the version, and run
+upgrades, pin a version (`HINDSIGHT_VERSION=0.9.0`). Then back up, change the version, and run
 `docker compose pull && docker compose up -d --wait`. The server applies schema changes at startup. Release
 notes are on the [Releases](https://github.com/nkopylov/hindsight-go-port/releases) page.
 
@@ -732,14 +736,14 @@ From 0.2.x to 0.3.x, take the `pg_dump` above first. 0.3.x migrates the schema t
 From 0.1.0 to 0.1.1, also download the new `docker-compose.yml`: the 0.1.1 image has no shell, so the old
 file's `wget` healthchecks fail, and the demo fake LLM moved to its own image.
 
-**Resources.** Measured idle in the compose setup: about 64 MB for the server and 46–60 MB for Postgres. The
-README has [memory numbers](../README.md#why-use-it) in production.
+**Resources.** The server takes about 95 MB after the start and 140 MB under load ([measurements](benchmarks.md)); models
+inside the server add about 0.6 GB. Large files need more for a while: see [Knowledge banks](#knowledge-banks).
 
 **Health.** `GET /health` returns `{"status":"healthy","database":"connected",...}`.
 
 ## What is different from Hindsight
 
-The port serves the same API but leaves out some features, such as file storage outside Postgres and
+The port serves the same API but leaves out some features, such as the decision model and
 non-Postgres backends. The short list is in the README's
 [Differences from Hindsight](../README.md#differences-from-hindsight), and every behaviour difference is in
 [`deviations.md`](deviations.md). If you find a difference that is not listed there, open an issue with the

@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 2026-12-24, with v0.9.0. This is an order of work, not a promise: there are no dates, and it changes when
+Updated 2026-12-24, after v0.9.0. This is an order of work, not a promise: there are no dates, and it changes when
 users ask for something else.
 
 **The goal is that a Hindsight user can switch to this port without giving anything up.** The port uses the same
@@ -23,7 +23,6 @@ What is missing today: [Differences from Hindsight](README.md#differences-from-h
 
 - [x] LLM chains: move to the next model when one fails, share the load, or choose by metadata.
 - [x] LLM providers: `openai-responses`, Fireworks, Vertex AI and Bedrock. Not yet tried on the live services.
-- [x] Audio and video in knowledge banks, cut by the `ffmpeg` installed on the server.
 - [x] The hosted embeddings and rerankers that were missing, such as Cohere and Gemini embeddings. Not yet tried on the
       live services either.
 
@@ -56,12 +55,13 @@ What is missing today: [Differences from Hindsight](README.md#differences-from-h
 ## Next release
 
 - [x] Files in Google Cloud Storage and Azure Blob Storage. Not yet tried on the live services.
+- [x] Audio and video in knowledge banks, cut by the `ffmpeg` installed on the server. Not yet tried with a real embedder.
 
 ## When someone asks
 
-The port and the Python server side by side on one database, the decision model, `llamacpp`,
-other Postgres extensions, a read replica,
-database password rotation, Entra sign-in, and Windows.
+The port and the Python server side by side on one database, the decision model, `llamacpp`, Hindsight's default embedder
+for knowledge banks (EmbeddingGemma 2) inside the server, other Postgres extensions, vector indexes on demand, a read
+replica, database password rotation, Entra sign-in, prompt caching for Gemini, HEIC and AVIF pictures, and Windows.
 
 ## Not planned
 

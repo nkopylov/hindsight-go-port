@@ -23,7 +23,7 @@ func compareTablesCmd(args []string) error {
 		return err
 	}
 	if len(args) == 2 {
-		return fillDoc(args[1], &r)
+		return fillDoc(args[1], args[0], &r)
 	}
 	fmt.Print(tables(&r))
 	return nil

@@ -35,7 +35,7 @@ const (
 	templateDB    = "bench_template"
 	publishedPy   = "ghcr.io/vectorize-io/hindsight-api:1.3.3-slim"
 	publishedFull = "ghcr.io/vectorize-io/hindsight-api:1.3.3"
-	publishedGo   = "ghcr.io/nkopylov/hindsight-go-port:0.3.0"
+	publishedGo   = "ghcr.io/nkopylov/hindsight-go-port:0.9.0"
 )
 
 type compareOpts struct {

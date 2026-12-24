@@ -54,7 +54,7 @@ them; they are defined here.
 For the first port, the `reference/` submodule pinned upstream commit `47831d5` (1.3.0), because the research
 notes cite its line numbers. The behaviour reference was different: the PyPI wheel `hindsight-api-slim==1.3.0`,
 installed from the production `pip freeze` ([plan](plan/README.md) §1 and §3). For v0.3.0 both were 1.3.3 (tag
-`v1.3.3`, `b4d4232`), now they are 1.4.0 (`v1.4.0`, `cdeaebc5`), see [Following upstream](#5-following-upstream).
+`v1.3.3`, `b4d4232`), now they are 1.4.1 (`v1.4.1`, `7dcd90ed`), see [Following upstream](#5-following-upstream).
 
 This mattered at once. Production was not running the `uv.lock` pins: FastAPI 0.165.0 instead of 0.136.3, and
 fastmcp 4.2.6 instead of 3.4.11 ([17-prod-facts](research/17-prod-facts.md) F1). Goldens built from the lock
@@ -305,9 +305,9 @@ integrated branch with no LLM calls ([final run](reports/catchup/stage3.md#final
 
 ## 6. Honest limits
 
-- **Not ported (D9):** knowledge banks, file upload and attachments, export, import and clone, local models,
-  non-Postgres backends, the decision model, the Batch API (LLM chains were too, until 2026-12-22). Go runs 7 of 15 task types
-  ([migration guide](migrate-from-hindsight.md#features)).
+- **Not ported:** non-Postgres backends, the decision model, extensions written in Python, and some smaller things
+  ([list](../README.md#differences-from-hindsight)). The first plan (D9) also left out knowledge banks, files, export and import,
+  local models, LLM chains and the Batch API; v0.4.0 to v0.9.0 added them. Go runs 14 of 15 task types.
 - **Production is small.** One bank, 119 memory units, 27 queue operations, none in the 14 days before 2026-12-15
   (P6.0). Production use is a smoke test; the gates are the evidence.
 - **Speed was checked late.** Until December 2026 latency had been compared only with Python 1.3.0. The first side-by-side
@@ -318,15 +318,16 @@ integrated branch with no LLM calls ([final run](reports/catchup/stage3.md#final
   `MAPPING.md` is the argument that the model matches the code.
 - **Known races are kept.** FC4-2, FC4-11 and FC4-15 to FC4-23 behave as in Python until the owner decides
   ([phase-4](reports/phase-4.md)).
-- **Some paths never met the real service.** The Anthropic and Gemini providers have not called the real APIs
-  ([phase-2](reports/phase-2.md)). The planned live confirmation recording of the phase-2 corpus was not made.
+- **Some paths never met the real service.** The providers with a key of their own (Anthropic, Gemini, Bedrock, Vertex AI and others),
+  most hosted embedders and rerankers, and the file stores were compared with recorded or fake services. The logins of Claude
+  Code and Codex were tried with real accounts. The planned live confirmation recording of the phase-2 corpus was not made.
 - **Quality evidence is thin.** LongMemEval used 50 questions of one category: Python 1.3.3 42, Go 43, the same verdict on
   49 ([report](reports/quality-1.3.3.md)). With 1.3.0 and 20 questions it was 15 and 13 (P6.15b). LoCoMo and the judged
   evals on Go are not run. The 19 recall cases pass 8 on both sides (P6.15a).
 - **Platforms.** The phase-5 gate closed on the Mac; its Linux run was not made then (phase-5). For v0.3.0 the
   Linux platform workflow, the live hybrid run and the gates on the private corpus were not run
   ([stage 3](reports/catchup/stage3.md)).
-- **Not measured:** startup time, CPU per request, recall latency side by side, LoCoMo on Go.
+- **Not measured:** LoCoMo on Go, banks of more than a few thousand memories, runs of many hours.
 
 ## 7. How it was built
 
