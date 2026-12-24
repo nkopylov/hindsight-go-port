@@ -401,6 +401,9 @@ func (s *Store) RecallUnified(ctx context.Context, conns recall.Conns, st *confi
 		}
 		seedMin = &st.GraphSeedMinSimilarity
 	}
+	if radSplit {
+		return s.recallSplit(ctx, conns, st, q, graph, seedMin)
+	}
 	sem, err := s.dense(ctx, conns, st, q, seedMin)
 	if err != nil {
 		return nil, err

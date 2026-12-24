@@ -577,6 +577,9 @@ func endRerankSpan(span *tracing.Span, scored, dropped int) {
 	span.End()
 }
 
+// radLateWindow (prototype, perf/radical): the date model runs beside the dense and keyword arms.
+var radLateWindow = true
+
 func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) (*Result, error) {
 	req, cfg, tr := st.req, s.d.Static, st.tracer
 	defer recordPhases(ctx, tr)
@@ -605,10 +608,18 @@ func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) 
 		embedding, err = s.d.EmbedQuery(gctx, req.Query)
 		return err
 	})
-	g.Go(func() error {
-		window = s.temporalWindow(st)
-		return nil
-	})
+	windowDone := make(chan struct{})
+	if radLateWindow {
+		go func() {
+			defer close(windowDone)
+			window = s.temporalWindow(st)
+		}()
+	} else {
+		g.Go(func() error {
+			window = s.temporalWindow(st)
+			return nil
+		})
+	}
 	err := g.Wait()
 	span.End()
 	if err != nil {
@@ -628,6 +639,13 @@ func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) 
 	if req.MinScores != nil {
 		q.MinSemantic, q.MinKeyword = req.MinScores.Semantic, req.MinScores.Keyword
 	}
+	if radLateWindow {
+		q.TemporalWindow = nil
+		q.WindowFuture = func() *temporal.Window {
+			<-windowDone
+			return window
+		}
+	}
 	var graph recall.GraphRetriever
 	if st.enableGraph {
 		graph = s.d.Graph
@@ -641,6 +659,9 @@ func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) 
 	}
 	arms, err := recall.RetrieveAll(ctx, s.d.Memories, s.d.ReadPool, recall.ConnectionBudget(req.ConnectionBudget, cfg.RecallConnectionBudget), cfg, q, graph)
 	span.End()
+	if radLateWindow {
+		<-windowDone
+	}
 	if err != nil {
 		return nil, err
 	}

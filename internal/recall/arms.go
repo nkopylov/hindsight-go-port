@@ -36,6 +36,8 @@ type UnifiedQuery struct {
 	// TemporalWindow is the temporal arm's window; nil runs no temporal arm.
 	TemporalWindow            *temporal.Window
 	TemporalSemanticThreshold float64
+	// WindowFuture (prototype, perf/radical), when set, gives TemporalWindow once the date model is done.
+	WindowFuture func() *temporal.Window
 	Filter
 	MinSemantic      *float64
 	MinKeyword       *float64
