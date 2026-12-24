@@ -53,6 +53,8 @@ type Options struct {
 	ServiceTier    *string
 	// ExtraBody holds generation settings in the SDK's names (temperature, top_p, thinking_config).
 	ExtraBody *pyjson.OrderedMap
+	// PromptCache lets the API keep the system prompts that calls mark with CacheSystem.
+	PromptCache bool
 	// Vertex, when set, sends the calls to Vertex AI and APIKey is unused.
 	Vertex *Vertex
 }
@@ -62,7 +64,8 @@ type Options struct {
 // from GOOGLE_GENAI_API_VERSION.
 func OptionsFromConfig(c *config.Config) (Options, error) {
 	s := &c.Static
-	o := Options{BaseURL: os.Getenv(baseURLEnv), APIVersion: os.Getenv(apiVersionEnv), Model: s.LLMModel, Timeout: s.LLMTimeout, ServiceTier: s.LLMGeminiServiceTier}
+	o := Options{BaseURL: os.Getenv(baseURLEnv), APIVersion: os.Getenv(apiVersionEnv), Model: s.LLMModel, Timeout: s.LLMTimeout, ServiceTier: s.LLMGeminiServiceTier,
+		PromptCache: s.LLMPromptCacheEnabled}
 	if s.LLMBaseURL != nil {
 		o.AccountURL = *s.LLMBaseURL
 	}
@@ -94,13 +97,15 @@ func OptionsFromConfig(c *config.Config) (Options, error) {
 
 // LLM is the Gemini API or Vertex AI provider. It implements llm.Interface.
 type LLM struct {
-	name     string
-	opts     Options
-	endpoint string
-	root     string // the base URL without the version
-	version  string
-	signIn   *signIn
-	extra    map[string]any
+	name      string
+	opts      Options
+	endpoint  string
+	root      string // the base URL without the version
+	version   string
+	modelPath string // the model's resource name
+	cache     promptCache
+	signIn    *signIn
+	extra     map[string]any
 
 	// Client sends the requests; nil is http.DefaultClient.
 	Client   *http.Client
@@ -162,7 +167,7 @@ func New(o Options) (*LLM, error) {
 	if err != nil {
 		return nil, err
 	}
-	l := &LLM{name: name, opts: o, endpoint: base.String(), root: root.String(), version: version, extra: extra}
+	l := &LLM{name: name, opts: o, endpoint: base.String(), root: root.String(), version: version, modelPath: path, extra: extra}
 	if o.Vertex != nil {
 		if l.signIn, err = newSignIn(o.Vertex.KeyFile); err != nil {
 			return nil, err

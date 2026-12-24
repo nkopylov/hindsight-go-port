@@ -62,8 +62,10 @@ func (v *Vertex) modelPath(model string) string {
 		}
 		model = "publishers/" + publisher + "/models/" + name
 	}
-	return "projects/" + v.Project + "/locations/" + v.region() + "/" + model
+	return v.parent() + "/" + model
 }
+
+func (v *Vertex) parent() string { return "projects/" + v.Project + "/locations/" + v.region() }
 
 // signIn holds the credentials of a Vertex AI provider. The default ones are looked up on the first request.
 type signIn struct {

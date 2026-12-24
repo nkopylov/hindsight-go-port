@@ -18,7 +18,6 @@ var ignored = []struct {
 		"DB_ACQUIRE_WARN_THRESHOLD_MS"}},
 	{"only the local embedder and the worker processes of Hindsight's Python server read it", []string{"KB_EMBEDDINGS_DEVICE", "KB_WORKER_MEMORY_MB"}},
 	{"extensions are not supported, the files are kept where FILE_STORAGE_TYPE says", []string{"FILE_STORAGE_EXTENSION"}},
-	{"prompt caching is not available for Gemini", []string{"LLM_PROMPT_CACHE_ENABLED"}},
 	{"this LLM provider is not available", []string{"LLM_LITELLMROUTER_CONFIG", "*_LLM_LITELLMROUTER_CONFIG", "LLM_[0-9]*_LITELLMROUTER_CONFIG",
 		"LLAMACPP_CHAT_FORMAT", "LLAMACPP_CONTEXT_SIZE", "LLAMACPP_EXTRA_ARGS", "LLAMACPP_GPU_LAYERS", "LLAMACPP_MODEL_PATH"}},
 	{"this embeddings provider is not available", []string{"EMBEDDINGS_ONNX_*", "EMBEDDINGS_LITELLM_SDK_[^M]*", "EMBEDDINGS_LITELLM_SDK_MODEL*"}},

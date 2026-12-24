@@ -10,6 +10,7 @@ server. Cases:
   op-*     the request of every operation that calls an LLM: the extraction models, consolidation, dedup, the
            mental-model delta operations, reflect's structured output, a plain text call, the startup probe
   tools-*  reflect's tool turns: the input and the replies of the testdata/llm/callwithtools file "turn" names
+  cache-*  the cached system prompt: made, reused, refused, gone
   retry-*  errors, retries, the schema-in-prompt fallback, content blocks, usage fields, settings
 """
 
@@ -34,8 +35,9 @@ sys.path.insert(0, str(ROOT / "tools" / "pyoracle"))
 
 import logging  # noqa: E402
 
+from oracle_fns import REGISTRY  # noqa: E402  # before ns_gemini, which it imports too
+
 import ns_gemini  # noqa: E402
-from oracle_fns import REGISTRY  # noqa: E402
 
 MESSAGES = [{"role": "system", "content": "You extract facts."}, {"role": "user", "content": "Anna moved to Munich. Вчера шёл дождь."}]
 LABELS = [
@@ -117,6 +119,19 @@ def cases():
     yield "settings-bank-safety", {**call, "safety": SAFETY, "bank_safety": [{"category": "HARM_CATEGORY_HATE_SPEECH", "threshold": "OFF"}], "replies": [ok]}
     yield "settings-extra-body", {**call, "temperature": 0.2, "service_tier": "flex", "replies": [ok],
                                   "extra_body": {"temperature": 0.9, "top_p": 1, "topK": 40, "seed": 7, "thinking_config": {"thinking_budget": 0}}}
+
+    cached = {**retain, "prompt_cache": True}
+    kept = {"body": {"name": "cachedContents/abc", "model": "models/gemini-2.5-flash", "usageMetadata": {"totalTokenCount": 1200}}}
+    hit = answer('{"facts": []}', usage=USAGE)
+    yield "cache-reused", {**cached, "calls": 3, "safety": SAFETY, "replies": [kept, hit]}
+    yield "cache-no-schema", {**call, "prompt_cache": True, "replies": [kept, ok]}
+    yield "cache-too-small", {**cached, "replies": [failure(400, "INVALID_ARGUMENT", "Cached content is too small. total_token_count=8, min_total_token_count=1024"), facts]}
+    yield "cache-create-refused", {**cached, "replies": [failure(403, "PERMISSION_DENIED"), facts]}
+    yield "cache-gone", {**cached, "calls": 2, "replies": [kept, failure(403, "PERMISSION_DENIED", "CachedContent not found (or permission denied)"),
+                                                         facts, {"body": {"name": "cachedContents/new"}}, hit]}
+    yield "cache-call-400", {**cached, "replies": [kept, failure(400, "INVALID_ARGUMENT"), failure(400, "INVALID_ARGUMENT")]}
+    yield "cache-invalid-json", {**cached, "replies": [kept, answer("not json"), answer("still not"), hit]}
+    yield "cache-429", {**cached, "replies": [kept, failure(429, "RESOURCE_EXHAUSTED"), hit]}
 
 
 def main():

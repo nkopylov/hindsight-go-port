@@ -46,6 +46,8 @@ type Request struct {
 	MaxBackoff          *float64
 	SkipValidation      bool
 	StrictSchema        *bool
+	// CacheSystem marks a system prompt that many calls share, which a provider may keep.
+	CacheSystem bool
 	// AcceptReply reports whether the caller can use a reply: a chain tries its next member when not.
 	AcceptReply func(Result) bool
 }
@@ -63,6 +65,7 @@ type CallParams struct {
 	MaxBackoff          float64
 	SkipValidation      bool
 	StrictSchema        bool
+	CacheSystem         bool
 	// AttemptPermits is set for providers with attempt-scoped concurrency: each upstream attempt
 	// runs between it and the release it returns, so backoff sleeps hold no permit.
 	AttemptPermits func(context.Context) (release func(), err error)

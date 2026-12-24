@@ -33,6 +33,9 @@ var contentBlockReasons = []string{
 
 var jsonMediaType = regexp.MustCompile(`(?i)^(?:application/|[\w.-]+/[\w.-]+?\+)json$`)
 
+// cacheRefusals may mean that the cached content is gone, or that this call cannot use it.
+var cacheRefusals = []int{http.StatusBadRequest, http.StatusForbidden, http.StatusNotFound}
+
 func exponential(attempt int, initial, maxBackoff float64) float64 {
 	return math.Min(initial*math.Ldexp(1, attempt), maxBackoff)
 }
@@ -237,7 +240,8 @@ func blockedReason(resp any) (string, bool) {
 // hits the deadline is repeated without a pause, at most twice.
 func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 	start := clock.MonoNow()
-	payload, err := l.payload(ctx, p, false)
+	cached := l.cachedSystem(ctx, p)
+	payload, err := l.payload(ctx, p, false, cached)
 	if err != nil {
 		return llm.Result{}, err
 	}
@@ -284,15 +288,25 @@ func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 				return llm.Result{}, err
 			}
 			l.recordRetried(ctx, p, err, attemptStart, &stash)
-			if p.ResponseFormat != nil && !schemaInPrompt {
+			if p.ResponseFormat != nil && !schemaInPrompt && cached == "" {
 				schemaInPrompt = true
-				if payload, err = l.payload(ctx, p, true); err != nil {
+				if payload, err = l.payload(ctx, p, true, ""); err != nil {
 					return llm.Result{}, err
 				}
 			}
 			if err := l.sleep(ctx, exponential(attempt, p.InitialBackoff, p.MaxBackoff)); err != nil {
 				return llm.Result{}, err
 			}
+			continue
+		case cached != "" && errors.As(err, &se) && slices.Contains(cacheRefusals, se.Status):
+			slog.WarnContext(ctx, fmt.Sprintf("Gemini cached call failed (%d); retrying uncached. Reason: %v", se.Status, err))
+			l.forgetCached(cached)
+			cached = ""
+			l.recordRetried(ctx, p, err, attemptStart, &stash)
+			if payload, err = l.payload(ctx, p, false, cached); err != nil {
+				return llm.Result{}, err
+			}
+			attempt--
 			continue
 		case errors.As(err, &se):
 			if last || se.Status != http.StatusTooManyRequests && se.Status < 500 {
@@ -327,8 +341,8 @@ func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 }
 
 // payload is the request body as the SDK serializes it.
-func (l *LLM) payload(ctx context.Context, p llm.CallParams, schemaInPrompt bool) ([]byte, error) {
-	body, err := l.buildBody(ctx, p, schemaInPrompt)
+func (l *LLM) payload(ctx context.Context, p llm.CallParams, schemaInPrompt bool, cached string) ([]byte, error) {
+	body, err := l.buildBody(ctx, p, schemaInPrompt, cached)
 	if err != nil {
 		return nil, err
 	}

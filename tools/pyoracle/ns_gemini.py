@@ -192,7 +192,7 @@ async def _run(a, model):
                     gemini_safety_settings=_arg(a, "safety", list, None),
                     gemini_service_tier=_arg(a, "service_tier", str, None),
                     extra_body=_arg(a, "extra_body", dict, None),
-                    prompt_cache_enabled=False,
+                    prompt_cache_enabled=_arg(a, "prompt_cache", bool, False),
                 )
                 target = llm
                 if "bank_safety" in a:
@@ -226,16 +226,22 @@ async def _run(a, model):
                     await llm.verify_connection()
                 else:
                     temp = _arg(a, "temperature", (int, float), None)
-                    res = await target.call(
-                        messages=_arg(a, "messages", list),
-                        response_format=model,
-                        max_completion_tokens=_arg(a, "max_completion_tokens", int, None),
-                        temperature=None if temp is None else float(temp),
-                        scope=_arg(a, "scope", str, "memory"),
-                        skip_validation=True,
-                        strict_schema=_arg(a, "strict", bool, None),
-                        **retry,
-                    )
+                    messages, more = _arg(a, "messages", list), {}
+                    if _arg(a, "prompt_cache", bool, False):
+                        system = "\n\n".join(m["content"] for m in messages if m["role"] == "system")
+                        more["prompt_cache"] = iface.PromptCachePrefix(system_instruction=system, response_schema=model)
+                    for _ in range(_arg(a, "calls", int, 1)):
+                        res = await target.call(
+                            messages=messages,
+                            response_format=model,
+                            max_completion_tokens=_arg(a, "max_completion_tokens", int, None),
+                            temperature=None if temp is None else float(temp),
+                            scope=_arg(a, "scope", str, "memory"),
+                            skip_validation=True,
+                            strict_schema=_arg(a, "strict", bool, None),
+                            **more,
+                            **retry,
+                        )
                     out["content"], out["usage"] = res.content, res.usage.model_dump()
             except Exception as e:  # noqa: BLE001 - the class and text are the result
                 out["error"] = {"class": type(e).__name__, "message": str(e), "transient": rr.is_transient_remote_error(e),
@@ -254,7 +260,7 @@ def _call(a):
     """LLMProvider(provider="gemini", model, gemini_safety_settings=safety, gemini_service_tier=service_tier,
     extra_body).call(messages, response_format=<the model "format" names>, ..., skip_validation=True), under
     with_config(llm_gemini_safety_settings=bank_safety) when given; .call_with_tools(**tools) with "tools";
-    .verify_connection() with "verify". Returns the requests, the sleeps, the trace records, and the content
+    .verify_connection() with "verify". "prompt_cache" lets the system prompt be cached, "calls" repeats the call. Returns the requests, the sleeps, the trace records, and the content
     and usage (or the tool turn's result) or the error's class, str(), status and transient verdict."""
     return asyncio.run(_run(a, response_format(_arg(a, "format", dict, None))))
 
