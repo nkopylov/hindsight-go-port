@@ -38,19 +38,19 @@ func New(e *engine.Engine, b *banks.Service) *Service {
 }
 
 // lock waits for the bank's build slot; a waiter whose ctx ends leaves the queue.
-func (s *Service) lock(ctx context.Context, bankID string) (func(), error) {
+func (s *Service) lock(ctx context.Context, key string) (func(), error) {
 	s.mu.Lock()
-	l := s.locks[bankID]
+	l := s.locks[key]
 	if l == nil {
 		l = &bankLock{sem: make(chan struct{}, 1)}
-		s.locks[bankID] = l
+		s.locks[key] = l
 	}
 	l.refs++
 	s.mu.Unlock()
 	drop := func() {
 		s.mu.Lock()
 		if l.refs--; l.refs == 0 {
-			delete(s.locks, bankID)
+			delete(s.locks, key)
 		}
 		s.mu.Unlock()
 	}
@@ -77,7 +77,7 @@ func (s *Service) Tree(ctx context.Context, rc *engine.RequestContext, bankID st
 	if err != nil {
 		return nil, err
 	}
-	unlock, err := s.lock(ctx, bankID)
+	unlock, err := s.lock(ctx, s.e.Names.Schema(ctx)+"/"+bankID)
 	if err != nil {
 		return nil, err
 	}

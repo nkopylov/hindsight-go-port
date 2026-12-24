@@ -14,8 +14,8 @@ const scope = `otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",
 func TestHTTPRequestsAreExposed(t *testing.T) {
 	r := New()
 	end := r.Begin("GET", "/v1/default/banks/{bank_id}")
-	end(404)
-	r.Begin("POST", "unmatched")(500)
+	end(context.Background(), 404)
+	r.Begin("POST", "unmatched")(context.Background(), 500)
 
 	w := httptest.NewRecorder()
 	r.ServeHTTP(w, httptest.NewRequest("GET", "/metrics", nil))
@@ -43,7 +43,7 @@ func TestInProgress(t *testing.T) {
 	if !strings.Contains(w.Body.String(), `hindsight_http_requests_in_progress_requests{endpoint="/health",method="GET",`+scope+`} 1`) {
 		t.Fatalf("in-progress gauge not raised:\n%s", w.Body.String())
 	}
-	end(200)
+	end(context.Background(), 200)
 }
 
 func TestNilRegistryRecordsNothing(t *testing.T) {
@@ -147,7 +147,7 @@ func BenchmarkRecall(b *testing.B) {
 				r.EndAcquire(ctx, time.Microsecond, true)
 			}
 			r.RecordOperation(ctx, Operation{Name: "recall", Source: "api", BankID: "b", Budget: "mid", MaxTokens: 4096, Outcome: Success})
-			end(200)
+			end(context.Background(), 200)
 		}
 	})
 }

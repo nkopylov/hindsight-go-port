@@ -119,7 +119,7 @@ func (s *Server) Knowledge() *knowledge.Service { return s.knowledge }
 
 // Handler is the full HTTP stack: middleware around the router.
 func (s *Server) Handler() http.Handler {
-	return withRequestContext(middleware.Stack(s.rt, s.d.Config.Static.GzipMinSize, s.d.Metrics))
+	return withRequestContext(middleware.Stack(s.rt, s.d.Config.Static.GzipMinSize, s.d.Metrics, withCaller(s.d.Engine)))
 }
 
 // SpanLabel is the template of the route a request hits, for its span.
@@ -181,6 +181,19 @@ func withRequestContext(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), rcKey{}, &rcHolder{})))
 	})
+}
+
+// withCaller binds an authenticated caller's schema to the request, for the audit log, traces and metrics around the
+// handler. A refused caller goes on: the handler answers 401 when it is its turn.
+func withCaller(e *engine.Engine) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if ctx, err := e.Authenticate(r.Context(), RequestContext(r)); err == nil {
+				r = middleware.WithCaller(ctx, r)
+			}
+			next.ServeHTTP(w, r)
+		})
+	}
 }
 
 // RequestContext is the request's caller, made once per request from its Authorization header.

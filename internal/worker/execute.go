@@ -13,6 +13,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"github.com/nkopylov/hindsight-go-port/internal/audit"
+	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
 	"github.com/nkopylov/hindsight-go-port/internal/consolidation"
 	"github.com/nkopylov/hindsight-go-port/internal/db/fq"
@@ -140,6 +141,9 @@ func transferTask(run func(*transfer.Service, context.Context, *pyjson.OrderedMa
 func (x *Executor) Execute(ctx context.Context, t *Task) error {
 	if t.Schema != "" {
 		ctx = fq.WithSchema(ctx, t.Schema)
+	}
+	if user, key := payloadString(t, "_tenant_id"), payloadString(t, "_api_key_id"); user != "" || key != "" {
+		ctx = apikey.WithCaller(ctx, apikey.Caller{Schema: t.Schema, TenantID: user, KeyID: key})
 	}
 	taskType := payloadString(t, "type")
 	opID := payloadString(t, "operation_id")

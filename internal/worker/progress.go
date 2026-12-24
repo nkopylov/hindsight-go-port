@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"maps"
 	"os"
 	"runtime"
 	"slices"
@@ -19,12 +20,12 @@ const progressLogInterval = 30 * time.Second
 
 // activeTask is one task in flight, in claim order.
 type activeTask struct {
-	id, opType, bankID string
+	id, opType, bankID, schema string
 }
 
 func (p *Poller) addActive(t *Task, opType string) {
 	p.mu.Lock()
-	p.active = append(p.active, activeTask{id: t.OperationID, opType: opType, bankID: t.BankID})
+	p.active = append(p.active, activeTask{id: t.OperationID, opType: opType, bankID: t.BankID, schema: t.Schema})
 	p.mu.Unlock()
 }
 
@@ -100,17 +101,21 @@ func (p *Poller) logProgress(ctx context.Context, inFlight int, byType map[strin
 		return err
 	}
 	defer c.Release()
-	pending, err := p.scanActive(ctx, c.Conn)
+	schemas := p.schemas()
+	queried, err := p.scanActive(ctx, c.Conn, schemas)
 	if err != nil {
 		return err
 	}
-	queried := pending || len(active) > 0
+	for _, a := range active {
+		queried[a.schema] = true
+	}
+	names := slices.Sorted(maps.Keys(queried))
 	var globalPending int64
 	breakdown := map[string]*pendingBucket{}
 	workers := map[string]int64{}
 	var workerOrder []string
-	if queried {
-		table := p.table()
+	for _, schema := range names {
+		table := table(schema)
 		if rows, err := c.Query(ctx, `
                             SELECT
                                 operation_type,
@@ -180,18 +185,20 @@ func (p *Poller) logProgress(ctx context.Context, inFlight int, byType map[strin
 	if len(others) > 0 {
 		othersStr = strings.Join(others, ", ")
 	}
-	queriedCount, schemasStr := 0, ""
-	if queried {
-		queriedCount = 1
-		schemasStr = p.Schema
-		if schemasStr == "" {
-			schemasStr = "default"
+	for i, n := range names {
+		if n == "" {
+			names[i] = "default"
 		}
 	}
+	slices.Sort(names)
+	schemasStr := strings.Join(names[:min(20, len(names))], ", ")
+	if len(names) > 20 {
+		schemasStr += fmt.Sprintf(" +%d more", len(names)-20)
+	}
 	slog.InfoContext(ctx, fmt.Sprintf("[WORKER_STATS] worker=%s slots=%d/%d | reserved: [%s] | shared=%d/%d(avail=%d) | "+
-		"global: pending=%d (queried=%d/1 schemas: %s) | others: %s | pool: %s | proc: %s | my_active: %s",
+		"global: pending=%d (queried=%d/%d schemas: %s) | others: %s | pool: %s | proc: %s | my_active: %s",
 		p.WorkerID, inFlight, p.MaxSlots, reservedStr, inShared, sharedSize, max(0, sharedSize-inShared),
-		globalPending, queriedCount, schemasStr, othersStr, p.poolStats(), procStats(), processingStr))
+		globalPending, len(names), len(schemas), schemasStr, othersStr, p.poolStats(), procStats(), processingStr))
 	if globalPending > 0 {
 		logPendingBreakdown(ctx, breakdown)
 	}

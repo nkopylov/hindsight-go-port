@@ -195,12 +195,12 @@ func (r *Registry) bankValues(ctx context.Context, bankID string, vals ...string
 }
 
 // Begin counts a request in progress; the returned call records its status and duration.
-func (r *Registry) Begin(method, endpoint string) func(status int) {
+func (r *Registry) Begin(method, endpoint string) func(ctx context.Context, status int) {
 	start := clock.MonoNow()
 	g := r.httpInProgress.WithLabelValues(method, endpoint)
 	g.Inc()
-	return func(status int) {
-		vals := r.values(context.Background(), method, endpoint, strconv.Itoa(status), strconv.Itoa(status/100)+"xx")
+	return func(ctx context.Context, status int) {
+		vals := r.values(ctx, method, endpoint, strconv.Itoa(status), strconv.Itoa(status/100)+"xx")
 		r.httpDuration.WithLabelValues(vals...).Observe(clock.Since(start).Seconds())
 		r.httpTotal.WithLabelValues(vals...).Inc()
 		g.Dec()

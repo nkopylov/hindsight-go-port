@@ -566,7 +566,15 @@ func startEngine(ctx context.Context, cfg *config.Config, environ []string, auth
 		}
 		return nil, nil, nil, nil, err
 	}
-	actions, err := schema.Startup(ctx, schema.URL(s, uri), schema.OptionsFromConfig(s, emb.Dimension()))
+	opts := schema.OptionsFromConfig(s, emb.Dimension())
+	if opts.RunMigrations {
+		for _, t := range auth.Tenants() {
+			if !slices.Contains(opts.Schemas, t.Schema) {
+				opts.Schemas = append(opts.Schemas, t.Schema)
+			}
+		}
+	}
+	actions, err := schema.Startup(ctx, schema.URL(s, uri), opts)
 	if err != nil {
 		stopPg0(started)
 		return nil, nil, nil, nil, err
@@ -577,7 +585,14 @@ func startEngine(ctx context.Context, cfg *config.Config, environ []string, auth
 		stopPg0(started)
 		return nil, nil, nil, nil, err
 	}
-	return engine.New(cfg, p, auth, clk), emb, ce, started, nil
+	eng := engine.New(cfg, p, auth, clk)
+	eng.Provision = func(ctx context.Context, name string) error {
+		o := opts
+		o.Schemas, o.RunMigrations = []string{name}, true
+		_, err := schema.Startup(ctx, schema.URL(s, uri), o)
+		return err
+	}
+	return eng, emb, ce, started, nil
 }
 
 type startupError struct{ msg string }

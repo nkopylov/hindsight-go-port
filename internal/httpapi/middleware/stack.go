@@ -48,9 +48,12 @@ func (w *trackWriter) Write(b []byte) (int, error) {
 func (w *trackWriter) Unwrap() http.ResponseWriter { return w.ResponseWriter }
 
 // Stack wraps rt in the reference order, outermost first: recovery, observability, disconnect
-// cancellation, gzip (gzipMinSize < 0 leaves it out), Authorization.
-func Stack(rt *router.Router, gzipMinSize int, rec Recorder) http.Handler {
+// cancellation, gzip (gzipMinSize < 0 leaves it out), Authorization, then inner.
+func Stack(rt *router.Router, gzipMinSize int, rec Recorder, inner ...func(http.Handler) http.Handler) http.Handler {
 	var h http.Handler = rt
+	for _, wrap := range inner {
+		h = wrap(h)
+	}
 	h = Authorization(h)
 	h = GZip(gzipMinSize)(h)
 	h = Disconnect(h)

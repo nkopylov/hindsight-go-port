@@ -182,7 +182,7 @@ func TestWorkerUpstreamTerminal(t *testing.T) {
 		p := e.poller("release-worker", func(context.Context, *Task) error {
 			return &pyerrors.Error{Class: "RuntimeError", Msg: "executor blew up"}
 		})
-		rows := &flakyRows{queueRows: queueRows{p}, kind: "failed", fails: 1}
+		rows := &flakyRows{queueRows: queueRows{p, p.Schema}, kind: "failed", fails: 1}
 		p.rows = rows
 		(&virtualTime{now: time.Unix(1000, 0)}).install(p)
 		p.run(ctx, claimOurs(p, id))
@@ -194,7 +194,7 @@ func TestWorkerUpstreamTerminal(t *testing.T) {
 	e.sub("TaskReleaseOnStop/lost_completed_write_does_not_mark_finished_work_failed", func(t *testing.T) {
 		id := insertClaimable(e.bank())
 		p := e.poller("release-worker", nil)
-		rows := &flakyRows{queueRows: queueRows{p}, kind: "completed", fails: 1}
+		rows := &flakyRows{queueRows: queueRows{p, p.Schema}, kind: "completed", fails: 1}
 		p.rows = rows
 		(&virtualTime{now: time.Unix(1000, 0)}).install(p)
 		p.run(ctx, claimOurs(p, id))
@@ -206,7 +206,7 @@ func TestWorkerUpstreamTerminal(t *testing.T) {
 	e.sub("TaskReleaseOnStop/terminal_write_past_deadline_shuts_worker_down", func(t *testing.T) {
 		id := insertClaimable(e.bank())
 		p := e.poller("release-worker", nil)
-		p.rows = &flakyRows{queueRows: queueRows{p}, kind: "completed", fails: -1}
+		p.rows = &flakyRows{queueRows: queueRows{p, p.Schema}, kind: "completed", fails: -1}
 		v := &virtualTime{now: time.Unix(1000, 0)}
 		v.install(p)
 		p.run(ctx, claimOurs(p, id))

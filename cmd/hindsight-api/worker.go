@@ -370,7 +370,11 @@ func runWorker(args, environ []string, stdout, stderr io.Writer) int {
 	providers.VerifyStartup(ctx, cfg, clk, probeTrace)
 	metrics.SetDefault(reg) // after the check call, which the original's worker does not count
 	_, _ = fmt.Fprintf(stdout, "Database connected: %s\n", cfg.Static.DatabaseURL)
-	_, _ = fmt.Fprintf(stdout, "No tenant extension configured, using schema: %s\n", cfg.Static.DatabaseSchema)
+	if _, ok := auth.(*apikey.StaticKeys); ok {
+		_, _ = fmt.Fprintln(stdout, "Tenant extension loaded - schemas will be discovered dynamically on each poll")
+	} else {
+		_, _ = fmt.Fprintf(stdout, "No tenant extension configured, using schema: %s\n", cfg.Static.DatabaseSchema)
+	}
 
 	srv, err := handlers.New(handlers.Deps{Engine: eng, Config: cfg, Metrics: reg, Started: started, Embeddings: emb, Reranker: ce,
 		NewKnowledge: newKnowledge(eng, environ, emb)})

@@ -13,6 +13,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
+	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/db/fq"
@@ -59,7 +60,9 @@ type Poller struct {
 	Priority     config.BankPriority
 	TokenBudget  int
 	CountTokens  func(string) int
-	Execute      func(ctx context.Context, t *Task) error
+	// Schemas, when set, are the tenants' schemas, polled in turn instead of Schema.
+	Schemas func() []string
+	Execute func(ctx context.Context, t *Task) error
 	// Allow narrows the claim; nil claims every operation.
 	Allow *queue.Allow
 	// Uniform draws the jitter of deferrals; nil draws from math/rand.
@@ -74,12 +77,13 @@ type Poller struct {
 	inFlight     int
 	byType       map[string]int
 	slotFreed    chan struct{}
-	bankCursor   string
+	bankCursor   map[string]string // by schema
+	nextSchema   int
 	lastPoll     time.Time
 	active       []activeTask
 	lastProgress time.Time
 	routine      *bool
-	claimed      bool
+	claimed      map[string]bool // the schemas this process claimed in
 	tasks        sync.WaitGroup
 	recovery     sync.WaitGroup
 	taskCtx      context.Context
@@ -102,22 +106,25 @@ type rowWriter interface {
 	deferred(ctx context.Context, id string, at time.Time, msg string, metadata *pyjson.OrderedMap) error
 }
 
-type queueRows struct{ p *Poller }
+type queueRows struct {
+	p      *Poller
+	schema string
+}
 
 func (q queueRows) completed(ctx context.Context, id string) error {
-	return queue.MarkCompleted(ctx, q.p.Pool, q.p.table(), id)
+	return queue.MarkCompleted(ctx, q.p.Pool, table(q.schema), id)
 }
 
 func (q queueRows) failed(ctx context.Context, id, msg string) error {
-	return queue.MarkFailed(ctx, q.p.Pool, q.p.table(), id, msg)
+	return queue.MarkFailed(ctx, q.p.Pool, table(q.schema), id, msg)
 }
 
 func (q queueRows) retry(ctx context.Context, id string, at time.Time, msg string) error {
-	return queue.ScheduleRetry(ctx, q.p.Pool, q.p.table(), id, at, msg)
+	return queue.ScheduleRetry(ctx, q.p.Pool, table(q.schema), id, at, msg)
 }
 
 func (q queueRows) deferred(ctx context.Context, id string, at time.Time, msg string, metadata *pyjson.OrderedMap) error {
-	return queue.Defer(ctx, q.p.Pool, q.p.table(), id, at, msg, metadata)
+	return queue.Defer(ctx, q.p.Pool, table(q.schema), id, at, msg, metadata)
 }
 
 // New is the worker of e's schema; exec runs a claimed task.
@@ -127,24 +134,28 @@ func New(e *engine.Engine, workerID string, exec func(ctx context.Context, t *Ta
 	if err != nil {
 		return nil, err
 	}
-	schema := s.DatabaseSchema
-	if schema == "public" {
-		schema = ""
-	}
 	var res []queue.Reservation
 	for _, t := range config.WorkerSlotTypes() {
 		if n := s.WorkerSlotReservations[t]; n > 0 {
 			res = append(res, queue.Reservation{Type: t, Limit: n})
 		}
 	}
-	return &Poller{Pool: e.Pool, Clock: e.Clock, WorkerID: workerID, Schema: schema,
+	return &Poller{Pool: e.Pool, Clock: e.Clock, WorkerID: workerID, Schemas: func() []string { return pollSchemas(e.Tenants()) },
 		PollInterval: time.Duration(s.WorkerPollIntervalMs) * time.Millisecond, MaxSlots: s.WorkerMaxSlots,
 		Reservations: res, Priority: s.WorkerConsolidationBankPriority, TokenBudget: s.RetainBatchTokens,
 		CountTokens: enc.Count, Execute: exec, BackpressureDefer: time.Duration(s.BackpressureDeferSeconds) * time.Second,
 		Config: s}, nil
 }
 
-func (p *Poller) table() string { return fq.TableExplicit("async_operations", p.Schema) }
+func table(schema string) string { return fq.TableExplicit("async_operations", schema) }
+
+// schemas are those to poll, "" for public.
+func (p *Poller) schemas() []string {
+	if p.Schemas != nil {
+		return p.Schemas()
+	}
+	return []string{p.Schema}
+}
 
 // Run reads the database clock, recovers this worker's stale rows in the background and polls
 // until ctx is done or BeginShutdown; either also stops the recovery. Tasks keep running after
@@ -239,9 +250,25 @@ func (p *Poller) available() ([]queue.Reservation, int) {
 	return AvailableSlots(p.MaxSlots, p.Reservations, p.inFlight, p.byType)
 }
 
+func pollSchemas(tenants []apikey.Tenant) []string {
+	out := make([]string, len(tenants))
+	for i, t := range tenants {
+		if t.Schema != "public" {
+			out[i] = t.Schema
+		}
+	}
+	return out
+}
+
+// claimBatch goes round the schemas with work: first one task per pool from each, then the rest from those that had
+// one. The next call starts after the last schema served.
 func (p *Poller) claimBatch(ctx context.Context) ([]*Task, error) {
 	reserved, shared := p.available()
 	if !hasCapacity(reserved, shared) {
+		return nil, nil
+	}
+	schemas := p.schemas()
+	if len(schemas) == 0 {
 		return nil, nil
 	}
 	c, err := p.Pool.Acquire(ctx)
@@ -249,10 +276,12 @@ func (p *Poller) claimBatch(ctx context.Context) ([]*Task, error) {
 		return nil, err
 	}
 	defer c.Release()
-	active, err := p.scanActive(ctx, c.Conn)
-	if err != nil || !active {
+	active, err := p.scanActive(ctx, c.Conn, schemas)
+	if err != nil {
 		return nil, err
 	}
+	start := p.nextSchema % len(schemas)
+	p.nextSchema = (start + 1) % len(schemas)
 	positive := func(f func(int) int) []queue.Reservation {
 		var out []queue.Reservation
 		for _, r := range reserved {
@@ -269,12 +298,27 @@ func (p *Poller) claimBatch(ctx context.Context) ([]*Task, error) {
 		}
 		shared = AccountTasks(reserved, shared, types)
 	}
-	tasks := p.claimForSchema(ctx, c.Conn, positive(func(n int) int { return min(1, n) }), min(1, max(0, shared)))
-	account(tasks)
-	if len(tasks) > 0 && hasCapacity(reserved, shared) {
-		more := p.claimForSchema(ctx, c.Conn, positive(func(n int) int { return n }), shared)
-		account(more)
-		tasks = append(tasks, more...)
+	var tasks []*Task
+	var served []int
+	claim := func(i int, limit func(int) int) bool {
+		got := p.claimForSchema(ctx, c.Conn, schemas[i], positive(limit), limit(max(0, shared)))
+		account(got)
+		tasks = append(tasks, got...)
+		if len(got) > 0 {
+			p.nextSchema = (i + 1) % len(schemas)
+		}
+		return len(got) > 0
+	}
+	for n := range schemas {
+		i := (start + n) % len(schemas)
+		if active[schemas[i]] && hasCapacity(reserved, shared) && claim(i, func(n int) int { return min(1, n) }) {
+			served = append(served, i)
+		}
+	}
+	for _, i := range served {
+		if hasCapacity(reserved, shared) {
+			claim(i, func(n int) int { return n })
+		}
 	}
 	return tasks, nil
 }
@@ -288,58 +332,69 @@ func hasCapacity(reserved []queue.Reservation, shared int) bool {
 	return shared > 0
 }
 
-func (p *Poller) scanActive(ctx context.Context, c *tx.Conn) (bool, error) {
+// scanActive are the schemas with pending work.
+func (p *Poller) scanActive(ctx context.Context, c *tx.Conn, schemas []string) (map[string]bool, error) {
+	active := map[string]bool{}
 	if p.routine == nil {
 		var installed bool
 		if err := c.Prepared(pgx.QueryExecModeExec).QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM pg_proc p "+
 			"JOIN pg_namespace n ON p.pronamespace = n.oid "+
 			"WHERE n.nspname = $1 AND p.proname = $2)", "public", "schemas_with_pending_work").Scan(&installed); err != nil {
-			return false, err
+			return nil, err
 		}
 		p.routine = &installed
 	}
 	if *p.routine {
 		rows, err := c.Prepared(pgx.QueryExecModeExec).Query(ctx, "SELECT * FROM public.schemas_with_pending_work()")
 		if err != nil {
-			return false, err
+			return nil, err
 		}
 		defer rows.Close()
-		found := false
 		for rows.Next() {
 			var s *string
 			if err := rows.Scan(&s); err != nil {
-				return false, err
+				return nil, err
 			}
 			name := ""
 			if s != nil && *s != "public" {
 				name = *s
 			}
-			found = found || name == p.Schema
+			active[name] = true
 		}
-		return found, rows.Err()
+		return active, rows.Err()
 	}
-	var has bool
-	err := c.Prepared(pgx.QueryExecModeExec).QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM "+p.table()+" "+
-		"WHERE status = 'pending' AND task_payload IS NOT NULL LIMIT 1)").Scan(&has)
-	return err == nil && has, nil
+	for _, schema := range schemas {
+		var has bool
+		if err := c.Prepared(pgx.QueryExecModeExec).QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM "+table(schema)+" "+
+			"WHERE status = 'pending' AND task_payload IS NOT NULL LIMIT 1)").Scan(&has); err == nil && has {
+			active[schema] = true
+		}
+	}
+	return active, nil
 }
 
-func (p *Poller) claimForSchema(ctx context.Context, c *tx.Conn, reserved []queue.Reservation, shared int) []*Task {
-	table := p.table()
+func (p *Poller) claimForSchema(ctx context.Context, c *tx.Conn, schema string, reserved []queue.Reservation, shared int) []*Task {
+	table := table(schema)
 	var out []*Task
 	err := c.Transaction(ctx, func(ctx context.Context) error {
-		claimed, err := queue.ClaimTasks(ctx, c, table, p.WorkerID, reserved, shared, p.bankCursor, p.Priority, p.Allow)
+		claimed, err := queue.ClaimTasks(ctx, c, table, p.WorkerID, reserved, shared, p.bankCursor[schema], p.Priority, p.Allow)
 		if err != nil {
 			return err
 		}
-		p.bankCursor = claimed.NextBankCursor
+		if p.bankCursor == nil {
+			p.bankCursor = map[string]string{}
+		}
+		p.bankCursor[schema] = claimed.NextBankCursor
 		if len(claimed.Rows) > 0 {
 			p.mu.Lock()
-			p.claimed = true
+			if p.claimed == nil {
+				p.claimed = map[string]bool{}
+			}
+			p.claimed[schema] = true
 			p.mu.Unlock()
 		}
 		for _, row := range claimed.Rows {
-			t, err := p.hydrate(row)
+			t, err := p.hydrate(schema, row)
 			if err != nil {
 				return err
 			}
@@ -349,7 +404,7 @@ func (p *Poller) claimForSchema(ctx context.Context, c *tx.Conn, reserved []queu
 		return nil
 	})
 	if err != nil {
-		slog.WarnContext(ctx, fmt.Sprintf("Worker %s failed to claim tasks for schema %q: %v", p.WorkerID, p.Schema, err))
+		slog.WarnContext(ctx, fmt.Sprintf("Worker %s failed to claim tasks for schema %q: %v", p.WorkerID, schema, err))
 		return nil
 	}
 	return out
@@ -367,7 +422,7 @@ func parsePayload(text string) (*pyjson.OrderedMap, error) {
 	return m, nil
 }
 
-func (p *Poller) hydrate(row queue.Row) (*Task, error) {
+func (p *Poller) hydrate(schema string, row queue.Row) (*Task, error) {
 	payload, err := parsePayload(row.TaskPayload)
 	if err != nil {
 		return nil, err
@@ -380,7 +435,7 @@ func (p *Poller) hydrate(row queue.Row) (*Task, error) {
 	if row.OperationType != "" {
 		payload.Set("operation_type", row.OperationType)
 	}
-	return &Task{OperationID: id, OperationType: row.OperationType, BankID: row.BankID, Schema: p.Schema,
+	return &Task{OperationID: id, OperationType: row.OperationType, BankID: row.BankID, Schema: schema,
 		RetryCount: row.RetryCount, Payload: payload}, nil
 }
 
@@ -536,7 +591,7 @@ func FormatTaskError(err error) string { return pyerrors.FormatTaskError(err) }
 
 func (p *Poller) deferCount(ctx context.Context, t *Task) func(string) int {
 	return func(key string) int {
-		n, err := queue.DeferCount(ctx, p.Pool, p.table(), t.OperationID, key)
+		n, err := queue.DeferCount(ctx, p.Pool, table(t.Schema), t.OperationID, key)
 		if err != nil {
 			slog.DebugContext(ctx, fmt.Sprintf("Could not read defer count for %s: %v", t.OperationID, err))
 			return 0
@@ -593,7 +648,7 @@ func (p *Poller) run(ctx context.Context, t *Task) {
 	}
 	rows := p.rows
 	if rows == nil {
-		rows = queueRows{p}
+		rows = queueRows{p, t.Schema}
 	}
 	c := Classifier{Now: p.Clock.Now().UTC(), BackpressureDefer: p.BackpressureDefer, Uniform: uniform,
 		DeferCount: p.deferCount(ctx, t)}

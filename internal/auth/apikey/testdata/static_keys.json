@@ -1,0 +1,606 @@
+{
+ "keys": [
+  null,
+  "",
+  "key-a",
+  "key-b",
+  " key-b",
+  "key-c",
+  "key:with:colons",
+  "key",
+  "KEY-A",
+  "ÐºÐ»ÑÑ",
+  "k1",
+  "k2",
+  "k3",
+  "sk-leak",
+  "ÿ"
+ ],
+ "cases": [
+  {
+   "config": {
+    "users": "rafael:key-a, Sophie : key-b ,rafael:key-c,,jane-doe:key:with:colons,_x:ключ"
+   },
+   "tenants": [
+    [
+     "user_rafael",
+     "rafael"
+    ],
+    [
+     "user_sophie",
+     "sophie"
+    ],
+    [
+     "user_jane_doe",
+     "jane-doe"
+    ],
+    [
+     "user__x",
+     "_x"
+    ]
+   ],
+   "answers": [
+    "Authentication failed: Missing Authorization header. Expected: Bearer <api_key>",
+    "Authentication failed: Missing Authorization header. Expected: Bearer <api_key>",
+    [
+     "user_rafael",
+     "rafael",
+     "f10f781241e22466"
+    ],
+    [
+     "user_sophie",
+     "sophie",
+     "a30534a53b235473"
+    ],
+    "Authentication failed: Invalid API key",
+    [
+     "user_rafael",
+     "rafael",
+     "49043acf9056472a"
+    ],
+    [
+     "user_jane_doe",
+     "jane-doe",
+     "d35dd913d5c85d84"
+    ],
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    [
+     "user__x",
+     "_x",
+     "1de36a32af798da0"
+    ],
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key"
+   ]
+  },
+  {
+   "config": {
+    "users": "rafael:key-a, Sophie : key-b ,rafael:key-c,,jane-doe:key:with:colons,_x:ключ",
+    "schema_prefix": "Team_1"
+   },
+   "tenants": [
+    [
+     "Team_1_rafael",
+     "rafael"
+    ],
+    [
+     "Team_1_sophie",
+     "sophie"
+    ],
+    [
+     "Team_1_jane_doe",
+     "jane-doe"
+    ],
+    [
+     "Team_1__x",
+     "_x"
+    ]
+   ],
+   "answers": [
+    "Authentication failed: Missing Authorization header. Expected: Bearer <api_key>",
+    "Authentication failed: Missing Authorization header. Expected: Bearer <api_key>",
+    [
+     "Team_1_rafael",
+     "rafael",
+     "f10f781241e22466"
+    ],
+    [
+     "Team_1_sophie",
+     "sophie",
+     "a30534a53b235473"
+    ],
+    "Authentication failed: Invalid API key",
+    [
+     "Team_1_rafael",
+     "rafael",
+     "49043acf9056472a"
+    ],
+    [
+     "Team_1_jane_doe",
+     "jane-doe",
+     "d35dd913d5c85d84"
+    ],
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    [
+     "Team_1__x",
+     "_x",
+     "1de36a32af798da0"
+    ],
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key"
+   ]
+  },
+  {
+   "config": {
+    "users": "Rafael:k1,rafael:k2,RAFAEL:k3"
+   },
+   "tenants": [
+    [
+     "user_rafael",
+     "rafael"
+    ]
+   ],
+   "answers": [
+    "Authentication failed: Missing Authorization header. Expected: Bearer <api_key>",
+    "Authentication failed: Missing Authorization header. Expected: Bearer <api_key>",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    [
+     "user_rafael",
+     "rafael",
+     "6ab9f1eb8f7d3388"
+    ],
+    [
+     "user_rafael",
+     "rafael",
+     "015f7e6bc5aeaf48"
+    ],
+    [
+     "user_rafael",
+     "rafael",
+     "2f5052c9fd15b19a"
+    ],
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key"
+   ]
+  },
+  {
+   "config": {
+    "users": "a:k1",
+    "mcp_auth_disabled": "false"
+   },
+   "tenants": [
+    [
+     "user_a",
+     "a"
+    ]
+   ],
+   "answers": [
+    "Authentication failed: Missing Authorization header. Expected: Bearer <api_key>",
+    "Authentication failed: Missing Authorization header. Expected: Bearer <api_key>",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    [
+     "user_a",
+     "a",
+     "6ab9f1eb8f7d3388"
+    ],
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key"
+   ]
+  },
+  {
+   "config": {
+    "users": "a:k1",
+    "mcp_auth_disabled": "True"
+   },
+   "error": "HINDSIGHT_API_TENANT_MCP_AUTH_DISABLED is not supported by StaticKeysTenantExtension: it would let unauthenticated MCP clients into the base schema of a multi-user deployment. Remove the variable; MCP clients authenticate with a user's API key."
+  },
+  {
+   "config": {
+    "users": "a:k1",
+    "mcp_auth_disabled": "yes"
+   },
+   "error": "HINDSIGHT_API_TENANT_MCP_AUTH_DISABLED is not supported by StaticKeysTenantExtension: it would let unauthenticated MCP clients into the base schema of a multi-user deployment. Remove the variable; MCP clients authenticate with a user's API key."
+  },
+  {
+   "config": {
+    "users": "a:k1",
+    "mcp_auth_disabled": "on"
+   },
+   "tenants": [
+    [
+     "user_a",
+     "a"
+    ]
+   ],
+   "answers": [
+    "Authentication failed: Missing Authorization header. Expected: Bearer <api_key>",
+    "Authentication failed: Missing Authorization header. Expected: Bearer <api_key>",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    [
+     "user_a",
+     "a",
+     "6ab9f1eb8f7d3388"
+    ],
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key"
+   ]
+  },
+  {
+   "config": {},
+   "error": "HINDSIGHT_API_TENANT_USERS is required when using StaticKeysTenantExtension. Format: \"user1:key1,user2:key2\""
+  },
+  {
+   "config": {
+    "users": "  "
+   },
+   "error": "HINDSIGHT_API_TENANT_USERS is required when using StaticKeysTenantExtension. Format: \"user1:key1,user2:key2\""
+  },
+  {
+   "config": {
+    "users": ","
+   },
+   "tenants": [],
+   "answers": [
+    "Authentication failed: Missing Authorization header. Expected: Bearer <api_key>",
+    "Authentication failed: Missing Authorization header. Expected: Bearer <api_key>",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key"
+   ]
+  },
+  {
+   "config": {
+    "users": "a:k1",
+    "schema_prefix": ""
+   },
+   "error": "Invalid schema_prefix ''. Must be a valid Postgres identifier (letters, digits, underscores, starting with a letter or underscore)."
+  },
+  {
+   "config": {
+    "users": "a:k1",
+    "schema_prefix": "1a"
+   },
+   "error": "Invalid schema_prefix '1a'. Must be a valid Postgres identifier (letters, digits, underscores, starting with a letter or underscore)."
+  },
+  {
+   "config": {
+    "users": "a:k1",
+    "schema_prefix": "a-b"
+   },
+   "error": "Invalid schema_prefix 'a-b'. Must be a valid Postgres identifier (letters, digits, underscores, starting with a letter or underscore)."
+  },
+  {
+   "config": {
+    "users": "a:k1",
+    "schema_prefix": "a;drop schema public"
+   },
+   "error": "Invalid schema_prefix 'a;drop schema public'. Must be a valid Postgres identifier (letters, digits, underscores, starting with a letter or underscore)."
+  },
+  {
+   "config": {
+    "users": "a:k1",
+    "schema_prefix": "é"
+   },
+   "error": "Invalid schema_prefix 'é'. Must be a valid Postgres identifier (letters, digits, underscores, starting with a letter or underscore)."
+  },
+  {
+   "config": {
+    "users": "a:k1",
+    "schema_prefix": "ok\n"
+   },
+   "tenants": [
+    [
+     "ok\n_a",
+     "a"
+    ]
+   ],
+   "answers": [
+    "Authentication failed: Missing Authorization header. Expected: Bearer <api_key>",
+    "Authentication failed: Missing Authorization header. Expected: Bearer <api_key>",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    [
+     "ok\n_a",
+     "a",
+     "6ab9f1eb8f7d3388"
+    ],
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key"
+   ]
+  },
+  {
+   "config": {
+    "users": "sk-leak"
+   },
+   "error": "Invalid HINDSIGHT_API_TENANT_USERS entry at index 0. Expected format \"user_id:api_key\"."
+  },
+  {
+   "config": {
+    "users": "a:k1,sk-leak"
+   },
+   "error": "Invalid HINDSIGHT_API_TENANT_USERS entry at index 1. Expected format \"user_id:api_key\"."
+  },
+  {
+   "config": {
+    "users": "a:k1,,sk-leak"
+   },
+   "error": "Invalid HINDSIGHT_API_TENANT_USERS entry at index 2. Expected format \"user_id:api_key\"."
+  },
+  {
+   "config": {
+    "users": "a:"
+   },
+   "error": "Invalid HINDSIGHT_API_TENANT_USERS entry at index 0: api_key must be non-empty."
+  },
+  {
+   "config": {
+    "users": ":sk-leak"
+   },
+   "error": "Invalid HINDSIGHT_API_TENANT_USERS entry at index 0: user_id must be non-empty."
+  },
+  {
+   "config": {
+    "users": ":"
+   },
+   "error": "Invalid HINDSIGHT_API_TENANT_USERS entry at index 0: user_id must be non-empty."
+  },
+  {
+   "config": {
+    "users": " : sk-leak"
+   },
+   "error": "Invalid HINDSIGHT_API_TENANT_USERS entry at index 0: user_id must be non-empty."
+  },
+  {
+   "config": {
+    "users": "1a:sk-leak"
+   },
+   "error": "Invalid user_id '1a' in HINDSIGHT_API_TENANT_USERS. Must start with a letter or underscore, then letters, digits, underscores or dashes."
+  },
+  {
+   "config": {
+    "users": "a b:sk-leak"
+   },
+   "error": "Invalid user_id 'a b' in HINDSIGHT_API_TENANT_USERS. Must start with a letter or underscore, then letters, digits, underscores or dashes."
+  },
+  {
+   "config": {
+    "users": "a.b:sk-leak"
+   },
+   "error": "Invalid user_id 'a.b' in HINDSIGHT_API_TENANT_USERS. Must start with a letter or underscore, then letters, digits, underscores or dashes."
+  },
+  {
+   "config": {
+    "users": "é:sk-leak"
+   },
+   "error": "Invalid user_id 'é' in HINDSIGHT_API_TENANT_USERS. Must start with a letter or underscore, then letters, digits, underscores or dashes."
+  },
+  {
+   "config": {
+    "users": "a'b:sk-leak"
+   },
+   "error": "Invalid user_id 'a'b' in HINDSIGHT_API_TENANT_USERS. Must start with a letter or underscore, then letters, digits, underscores or dashes."
+  },
+  {
+   "config": {
+    "users": "a\nb:sk-leak"
+   },
+   "error": "Invalid user_id 'a\nb' in HINDSIGHT_API_TENANT_USERS. Must start with a letter or underscore, then letters, digits, underscores or dashes."
+  },
+  {
+   "config": {
+    "users": "-a:sk-leak"
+   },
+   "error": "Invalid user_id '-a' in HINDSIGHT_API_TENANT_USERS. Must start with a letter or underscore, then letters, digits, underscores or dashes."
+  },
+  {
+   "config": {
+    "users": "jane-doe:k1,jane_doe:k2"
+   },
+   "error": "Schema name 'user_jane_doe' for user_id 'jane_doe' is already claimed by user_id 'jane-doe'. Two distinct users cannot share one schema."
+  },
+  {
+   "config": {
+    "users": "Jane-Doe:k1,jane_doe:k2"
+   },
+   "error": "Schema name 'user_jane_doe' for user_id 'jane_doe' is already claimed by user_id 'jane-doe'. Two distinct users cannot share one schema."
+  },
+  {
+   "config": {
+    "users": "a:sk-leak,b:sk-leak"
+   },
+   "error": "Duplicate API key (key_id '67d8b447c8bfda89') in HINDSIGHT_API_TENANT_USERS is configured for both user_id 'a' and user_id 'b'. Each key must be unique."
+  },
+  {
+   "config": {
+    "users": "a:sk-leak,a:sk-leak"
+   },
+   "error": "Duplicate API key (key_id '67d8b447c8bfda89') in HINDSIGHT_API_TENANT_USERS is configured for both user_id 'a' and user_id 'a'. Each key must be unique."
+  },
+  {
+   "config": {
+    "users": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:k1"
+   },
+   "tenants": [
+    [
+     "user_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ]
+   ],
+   "answers": [
+    "Authentication failed: Missing Authorization header. Expected: Bearer <api_key>",
+    "Authentication failed: Missing Authorization header. Expected: Bearer <api_key>",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    [
+     "user_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "6ab9f1eb8f7d3388"
+    ],
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key"
+   ]
+  },
+  {
+   "config": {
+    "users": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:k1"
+   },
+   "error": "Schema name 'user_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' for user_id 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' exceeds the PostgreSQL identifier limit of 63 characters."
+  },
+  {
+   "config": {
+    "users": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:k1",
+    "schema_prefix": "u"
+   },
+   "tenants": [
+    [
+     "u_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ]
+   ],
+   "answers": [
+    "Authentication failed: Missing Authorization header. Expected: Bearer <api_key>",
+    "Authentication failed: Missing Authorization header. Expected: Bearer <api_key>",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    [
+     "u_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "6ab9f1eb8f7d3388"
+    ],
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key"
+   ]
+  },
+  {
+   "config": {
+    "users": " a : k1 "
+   },
+   "tenants": [
+    [
+     "user_a",
+     "a"
+    ]
+   ],
+   "answers": [
+    "Authentication failed: Missing Authorization header. Expected: Bearer <api_key>",
+    "Authentication failed: Missing Authorization header. Expected: Bearer <api_key>",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    [
+     "user_a",
+     "a",
+     "6ab9f1eb8f7d3388"
+    ],
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key"
+   ]
+  },
+  {
+   "config": {
+    "users": "\u001ca\u001f:\u001ck1\u001f"
+   },
+   "tenants": [
+    [
+     "user_a",
+     "a"
+    ]
+   ],
+   "answers": [
+    "Authentication failed: Missing Authorization header. Expected: Bearer <api_key>",
+    "Authentication failed: Missing Authorization header. Expected: Bearer <api_key>",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    [
+     "user_a",
+     "a",
+     "6ab9f1eb8f7d3388"
+    ],
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key",
+    "Authentication failed: Invalid API key"
+   ]
+  }
+ ]
+}

@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"maps"
+	"slices"
 	"sync"
 	"time"
 
@@ -88,53 +90,61 @@ func (p *Poller) loopContext(ctx context.Context) (context.Context, func()) {
 	}
 }
 
-func (p *Poller) schemaDisplay() string {
-	if p.Schema == "" {
+func schemaDisplay(schema string) string {
+	if schema == "" {
 		return "None"
 	}
-	return `"` + p.Schema + `"`
+	return `"` + schema + `"`
 }
 
 // recover returns how many rows went back to pending.
 func (p *Poller) recover(ctx context.Context, claimedBefore time.Time) int {
-	started := clock.MonoNow()
-	slog.InfoContext(ctx, fmt.Sprintf("Worker %s recovering stale tasks across 1 schemas", p.WorkerID))
-	table := p.table()
+	started, schemas := clock.MonoNow(), p.schemas()
+	slog.InfoContext(ctx, fmt.Sprintf("Worker %s recovering stale tasks across %d schemas", p.WorkerID, len(schemas)))
 	total := 0
-	func() {
-		n, err := queue.RecoverBatchOperations(ctx, p.Pool, table, claimedBefore)
-		if err != nil {
-			slog.ErrorContext(ctx, fmt.Sprintf("Failed to recover batch operations for schema %s: %v", p.schemaDisplay(), err))
-			n = 0
+	for _, schema := range schemas {
+		if ctx.Err() != nil {
+			return total
 		}
-		total += n
-		m, err := queue.ReclaimOwnProcessingTasks(ctx, p.Pool, table, p.WorkerID, p.recoveryMaxRetries(), &claimedBefore)
-		if err != nil {
-			slog.WarnContext(ctx, fmt.Sprintf("Worker %s failed to recover tasks for schema %s: %v", p.WorkerID, p.schemaDisplay(), err))
-			return
-		}
-		total += m
-		reconcileStarted := clock.MonoNow()
-		candidates, r, err := queue.ReconcileOrphanedParentsCounted(ctx, p.Pool, table)
-		if err != nil {
-			slog.WarnContext(ctx, fmt.Sprintf("Worker %s failed to reconcile orphaned parents in schema %s: %v", p.WorkerID, p.schemaDisplay(), err))
-			return
-		}
-		level := slog.LevelDebug
-		if candidates > 0 {
-			level = slog.LevelInfo
-		}
-		slog.Log(ctx, level, fmt.Sprintf("Worker %s batch parent recovery in schema %s: candidates=%d, reconciled=%d, elapsed=%.3fs",
-			p.WorkerID, p.schemaDisplay(), candidates, r, clock.Since(reconcileStarted).Seconds()))
-		if r > 0 {
-			slog.WarnContext(ctx, fmt.Sprintf("Worker %s reconciled %d stranded batch_retain parent(s) in schema %s", p.WorkerID, r, p.schemaDisplay()))
-		}
-	}()
+		total += p.recoverSchema(ctx, schema, claimedBefore)
+	}
 	if ctx.Err() != nil {
 		return total
 	}
-	slog.InfoContext(ctx, fmt.Sprintf("Worker %s recovered %d stale tasks from previous run (1 schemas in %.1fs)",
-		p.WorkerID, total, clock.Since(started).Seconds()))
+	slog.InfoContext(ctx, fmt.Sprintf("Worker %s recovered %d stale tasks from previous run (%d schemas in %.1fs)",
+		p.WorkerID, total, len(schemas), clock.Since(started).Seconds()))
+	return total
+}
+
+func (p *Poller) recoverSchema(ctx context.Context, schema string, claimedBefore time.Time) (total int) {
+	table := table(schema)
+	n, err := queue.RecoverBatchOperations(ctx, p.Pool, table, claimedBefore)
+	if err != nil {
+		slog.ErrorContext(ctx, fmt.Sprintf("Failed to recover batch operations for schema %s: %v", schemaDisplay(schema), err))
+		n = 0
+	}
+	total += n
+	m, err := queue.ReclaimOwnProcessingTasks(ctx, p.Pool, table, p.WorkerID, p.recoveryMaxRetries(), &claimedBefore)
+	if err != nil {
+		slog.WarnContext(ctx, fmt.Sprintf("Worker %s failed to recover tasks for schema %s: %v", p.WorkerID, schemaDisplay(schema), err))
+		return total
+	}
+	total += m
+	reconcileStarted := clock.MonoNow()
+	candidates, r, err := queue.ReconcileOrphanedParentsCounted(ctx, p.Pool, table)
+	if err != nil {
+		slog.WarnContext(ctx, fmt.Sprintf("Worker %s failed to reconcile orphaned parents in schema %s: %v", p.WorkerID, schemaDisplay(schema), err))
+		return total
+	}
+	level := slog.LevelDebug
+	if candidates > 0 {
+		level = slog.LevelInfo
+	}
+	slog.Log(ctx, level, fmt.Sprintf("Worker %s batch parent recovery in schema %s: candidates=%d, reconciled=%d, elapsed=%.3fs",
+		p.WorkerID, schemaDisplay(schema), candidates, r, clock.Since(reconcileStarted).Seconds()))
+	if r > 0 {
+		slog.WarnContext(ctx, fmt.Sprintf("Worker %s reconciled %d stranded batch_retain parent(s) in schema %s", p.WorkerID, r, schemaDisplay(schema)))
+	}
 	return total
 }
 
@@ -170,27 +180,28 @@ func (p *Poller) Shutdown(timeout time.Duration) {
 	}
 }
 
-// releaseOwnTasks hands back this worker's processing rows, without a cutoff, in the schema it
+// releaseOwnTasks hands back this worker's processing rows, without a cutoff, in the schemas it
 // claimed in; nothing when it never claimed. Only a self-exit (exitSelf) spends a retry on them.
 func (p *Poller) releaseOwnTasks() int {
 	p.mu.Lock()
-	claimed := p.claimed
+	schemas := slices.Sorted(maps.Keys(p.claimed))
 	p.mu.Unlock()
-	if !claimed {
-		return 0
+	total := 0
+	for _, schema := range schemas {
+		var n int
+		var err error
+		if p.selfExit.Load() {
+			n, err = queue.ReclaimOwnProcessingTasks(context.Background(), p.Pool, table(schema), p.WorkerID, p.recoveryMaxRetries(), nil)
+		} else {
+			n, err = queue.ReleaseOwnProcessingTasks(context.Background(), p.Pool, table(schema), p.WorkerID)
+		}
+		if err != nil {
+			slog.Warn(fmt.Sprintf("Worker %s failed to release tasks for schema %s: %v", p.WorkerID, schemaDisplay(schema), err))
+			continue
+		}
+		total += n
 	}
-	var n int
-	var err error
-	if p.selfExit.Load() {
-		n, err = queue.ReclaimOwnProcessingTasks(context.Background(), p.Pool, p.table(), p.WorkerID, p.recoveryMaxRetries(), nil)
-	} else {
-		n, err = queue.ReleaseOwnProcessingTasks(context.Background(), p.Pool, p.table(), p.WorkerID)
-	}
-	if err != nil {
-		slog.Warn(fmt.Sprintf("Worker %s failed to release tasks for schema %s: %v", p.WorkerID, p.schemaDisplay(), err))
-		return 0
-	}
-	return n
+	return total
 }
 
 func waitTimeout(wg *sync.WaitGroup, d time.Duration) bool {

@@ -96,7 +96,7 @@ func replay(t *testing.T, r *Registry, backlogOn bool) {
 		case "record_consolidation_batch_failure":
 			r.RecordConsolidationBatchFailure(ctx, c.FailureClass, c.ErrorType)
 		case "record_http_request":
-			r.Begin(c.Method, c.Endpoint)(c.Status)
+			r.Begin(c.Method, c.Endpoint)(context.Background(), c.Status)
 		case "set_db_pool":
 			r.SetPool(func() PoolStat { return PoolStat{Size: c.Size, Idle: c.Idle, Min: c.Min, Max: c.Max} })
 		case "backlog":

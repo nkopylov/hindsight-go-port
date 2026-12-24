@@ -21,6 +21,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kb"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/media"
+	"github.com/nkopylov/hindsight-go-port/internal/operations/submit"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
@@ -377,6 +378,7 @@ func (s *Service) queue(ctx context.Context, bankID string, todo []work) (string
 			payload.Set("operation_id", childID)
 			payload.Set("bank_id", bankID)
 			payload.Set("documents", documents)
+			submit.SetCaller(ctx, payload)
 			tracing.InjectTask(ctx, payload)
 			meta := pyjson.NewOrderedMap()
 			meta.Set("parent_operation_id", parentID)

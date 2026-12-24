@@ -118,11 +118,12 @@ func (l *Loop) runScheduledRefresh(ctx context.Context) error {
 			break
 		}
 		row := item.row
-		if !l.knownSchema(row.Schema) {
+		tctx, ok := l.tenant(ctx, row.Schema)
+		if !ok {
 			skippedUnknown++
 			continue
 		}
-		res, skip, err := l.refreshDue(fq.WithSchema(ctx, row.Schema), row, item.full)
+		res, skip, err := l.refreshDue(tctx, row, item.full)
 		switch {
 		case err != nil:
 			slog.Warn(fmt.Sprintf("Scheduled mental model refresh failed for %s in %s: %v", row.MentalModelID, row.Schema, err))
