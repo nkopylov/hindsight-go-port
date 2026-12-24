@@ -309,9 +309,6 @@ func checkSupported(c *Config, environ []string) error {
 			return &UnsupportedError{Msg: "HINDSIGHT_API_KB_INGEST_STRATEGIES (ingestion strategies are Python classes)"}
 		}
 	}
-	if s.LLMProvider == "anthropic" && (s.LLMAPIKey == nil || *s.LLMAPIKey == "") && p.vars["ANTHROPIC_FEDERATION_RULE_ID"] != "" {
-		return &UnsupportedError{Msg: "ANTHROPIC_FEDERATION_RULE_ID (Workload Identity Federation; set HINDSIGHT_API_LLM_API_KEY)"}
-	}
 	names := make([]string, 0, len(p.vars))
 	for k := range p.vars {
 		names = append(names, k)

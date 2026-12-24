@@ -173,6 +173,9 @@ func (l *LLM) batchExchange(ctx context.Context, method, url, accept string, bod
 	if err != nil {
 		return nil, err
 	}
+	if err := l.opts.federation.authorize(hr); err != nil {
+		return nil, err
+	}
 	resp, err := l.batches.Do(hr)
 	var data []byte
 	if err == nil {
@@ -199,7 +202,9 @@ func (l *LLM) newRequest(ctx context.Context, method, url, accept string, payloa
 	}
 	hr.Header.Set("User-Agent", userAgent)
 	hr.Header.Set("anthropic-version", apiVersion)
-	hr.Header.Set("Authorization", "Bearer "+l.opts.APIKey)
+	if l.opts.federation == nil {
+		hr.Header.Set("Authorization", "Bearer "+l.opts.APIKey)
+	}
 	for _, h := range l.opts.DefaultHeaders {
 		hr.Header.Set(h[0], h[1])
 	}

@@ -571,5 +571,5 @@
 "tests/test_98_bank_llm_routing.py::test_two_banks_are_billed_to_two_keys": in_scope
 "tests/test_98_bank_llm_routing.py::test_a_bank_can_run_on_an_llm_of_its_own": in_scope
 "tests/test_98_bank_llm_routing.py::test_a_bank_with_no_key_is_refused_not_billed_to_the_server": in_scope
-"tests/test_99_anthropic_workload_identity.py::test_every_model_call_carries_the_exchanged_token": {out_of_scope: P5-DV-22, reason: "Anthropic workload identity federation (plan P5-D16)"}
+"tests/test_99_anthropic_workload_identity.py::test_every_model_call_carries_the_exchanged_token": in_scope
 "tests/test_99b_custom_llm_provider.py::test_every_model_call_goes_through_the_custom_provider": {out_of_scope: P5-DV-22, reason: "LLM_PROVIDER names a Python class (plan P5-D14)"}

@@ -1,0 +1,971 @@
+{
+ "file": {
+  "file": "jwt-1\n",
+  "answers": [
+   {
+    "status": 200,
+    "body": {
+     "access_token": "token-1",
+     "token_type": "Bearer",
+     "expires_in": 3600
+    }
+   }
+  ],
+  "calls": 2,
+  "requests": [
+   {
+    "path": "/v1/oauth/token",
+    "body": "{\"grant_type\":\"urn:ietf:params:oauth:grant-type:jwt-bearer\",\"assertion\":\"jwt-1\",\"federation_rule_id\":\"fdrl_1\",\"organization_id\":\"org-1\"}",
+    "headers": {
+     "anthropic-beta": "oauth-2025-04-20,oidc-federation-2026-04-01",
+     "content-type": "application/json",
+     "user-agent": "anthropic-python/0.99.0",
+     "accept": "*/*"
+    }
+   },
+   {
+    "path": "/v1/messages",
+    "headers": {
+     "authorization": "Bearer token-1",
+     "anthropic-beta": "oauth-2025-04-20",
+     "content-type": "application/json"
+    }
+   },
+   {
+    "path": "/v1/messages",
+    "headers": {
+     "authorization": "Bearer token-1",
+     "anthropic-beta": "oauth-2025-04-20",
+     "content-type": "application/json"
+    }
+   }
+  ],
+  "errors": [
+   null,
+   null
+  ]
+ },
+ "variable": {
+  "env": {
+   "ANTHROPIC_IDENTITY_TOKEN": "jwt-env"
+  },
+  "answers": [
+   {
+    "status": 200,
+    "body": {
+     "access_token": "token-1",
+     "token_type": "Bearer",
+     "expires_in": 3600
+    }
+   }
+  ],
+  "calls": 1,
+  "requests": [
+   {
+    "path": "/v1/oauth/token",
+    "body": "{\"grant_type\":\"urn:ietf:params:oauth:grant-type:jwt-bearer\",\"assertion\":\"jwt-env\",\"federation_rule_id\":\"fdrl_1\",\"organization_id\":\"org-1\"}",
+    "headers": {
+     "anthropic-beta": "oauth-2025-04-20,oidc-federation-2026-04-01",
+     "content-type": "application/json",
+     "user-agent": "anthropic-python/0.99.0",
+     "accept": "*/*"
+    }
+   },
+   {
+    "path": "/v1/messages",
+    "headers": {
+     "authorization": "Bearer token-1",
+     "anthropic-beta": "oauth-2025-04-20",
+     "content-type": "application/json"
+    }
+   }
+  ],
+  "errors": [
+   null
+  ]
+ },
+ "file-wins": {
+  "file": "jwt-1",
+  "env": {
+   "ANTHROPIC_IDENTITY_TOKEN": "jwt-env"
+  },
+  "answers": [
+   {
+    "status": 200,
+    "body": {
+     "access_token": "token-1",
+     "token_type": "Bearer",
+     "expires_in": 3600
+    }
+   }
+  ],
+  "calls": 1,
+  "requests": [
+   {
+    "path": "/v1/oauth/token",
+    "body": "{\"grant_type\":\"urn:ietf:params:oauth:grant-type:jwt-bearer\",\"assertion\":\"jwt-1\",\"federation_rule_id\":\"fdrl_1\",\"organization_id\":\"org-1\"}",
+    "headers": {
+     "anthropic-beta": "oauth-2025-04-20,oidc-federation-2026-04-01",
+     "content-type": "application/json",
+     "user-agent": "anthropic-python/0.99.0",
+     "accept": "*/*"
+    }
+   },
+   {
+    "path": "/v1/messages",
+    "headers": {
+     "authorization": "Bearer token-1",
+     "anthropic-beta": "oauth-2025-04-20",
+     "content-type": "application/json"
+    }
+   }
+  ],
+  "errors": [
+   null
+  ]
+ },
+ "account-and-workspace": {
+  "file": "jwt-1",
+  "env": {
+   "ANTHROPIC_SERVICE_ACCOUNT_ID": "svac_1",
+   "ANTHROPIC_WORKSPACE_ID": "wrkspc_1"
+  },
+  "answers": [
+   {
+    "status": 200,
+    "body": {
+     "access_token": "token-1",
+     "token_type": "Bearer",
+     "expires_in": 3600
+    }
+   }
+  ],
+  "calls": 1,
+  "requests": [
+   {
+    "path": "/v1/oauth/token",
+    "body": "{\"grant_type\":\"urn:ietf:params:oauth:grant-type:jwt-bearer\",\"assertion\":\"jwt-1\",\"federation_rule_id\":\"fdrl_1\",\"organization_id\":\"org-1\",\"service_account_id\":\"svac_1\",\"workspace_id\":\"wrkspc_1\"}",
+    "headers": {
+     "anthropic-beta": "oauth-2025-04-20,oidc-federation-2026-04-01",
+     "content-type": "application/json",
+     "user-agent": "anthropic-python/0.99.0",
+     "accept": "*/*"
+    }
+   },
+   {
+    "path": "/v1/messages",
+    "headers": {
+     "authorization": "Bearer token-1",
+     "anthropic-beta": "oauth-2025-04-20",
+     "content-type": "application/json"
+    }
+   }
+  ],
+  "errors": [
+   null
+  ]
+ },
+ "empty-workspace": {
+  "file": "jwt-1",
+  "env": {
+   "ANTHROPIC_WORKSPACE_ID": ""
+  },
+  "answers": [
+   {
+    "status": 200,
+    "body": {
+     "access_token": "token-1",
+     "token_type": "Bearer",
+     "expires_in": 3600
+    }
+   }
+  ],
+  "calls": 1,
+  "requests": [
+   {
+    "path": "/v1/oauth/token",
+    "body": "{\"grant_type\":\"urn:ietf:params:oauth:grant-type:jwt-bearer\",\"assertion\":\"jwt-1\",\"federation_rule_id\":\"fdrl_1\",\"organization_id\":\"org-1\"}",
+    "headers": {
+     "anthropic-beta": "oauth-2025-04-20,oidc-federation-2026-04-01",
+     "content-type": "application/json",
+     "user-agent": "anthropic-python/0.99.0",
+     "accept": "*/*"
+    }
+   },
+   {
+    "path": "/v1/messages",
+    "headers": {
+     "authorization": "Bearer token-1",
+     "anthropic-beta": "oauth-2025-04-20",
+     "content-type": "application/json"
+    }
+   }
+  ],
+  "errors": [
+   null
+  ]
+ },
+ "beta-header": {
+  "file": "jwt-1",
+  "headers": {
+   "anthropic-beta": "a-1,b-2"
+  },
+  "answers": [
+   {
+    "status": 200,
+    "body": {
+     "access_token": "token-1",
+     "token_type": "Bearer",
+     "expires_in": 3600
+    }
+   }
+  ],
+  "calls": 1,
+  "requests": [
+   {
+    "path": "/v1/oauth/token",
+    "body": "{\"grant_type\":\"urn:ietf:params:oauth:grant-type:jwt-bearer\",\"assertion\":\"jwt-1\",\"federation_rule_id\":\"fdrl_1\",\"organization_id\":\"org-1\"}",
+    "headers": {
+     "anthropic-beta": "oauth-2025-04-20,oidc-federation-2026-04-01",
+     "content-type": "application/json",
+     "user-agent": "anthropic-python/0.99.0",
+     "accept": "*/*"
+    }
+   },
+   {
+    "path": "/v1/messages",
+    "headers": {
+     "authorization": "Bearer token-1",
+     "anthropic-beta": "a-1, b-2, oauth-2025-04-20",
+     "content-type": "application/json"
+    }
+   }
+  ],
+  "errors": [
+   null
+  ]
+ },
+ "own-authorization": {
+  "file": "jwt-1",
+  "headers": {
+   "Authorization": "Bearer gateway"
+  },
+  "answers": [],
+  "calls": 1,
+  "requests": [
+   {
+    "path": "/v1/messages",
+    "headers": {
+     "authorization": "Bearer gateway",
+     "content-type": "application/json"
+    }
+   }
+  ],
+  "errors": [
+   null
+  ]
+ },
+ "refresh-now": {
+  "file": "jwt-1",
+  "answers": [
+   {
+    "status": 200,
+    "body": {
+     "access_token": "token-1",
+     "token_type": "Bearer",
+     "expires_in": 20
+    }
+   },
+   {
+    "status": 200,
+    "body": {
+     "access_token": "token-2",
+     "token_type": "Bearer",
+     "expires_in": 3600
+    }
+   }
+  ],
+  "calls": 2,
+  "requests": [
+   {
+    "path": "/v1/oauth/token",
+    "body": "{\"grant_type\":\"urn:ietf:params:oauth:grant-type:jwt-bearer\",\"assertion\":\"jwt-1\",\"federation_rule_id\":\"fdrl_1\",\"organization_id\":\"org-1\"}",
+    "headers": {
+     "anthropic-beta": "oauth-2025-04-20,oidc-federation-2026-04-01",
+     "content-type": "application/json",
+     "user-agent": "anthropic-python/0.99.0",
+     "accept": "*/*"
+    }
+   },
+   {
+    "path": "/v1/messages",
+    "headers": {
+     "authorization": "Bearer token-1",
+     "anthropic-beta": "oauth-2025-04-20",
+     "content-type": "application/json"
+    }
+   },
+   {
+    "path": "/v1/oauth/token",
+    "body": "{\"grant_type\":\"urn:ietf:params:oauth:grant-type:jwt-bearer\",\"assertion\":\"jwt-1\",\"federation_rule_id\":\"fdrl_1\",\"organization_id\":\"org-1\"}",
+    "headers": {
+     "anthropic-beta": "oauth-2025-04-20,oidc-federation-2026-04-01",
+     "content-type": "application/json",
+     "user-agent": "anthropic-python/0.99.0",
+     "accept": "*/*"
+    }
+   },
+   {
+    "path": "/v1/messages",
+    "headers": {
+     "authorization": "Bearer token-2",
+     "anthropic-beta": "oauth-2025-04-20",
+     "content-type": "application/json"
+    }
+   }
+  ],
+  "errors": [
+   null,
+   null
+  ]
+ },
+ "refresh-early": {
+  "file": "jwt-1",
+  "answers": [
+   {
+    "status": 200,
+    "body": {
+     "access_token": "token-1",
+     "token_type": "Bearer",
+     "expires_in": 100
+    }
+   },
+   {
+    "status": 200,
+    "body": {
+     "access_token": "token-2",
+     "token_type": "Bearer",
+     "expires_in": 3600
+    }
+   }
+  ],
+  "calls": 2,
+  "requests": [
+   {
+    "path": "/v1/oauth/token",
+    "body": "{\"grant_type\":\"urn:ietf:params:oauth:grant-type:jwt-bearer\",\"assertion\":\"jwt-1\",\"federation_rule_id\":\"fdrl_1\",\"organization_id\":\"org-1\"}",
+    "headers": {
+     "anthropic-beta": "oauth-2025-04-20,oidc-federation-2026-04-01",
+     "content-type": "application/json",
+     "user-agent": "anthropic-python/0.99.0",
+     "accept": "*/*"
+    }
+   },
+   {
+    "path": "/v1/messages",
+    "headers": {
+     "authorization": "Bearer token-1",
+     "anthropic-beta": "oauth-2025-04-20",
+     "content-type": "application/json"
+    }
+   },
+   {
+    "path": "/v1/oauth/token",
+    "body": "{\"grant_type\":\"urn:ietf:params:oauth:grant-type:jwt-bearer\",\"assertion\":\"jwt-1\",\"federation_rule_id\":\"fdrl_1\",\"organization_id\":\"org-1\"}",
+    "headers": {
+     "anthropic-beta": "oauth-2025-04-20,oidc-federation-2026-04-01",
+     "content-type": "application/json",
+     "user-agent": "anthropic-python/0.99.0",
+     "accept": "*/*"
+    }
+   },
+   {
+    "path": "/v1/messages",
+    "headers": {
+     "authorization": "Bearer token-2",
+     "anthropic-beta": "oauth-2025-04-20",
+     "content-type": "application/json"
+    }
+   }
+  ],
+  "errors": [
+   null,
+   null
+  ]
+ },
+ "refresh-early-fails": {
+  "file": "jwt-1",
+  "answers": [
+   {
+    "status": 200,
+    "body": {
+     "access_token": "token-1",
+     "token_type": "Bearer",
+     "expires_in": 100
+    }
+   },
+   {
+    "status": 500,
+    "body": {
+     "error": "down"
+    }
+   }
+  ],
+  "calls": 3,
+  "requests": [
+   {
+    "path": "/v1/oauth/token",
+    "body": "{\"grant_type\":\"urn:ietf:params:oauth:grant-type:jwt-bearer\",\"assertion\":\"jwt-1\",\"federation_rule_id\":\"fdrl_1\",\"organization_id\":\"org-1\"}",
+    "headers": {
+     "anthropic-beta": "oauth-2025-04-20,oidc-federation-2026-04-01",
+     "content-type": "application/json",
+     "user-agent": "anthropic-python/0.99.0",
+     "accept": "*/*"
+    }
+   },
+   {
+    "path": "/v1/messages",
+    "headers": {
+     "authorization": "Bearer token-1",
+     "anthropic-beta": "oauth-2025-04-20",
+     "content-type": "application/json"
+    }
+   },
+   {
+    "path": "/v1/oauth/token",
+    "body": "{\"grant_type\":\"urn:ietf:params:oauth:grant-type:jwt-bearer\",\"assertion\":\"jwt-1\",\"federation_rule_id\":\"fdrl_1\",\"organization_id\":\"org-1\"}",
+    "headers": {
+     "anthropic-beta": "oauth-2025-04-20,oidc-federation-2026-04-01",
+     "content-type": "application/json",
+     "user-agent": "anthropic-python/0.99.0",
+     "accept": "*/*"
+    }
+   },
+   {
+    "path": "/v1/messages",
+    "headers": {
+     "authorization": "Bearer token-1",
+     "anthropic-beta": "oauth-2025-04-20",
+     "content-type": "application/json"
+    }
+   },
+   {
+    "path": "/v1/messages",
+    "headers": {
+     "authorization": "Bearer token-1",
+     "anthropic-beta": "oauth-2025-04-20",
+     "content-type": "application/json"
+    }
+   }
+  ],
+  "errors": [
+   null,
+   null,
+   null
+  ]
+ },
+ "refresh-now-fails": {
+  "file": "jwt-1",
+  "answers": [
+   {
+    "status": 200,
+    "body": {
+     "access_token": "token-1",
+     "token_type": "Bearer",
+     "expires_in": 20
+    }
+   },
+   {
+    "status": 500,
+    "body": {
+     "error": "down"
+    }
+   }
+  ],
+  "calls": 2,
+  "requests": [
+   {
+    "path": "/v1/oauth/token",
+    "body": "{\"grant_type\":\"urn:ietf:params:oauth:grant-type:jwt-bearer\",\"assertion\":\"jwt-1\",\"federation_rule_id\":\"fdrl_1\",\"organization_id\":\"org-1\"}",
+    "headers": {
+     "anthropic-beta": "oauth-2025-04-20,oidc-federation-2026-04-01",
+     "content-type": "application/json",
+     "user-agent": "anthropic-python/0.99.0",
+     "accept": "*/*"
+    }
+   },
+   {
+    "path": "/v1/messages",
+    "headers": {
+     "authorization": "Bearer token-1",
+     "anthropic-beta": "oauth-2025-04-20",
+     "content-type": "application/json"
+    }
+   },
+   {
+    "path": "/v1/oauth/token",
+    "body": "{\"grant_type\":\"urn:ietf:params:oauth:grant-type:jwt-bearer\",\"assertion\":\"jwt-1\",\"federation_rule_id\":\"fdrl_1\",\"organization_id\":\"org-1\"}",
+    "headers": {
+     "anthropic-beta": "oauth-2025-04-20,oidc-federation-2026-04-01",
+     "content-type": "application/json",
+     "user-agent": "anthropic-python/0.99.0",
+     "accept": "*/*"
+    }
+   }
+  ],
+  "errors": [
+   null,
+   {
+    "class": "WorkloadIdentityError",
+    "text": "Token exchange failed (HTTP 500): {'error': 'down'}",
+    "status": 500
+   }
+  ]
+ },
+ "denied-once": {
+  "file": "jwt-1",
+  "answers": [
+   {
+    "status": 401,
+    "body": {
+     "type": "error",
+     "error": {
+      "type": "authentication_error",
+      "message": "Authentication failed"
+     },
+     "request_id": "r"
+    }
+   },
+   {
+    "status": 200,
+    "body": {
+     "access_token": "token-1",
+     "token_type": "Bearer",
+     "expires_in": 3600
+    }
+   }
+  ],
+  "calls": 1,
+  "requests": [
+   {
+    "path": "/v1/oauth/token",
+    "body": "{\"grant_type\":\"urn:ietf:params:oauth:grant-type:jwt-bearer\",\"assertion\":\"jwt-1\",\"federation_rule_id\":\"fdrl_1\",\"organization_id\":\"org-1\"}",
+    "headers": {
+     "anthropic-beta": "oauth-2025-04-20,oidc-federation-2026-04-01",
+     "content-type": "application/json",
+     "user-agent": "anthropic-python/0.99.0",
+     "accept": "*/*"
+    }
+   },
+   {
+    "path": "/v1/oauth/token",
+    "body": "{\"grant_type\":\"urn:ietf:params:oauth:grant-type:jwt-bearer\",\"assertion\":\"jwt-1\",\"federation_rule_id\":\"fdrl_1\",\"organization_id\":\"org-1\"}",
+    "headers": {
+     "anthropic-beta": "oauth-2025-04-20,oidc-federation-2026-04-01",
+     "content-type": "application/json",
+     "user-agent": "anthropic-python/0.99.0",
+     "accept": "*/*"
+    }
+   },
+   {
+    "path": "/v1/messages",
+    "headers": {
+     "authorization": "Bearer token-1",
+     "anthropic-beta": "oauth-2025-04-20",
+     "content-type": "application/json"
+    }
+   }
+  ],
+  "errors": [
+   null
+  ]
+ },
+ "denied": {
+  "file": "jwt-1",
+  "answers": [
+   {
+    "status": 401,
+    "body": {
+     "type": "error",
+     "error": {
+      "type": "authentication_error",
+      "message": "Authentication failed"
+     },
+     "request_id": "r"
+    }
+   },
+   {
+    "status": 401,
+    "body": {
+     "type": "error",
+     "error": {
+      "type": "authentication_error",
+      "message": "Authentication failed"
+     },
+     "request_id": "r"
+    }
+   }
+  ],
+  "calls": 1,
+  "requests": [
+   {
+    "path": "/v1/oauth/token",
+    "body": "{\"grant_type\":\"urn:ietf:params:oauth:grant-type:jwt-bearer\",\"assertion\":\"jwt-1\",\"federation_rule_id\":\"fdrl_1\",\"organization_id\":\"org-1\"}",
+    "headers": {
+     "anthropic-beta": "oauth-2025-04-20,oidc-federation-2026-04-01",
+     "content-type": "application/json",
+     "user-agent": "anthropic-python/0.99.0",
+     "accept": "*/*"
+    }
+   },
+   {
+    "path": "/v1/oauth/token",
+    "body": "{\"grant_type\":\"urn:ietf:params:oauth:grant-type:jwt-bearer\",\"assertion\":\"jwt-1\",\"federation_rule_id\":\"fdrl_1\",\"organization_id\":\"org-1\"}",
+    "headers": {
+     "anthropic-beta": "oauth-2025-04-20,oidc-federation-2026-04-01",
+     "content-type": "application/json",
+     "user-agent": "anthropic-python/0.99.0",
+     "accept": "*/*"
+    }
+   }
+  ],
+  "errors": [
+   {
+    "class": "WorkloadIdentityError",
+    "text": "Token exchange failed (HTTP 401): {'error': {'type': 'authentication_error', 'message': 'Authentication failed'}} Ensure your federation rule matches your identity token. If your federation rule is scoped to multiple workspaces, set the ANTHROPIC_WORKSPACE_ID environment variable, the 'workspace_id' config key, or the workspace_id= argument. View your authentication events in the Workload identity page of Claude Console for more details.",
+    "status": 401
+   }
+  ]
+ },
+ "denied-workspace": {
+  "file": "jwt-1",
+  "env": {
+   "ANTHROPIC_WORKSPACE_ID": "wrkspc_1"
+  },
+  "answers": [
+   {
+    "status": 401,
+    "body": {
+     "type": "error",
+     "error": {
+      "type": "authentication_error",
+      "message": "Authentication failed"
+     },
+     "request_id": "r"
+    }
+   },
+   {
+    "status": 401,
+    "body": {
+     "type": "error",
+     "error": {
+      "type": "authentication_error",
+      "message": "Authentication failed"
+     },
+     "request_id": "r"
+    }
+   }
+  ],
+  "calls": 1,
+  "requests": [
+   {
+    "path": "/v1/oauth/token",
+    "body": "{\"grant_type\":\"urn:ietf:params:oauth:grant-type:jwt-bearer\",\"assertion\":\"jwt-1\",\"federation_rule_id\":\"fdrl_1\",\"organization_id\":\"org-1\",\"workspace_id\":\"wrkspc_1\"}",
+    "headers": {
+     "anthropic-beta": "oauth-2025-04-20,oidc-federation-2026-04-01",
+     "content-type": "application/json",
+     "user-agent": "anthropic-python/0.99.0",
+     "accept": "*/*"
+    }
+   },
+   {
+    "path": "/v1/oauth/token",
+    "body": "{\"grant_type\":\"urn:ietf:params:oauth:grant-type:jwt-bearer\",\"assertion\":\"jwt-1\",\"federation_rule_id\":\"fdrl_1\",\"organization_id\":\"org-1\",\"workspace_id\":\"wrkspc_1\"}",
+    "headers": {
+     "anthropic-beta": "oauth-2025-04-20,oidc-federation-2026-04-01",
+     "content-type": "application/json",
+     "user-agent": "anthropic-python/0.99.0",
+     "accept": "*/*"
+    }
+   }
+  ],
+  "errors": [
+   {
+    "class": "WorkloadIdentityError",
+    "text": "Token exchange failed (HTTP 401): {'error': {'type': 'authentication_error', 'message': 'Authentication failed'}} Ensure your federation rule matches your identity token. View your authentication events in the Workload identity page of Claude Console for more details.",
+    "status": 401
+   }
+  ]
+ },
+ "error-text": {
+  "file": "jwt-1",
+  "answers": [
+   {
+    "status": 503,
+    "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   }
+  ],
+  "calls": 1,
+  "requests": [
+   {
+    "path": "/v1/oauth/token",
+    "body": "{\"grant_type\":\"urn:ietf:params:oauth:grant-type:jwt-bearer\",\"assertion\":\"jwt-1\",\"federation_rule_id\":\"fdrl_1\",\"organization_id\":\"org-1\"}",
+    "headers": {
+     "anthropic-beta": "oauth-2025-04-20,oidc-federation-2026-04-01",
+     "content-type": "application/json",
+     "user-agent": "anthropic-python/0.99.0",
+     "accept": "*/*"
+    }
+   }
+  ],
+  "errors": [
+   {
+    "class": "WorkloadIdentityError",
+    "text": "Token exchange failed (HTTP 503): xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx... <44 more chars>",
+    "status": 503
+   }
+  ]
+ },
+ "error-id": {
+  "file": "jwt-1",
+  "answers": [
+   {
+    "status": 400,
+    "body": {
+     "error": "invalid_request",
+     "error_description": "bad rule",
+     "assertion": "secret"
+    },
+    "request_id": "req_1"
+   }
+  ],
+  "calls": 1,
+  "requests": [
+   {
+    "path": "/v1/oauth/token",
+    "body": "{\"grant_type\":\"urn:ietf:params:oauth:grant-type:jwt-bearer\",\"assertion\":\"jwt-1\",\"federation_rule_id\":\"fdrl_1\",\"organization_id\":\"org-1\"}",
+    "headers": {
+     "anthropic-beta": "oauth-2025-04-20,oidc-federation-2026-04-01",
+     "content-type": "application/json",
+     "user-agent": "anthropic-python/0.99.0",
+     "accept": "*/*"
+    }
+   }
+  ],
+  "errors": [
+   {
+    "class": "WorkloadIdentityError",
+    "text": "Token exchange failed (HTTP 400): {'error': 'invalid_request', 'error_description': 'bad rule'} [request_id=req_1]",
+    "status": 400
+   }
+  ]
+ },
+ "not-json": {
+  "file": "jwt-1",
+  "answers": [
+   {
+    "status": 200,
+    "text": "<html>"
+   }
+  ],
+  "calls": 1,
+  "requests": [
+   {
+    "path": "/v1/oauth/token",
+    "body": "{\"grant_type\":\"urn:ietf:params:oauth:grant-type:jwt-bearer\",\"assertion\":\"jwt-1\",\"federation_rule_id\":\"fdrl_1\",\"organization_id\":\"org-1\"}",
+    "headers": {
+     "anthropic-beta": "oauth-2025-04-20,oidc-federation-2026-04-01",
+     "content-type": "application/json",
+     "user-agent": "anthropic-python/0.99.0",
+     "accept": "*/*"
+    }
+   }
+  ],
+  "errors": [
+   {
+    "class": "WorkloadIdentityError",
+    "text": "Token endpoint returned non-JSON response (status 200): <html>",
+    "status": 200
+   }
+  ]
+ },
+ "token-type": {
+  "file": "jwt-1",
+  "answers": [
+   {
+    "status": 200,
+    "body": {
+     "access_token": "t",
+     "token_type": "mac",
+     "expires_in": 1
+    }
+   }
+  ],
+  "calls": 1,
+  "requests": [
+   {
+    "path": "/v1/oauth/token",
+    "body": "{\"grant_type\":\"urn:ietf:params:oauth:grant-type:jwt-bearer\",\"assertion\":\"jwt-1\",\"federation_rule_id\":\"fdrl_1\",\"organization_id\":\"org-1\"}",
+    "headers": {
+     "anthropic-beta": "oauth-2025-04-20,oidc-federation-2026-04-01",
+     "content-type": "application/json",
+     "user-agent": "anthropic-python/0.99.0",
+     "accept": "*/*"
+    }
+   }
+  ],
+  "errors": [
+   {
+    "class": "WorkloadIdentityError",
+    "text": "Token endpoint returned unsupported token_type 'mac' (expected 'Bearer').",
+    "status": 200
+   }
+  ]
+ },
+ "no-token": {
+  "file": "jwt-1",
+  "answers": [
+   {
+    "status": 200,
+    "body": {
+     "expires_in": 3600
+    }
+   }
+  ],
+  "calls": 1,
+  "requests": [
+   {
+    "path": "/v1/oauth/token",
+    "body": "{\"grant_type\":\"urn:ietf:params:oauth:grant-type:jwt-bearer\",\"assertion\":\"jwt-1\",\"federation_rule_id\":\"fdrl_1\",\"organization_id\":\"org-1\"}",
+    "headers": {
+     "anthropic-beta": "oauth-2025-04-20,oidc-federation-2026-04-01",
+     "content-type": "application/json",
+     "user-agent": "anthropic-python/0.99.0",
+     "accept": "*/*"
+    }
+   }
+  ],
+  "errors": [
+   {
+    "class": "WorkloadIdentityError",
+    "text": "Token endpoint response missing required fields (access_token / expires_in).",
+    "status": 200
+   }
+  ]
+ },
+ "no-lifetime": {
+  "file": "jwt-1",
+  "answers": [
+   {
+    "status": 200,
+    "body": {
+     "access_token": "t"
+    }
+   }
+  ],
+  "calls": 1,
+  "requests": [
+   {
+    "path": "/v1/oauth/token",
+    "body": "{\"grant_type\":\"urn:ietf:params:oauth:grant-type:jwt-bearer\",\"assertion\":\"jwt-1\",\"federation_rule_id\":\"fdrl_1\",\"organization_id\":\"org-1\"}",
+    "headers": {
+     "anthropic-beta": "oauth-2025-04-20,oidc-federation-2026-04-01",
+     "content-type": "application/json",
+     "user-agent": "anthropic-python/0.99.0",
+     "accept": "*/*"
+    }
+   }
+  ],
+  "errors": [
+   {
+    "class": "WorkloadIdentityError",
+    "text": "Token endpoint response missing required fields (access_token / expires_in).",
+    "status": 200
+   }
+  ]
+ },
+ "lifetime-text": {
+  "file": "jwt-1",
+  "answers": [
+   {
+    "status": 200,
+    "body": {
+     "access_token": "token-1",
+     "expires_in": "3600"
+    }
+   }
+  ],
+  "calls": 2,
+  "requests": [
+   {
+    "path": "/v1/oauth/token",
+    "body": "{\"grant_type\":\"urn:ietf:params:oauth:grant-type:jwt-bearer\",\"assertion\":\"jwt-1\",\"federation_rule_id\":\"fdrl_1\",\"organization_id\":\"org-1\"}",
+    "headers": {
+     "anthropic-beta": "oauth-2025-04-20,oidc-federation-2026-04-01",
+     "content-type": "application/json",
+     "user-agent": "anthropic-python/0.99.0",
+     "accept": "*/*"
+    }
+   },
+   {
+    "path": "/v1/messages",
+    "headers": {
+     "authorization": "Bearer token-1",
+     "anthropic-beta": "oauth-2025-04-20",
+     "content-type": "application/json"
+    }
+   },
+   {
+    "path": "/v1/messages",
+    "headers": {
+     "authorization": "Bearer token-1",
+     "anthropic-beta": "oauth-2025-04-20",
+     "content-type": "application/json"
+    }
+   }
+  ],
+  "errors": [
+   null,
+   null
+  ]
+ },
+ "empty-file": {
+  "file": " \n",
+  "answers": [],
+  "calls": 1,
+  "requests": [],
+  "errors": [
+   {
+    "class": "AnthropicError",
+    "text": "Identity token file at FILE is empty. If this is a Kubernetes projected service-account token, check the volume mount and the serviceAccountToken projection audience.",
+    "status": null
+   }
+  ]
+ },
+ "no-file": {
+  "file": null,
+  "answers": [],
+  "calls": 1,
+  "requests": [],
+  "errors": [
+   {
+    "class": "AnthropicError",
+    "text": "Identity token file not found at FILE.",
+    "status": null
+   }
+  ]
+ },
+ "too-long": {
+  "file": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "answers": [],
+  "calls": 1,
+  "requests": [],
+  "errors": [
+   {
+    "class": "WorkloadIdentityError",
+    "text": "Identity token assertion is 16385 bytes, which exceeds the 16384-byte limit. This is almost certainly not a JWT — check that the identity-token path points at the projected token, not a key or cert.",
+    "status": null
+   }
+  ]
+ }
+}
