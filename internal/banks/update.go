@@ -26,7 +26,10 @@ func (s *Service) UpdateProfile(ctx context.Context, rc *engine.RequestContext, 
 }
 
 func (s *Service) update(ctx context.Context, rc *engine.RequestContext, bankID string, name, mission *string, configUpdates *pyjson.OrderedMap, createIfMissing bool) (*Profile, error) {
-	ctx, err := s.e.BankWide(ctx, rc, "change the bank's mission or config")
+	ctx, _, err := s.e.Scoped(ctx, rc)
+	if err == nil && (mission != nil || configUpdates != nil && configUpdates.Len() > 0) {
+		ctx, err = s.e.BankWide(ctx, rc, "change the bank's mission or config")
+	}
 	if err != nil {
 		return nil, err
 	}

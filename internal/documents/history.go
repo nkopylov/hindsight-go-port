@@ -54,8 +54,10 @@ func (s *Service) History(ctx context.Context, rc *engine.RequestContext, bankID
 		return nil, err
 	}
 	defer c.Release()
-	if ok, err := s.store.DocumentInScope(ctx, c.Conn, bankID, documentID, scope.Read); err != nil || !ok {
+	if ok, err := s.store.DocumentInScope(ctx, c.Conn, bankID, documentID, scope.Read); err != nil {
 		return nil, err
+	} else if !ok {
+		return nil, &engine.ErrValidation{Status: 404, Reason: "Document not found"}
 	}
 	table := s.e.Names.Table(ctx, "async_operations")
 	match := "result_metadata->'document_events' @> $2::jsonb"

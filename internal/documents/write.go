@@ -303,6 +303,15 @@ func (s *Service) Update(ctx context.Context, rc *engine.RequestContext, bankID,
 	return true, nil
 }
 
+// CheckWrite refuses (404 or 403) a write to a document outside the caller's tags.
+func (s *Service) CheckWrite(ctx context.Context, rc *engine.RequestContext, bankID, documentID string) error {
+	ctx, scope, err := s.e.Scoped(ctx, rc)
+	if err != nil {
+		return err
+	}
+	return s.checkWrite(ctx, scope, bankID, documentID)
+}
+
 func (s *Service) checkWrite(ctx context.Context, scope engine.Scope, bankID, documentID string) error {
 	if !scope.Limited() {
 		return nil

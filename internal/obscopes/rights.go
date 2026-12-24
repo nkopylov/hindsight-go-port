@@ -1,8 +1,6 @@
 package obscopes
 
-import (
-	"strings"
-)
+import "strings"
 
 // A Writer says which tags a caller may write.
 type Writer interface {
@@ -15,12 +13,28 @@ func CheckWrite(w Writer, scopes any) error {
 	if scopes == "shared" {
 		return w.CheckWrite(nil, "observations")
 	}
-	list, _ := scopes.([]any)
-	for _, sc := range list {
-		all, _ := sc.([]any)
+	var list [][]string
+	switch v := scopes.(type) {
+	case nil, string:
+	case [][]string:
+		list = v
+	case []any:
+		for _, sc := range v {
+			one := []string{}
+			all, _ := sc.([]any)
+			for _, t := range all {
+				tag, _ := t.(string)
+				one = append(one, tag)
+			}
+			list = append(list, one)
+		}
+	default:
+		return w.CheckWrite(nil, "observations")
+	}
+	for _, all := range list {
 		var literal []string
-		for _, t := range all {
-			if tag, _ := t.(string); !strings.Contains(tag, "*") {
+		for _, tag := range all {
+			if !strings.Contains(tag, "*") {
 				literal = append(literal, tag)
 			}
 		}
