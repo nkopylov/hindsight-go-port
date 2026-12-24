@@ -26,8 +26,7 @@ type picture struct {
 
 var (
 	errNoImage = errors.New("cannot identify image file")
-	errHEIC    = errorf("audio, video and HEIC images need PyAV, which the slim image does not include: " +
-		"use the full image or install the local-ml extra")
+	errHEIC    = errorf("HEIC pictures are not supported by this server: save it as JPEG or PNG")
 )
 
 func checkPixels(width, height, megapixels int) error {

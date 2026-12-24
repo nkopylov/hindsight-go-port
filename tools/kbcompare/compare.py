@@ -4,7 +4,7 @@ compares every answer; then lets each server queue ingests that the other one ru
     python compare.py --pg URL --python "PYTHON -m hindsight_api.main" --go hindsight-api [--keep DIR] [--provider text|openai]
 
 URL is a superuser's maintenance database; the databases made here start with service_cmp and are dropped.
-Needs asyncpg. The embedder and the reranker are deterministic stubs in this process, which do not look into
+Needs asyncpg, and ffmpeg for audio and video, which are left out without it (ffmpeg_media.py runs Hindsight without PyAV). The embedder and the reranker are deterministic stubs in this process, which do not look into
 pictures: the two servers encode them differently. Exit 1 when anything differs.
 """
 
@@ -17,6 +17,7 @@ import math
 import os
 import re
 import shlex
+import shutil
 import socket
 import struct
 import subprocess
@@ -61,7 +62,7 @@ def vector(text):
 
 
 def blind(x):
-    """x without the bytes of its pictures."""
+    """x without the bytes of its media."""
     if isinstance(x, dict):
         return {k: "<jpeg>" if k == "b64" else blind(v) for k, v in x.items()}
     if isinstance(x, list):
@@ -139,7 +140,8 @@ class Server:
                 "HINDSIGHT_API_KB_EMBEDDINGS_API_KEY": "stub", "HINDSIGHT_API_KB_EMBEDDINGS_BASE_URL": f"{url}/v1",
                 "HINDSIGHT_API_KB_EMBEDDINGS_MODEL": "stub-mm", "HINDSIGHT_API_KB_RERANKER_URL": f"{url}/v1/rerank",
                 "HINDSIGHT_API_KB_RERANKER_MODEL": "stub-rr", "HINDSIGHT_API_KB_RERANKER_API_KEY": "stub",
-                "HINDSIGHT_API_KB_RERANKER_QUERY_IMAGES": "true",
+                "HINDSIGHT_API_KB_RERANKER_QUERY_IMAGES": "true", "HINDSIGHT_API_KB_EMBEDDINGS_MODALITIES": "text,image,audio,video",
+                "HINDSIGHT_API_KB_MAX_MEDIA_SECONDS": "200", "HINDSIGHT_API_KB_MAX_VIDEO_WORK_SECONDS": "8",
             }  # fmt: skip
         self.log = Path(dir) / f"{name}-{self.port}.log"
         self.process = subprocess.Popen(
@@ -229,6 +231,15 @@ def pdf(*pages):
     return (out + xref + f"trailer << /Size {len(objects) + 1} /Root 1 0 R >>\nstartxref\n{len(out)}\n%%EOF").encode()
 
 
+def clip(name, seconds, *options, video=False):
+    picture = ["-f", "lavfi", "-i", f"testsrc2=s=160x120:r=5:d={seconds}"] if video else []
+    with tempfile.TemporaryDirectory() as dir:
+        path = Path(dir) / name
+        sound = ["-f", "lavfi", "-i", f"sine=r=16000:d={seconds}"]
+        subprocess.run(["ffmpeg", "-v", "error", *picture, *sound, *options, str(path)], check=True)
+        return path.read_bytes()
+
+
 GUIDE = "\n\n".join(
     ["# Pump manual", "This manual explains the water pump of the north station."]
     + [
@@ -242,6 +253,12 @@ PAGES = pdf(
     ["Pump report", "Contact the service desk for spare parts."],
 )
 HTML = b"<html><head><title>Menu</title></head><body><h1>Lunch menu</h1><p>Soup of the day: tomato.</p><table><tr><th>Dish</th><th>Price</th></tr><tr><td>Soup</td><td>4</td></tr></table></body></html>"
+MEDIA = [
+    ("talk", "talk.m4a", "audio/mp4", clip("talk.m4a", 130)), ("demo", "demo.mp4", "video/mp4", clip("demo.mp4", 6, video=True)),
+    ("film", "film.mp4", "video/mp4", clip("film.mp4", 40, "-g", "5", video=True)), ("sound", "sound.mp4", "video/mp4", clip("sound.mp4", 3)),
+    ("long", "long.m4a", "audio/mp4", clip("long.m4a", 201, "-b:a", "16k")), ("mute", "mute.m4a", "audio/mp4", clip("mute.mp4", 2, "-an", video=True)),
+    ("heavy", "heavy.mp4", "video/mp4", clip("heavy.mp4", 61, video=True)), ("no media", "no.mp3", "audio/mpeg", b"no media"),
+] if shutil.which("ffmpeg") else []  # fmt: skip
 TEXTS = [
     {"document_id": "guide", "text": GUIDE, "filename": "pump.md", "tags": ["team:water", "v2"]},
     {"document_id": "gateway", "text": "The gateway returns the code zx4417 when the token of the session has ended.", "tags": ["api"]},
@@ -326,17 +343,35 @@ def scenario(s, provider):
     yield ask("upload broken", "POST", f"{url}/files/ingest", {"files": [{"document_id": "broken"}]}, [("b.pdf", b"%PDF-1.4 cut", "application/pdf")])  # fmt: skip
     s.settle(bank)
 
+    # audio and video
+    sounds = []
+    if shutil.which("ffmpeg"):
+        yield ask("allow audio and video", "PATCH", f"{url}/config", {"updates": {"disabled_media_types": None}})
+        for id, name, mime, data in MEDIA:
+            sounds.append(id)
+            yield ask(f"upload {name}", "POST", f"{url}/files/ingest", {"files": [{"document_id": id, "tags": ["finance"]}]}, [(name, data, mime)])
+            s.settle(bank)
+        yield ask("patch windows", "PATCH", f"{url}/config", {"updates": {"video_window_seconds": 10, "media_overlap_seconds": 3, "disabled_media_types": ["audio"]}})
+        yield ask("upload disabled", "POST", f"{url}/files/ingest", None, [("x.mp3", b"x", "audio/mpeg")])
+        yield ask("upload in other windows", "POST", f"{url}/files/ingest", {"files": [{"document_id": "film"}]}, [("film.mp4", MEDIA[2][3], "video/mp4")])
+        s.settle(bank)
+        yield ask("patch windows back", "PATCH", f"{url}/config", {"updates": {"video_window_seconds": None, "media_overlap_seconds": None, "disabled_media_types": None}})
+        film = base64.b64encode(MEDIA[1][3]).decode()
+        for name, body in (("video", {"query_video": film}), ("video and text", {"query": "demo film", "query_video": film, "trace": True}),
+                           ("names", {"query": "talk demo film sound", "media_types": ["audio", "video"], "trace": True})):  # fmt: skip
+            yield ask(f"search by {name}", "POST", f"{url}/search", body)
+
     # documents
     for query in ("", "?limit=3&offset=2", "?q=LOG", "?q=%25", "?status=ready&tags=api&tags=log", "?status=failed", "?media_type=document", "?limit=5000", "?tags=nope"):  # fmt: skip
         yield ask(f"documents{query}", "GET", f"{url}/documents{query}")
-    ids = ("guide", "a/b c?é", "nul", "blank", "report", "menu", "photo", "broken", "named", "q-3", "nope")
+    ids = ("guide", "a/b c?é", "nul", "blank", "report", "menu", "photo", "broken", "named", "q-3", "nope", *sounds)
     for document_id in ids:
         path = f"{url}/documents/{urllib.parse.quote(document_id, safe='')}"
         yield ask(f"document {document_id}", "GET", path)
         yield ask(f"file {document_id}", "GET", f"{path}/file", headers={"Range": "bytes=0-3"})
         status, headers, body = s("GET", f"{path}/passages/1/media")
         if status == 200:  # the servers render and encode pages differently
-            body = body[:8]
+            body = body[4 if document_id in sounds else 0 : 8]
         yield f"media {document_id}", (status, headers, body)
     for path in ("/tags", "/tags?q=TEAM:*", "/tags?q=a*&limit=1&offset=1", "/tags?q=%25", "/stats/timeseries", "/stats/timeseries?period=1d&media_type=text"):  # fmt: skip
         yield ask(path, "GET", url + path)
@@ -382,7 +417,7 @@ def scenario(s, provider):
         yield ask(f"operations{query}", "GET", f"{url}/operations{query}")
     listed = s.json("GET", f"{url}/operations?limit=100")["operations"]
     failed, parent = (next(o for o in listed if o["status"] == "failed" and bool(o["started_at"]) is ran) for ran in (True, False))
-    done = next(o for o in listed if o["status"] == "completed")
+    done = next(o for o in listed if o["status"] == "completed" and o["started_at"])  # not its parent, which has the same created_at
     for name, id in (("failed parent", parent["id"]), ("failed", failed["id"]), ("done", done["id"]), ("missing", "00000000-0000-4000-8000-000000000000"), ("bad", "x")):
         path = f"{url}/operations/{id}"
         yield ask(f"operation {name}", "GET", path)

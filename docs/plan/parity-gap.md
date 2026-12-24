@@ -53,7 +53,7 @@ done here before, low means a dependency or a quality question is open.
 | JSON logs | ≈40 | done in 0.5.0 (DV-MT3) | – | – |
 | Admin commands | ≈2,550 / 8 / 89 | `run-db-migration`, `repair-bank`, `rename-bank`, `reembed` done in 0.5.0 (`docs/reports/admin-commands.md`); `repair-knowledge-bank` in 0.8.0, the logins in 0.9.0 (DV-OA2) | — | — |
 | Knowledge banks: text, Office, PDF, images | 8,446 + ≈360 shared / 10 / 258 (whole feature) | done in 0.8.0 (DV-66 to DV-69). Left: the `local` embedder (EmbeddingGemma 2) | – | – |
-| – audio and video | (same) | cutting media, ffmpeg | +6–8 | low |
+| – audio and video | (same) | done after 0.9.0 with the `ffmpeg` of the server (DV-KM1) | – | – |
 | Decision model | ≈1,690 / 9 / 202 | off by default (`none`) | 6–9 | medium |
 | Batch API | ≈820 / 8 / 82 | done in 0.9.0 (DV-BA1), checked against a fake provider | – | – |
 | Other Postgres extensions | ≈1,160 / 6 / 123 | vchord, pgvectorscale, ScaNN; pg_search, pg_textsearch, pgroonga | 6–10 | medium |
@@ -105,7 +105,7 @@ that change without notice.
 | Attachments, file storage | storage SDKs or plain HTTP; static | dumps, HTTP comparison, ≈17 excluded system tests | cents, for images | touches the retain path |
 | File conversion | PDF, DOCX, PPTX, XLSX readers; static | compare extracted text by similarity | no | markitdown has no Go equal: the text, and so the facts, will differ |
 | Tracing | OpenTelemetry for Go; static | compare spans of one workload | no | low |
-| Knowledge banks | PDF: pdfium has a WebAssembly mode without CGO. Audio and video: ffmpeg, **not static** | ≈25 excluded system tests, dumps, MCP comparison | cents, if a hosted embedder is used | upstream still changes this area most |
+| Knowledge banks | PDF: pdfium has a WebAssembly mode without CGO. Audio and video: the `ffmpeg` program of the server | ≈25 excluded system tests, dumps, MCP comparison | cents, if a hosted embedder is used | upstream still changes this area most |
 | Decision model, Batch API | extra tokenizers for the first | fakes; ≈23 excluded system tests for the decision model | one small live batch | low use |
 | Postgres extensions | none | schema dumps per extension image | no | every upstream migration must then be tested on each |
 | Oracle | a pure-Go driver exists; static | a second database in every gate | no | doubles the SQL surface |
@@ -216,7 +216,6 @@ Skip for good:
 - **Python extensions, validators, `module:Class`, connect hooks:** Go cannot load them. If there is demand, design HTTP
   hooks instead of copying the interface.
 - **LiteLLM's SDK and router:** its proxy already works through `openai` with a URL.
-- **Audio and video in knowledge banks:** ffmpeg ends the static binary.
 - **Migrating schemas older than 1.3.0:** starting Hindsight 1.3.x once does it.
 - **Rewriting the UI:** upstream's runs as a separate container and takes the API address as a setting.
 - **The 128 rows that stay by nature.** Upstream bugs among them are better fixed upstream.

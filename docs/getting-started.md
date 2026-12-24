@@ -419,10 +419,11 @@ knowledge bank answers with an error that names the setting.
 | `HINDSIGHT_API_KB_EMBEDDINGS_PROVIDER` | Embeds | Needs |
 |---|---|---|
 | `text` | text, with the embedder of your memory banks | nothing |
-| `openai` | text; images if the server behind the URL takes them (`HINDSIGHT_API_KB_EMBEDDINGS_MODALITIES`) | `..._BASE_URL` and `..._MODEL`, and `..._API_KEY` if the server asks for one |
-| `gemini` | text and images | `..._API_KEY` |
-| `vertex` | text and images | `HINDSIGHT_API_EMBEDDINGS_VERTEXAI_PROJECT_ID` and a Google login, as for the `vertexai` chat provider |
-| `voyage`, `cohere` | text and images | `..._API_KEY` |
+| `openai` | text; images, audio and video if the server behind the URL takes them: name them in `HINDSIGHT_API_KB_EMBEDDINGS_MODALITIES`, which is `text,image` if not set | `..._BASE_URL` and `..._MODEL`, and `..._API_KEY` if the server asks for one |
+| `gemini` | text, images, audio and video | `..._API_KEY` |
+| `vertex` | text, images, audio and video | `HINDSIGHT_API_EMBEDDINGS_VERTEXAI_PROJECT_ID` and a Google login, as for the `vertexai` chat provider |
+| `voyage` | text, images and video | `..._API_KEY` |
+| `cohere` | text and images | `..._API_KEY` |
 
 `...` is `HINDSIGHT_API_KB_EMBEDDINGS`. All knowledge banks share one embedder. Vectors of different models cannot be
 mixed: after changing it, delete the knowledge banks and ingest the documents again. The hosted ones were checked against recorded requests, not on the
@@ -437,11 +438,56 @@ curl -X POST $B/handbook/search -H 'Content-Type: application/json' -d '{"query"
 ```
 
 Files go to `$B/handbook/files/ingest`: text, Office files, PDF and images. With `text`, a PDF is found by its text
-only. Audio, video, HEIC and AVIF are refused. **Memory:** a PDF of 200 pages takes the server to about 500 MB, one of
+only. HEIC and AVIF pictures are refused. **Memory:** a PDF of 200 pages takes the server to about 500 MB, one of
 200 scanned pages to about 1.1 GB, and so does one very large picture.
 
 Over MCP, `http://localhost:8888/mcp/kb/handbook/` has the tools of one knowledge bank. A memory bank can be linked to
 knowledge banks; its `reflect` then searches them too.
+
+### Audio and video
+
+The server needs the programs `ffmpeg` and `ffprobe` on its `PATH`; it starts them itself. With a binary, install them
+with `apt-get install ffmpeg`, `apk add ffmpeg` or `brew install ffmpeg`. No setting and no restart is needed. The images
+do not contain them. Build your own from the small one:
+
+```dockerfile
+FROM debian:trixie-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates ffmpeg && rm -rf /var/lib/apt/lists/*
+COPY --from=ghcr.io/nkopylov/hindsight-go-port:latest /usr/local/bin/ /usr/local/bin/
+USER 10001:10001
+EXPOSE 8888
+ENTRYPOINT ["/usr/local/bin/hindsight-api"]
+```
+
+or from the all-in-one image:
+
+```dockerfile
+FROM ghcr.io/nkopylov/hindsight-go-port-allinone:latest
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
+USER hindsight
+```
+
+A separate worker needs `ffmpeg` too, as it does the cutting. Without it, such a file is accepted, and its document
+fails with an error that says what to install.
+
+A file is cut into overlapping pieces, and each piece is found and downloaded on its own, with its start and end time:
+
+| Variable | Default | |
+|---|---|---|
+| `HINDSIGHT_API_KB_AUDIO_WINDOW_SECONDS` | 60 | length of a piece of audio |
+| `HINDSIGHT_API_KB_VIDEO_WINDOW_SECONDS` | 30 | length of a piece of video |
+| `HINDSIGHT_API_KB_MEDIA_OVERLAP_SECONDS` | 5 | how much neighbours share |
+| `HINDSIGHT_API_KB_MAX_MEDIA_SECONDS` | 7200 | longer files are refused |
+| `HINDSIGHT_API_KB_MAX_VIDEO_WORK_SECONDS` | 7200 | videos that take more computing than this many seconds of 1080p video at 30 frames a second are refused; 0 is no limit |
+
+The first four can also be set for one bank. Cutting uses at most two `ffmpeg` processes at a time.
+
+The model must take sound or video as well. EmbeddingGemma 2, Hindsight's default, does. To use it here, serve it with
+[vLLM](https://docs.vllm.ai) and set `openai`, the address of that server, the model's name, and
+`HINDSIGHT_API_KB_EMBEDDINGS_MODALITIES=text,image,audio,video`. This is how Hindsight itself reaches a separate server
+for that model. The requests were compared with Hindsight's; the real model was not tried. Text Embeddings Inference
+1.10.1 does not support EmbeddingGemma 2, audio or video.
 
 ## Files in S3, Google Cloud Storage or Azure
 

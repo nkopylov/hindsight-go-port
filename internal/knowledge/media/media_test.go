@@ -200,7 +200,7 @@ func TestImageIsKeptOrConverted(t *testing.T) {
 	_, err = SplitImage(Source{}, MaxMegapixels)
 	refused(t, err, "unreadable image: cannot identify image file")
 	_, err = SplitImage(Source{Data: append([]byte("\x00\x00\x00\x18ftypheic"), make([]byte, 90)...)}, MaxMegapixels)
-	refused(t, err, "HEIC images need PyAV")
+	refused(t, err, "HEIC pictures are not supported")
 }
 
 func TestSpriteGoesOnAContrastingBackground(t *testing.T) {

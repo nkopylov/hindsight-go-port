@@ -20,6 +20,8 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/filestore"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/handlers"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/embed"
+	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kb"
+	"github.com/nkopylov/hindsight-go-port/internal/knowledge/media"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/providers"
 	"github.com/nkopylov/hindsight-go-port/internal/queue"
 	"github.com/nkopylov/hindsight-go-port/internal/rerank"
@@ -48,6 +50,8 @@ func runCheckConfig(args, environ []string, stdout, stderr io.Writer) int {
 	if cfg, err := loadConfig(environ); err == nil && cfg.Static.EnableKB && lastValue(environ, "HINDSIGHT_API_KB_EMBEDDINGS_PROVIDER") != "" {
 		if err := embed.Check(&cfg.Static, environ); err != nil {
 			_, _ = fmt.Fprintf(stderr, "check-config: warning: %v\n", err)
+		} else if e, err := embed.New(&cfg.Static, environ, nil); err == nil && (e.Modalities()[kb.Audio] || e.Modalities()[kb.Video]) && !media.HasFFmpeg() {
+			_, _ = fmt.Fprintln(stderr, "check-config: warning: knowledge banks refuse audio and video files: ffmpeg and ffprobe are not on the PATH of this machine")
 		}
 	}
 	_, _ = fmt.Fprintf(stdout, "check-config: ok (%d variables)\n", len(environ))

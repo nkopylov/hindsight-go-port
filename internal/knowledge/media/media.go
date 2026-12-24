@@ -1,5 +1,5 @@
 // Package media turns a document's file into passages (hindsight_api/knowledge/media.py and
-// text_passages.py), without audio and video.
+// text_passages.py). Audio and video are cut by the ffmpeg program of the machine.
 package media
 
 import (
@@ -33,9 +33,6 @@ const (
 	// MaxMegapixels is the default limit of an image.
 	MaxMegapixels = 178
 )
-
-// ErrAudioVideo is the answer for an audio or video file.
-var ErrAudioVideo error = &kb.MediaError{Msg: "audio and video files are not supported by this port of Hindsight"}
 
 var extensionKind = map[string]Kind{
 	".pdf": KindPDF,

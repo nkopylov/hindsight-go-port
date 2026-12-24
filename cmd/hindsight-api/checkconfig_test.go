@@ -216,6 +216,17 @@ func TestCheckConfigNamesIgnoredSettings(t *testing.T) {
 	}
 }
 
+func TestCheckConfigWarnsWithoutFFmpeg(t *testing.T) {
+	t.Setenv("PATH", t.TempDir())
+	for provider, warned := range map[string]bool{"voyage": true, "cohere": false} {
+		var out, errs bytes.Buffer
+		code := runCheckConfig(nil, []string{"HINDSIGHT_API_LLM_API_KEY=k", "HINDSIGHT_API_KB_EMBEDDINGS_PROVIDER=" + provider, "HINDSIGHT_API_KB_EMBEDDINGS_API_KEY=k"}, &out, &errs)
+		if code != 0 || strings.Contains(errs.String(), "ffmpeg") != warned {
+			t.Errorf("%s: exit %d, %s", provider, code, errs.String())
+		}
+	}
+}
+
 func TestParseEnvFile(t *testing.T) {
 	got, err := parseEnvFile([]byte("# c\n; c\nA=1\n B = two words \nC=\"\"\nD='q'\nE=\"x=y\"\nnoeq\nA=3\n"))
 	if err != nil {

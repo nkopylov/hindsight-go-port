@@ -10,6 +10,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/db/schema"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/embed"
+	"github.com/nkopylov/hindsight-go-port/internal/knowledge/media"
 	"github.com/nkopylov/hindsight-go-port/internal/worker"
 )
 
@@ -55,11 +56,11 @@ func (r *switchReport) knowledge(ctx context.Context, tx pgx.Tx, schemaName stri
 	} else if err := r.knowledgeVectors(ctx, tx, schemaName, cfg, environ, kbs, docs, passages); err != nil {
 		return err
 	}
-	if avs > 0 {
-		r.loses("audio and video in knowledge banks (%d documents): what is stored stays searchable, but new files are refused", avs)
+	if avs > 0 && !media.HasFFmpeg() {
+		r.loses("audio and video in knowledge banks (%d documents): what is stored stays searchable, but new files are refused until ffmpeg and ffprobe are on the PATH", avs)
 	}
-	if waiting > 0 {
-		r.stops("audio or video files wait to be ingested (%d), which fails here. Let Hindsight finish them", waiting)
+	if waiting > 0 && !media.HasFFmpeg() {
+		r.stops("audio or video files wait to be ingested (%d), which fails here without ffmpeg and ffprobe on the PATH. Install ffmpeg, or let Hindsight finish them", waiting)
 	}
 	return nil
 }
