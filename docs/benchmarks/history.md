@@ -1,18 +1,19 @@
 # Benchmarks of earlier versions
 
-For the current version see [benchmarks](../benchmarks.md). Everything here was measured against Hindsight 1.3.3.
+For the current version see [benchmarks](../benchmarks.md). v0.13.1 was measured against Hindsight 1.4.1, the versions before it against
+1.3.3.
 
-Median time of each version against Python 1.3.3 in the same run. The machines differ, so compare the percentages and not the
+Median time of each version against Python in the same run. The machines differ, so compare the percentages and not the
 milliseconds of different runs. All tables are in [folders of this directory](.).
 
-| | v0.3.0 | v0.3.1 | v0.8.0 | v0.9.0 | v0.10.0 | v0.11.0 | v0.12.0 | v0.13.0 |
-|---|---|---|---|---|---|---|---|---|
-| Recall, no date | 26% slower | 26% faster | 43% faster | 42% faster | 41% faster | 44% faster | 44% faster | 40% faster |
-| Recall, with a date | 31% slower | 23% faster | 42% faster | 41% faster | 42% faster | 42% faster | 41% faster | 40% faster |
-| Reflect | 50% slower | 30% faster | 44% faster | 44% faster | 44% faster | 45% faster | 44% faster | 45% faster |
-| Retain | 26% faster | 29% faster | 34% faster | 33% faster | 34% faster | 30% faster | 34% faster | 37% faster |
-| Memory after start | 141 MB | 145 MB | 93 MB | 95 MB | 94 MB | 94 MB | 94 MB | 95 MB |
-| Start, database ready | 1.96 s | 1.15 s | 0.2 s | 0.2 s | 0.2 s | 0.2 s | 0.2 s | 0.1 s |
+| | v0.3.0 | v0.3.1 | v0.8.0 | v0.9.0 | v0.10.0 | v0.11.0 | v0.12.0 | v0.13.0 | v0.13.1 |
+|---|---|---|---|---|---|---|---|---|---|
+| Recall, no date | 26% slower | 26% faster | 43% faster | 42% faster | 41% faster | 44% faster | 44% faster | 40% faster | 44% faster |
+| Recall, with a date | 31% slower | 23% faster | 42% faster | 41% faster | 42% faster | 42% faster | 41% faster | 40% faster | 42% faster |
+| Reflect | 50% slower | 30% faster | 44% faster | 44% faster | 44% faster | 45% faster | 44% faster | 45% faster | 45% faster |
+| Retain | 26% faster | 29% faster | 34% faster | 33% faster | 34% faster | 30% faster | 34% faster | 37% faster | 34% faster |
+| Memory after start | 141 MB | 145 MB | 93 MB | 95 MB | 94 MB | 94 MB | 94 MB | 95 MB | 94 MB |
+| Start, database ready | 1.96 s | 1.15 s | 0.2 s | 0.2 s | 0.2 s | 0.2 s | 0.2 s | 0.1 s | 0.2 s |
 
 v0.3.1 was measured twice on one day, on two machines ([first](v1.3.3/tables.md),
 [second](v1.3.3-repeat/tables.md)); the second gave 23%, 21%, 30% and 27%. In that run Python was better in one
