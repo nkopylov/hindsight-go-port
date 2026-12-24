@@ -147,8 +147,11 @@ func (s *Service) RetainBatchAsync(ctx context.Context, req Request) (Result, er
 	e := s.Engine
 	ctx, record := metrics.WithRetain(ctx)
 	defer func() { record(ctx) }()
-	ctx, err := e.Authenticate(ctx, req.RC)
+	ctx, _, err := e.Scoped(ctx, req.RC)
 	if err != nil {
+		return Result{}, err
+	}
+	if err := s.CheckWrites(ctx, req.RC, req.BankID, req.Items, req.DocumentTags, req.Strategy); err != nil {
 		return Result{}, err
 	}
 	if _, err := banks.New(e).EnsureBankExists(ctx, req.RC, req.BankID, nil); err != nil {

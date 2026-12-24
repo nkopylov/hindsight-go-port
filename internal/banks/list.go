@@ -172,7 +172,7 @@ func listItem(r pg.Record) (ListItem, time.Time, error) {
 // ListBanks is one page of memory banks, most recently written first, with their fact counts,
 // display alias and config-overlaid disposition and mission.
 func (s *Service) ListBanks(ctx context.Context, rc *engine.RequestContext, search *string, limit, offset int) (*List, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, _, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}

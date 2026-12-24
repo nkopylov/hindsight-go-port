@@ -151,10 +151,10 @@ type Banks interface {
 
 // Deps are what a recall runs on.
 type Deps struct {
-	Static       *config.StaticConfig
-	Clock        clock.Clock
-	Authenticate func(ctx context.Context, rc *engine.RequestContext) (context.Context, error)
-	Banks        Banks
+	Static *config.StaticConfig
+	Clock  clock.Clock
+	Scoped func(ctx context.Context, rc *engine.RequestContext) (context.Context, engine.Scope, error)
+	Banks  Banks
 	// BankConfig is the bank's resolved public configuration.
 	BankConfig func(ctx context.Context, bankID string) (*pyjson.OrderedMap, error)
 	Pool       *pool.Pool
@@ -327,12 +327,13 @@ func (s *Service) Recall(ctx context.Context, req Request) (result *Result, err 
 	m := metrics.Default()
 	started := clock.MonoNow()
 	defer func() { m.RecordRecallPhase(ctx, "recall_async_body", clock.Since(started), true) }()
-	ctx, err = s.d.Authenticate(ctx, req.RC)
+	ctx, scope, err := s.d.Scoped(ctx, req.RC)
 	if err != nil {
 		return nil, err
 	}
 	m.RecordRecallPhase(ctx, "engine_auth", clock.Since(started), false)
 	req.Query = TruncateQuery(llm.SanitizeText(req.Query), s.d.Static.RecallMaxQueryTokens, s.d.Encoding)
+	req.TagGroups = scope.Narrow(req.TagGroups)
 	factTypes, err := FactTypes(req.FactTypes)
 	if err != nil {
 		return nil, err

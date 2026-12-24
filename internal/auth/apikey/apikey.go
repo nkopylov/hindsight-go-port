@@ -1,5 +1,5 @@
 // Package apikey is tenant authentication: no authentication (the default), one API key from
-// HINDSIGHT_API_TENANT_API_KEY, keys per user or Supabase tokens, selected by HINDSIGHT_API_TENANT_EXTENSION.
+// HINDSIGHT_API_TENANT_API_KEY, keys per user, Supabase tokens or keys with rights by tags, selected by HINDSIGHT_API_TENANT_EXTENSION.
 package apikey
 
 import (
@@ -31,7 +31,11 @@ func (e *LoadError) Error() string { return e.Msg }
 
 // Caller is who sent a request: the schema of their memories and, with keys per user, the user and
 // a name for the key that does not give it away.
-type Caller struct{ Schema, TenantID, KeyID string }
+type Caller struct {
+	Schema, TenantID, KeyID string
+	// Rights limit the caller to some tags; nil is no limit.
+	Rights *Rights
+}
 
 // Tenant is a schema whose background work this deployment does; ID is "" without users.
 type Tenant struct{ Schema, ID string }
@@ -124,6 +128,19 @@ func FromEnv(environ []string, schema string) (Authenticator, error) {
 			return nil, &LoadError{Msg: "Failed to instantiate extension 'SupabaseTenantExtension': " + err.Error()}
 		}
 		return s, nil
+	case KeyRightsExtension:
+		k, err := newKeyRights(cfg, schema)
+		if err != nil {
+			return nil, &LoadError{Msg: err.Error()}
+		}
+		for _, kv := range environ {
+			name, v, _ := strings.Cut(kv, "=")
+			if (name == "HINDSIGHT_API_MCP_AUTH_TOKEN" || name == envPrefix+"MCP_AUTH_DISABLED") && v != "" {
+				return nil, &LoadError{Msg: fmt.Sprintf("%s does not go with %s=%s: MCP clients would get past the rights of their keys. "+
+					"Remove the variable; MCP clients send their key.", name, envExtension, KeyRightsExtension)}
+			}
+		}
+		return k, nil
 	}
 	return nil, fmt.Errorf("unsupported configuration: %s=%s (only %s)", envExtension, ext, APIKeyExtension)
 }

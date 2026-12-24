@@ -6,15 +6,18 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/google/uuid"
 
 	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
+	"github.com/nkopylov/hindsight-go-port/internal/banks"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/db/dbtest"
@@ -24,7 +27,10 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/ids"
+	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kb"
+	knowledge "github.com/nkopylov/hindsight-go-port/internal/knowledge/service"
 	"github.com/nkopylov/hindsight-go-port/internal/metrics"
+	"github.com/nkopylov/hindsight-go-port/internal/operations"
 )
 
 const webhookTenant = "webhooks_iso_it"
@@ -63,8 +69,18 @@ func newWebhookRig(t *testing.T, url string, extraEnv ...string) *webhookRig {
 		t.Fatal(err)
 	}
 	t.Cleanup(p.Close)
-	s, err := New(Deps{Engine: engine.New(cfg, p, tenantAuth{schema: webhookTenant}, clock.Real{}), Config: cfg,
-		Metrics: metrics.New(), Started: clock.MonoNow(), Embeddings: emb})
+	var auth apikey.Authenticator = tenantAuth{schema: webhookTenant}
+	if slices.ContainsFunc(env, func(kv string) bool { return strings.HasPrefix(kv, "HINDSIGHT_API_TENANT_EXTENSION=") }) {
+		if auth, err = apikey.FromEnv(env, webhookTenant); err != nil {
+			t.Fatal(err)
+		}
+	}
+	eng := engine.New(cfg, p, auth, clock.Real{})
+	s, err := New(Deps{Engine: eng, Config: cfg, Metrics: metrics.New(), Started: clock.MonoNow(), Embeddings: emb,
+		NewKnowledge: func(b *banks.Service, _ *operations.Service) *knowledge.Service {
+			return knowledge.New(knowledge.Deps{Engine: eng, Banks: b,
+				Embedder: func() (kb.Embedder, error) { return nil, errors.New("no knowledge embedder here") }})
+		}})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -48,7 +48,7 @@ func (s *Server) registerTransfer() error {
 	}{
 		{bank + "/document-transfer/export", export, "Document export API is disabled. Set HINDSIGHT_API_ENABLE_DOCUMENT_EXPORT_API=true to enable.",
 			func(r *http.Request, b *binding.Bound, bankID string) (string, error) {
-				if err := s.requireBank(r, bankID); err != nil {
+				if err := s.requireBank(r, bankID, "export documents"); err != nil {
 					return "", err
 				}
 				return t.SubmitExportDocuments(r.Context(), RequestContext(r), bankID, documentIDs(b), flag(b, "include_observations"), flag(b, "include_knowledge_base"))
@@ -67,7 +67,7 @@ func (s *Server) registerTransfer() error {
 				if scope == (transfer.Scope{}) {
 					return "", badRequest("Nothing to export: set at least one of include_data, include_bank_config, include_history")
 				}
-				if err := s.requireBank(r, bankID); err != nil {
+				if err := s.requireBank(r, bankID, "export the bank"); err != nil {
 					return "", err
 				}
 				docs := documentIDs(b)
@@ -90,7 +90,7 @@ func (s *Server) registerTransfer() error {
 				if scope == (transfer.Scope{}) {
 					return "", badRequest("Nothing to clone: set at least one of include_data, include_bank_config, include_history")
 				}
-				if err := s.requireBank(r, bankID); err != nil {
+				if err := s.requireBank(r, bankID, "clone the bank"); err != nil {
 					return "", err
 				}
 				return t.SubmitCloneBank(r.Context(), RequestContext(r), bankID, text(b, "target_bank_id"), scope)
@@ -158,9 +158,9 @@ func documentIDs(b *binding.Bound) []string {
 	return out
 }
 
-func (s *Server) requireBank(r *http.Request, bankID string) error {
+func (s *Server) requireBank(r *http.Request, bankID, what string) error {
 	rc := RequestContext(r)
-	ctx, err := s.d.Engine.Authenticate(r.Context(), rc)
+	ctx, err := s.d.Engine.BankWide(r.Context(), rc, what)
 	if err != nil {
 		return err
 	}

@@ -176,3 +176,59 @@ func PruneRows(rows []*Row, f TagFilter) ([]*Row, error) {
 	}
 	return out, nil
 }
+
+// RowsInScope is the rows a caller limited to groups may see: the pages that satisfy them, the folders above those,
+// and the folders without any page, which are nobody's yet.
+func RowsInScope(rows []*Row, groups []tags.Group) []*Row {
+	byID := make(map[string]*Row, len(rows))
+	for _, r := range rows {
+		byID[r.ID] = r
+	}
+	up := func(r *Row, mark map[string]bool) {
+		for r != nil && !mark[r.ID] {
+			mark[r.ID] = true
+			if r.ParentID == nil {
+				return
+			}
+			r = byID[*r.ParentID]
+		}
+	}
+	holds, keep := map[string]bool{}, map[string]bool{}
+	for _, r := range rows {
+		if r.Kind == "page" {
+			up(r, holds)
+			if tags.SatisfyGroups(r.MMTags, groups) {
+				up(r, keep)
+			}
+		}
+	}
+	for _, r := range rows {
+		if !holds[r.ID] {
+			up(r, keep)
+		}
+	}
+	return slices.DeleteFunc(slices.Clone(rows), func(r *Row) bool { return !keep[r.ID] })
+}
+
+// subtree is the node with this id and everything under it, itself first; nil when there is no such node.
+func subtree(rows []*Row, id string) []*Row {
+	var out []*Row
+	children := map[string][]*Row{}
+	for _, r := range rows {
+		if r.ID == id {
+			out = append(out, r)
+		} else if r.ParentID != nil {
+			children[*r.ParentID] = append(children[*r.ParentID], r)
+		}
+	}
+	seen := map[string]bool{id: true}
+	for i := 0; i < len(out); i++ {
+		for _, r := range children[out[i].ID] {
+			if !seen[r.ID] {
+				seen[r.ID] = true
+				out = append(out, r)
+			}
+		}
+	}
+	return out
+}

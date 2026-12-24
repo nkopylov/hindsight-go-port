@@ -78,7 +78,7 @@ func ConfigFromOverrides(overrides *pyjson.OrderedMap) (*binding.Model, error) {
 // Export is a bank's stored config overrides, mental models (pages left out) and directives as a
 // manifest, in the response's field order; 404 for a bank that does not exist.
 func (s *Service) Export(ctx context.Context, rc *engine.RequestContext, bankID string) (*pyjson.OrderedMap, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, err := s.e.BankWide(ctx, rc, "export the bank template")
 	if err != nil {
 		return nil, err
 	}

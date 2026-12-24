@@ -61,7 +61,7 @@ func New(e *engine.Engine, emb *embeddings.Client, rec *llmtrace.Recorder, bs *b
 	}
 	store := pg.New(e.Names)
 	svc := pipeline.New(pipeline.Deps{
-		Static: st, Clock: e.Clock, Authenticate: e.Authenticate, Banks: bs,
+		Static: st, Clock: e.Clock, Scoped: e.Scoped, Banks: bs,
 		BankConfig: func(ctx context.Context, bankID string) (*pyjson.OrderedMap, error) {
 			return e.Resolver.BankConfig(ctx, bankID, true)
 		},

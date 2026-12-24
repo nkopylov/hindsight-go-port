@@ -219,7 +219,7 @@ func newHarness(t *testing.T, ctx context.Context, dsn string, environ []string,
 	store := pgstore.New(e.Names)
 	b := banks.New(e)
 	svc := pipeline.New(pipeline.Deps{
-		Static: st, Clock: e.Clock, Authenticate: e.Authenticate, Banks: b,
+		Static: st, Clock: e.Clock, Scoped: e.Scoped, Banks: b,
 		BankConfig: func(ctx context.Context, bankID string) (*pyjson.OrderedMap, error) {
 			return e.Resolver.BankConfig(ctx, bankID, true)
 		},

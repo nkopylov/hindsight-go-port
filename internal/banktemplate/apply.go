@@ -87,7 +87,7 @@ func (s *Service) listDirectives(ctx context.Context, rc *engine.RequestContext,
 func (s *Service) Apply(ctx context.Context, rc *engine.RequestContext, bankID string, m *Manifest) (*ImportResult, error) {
 	updates := m.ConfigUpdates()
 	hasUpdates := updates != nil && updates.Len() > 0
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, err := s.e.BankWide(ctx, rc, "import a bank template")
 	if err != nil {
 		return nil, err
 	}

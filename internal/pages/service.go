@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -130,7 +131,7 @@ func isPageNameConflict(err error) bool {
 
 // CreateFolder creates a folder under parentID (nil: the root), creating the bank when missing.
 func (s *Service) CreateFolder(ctx context.Context, rc *engine.RequestContext, bankID, name string, parentID *string) (*Row, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
@@ -138,6 +139,9 @@ func (s *Service) CreateFolder(ctx context.Context, rc *engine.RequestContext, b
 	var row *Row
 	err = s.banks.WriteInBank(ctx, rc, bankID, func(ctx context.Context, c *tx.Conn) error {
 		if err := s.lockBank(ctx, c, bankID); err != nil {
+			return err
+		}
+		if err := s.checkNodes(ctx, c, scope, bankID, []string{deref(parentID)}, nil); err != nil {
 			return err
 		}
 		if err := s.assertFolderParent(ctx, c, bankID, parentID); err != nil {
@@ -168,8 +172,11 @@ type CreatePageInput struct {
 // CreatePage creates a page and its backing mental model in one transaction; nil when a page of
 // that name already sits in the folder.
 func (s *Service) CreatePage(ctx context.Context, rc *engine.RequestContext, bankID string, in CreatePageInput) (*Row, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
+		return nil, err
+	}
+	if err := mentalmodels.CheckNewTags(scope, in.Tags, "a page"); err != nil {
 		return nil, err
 	}
 	mmID := "mm-" + ids.NewHex()
@@ -206,10 +213,16 @@ func (s *Service) CreatePage(ctx context.Context, rc *engine.RequestContext, ban
 	if err != nil {
 		return nil, err
 	}
+	if trigger, err = mentalmodels.ScopeTrigger(trigger, scope.Read); err != nil {
+		return nil, err
+	}
 	pageID := "kp-" + ids.NewHex()
 	var row *Row
 	err = s.banks.WriteInBank(ctx, rc, bankID, func(ctx context.Context, c *tx.Conn) error {
 		if err := s.lockBank(ctx, c, bankID); err != nil {
+			return err
+		}
+		if err := s.checkNodes(ctx, c, scope, bankID, []string{deref(in.ParentID)}, nil); err != nil {
 			return err
 		}
 		if err := s.assertFolderParent(ctx, c, bankID, in.ParentID); err != nil {
@@ -245,10 +258,74 @@ func (s *Service) readFilter(ctx context.Context, bankID string, f TagFilter) (T
 	return f, err
 }
 
+// allRows is every folder and page of the bank, unsorted.
+func (s *Service) allRows(ctx context.Context, c *tx.Conn, bankID string) ([]*Row, error) {
+	q, err := c.Query(ctx, `
+                SELECT `+kpPageSelect+`
+                FROM `+s.join(ctx)+`
+                WHERE kp.bank_id = $1
+                `, bankID)
+	if err != nil {
+		return nil, err
+	}
+	var rows []*Row
+	for q.Next() {
+		r := &Row{}
+		if err := q.Scan(joinedDest(r)...); err != nil {
+			q.Close()
+			return nil, err
+		}
+		rows = append(rows, r)
+	}
+	q.Close()
+	if err := q.Err(); err != nil {
+		return nil, err
+	}
+	return rows, nil
+}
+
+// checkNodes refuses a write that names a node a limited caller does not see (404), or that changes a page they may
+// not write, itself or under a changed folder (403). An empty id is the tree's root.
+func (s *Service) checkNodes(ctx context.Context, c *tx.Conn, scope engine.Scope, bankID string, named, changed []string) error {
+	if !scope.Limited() {
+		return nil
+	}
+	rows, err := s.allRows(ctx, c, bankID)
+	if err != nil {
+		return err
+	}
+	seen := RowsInScope(rows, scope.Read)
+	for _, id := range named {
+		if id != "" && !slices.ContainsFunc(seen, func(r *Row) bool { return r.ID == id }) {
+			return &engine.ErrValidation{Status: 404, Reason: fmt.Sprintf("Page node '%s' not found", id)}
+		}
+	}
+	for _, id := range changed {
+		if id == "" {
+			continue
+		}
+		for _, r := range subtree(rows, id) {
+			if r.Kind == "page" {
+				if err := scope.CheckWrite(r.MMTags, "page '"+name(r)+"'"); err != nil {
+					return err
+				}
+			}
+		}
+	}
+	return nil
+}
+
+func deref(s *string) string {
+	if s == nil {
+		return ""
+	}
+	return *s
+}
+
 // List is every folder and page of the bank, sorted for the tree and pruned to the filter; with
 // staleness each page carries IsStale.
 func (s *Service) List(ctx context.Context, rc *engine.RequestContext, bankID string, withStaleness bool, f TagFilter) ([]*Row, map[string]bool, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -260,25 +337,8 @@ func (s *Service) List(ctx context.Context, rc *engine.RequestContext, bankID st
 		return nil, nil, err
 	}
 	defer c.Release()
-	q, err := c.Query(ctx, `
-                SELECT `+kpPageSelect+`
-                FROM `+s.join(ctx)+`
-                WHERE kp.bank_id = $1
-                `, bankID)
+	rows, err := s.allRows(ctx, c.Conn, bankID)
 	if err != nil {
-		return nil, nil, err
-	}
-	var rows []*Row
-	for q.Next() {
-		r := &Row{}
-		if err := q.Scan(joinedDest(r)...); err != nil {
-			q.Close()
-			return nil, nil, err
-		}
-		rows = append(rows, r)
-	}
-	q.Close()
-	if err := q.Err(); err != nil {
 		return nil, nil, err
 	}
 	SortRows(rows)
@@ -286,6 +346,9 @@ func (s *Service) List(ctx context.Context, rc *engine.RequestContext, bankID st
 		if rows, err = PruneRows(rows, f); err != nil {
 			return nil, nil, err
 		}
+	}
+	if scope.Limited() {
+		rows = RowsInScope(rows, scope.Read)
 	}
 	if !withStaleness {
 		return rows, nil, nil
@@ -314,7 +377,7 @@ func (s *Service) List(ctx context.Context, rc *engine.RequestContext, bankID st
 
 // Get is a page node with its mental model's content; nil when the bank has no such page.
 func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, pageID string) (*Row, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
@@ -334,6 +397,9 @@ func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, pa
 	}
 	if err != nil {
 		return nil, err
+	}
+	if !scope.Reads(r.MMTags) {
+		return nil, nil
 	}
 	return r, nil
 }
@@ -362,13 +428,14 @@ func (s *Service) hybridSearch(ctx context.Context, rc *engine.RequestContext, b
 	if err := CheckMinScores(ms); err != nil {
 		return nil, err
 	}
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
 	if f, err = s.readFilter(ctx, bankID, f); err != nil {
 		return nil, err
 	}
+	f.Groups = scope.Narrow(f.Groups)
 	if query = pyfmt.Strip(query); query == "" {
 		return []Hit{}, nil
 	}
@@ -428,7 +495,7 @@ type UpdateInput struct {
 // Update renames, moves and/or edits a page's options in one transaction; nil when the node is
 // missing, or page options were given for a folder.
 func (s *Service) Update(ctx context.Context, rc *engine.RequestContext, bankID, nodeID string, in UpdateInput) (*Row, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
@@ -444,6 +511,13 @@ func (s *Service) Update(ctx context.Context, rc *engine.RequestContext, bankID,
 		return nil, err
 	}
 	defer c.Release()
+	parent := ""
+	if in.Move {
+		parent = deref(in.ParentID)
+	}
+	if err := s.checkNodes(ctx, c.Conn, scope, bankID, []string{nodeID, parent}, []string{nodeID, parent}); err != nil {
+		return nil, err
+	}
 	kp := s.table(ctx, "knowledge_pages")
 	var out *Row
 	targetName := in.Name
@@ -575,7 +649,7 @@ func (s *Service) checkCycle(ctx context.Context, c *tx.Conn, bankID, nodeID, ne
 // Delete removes a node, its subtree and every backing mental model in it; false when the bank
 // has no such node.
 func (s *Service) Delete(ctx context.Context, rc *engine.RequestContext, bankID, nodeID string) (bool, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return false, err
 	}
@@ -589,6 +663,25 @@ func (s *Service) Delete(ctx context.Context, rc *engine.RequestContext, bankID,
 	err = c.Transaction(ctx, func(ctx context.Context) error {
 		if err := s.lockBank(ctx, c.Conn, bankID); err != nil {
 			return err
+		}
+		if scope.Limited() {
+			rows, err := s.allRows(ctx, c.Conn, bankID)
+			if err != nil {
+				return err
+			}
+			seen := RowsInScope(rows, scope.Read)
+			under := subtree(rows, nodeID)
+			if len(under) == 0 || !slices.Contains(seen, under[0]) {
+				return nil
+			}
+			if err := s.checkNodes(ctx, c.Conn, scope, bankID, nil, []string{nodeID}); err != nil {
+				return err
+			}
+			for _, r := range under {
+				if !slices.Contains(seen, r) {
+					return &engine.ErrValidation{Status: 403, Reason: fmt.Sprintf("Page node '%s' holds pages outside your tag scope", nodeID)}
+				}
+			}
 		}
 		type node struct {
 			id, mmID string
@@ -666,7 +759,7 @@ type ExportPage struct {
 
 // Export gathers every node and, per page, its content and refresh history.
 func (s *Service) Export(ctx context.Context, rc *engine.RequestContext, bankID string) ([]*Row, []ExportPage, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, _, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, nil, err
 	}

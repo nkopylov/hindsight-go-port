@@ -642,6 +642,38 @@ A user can have several keys.
 - The server creates the schemas at its start, or at a user's first request with
   `HINDSIGHT_API_RUN_MIGRATIONS_ON_STARTUP=false`. `hindsight-admin run-db-migration` does all of them at once.
 
+### Rights by tags
+
+People can also share one bank, where each key reads and writes only some tags. For example, everybody has notes of their own
+and all read the team's rules:
+
+```sh
+HINDSIGHT_API_TENANT_EXTENSION=hindsight_go_port:KeyRights
+HINDSIGHT_API_TENANT_KEYS='[
+  {"key": "admin-key"},
+  {"key": "dan-key",  "read": ["user:dan", "kind:rule"],  "write": ["user:dan"]},
+  {"key": "kate-key", "read": ["user:kate", "kind:rule"], "write": ["user:kate", "kind:rule"]}
+]'
+```
+
+A key without `read` and `write` has no limits. Keep one for the administrator. A limited key works like this:
+
+- **It reads** what carries at least one of its `read` tags: memories, documents, entities, mental models, pages and directives,
+  in lists, recall and reflect alike. Everything else looks as if it did not exist.
+- **It writes** an item only when every tag of the item matches `write`, where `topic:*` stands for all tags that begin with
+  `topic:`. `"write": []` makes the key read-only.
+- **Items without tags are not visible to it**, and it cannot write them, so every item it stores needs a tag. Directives
+  without tags still apply to everybody.
+- **The whole bank is closed to it:** statistics, the lists of operations, the audit log and the log of model requests, webhooks,
+  aliases, configuration changes, export, import, clone, clearing and deleting. The answer is 403. It still sees the bank's name and
+  configuration, and the names of all banks.
+- **Knowledge banks and coding-agent sessions are closed to it** too.
+
+The rights are the same in every bank, over HTTP and MCP. To change them, change the setting and restart.
+
+This setting belongs to the port. Hindsight has the same rules, but a server there needs a Python class of its own for them. If you go
+back to Hindsight with this setting, it does not start, so nobody gets in without limits by accident.
+
 ### Sign in with Supabase
 
 From v0.11.0 on. If your application already has users in [Supabase](https://supabase.com) Auth, they can use Hindsight with the token they

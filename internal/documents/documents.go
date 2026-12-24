@@ -54,7 +54,7 @@ type Document struct {
 
 // Get is the bank's document, or nil when there is none.
 func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, documentID string) (*Document, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
@@ -64,7 +64,7 @@ func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, do
 	}
 	defer c.Release()
 	r, err := s.store.GetDocumentWithCounts(ctx, c.Conn, bankID, documentID)
-	if err != nil || r == nil {
+	if err != nil || r == nil || !scope.Reads(stringList(r.Get("tags"))) {
 		return nil, err
 	}
 	rp, err := retainParams(r.Get("retain_params"))
@@ -130,7 +130,7 @@ type List struct {
 
 // List is a page of the bank's documents, most recently written first.
 func (s *Service) List(ctx context.Context, rc *engine.RequestContext, q ListQuery) (*List, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
@@ -143,6 +143,7 @@ func (s *Service) List(ctx context.Context, rc *engine.RequestContext, q ListQue
 			return nil, asEngineError(err)
 		}
 	}
+	groups = scope.Narrow(groups)
 	if err := pg.ValidateTimeWindow(q.TimeField, q.Start, q.End, pg.DocumentTimeFields); err != nil {
 		return nil, asEngineError(err)
 	}
@@ -233,7 +234,7 @@ type Chunks struct {
 
 // ListChunks is a page of the document's chunks, or nil when the bank has no such document.
 func (s *Service) ListChunks(ctx context.Context, rc *engine.RequestContext, bankID, documentID string, limit int64, offset *big.Int) (*Chunks, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
@@ -242,6 +243,9 @@ func (s *Service) ListChunks(ctx context.Context, rc *engine.RequestContext, ban
 		return nil, err
 	}
 	defer c.Release()
+	if ok, err := s.store.DocumentInScope(ctx, c.Conn, bankID, documentID, scope.Read); err != nil || !ok {
+		return nil, err
+	}
 	off, huge := int64(0), false
 	if offset != nil && offset.IsInt64() {
 		off = offset.Int64()
@@ -262,7 +266,7 @@ func (s *Service) ListChunks(ctx context.Context, rc *engine.RequestContext, ban
 // GetChunk is the chunk with this id in any bank, or nil. On Postgres the id is looked up as
 // given: the row names its bank.
 func (s *Service) GetChunk(ctx context.Context, rc *engine.RequestContext, chunkID string) (*Chunk, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
@@ -276,6 +280,9 @@ func (s *Service) GetChunk(ctx context.Context, rc *engine.RequestContext, chunk
 		return nil, err
 	}
 	ch := chunkOf(*r)
+	if ok, err := s.store.DocumentInScope(ctx, c.Conn, ch.BankID, ch.DocumentID, scope.Read); err != nil || !ok {
+		return nil, err
+	}
 	return &ch, nil
 }
 

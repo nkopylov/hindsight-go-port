@@ -72,7 +72,7 @@ type Alias struct {
 // ResolveAlias is the canonical bank id for bankID: a real bank's own id always wins, an alias
 // maps to its bank (misses are cached too), anything else comes back unchanged.
 func (s *Service) ResolveAlias(ctx context.Context, rc *engine.RequestContext, bankID string) (string, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, _, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return "", err
 	}
@@ -123,7 +123,7 @@ func (s *Service) KindCached(ctx context.Context, bankID string) (*string, error
 
 // RefuseKnowledgeBank is the 400 for a knowledge bank reached through a memory-bank route.
 func (s *Service) RefuseKnowledgeBank(ctx context.Context, rc *engine.RequestContext, bankID string) error {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, _, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return err
 	}
@@ -136,7 +136,7 @@ func (s *Service) RefuseKnowledgeBank(ctx context.Context, rc *engine.RequestCon
 
 // ListAliases is every alias of the bank, the primary one first, then oldest first.
 func (s *Service) ListAliases(ctx context.Context, rc *engine.RequestContext, bankID string) ([]Alias, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, _, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
@@ -168,7 +168,7 @@ func (s *Service) ListAliases(ctx context.Context, rc *engine.RequestContext, ba
 // CreateAlias points alias at the bank: 400 for an id that cannot be created or for the bank's
 // own id, 409 when a bank or another alias already holds the name.
 func (s *Service) CreateAlias(ctx context.Context, rc *engine.RequestContext, bankID, alias string, primary bool) error {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, err := s.e.BankWide(ctx, rc, "change the bank's aliases")
 	if err != nil {
 		return err
 	}
@@ -210,7 +210,7 @@ func (s *Service) CreateAlias(ctx context.Context, rc *engine.RequestContext, ba
 // SetAliasPrimary shows alias in place of the bank id, or stops showing it; false when the bank
 // has no such alias.
 func (s *Service) SetAliasPrimary(ctx context.Context, rc *engine.RequestContext, bankID, alias string, primary bool) (bool, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, err := s.e.BankWide(ctx, rc, "change the bank's aliases")
 	if err != nil {
 		return false, err
 	}
@@ -251,7 +251,7 @@ func (s *Service) setPrimary(ctx context.Context, bankID, alias string, primary 
 
 // DeleteAlias detaches alias from the bank; false when it was not one of the bank's aliases.
 func (s *Service) DeleteAlias(ctx context.Context, rc *engine.RequestContext, bankID, alias string) (bool, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, err := s.e.BankWide(ctx, rc, "change the bank's aliases")
 	if err != nil {
 		return false, err
 	}

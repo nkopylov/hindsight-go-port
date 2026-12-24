@@ -44,7 +44,7 @@ func AsEngineError(err error) error {
 // List is a page of the bank's memories, most recently mentioned first unless a time window
 // picks another axis.
 func (s *Service) List(ctx context.Context, rc *engine.RequestContext, q pg.MemoryListQuery) (*pg.MemoryList, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
@@ -64,6 +64,7 @@ func (s *Service) List(ctx context.Context, rc *engine.RequestContext, q pg.Memo
 		return nil, err
 	}
 	defer c.Release()
+	q.Groups = scope.Narrow(q.Groups)
 	page, err := s.store.ListMemoryUnits(ctx, c.Conn, q)
 	if err != nil {
 		return nil, AsEngineError(err)
@@ -78,7 +79,7 @@ func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, me
 	if !ok {
 		return nil, &engine.ErrValue{Msg: fmt.Sprintf("Invalid memory_id: '%s' is not a valid UUID", memoryID)}
 	}
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
@@ -87,7 +88,28 @@ func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, me
 		return nil, err
 	}
 	defer c.Release()
-	return s.store.GetMemoryUnit(ctx, c.Conn, bankID, id.String())
+	u, err := s.store.GetMemoryUnit(ctx, c.Conn, bankID, id.String())
+	if err != nil || !visible(u, scope) {
+		return nil, err
+	}
+	return u, nil
+}
+
+// visible is whether there is a unit u and the caller may see it: one outside the key's tags reads as missing.
+func visible(u *pyjson.OrderedMap, scope engine.Scope) bool {
+	if u == nil || !scope.Limited() {
+		return u != nil
+	}
+	v, _ := u.Get("tags")
+	t, ok := v.([]string)
+	if list, isAny := v.([]any); isAny {
+		ok = true
+		for _, x := range list {
+			tag, _ := x.(string)
+			t = append(t, tag)
+		}
+	}
+	return ok && scope.Reads(t)
 }
 
 // Lookup is GetMany's answer: each found unit keyed by its id, and the ids not returned.
@@ -111,7 +133,7 @@ func (s *Service) GetMany(ctx context.Context, rc *engine.RequestContext, bankID
 			unitIDs = append(unitIDs, id.String())
 		}
 	}
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
@@ -129,7 +151,7 @@ func (s *Service) GetMany(ctx context.Context, rc *engine.RequestContext, bankID
 		if err != nil {
 			return nil, err
 		}
-		if u == nil {
+		if !visible(u, scope) {
 			out.Missing = append(out.Missing, id)
 		} else {
 			out.Items.Set(id, u)

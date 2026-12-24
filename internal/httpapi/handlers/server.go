@@ -188,7 +188,7 @@ func withRequestContext(next http.Handler) http.Handler {
 func withCaller(e *engine.Engine) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if ctx, err := e.Authenticate(r.Context(), RequestContext(r)); err == nil {
+			if ctx, _, err := e.Scoped(r.Context(), RequestContext(r)); err == nil {
 				r = middleware.WithCaller(ctx, r)
 			}
 			next.ServeHTTP(w, r)

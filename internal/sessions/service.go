@@ -512,7 +512,7 @@ type appended struct {
 
 // Append is append: store the new messages as turns, follow them with the watcher, hand back thoughts.
 func (s *Service) Append(ctx context.Context, rc *engine.RequestContext, bankID, sessionID string, req AppendRequest) (*AppendResult, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, err := s.e.BankWide(ctx, rc, "use sessions")
 	if err != nil {
 		return nil, err
 	}

@@ -244,3 +244,27 @@ func isMapLabelEntity(lower, prefix string, fields []Field) bool {
 	}
 	return false
 }
+
+// TagCandidates is every tag the label groups with tag: true could add to a fact; a group with an open vocabulary
+// is "key:*", which only a caller who may write "key:*" passes.
+func TagCandidates(raw any) ([]string, error) {
+	cfg, err := Parse(raw)
+	if err != nil || cfg == nil {
+		return nil, err
+	}
+	var out []string
+	for _, g := range cfg.Attributes {
+		switch {
+		case !g.Tag || g.Key == "":
+		case g.Type == "text" || g.Type == "multi-text" || g.Type == "map":
+			out = append(out, g.Key+":*")
+		default:
+			for _, v := range g.Values {
+				if v != "" {
+					out = append(out, g.Key+":"+v)
+				}
+			}
+		}
+	}
+	return out, nil
+}

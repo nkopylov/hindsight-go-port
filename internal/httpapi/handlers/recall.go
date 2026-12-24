@@ -80,7 +80,7 @@ func (s *Server) recallPipeline() (*pipeline.Service, error) {
 	}
 	store := pg.New(e.Names)
 	s.recallSvc = pipeline.New(pipeline.Deps{
-		Static: st, Clock: e.Clock, Authenticate: e.Authenticate, Banks: s.banks,
+		Static: st, Clock: e.Clock, Scoped: e.Scoped, Banks: s.banks,
 		BankConfig: func(ctx context.Context, bankID string) (*pyjson.OrderedMap, error) {
 			return e.Resolver.BankConfig(ctx, bankID, true)
 		},

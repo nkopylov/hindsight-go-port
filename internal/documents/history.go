@@ -45,7 +45,7 @@ type History struct {
 
 // History reads the document's events back out of the bank's operations.
 func (s *Service) History(ctx context.Context, rc *engine.RequestContext, bankID, documentID string, limit int64, offset *big.Int) (*History, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
@@ -54,6 +54,11 @@ func (s *Service) History(ctx context.Context, rc *engine.RequestContext, bankID
 		return nil, err
 	}
 	defer c.Release()
+	if ok, err := s.store.DocumentInScope(ctx, c.Conn, bankID, documentID, scope.Read); err != nil {
+		return nil, err
+	} else if !ok {
+		return nil, &engine.ErrValidation{Status: 404, Reason: "Document not found"}
+	}
 	table := s.e.Names.Table(ctx, "async_operations")
 	match := "result_metadata->'document_events' @> $2::jsonb"
 	needle, err := pyjson.Dumps([]any{omap("document_id", documentID)}, pyjson.Options{})

@@ -43,7 +43,7 @@ func (b *EngineBackend) AuthenticateMCP(ctx context.Context, token *string) (str
 	if b.MCPAuthDisabled {
 		return b.Engine.Config.Static.DatabaseSchema, nil
 	}
-	ctx, err := b.Engine.Authenticate(ctx, &engine.RequestContext{APIKey: token})
+	ctx, _, err := b.Engine.Scoped(ctx, &engine.RequestContext{APIKey: token})
 	if err != nil {
 		return "", err
 	}

@@ -63,7 +63,7 @@ func BucketTimes(p Period, now time.Time) []time.Time {
 // MemoriesTimeseries buckets the bank's memories over the period by timeField (unknown values are
 // created_at). The window and the buckets come from one clock reading.
 func (s *Service) MemoriesTimeseries(ctx context.Context, rc *engine.RequestContext, bankID, period, timeField string) (*Timeseries, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
@@ -85,7 +85,7 @@ func (s *Service) MemoriesTimeseries(ctx context.Context, rc *engine.RequestCont
 	since := now.Add(-p.Step * time.Duration(p.Count))
 	var rows []pg.TimeseriesRow
 	if err := s.withConn(ctx, func(c *tx.Conn) error {
-		rows, err = s.store.MemoriesTimeseries(ctx, c, bankID, timeField, p.Trunc, since, nil)
+		rows, err = s.store.MemoriesTimeseries(ctx, c, bankID, timeField, p.Trunc, since, scope.Read)
 		return err
 	}); err != nil {
 		return nil, err

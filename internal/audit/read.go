@@ -70,7 +70,7 @@ func (r *Reader) withConn(ctx context.Context, fn func(*tx.Conn) error) error {
 }
 
 func (r *Reader) requireBank(ctx context.Context, rc *engine.RequestContext, bankID string) (context.Context, error) {
-	ctx, err := r.e.Authenticate(ctx, rc)
+	ctx, err := r.e.BankWide(ctx, rc, "read the bank's audit log")
 	if err != nil {
 		return ctx, err
 	}

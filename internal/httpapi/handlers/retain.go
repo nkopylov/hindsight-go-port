@@ -158,16 +158,6 @@ func (rr *retainer) retain(w http.ResponseWriter, r *http.Request, b *binding.Bo
 		}
 		arriving[at].Attachments = append(arriving[at].Attachments, contents[i].Attachments...)
 	}
-	if len(arriving) > 0 {
-		if err = rr.rt.RequireVision(); err == nil {
-			err = rr.s.attachments().Store(ctx, rc, bankID, arriving)
-		}
-		if err != nil {
-			rr.writeError(w, err)
-			return
-		}
-	}
-
 	var groups []*strategyGroup
 	for i, it := range items {
 		var strategy *string
@@ -240,6 +230,27 @@ func (rr *retainer) retain(w http.ResponseWriter, r *http.Request, b *binding.Bo
 	if l, ok := field(m, "document_tags").([]any); ok {
 		docTags = stringList(l)
 	}
+	// Before the attachments are stored, so that a refused retain leaves nothing behind.
+	for _, g := range groups {
+		strategy := ""
+		if g.strategy != nil {
+			strategy = *g.strategy
+		}
+		if err := rr.svc.CheckWrites(ctx, rc, bankID, g.items, docTags, strategy); err != nil {
+			rr.writeError(w, err)
+			return
+		}
+	}
+	if len(arriving) > 0 {
+		if err = rr.rt.RequireVision(); err == nil {
+			err = rr.s.attachments().Store(ctx, rc, bankID, arriving)
+		}
+		if err != nil {
+			rr.writeError(w, err)
+			return
+		}
+	}
+
 	if async, _ := field(m, "async_").(bool); async {
 		opID, _ := field(m, "operation_id").(string)
 		if opID != "" && len(groups) != 1 {

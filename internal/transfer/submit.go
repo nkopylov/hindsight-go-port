@@ -43,7 +43,7 @@ func (s *Service) SubmitExportDocuments(ctx context.Context, rc *engine.RequestC
 	if (observations || knowledge) && len(docs) > 0 {
 		return "", errWholeBankOnly()
 	}
-	ctx, err := s.Engine.Authenticate(ctx, rc)
+	ctx, err := s.Engine.BankWide(ctx, rc, "export documents")
 	if err != nil {
 		return "", err
 	}
@@ -60,7 +60,7 @@ func (s *Service) SubmitExportDocuments(ctx context.Context, rc *engine.RequestC
 
 // SubmitExportBank queues an export of the bank.
 func (s *Service) SubmitExportBank(ctx context.Context, rc *engine.RequestContext, bankID string, scope Scope) (string, error) {
-	ctx, err := s.Engine.Authenticate(ctx, rc)
+	ctx, err := s.Engine.BankWide(ctx, rc, "export the bank")
 	if err != nil {
 		return "", err
 	}
@@ -70,7 +70,7 @@ func (s *Service) SubmitExportBank(ctx context.Context, rc *engine.RequestContex
 // SubmitImportDocuments checks an uploaded archive, stores it and queues its import into the
 // bank, which is created when it is missing.
 func (s *Service) SubmitImportDocuments(ctx context.Context, rc *engine.RequestContext, bankID string, data []byte, onConflict string) (string, error) {
-	ctx, err := s.Engine.Authenticate(ctx, rc)
+	ctx, err := s.Engine.BankWide(ctx, rc, "import documents")
 	if err != nil {
 		return "", err
 	}
@@ -118,7 +118,7 @@ func (s *Service) SubmitImportBank(ctx context.Context, rc *engine.RequestContex
 	if err := scope.check(); err != nil {
 		return "", err
 	}
-	ctx, err := s.Engine.Authenticate(ctx, rc)
+	ctx, err := s.Engine.BankWide(ctx, rc, "import into the bank")
 	if err != nil {
 		return "", err
 	}
@@ -151,7 +151,7 @@ func (s *Service) SubmitCloneBank(ctx context.Context, rc *engine.RequestContext
 	if err := banks.ValidateNewBankID(target); err != nil {
 		return "", err
 	}
-	ctx, err := s.Engine.Authenticate(ctx, rc)
+	ctx, err := s.Engine.BankWide(ctx, rc, "clone the bank")
 	if err != nil {
 		return "", err
 	}

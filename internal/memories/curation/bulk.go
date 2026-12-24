@@ -50,7 +50,7 @@ func (s *Service) InvalidateMany(ctx context.Context, rc *engine.RequestContext,
 	if len(ids) > MaxInvalidateIDs {
 		return nil, valueError("At most %d memory_ids per request.", MaxInvalidateIDs)
 	}
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
@@ -81,9 +81,10 @@ func (s *Service) InvalidateMany(ctx context.Context, rc *engine.RequestContext,
 		var toMove []uuid.UUID
 		for _, id := range ids {
 			var factType string
+			var tags []string
 			var doc *string
 			if i, ok := live[id]; ok {
-				factType, doc = rows[i].FactType, rows[i].DocumentID
+				factType, doc, tags = rows[i].FactType, rows[i].DocumentID, rows[i].Tags
 			} else {
 				a, err := s.store.GetArchivedMemory(ctx, c.Conn, bankID, id)
 				if err != nil {
@@ -93,7 +94,14 @@ func (s *Service) InvalidateMany(ctx context.Context, rc *engine.RequestContext,
 					status[id] = StatusNotFound
 					continue
 				}
-				factType = a.FactType
+				factType, tags = a.FactType, a.Tags
+			}
+			if !scope.Reads(tags) {
+				status[id] = StatusNotFound
+				continue
+			}
+			if err := scope.CheckWrite(tags, "memory '"+id+"'"); err != nil {
+				return err
 			}
 			_, isLive := live[id]
 			switch {

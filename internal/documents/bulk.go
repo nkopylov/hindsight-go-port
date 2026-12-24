@@ -84,7 +84,7 @@ func (s *Service) selectForDelete(ctx context.Context, bankID string, sel pg.Doc
 
 // PreviewDelete is what DeleteMany would remove for sel, read in the same batches and written nowhere.
 func (s *Service) PreviewDelete(ctx context.Context, rc *engine.RequestContext, bankID string, sel pg.DocumentSelector) (DeleteCounts, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, err := s.e.BankWide(ctx, rc, "bulk delete documents")
 	if err != nil {
 		return DeleteCounts{}, err
 	}
@@ -120,7 +120,7 @@ func (s *Service) PreviewDelete(ctx context.Context, rc *engine.RequestContext, 
 
 // SubmitDelete queues one delete_documents operation for sel; the worker resolves the selection.
 func (s *Service) SubmitDelete(ctx context.Context, rc *engine.RequestContext, bankID string, sel pg.DocumentSelector) (*submit.Result, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, err := s.e.BankWide(ctx, rc, "bulk delete documents")
 	if err != nil {
 		return nil, err
 	}

@@ -94,7 +94,7 @@ func New(e *engine.Engine, b *banks.Service) *Service { return &Service{e: e, ba
 // Preview authenticates, 404s a bank that does not exist, resolves the configuration the
 // operation runs under and renders it. strategy is nil or the request's strategy.
 func (s *Service) Preview(ctx context.Context, rc *engine.RequestContext, bankID, operation string, strategy *string) (*Preview, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, _, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}

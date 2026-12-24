@@ -14,6 +14,9 @@ import (
 // its last retain, extracting again although the text has not changed; nil when there is no such
 // document or it keeps no text.
 func (s *Service) ReprocessDocument(ctx context.Context, rc *engine.RequestContext, docs *documents.Service, bankID, documentID string) (*AsyncResult, error) {
+	if err := docs.CheckWrite(ctx, rc, bankID, documentID); err != nil {
+		return nil, err
+	}
 	doc, err := docs.Get(ctx, rc, bankID, documentID)
 	if err != nil || doc == nil || doc.OriginalText == nil || *doc.OriginalText == "" {
 		return nil, err

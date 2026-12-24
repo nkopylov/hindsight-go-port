@@ -89,7 +89,7 @@ func consolidationOf(e *Env) (*consolidationDeps, error) {
 	store := pg.New(eng.Names)
 	bs := banks.New(eng)
 	svc := pipeline.New(pipeline.Deps{
-		Static: st, Clock: eng.Clock, Authenticate: eng.Authenticate, Banks: bs,
+		Static: st, Clock: eng.Clock, Scoped: eng.Scoped, Banks: bs,
 		BankConfig: func(ctx context.Context, bankID string) (*pyjson.OrderedMap, error) {
 			return eng.Resolver.BankConfig(ctx, bankID, true)
 		},

@@ -69,8 +69,9 @@ behaviour inside and takes the same settings.
 
 ## 0.12.0: rights by tags (in progress)
 
-- [ ] Keys that see and write only some tags of a bank, for people who share one. Hindsight has the checks for this but no
-      ready extension, so the setting will be the port's own.
+- [x] Keys that see and write only some tags of a bank, for people who share one
+      ([how](docs/getting-started.md#rights-by-tags)). Hindsight has the checks for this but no ready extension, so the setting
+      is the port's own.
 
 ## When someone asks
 

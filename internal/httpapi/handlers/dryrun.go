@@ -6,12 +6,14 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/attachments"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/entitylabels"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apiresp"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/binding"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/errmap"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
+	"github.com/nkopylov/hindsight-go-port/internal/retain/entry"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/extract"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/runtime"
 )
@@ -95,7 +97,7 @@ func (rr *retainer) dryRun(w http.ResponseWriter, r *http.Request, b *binding.Bo
 		}
 	}
 	e := rr.s.d.Engine
-	ctx, err := e.Authenticate(r.Context(), RequestContext(r))
+	ctx, scope, err := e.Scoped(r.Context(), RequestContext(r))
 	if err != nil {
 		fail(err)
 		return
@@ -143,6 +145,14 @@ func (rr *retainer) dryRun(w http.ResponseWriter, r *http.Request, b *binding.Bo
 			return v
 		}
 		return res.Get(name)
+	}
+	labels, err := entitylabels.TagCandidates(get("entity_labels"))
+	if err == nil {
+		err = entry.CheckLabelTags(scope, labels, strategy)
+	}
+	if err != nil {
+		fail(err)
+		return
 	}
 	xs, err := extract.SettingsFrom(res.Static, get)
 	if err != nil {

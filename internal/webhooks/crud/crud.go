@@ -109,7 +109,7 @@ func scanWebhook(row pgx.Row) (*Webhook, error) {
 // Create inserts the webhook under a fresh id, creating the bank in the same transaction when it
 // is missing (the default template is applied after the commit).
 func (s *Service) Create(ctx context.Context, rc *engine.RequestContext, bankID string, in Create) (*Webhook, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, err := s.e.BankWide(ctx, rc, "change the bank's webhooks")
 	if err != nil {
 		return nil, err
 	}
@@ -137,7 +137,7 @@ func (s *Service) Create(ctx context.Context, rc *engine.RequestContext, bankID 
 
 // List is one page of the bank's webhooks ordered by created_at then id, and the bank's total.
 func (s *Service) List(ctx context.Context, rc *engine.RequestContext, bankID string, limit int64, offset *big.Int) ([]Webhook, int64, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, err := s.e.BankWide(ctx, rc, "list the bank's webhooks")
 	if err != nil {
 		return nil, 0, err
 	}
@@ -182,7 +182,7 @@ func (s *Service) List(ctx context.Context, rc *engine.RequestContext, bankID st
 
 // Update applies the SET clauses (plus updated_at) to the bank's webhook; nil when there is none.
 func (s *Service) Update(ctx context.Context, rc *engine.RequestContext, bankID string, id uuid.UUID, sets []Set) (*Webhook, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, err := s.e.BankWide(ctx, rc, "change the bank's webhooks")
 	if err != nil {
 		return nil, err
 	}
@@ -212,7 +212,7 @@ func (s *Service) Update(ctx context.Context, rc *engine.RequestContext, bankID 
 
 // Delete removes the bank's webhook and reports whether a row went.
 func (s *Service) Delete(ctx context.Context, rc *engine.RequestContext, bankID string, id uuid.UUID) (bool, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, err := s.e.BankWide(ctx, rc, "change the bank's webhooks")
 	if err != nil {
 		return false, err
 	}
@@ -232,7 +232,7 @@ func (s *Service) Delete(ctx context.Context, rc *engine.RequestContext, bankID 
 // when the bank has no such webhook. A non-empty cursor is passed as text to a timestamptz
 // argument, which the driver refuses.
 func (s *Service) Deliveries(ctx context.Context, rc *engine.RequestContext, bankID string, id uuid.UUID, limit int64, cursor string) ([]Delivery, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, err := s.e.BankWide(ctx, rc, "read the bank's webhook deliveries")
 	if err != nil {
 		return nil, err
 	}

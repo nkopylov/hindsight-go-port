@@ -40,7 +40,10 @@ type ConsolidationOptions struct {
 // Consolidation queues a consolidation run for the bank. Unscoped runs reuse a pending
 // unscoped one; a scoped run always gets its own row.
 func Consolidation(ctx context.Context, e *engine.Engine, rc *engine.RequestContext, bankID string, o ConsolidationOptions) (*Result, error) {
-	ctx, err := e.Authenticate(ctx, rc)
+	ctx, _, err := e.Scoped(ctx, rc)
+	if err == nil && o.CallerRequested {
+		ctx, err = e.BankWide(ctx, rc, "run consolidation on the bank")
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -65,7 +68,7 @@ func Consolidation(ctx context.Context, e *engine.Engine, rc *engine.RequestCont
 // GraphMaintenance queues a drain of the bank's graph and entity maintenance queues: no work
 // when both are empty (unless forceSweep), else one operation per bank, pending or running.
 func GraphMaintenance(ctx context.Context, e *engine.Engine, rc *engine.RequestContext, bankID string, dedupeExcludesOperationID *string, forceSweep bool) (*Result, error) {
-	ctx, err := e.Authenticate(ctx, rc)
+	ctx, _, err := e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
@@ -97,7 +100,7 @@ func GraphMaintenance(ctx context.Context, e *engine.Engine, rc *engine.RequestC
 // that grew (or shrank) it. Eager indexes need no plan; otherwise the plan reads the catalog and
 // the capped partition counts, and only a non-empty plan outside the cooldown queues an operation.
 func VectorIndexMaintenance(ctx context.Context, e *engine.Engine, rc *engine.RequestContext, bankID string, grew bool) (*Result, error) {
-	ctx, err := e.Authenticate(ctx, rc)
+	ctx, _, err := e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
@@ -166,7 +169,7 @@ func RefreshMentalModel(ctx context.Context, e *engine.Engine, rc *engine.Reques
 	if e.Config.Static.LLMProvider == "none" {
 		return nil, LLMNotAvailableError{}
 	}
-	ctx, err := e.Authenticate(ctx, rc)
+	ctx, scope, err := e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
@@ -190,11 +193,18 @@ func RefreshMentalModel(ctx context.Context, e *engine.Engine, rc *engine.Reques
 	}
 	name, err := withConn(ctx, e, func(c *pool.Conn) (*string, error) {
 		var name string
-		err := c.QueryRow(ctx, "SELECT name FROM "+mm+" WHERE bank_id = $1 AND id = $2", bankID, mentalModelID).Scan(&name)
+		var tags []string
+		err := c.QueryRow(ctx, "SELECT name, tags FROM "+mm+" WHERE bank_id = $1 AND id = $2", bankID, mentalModelID).Scan(&name, &tags)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, nil
 		}
-		return &name, err
+		if err != nil {
+			return nil, err
+		}
+		if !scope.Reads(tags) {
+			return nil, nil
+		}
+		return &name, scope.CheckWrite(tags, "mental model '"+mentalModelID+"'")
 	})
 	if err != nil {
 		return nil, err

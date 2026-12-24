@@ -66,7 +66,7 @@ func (s *Service) lock(ctx context.Context, key string) (func(), error) {
 // Tree is the tree of the bank's observations that f lets through (Groups may hold fuzzy
 // leaves), titled with the bank id and shown in the bank's default_timezone.
 func (s *Service) Tree(ctx context.Context, rc *engine.RequestContext, bankID string, f entities.Filter) (*Folder, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
@@ -77,6 +77,7 @@ func (s *Service) Tree(ctx context.Context, rc *engine.RequestContext, bankID st
 	if err != nil {
 		return nil, err
 	}
+	groups = scope.Narrow(groups)
 	unlock, err := s.lock(ctx, s.e.Names.Schema(ctx)+"/"+bankID)
 	if err != nil {
 		return nil, err

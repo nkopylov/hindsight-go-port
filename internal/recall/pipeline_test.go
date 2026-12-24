@@ -244,12 +244,14 @@ func newHarness(t *testing.T) *harness {
 	h.svc = pipeline.New(pipeline.Deps{
 		Static: &config.StaticConfig{RecallMaxConcurrent: 32, RecallMaxQueryTokens: 500, RerankerMaxCandidates: 300,
 			RecencyDecayFunction: "linear", RecencyDecayLinearWindowDays: 365, RecencyDecayHalflifeDays: 90, RecencyAlpha: 0.2},
-		Clock:        clock.NewFixed(time.Date(2026, 3, 1, 9, 0, 0, 0, time.UTC)),
-		Authenticate: func(ctx context.Context, _ *engine.RequestContext) (context.Context, error) { return ctx, nil },
-		Banks:        h.banks,
-		BankConfig:   func(context.Context, string) (*pyjson.OrderedMap, error) { return h.cfg, nil },
-		Memories:     h.mem,
-		Graph:        noGraph{},
+		Clock: clock.NewFixed(time.Date(2026, 3, 1, 9, 0, 0, 0, time.UTC)),
+		Scoped: func(ctx context.Context, _ *engine.RequestContext) (context.Context, engine.Scope, error) {
+			return ctx, engine.Scope{}, nil
+		},
+		Banks:      h.banks,
+		BankConfig: func(context.Context, string) (*pyjson.OrderedMap, error) { return h.cfg, nil },
+		Memories:   h.mem,
+		Graph:      noGraph{},
 		EmbedQuery: func(context.Context, string) ([]float64, error) {
 			h.embeds++
 			return []float64{0.25, -0.5}, nil
