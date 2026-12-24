@@ -446,7 +446,7 @@ knowledge banks; its `reflect` then searches them too.
 
 ### Audio and video
 
-In releases after 0.9.0, so an image built as below needs one of those. The server needs the programs `ffmpeg` and `ffprobe` on its `PATH`; it starts them itself. With a binary, install them
+From v0.10.0 on. The server needs the programs `ffmpeg` and `ffprobe` on its `PATH`; it starts them itself. With a binary, install them
 with `apt-get install ffmpeg`, `apk add ffmpeg` or `brew install ffmpeg`. No setting and no restart is needed. The images
 do not contain them. Build your own from the small one:
 
@@ -512,7 +512,7 @@ not `~/.aws`. Tested with SeaweedFS, not with AWS.
 
 ### Google Cloud Storage
 
-In releases after 0.9.0.
+From v0.10.0 on.
 
 ```sh
 HINDSIGHT_API_FILE_STORAGE_TYPE=gcs
@@ -528,7 +528,7 @@ service account, to sign their download links. If its key is not on the machine,
 
 ### Azure Blob Storage
 
-In releases after 0.9.0.
+From v0.10.0 on.
 
 ```sh
 HINDSIGHT_API_FILE_STORAGE_TYPE=azure
@@ -725,7 +725,7 @@ after a backup:
 - `hindsight-admin run-db-migration` applies the schema changes that the server otherwise applies at startup.
 
 **Upgrade.** The compose file runs the `latest` image unless `HINDSIGHT_VERSION` is set in `.env`. To control
-upgrades, pin a version (`HINDSIGHT_VERSION=0.9.0`). Then back up, change the version, and run
+upgrades, pin a version (`HINDSIGHT_VERSION=0.10.0`). Then back up, change the version, and run
 `docker compose pull && docker compose up -d --wait`. The server applies schema changes at startup. Release
 notes are on the [Releases](https://github.com/nkopylov/hindsight-go-port/releases) page.
 

@@ -1,6 +1,6 @@
 # What is left to full parity
 
-**Where it stands on 2026-12-24, after v0.9.0.** Tiers 0, 1 and 2 of the recommendation below are done, and from tier 3 the Batch
+**Where it stands on 2026-12-24, with v0.10.0.** Tiers 0, 1 and 2 of the recommendation below are done, and from tier 3 the Batch
 API, the subscriptions, S3, Google Cloud Storage and Azure, and knowledge banks with audio and video. Every HTTP route of
 Hindsight 1.4.1 is there except the 5 that Hindsight itself has removed, and 14 of 15 task types run. What is left:
 
@@ -64,7 +64,7 @@ done here before, low means a dependency or a quality question is open.
 | Export, import, clone | ≈6,500 / 9 / 115 | done in 0.7.0 (DV-63) | – | – |
 | Attachments and images to the model | ≈2,300 / 30 / 262 (with conversion) | done in 0.7.0 | – | – |
 | File upload and conversion | ≈1,900 (tests above) | done in 0.7.0 (DV-64) | – | – |
-| S3, GCS, Azure file storage | in the two rows above | done: Postgres, S3 since 0.9.0 (DV-FS1), Google Cloud Storage and Azure after it (DV-FS3). Not tried on the live services | 0 | medium |
+| S3, GCS, Azure file storage | in the two rows above | done: Postgres, S3 since 0.9.0 (DV-FS1), Google Cloud Storage and Azure since 0.10.0 (DV-FS3). Not tried on the live services | 0 | medium |
 | LLM failover chains | 402 / 4 / 99 | done on 2026-12-22 for the providers the port has, with the Batch API since 0.9.0 (DV-58) | – | – |
 | Missing LLM providers | see below | 3 names and `module:Class`; the subscription ones done in 0.9.0, checked against recorded requests; Claude and Codex also with real accounts (DV-80, DV-OA1) | 1–2, or skip | mixed |
 | Metrics | 1,424 / 7 / 75 | done in 0.5.0; what is left out describes Python or features not ported (DV-MT1) | – | – |
@@ -72,7 +72,7 @@ done here before, low means a dependency or a quality question is open.
 | JSON logs | ≈40 | done in 0.5.0 (DV-MT3) | – | – |
 | Admin commands | ≈2,550 / 8 / 89 | `run-db-migration`, `repair-bank`, `rename-bank`, `reembed` done in 0.5.0 (`docs/reports/admin-commands.md`); `repair-knowledge-bank` in 0.8.0, the logins in 0.9.0 (DV-OA2) | — | — |
 | Knowledge banks: text, Office, PDF, images | 8,446 + ≈360 shared / 10 / 258 (whole feature) | done in 0.8.0 (DV-66 to DV-69). Left: the `local` embedder (EmbeddingGemma 2) | – | – |
-| – audio and video | (same) | done after 0.9.0 with the `ffmpeg` of the server (DV-KM1) | – | – |
+| – audio and video | (same) | done in 0.10.0 with the `ffmpeg` of the server (DV-KM1) | – | – |
 | Decision model | ≈1,690 / 9 / 202 | off by default (`none`) | 6–9 | medium |
 | Batch API | ≈820 / 8 / 82 | done in 0.9.0 (DV-BA1), checked against a fake provider | – | – |
 | Other Postgres extensions | ≈1,160 / 6 / 123 | vchord, pgvectorscale, ScaNN; pg_search, pg_textsearch, pgroonga | 6–10 | medium |
