@@ -210,7 +210,7 @@ func (s *Service) Reflect(ctx context.Context, req Request) (*ReflectResult, err
 		return nil, &LLMNotAvailableError{Msg: "Reflect requires an LLM provider. Current provider is set to 'none'. " +
 			"Set HINDSIGHT_API_LLM_PROVIDER to a real provider (e.g., openai, anthropic, gemini)."}
 	}
-	ctx, err := e.Authenticate(ctx, req.RC)
+	ctx, scope, err := e.Scoped(ctx, req.RC)
 	if err != nil {
 		return nil, err
 	}
@@ -222,7 +222,7 @@ func (s *Service) Reflect(ctx context.Context, req Request) (*ReflectResult, err
 	if label == "" {
 		label = "reflect"
 	}
-	tagGroups := req.TagGroups
+	tagGroups := scope.Narrow(req.TagGroups)
 	requestedTagGroups := tagGroups
 	if s.ResolveTagGroups != nil && tagGroups != nil {
 		if tagGroups, err = s.ResolveTagGroups(ctx, bankID, tagGroups); err != nil {
@@ -324,7 +324,7 @@ func (s *Service) Reflect(ctx context.Context, req Request) (*ReflectResult, err
 	filter := tools.Filter{Tags: req.Tags, TagsMatch: req.TagsMatch, TagGroups: tagGroups,
 		CreatedAfter: req.CreatedAfter, CreatedBefore: req.CreatedBefore}
 	funcs := s.toolFuncs(req, bankID, filter, requestedTagGroups, recallFactTypes, includeChunks, mmSearchMaxTokens,
-		sourceFactsMaxTokens, obsEntities, fresh, resolved.Get("enable_text_search") == false)
+		sourceFactsMaxTokens, obsEntities, scope, fresh, resolved.Get("enable_text_search") == false)
 
 	dopts := directives.ListOptions{ActiveOnly: true}
 	if !req.ApplyAllDirectives {
@@ -439,7 +439,7 @@ func matchOr(m tags.Match) tags.Match {
 
 func (s *Service) toolFuncs(req Request, bankID string, filter tools.Filter, requestedTagGroups []tags.Group,
 	recallFactTypes []string, includeChunks bool, mmSearchMaxTokens, sourceFactsMaxTokens int, obsEntities bool,
-	fresh pgstore.Freshness, noTextSearch bool) ToolFuncs {
+	scope engine.Scope, fresh pgstore.Freshness, noTextSearch bool) ToolFuncs {
 	withConn := func(ctx context.Context, f func(c *pool.Conn) (*pyjson.OrderedMap, error)) (*pyjson.OrderedMap, error) {
 		c, err := s.acquire(ctx)
 		if err != nil {
@@ -487,7 +487,7 @@ func (s *Service) toolFuncs(req Request, bankID string, filter tools.Filter, req
 				}
 			}
 			return withConn(ctx, func(c *pool.Conn) (*pyjson.OrderedMap, error) {
-				return s.Tools.ReadMentalModels(ctx, c.Conn, bankID, wanted, n, nil)
+				return s.Tools.ReadMentalModels(ctx, c.Conn, bankID, wanted, n, scope.Read)
 			})
 		},
 		SearchObservations: func(ctx context.Context, q any, n int) (*pyjson.OrderedMap, error) {

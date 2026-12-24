@@ -130,6 +130,12 @@ func (s *Service) WriteInBank(ctx context.Context, rc *engine.RequestContext, ba
 // logged by the hook, never returned.
 func (s *Service) ApplyDefaultTemplate(ctx context.Context, rc *engine.RequestContext, bankID string) {
 	if s.e.DefaultBankTemplate != nil {
+		// The template is the server's own, so a limited key that creates the bank gets it whole.
+		if _, scope, err := s.e.Scoped(ctx, rc); err == nil && scope.Limited() {
+			own := *rc
+			own.Internal = true
+			rc = &own
+		}
 		s.e.DefaultBankTemplate(ctx, rc, bankID)
 	}
 }

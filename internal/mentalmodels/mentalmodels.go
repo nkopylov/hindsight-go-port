@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"math/big"
+	"slices"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -20,6 +21,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	pgstore "github.com/nkopylov/hindsight-go-port/internal/store/pg"
 	"github.com/nkopylov/hindsight-go-port/internal/tags"
 	"github.com/nkopylov/hindsight-go-port/internal/tasks"
@@ -227,7 +229,7 @@ func offsetArg(n *big.Int, argNum int) (int64, error) {
 
 // List is a page of the bank's mental models, most recently refreshed first, ties by id.
 func (s *Service) List(ctx context.Context, rc *engine.RequestContext, bankID string, o ListOptions) (*Page, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
@@ -253,7 +255,12 @@ func (s *Service) List(ctx context.Context, rc *engine.RequestContext, bankID st
 		}
 		params = append(params, o.Tags)
 	}
-	tagFilter += " "
+	groups, err := tags.GroupsWhereClause(scope.Read, len(params)+1, "")
+	if err != nil {
+		return nil, err
+	}
+	tagFilter += " " + groups.SQL
+	params = append(params, groups.Params...)
 	if o.ExcludePages {
 		tagFilter += " AND NOT " + s.backsPageSQL(ctx)
 	}
@@ -342,7 +349,7 @@ func (s *Service) List(ctx context.Context, rc *engine.RequestContext, bankID st
 // Get is one model at a detail level, nil when the bank has none with that id; with full detail
 // it carries its staleness.
 func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, id, detail string) (*Model, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
@@ -363,6 +370,9 @@ func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, id
 	if err != nil {
 		return nil, err
 	}
+	if !scope.Reads(r.Tags) {
+		return nil, nil
+	}
 	m := &Model{Row: r, Dict: r.Dict(detail)}
 	if detail == DetailFull {
 		v, err := s.ComputeIsStale(ctx, c.Conn, bankID, r)
@@ -377,7 +387,7 @@ func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, id
 // History is the model's history entries, newest first (version snapshots and refresh failures);
 // ok is false when the bank has no such model.
 func (s *Service) History(ctx context.Context, rc *engine.RequestContext, bankID, id string) ([]*pyjson.OrderedMap, bool, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, false, err
 	}
@@ -395,6 +405,9 @@ func (s *Service) History(ctx context.Context, rc *engine.RequestContext, bankID
 	}
 	if err != nil {
 		return nil, false, err
+	}
+	if !scope.Reads(gotTags) {
+		return nil, false, nil
 	}
 	rows, err := c.Query(ctx, `
                 SELECT content, changed_at
@@ -459,8 +472,14 @@ func (s *Service) Create(ctx context.Context, rc *engine.RequestContext, bankID 
 			return nil, err
 		}
 	}
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
+		return nil, err
+	}
+	if err := CheckNewTags(scope, in.Tags, "a mental model"); err != nil {
+		return nil, err
+	}
+	if in.Trigger, err = ScopeTrigger(in.Trigger, scope.Read); err != nil {
 		return nil, err
 	}
 	vec, err := s.EmbeddingVector(ctx, bankID, in.Name, in.Content)
@@ -581,11 +600,25 @@ func (s *Service) useConn(ctx context.Context, c *tx.Conn, fn func(c *tx.Conn) e
 // was to change. A name or content change re-embeds "{name} {content}" (again under the row lock
 // when the other half moved meanwhile); a content change appends a history snapshot.
 func (s *Service) Update(ctx context.Context, rc *engine.RequestContext, bankID, id string, u Update) (*Row, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
 	trigger := u.Trigger
+	if scope.Limited() {
+		ok, err := s.writable(ctx, u.Conn, scope, bankID, id)
+		if err != nil || !ok {
+			return nil, err
+		}
+		if u.Tags != nil {
+			if err := CheckNewTags(scope, *u.Tags, "a mental model"); err != nil {
+				return nil, err
+			}
+		}
+		if trigger == nil {
+			trigger = pyjson.NewOrderedMap() // so that the scope is recorded below
+		}
+	}
 	content := u.Content
 	structured := u.StructuredContent
 	if content != nil && structured == nil {
@@ -649,7 +682,9 @@ func (s *Service) Update(ctx context.Context, rc *engine.RequestContext, bankID,
 					if err != nil {
 						return err
 					}
-					trigger = merged
+					if trigger, err = ScopeTrigger(merged, scope.Read); err != nil {
+						return err
+					}
 				}
 				if content != nil {
 					prevContent = lContent
@@ -782,6 +817,33 @@ func (s *Service) Update(ctx context.Context, rc *engine.RequestContext, bankID,
 	return out, err
 }
 
+// CheckNewTags refuses tags a limited caller may not give a model or page: one they could not then see, or not write.
+func CheckNewTags(scope engine.Scope, t []string, what string) error {
+	if !scope.Reads(t) {
+		return &engine.ErrValidation{Status: 403, Reason: fmt.Sprintf("Tags %s are outside your tag scope",
+			pyval.ReprStrings(slices.Sorted(slices.Values(t))))}
+	}
+	return scope.CheckWrite(t, what)
+}
+
+// writable is false for a model a limited caller does not see, and a 403 for one the caller only sees.
+func (s *Service) writable(ctx context.Context, conn *tx.Conn, scope engine.Scope, bankID, id string) (bool, error) {
+	if !scope.Limited() {
+		return true, nil
+	}
+	var t []string
+	err := s.useConn(ctx, conn, func(c *tx.Conn) error {
+		return c.QueryRow(ctx, "SELECT tags FROM "+s.table(ctx, "mental_models")+" WHERE bank_id = $1 AND id = $2", bankID, id).Scan(&t)
+	})
+	if errors.Is(err, pgx.ErrNoRows) || err == nil && !scope.Reads(t) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	return true, scope.CheckWrite(t, "mental model '"+id+"'")
+}
+
 func orStr(a, b *string) string {
 	if a != nil {
 		return *a
@@ -845,8 +907,11 @@ func (s *Service) InsertHistoryRow(ctx context.Context, c *tx.Conn, bankID, id, 
 // Clear empties a model's content and structure so the next refresh runs in full, re-embedding
 // it from its name alone; nil when the bank has no such model.
 func (s *Service) Clear(ctx context.Context, rc *engine.RequestContext, bankID, id string) (*Row, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
+		return nil, err
+	}
+	if ok, err := s.writable(ctx, nil, scope, bankID, id); err != nil || !ok {
 		return nil, err
 	}
 	table := s.table(ctx, "mental_models")
@@ -891,8 +956,11 @@ func (s *Service) Clear(ctx context.Context, rc *engine.RequestContext, bankID, 
 
 // Delete removes a model and reports whether one was there.
 func (s *Service) Delete(ctx context.Context, rc *engine.RequestContext, bankID, id string) (bool, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc)
 	if err != nil {
+		return false, err
+	}
+	if ok, err := s.writable(ctx, nil, scope, bankID, id); err != nil || !ok {
 		return false, err
 	}
 	c, err := s.acquire(ctx)

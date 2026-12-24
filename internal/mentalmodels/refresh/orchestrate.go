@@ -122,12 +122,15 @@ func (s *Service) model(ctx context.Context, rc *engine.RequestContext, bankID, 
 // the content and watermark alone, records the failure and returns a MentalModelRefreshError.
 // Nil without error when the bank has no such model.
 func (s *Service) Refresh(ctx context.Context, rc *engine.RequestContext, bankID, id string, mode refreshtypes.RefreshMode) (_ *mentalmodels.Row, err error) {
-	ctx, err = s.Engine.Authenticate(ctx, rc)
+	ctx, scope, err := s.Engine.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
 	mm, err := s.model(ctx, rc, bankID, id)
 	if err != nil || mm == nil {
+		return nil, err
+	}
+	if err := scope.CheckWrite(mm.Tags, "mental model '"+id+"'"); err != nil {
 		return nil, err
 	}
 	ctx, span := tracing.StartOperation(ctx, "mental_model_refresh", bankID)
@@ -246,7 +249,7 @@ func (s *Service) Refresh(ctx context.Context, rc *engine.RequestContext, bankID
 // DryRun runs a refresh pass and reports what it would write, writing nothing; nil when the bank
 // has no such model.
 func (s *Service) DryRun(ctx context.Context, rc *engine.RequestContext, bankID, id string) (*refreshtypes.DryRunResult, error) {
-	ctx, err := s.Engine.Authenticate(ctx, rc)
+	ctx, _, err := s.Engine.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}

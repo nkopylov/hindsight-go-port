@@ -44,7 +44,7 @@ func (s *Server) bankLLMHealth(w http.ResponseWriter, r *http.Request, b *bindin
 	}
 	bankID, _ := b.Values["bank_id"].(string)
 	e := s.d.Engine
-	if _, err := e.Authenticate(r.Context(), RequestContext(r)); err != nil {
+	if _, _, err := e.Scoped(r.Context(), RequestContext(r)); err != nil {
 		WriteError(w, err, "POST /v1/default/banks/"+bankID+"/health/llm")
 		return
 	}

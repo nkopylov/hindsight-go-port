@@ -169,7 +169,7 @@ func RefreshMentalModel(ctx context.Context, e *engine.Engine, rc *engine.Reques
 	if e.Config.Static.LLMProvider == "none" {
 		return nil, LLMNotAvailableError{}
 	}
-	ctx, err := e.Authenticate(ctx, rc)
+	ctx, scope, err := e.Scoped(ctx, rc)
 	if err != nil {
 		return nil, err
 	}
@@ -193,11 +193,18 @@ func RefreshMentalModel(ctx context.Context, e *engine.Engine, rc *engine.Reques
 	}
 	name, err := withConn(ctx, e, func(c *pool.Conn) (*string, error) {
 		var name string
-		err := c.QueryRow(ctx, "SELECT name FROM "+mm+" WHERE bank_id = $1 AND id = $2", bankID, mentalModelID).Scan(&name)
+		var tags []string
+		err := c.QueryRow(ctx, "SELECT name, tags FROM "+mm+" WHERE bank_id = $1 AND id = $2", bankID, mentalModelID).Scan(&name, &tags)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, nil
 		}
-		return &name, err
+		if err != nil {
+			return nil, err
+		}
+		if !scope.Reads(tags) {
+			return nil, nil
+		}
+		return &name, scope.CheckWrite(tags, "mental model '"+mentalModelID+"'")
 	})
 	if err != nil {
 		return nil, err

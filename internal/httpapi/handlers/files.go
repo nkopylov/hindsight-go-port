@@ -16,6 +16,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/parsers"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
+	"github.com/nkopylov/hindsight-go-port/internal/retain/pipeline"
 	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors"
 )
 
@@ -168,8 +169,16 @@ func (s *Server) fileUploads(b *binding.Bound) ([]upload, error) {
 // submitFiles stores every file and queues its conversion.
 func (s *Server) submitFiles(r *http.Request, bankID string, uploads []upload) ([]string, error) {
 	e := s.d.Engine
-	ctx, err := e.Authenticate(r.Context(), RequestContext(r))
+	rc := RequestContext(r)
+	ctx, _, err := e.Scoped(r.Context(), rc)
 	if err != nil {
+		return nil, err
+	}
+	items := make([]pipeline.Item, len(uploads))
+	for i, u := range uploads {
+		items[i] = u.task
+	}
+	if err := s.retain.svc.CheckWrites(ctx, rc, bankID, items, nil, ""); err != nil {
 		return nil, err
 	}
 	opIDs := make([]string, len(uploads))
