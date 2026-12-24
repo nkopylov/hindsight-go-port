@@ -62,13 +62,13 @@ func progressive(data []byte) bool {
 		return false
 	}
 	for i := 2; i+4 <= len(data) && data[i] == 0xFF; {
-		switch marker := data[i+1]; {
-		case marker == 0xFF:
+		switch data[i+1] {
+		case 0xFF:
 			i++
 			continue
-		case marker == 0xC2:
+		case 0xC2:
 			return true
-		case marker == 0xC0 || marker == 0xC1 || marker == 0xDA:
+		case 0xC0, 0xC1, 0xDA:
 			return false
 		}
 		i += 2 + int(binary.BigEndian.Uint16(data[i+2:]))
