@@ -14,6 +14,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/operations"
 	"github.com/nkopylov/hindsight-go-port/internal/operations/submit"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // MaxInvalidateIDs is the most memory ids one bulk invalidate takes.
@@ -50,9 +51,17 @@ func (s *Service) InvalidateMany(ctx context.Context, rc *engine.RequestContext,
 	if len(ids) > MaxInvalidateIDs {
 		return nil, valueError("At most %d memory_ids per request.", MaxInvalidateIDs)
 	}
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, plugin.UpdateMemoryUnit)
 	if err != nil {
 		return nil, err
+	}
+	for _, id := range ids {
+		if err := s.e.Ask(ctx, "memory_update", func(v plugin.OperationValidator) error {
+			state := stateInvalidated
+			return v.ValidateMemoryUpdate(ctx, &plugin.MemoryUpdateRequest{By: engine.Actor(ctx, rc), Bank: bankID, Memory: id, State: &state})
+		}); err != nil {
+			return nil, err
+		}
 	}
 	ctx = llm.WithBankID(ctx, &bankID)
 
@@ -193,11 +202,13 @@ func (s *Service) followInvalidations(ctx context.Context, rc *engine.RequestCon
 	if err != nil {
 		return err
 	}
+	submitted := false
 	if pyval.Truthy(cfg.Get("enable_auto_consolidation")) {
 		op, err := submit.Consolidation(ctx, e, rc, bankID, submit.ConsolidationOptions{})
 		if err != nil {
 			slog.WarnContext(ctx, fmt.Sprintf("Failed to submit consolidation after bulk invalidate in bank %s: %v", bankID, err))
 		} else {
+			submitted = true
 			history.AppendOperationEvents(ctx, e, op.OperationID, events)
 		}
 	}
@@ -205,5 +216,11 @@ func (s *Service) followInvalidations(ctx context.Context, rc *engine.RequestCon
 		slog.WarnContext(ctx, fmt.Sprintf("Failed to submit graph maintenance after bulk invalidate in bank %s: %v", bankID, err))
 	}
 	submit.RefreshesForRetractedGrounding(ctx, e, rc, bankID)
+	for _, id := range invalidated {
+		e.Tell(ctx, "memory_update", func(v plugin.OperationValidator) error {
+			return v.OnMemoryUpdateComplete(ctx, &plugin.MemoryUpdateResult{By: engine.Actor(ctx, rc), Bank: bankID, Memory: id,
+				Action: "invalidate", ConsolidationSubmitted: submitted})
+		})
+	}
 	return nil
 }

@@ -30,9 +30,11 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	"github.com/nkopylov/hindsight-go-port/internal/operations"
 	"github.com/nkopylov/hindsight-go-port/internal/parsers"
+	"github.com/nkopylov/hindsight-go-port/internal/plugins"
 	"github.com/nkopylov/hindsight-go-port/internal/recall/pipeline"
 	"github.com/nkopylov/hindsight-go-port/internal/reflect"
 	"github.com/nkopylov/hindsight-go-port/internal/rerank"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // Deps is what the handlers need.
@@ -53,6 +55,8 @@ type Deps struct {
 	// NewKnowledge makes the knowledge-bank service over the server's banks and operations; without it their
 	// routes answer as with HINDSIGHT_API_ENABLE_KB=false.
 	NewKnowledge func(*banks.Service, *operations.Service) *knowledge.Service
+	// Plugins add routes and MCP tools; nil without any.
+	Plugins *plugins.Set
 }
 
 // Server is the router with every implemented route registered.
@@ -107,6 +111,9 @@ func New(d Deps) (*Server, error) {
 			return nil, err
 		}
 	}
+	if d.Plugins != nil && d.Plugins.HTTP != nil {
+		rt.Fallback = pluginRoutes(d.Plugins.HTTP)
+	}
 	return s, nil
 }
 
@@ -119,7 +126,7 @@ func (s *Server) Knowledge() *knowledge.Service { return s.knowledge }
 
 // Handler is the full HTTP stack: middleware around the router.
 func (s *Server) Handler() http.Handler {
-	return withRequestContext(middleware.Stack(s.rt, s.d.Config.Static.GzipMinSize, s.d.Metrics, withCaller(s.d.Engine)))
+	return withRequestContext(s.d.Config.Static.ExtensionPassthroughHeaders, middleware.Stack(s.rt, s.d.Config.Static.GzipMinSize, s.d.Metrics, withCaller(s.d.Engine)))
 }
 
 // SpanLabel is the template of the route a request hits, for its span.
@@ -166,6 +173,20 @@ func (s *Server) handleOptions(method, path string, opts binding.Options, h func
 		memoryBank := strings.HasPrefix(rt.Path, memoryBankPath)
 		opts.Before = func(r *http.Request, params map[string]string) error { return before(r, params, memoryBank) }
 	}
+	if op := rt.Precheck; op != "" {
+		before := opts.Before
+		opts.Before = func(r *http.Request, params map[string]string) error {
+			if before != nil {
+				if err := before(r, params); err != nil {
+					return err
+				}
+			}
+			if op == string(plugin.PrecheckDryRunExtract) && !s.d.Config.Static.EnableDryRunExtract {
+				return nil // the route answers 404
+			}
+			return httpError(s.d.Engine.Precheck(r.Context(), RequestContext(r), params["bank_id"], plugin.PrecheckOperation(op), r.ContentLength))
+		}
+	}
 	bh, err := binding.Handle(idx, opts, s.withAudit(method, path, h))
 	if err != nil {
 		return err
@@ -173,13 +194,29 @@ func (s *Server) handleOptions(method, path string, opts binding.Options, h func
 	return s.rt.Handle(method, path, bh)
 }
 
-type rcHolder struct{ rc *engine.RequestContext }
+// httpError is a refusal as the answer it gets where no route is there to write it.
+func httpError(err error) error {
+	var ov *engine.ErrValidation
+	var ae *apikey.AuthenticationError
+	switch {
+	case errors.As(err, &ov):
+		return errmap.New(ov.Status, ov.Reason)
+	case errors.As(err, &ae):
+		return errmap.New(http.StatusUnauthorized, ae.Error())
+	}
+	return err
+}
+
+type rcHolder struct {
+	rc      *engine.RequestContext
+	headers map[string]string
+}
 
 type rcKey struct{}
 
-func withRequestContext(next http.Handler) http.Handler {
+func withRequestContext(headers []string, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), rcKey{}, &rcHolder{})))
+		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), rcKey{}, &rcHolder{headers: apikey.PassHeaders(r.Header, headers)})))
 	})
 }
 
@@ -188,7 +225,7 @@ func withRequestContext(next http.Handler) http.Handler {
 func withCaller(e *engine.Engine) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if ctx, _, err := e.Scoped(r.Context(), RequestContext(r)); err == nil {
+			if ctx, _, err := e.Scoped(r.Context(), RequestContext(r), "", engine.NoBank); err == nil {
 				r = middleware.WithCaller(ctx, r)
 			}
 			next.ServeHTTP(w, r)
@@ -207,6 +244,7 @@ func RequestContext(r *http.Request) *engine.RequestContext {
 		rc.APIKey = &k
 	}
 	if h != nil {
+		rc.Headers = h.headers
 		h.rc = rc
 	}
 	return rc

@@ -3,6 +3,8 @@ package service
 import (
 	"context"
 	"errors"
+	"math"
+	"slices"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -15,6 +17,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/bankconfig"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kb"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // deleteWait is how long a bank delete waits on documents a running ingest still holds before the
@@ -58,11 +61,19 @@ func (s *Service) CreateBank(ctx context.Context, rc *engine.RequestContext, ban
 		if err := banks.ValidateNewBankID(bankID); err != nil {
 			return nil, err
 		}
+		if err := s.Engine.Ask(ctx, "create_knowledge_bank", func(v plugin.OperationValidator) error {
+			return v.ValidateCreateKnowledgeBank(ctx, actor(ctx, rc), bankID)
+		}); err != nil {
+			return nil, err
+		}
 		if err := s.insertBank(ctx, bankID); err != nil {
 			return nil, err
 		}
 	}
 	if err := s.Store.BankCreated(ctx, bankID); err != nil {
+		return nil, err
+	}
+	if err := s.ask(ctx, rc, bankID, plugin.GetKnowledgeBank, false); err != nil {
 		return nil, err
 	}
 	return s.getBank(ctx, bankID)
@@ -105,9 +116,12 @@ func (s *Service) ListBanks(ctx context.Context, rc *engine.RequestContext, limi
 	if q != nil && *q == "" {
 		q = nil
 	}
-	page, err := s.listBankRows(ctx, max(limit, 0), max(offset, 0), q)
+	page, err := s.visibleBanks(ctx, rc, max(limit, 0), max(offset, 0), q)
 	if err != nil {
 		return nil, err
+	}
+	if len(page.Banks) == 0 {
+		return s.listBankRows(ctx, limit, offset, q)
 	}
 	bankIDs := make([]string, len(page.Banks))
 	for i, b := range page.Banks {
@@ -121,6 +135,33 @@ func (s *Service) ListBanks(ctx context.Context, rc *engine.RequestContext, limi
 		page.Banks[i].Stats = stats[page.Banks[i].BankID]
 	}
 	return page, nil
+}
+
+// visibleBanks is a page of the banks that the operation validator leaves in the caller's list.
+func (s *Service) visibleBanks(ctx context.Context, rc *engine.RequestContext, limit, offset int, q *string) (*BankPage, error) {
+	if s.Engine.Validator == nil {
+		return s.listBankRows(ctx, limit, offset, q)
+	}
+	page, err := s.listBankRows(ctx, math.MaxInt32, 0, q)
+	if err != nil {
+		return nil, err
+	}
+	if len(page.Banks) == 0 {
+		return page, nil
+	}
+	bankIDs := make([]string, len(page.Banks))
+	for i, b := range page.Banks {
+		bankIDs[i] = b.BankID
+	}
+	if err := s.Engine.Ask(ctx, "filter_knowledge_bank_list", func(v plugin.OperationValidator) (err error) {
+		bankIDs, err = v.FilterKnowledgeBankList(ctx, actor(ctx, rc), bankIDs)
+		return err
+	}); err != nil {
+		return nil, err
+	}
+	left := slices.DeleteFunc(page.Banks, func(b BankInfo) bool { return !slices.Contains(bankIDs, b.BankID) })
+	from := min(offset, len(left))
+	return &BankPage{Banks: left[from:min(from+limit, len(left))], Total: len(left)}, nil
 }
 
 func (s *Service) listBankRows(ctx context.Context, limit, offset int, q *string) (*BankPage, error) {
@@ -160,6 +201,9 @@ func (s *Service) GetBank(ctx context.Context, rc *engine.RequestContext, bankID
 	if err != nil {
 		return nil, err
 	}
+	if err := s.ask(ctx, rc, bankID, plugin.GetKnowledgeBank, false); err != nil {
+		return nil, err
+	}
 	return s.getBank(ctx, bankID)
 }
 
@@ -193,7 +237,11 @@ func (s *Service) queryRow(ctx context.Context, sql string, args []any, dest ...
 // DeleteBank cancels the bank's queued ingests, deletes its documents a batch per transaction, then its row
 // and files.
 func (s *Service) DeleteBank(ctx context.Context, rc *engine.RequestContext, bankID string) error {
-	ctx, err := s.openBankWithoutVectors(ctx, rc, bankID)
+	ctx, err := s.openBankWithoutVectors(ctx, rc, bankID, plugin.DeleteKnowledgeBank)
+	if err != nil {
+		return err
+	}
+	held, err := s.Store.BankStats(ctx, []string{bankID})
 	if err != nil {
 		return err
 	}
@@ -203,14 +251,17 @@ func (s *Service) DeleteBank(ctx context.Context, rc *engine.RequestContext, ban
 	if err := s.deleteDocumentsInBatches(ctx, bankID); err != nil {
 		return err
 	}
-	if _, err := s.Banks.DeleteKnowledgeBank(ctx, rc, bankID); err != nil {
+	if _, err := s.Banks.DeleteKnowledgeBank(engine.Authorized(ctx), rc, bankID); err != nil {
 		return err
 	}
 	if err := s.Store.BankDeleted(ctx, bankID); err != nil {
 		return err
 	}
-	_, err = s.Files.DeletePrefix(ctx, s.storagePrefix(ctx, bankID))
-	return err
+	if _, err := s.Files.DeletePrefix(ctx, s.storagePrefix(ctx, bankID)); err != nil {
+		return err
+	}
+	s.tellDeleted(ctx, rc, bankID, int(held[bankID].PassageCount), int(held[bankID].ContentTokens))
+	return nil
 }
 
 func (s *Service) cancelOperations(ctx context.Context, bankID string) error {
@@ -281,7 +332,7 @@ func (s *Service) configOf(bankID string, o bankconfig.Overrides) *Config {
 
 // GetConfig is the bank's ingest settings.
 func (s *Service) GetConfig(ctx context.Context, rc *engine.RequestContext, bankID string) (*Config, error) {
-	ctx, err := s.openBank(ctx, rc, bankID)
+	ctx, err := s.openBank(ctx, rc, bankID, plugin.GetKnowledgeBankConfig)
 	if err != nil {
 		return nil, err
 	}
@@ -294,7 +345,7 @@ func (s *Service) GetConfig(ctx context.Context, rc *engine.RequestContext, bank
 
 // UpdateConfig merges updates into the bank's overrides (null clears one) with the bank row locked.
 func (s *Service) UpdateConfig(ctx context.Context, rc *engine.RequestContext, bankID string, updates *pyjson.OrderedMap) (*Config, error) {
-	ctx, err := s.openBank(ctx, rc, bankID)
+	ctx, err := s.openBank(ctx, rc, bankID, plugin.UpdateKnowledgeBankConfig)
 	if err != nil {
 		return nil, err
 	}
@@ -331,7 +382,7 @@ func (s *Service) UpdateConfig(ctx context.Context, rc *engine.RequestContext, b
 
 // ResetConfig drops the bank's overrides.
 func (s *Service) ResetConfig(ctx context.Context, rc *engine.RequestContext, bankID string) (*Config, error) {
-	ctx, err := s.openBank(ctx, rc, bankID)
+	ctx, err := s.openBank(ctx, rc, bankID, plugin.ResetKnowledgeBankConfig)
 	if err != nil {
 		return nil, err
 	}

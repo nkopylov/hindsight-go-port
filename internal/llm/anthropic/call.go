@@ -46,6 +46,12 @@ func (l *LLM) post(ctx context.Context, p llm.CallParams, req request, payload [
 		hr.Header.Set(h[0], h[1])
 	}
 	llm.Apply(hr)
+	if err := l.opts.federation.authorize(hr); err != nil {
+		if ctx.Err() == nil && actx.Err() != nil {
+			return nil, &llm.TransportError{Class: "TimeoutError", Err: err}
+		}
+		return nil, err
+	}
 	resp, err := l.client.Do(hr)
 	var data []byte
 	if err == nil {

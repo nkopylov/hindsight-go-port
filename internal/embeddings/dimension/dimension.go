@@ -16,11 +16,11 @@ import (
 	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
+	"github.com/nkopylov/hindsight-go-port/internal/cloudkey"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/codex"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
-	"github.com/nkopylov/hindsight-go-port/internal/remote"
 	"github.com/nkopylov/hindsight-go-port/internal/version"
 )
 
@@ -149,7 +149,7 @@ func FromConfig(s *config.StaticConfig, environ []string) (*Backend, error) {
 		}
 		b.APIKey, b.Model, baseURL = *s.EmbeddingsRequestyAPIKey, s.EmbeddingsRequestyModel, requestyBaseURL
 	case "hindsight":
-		key := remote.CloudKey(s.EmbeddingsHindsightAPIKey)
+		key := cloudkey.OrSaved(s.EmbeddingsHindsightAPIKey)
 		if key == "" {
 			return nil, &config.Error{Msg: "HINDSIGHT_API_EMBEDDINGS_HINDSIGHT_API_KEY is required when HINDSIGHT_API_EMBEDDINGS_PROVIDER is 'hindsight' (or run `hindsight-admin cloud login`)"}
 		}

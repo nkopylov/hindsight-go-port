@@ -23,7 +23,10 @@ type batchImpl struct {
 	replies   []llm.BatchResult
 	submitted [][]llm.BatchRequest
 	polled    []string
+	reasoning bool
 }
+
+func (b *batchImpl) BatchDropsTemperature() bool { return b.reasoning }
 
 func (b *batchImpl) SupportsBatch() bool  { return b.account != "" }
 func (b *batchImpl) BatchAccount() string { return b.account }
@@ -249,6 +252,20 @@ func get(v any, key string) any {
 	}
 	x, _ := m.Get(key)
 	return x
+}
+
+// OpenAI's reasoning models refuse a temperature, and then every request of the batch fails.
+func TestBatchTemperature(t *testing.T) {
+	for _, reasoning := range []bool{false, true} {
+		impl := &batchImpl{account: "a", reasoning: reasoning, replies: []llm.BatchResult{factReply("chunk_0", "A"), factReply("chunk_1", "B")}}
+		x, _ := batchExtractor(t, &llm.Provider{Name: "openai", Model: "m", Impl: impl}, nil)
+		if _, err := x.FromContents(context.Background(), twoContents()); err != nil {
+			t.Fatal(err)
+		}
+		if got := get(impl.submitted[0][0].Body, "temperature"); (got == nil) != reasoning {
+			t.Errorf("reasoning %v: temperature %v", reasoning, got)
+		}
+	}
 }
 
 // The same text on two given dates is two batches; the time of an attempt does not make a new one.

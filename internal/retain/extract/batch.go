@@ -167,7 +167,8 @@ func (x *Extractor) batchBody(provider *llm.Provider, p *prepared, user string) 
 	s := x.Settings
 	body := object("model", provider.Model, "messages", []any{
 		object("role", "system", "content", p.prompt.SystemPrompt), object("role", "user", "content", user)})
-	if s.Temperature != nil {
+	drops, _ := provider.Impl.(interface{ BatchDropsTemperature() bool })
+	if s.Temperature != nil && (drops == nil || !drops.BatchDropsTemperature()) {
 		body.Set("temperature", *s.Temperature)
 	}
 	if s.MaxCompletionTokens != 0 {

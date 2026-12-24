@@ -8,10 +8,13 @@ import (
 	"encoding/json"
 	"fmt"
 	"math/rand/v2"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
 	"unicode/utf8"
+
+	"golang.org/x/text/unicode/norm"
 
 	"github.com/nkopylov/hindsight-go-port/internal/harness/oracle"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/oracle/oracletest"
@@ -35,7 +38,7 @@ func TestOracle(t *testing.T) {
 		gen  func(r *rand.Rand) oracleCase
 	}
 	var targets []target
-	for _, name := range []string{"o200k_base", "cl100k_base"} {
+	for _, name := range append(slices.Clone(supported), Jev) {
 		e := mustGet(t, name)
 		targets = append(targets,
 			target{"Count/" + name, func(r *rand.Rand) oracleCase { return genCount(r, e) }},
@@ -81,8 +84,8 @@ func TestOracleUnknownEncoding(t *testing.T) {
 		if !ok || oe.Class != "ValueError" {
 			t.Errorf("python count with %q: %v, want ValueError", name, err)
 		}
-		if _, err := Get(name); err == nil {
-			t.Errorf("Get(%q) accepted an encoding python refuses", name)
+		if _, err := GetModel(name); err == nil || err.Error() != oe.Msg {
+			t.Errorf("GetModel(%q): %v, python: %s", name, err, oe.Msg)
 		}
 	}
 }
@@ -90,7 +93,7 @@ func TestOracleUnknownEncoding(t *testing.T) {
 // TestOracleCodePoints puts every code point into letter, digit, case and space contexts.
 func TestOracleCodePoints(t *testing.T) {
 	pool := oracletest.Pool(t, oracle.Options{})
-	for _, name := range []string{"o200k_base", "cl100k_base"} {
+	for _, name := range []string{"o200k_base", "cl100k_base", "qwen3.5", "hs-decide-1-flash", Jev} {
 		e := mustGet(t, name)
 		t.Run(name, func(t *testing.T) {
 			var calls []oracle.BatchCall
@@ -120,6 +123,30 @@ func TestOracleCodePoints(t *testing.T) {
 			t.Logf("target CodePoints/%s: %d cases, %d mismatches", name, len(calls), mismatches)
 		})
 	}
+}
+
+// TestOracleTokens reads every token of the Qwen vocabulary, also those no merge makes, as a text.
+func TestOracleTokens(t *testing.T) {
+	pool := oracletest.Pool(t, oracle.Options{})
+	e := mustGet(t, "qwen3.5")
+	var calls []oracle.BatchCall
+	var texts []string
+	for r := range e.ranks.len() {
+		if s := e.ranks.token(r); utf8.ValidString(s) {
+			texts = append(texts, s)
+			calls = append(calls, oracle.BatchCall{Fn: "tokenizer.count", Args: map[string]any{"text": s, "encoding": e.Name()}})
+		}
+	}
+	res, err := pool.CallMany(context.Background(), calls, 2000)
+	if err != nil {
+		t.Fatalf("oracle: %v", err)
+	}
+	for i, want := range res {
+		if msg := compare(want, e.Count(texts[i])); msg != "" {
+			t.Errorf("%+q: %s", texts[i], msg)
+		}
+	}
+	t.Logf("%d tokens", len(calls))
 }
 
 func compare(want oracle.Result, got any) string {
@@ -168,7 +195,7 @@ func genCount(r *rand.Rand, e *Encoding) oracleCase {
 func genTruncate(r *rand.Rand, e *Encoding) oracleCase {
 	bi := r.IntN(len(budgets))
 	n := budgets[bi]
-	s, label := randText(r, sizeFor(r, bi))
+	s, label := e.randText(r, sizeFor(r, bi))
 	return oracleCase{
 		call:  oracle.BatchCall{Fn: "tokenizer.truncate", Args: map[string]any{"text": s, "max_tokens": n, "encoding": e.Name()}},
 		label: fmt.Sprintf("budget%d/%s", n, label),
@@ -180,7 +207,7 @@ func genTruncateMany(r *rand.Rand, e *Encoding) oracleCase {
 	n := []int{-3, 0, 1, 5, 64}[r.IntN(5)]
 	texts := make([]string, r.IntN(6))
 	for i := range texts {
-		texts[i], _ = randText(r, sizeFor(r, r.IntN(4)))
+		texts[i], _ = e.randText(r, sizeFor(r, r.IntN(4)))
 	}
 	return oracleCase{
 		call:  oracle.BatchCall{Fn: "tokenizer.truncate_many", Args: map[string]any{"texts": texts, "max_tokens": n, "encoding": e.Name()}},
@@ -197,7 +224,7 @@ func genTruncateMany(r *rand.Rand, e *Encoding) oracleCase {
 
 // genSurrogates sends text with lone surrogates in surrogatepass UTF-8 (DV-12), hex encoded.
 func genSurrogates(r *rand.Rand, e *Encoding) oracleCase {
-	s := withSurrogates(r)
+	s := e.withSurrogates(r)
 	h := hex.EncodeToString([]byte(s))
 	switch r.IntN(3) {
 	case 0:
@@ -218,7 +245,7 @@ func genSurrogates(r *rand.Rand, e *Encoding) oracleCase {
 		}
 	default:
 		n := []int{0, 1, 2, 5, 64}[r.IntN(5)]
-		texts := []string{s, withSurrogates(r)}
+		texts := []string{s, e.withSurrogates(r)}
 		hs := []string{h, hex.EncodeToString([]byte(texts[1]))}
 		return oracleCase{
 			call:  oracle.BatchCall{Fn: "tokenizer.truncate_many", Args: map[string]any{"texts_hex": hs, "max_tokens": n, "encoding": e.Name()}},
@@ -291,6 +318,27 @@ var ranges = [][2]rune{
 	{0x590, 0x6ff}, {0x900, 0x97f}, {0xe00, 0xe7f}, {0x1100, 0x11ff}, {0x2000, 0x206f}, {0x2070, 0x2bff},
 	{0x3000, 0x30ff}, {0x4e00, 0x9fff}, {0xac00, 0xd7a3}, {0xe000, 0xf8ff}, {0xf900, 0xfffd}, {0x1f300, 0x1faff},
 	{0x10000, 0x1ffff}, {0x20000, 0x3ffff}, {0xe0000, 0xe01ef}, {0x0, 0x10ffff},
+}
+
+// normalizes is false for a run of over 30 combining marks, which Go normalizes in another way (DV-DM1).
+func (e *Encoding) normalizes(s string) bool {
+	return !e.nfc || strings.Count(norm.NFC.String(s), "\u034f") == strings.Count(s, "\u034f")
+}
+
+func (e *Encoding) randText(r *rand.Rand, size int) (string, string) {
+	for {
+		if s, label := randText(r, size); e.normalizes(s) {
+			return s, label
+		}
+	}
+}
+
+func (e *Encoding) withSurrogates(r *rand.Rand) string {
+	for {
+		if s := withSurrogates(r); e.normalizes(s) {
+			return s
+		}
+	}
 }
 
 // randText returns a string of about size code points, built from pools of real text, single

@@ -159,10 +159,10 @@ func TestLoadRefusals(t *testing.T) {
 		{"HINDSIGHT_API_KB_STORE_EXTENSION=a.b:C"},
 		{`HINDSIGHT_API_KB_INGEST_STRATEGIES={"split": {".zip": "a.b:C"}}`},
 		{`HINDSIGHT_API_LLM_EXTRA_BODY={"t": Infinity}`},
-		{"HINDSIGHT_API_LLM_PROVIDER=anthropic", "ANTHROPIC_FEDERATION_RULE_ID=fdrl_1"},
 		{"HINDSIGHT_API_DATABASE_BACKEND=Oracle"},
 		{"HINDSIGHT_API_RETAIN_ENTITY_LOOKUP=full"},
 		{"HINDSIGHT_API_RETAIN_MAX_CONCURRENT=0"},
+		{"HINDSIGHT_API_DATABASE_CONNECT_HOOK=a.b:connect"},
 	}
 	for _, env := range refused {
 		var ue *UnsupportedError
@@ -210,5 +210,21 @@ func TestKnowledgeSettings(t *testing.T) {
 		if _, err := Load([]string{"HINDSIGHT_API_LLM_API_KEY=k", env}); err == nil || !strings.Contains(err.Error(), want) {
 			t.Errorf("%s: %v", env, err)
 		}
+	}
+}
+
+func TestDatabasePasswordCommand(t *testing.T) {
+	c, err := Load([]string{EnvDatabasePasswordCommand + `= ["db-password", "--host", "{host}"] `})
+	if err != nil || !slices.Equal(c.DatabasePasswordCommand, []string{"db-password", "--host", "{host}"}) {
+		t.Errorf("%q %v", c.DatabasePasswordCommand, err)
+	}
+	for _, bad := range []string{"db-password --host h", "[]", `[""]`, `["a", 1]`, `{"a": 1}`} {
+		if _, err := Load([]string{EnvDatabasePasswordCommand + "=" + bad}); err == nil || !strings.Contains(err.Error(), "JSON list") {
+			t.Errorf("%s: %v", bad, err)
+		}
+	}
+	_, err = Load([]string{"HINDSIGHT_API_DATABASE_CONNECT_HOOK=a.b:connect"})
+	if err == nil || !strings.Contains(err.Error(), EnvDatabasePasswordCommand) {
+		t.Errorf("the original's hook: %v", err)
 	}
 }

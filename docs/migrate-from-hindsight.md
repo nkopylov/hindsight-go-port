@@ -63,7 +63,7 @@ after it starts, as 1.3.3 did. Set it to `0` first to keep them.
 
 The port reads one schema, `public` unless `HINDSIGHT_API_DATABASE_SCHEMA` says otherwise. With Hindsight's
 `static-keys-tenant` or `supabase-tenant` extension it reads one per user, as Hindsight does
-([how](getting-started.md#a-key-per-user)). Other tenant extensions that spread banks over several schemas are refused.
+([how](getting-started.md#a-key-per-user)). Another tenant extension needs [a plugin](plugins.md).
 
 ### Embeddings model
 
@@ -104,8 +104,10 @@ TEI's vectors for the default model are very close to Hindsight's too: on 7 test
 - **Reranker.** The default, `local` (`hindsight-ai/hs-rerank-1`), works, on the CPU. Another local reranker is refused
   at startup unless it is built the same way; use `tei` for it. `rrf` (no model; a different ranking), `cohere`,
   `siliconflow`, `openrouter`, `zeroentropy`, `nvidia`, `google`, `alibaba`, `hindsight` and `litellm` work as in
-  Hindsight. `flashrank`, `onnx`, `jina-mlx`, `typesafe` and `litellm-sdk` are accepted only with
+  Hindsight. `typesafe` works too, but is deprecated in favour of a decision model. `flashrank`, `onnx`, `jina-mlx` and `litellm-sdk` are accepted only with
   `HINDSIGHT_API_ENABLE_RERANKING=false`.
+- **Decision model.** All providers (`hindsight`, `typesafe`, `cloudflare`, `openai`, `gemini`) and all operations work, with
+  the same settings, bank settings and rows in the call log. A server that had one configured starts using it here, too.
 - **LLM provider.** These work: `openai`, `anthropic`, `gemini`, `openrouter`, `groq`, `ollama`, `ollama-cloud`,
   `lmstudio`, `deepseek`, `minimax`, `volcano`, `requesty`, `zai`, `opencode-go`, `atlas`, `meta`,
   `openai-responses`, `fireworks`, `vertexai`, `bedrock`, the subscription providers below, and `none` (no LLM) and
@@ -143,14 +145,16 @@ TEI's vectors for the default model are very close to Hindsight's too: on 7 test
 
 ### Features
 
-These are not ported: the decision model; Azure Entra sign-in; custom extensions (built in are the
+These are not ported: Postgres extensions other than pgvector (`VECTOR_EXTENSION`,
+`TEXT_SEARCH_EXTENSION` other than the defaults); Oracle.
+Every HTTP route of Hindsight is there. The full list of differences is in [`deviations.md`](deviations.md).
+
+**Extensions.** Built in, under the same settings, are the
 API-key tenant `ApiKeyTenantExtension`, [`StaticKeysTenantExtension`](getting-started.md#a-key-per-user),
 [`SupabaseTenantExtension`](getting-started.md#sign-in-with-supabase),
-`MemoryDefenseRegexExtension` and [`BankLLMRoutingExtension`](getting-started.md#a-model-or-key-per-bank), under the
-same settings; a Python `OperationValidatorExtension` that limits keys to tags can become
-[a setting of the port](getting-started.md#rights-by-tags)); Postgres extensions other than pgvector (`VECTOR_EXTENSION`,
-`TEXT_SEARCH_EXTENSION` other than the defaults); a read replica for recall; Oracle.
-Every HTTP route of Hindsight is there. The full list of differences is in [`deviations.md`](deviations.md).
+`MemoryDefenseRegexExtension` and [`BankLLMRoutingExtension`](getting-started.md#a-model-or-key-per-bank). A Python `OperationValidatorExtension` that only
+limits keys to tags can become [a setting of the port](getting-started.md#rights-by-tags). Any other class of your own has to be
+ported to Go and [compiled in](plugins.md); a skill for coding agents helps with that. Until then its setting stops the start.
 
 Some of these are refused at startup, and [others are ignored with a warning](#settings-that-are-ignored).
 
@@ -191,8 +195,7 @@ same searches the same order and scores. What differs:
 - HEIC, AVIF, JPEG 2000, ICO and TIFF pictures with JPEG compression or CMYK are refused;
 - the picture of a PDF page can differ slightly where the PDF does not contain its fonts;
 - ingestion strategies and stores of your own (`KB_INGEST_STRATEGIES`, `KB_STORE_EXTENSION`) are Python classes and are
-  refused at startup;
-- the reranker does not take an Azure Entra login instead of a key.
+  refused at startup.
 
 #### Uploaded files
 
@@ -248,7 +251,6 @@ histogram buckets. Every metric in Hindsight's three Grafana dashboards is there
 
 These are missing:
 - `hindsight_event_loop_...`, `python_gc_...`, `python_info`: they describe the Python runtime;
-- the series of custom extensions, which the port does not have;
 - `hindsight_recall_phase_duration_seconds` for the phases `mw_and_routing`, `backend_acquisition` and
   `hydrate_results`: the port has no such steps. `http_to_handler` still covers everything before the handler;
 - in `target_info`, the labels that describe the Python OpenTelemetry SDK.
@@ -272,13 +274,29 @@ failed start on stderr. Without the setting, logs are text (`time=... level=... 
 #### Tracing, files in a bucket and the Batch API
 
 - **Tracing.** The `OTEL_...` settings work, over OTLP/HTTP as in Hindsight, with the same spans and attributes. What
-  differs is what names the software (`telemetry.sdk.*`, the user agent) and the stack trace of an error. The span of a
-  decision model does not exist, and `OTEL_PROPAGATORS` and span limits have no effect.
+  differs is what names the software (`telemetry.sdk.*`, the user agent) and the stack trace of an error. `OTEL_PROPAGATORS`
+  and span limits have no effect.
 - **S3, Google Cloud Storage and Azure** (the last two from v0.10.0 on)**.** A bucket or container is used as it is. As in Hindsight, changing `FILE_STORAGE_TYPE` does not move the files already
   stored: they answer 404 afterwards. `check-switch` tries the bucket. Proxy and timeout variables of Hindsight's
   storage library have no effect. For Azure, `AZURE_USE_AZURE_CLI` and `AZURE_USE_FABRIC_ENDPOINT` are refused at startup.
 - **Batch API.** Let running batch retains finish before you switch. The port does not take over a batch that Hindsight
   has submitted: it submits those texts again, and you pay for them twice.
+
+#### Sign-in without a key, database passwords and a read replica
+
+- **`DATABASE_CONNECT_HOOK`** names a Python function, so the server refuses it at startup. Set
+  `HINDSIGHT_GO_DATABASE_PASSWORD_COMMAND` instead, a command that prints the password
+  ([how](getting-started.md#a-password-that-changes)). It is also used for migrations and by `hindsight-admin`, where
+  Hindsight's hook is not. It changes the password or the whole URL, not other options of the connection.
+- **`READ_DATABASE_URL`** works as in Hindsight, and so do `READ_DB_POOL_MIN_SIZE` and `READ_DB_POOL_MAX_SIZE`.
+- **`azure-entra`** as an API key works in the same places as in Hindsight. The identity can be a service principal,
+  a workload identity, a managed identity of a virtual machine, AKS, App Service or Container Apps, or the login of the
+  Azure CLI. Not supported: the logins of PowerShell, the Azure Developer CLI and Visual Studio Code, a user name with a
+  password, Azure Arc, Service Fabric, Azure ML and Cloud Shell, and certificates that are not PEM or have a password.
+- **`ANTHROPIC_FEDERATION_RULE_ID`** works. Profiles of Anthropic's library do not: `ANTHROPIC_PROFILE` and
+  `ANTHROPIC_CONFIG_DIR` together with it stop the startup, and `~/.config/anthropic` is not read.
+- **`LLM_PROMPT_CACHE_ENABLED`** (on by default) caches the system prompts of Gemini and Vertex AI as in Hindsight. A call
+  waits at most 2 seconds for the cache, then goes without it.
 
 #### Settings that are ignored
 
@@ -288,19 +306,15 @@ have set, except those with their default value or switched off. All start with 
 | Setting | What you lose |
 |---|---|
 | `LLM_1_LITELLMROUTER_CONFIG`, and the same for other numbers and operations | nothing by itself: it belongs to a provider that does not work here. A chain with such a provider is refused at startup |
-| `DECISION_MODEL_...`, `RECALL_DECISION_MODEL_...` and the other operations | the decision model is never called |
-| `READ_DATABASE_URL`, `READ_DB_POOL_...` | recall reads from the main database |
-| `DATABASE_CONNECT_HOOK` | no rotating database password (IAM, Entra): the password in the URL is used |
 | `LOOP_LAG_...`, `LOOP_WATCHDOG_...`, `PROFILE`, `LLM_HTTP_LOG_LEVEL`, `LLM_DEBUG_DUMP_4XX`, `DB_ACQUIRE_WARN_THRESHOLD_MS` | no such diagnostics |
 | `KB_EMBEDDINGS_DEVICE`, `KB_WORKER_MEMORY_MB` | nothing: they belong to Hindsight's local embedder and its worker processes |
-| `LLM_PROMPT_CACHE_ENABLED` | Gemini calls do not use a prompt cache, so they can cost more |
 | `GRAPH_RETRIEVER` | there is one graph search, `link_expansion`, Hindsight's default |
 | `FILE_STORAGE_EXTENSION` | files are kept where `FILE_STORAGE_TYPE` says |
 | `EMBEDDINGS_LOCAL_FORCE_CPU`, `..._TRUST_REMOTE_CODE`, `RERANKER_LOCAL_FP16`, `..._BUCKET_BATCHING`, `..._BATCH_SIZE`, `LOCAL_MODELS_SHARED` | local models always run on the CPU with the server's own code, without batches |
-| `EXTENSION_PASSTHROUGH_HEADERS`, `MIGRATION_ISOLATION`, `MIGRATION_CONCURRENCY`, `BANK_STATS_CACHE_MAX_ENTRIES`, `RETAIN_BATCH_DOCUMENT_WRITES`, `RETAIN_STORE_MAX_CONCURRENT` | nothing in the port uses them |
+| `MIGRATION_ISOLATION`, `MIGRATION_CONCURRENCY`, `BANK_STATS_CACHE_MAX_ENTRIES`, `RETAIN_BATCH_DOCUMENT_WRITES`, `RETAIN_STORE_MAX_CONCURRENT` | nothing in the port uses them |
 | settings of a provider or Postgres extension that is not ported (`LLAMACPP_...`, `EMBEDDINGS_ONNX_...`, `RERANKER_FLASHRANK_...` and others) | nothing by themselves |
 
-Two more, without a warning: an API key set to `azure-entra` is sent as it is, not exchanged for a token; and
+One more, without a warning:
 `OPENAI_ORG_ID`, `OPENAI_PROJECT_ID` and `OPENAI_CUSTOM_HEADERS` apply to the chat model but not to embeddings.
 
 #### Commands and options
@@ -326,6 +340,7 @@ These are open upstream at 1.4.1; those with a number are reported. The port beh
 | `hindsight-admin reembed`, killed at one point of a second run, later reports `already swapped` and keeps the old vectors ([#7856](https://github.com/hindsightai/hindsight/issues/7856)) | the next run embeds everything |
 | With `gemini-embedding-2` on Vertex AI, a knowledge bank fails on a document of more than one passage ([#7854](https://github.com/hindsightai/hindsight/issues/7854)) | every passage is sent on its own |
 | With the Batch API, Hindsight remembers one batch per operation: a second document can get the facts of the first, a restart can lose facts of a long document, and a retry after a failed batch always fails ([#7749](https://github.com/hindsightai/hindsight/issues/7749)) | every batch is remembered by its texts |
+| With the Batch API of OpenAI and a `gpt-5` or `gpt-6` model, which includes the default model, every request is refused because of its temperature | the temperature is left out, as in ordinary calls |
 
 Data that Hindsight already stored this way is not repaired. Hindsight before 1.4.1 also lost most facts of a text over
 10,000 tokens sent with `async: true` and no `document_id` ([#7782](https://github.com/hindsightai/hindsight/issues/7782)). If you have sent long texts without a `document_id`,

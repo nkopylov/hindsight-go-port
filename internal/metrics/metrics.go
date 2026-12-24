@@ -71,6 +71,7 @@ type Registry struct {
 	knowledgeIngestPhaseDuration, knowledgeSearchPhaseDuration                             *prometheus.HistogramVec
 	knowledgeIngestPhaseCalls                                                              *prometheus.CounterVec
 	httpInProgress                                                                         *prometheus.GaugeVec
+	validatorDuration                                                                      *prometheus.HistogramVec
 	acquireWait                                                                            prometheus.Histogram
 	acquiring                                                                              atomic.Int64
 	pool                                                                                   atomic.Pointer[func() PoolStat]
@@ -149,6 +150,8 @@ func NewWith(o Options) *Registry {
 	r.recallPhaseDuration = histogram("hindsight_recall_phase_duration_seconds",
 		"Time attributed to one phase of a recall (diagnostic phases are subsets, not siblings)", phaseBuckets,
 		labels("phase", "diagnostic"))
+	r.validatorDuration = histogram("hindsight_validator_phase_duration_seconds",
+		"Time in an operation-validator hook, which runs outside the operation's own timer", defaultBuckets, labels("operation", "hook"))
 	r.knowledgeIngestPhaseDuration = histogram("hindsight_knowledge_ingest_phase_duration_seconds",
 		"Time attributed to one phase of a knowledge-bank ingest batch", defaultBuckets, retainPhase)
 	r.knowledgeIngestPhaseCalls = counter("hindsight_knowledge_ingest_phase_calls_total",
@@ -271,6 +274,14 @@ func (r *Registry) RecordRecallPhase(ctx context.Context, phase string, d time.D
 		return
 	}
 	r.recallPhaseDuration.WithLabelValues(r.values(ctx, phase, strconv.FormatBool(diagnostic))...).Observe(d.Seconds())
+}
+
+// RecordValidatorPhase records one hook of the operation validator; phase is pre, post or other.
+func (r *Registry) RecordValidatorPhase(ctx context.Context, operation, phase string, d time.Duration) {
+	if r == nil {
+		return
+	}
+	r.validatorDuration.WithLabelValues(r.values(ctx, operation, phase)...).Observe(d.Seconds())
 }
 
 // RecordConsolidationBatchFailure counts one failed LLM call of a consolidation batch.

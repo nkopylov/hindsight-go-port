@@ -84,18 +84,18 @@ func TestFallbackChain(t *testing.T) {
 		fakeParser{"works", "text", nil, &calls},
 		fakeParser{"unused", "other", nil, &calls},
 	}}
-	got, err := r.Convert(t.Context(), r.Names(), nil, "a.pdf")
+	got, _, err := r.Convert(t.Context(), r.Names(), nil, "a.pdf")
 	if err != nil || got != "text" {
 		t.Fatalf("%q, %v", got, err)
 	}
 	if want := []string{"refuses", "fails", "blank", "works"}; !reflect.DeepEqual(calls, want) {
 		t.Errorf("tried %v, want %v", calls, want)
 	}
-	_, err = r.Convert(t.Context(), []string{"fails", "refuses"}, nil, "a.pdf")
+	_, _, err = r.Convert(t.Context(), []string{"fails", "refuses"}, nil, "a.pdf")
 	wantError(t, err, "UnsupportedFileTypeError", "no such type")
-	_, err = r.Convert(t.Context(), []string{"refuses", "blank"}, nil, "a.pdf")
+	_, _, err = r.Convert(t.Context(), []string{"refuses", "blank"}, nil, "a.pdf")
 	wantError(t, err, "RuntimeError", "Parser 'blank' returned no content for 'a.pdf'")
-	_, err = r.Convert(t.Context(), []string{"iris"}, nil, "a.pdf")
+	_, _, err = r.Convert(t.Context(), []string{"iris"}, nil, "a.pdf")
 	wantError(t, err, "ValueError", "Parser 'iris' not found. Available: ['refuses', 'fails', 'blank', 'works', 'unused']")
 }
 
@@ -105,7 +105,8 @@ func TestMarkitdown(t *testing.T) {
 		t.Fatal(err)
 	}
 	convert := func(data, name string) (string, error) {
-		return r.Convert(t.Context(), []string{"markitdown"}, []byte(data), name)
+		text, _, err := r.Convert(t.Context(), []string{"markitdown"}, []byte(data), name)
+		return text, err
 	}
 	if got, err := convert("\ufeff# Zażółć 日本", "a.md"); err != nil || got != "# Zażółć 日本" {
 		t.Errorf("%q, %v", got, err)
@@ -161,7 +162,7 @@ func TestImageModel(t *testing.T) {
 		t.Fatal(err)
 	}
 	r.parsers[0].(*markitdownParser).ocr.backoff = time.Millisecond
-	got, err := r.Convert(t.Context(), []string{"markitdown"}, []byte("\x89PNG\r\n\x1a\n"), "red.png")
+	got, _, err := r.Convert(t.Context(), []string{"markitdown"}, []byte("\x89PNG\r\n\x1a\n"), "red.png")
 	if err != nil || !strings.Contains(got, "A red square") {
 		t.Fatalf("%q, %v", got, err)
 	}

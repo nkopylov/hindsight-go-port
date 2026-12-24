@@ -22,7 +22,7 @@ func TestPromptSchemaCompact(t *testing.T) {
 		t.Fatal(err)
 	}
 	body, err := l.buildBody(context.Background(), llm.CallParams{
-		Messages: []llm.Message{{Role: "system", Content: "S"}, {Role: "user", Content: "U"}}, ResponseFormat: schema}, true)
+		Messages: []llm.Message{{Role: "system", Content: "S"}, {Role: "user", Content: "U"}}, ResponseFormat: schema}, true, "")
 	if err != nil {
 		t.Fatal(err)
 	}

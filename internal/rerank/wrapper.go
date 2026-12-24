@@ -9,6 +9,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/config"
+	"github.com/nkopylov/hindsight-go-port/internal/decision"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/recall"
@@ -54,10 +56,30 @@ func SetServedProvider(ctx context.Context, name string) {
 }
 
 // CrossEncoder orders merged candidates by a Model's scores.
-type CrossEncoder struct{ Model Model }
+type CrossEncoder struct {
+	Model Model
+	// Decision ranks instead of Model when it is set; Model then ranks what it fails to, or is nil.
+	Decision *decision.Model
+}
+
+// ForRecall is recall's reranker: the decision model when there is one, else the configured reranker.
+func ForRecall(s *config.StaticConfig, enableReranking bool, dm *decision.Model) (*CrossEncoder, error) {
+	if dm != nil && !s.RecallDecisionModelFallback {
+		return &CrossEncoder{Decision: dm}, nil
+	}
+	c, err := FromConfig(s, enableReranking)
+	if err != nil {
+		return nil, err
+	}
+	c.Decision = dm
+	return c, nil
+}
 
 // ProviderName is the configured model's provider, a chain's primary.
 func (c *CrossEncoder) ProviderName() string {
+	if c.Decision != nil {
+		return DecisionProvider
+	}
 	if f, ok := c.Model.(*Failover); ok {
 		return f.Members[0].ProviderName()
 	}
@@ -68,6 +90,9 @@ func (c *CrossEncoder) ProviderName() string {
 func (c *CrossEncoder) SetRecorder(rec llm.ModelCallRecorder) {
 	for _, m := range c.members() {
 		m.recorder = rec
+		if l, ok := m.Model.(*listwise); ok {
+			l.client.Recorder, _ = rec.(decision.Recorder)
+		}
 	}
 }
 
@@ -79,6 +104,9 @@ type initializer interface {
 // Initialize is the startup check of the configured reranker. A single model's failure is returned;
 // a failed failover member is logged and benched for the cooldown.
 func (c *CrossEncoder) Initialize(ctx context.Context) error {
+	if c.Model == nil {
+		return nil
+	}
 	f, ok := c.Model.(*Failover)
 	if !ok {
 		return initMember(ctx, c.Model)
@@ -130,25 +158,35 @@ func (c *CrossEncoder) members() []*Member {
 func Pairs(query string, candidates []*recall.MergedCandidate) [][2]string {
 	pairs := make([][2]string, len(candidates))
 	for i, c := range candidates {
-		r := c.Retrieval
-		doc := r.Text
-		if r.Context != nil && *r.Context != "" {
-			doc = present.TruncateContextForPrompt(*r.Context) + ": " + doc
-		}
-		if r.OccurredStart != nil {
-			t := r.OccurredStart.UTC()
-			readable, _ := pyfmt.Strftime(t, "%B %d, %Y")
-			iso, _ := pyfmt.Strftime(t, "%Y-%m-%d")
-			doc = "[Date: " + readable + " (" + iso + ")] " + doc
-		}
-		pairs[i] = [2]string{query, doc}
+		pairs[i] = [2]string{query, document(c.Retrieval, false, c.Retrieval.OccurredStart)}
 	}
 	return pairs
 }
 
+func document(r *recall.RetrievalResult, bare bool, date *time.Time) string {
+	doc := r.Text
+	if !bare && r.Context != nil && *r.Context != "" {
+		doc = present.TruncateContextForPrompt(*r.Context) + ": " + doc
+	}
+	if date != nil {
+		t := date.UTC()
+		readable, _ := pyfmt.Strftime(t, "%B %d, %Y")
+		iso, _ := pyfmt.Strftime(t, "%Y-%m-%d")
+		doc = "[Date: " + readable + " (" + iso + ")] " + doc
+	}
+	return doc
+}
+
 // Rerank scores candidates (in RRF order) and orders them by score; see scoring.ScoreReranked.
 // The provider is the one a failover chain recorded through SetServedProvider, else the model's.
-func (c *CrossEncoder) Rerank(ctx context.Context, query string, candidates []*recall.MergedCandidate) (Result, error) {
+func (c *CrossEncoder) Rerank(ctx context.Context, query string, candidates []*recall.MergedCandidate, o Options) (Result, error) {
+	if c.Decision != nil {
+		r, err := c.decide(ctx, query, candidates, o)
+		if err == nil || c.Model == nil || ctx.Err() != nil {
+			return r, err
+		}
+		slog.Warn(fmt.Sprintf("Reranking: %s failed (%s); ranking with the fallback reranker", DecisionProvider, err))
+	}
 	if len(candidates) == 0 {
 		return Result{Results: []*recall.ScoredResult{}, Provider: c.Model.ProviderName()}, nil
 	}
@@ -172,5 +210,13 @@ func (c *CrossEncoder) Rerank(ctx context.Context, query string, candidates []*r
 		served = c.Model.ProviderName()
 	}
 	p, ok := c.Model.(Pruner)
-	return Result{Results: scoring.ScoreReranked(candidates, scores, ok && p.PrunesCandidates()), Provider: served}, nil
+	return Result{Results: scored(candidates, scores, ok && p.PrunesCandidates()), Provider: served}, nil
+}
+
+func scored(candidates []*recall.MergedCandidate, scores []*float64, prunes bool) []*recall.ScoredResult {
+	results := scoring.ScoreReranked(candidates, scores, prunes)
+	if prunes {
+		slog.Info(fmt.Sprintf("Reranking: reranker kept %d/%d candidates as relevant", len(results), len(candidates)))
+	}
+	return results
 }

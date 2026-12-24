@@ -10,12 +10,14 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
+	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/pipeline"
 	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // fileConvertRetain converts an uploaded file to Markdown, then queues the retain of the text and
@@ -27,7 +29,7 @@ func (x *Executor) fileConvertRetain(ctx context.Context, t *Task, opID string) 
 	}
 	filename := payloadString(t, "original_filename")
 	slog.InfoContext(ctx, fmt.Sprintf("[FILE_CONVERT_RETAIN] Starting for bank_id=%s, document_id=%s, file=%s", bankID, doc, filename))
-	text, err := x.convertFile(ctx, t, key, filename)
+	text, parser, err := x.convertFile(ctx, t, key, filename)
 	if err != nil {
 		if ctx.Err() != nil {
 			return err
@@ -36,6 +38,9 @@ func (x *Executor) fileConvertRetain(ctx context.Context, t *Task, opID string) 
 	}
 	slog.InfoContext(ctx, fmt.Sprintf("[FILE_CONVERT_RETAIN] Converted file for bank_id=%s, document_id=%s, %d chars. Submitting retain task.",
 		bankID, doc, utf8.RuneCountInString(text)))
+	x.Engine.Tell(ctx, "file_convert", func(v plugin.OperationValidator) error {
+		return v.OnFileConvertComplete(ctx, &plugin.FileConvertResult{By: engine.Actor(ctx, &engine.RequestContext{Internal: true}), Bank: bankID, Parser: parser, Filename: filename, Text: text})
+	})
 
 	retainID := ids.NewUUID().String()
 	payload, err := retainPayload(t, retainID, bankID, doc, key, text)
@@ -61,10 +66,10 @@ func (x *Executor) fileConvertRetain(ctx context.Context, t *Task, opID string) 
 	return nil
 }
 
-func (x *Executor) convertFile(ctx context.Context, t *Task, key, filename string) (string, error) {
+func (x *Executor) convertFile(ctx context.Context, t *Task, key, filename string) (text, parser string, err error) {
 	data, err := x.Engine.Files.Get(ctx, key)
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
 	v, _ := t.Payload.Get("parser")
 	list, _ := v.([]any)
@@ -74,10 +79,10 @@ func (x *Executor) convertFile(ctx context.Context, t *Task, key, filename strin
 		chain = append(chain, name)
 	}
 	if len(chain) == 0 {
-		return "", pyval.ValueError("No parser chain defined for file_convert_retain task")
+		return "", "", pyval.ValueError("No parser chain defined for file_convert_retain task")
 	}
-	text, err := x.Parsers.Convert(ctx, chain, data, filename)
-	return llm.SanitizeText(text), err
+	text, parser, err = x.Parsers.Convert(ctx, chain, data, filename)
+	return llm.SanitizeText(text), parser, err
 }
 
 // retainPayload is the task_payload of the retain that stores the converted text.

@@ -42,6 +42,10 @@ func replayBatch(t *testing.T, c any) {
 	}
 	replies := get(c, "replies").([]any)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/v1/files/errors/content" { // Hindsight does not read it
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
 		raw, _ := io.ReadAll(r.Body)
 		body, kind := string(raw), r.Header.Get("Content-Type")
 		if form, boundary, ok := strings.Cut(kind, "; boundary="); ok {

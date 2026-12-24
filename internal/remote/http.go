@@ -35,9 +35,10 @@ func Transport(timeout time.Duration) *http.Transport {
 
 // StatusError is an answer of status 400 or above, with its body.
 type StatusError struct {
-	Code int
-	Body string
-	URL  string
+	Code   int
+	Body   string
+	URL    string
+	Header http.Header
 }
 
 func (e *StatusError) Error() string {
@@ -116,7 +117,7 @@ func Send(ctx context.Context, hc *http.Client, method, url string, header http.
 		if err != nil {
 			data = nil
 		}
-		return nil, &StatusError{Code: resp.StatusCode, Body: string(data), URL: resp.Request.URL.String()}
+		return nil, &StatusError{Code: resp.StatusCode, Body: string(data), URL: resp.Request.URL.String(), Header: resp.Header}
 	}
 	if err != nil {
 		return nil, err

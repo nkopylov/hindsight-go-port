@@ -3,8 +3,7 @@ package admin
 import (
 	"context"
 
-	"github.com/jackc/pgx/v5"
-
+	"github.com/nkopylov/hindsight-go-port/internal/db/dbconn"
 	dbschema "github.com/nkopylov/hindsight-go-port/internal/db/schema"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kbstore"
 )
@@ -12,7 +11,7 @@ import (
 // RepairKnowledgeBanks moves the knowledge banks of schema onto pgvector and the native text search and builds their
 // missing vector indexes. The server must be stopped.
 func RepairKnowledgeBanks(ctx context.Context, url, schema string, dryRun bool) (*dbschema.KnowledgeConversion, error) {
-	conn, err := pgx.Connect(ctx, url)
+	conn, err := dbconn.Connect(ctx, url)
 	if err != nil {
 		return nil, err
 	}

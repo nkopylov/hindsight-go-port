@@ -8,6 +8,7 @@ import (
 	"slices"
 
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
+	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apiresp"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/binding"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/errmap"
@@ -170,7 +171,7 @@ func (s *Server) fileUploads(b *binding.Bound) ([]upload, error) {
 func (s *Server) submitFiles(r *http.Request, bankID string, uploads []upload) ([]string, error) {
 	e := s.d.Engine
 	rc := RequestContext(r)
-	ctx, _, err := e.Scoped(r.Context(), rc)
+	ctx, _, err := e.Scoped(r.Context(), rc, bankID, engine.NoHook)
 	if err != nil {
 		return nil, err
 	}

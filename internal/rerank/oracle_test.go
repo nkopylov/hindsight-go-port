@@ -120,7 +120,7 @@ func TestOracleRerankDocText(t *testing.T) {
 		cases[i] = oracletest.Case{Fn: "recall.rerank_doc_text",
 			Args: map[string]any{"query": query, "candidates": args, "max_tokens": maxArg}, Want: func() any {
 				m := &capture{}
-				res, err := (&CrossEncoder{Model: &Member{Model: m, MaxTokensPerCandidate: maxTokens, Encoding: enc}}).Rerank(context.Background(), query, cands)
+				res, err := (&CrossEncoder{Model: &Member{Model: m, MaxTokensPerCandidate: maxTokens, Encoding: enc}}).Rerank(context.Background(), query, cands, Options{})
 				if err != nil {
 					return oracletest.Raised{Class: err.Error()}
 				}
@@ -137,6 +137,49 @@ func TestOracleRerankDocText(t *testing.T) {
 					ids = append(ids, sr.ID())
 				}
 				return map[string]any{"pairs": pairs, "provider": res.Provider, "ids": ids}
+			}}
+	}
+	oracletest.Run(t, pool, cases)
+}
+
+func TestOracleRerankDecision(t *testing.T) {
+	r := oracletest.Rand(t)
+	pool := oracletest.Pool(t, oracle.Options{})
+	my := minYear(t, pool)
+	cases := make([]oracletest.Case, oracleCases(t))
+	for i := range cases {
+		cands := make([]*recall.MergedCandidate, 1+r.IntN(6))
+		args := make([]any, len(cands))
+		shared := genText(r)
+		for j := range cands {
+			rr := &recall.RetrievalResult{ID: strconv.Itoa(j), Text: genText(r), FactType: []string{"world", "observation"}[r.IntN(2)]}
+			a := map[string]any{"id": rr.ID, "text": rr.Text, "fact_type": rr.FactType, "context": nil, "occurred_start": nil, "mentioned_at": nil}
+			if r.IntN(3) > 0 {
+				c := []string{"", shared, shared, shared, genText(r)}[r.IntN(5)]
+				rr.Context, a["context"] = &c, c
+			}
+			if rr.OccurredStart = genTime(r, my); rr.OccurredStart != nil {
+				a["occurred_start"] = oracletest.DateTime(*rr.OccurredStart)
+			}
+			if rr.MentionedAt = genTime(r, my); rr.MentionedAt != nil {
+				a["mentioned_at"] = oracletest.DateTime(*rr.MentionedAt)
+			}
+			cands[j] = &recall.MergedCandidate{Retrieval: rr, RRFScore: 1 / float64(j+1)}
+			args[j] = a
+		}
+		o := Options{Now: time.Date(2026, 5, 1+r.IntN(28), r.IntN(24), 0, 0, 0, time.UTC), Prune: r.IntN(2) == 0, Dedup: r.IntN(2) == 0}
+		cases[i] = oracletest.Case{Fn: "recall.rerank_decision",
+			Args: map[string]any{"query": "q", "candidates": args, "now": oracletest.DateTime(o.Now), "prune": o.Prune, "dedup": o.Dedup}, Want: func() any {
+				docs, ro := decisionInput(cands, o)
+				scores := make([]*float64, len(cands))
+				for i := range scores {
+					scores[i] = new(float64(i%3) / 2)
+				}
+				ids := []any{}
+				for _, sr := range scored(cands, scores, o.Prune || o.Dedup) {
+					ids = append(ids, sr.ID())
+				}
+				return map[string]any{"shared": ro.SharedContext, "docs": docs, "kinds": ro.Kinds, "provider": DecisionProvider, "ids": ids}
 			}}
 	}
 	oracletest.Run(t, pool, cases)
@@ -219,7 +262,7 @@ func TestOracleRerankNormalize(t *testing.T) {
 				RRFScore: 1 / float64(j+1)}
 		}
 		cases[i] = oracletest.Case{Fn: "recall.rerank_wrapper", Args: args, Approx: true, Want: func() any {
-			res, err := (&CrossEncoder{Model: s}).Rerank(context.Background(), "q", cands)
+			res, err := (&CrossEncoder{Model: s}).Rerank(context.Background(), "q", cands, Options{})
 			if err != nil {
 				return oracletest.Raised{Class: err.Error()}
 			}

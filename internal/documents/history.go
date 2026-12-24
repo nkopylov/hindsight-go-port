@@ -14,6 +14,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // EventKinds are the document event kinds, in declaration order.
@@ -45,7 +46,7 @@ type History struct {
 
 // History reads the document's events back out of the bank's operations.
 func (s *Service) History(ctx context.Context, rc *engine.RequestContext, bankID, documentID string, limit int64, offset *big.Int) (*History, error) {
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, plugin.GetDocumentHistory)
 	if err != nil {
 		return nil, err
 	}

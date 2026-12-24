@@ -87,6 +87,9 @@ func (s *Service) EnsureBankExists(ctx context.Context, rc *engine.RequestContex
 	if err := ValidateNewBankID(bankID); err != nil {
 		return false, err
 	}
+	if err := s.e.AskCreateBank(ctx, rc, bankID); err != nil {
+		return false, err
+	}
 	if c != nil {
 		return s.CreateBankRowOnConn(ctx, c, bankID)
 	}
@@ -131,12 +134,7 @@ func (s *Service) WriteInBank(ctx context.Context, rc *engine.RequestContext, ba
 func (s *Service) ApplyDefaultTemplate(ctx context.Context, rc *engine.RequestContext, bankID string) {
 	if s.e.DefaultBankTemplate != nil {
 		// The template is the server's own, so a limited key that creates the bank gets it whole.
-		if _, scope, err := s.e.Scoped(ctx, rc); err == nil && scope.Limited() {
-			own := *rc
-			own.Internal = true
-			rc = &own
-		}
-		s.e.DefaultBankTemplate(ctx, rc, bankID)
+		s.e.DefaultBankTemplate(engine.Authorized(engine.ServerOwned(ctx)), rc, bankID)
 	}
 }
 

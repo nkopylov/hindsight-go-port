@@ -208,7 +208,7 @@ func (x *Extractor) fromChunk(ctx context.Context, p *prepared, text string, in 
 		ib, mb, strict, maxTokens := s.InitialBackoff, s.MaxBackoff, s.StrictSchema, s.MaxCompletionTokens
 		res, err := x.LLM.Call(ctx, llm.Request{
 			Messages: messages, ResponseFormat: p.schema, Scope: "retain_extract_facts", Temperature: s.Temperature,
-			StrictSchema: &strict, MaxCompletionTokens: &maxTokens, InitialBackoff: &ib, MaxBackoff: &mb, SkipValidation: true,
+			StrictSchema: &strict, MaxCompletionTokens: &maxTokens, InitialBackoff: &ib, MaxBackoff: &mb, SkipValidation: true, CacheSystem: true,
 			AcceptReply: func(r llm.Result) bool { return CoerceFactResponse(r.Content) != nil },
 		})
 		if err != nil {

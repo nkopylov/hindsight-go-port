@@ -272,7 +272,7 @@ func (r *Runtime) Run(ctx context.Context, in entry.InternalRequest) (_ pipeline
 	if in.OperationID != "" {
 		set.Extractor.Operation = store.Operation{Store: r.Pipeline.Store, ID: in.OperationID}
 	}
-	req := pipeline.Request{BankID: in.BankID, DocumentID: in.DocumentID, IsFirstBatch: in.IsFirstBatch, DocumentTags: in.DocumentTags,
+	req := pipeline.Request{BankID: in.BankID, RC: in.RC, DocumentID: in.DocumentID, IsFirstBatch: in.IsFirstBatch, DocumentTags: in.DocumentTags,
 		OperationID: in.OperationID, FullDocumentBody: in.FullDocumentBody, DefaultTimezone: tz, Settings: set,
 		FactTypeOverride: in.FactTypeOverride, DocumentBodyHash: in.DocumentBodyHash, ChunkIndexOffset: in.ChunkIndexOffset,
 		Outbox: in.Outbox, OutboxFactory: in.OutboxFactory}

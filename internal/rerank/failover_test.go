@@ -42,7 +42,7 @@ func TestFailoverConcurrentCallsNameTheirOwnMember(t *testing.T) {
 	var wg sync.WaitGroup
 	for range 64 {
 		wg.Go(func() {
-			r, err := ce.Rerank(context.Background(), "q", candidates(1))
+			r, err := ce.Rerank(context.Background(), "q", candidates(1), Options{})
 			if err != nil {
 				t.Error(err)
 				return
@@ -68,7 +68,7 @@ func TestCancelledRerankNeitherRetriesNorFailsOver(t *testing.T) {
 	defer srv.Close()
 	ce := chain(t, "HINDSIGHT_API_RERANKER_PROVIDER=cohere", "HINDSIGHT_API_RERANKER_COHERE_API_KEY=k",
 		"HINDSIGHT_API_RERANKER_COHERE_BASE_URL="+srv.URL, "HINDSIGHT_API_RERANKER_1_PROVIDER=rrf")
-	if _, err := ce.Rerank(ctx, "q", candidates(2)); !errors.Is(err, context.Canceled) {
+	if _, err := ce.Rerank(ctx, "q", candidates(2), Options{}); !errors.Is(err, context.Canceled) {
 		t.Errorf("err %v", err)
 	}
 	if calls.Load() != 1 || !ce.Model.(*Failover).until[0].IsZero() {
@@ -92,7 +92,7 @@ func TestCohereCapsRequestsInFlight(t *testing.T) {
 	var wg sync.WaitGroup
 	for range 24 {
 		wg.Go(func() {
-			if _, err := ce.Rerank(context.Background(), "q", candidates(1)); err != nil {
+			if _, err := ce.Rerank(context.Background(), "q", candidates(1), Options{}); err != nil {
 				t.Error(err)
 			}
 		})

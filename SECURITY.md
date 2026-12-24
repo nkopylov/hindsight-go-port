@@ -29,6 +29,8 @@ which are meant to run on a developer's machine against test data.
 
 - The server stores whatever it is sent, and sends memory content to the configured LLM and
   embedding providers. Choose those providers with that in mind.
+- A [plugin](docs/plugins.md) has all rights of the server: the database, the model keys and every memory. Compile in
+  only code you trust.
 - The API is open by default, as in the original. On a server reachable from a network you do not
   control, set `HINDSIGHT_API_TENANT_EXTENSION=hindsight_api.extensions.builtin.tenant:ApiKeyTenantExtension`
   and `HINDSIGHT_API_TENANT_API_KEY`, or give [each user a key](docs/getting-started.md#a-key-per-user).

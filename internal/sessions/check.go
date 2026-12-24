@@ -89,7 +89,7 @@ func traceSteps(r *reflect.ReflectResult) []apiresp.TraceStep {
 	}
 	for _, c := range r.LLMTrace {
 		t := apiresp.TraceStep{Kind: c.Scope, Ms: int(c.DurationMS)}
-		if !strings.HasSuffix(c.Scope, "_err") {
+		if !strings.HasPrefix(c.Scope, "decision") && !strings.HasSuffix(c.Scope, "_err") {
 			in, out := int(c.InputTokens), int(c.OutputTokens)
 			t.InputTokens, t.OutputTokens = &in, &out
 		}
@@ -348,7 +348,7 @@ func (s *Service) reflectCheck(ctx context.Context, rc *engine.RequestContext, b
 	defer cancel()
 	calls := checkMaxLLMCalls
 	return s.Reflect(ctx, reflect.Request{RC: rc, BankID: bankID, Query: query, Context: &context_, Budget: "low",
-		MaxTokens: reflectMaxTokens, ExcludeMentalModels: true, Abstain: true, EvidenceTextOnly: true, MaxLLMCalls: &calls})
+		MaxTokens: reflectMaxTokens, ExcludeMentalModels: true, Abstain: true, EvidenceTextOnly: true, MaxLLMCalls: &calls, SessionCheck: true})
 }
 
 func (s *Service) withConn(ctx context.Context, f func(c *tx.Conn) error) error {

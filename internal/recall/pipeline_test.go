@@ -229,7 +229,7 @@ type harness struct {
 	embeds int
 }
 
-func newHarness(t *testing.T) *harness {
+func newHarness(t *testing.T, change ...func(*pipeline.Deps)) *harness {
 	t.Helper()
 	an, err := temporal.NewAnalyzer([]string{"en"}, nil)
 	if err != nil {
@@ -241,11 +241,11 @@ func newHarness(t *testing.T) *harness {
 		model: &countingModel{},
 		cfg:   pyjson.NewOrderedMap(),
 	}
-	h.svc = pipeline.New(pipeline.Deps{
+	deps := pipeline.Deps{
 		Static: &config.StaticConfig{RecallMaxConcurrent: 32, RecallMaxQueryTokens: 500, RerankerMaxCandidates: 300,
 			RecencyDecayFunction: "linear", RecencyDecayLinearWindowDays: 365, RecencyDecayHalflifeDays: 90, RecencyAlpha: 0.2},
 		Clock: clock.NewFixed(time.Date(2026, 3, 1, 9, 0, 0, 0, time.UTC)),
-		Scoped: func(ctx context.Context, _ *engine.RequestContext) (context.Context, engine.Scope, error) {
+		Scoped: func(ctx context.Context, _ *engine.RequestContext, _ string, _ engine.Op) (context.Context, engine.Scope, error) {
 			return ctx, engine.Scope{}, nil
 		},
 		Banks:      h.banks,
@@ -259,7 +259,11 @@ func newHarness(t *testing.T) *harness {
 		Analyzer: an,
 		Reranker: &rerank.CrossEncoder{Model: h.model},
 		Encoding: encoding(t),
-	})
+	}
+	for _, f := range change {
+		f(&deps)
+	}
+	h.svc = pipeline.New(deps)
 	return h
 }
 

@@ -13,6 +13,7 @@ Source: `git -C reference archive v1.4.1 hindsight-system-tests` (tag v1.4.1).
 | `HARNESS.md` (new) | this file |
 | `phase4-prod.txt`, `phase4-skip.tsv`, `phase4-racy.tsv`, `env-phase4.patch` (new) | G4.7 (plan phase 4 §5): the prod list, its skip rows, its race rows (a listed test may fail in one run with its known race only, DV4-35), and the environment patch (`RERANKER_PROVIDER=rrf`, DV4-15), run by `scripts/gates/systest.sh` |
 | `scope.yaml`, `scope.lock` (new) | G5.6 (plan phase 5 §5): `in_scope` or `out_of_scope` with its deviation row for every collected element, and the sha256 that freezes it; read by `tools/systestcmp`, run by `scripts/p5/systest.sh` |
+| `plugins/` (new) | the extension classes of `server_extensions/` as Go plugins under the Python names; the tests that load them pass on a server built with `go run ./cmd/hindsight-build --server . --with ./harness/systest/plugins` |
 
 Environment (all optional except the commands; `HINDSIGHT_SYSTEST_DATABASE_URL`, upstream's, overrides the pg0 URL):
 

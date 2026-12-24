@@ -44,7 +44,7 @@ func New(e *engine.Engine, emb *embeddings.Client, rec *llmtrace.Recorder, bs *b
 	if err != nil {
 		return nil, err
 	}
-	ce, err := rerank.FromConfig(st, e.Config.Bank.EnableReranking)
+	ce, err := rerank.ForRecall(st, e.Config.Bank.EnableReranking, e.Decision.Recall)
 	if err != nil {
 		return nil, err
 	}
@@ -61,11 +61,11 @@ func New(e *engine.Engine, emb *embeddings.Client, rec *llmtrace.Recorder, bs *b
 	}
 	store := pg.New(e.Names)
 	svc := pipeline.New(pipeline.Deps{
-		Static: st, Clock: e.Clock, Scoped: e.Scoped, Banks: bs,
+		Static: st, Clock: e.Clock, Scoped: e.Scoped, Engine: e, Banks: bs,
 		BankConfig: func(ctx context.Context, bankID string) (*pyjson.OrderedMap, error) {
 			return e.Resolver.BankConfig(ctx, bankID, true)
 		},
-		Pool: e.Pool, Memories: store, Graph: pg.NewLinkExpansion(store, st),
+		Pool: e.Pool, ReadPool: e.ReadPool, Memories: store, Graph: pg.NewLinkExpansion(store, st),
 		EmbedQuery: func(ctx context.Context, q string) ([]float64, error) {
 			v, err := emb.Embed(ctx, []string{q}, embeddings.Query)
 			if err != nil {
@@ -86,10 +86,11 @@ func New(e *engine.Engine, emb *embeddings.Client, rec *llmtrace.Recorder, bs *b
 	}
 	newPass := func(ctx context.Context, bankID string, rc *engine.RequestContext, cfg *consolidation.Config) (*consolidation.Pass, error) {
 		return &consolidation.Pass{
-			BankID: bankID, RC: rc, Config: cfg,
+			BankID: bankID, RC: rc, Engine: e, Config: cfg,
 			LLM:      consolidation.WithConfig(ctx, provider, bankID, "consolidation"),
 			DedupLLM: consolidation.WithConfig(ctx, provider, bankID, "consolidation_dedup"),
 			Embed:    emb,
+			Decision: e.Decision.Consolidation,
 			Recall:   svc.Recall,
 			Probe: func(ctx context.Context, q recall.UnifiedQuery) ([]*recall.RetrievalResult, error) {
 				arms, err := store.RecallUnified(ctx, probePool, st, q, nil)

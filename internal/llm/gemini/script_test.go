@@ -170,7 +170,7 @@ func runCall(t *testing.T, args *pyjson.OrderedMap) *pyjson.OrderedMap {
 	rec := &recorded{}
 	sleeps := []any{}
 	o := Options{APIKey: "k", BaseURL: "http://127.0.0.1:1" + strOf(get(args, "base_path")), Model: "gemini-2.5-flash", Timeout: 0.05,
-		SafetySettings: get(args, "safety")}
+		SafetySettings: get(args, "safety"), PromptCache: boolOr(get(args, "prompt_cache"), false)}
 	if m := strOf(get(args, "model")); m != "" {
 		o.Model = m
 	}
@@ -214,9 +214,15 @@ func runCall(t *testing.T, args *pyjson.OrderedMap) *pyjson.OrderedMap {
 			msgs = append(msgs, llm.Message{Role: strOf(get(m, "role")), Content: strOf(get(m, "content"))})
 		}
 		var res llm.Result
-		res, err = p.Call(ctx, llm.Request{Messages: msgs, ResponseFormat: formatOf(t, get(args, "format")),
-			MaxCompletionTokens: intPtr(get(args, "max_completion_tokens")), Temperature: floatPtr(get(args, "temperature")),
-			Scope: strOf(get(args, "scope")), MaxRetries: &retries, InitialBackoff: &initial, MaxBackoff: &maxBackoff, SkipValidation: true})
+		calls := 1
+		if n := intPtr(get(args, "calls")); n != nil {
+			calls = *n
+		}
+		for range calls {
+			res, err = p.Call(ctx, llm.Request{Messages: msgs, ResponseFormat: formatOf(t, get(args, "format")),
+				MaxCompletionTokens: intPtr(get(args, "max_completion_tokens")), Temperature: floatPtr(get(args, "temperature")),
+				Scope: strOf(get(args, "scope")), MaxRetries: &retries, InitialBackoff: &initial, MaxBackoff: &maxBackoff, SkipValidation: true, CacheSystem: true})
+		}
 		if err == nil {
 			out.Set("content", res.Content)
 			u := res.Usage

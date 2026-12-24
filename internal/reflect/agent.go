@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -163,6 +164,8 @@ type Params struct {
 	StrictStructured bool
 	// MaxCompletionTokens is reflect_max_completion_tokens.
 	MaxCompletionTokens *int
+	// Decision runs the retrieval in rounds; nil leaves every turn to the LLM.
+	Decision Decider
 	// MaxLLMCalls caps the run's LLM calls: a call past it fails the run with LLMCallLimitError.
 	MaxLLMCalls *int
 }
@@ -237,6 +240,11 @@ type agent struct {
 
 	loopTurnMaxCompletionTokens *int
 
+	// rounds is nil without a decision model.
+	rounds *rounds
+	// closingAnswers is a run whose answer the closing step writes: a free turn only says that it is ready.
+	closingAnswers bool
+
 	// exit and closing record how the loop handed over to the answer step.
 	exit    string
 	closing *llm.ToolCallResult
@@ -296,8 +304,12 @@ func newAgent(p Params) (*agent, error) {
 	for _, d := range p.Directives {
 		a.directivesApplied = append(a.directivesApplied, DirectiveInfo(d))
 	}
+	if p.Decision != nil {
+		a.rounds = newRounds(p)
+	}
+	a.closingAnswers = a.rounds == nil || p.AnswerAsDocument
 	a.loopTurnMaxCompletionTokens = p.MaxCompletionTokens
-	if a.loopTurnMaxCompletionTokens == nil {
+	if a.closingAnswers && a.loopTurnMaxCompletionTokens == nil {
 		n := schemaLoopTurnMaxTokens
 		a.loopTurnMaxCompletionTokens = &n
 	}
@@ -313,7 +325,7 @@ func newAgent(p Params) (*agent, error) {
 	a.tools = reflectp.GetReflectTools(reflectp.ToolFlags{
 		DirectiveRules: rules, IncludeMentalModels: p.HasMentalModels, IncludeObservations: p.IncludeObservations,
 		IncludeRecall: p.IncludeRecall, IncludeExpand: includeExpand, AnswerAsDocument: p.AnswerAsDocument,
-		OutputLanguage: p.OutputLanguage, AnswerReady: true,
+		OutputLanguage: p.OutputLanguage, AnswerReady: a.closingAnswers,
 	})
 	var err error
 	if a.llmTools, err = llmTools(a.tools); err != nil {
@@ -322,14 +334,14 @@ func newAgent(p Params) (*agent, error) {
 	a.enabled = map[string]bool{}
 	for _, t := range a.llmTools {
 		a.enabled[t.Name] = true
-		if !isDoneTool(t.Name) {
+		if !a.closingAnswers || !isDoneTool(t.Name) {
 			a.loop = append(a.loop, t)
 		}
 	}
 	system, err := reflectp.SystemPromptForTools(reflectp.ToolsPrompt{
 		Profile: p.Profile, Context: p.Context, Directives: promptDirectives, HasMentalModels: p.HasMentalModels,
 		IncludeObservations: p.IncludeObservations, Budget: p.Budget, AnswerAsDocument: p.AnswerAsDocument,
-		OutputLanguage: p.OutputLanguage, AnswerReady: true, IncludeRecall: p.IncludeRecall, IncludeExpand: includeExpand,
+		OutputLanguage: p.OutputLanguage, AnswerReady: a.closingAnswers, IncludeRecall: p.IncludeRecall, IncludeExpand: includeExpand,
 	})
 	if err != nil {
 		return nil, err
@@ -429,9 +441,24 @@ func (a *agent) answerStep(ctx context.Context, iterations int) (*Result, error)
 
 func (a *agent) loopRun(ctx context.Context) (*Result, error) {
 	p := a.p
+	doneRejections := 0
 	for iteration := range p.MaxIterations {
 		if err := ctx.Err(); err != nil {
 			return nil, err
+		}
+		followUp := false
+		if r := a.rounds; r != nil && iteration > 0 {
+			enough := iteration == 1 && r.pagesAnswered
+			// The last iteration answers whatever the verdict.
+			if !enough && r.landed && !r.failed && iteration < p.MaxIterations-1 {
+				var err error
+				if enough, followUp, err = a.judgeRound(ctx); err != nil {
+					return nil, err
+				}
+			}
+			if enough {
+				return a.finish(ctx, iteration)
+			}
 		}
 		var forced []string
 		if p.HasMentalModels {
@@ -448,6 +475,8 @@ func (a *agent) loopRun(ctx context.Context) (*Result, error) {
 		switch {
 		case forcedStepPending:
 			choice = llm.ToolChoice{Mode: llm.ToolChoiceNamed, FunctionName: forced[a.forcedStepsDone]}
+		case followUp && len(forced) > 0:
+			choice = llm.ToolChoice{Mode: llm.ToolChoiceNamed, FunctionName: forced[len(forced)-1]}
 		case a.absenceRecallForced && !a.recallRan:
 			choice = llm.ToolChoice{Mode: llm.ToolChoiceNamed, FunctionName: "recall"}
 		}
@@ -483,6 +512,19 @@ func (a *agent) loopRun(ctx context.Context) (*Result, error) {
 			return a.forcedFinalSynthesis(ctx, iteration+1)
 		}
 
+		if a.rounds != nil && iteration == 0 && len(forced) > 0 {
+			calls, err := a.firstRound(ctx, forced)
+			if err != nil {
+				return nil, err
+			}
+			a.sawToolCall = true
+			a.forcedStepsDone = len(forced)
+			if err := a.runTools(ctx, iteration, calls, estimated, true); err != nil {
+				return nil, err
+			}
+			continue
+		}
+
 		result, overflow, err := a.loopTurn(ctx, iteration, choice)
 		if err != nil {
 			return nil, err
@@ -505,7 +547,7 @@ func (a *agent) loopRun(ctx context.Context) (*Result, error) {
 		calls := result.ToolCalls
 		ready := -1
 		for i, tc := range calls {
-			if normalizeToolName(tc.Name) == "answer_ready" {
+			if a.closingAnswers && normalizeToolName(tc.Name) == "answer_ready" {
 				ready = i
 				break
 			}
@@ -534,16 +576,39 @@ func (a *agent) loopRun(ctx context.Context) (*Result, error) {
 			calls = rest
 		}
 
-		for _, tc := range calls {
-			if isDoneTool(tc.Name) {
-				if p.Abstain && saysNothing(tc.Arguments) {
-					return a.abstained(iteration + 1), nil
-				}
+		if tc := closingDone(result); tc != nil {
+			if p.Abstain && saysNothing(tc.Arguments) {
+				return a.abstained(iteration + 1), nil
+			}
+			if a.closingAnswers || a.rounds.failed {
 				return a.answerStep(ctx, iteration+1)
 			}
+			missing, err := missingDoneAnswer(*tc, result.FinishReason, false)
+			if err != nil {
+				return nil, err
+			}
+			if missing != "" {
+				return a.answerStep(ctx, iteration+1)
+			}
+			res, err := a.processFreeDone(ctx, *tc, result.FinishReason, iteration+1)
+			var inv *doc.SectionsInvalidError
+			if !errors.As(err, &inv) {
+				return res, err
+			}
+			doneRejections++
+			a.logf(slog.LevelWarn, "done document rejected (attempt %d): %s", doneRejections, inv.Error())
+			if doneRejections > maxDocumentRejections || iteration >= p.MaxIterations-1 {
+				return nil, err
+			}
+			a.messages = append(a.messages, a.documentRejectionMessages(*tc, inv.Errors, reflectp.DoneRejectedInstruction)...)
+			continue
 		}
 
-		if err := a.runTools(ctx, iteration, calls, estimated); err != nil {
+		round := false
+		if a.rounds != nil && iteration > 0 && !a.rounds.failed && len(forced) > 0 {
+			calls, round = a.followUp(forced, calls, iteration)
+		}
+		if err := a.runTools(ctx, iteration, calls, estimated, round); err != nil {
 			return nil, err
 		}
 	}
@@ -648,8 +713,9 @@ func endToolSpan(ctx context.Context, span *tracing.Span, tc llm.ToolCall, args 
 }
 
 // runTools answers one turn's calls: an unknown name gets an error result, the others run in
-// parallel and their results are appended in the order the model made the calls.
-func (a *agent) runTools(ctx context.Context, iteration int, calls []llm.ToolCall, estimated int) error {
+// parallel and their results are appended in the order the model made the calls. A decision model
+// cuts the results of a round.
+func (a *agent) runTools(ctx context.Context, iteration int, calls []llm.ToolCall, estimated int, round bool) error {
 	p := a.p
 	var allowed []llm.ToolCall
 	var allowedPos []int
@@ -667,6 +733,9 @@ func (a *agent) runTools(ctx context.Context, iteration int, calls []llm.ToolCal
 	assistant := make([]llm.ToolCall, len(calls))
 	for i, tc := range calls {
 		assistant[i] = wireCall(tc, wire[i])
+	}
+	if a.rounds != nil {
+		a.rounds.start = len(a.messages)
 	}
 	a.messages = append(a.messages, llm.Message{Role: "assistant", ToolCalls: assistant})
 
@@ -698,6 +767,15 @@ func (a *agent) runTools(ctx context.Context, iteration int, calls []llm.ToolCal
 	wg.Wait()
 	a.totalToolsCalled += len(allowed)
 	var pictures []knowledge.Picture
+	if a.rounds != nil {
+		failed := slices.ContainsFunc(outcomes, func(o toolOutcome) bool { return o.err != nil })
+		if round && !failed {
+			if err := a.cutRound(ctx, iteration, allowed, outcomes); err != nil {
+				return err
+			}
+		}
+		a.rounds.landed = round
+	}
 
 	for i, tc := range allowed {
 		o := outcomes[i]
@@ -709,7 +787,7 @@ func (a *agent) runTools(ctx context.Context, iteration int, calls []llm.ToolCal
 			return &ToolExecutionError{Msg: fmt.Sprintf("Reflect tool '%s' failed on iteration %d: %s",
 				normalizeToolName(tc.Name), iteration+1, o.err.Error()), Err: o.err}
 		}
-		if err := a.takeResult(iteration, allowedPos[i], tc, o, ceiling, startedAt, outputs); err != nil {
+		if err := a.takeResult(iteration, allowedPos[i], tc, o, ceiling, startedAt, outputs, !round || a.rounds.pagesAnswered); err != nil {
 			return err
 		}
 		pictures = append(pictures, o.pictures...)
@@ -724,7 +802,7 @@ func (a *agent) runTools(ctx context.Context, iteration int, calls []llm.ToolCal
 	return nil
 }
 
-func (a *agent) takeResult(iteration, pos int, tc llm.ToolCall, o toolOutcome, ceiling int, startedAt int64, outputs []string) error {
+func (a *agent) takeResult(iteration, pos int, tc llm.ToolCall, o toolOutcome, ceiling int, startedAt int64, outputs []string, mayRelease bool) error {
 	output := o.output
 	name := normalizeToolName(tc.Name)
 	errVal, hasErr := output.Get("error")
@@ -743,7 +821,7 @@ func (a *agent) takeResult(iteration, pos int, tc llm.ToolCall, o toolOutcome, c
 					a.availableMentalModelIDs[id] = true
 				}
 			}
-			if !a.forcingReleased && pyfmt.Lower(budgetOrLow(a.p.Budget)) != "high" && pyval.Truthy(models) &&
+			if !a.forcingReleased && mayRelease && pyfmt.Lower(budgetOrLow(a.p.Budget)) != "high" && pyval.Truthy(models) &&
 				allMentalModelsUsableAndFresh(output) {
 				a.forcingReleased = true
 				releases = true

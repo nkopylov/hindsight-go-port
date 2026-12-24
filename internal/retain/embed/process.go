@@ -133,9 +133,12 @@ type Extraction struct {
 	Usage  llm.TokenUsage
 }
 
-// ExtractAndEmbed extracts facts, applies factTypeOverride when set, embeds each fact's
+// Review may drop facts and change their tags.
+type Review func(ctx context.Context, facts []extract.ExtractedFact) ([]extract.ExtractedFact, error)
+
+// ExtractAndEmbed extracts facts, applies factTypeOverride when set, lets review look at them, embeds each fact's
 // date- and entity-augmented text and keeps the facts that are not degenerate.
-func ExtractAndEmbed(ctx context.Context, x *extract.Extractor, emb Embedder, contents []extract.Content, factTypeOverride string) (Extraction, error) {
+func ExtractAndEmbed(ctx context.Context, x *extract.Extractor, emb Embedder, contents []extract.Content, factTypeOverride string, review Review) (Extraction, error) {
 	stage.Set(ctx, "retain.extract_and_embed")
 	res, err := x.FromContents(ctx, contents)
 	if err != nil {
@@ -149,6 +152,14 @@ func ExtractAndEmbed(ctx context.Context, x *extract.Extractor, emb Embedder, co
 	if factTypeOverride != "" {
 		for i := range res.Facts {
 			res.Facts[i].FactType = factTypeOverride
+		}
+	}
+	if review != nil {
+		if res.Facts, err = review(ctx, res.Facts); err != nil {
+			return Extraction{}, err
+		}
+		if len(res.Facts) == 0 {
+			return out, nil
 		}
 	}
 	texts := AugmentTextsWithDates(res.Facts)

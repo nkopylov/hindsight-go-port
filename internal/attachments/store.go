@@ -34,7 +34,7 @@ func (s *Service) acquire(ctx context.Context) (*pool.Conn, error) {
 
 // authorized is ctx in the caller's schema and whether the bank exists there.
 func (s *Service) authorized(ctx context.Context, rc *engine.RequestContext, bankID string) (context.Context, bool, error) {
-	ctx, _, err := s.e.Scoped(ctx, rc)
+	ctx, _, err := s.e.Scoped(ctx, rc, bankID, engine.NoHook)
 	if err != nil {
 		return ctx, false, err
 	}
@@ -49,17 +49,18 @@ type DocumentAttachments struct {
 }
 
 // Store keeps the documents' attachments: the bytes of new ones, then all their rows at once. It
-// runs before the retain, which only ever sees placeholders.
-func (s *Service) Store(ctx context.Context, rc *engine.RequestContext, bankID string, docs []DocumentAttachments) error {
-	ctx, _, err := s.e.Scoped(ctx, rc)
+// runs before the retain, which only ever sees placeholders. It returns the short ids of the new ones by document.
+func (s *Service) Store(ctx context.Context, rc *engine.RequestContext, bankID string, docs []DocumentAttachments) (map[string][]string, error) {
+	ctx, _, err := s.e.Scoped(ctx, rc, bankID, engine.NoHook)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	if _, err := s.banks.EnsureBankExists(ctx, rc, bankID, nil); err != nil {
-		return err
+		return nil, err
 	}
 	prefix := banks.StoragePrefix(s.e.Names.Schema(ctx), bankID)
 	rows := make([][]pg.Attachment, len(docs))
+	added := map[string][]string{}
 	for i, d := range docs {
 		hashes := make([]string, len(d.Attachments))
 		for j, a := range d.Attachments {
@@ -67,12 +68,12 @@ func (s *Service) Store(ctx context.Context, rc *engine.RequestContext, bankID s
 		}
 		c, err := s.acquire(ctx)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		stored, err := s.store.StoredAttachmentHashes(ctx, c.Conn, bankID, d.DocumentID, hashes)
 		c.Release()
 		if err != nil {
-			return err
+			return nil, err
 		}
 		for _, a := range d.Attachments {
 			if stored[a.Hash] {
@@ -82,17 +83,18 @@ func (s *Service) Store(ctx context.Context, rc *engine.RequestContext, bankID s
 			row := pg.Attachment{Hash: a.Hash, ShortID: a.ShortID(), MediaType: a.MediaType, ByteSize: int64(len(a.Data)), Kind: a.Kind, Filename: a.Filename,
 				StorageKey: prefix + "documents/" + banks.KeySegment(d.DocumentID) + "/attachments/sha256-" + a.Hash}
 			if err := s.e.Files.Put(ctx, row.StorageKey, a.Data); err != nil {
-				return err
+				return nil, err
 			}
 			rows[i] = append(rows[i], row)
+			added[d.DocumentID] = append(added[d.DocumentID], row.ShortID)
 		}
 	}
 	c, err := s.acquire(ctx)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	defer c.Release()
-	return c.Transaction(ctx, func(ctx context.Context) error {
+	err = c.Transaction(ctx, func(ctx context.Context) error {
 		for i, d := range docs {
 			for _, row := range rows[i] {
 				if err := s.store.InsertAttachment(ctx, c.Conn, bankID, d.DocumentID, row); err != nil {
@@ -102,6 +104,7 @@ func (s *Service) Store(ctx context.Context, rc *engine.RequestContext, bankID s
 		}
 		return nil
 	})
+	return added, err
 }
 
 // ForDocuments are the attachments of each document, oldest first.
@@ -167,7 +170,7 @@ func (s *Service) Fetch(ctx context.Context, rc *engine.RequestContext, bankID, 
 	if !ok {
 		return nil, nil
 	}
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, engine.NoHook)
 	if err != nil {
 		return nil, err
 	}

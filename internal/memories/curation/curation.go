@@ -30,6 +30,8 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/retain/extract"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/links"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
+	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 const (
@@ -209,6 +211,8 @@ type run struct {
 	edited      bool
 	action      history.Kind
 	consolidate bool
+	relabeled   bool
+	submitted   bool // a consolidation was queued
 	changes     *history.ObservationChanges
 }
 
@@ -233,8 +237,14 @@ func (s *Service) Update(ctx context.Context, rc *engine.RequestContext, bankID,
 	if u.Entities != nil {
 		r.names = entityNames(u.Entities)
 	}
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, plugin.UpdateMemoryUnit)
 	if err != nil {
+		return nil, err
+	}
+	if err := s.e.Ask(ctx, "memory_update", func(v plugin.OperationValidator) error {
+		return v.ValidateMemoryUpdate(ctx, &plugin.MemoryUpdateRequest{By: engine.Actor(ctx, rc), Bank: bankID, Memory: memoryID,
+			Text: u.Text, State: u.State, EditsFields: u.edits()})
+	}); err != nil {
 		return nil, err
 	}
 	ctx = llm.WithBankID(ctx, &bankID)
@@ -278,6 +288,7 @@ func (s *Service) Update(ctx context.Context, rc *engine.RequestContext, bankID,
 			return nil, err
 		}
 	}
+	r.tell(ctx, rc)
 	return s.mem.Get(ctx, rc, bankID, memoryID)
 }
 
@@ -424,6 +435,7 @@ func (r *run) write(ctx context.Context) (bool, error) {
 		case r.invalidate && live != nil:
 			return r.writeInvalidation(ctx, c.Conn)
 		case r.relabel && archived != nil:
+			r.relabeled = true
 			return s.store.SetInvalidationReason(ctx, c.Conn, r.bankID, r.id.String(), *r.u.Reason)
 		case r.revert != nil && archived != nil:
 			return r.writeRevert(ctx, c.Conn)
@@ -556,6 +568,32 @@ func (r *run) writeRevert(ctx context.Context, c *tx.Conn) error {
 	return nil
 }
 
+// tell reports the change to the operation validator, if there was one.
+func (r *run) tell(ctx context.Context, rc *engine.RequestContext) {
+	res := &plugin.MemoryUpdateResult{By: engine.Actor(ctx, rc), Bank: r.bankID, Memory: r.memoryID, ConsolidationSubmitted: r.submitted}
+	switch {
+	case r.action == history.KindFactInvalidated:
+		res.Action = "invalidate"
+	case r.action == history.KindFactRestored:
+		res.Action, res.ReembeddedText = "revert", r.revert.text
+	case r.action == history.KindFactEdited:
+		res.Action = "edit"
+	case r.relabeled:
+		res.Action = "reason"
+	default:
+		return
+	}
+	if r.edited {
+		res.ReembeddedText = r.edit.text
+	}
+	r.s.e.Tell(ctx, "memory_update", func(v plugin.OperationValidator) error {
+		if enc, err := tokenizer.Get(r.s.e.Config.Static.TokenizerEncoding); err == nil {
+			res.ReembeddedTokens = enc.Count(res.ReembeddedText)
+		}
+		return v.OnMemoryUpdateComplete(ctx, res)
+	})
+}
+
 // follow queues what a changed fact leaves to do: consolidation (carrying the document event), graph
 // maintenance, and refreshes of mental models citing memories that are gone.
 func (r *run) follow(ctx context.Context, rc *engine.RequestContext) error {
@@ -576,6 +614,7 @@ func (r *run) follow(ctx context.Context, rc *engine.RequestContext) error {
 		if err != nil {
 			slog.WarnContext(ctx, fmt.Sprintf("Failed to submit consolidation after curating memory in bank %s: %v", r.bankID, err))
 		} else {
+			r.submitted = true
 			history.AppendOperationEvents(ctx, e, op.OperationID, events)
 		}
 	}

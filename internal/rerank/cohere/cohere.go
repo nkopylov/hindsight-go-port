@@ -11,6 +11,7 @@ import (
 	"slices"
 	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/azureauth"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/remote"
@@ -167,8 +168,11 @@ func (c *Client) Rerank(ctx context.Context, query any, docs []any) ([]float64, 
 }
 
 func (c *Client) post(ctx context.Context, body []byte, docs int) ([]float64, error) {
-	var err error
-	header := http.Header{"Authorization": {"Bearer " + c.APIKey}}
+	key, err := azureauth.Key(ctx, c.APIKey)
+	if err != nil {
+		return nil, err
+	}
+	header := http.Header{"Authorization": {"Bearer " + key}}
 	if c.Header != nil {
 		if header, err = c.Header(); err != nil {
 			return nil, err

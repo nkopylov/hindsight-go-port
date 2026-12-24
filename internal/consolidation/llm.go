@@ -208,7 +208,7 @@ func (b *Batcher) ConsolidateBatch(ctx context.Context, memories []BatchMemory, 
 	promptChars := utf8.RuneCountInString(batch.System) + utf8.RuneCountInString(batch.User)
 	req := llm.Request{Messages: batch.Messages(), ResponseFormat: FactsFormat(batch.FactIDs, cfg.StrictSchema),
 		Temperature: cfg.Temperature, Scope: "consolidation", StrictSchema: &cfg.StrictSchema,
-		MaxCompletionTokens: cfg.MaxCompletionTokens, MaxRetries: cfg.LLMMaxRetries}
+		MaxCompletionTokens: cfg.MaxCompletionTokens, MaxRetries: cfg.LLMMaxRetries, CacheSystem: true}
 	label := batchLabel(memories)
 	sleep := b.Sleep
 	if sleep == nil {

@@ -113,7 +113,7 @@ t_G4.2() {
 
 t_G4.3() {
 	local pkgs=(./internal/queue/... ./internal/worker/... ./internal/tasks/... ./internal/maintenance/...
-		./internal/consolidation/... ./internal/observations/... ./internal/graphmaint/... ./cmd/hindsight-api/...)
+		./internal/consolidation/... ./internal/observations/... ./internal/graphmaint/... ./internal/apiserver/...)
 	if [ "$mode" = prod ]; then
 		pkgs+=(./internal/webhooks/outbox)
 	else

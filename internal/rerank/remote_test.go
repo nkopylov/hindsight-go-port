@@ -175,8 +175,9 @@ func (a remoteArgs) run(t testing.TB) any {
 		return nil
 	}
 	for _, m := range ce.members() {
-		m.retry.Now, m.retry.Jitter = clk, func() float64 { return 1 }
-		m.retry.Sleep = record
+		if m.retry != nil {
+			m.retry.Now, m.retry.Jitter, m.retry.Sleep = clk, func() float64 { return 1 }, record
+		}
 		if h, ok := m.Model.(interface{ setTransport(http.RoundTripper) }); ok && a.Hosted {
 			h.setTransport(hosted.Redirect{URL: srv.URL})
 		}

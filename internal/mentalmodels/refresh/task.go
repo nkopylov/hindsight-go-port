@@ -22,6 +22,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/tasks"
 	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 const (
@@ -94,12 +95,43 @@ func (s *Service) HandleTask(ctx context.Context, payload *pyjson.OrderedMap, op
 	rr := decodeObject(row.ReflectResponse)
 	s.writeOutcomeMetadata(ctx, opID, row, rr)
 	slog.InfoContext(ctx, fmt.Sprintf("[REFRESH_MENTAL_MODEL_TASK] Completed for bank_id=%s, mental_model_id=%s", bankID, id))
+	s.tellRefreshed(ctx, bankID, row, rr)
 	name := row.Name
 	out := &Refreshed{MentalModelID: id, Name: &name}
 	if o, ok := get(rr, "outcome").(string); ok {
 		out.Outcome = &o
 	}
 	return out, nil
+}
+
+func (s *Service) tellRefreshed(ctx context.Context, bankID string, row *mentalmodels.Row, rr *pyjson.OrderedMap) {
+	if s.Engine.Validator == nil {
+		return
+	}
+	facts, models := 0, 0
+	if basedOn, ok := get(rr, "based_on").(*pyjson.OrderedMap); ok {
+		for k, v := range basedOn.All() {
+			if k == "mental_models" || k == "mental-models" {
+				models += int(pyLen(v))
+			} else {
+				facts += int(pyLen(v))
+			}
+		}
+	}
+	content := ""
+	if row.Content != nil {
+		content = *row.Content
+	}
+	query := ""
+	if row.SourceQuery != nil {
+		query = *row.SourceQuery
+	}
+	by := engine.Actor(ctx, &engine.RequestContext{Internal: true})
+	s.Engine.Tell(ctx, "mental_model_refresh", func(v plugin.OperationValidator) error {
+		return v.OnMentalModelRefreshComplete(ctx, &plugin.MentalModelRefresh{By: by, Bank: bankID, Model: row.ID,
+			QueryTokens: s.Models.CountTokens(query), OutputTokens: s.Models.CountTokens(content),
+			FactsUsed: facts, MentalModelsUsed: models})
+	})
 }
 
 func (s *Service) deferWithinMinInterval(ctx context.Context, bankID, id string) error {

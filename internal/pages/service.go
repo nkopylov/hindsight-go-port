@@ -22,6 +22,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	pgstore "github.com/nkopylov/hindsight-go-port/internal/store/pg"
 	"github.com/nkopylov/hindsight-go-port/internal/tags"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // DefaultMaxTokens is a new page's max_tokens when the request leaves it out.
@@ -131,7 +132,7 @@ func isPageNameConflict(err error) bool {
 
 // CreateFolder creates a folder under parentID (nil: the root), creating the bank when missing.
 func (s *Service) CreateFolder(ctx context.Context, rc *engine.RequestContext, bankID, name string, parentID *string) (*Row, error) {
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, plugin.CreateKnowledgeFolder)
 	if err != nil {
 		return nil, err
 	}
@@ -172,7 +173,7 @@ type CreatePageInput struct {
 // CreatePage creates a page and its backing mental model in one transaction; nil when a page of
 // that name already sits in the folder.
 func (s *Service) CreatePage(ctx context.Context, rc *engine.RequestContext, bankID string, in CreatePageInput) (*Row, error) {
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, plugin.CreateKnowledgePage)
 	if err != nil {
 		return nil, err
 	}
@@ -249,7 +250,12 @@ func (s *Service) CreatePage(ctx context.Context, rc *engine.RequestContext, ban
 	return row, nil
 }
 
-func (s *Service) readFilter(ctx context.Context, bankID string, f TagFilter) (TagFilter, error) {
+func (s *Service) readFilter(ctx context.Context, rc *engine.RequestContext, bankID string, op plugin.BankRead, f TagFilter) (TagFilter, error) {
+	ask := plugin.BankReadRequest{Bank: bankID, Operation: op, Tags: f.Tags, TagsMatch: string(f.Match), TagGroups: f.Groups}
+	if err := s.e.AskPages(ctx, rc, &ask); err != nil {
+		return f, err
+	}
+	f = TagFilter{Tags: ask.Tags, Match: tags.Match(ask.TagsMatch), Groups: ask.TagGroups}
 	if err := s.banks.RequireBankExists(ctx, bankID); err != nil {
 		return f, err
 	}
@@ -325,11 +331,11 @@ func deref(s *string) string {
 // List is every folder and page of the bank, sorted for the tree and pruned to the filter; with
 // staleness each page carries IsStale.
 func (s *Service) List(ctx context.Context, rc *engine.RequestContext, bankID string, withStaleness bool, f TagFilter) ([]*Row, map[string]bool, error) {
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, engine.OwnHook)
 	if err != nil {
 		return nil, nil, err
 	}
-	if f, err = s.readFilter(ctx, bankID, f); err != nil {
+	if f, err = s.readFilter(ctx, rc, bankID, plugin.GetKnowledgeBaseTree, f); err != nil {
 		return nil, nil, err
 	}
 	c, err := s.acquire(ctx)
@@ -377,7 +383,7 @@ func (s *Service) List(ctx context.Context, rc *engine.RequestContext, bankID st
 
 // Get is a page node with its mental model's content; nil when the bank has no such page.
 func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, pageID string) (*Row, error) {
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, plugin.GetKnowledgePage)
 	if err != nil {
 		return nil, err
 	}
@@ -400,6 +406,12 @@ func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, pa
 	}
 	if !scope.Reads(r.MMTags) {
 		return nil, nil
+	}
+	if id := deref(r.MentalModelID); id != "" {
+		if err := s.e.AskModelGet(ctx, rc, bankID, id); err != nil {
+			return nil, err
+		}
+		s.mm.TellRead(ctx, rc, bankID, id, deref(r.MMContent))
 	}
 	return r, nil
 }
@@ -428,11 +440,15 @@ func (s *Service) hybridSearch(ctx context.Context, rc *engine.RequestContext, b
 	if err := CheckMinScores(ms); err != nil {
 		return nil, err
 	}
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, engine.OwnHook)
 	if err != nil {
 		return nil, err
 	}
-	if f, err = s.readFilter(ctx, bankID, f); err != nil {
+	op := plugin.SearchMentalModels
+	if pagesOnly {
+		op = plugin.SearchKnowledgeBase
+	}
+	if f, err = s.readFilter(ctx, rc, bankID, op, f); err != nil {
 		return nil, err
 	}
 	f.Groups = scope.Narrow(f.Groups)
@@ -495,13 +511,26 @@ type UpdateInput struct {
 // Update renames, moves and/or edits a page's options in one transaction; nil when the node is
 // missing, or page options were given for a folder.
 func (s *Service) Update(ctx context.Context, rc *engine.RequestContext, bankID, nodeID string, in UpdateInput) (*Row, error) {
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, engine.OwnHook)
 	if err != nil {
 		return nil, err
 	}
 	pageOptions := in.SourceQuery != nil || in.Tags != nil || in.MaxTokens != nil || in.Trigger != nil
 	if in.Name == nil && !in.Move && !pageOptions {
 		return nil, valueErr("Provide name, parent_id, source_query, tags, max_tokens, and/or trigger to update")
+	}
+	var ops []engine.Op
+	if in.Name != nil {
+		ops = append(ops, plugin.RenameKnowledgeNode)
+	}
+	if in.Move {
+		ops = append(ops, plugin.MoveKnowledgeNode)
+	}
+	if pageOptions {
+		ops = append(ops, plugin.UpdateKnowledgePage)
+	}
+	if err := s.e.AskBank(ctx, rc, bankID, ops...); err != nil {
+		return nil, err
 	}
 	if in.Move && in.ParentID != nil && *in.ParentID == nodeID {
 		return nil, valueErr("A node cannot be its own parent")
@@ -578,7 +607,7 @@ func (s *Service) Update(ctx context.Context, rc *engine.RequestContext, bankID,
 			}
 		}
 		if mmID != nil && (in.Name != nil || pageOptions) {
-			if _, err := s.mm.Update(ctx, rc, bankID, *mmID, mentalmodels.Update{Name: in.Name, SourceQuery: in.SourceQuery,
+			if _, err := s.mm.Update(engine.Authorized(ctx), rc, bankID, *mmID, mentalmodels.Update{Name: in.Name, SourceQuery: in.SourceQuery,
 				Tags: in.Tags, MaxTokens: in.MaxTokens, Trigger: in.Trigger, Conn: c.Conn}); err != nil {
 				var tc mentalmodels.TriggerConflictError
 				if errors.As(err, &tc) {
@@ -649,7 +678,7 @@ func (s *Service) checkCycle(ctx context.Context, c *tx.Conn, bankID, nodeID, ne
 // Delete removes a node, its subtree and every backing mental model in it; false when the bank
 // has no such node.
 func (s *Service) Delete(ctx context.Context, rc *engine.RequestContext, bankID, nodeID string) (bool, error) {
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, plugin.DeleteKnowledgeNode)
 	if err != nil {
 		return false, err
 	}
@@ -759,13 +788,14 @@ type ExportPage struct {
 
 // Export gathers every node and, per page, its content and refresh history.
 func (s *Service) Export(ctx context.Context, rc *engine.RequestContext, bankID string) ([]*Row, []ExportPage, error) {
-	ctx, _, err := s.e.Scoped(ctx, rc)
+	ctx, _, err := s.e.Scoped(ctx, rc, bankID, plugin.ExportKnowledgeBase)
 	if err != nil {
 		return nil, nil, err
 	}
 	if err := s.banks.RequireBankExists(ctx, bankID); err != nil {
 		return nil, nil, err
 	}
+	ctx = engine.Authorized(ctx)
 	nodes, _, err := s.List(ctx, rc, bankID, false, TagFilter{Match: tags.Any})
 	if err != nil {
 		return nil, nil, err

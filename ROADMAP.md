@@ -73,13 +73,14 @@ behaviour inside and takes the same settings.
       ([how](docs/getting-started.md#rights-by-tags)). Hindsight has the checks for this but no ready extension, so the setting
       is the port's own.
 
-## 0.13.0: your own code, the decision model, cloud sign-ins (next)
+## 0.13.0: your own code, the decision model, cloud sign-ins (in progress)
 
-- [ ] Plugins in Go that you compile into your own server with one command, for every place where Hindsight takes a Python
-      class: sign-in, the choice of the model, memory defense, checks of operations, HTTP routes and MCP tools.
-- [ ] A skill for coding agents that rewrites a Python extension as a plugin, moves its tests and compares both.
-- [ ] The decision model, with the reranker `typesafe`.
-- [ ] A read replica for recall, a database password that changes while the server runs, sign-in with Azure Entra and
+- [x] Plugins in Go that you compile into your own server with one command, for every place where Hindsight takes a Python
+      class: sign-in, the choice of the model, memory defense, checks of operations, HTTP routes and MCP tools
+      ([how](docs/plugins.md)).
+- [x] A skill for coding agents that rewrites a Python extension as a plugin, moves its tests and compares both.
+- [x] The decision model, with the reranker `typesafe` ([how](docs/getting-started.md#a-decision-model)).
+- [x] A read replica for recall, a database password that changes while the server runs, sign-in with Azure Entra and
       Anthropic workload identity, and prompt caching for Gemini.
 
 ## When someone asks
@@ -91,7 +92,7 @@ Windows.
 ## Not planned
 
 - Oracle.
-- Loading extensions and validators written in Python: a Go program cannot. Plugins in Go take their place (0.13.0).
+- Loading extensions and validators written in Python: a Go program cannot. [Port them](docs/plugins.md).
 - LiteLLM inside the server. Its proxy works today through the `openai` provider and a base URL.
 - Databases from before Hindsight 1.3.0. Start Hindsight 1.3.0 on them once, then switch.
 

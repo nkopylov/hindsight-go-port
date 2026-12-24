@@ -4,6 +4,7 @@ package dburl
 
 import (
 	"net/netip"
+	"net/url"
 	"regexp"
 	"strings"
 
@@ -264,4 +265,18 @@ func (p parts) join() string {
 		url += "#" + p.fragment
 	}
 	return url
+}
+
+// Mask is raw without its user and password, for messages.
+func Mask(raw string) string {
+	u, err := url.Parse(raw)
+	if err != nil || u.Host == "" {
+		return "the configured database"
+	}
+	credentials := ""
+	if u.User != nil {
+		credentials = "***:***@"
+		u.User = nil
+	}
+	return strings.Replace(u.String(), "://", "://"+credentials, 1)
 }

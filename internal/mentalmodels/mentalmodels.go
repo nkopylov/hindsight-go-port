@@ -25,6 +25,8 @@ import (
 	pgstore "github.com/nkopylov/hindsight-go-port/internal/store/pg"
 	"github.com/nkopylov/hindsight-go-port/internal/tags"
 	"github.com/nkopylov/hindsight-go-port/internal/tasks"
+	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // Detail levels of a mental model read.
@@ -229,7 +231,7 @@ func offsetArg(n *big.Int, argNum int) (int64, error) {
 
 // List is a page of the bank's mental models, most recently refreshed first, ties by id.
 func (s *Service) List(ctx context.Context, rc *engine.RequestContext, bankID string, o ListOptions) (*Page, error) {
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, plugin.ListMentalModels)
 	if err != nil {
 		return nil, err
 	}
@@ -321,6 +323,9 @@ func (s *Service) List(ctx context.Context, rc *engine.RequestContext, bankID st
 	page := &Page{Items: make([]Model, len(list))}
 	for i, r := range list {
 		page.Items[i] = Model{Row: r, Dict: r.Dict(o.Detail)}
+		if text, _ := get(page.Items[i].Dict, "content").(string); Written(text) {
+			s.TellRead(ctx, rc, bankID, r.ID, text)
+		}
 	}
 	if o.WithStaleness {
 		scopes := make([]KeyedScope, len(list))
@@ -349,7 +354,10 @@ func (s *Service) List(ctx context.Context, rc *engine.RequestContext, bankID st
 // Get is one model at a detail level, nil when the bank has none with that id; with full detail
 // it carries its staleness.
 func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, id, detail string) (*Model, error) {
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, engine.OwnHook)
+	if err == nil {
+		err = s.e.AskModelGet(ctx, rc, bankID, id)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -381,13 +389,48 @@ func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, id
 		}
 		m.IsStale = &v
 	}
+	text, _ := get(m.Dict, "content").(string)
+	s.TellRead(ctx, rc, bankID, id, text)
 	return m, nil
+}
+
+// LegacyPendingPlaceholder is the body older versions stored on a model before its first refresh.
+const LegacyPendingPlaceholder = "Generating content..."
+
+// Written is whether a model has a text of its own: before its first refresh it is empty or has the placeholder of old
+// versions.
+func Written(content string) bool {
+	c := pyfmt.Strip(content)
+	return c != "" && c != LegacyPendingPlaceholder
+}
+
+// TellRead tells the operation validator that the caller got the text of a model.
+func (s *Service) TellRead(ctx context.Context, rc *engine.RequestContext, bankID, id, content string) {
+	if s.e.Validator == nil || rc.Internal || engine.IsAuthorized(ctx) {
+		return
+	}
+	n := 0
+	if Written(content) {
+		n = s.CountTokens(content)
+	}
+	s.e.Tell(ctx, "mental_model_get", func(v plugin.OperationValidator) error {
+		return v.OnMentalModelGetComplete(ctx, &plugin.MentalModelRead{By: engine.Actor(ctx, rc), Bank: bankID, Model: id, OutputTokens: n})
+	})
+}
+
+// CountTokens is the length of a text as the hooks report it.
+func (s *Service) CountTokens(text string) int {
+	enc, err := tokenizer.Get(s.e.Config.Static.TokenizerEncoding)
+	if err != nil {
+		return 0
+	}
+	return enc.Count(text)
 }
 
 // History is the model's history entries, newest first (version snapshots and refresh failures);
 // ok is false when the bank has no such model.
 func (s *Service) History(ctx context.Context, rc *engine.RequestContext, bankID, id string) ([]*pyjson.OrderedMap, bool, error) {
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, plugin.GetMentalModelHistory)
 	if err != nil {
 		return nil, false, err
 	}
@@ -472,7 +515,7 @@ func (s *Service) Create(ctx context.Context, rc *engine.RequestContext, bankID 
 			return nil, err
 		}
 	}
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, plugin.CreateMentalModel)
 	if err != nil {
 		return nil, err
 	}
@@ -600,7 +643,7 @@ func (s *Service) useConn(ctx context.Context, c *tx.Conn, fn func(c *tx.Conn) e
 // was to change. A name or content change re-embeds "{name} {content}" (again under the row lock
 // when the other half moved meanwhile); a content change appends a history snapshot.
 func (s *Service) Update(ctx context.Context, rc *engine.RequestContext, bankID, id string, u Update) (*Row, error) {
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, plugin.UpdateMentalModel)
 	if err != nil {
 		return nil, err
 	}
@@ -907,7 +950,7 @@ func (s *Service) InsertHistoryRow(ctx context.Context, c *tx.Conn, bankID, id, 
 // Clear empties a model's content and structure so the next refresh runs in full, re-embedding
 // it from its name alone; nil when the bank has no such model.
 func (s *Service) Clear(ctx context.Context, rc *engine.RequestContext, bankID, id string) (*Row, error) {
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, plugin.ClearMentalModel)
 	if err != nil {
 		return nil, err
 	}
@@ -956,7 +999,7 @@ func (s *Service) Clear(ctx context.Context, rc *engine.RequestContext, bankID, 
 
 // Delete removes a model and reports whether one was there.
 func (s *Service) Delete(ctx context.Context, rc *engine.RequestContext, bankID, id string) (bool, error) {
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, plugin.DeleteMentalModel)
 	if err != nil {
 		return false, err
 	}

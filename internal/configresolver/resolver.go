@@ -17,6 +17,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // Cache is the per-process cache of a bank's raw banks.config column. GetOrLoad must not cache
@@ -39,6 +40,9 @@ type Resolver struct {
 	// (nil when there is none or it is invalid); ValidateForBank validates against it for banks
 	// that do not exist yet.
 	DefaultTemplateUpdates func() *pyjson.OrderedMap
+
+	tenantConfig plugin.TenantConfig
+	tenantFields plugin.TenantConfigFields
 }
 
 // New returns a resolver over cfg's values for the banks table of names.
@@ -83,7 +87,7 @@ func (r *Resolver) Resolve(ctx context.Context, bankID string, cached bool) (*Re
 	if err != nil {
 		return nil, err
 	}
-	values := withOverrides(r.global, overrides)
+	values := withOverrides(r.base(ctx), overrides)
 	if err := r.validateChunking(values); err != nil {
 		return nil, err
 	}
@@ -110,7 +114,7 @@ func (r *Resolver) BankConfigs(ctx context.Context, bankIDs []string) (map[strin
 	if err != nil {
 		return nil, err
 	}
-	base := (&Resolved{values: r.global}).Public()
+	base := (&Resolved{values: r.base(ctx)}).Public()
 	for _, id := range bankIDs {
 		m := copyMap(base)
 		if o := overrides[id]; o != nil {

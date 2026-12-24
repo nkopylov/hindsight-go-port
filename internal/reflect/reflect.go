@@ -26,6 +26,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/tags"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 	"github.com/nkopylov/hindsight-go-port/internal/tracing"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // Budget levels and the share of reflect_max_iterations each gets.
@@ -67,6 +68,8 @@ type Request struct {
 	EvidenceTextOnly bool
 	// OperationLabel is "reflect" (empty) or a mental-model refresh label.
 	OperationLabel string
+	// SessionCheck is the check a coding agent's session runs by itself.
+	SessionCheck bool
 	// MaxLLMCalls caps the run's LLM calls (Params.MaxLLMCalls); nil is no cap.
 	MaxLLMCalls *int
 }
@@ -210,11 +213,19 @@ func (s *Service) Reflect(ctx context.Context, req Request) (*ReflectResult, err
 		return nil, &LLMNotAvailableError{Msg: "Reflect requires an LLM provider. Current provider is set to 'none'. " +
 			"Set HINDSIGHT_API_LLM_PROVIDER to a real provider (e.g., openai, anthropic, gemini)."}
 	}
-	ctx, scope, err := e.Scoped(ctx, req.RC)
+	ctx, scope, err := e.Scoped(ctx, req.RC, req.BankID, engine.OwnHook)
 	if err != nil {
 		return nil, err
 	}
 	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	ask := &plugin.ReflectRequest{By: engine.Actor(ctx, req.RC), Bank: req.BankID, Query: query, Budget: req.Budget, Context: agentContext,
+		Operation: plugin.Reflect}
+	if req.SessionCheck {
+		ask.Operation = plugin.SessionCheck
+	}
+	if err := e.Ask(ctx, "reflect", func(v plugin.OperationValidator) error { return v.ValidateReflect(ctx, ask) }); err != nil {
 		return nil, err
 	}
 	bankID := req.BankID
@@ -326,20 +337,13 @@ func (s *Service) Reflect(ctx context.Context, req Request) (*ReflectResult, err
 	funcs := s.toolFuncs(req, bankID, filter, requestedTagGroups, recallFactTypes, includeChunks, mmSearchMaxTokens,
 		sourceFactsMaxTokens, obsEntities, scope, fresh, resolved.Get("enable_text_search") == false)
 
-	dopts := directives.ListOptions{ActiveOnly: true}
+	dopts := directives.ListOptions{}
 	if !req.ApplyAllDirectives {
-		dopts = directives.ListOptions{Tags: req.Tags, Match: matchOr(req.TagsMatch), Groups: tagGroups, ActiveOnly: true,
-			IsolationMode: true}
+		dopts = directives.ListOptions{Tags: req.Tags, Match: req.TagsMatch, Groups: tagGroups, IsolationMode: true}
 	}
-	limit := int64(100)
-	dopts.Limit = &limit
-	page, err := s.Directives.List(ctx, req.RC, bankID, dopts)
+	dirs, err := s.ActiveDirectives(ctx, req.RC, bankID, dopts)
 	if err != nil {
 		return nil, err
-	}
-	var dirs []Directive
-	for _, d := range page.Items {
-		dirs = append(dirs, Directive{ID: d.ID, Name: d.Name, Content: d.Content})
 	}
 	if len(dirs) > 0 {
 		slog.Info(fmt.Sprintf("[REFLECT %s] Loaded %d directives", reflectID, len(dirs)))
@@ -392,6 +396,13 @@ func (s *Service) Reflect(ctx context.Context, req Request) (*ReflectResult, err
 	}
 
 	refresh := strings.HasSuffix(req.OperationLabel, "refresh_mental_model")
+	useDecision, decided := resolved.Get("reflect_use_decision_model"), ""
+	if refresh {
+		useDecision = resolved.Get("mental_model_refresh_use_decision_model")
+	}
+	if dm := e.Decision.Reflect; dm != nil && pyval.Truthy(useDecision) {
+		p.Decision, decided = dm, ", decision model "+dm.Name
+	}
 	if !refresh { // a refresh has its own span
 		var span *tracing.Span
 		ctx, span = tracing.StartOperation(ctx, "reflect", bankID)
@@ -425,8 +436,27 @@ func (s *Service) Reflect(ctx context.Context, req Request) (*ReflectResult, err
 	if out.BasedOn, err = s.basedOn(ctx, bankID, res, dirs); err != nil {
 		return nil, err
 	}
-	slog.Info(fmt.Sprintf("[REFLECT %s] Complete: %d chars, %d iterations, %d tool calls | total=%dms", reflectID,
-		len([]rune(res.Text)), res.Iterations, res.ToolsCalled, clock.Since(start).Milliseconds()))
+	slog.Info(fmt.Sprintf("[REFLECT %s] Complete: %d chars, %d iterations, %d tool calls%s | total=%dms", reflectID,
+		len([]rune(res.Text)), res.Iterations, res.ToolsCalled, decided, clock.Since(start).Milliseconds()))
+	e.Tell(ctx, "reflect", func(v plugin.OperationValidator) error {
+		return v.OnReflectComplete(ctx, &plugin.ReflectResult{Request: ask, Text: out.Text, InputTokens: int(out.Usage.InputTokens),
+			OutputTokens: int(out.Usage.OutputTokens), TotalTokens: int(out.Usage.TotalTokens)})
+	})
+	return out, nil
+}
+
+// ActiveDirectives are the bank's first 100 active directives in o's scope.
+func (s *Service) ActiveDirectives(ctx context.Context, rc *engine.RequestContext, bankID string, o directives.ListOptions) ([]Directive, error) {
+	limit := int64(100)
+	o.Match, o.ActiveOnly, o.Limit = matchOr(o.Match), true, &limit
+	page, err := s.Directives.List(ctx, rc, bankID, o)
+	if err != nil {
+		return nil, err
+	}
+	var out []Directive
+	for _, d := range page.Items {
+		out = append(out, Directive{ID: d.ID, Name: d.Name, Content: d.Content})
+	}
 	return out, nil
 }
 

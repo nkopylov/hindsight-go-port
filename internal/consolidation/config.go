@@ -40,6 +40,8 @@ type Config struct {
 	TextSearch        pg.TextSearch
 	// SafetySettings is the bank's llm_gemini_safety_settings.
 	SafetySettings any
+	// UseDecisionModel lets the server's decision model settle easy facts.
+	UseDecisionModel bool
 }
 
 // ConfigFromResolved reads a bank's resolved configuration.
@@ -61,6 +63,7 @@ func ConfigFromResolved(r *configresolver.Resolved) (*Config, error) {
 		TextSearch:          pg.TextSearch{Extension: s.TextSearchExtension, NativeLanguage: s.TextSearchExtensionNativeLanguage},
 		SafetySettings:      r.Get(llm.SafetySettingsField),
 	}
+	c.UseDecisionModel, _ = r.Get("consolidation_use_decision_model").(bool)
 	str := func(name string) (string, error) {
 		switch v := r.Get(name).(type) {
 		case nil:

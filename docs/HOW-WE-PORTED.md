@@ -305,7 +305,7 @@ integrated branch with no LLM calls ([final run](reports/catchup/stage3.md#final
 
 ## 6. Honest limits
 
-- **Not ported:** non-Postgres backends, the decision model, extensions written in Python, and some smaller things
+- **Not ported:** non-Postgres backends, extensions written in Python, and some smaller things
   ([list](../README.md#differences-from-hindsight)). The first plan (D9) also left out knowledge banks, files, export and import,
   local models, LLM chains and the Batch API; v0.4.0 to v0.12.0 added them. Go runs 14 of 15 task types.
 - **Production is small.** One bank, 119 memory units, 27 queue operations, none in the 14 days before 2026-12-15

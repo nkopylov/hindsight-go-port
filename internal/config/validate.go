@@ -6,6 +6,8 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/nkopylov/hindsight-go-port/internal/pluginreg"
 )
 
 var pgIdentRe = regexp.MustCompile(`^[a-zA-Z_][a-zA-Z0-9_]*$`)
@@ -16,7 +18,7 @@ func cfgErr(format string, args ...any) error { return &Error{Msg: fmt.Sprintf(f
 func (c *Config) validate() error {
 	s, b := &c.Static, &c.Bank
 	for _, op := range pyDecisionModelOperations {
-		if err := c.checkDecisionModel(op); err != nil {
+		if _, err := s.DecisionModel(op); err != nil {
 			return err
 		}
 	}
@@ -146,83 +148,6 @@ func (c *Config) validate() error {
 	return nil
 }
 
-func (c *Config) decisionSetting(op, name string) *string {
-	s := &c.Static
-	table := map[string]map[string]*string{
-		"recall":        {"provider": s.RecallDecisionModelProvider, "api_key": s.RecallDecisionModelAPIKey, "model": s.RecallDecisionModelModel, "base_url": s.RecallDecisionModelBaseURL},
-		"reflect":       {"provider": s.ReflectDecisionModelProvider, "api_key": s.ReflectDecisionModelAPIKey, "model": s.ReflectDecisionModelModel, "base_url": s.ReflectDecisionModelBaseURL},
-		"consolidation": {"provider": s.ConsolidationDecisionModelProvider, "api_key": s.ConsolidationDecisionModelAPIKey, "model": s.ConsolidationDecisionModelModel, "base_url": s.ConsolidationDecisionModelBaseURL},
-		"":              {"provider": &s.DecisionModelProvider, "api_key": s.DecisionModelAPIKey, "model": s.DecisionModelModel, "base_url": s.DecisionModelBaseURL},
-	}
-	return table[op][name]
-}
-
-// checkDecisionModel keeps the startup errors of a misconfigured decision model; the port never
-// calls one (DV-19).
-func (c *Config) checkDecisionModel(op string) error {
-	s := &c.Static
-	own := c.decisionSetting(op, "provider")
-	provider := pyLower(orStr(own, orStr(&s.DecisionModelProvider, pyDefaultDecisionModelProvider)))
-	if !slices.Contains(pyDecisionModelProviders, provider) {
-		return cfgErr("Unknown decision model provider for %s: %s. Supported: %s", op, pyRepr(provider), strings.Join(pyDecisionModelProviders, ", "))
-	}
-	if provider == "none" || (provider == "hindsight" && op == "recall" && own == nil) {
-		return nil
-	}
-	defaults := pyDecisionModelProviderDefaults[provider]
-	inherits := provider == pyLower(s.DecisionModelProvider)
-	setting := func(name string) *string {
-		v := c.decisionSetting(op, name)
-		if v != nil || !inherits {
-			return v
-		}
-		return c.decisionSetting("", name)
-	}
-	baseURL := orOptStr(setting("base_url"), defaults.BaseURL)
-	var maxReq *int
-	switch {
-	case s.DecisionModelMaxRequestTokens != nil && *s.DecisionModelMaxRequestTokens != 0:
-		maxReq = s.DecisionModelMaxRequestTokens
-	case defaults.DefaultURLFitsRequests && defaults.BaseURL != nil && strings.TrimRight(orStr(baseURL, ""), "/") == *defaults.BaseURL:
-	default:
-		if defaults.MaxRequestTokens != nil && *defaults.MaxRequestTokens != 0 {
-			maxReq = defaults.MaxRequestTokens
-		} else {
-			maxReq = ptr(int(pyDefaultDecisionModelMaxRequestTokens))
-		}
-	}
-	if s.DecisionModelTimeout <= 0 {
-		return cfgErr("%s must be positive, not %s", envDecisionModelTimeout, pyFloatStr(s.DecisionModelTimeout))
-	}
-	if s.DecisionModelMaxConcurrent < 1 {
-		return cfgErr("%s must be at least 1, not %d", envDecisionModelMaxConcurrent, s.DecisionModelMaxConcurrent)
-	}
-	if maxReq != nil && *maxReq < pyMinDecisionModelMaxRequestTokens {
-		return cfgErr("%s must be at least %d, not %d", envDecisionModelMaxRequestTokens, pyMinDecisionModelMaxRequestTokens, *maxReq)
-	}
-	opEnv := func(setting string) string {
-		return "HINDSIGHT_API_" + strings.ToUpper(op) + "_DECISION_MODEL_" + setting
-	}
-	if k := setting("api_key"); k == nil || *k == "" {
-		if provider == "hindsight" {
-			return cfgErr("The hindsight decision model needs a key: run `hindsight-admin cloud login`, or set HINDSIGHT_API_DECISION_MODEL_API_KEY (or %s)", opEnv("API_KEY"))
-		}
-		return cfgErr("HINDSIGHT_API_DECISION_MODEL_API_KEY (or %s) is required when the %s decision model provider is %s", opEnv("API_KEY"), op, pyRepr(provider))
-	}
-	if baseURL == nil || *baseURL == "" {
-		return cfgErr("HINDSIGHT_API_DECISION_MODEL_BASE_URL (or %s) is required when the %s decision model provider is %s", opEnv("BASE_URL"), op, pyRepr(provider))
-	}
-	return nil
-}
-
-type decisionProviderDefaults struct {
-	Model                  string
-	BaseURL                *string
-	Tokenizer              *string
-	MaxRequestTokens       *int
-	DefaultURLFitsRequests bool
-}
-
 var (
 	pgSearchSimpleTokenizers = []string{"unicode_words", "simple", "whitespace", "literal", "literal_normalized", "chinese_compatible", "icu", "jieba", "source_code"}
 	pgSearchTokenizerAliases = map[string]string{
@@ -266,7 +191,6 @@ const (
 // builtInExtensions are the extensions of Hindsight that this server has itself, by the variable that names them.
 var builtInExtensions = map[string][]string{
 	"HINDSIGHT_API_TENANT_EXTENSION": {apiKeyTenantExtension, defaultTenantExtension,
-		"hindsight_ext_static_keys_tenant:StaticKeysTenantExtension", "hindsight_ext_static_keys_tenant.extension:StaticKeysTenantExtension",
 		"hindsight_ext_supabase_tenant:SupabaseTenantExtension", "hindsight_ext_supabase_tenant.extension:SupabaseTenantExtension", "hindsight_go_port:KeyRights"},
 	"HINDSIGHT_API_MEMORY_DEFENSE_EXTENSION": {"hindsight_api.extensions.builtin.memory_defense_regex:MemoryDefenseRegexExtension"},
 	envLLMRequestExtension:                   bankLLMRouting,
@@ -291,6 +215,9 @@ func checkSupported(c *Config, environ []string) error {
 	if s.DatabaseBackend != "postgresql" {
 		return &UnsupportedError{Msg: fmt.Sprintf("HINDSIGHT_API_DATABASE_BACKEND=%s (only postgresql)", s.DatabaseBackend)}
 	}
+	if h := s.DatabaseConnectHook; h != nil && *h != "" {
+		return &UnsupportedError{Msg: "HINDSIGHT_API_DATABASE_CONNECT_HOOK (a Python function; set " + EnvDatabasePasswordCommand + " to a command that prints the password)"}
+	}
 	if s.RetainEntityLookup != "trigram" {
 		return &UnsupportedError{Msg: fmt.Sprintf("HINDSIGHT_API_RETAIN_ENTITY_LOOKUP=%s (only trigram)", s.RetainEntityLookup)}
 	}
@@ -306,9 +233,6 @@ func checkSupported(c *Config, environ []string) error {
 			return &UnsupportedError{Msg: "HINDSIGHT_API_KB_INGEST_STRATEGIES (ingestion strategies are Python classes)"}
 		}
 	}
-	if s.LLMProvider == "anthropic" && (s.LLMAPIKey == nil || *s.LLMAPIKey == "") && p.vars["ANTHROPIC_FEDERATION_RULE_ID"] != "" {
-		return &UnsupportedError{Msg: "ANTHROPIC_FEDERATION_RULE_ID (Workload Identity Federation; set HINDSIGHT_API_LLM_API_KEY)"}
-	}
 	names := make([]string, 0, len(p.vars))
 	for k := range p.vars {
 		names = append(names, k)
@@ -319,17 +243,24 @@ func checkSupported(c *Config, environ []string) error {
 		if !strings.HasPrefix(k, "HINDSIGHT_API_") || !strings.HasSuffix(k, "_EXTENSION") || v == "" || slices.Contains(inertExtensions, k) {
 			continue
 		}
-		builtIn := builtInExtensions[k]
-		if slices.Contains(builtIn, v) {
+		slot := strings.TrimSuffix(strings.TrimPrefix(k, "HINDSIGHT_API_"), "_EXTENSION")
+		if slices.Contains(builtInExtensions[k], v) || pluginreg.Get(slot, v) != nil {
 			continue
 		}
-		if len(builtIn) == 0 {
-			return &UnsupportedError{Msg: fmt.Sprintf("%s=%s (a Python class; nothing is built in for it)", k, v)}
+		known := append(slices.Clone(builtInExtensions[k]), pluginreg.Names(slot)...)
+		if len(known) == 0 {
+			return &UnsupportedError{Msg: fmt.Sprintf("%s=%s (no plugin of that name is compiled in; a Python class does not run here)", k, v)}
 		}
-		return &UnsupportedError{Msg: fmt.Sprintf("%s=%s (only %s)", k, v, strings.Join(builtIn, ", "))}
+		return &UnsupportedError{Msg: fmt.Sprintf("%s=%s (only %s)", k, v, strings.Join(known, ", "))}
 	}
 	if raw := pyStrip(p.envOr("HINDSIGHT_API_EXTERNALLY_OWNED_ROUTINES", "")); raw != "" && len(splitStrip(raw, ",")) > 0 {
 		return &UnsupportedError{Msg: "HINDSIGHT_API_EXTERNALLY_OWNED_ROUTINES=" + raw}
 	}
 	return nil
+}
+
+// pluginSelected is whether environ names a compiled-in plugin for the slot.
+func pluginSelected(environ []string, slot string) bool {
+	name, _ := pluginreg.Settings(environ, slot)
+	return pluginreg.Get(slot, name) != nil
 }

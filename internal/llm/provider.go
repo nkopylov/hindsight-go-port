@@ -43,6 +43,7 @@ func (p *Provider) Params(r Request) CallParams {
 		MaxBackoff:          resolve(r.MaxBackoff, p.Defaults.MaxBackoff, DefaultMaxBackoff),
 		SkipValidation:      r.SkipValidation,
 		StrictSchema:        strict,
+		CacheSystem:         r.CacheSystem,
 	}
 }
 

@@ -58,8 +58,17 @@ var limitedAnswers = map[int][]string{
 	410: {"api_get_bank_profile", "api_update_bank_disposition", "api_add_bank_background", "api_regenerate_entity_observations", "api_export_documents_removed"},
 }
 
-func TestLimitedKeyOnEveryRoute(t *testing.T) {
-	const mark = "interviewing"
+// mark is in everything of the bank that Dan's key may not read.
+const mark = "interviewing"
+
+// routeStory is a server with a bank of Kate's and Dan's, and a request for each route that names what is Kate's.
+type routeStory struct {
+	*attachmentRig
+	do      func(key, method, path, contentType string, body []byte) (int, string)
+	request func(route httpapi.Route) (path, contentType string, body []byte)
+}
+
+func newRouteStory(t *testing.T) *routeStory {
 	r := newAttachmentRig(t, "HINDSIGHT_API_RETAIN_EXTRACTION_MODE=chunks", "HINDSIGHT_API_AUDIT_LOG_ENABLED=true", "HINDSIGHT_API_ENABLE_KB=true",
 		"HINDSIGHT_API_LLM_TRACE_ENABLED=true", "HINDSIGHT_API_TENANT_EXTENSION=hindsight_go_port:KeyRights",
 		`HINDSIGHT_API_TENANT_KEYS=[{"key":"admin"},{"key":"dan","read":["user:dan"],"write":["user:dan"]}]`)
@@ -148,32 +157,8 @@ func TestLimitedKeyOnEveryRoute(t *testing.T) {
 	queries := map[string]string{"api_search_mental_models": "?q=" + mark, "api_search_pages": "?q=" + mark, "api_search_sessions": "?q=x",
 		"api_stats_summary": "?start_date=" + time.Now().AddDate(0, 0, -300).UTC().Format(time.DateOnly) + "&end_date=" + time.Now().AddDate(0, 0, 1).UTC().Format(time.DateOnly), "api_clone_bank": "?target_bank_id=x",
 		"api_get_operation_status": "?include_payload=true", "api_list_mental_models": "?detail=full"}
-
-	rows := func() (out string) {
-		t.Helper()
-		c, err := r.pool.Acquire(t.Context())
-		if err != nil {
-			t.Fatal(err)
-		}
-		defer c.Release()
-		for _, table := range []string{"memory_units", "documents", "mental_models", "knowledge_pages", "directives", "attachments"} {
-			var sum string
-			if err := c.QueryRow(t.Context(), "SELECT count(*) || md5(string_agg(q::text, '|' ORDER BY q::text)) FROM "+webhookTenant+"."+table+
-				" q WHERE bank_id = 'att_it' AND q::text !~ 'user:dan'").Scan(&sum); err != nil {
-				t.Fatal(err)
-			}
-			out += table + " " + sum + "\n"
-		}
-		return out
-	}
-	before := rows()
-	r.mu.Lock()
-	r.chats = nil
-	r.mu.Unlock()
 	param := regexp.MustCompile(`\{(\w+)(:path)?\}`)
-	seen := map[string]bool{}
-	for _, route := range httpapi.Routes {
-		seen[route.Name] = true
+	request := func(route httpapi.Route) (string, string, []byte) {
 		path := param.ReplaceAllStringFunc(route.Path, func(p string) string {
 			v, ok := params[param.FindStringSubmatch(p)[1]]
 			if !ok {
@@ -195,6 +180,40 @@ func TestLimitedKeyOnEveryRoute(t *testing.T) {
 			_ = w.Close()
 			contentType, body = w.FormDataContentType(), buf.Bytes()
 		}
+		return path, contentType, body
+	}
+	return &routeStory{r, do, request}
+}
+
+func TestLimitedKeyOnEveryRoute(t *testing.T) {
+	r := newRouteStory(t)
+	do := r.do
+	const bank = "/v1/default/banks/att_it"
+	rows := func() (out string) {
+		t.Helper()
+		c, err := r.pool.Acquire(t.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer c.Release()
+		for _, table := range []string{"memory_units", "documents", "mental_models", "knowledge_pages", "directives", "attachments"} {
+			var sum string
+			if err := c.QueryRow(t.Context(), "SELECT count(*) || md5(string_agg(q::text, '|' ORDER BY q::text)) FROM "+webhookTenant+"."+table+
+				" q WHERE bank_id = 'att_it' AND q::text !~ 'user:dan'").Scan(&sum); err != nil {
+				t.Fatal(err)
+			}
+			out += table + " " + sum + "\n"
+		}
+		return out
+	}
+	before := rows()
+	r.mu.Lock()
+	r.chats = nil
+	r.mu.Unlock()
+	seen := map[string]bool{}
+	for _, route := range httpapi.Routes {
+		seen[route.Name] = true
+		path, contentType, body := r.request(route)
 		code, out := do("dan", route.Methods[0], path, contentType, body)
 		if !slices.Contains(limitedAnswers[code], route.Name) {
 			t.Errorf("%s %s (%s): %d %.300s", route.Methods[0], path, route.Name, code, out)

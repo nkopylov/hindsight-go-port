@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log/slog"
+	"slices"
 
 	"github.com/modelcontextprotocol/go-sdk/jsonrpc"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -199,6 +200,9 @@ func (h *Handler) callTool(ctx context.Context, ep Endpoint, req mcp.Request) (m
 		}
 		st.span.SetStr("fastmcp.component.key", "tool:"+c.Tool+"@")
 		st.span.SetStr("fastmcp.provider.type", "LocalProvider")
+		if slices.ContainsFunc(h.o.Extra, func(t catalog.Tool) bool { return t.Name == c.Tool }) {
+			return h.o.ExtraTools(ctx, c)
+		}
 		return h.o.Tools(ctx, c)
 	})
 	if err != nil {

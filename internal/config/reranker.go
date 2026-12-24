@@ -2,6 +2,7 @@ package config
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 )
 
@@ -57,6 +58,12 @@ type RerankMember struct {
 	GoogleProjectID         *string `json:"google_project_id"`
 	GoogleServiceAccountKey *string `json:"google_service_account_key"`
 	GoogleTimeout           float64 `json:"google_timeout"`
+	TypesafeAPIKey          *string `json:"typesafe_api_key"`
+	TypesafeModel           string  `json:"typesafe_model"`
+	TypesafeBaseURL         string  `json:"typesafe_base_url"`
+	TypesafeTimeout         float64 `json:"typesafe_timeout"`
+	TypesafeMaxConcurrent   int     `json:"typesafe_max_concurrent"`
+	TypesafePruneCandidates bool    `json:"typesafe_prune_candidates"`
 }
 
 // EnvName is the variable the member reads suffix from.
@@ -92,6 +99,9 @@ func (s *StaticConfig) RerankerChain() []RerankMember {
 		AlibabaBaseURL: s.RerankerAlibabaBaseURL, AlibabaInstruct: s.RerankerAlibabaInstruct,
 		GoogleModel: s.RerankerGoogleModel, GoogleProjectID: s.RerankerGoogleProjectID,
 		GoogleServiceAccountKey: s.RerankerGoogleServiceAccountKey, GoogleTimeout: s.RerankerGoogleTimeout,
+		TypesafeAPIKey: s.RerankerTypesafeAPIKey, TypesafeModel: s.RerankerTypesafeModel, TypesafeBaseURL: s.RerankerTypesafeBaseURL,
+		TypesafeTimeout: s.RerankerTypesafeTimeout, TypesafeMaxConcurrent: s.RerankerTypesafeMaxConcurrent,
+		TypesafePruneCandidates: s.RerankerTypesafePruneCandidates,
 	}}, s.RerankerMembers...)
 }
 
@@ -168,6 +178,12 @@ func (p *parser) customRerankerMembers() []RerankMember {
 		m.NvidiaTimeout = p.memberFloat(m.EnvName("NVIDIA_TIMEOUT"), timeout)
 		m.NvidiaBatchSize = *p.memberOptInt(m.EnvName("NVIDIA_BATCH_SIZE"), ptr(512))
 		m.NvidiaMaxConcurrent = *p.memberOptInt(m.EnvName("NVIDIA_MAX_CONCURRENT"), ptr(8))
+		m.TypesafeAPIKey = env("TYPESAFE_API_KEY")
+		m.TypesafeModel = str("TYPESAFE_MODEL", "jev-latest")
+		m.TypesafeBaseURL = str("TYPESAFE_BASE_URL", "https://api.typesafe.ai")
+		m.TypesafeTimeout = p.memberFloat(m.EnvName("TYPESAFE_TIMEOUT"), timeout)
+		m.TypesafeMaxConcurrent = *p.memberOptInt(m.EnvName("TYPESAFE_MAX_CONCURRENT"), ptr(24))
+		m.TypesafePruneCandidates = slices.Contains([]string{"true", "1", "yes"}, pyLower(pyStrip(p.envOr(m.EnvName("TYPESAFE_PRUNE_CANDIDATES"), ""))))
 		m.HindsightAPIKey = env("HINDSIGHT_API_KEY")
 		m.AlibabaAPIKey = env("ALIBABA_API_KEY")
 		m.AlibabaModel = str("ALIBABA_MODEL", "qwen3-rerank")

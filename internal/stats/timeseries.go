@@ -8,6 +8,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // Period is how one timeseries period slices the time axis.
@@ -63,7 +64,7 @@ func BucketTimes(p Period, now time.Time) []time.Time {
 // MemoriesTimeseries buckets the bank's memories over the period by timeField (unknown values are
 // created_at). The window and the buckets come from one clock reading.
 func (s *Service) MemoriesTimeseries(ctx context.Context, rc *engine.RequestContext, bankID, period, timeField string) (*Timeseries, error) {
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, plugin.GetMemoriesTimeseries)
 	if err != nil {
 		return nil, err
 	}

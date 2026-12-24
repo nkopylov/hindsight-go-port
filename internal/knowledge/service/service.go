@@ -26,6 +26,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // TaskType is the operation and task type of an async ingest.
@@ -181,9 +182,36 @@ func (s *Service) requireBank(ctx context.Context, bankID string) error {
 	return nil
 }
 
+// ask asks the operation validator about op, a plugin.KnowledgeBankRead or a plugin.KnowledgeBankWrite. It comes before
+// the check that the bank exists: a refused caller must not learn that.
+func (s *Service) ask(ctx context.Context, rc *engine.RequestContext, bankID string, op any, rerank bool) error {
+	by := actor(ctx, rc)
+	switch op := op.(type) {
+	case plugin.KnowledgeBankRead:
+		return s.Engine.Ask(ctx, "knowledge_bank_read", func(v plugin.OperationValidator) error {
+			return v.ValidateKnowledgeBankRead(ctx, &plugin.KnowledgeBankReadRequest{By: by, Bank: bankID, Operation: op, Rerank: rerank})
+		})
+	case plugin.KnowledgeBankWrite:
+		return s.Engine.Ask(ctx, "knowledge_bank_write", func(v plugin.OperationValidator) error {
+			return v.ValidateKnowledgeBankWrite(ctx, &plugin.KnowledgeBankWriteRequest{By: by, Bank: bankID, Operation: op})
+		})
+	}
+	return fmt.Errorf("knowledge: %T is no operation", op)
+}
+
+// actor never calls a reflect's search of a linked bank internal: a validator lets internal work through.
+func actor(ctx context.Context, rc *engine.RequestContext) plugin.Actor {
+	by := engine.Actor(ctx, rc)
+	by.Internal = by.Internal && !by.SubOperation
+	return by
+}
+
 // openBank authenticates, readies the store and checks the bank.
-func (s *Service) openBank(ctx context.Context, rc *engine.RequestContext, bankID string) (context.Context, error) {
+func (s *Service) openBank(ctx context.Context, rc *engine.RequestContext, bankID string, op any) (context.Context, error) {
 	ctx, err := s.ready(ctx, rc)
+	if err == nil {
+		err = s.ask(ctx, rc, bankID, op, false)
+	}
 	if err != nil {
 		return ctx, err
 	}
@@ -191,8 +219,11 @@ func (s *Service) openBank(ctx context.Context, rc *engine.RequestContext, bankI
 }
 
 // openBankWithoutVectors is openBank for a call that touches no vector: an unreachable embedder must not stop it.
-func (s *Service) openBankWithoutVectors(ctx context.Context, rc *engine.RequestContext, bankID string) (context.Context, error) {
+func (s *Service) openBankWithoutVectors(ctx context.Context, rc *engine.RequestContext, bankID string, op any) (context.Context, error) {
 	ctx, err := s.Engine.Authenticate(ctx, rc)
+	if err == nil {
+		err = s.ask(ctx, rc, bankID, op, false)
+	}
 	if err != nil {
 		return ctx, err
 	}

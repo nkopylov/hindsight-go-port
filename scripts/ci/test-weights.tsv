@@ -6,7 +6,7 @@ internal/harness/fakellm	133
 internal/temporal	101
 internal/observationtree	62
 internal/harness/oracle	55
-cmd/hindsight-api	54
+internal/apiserver	54
 internal/httpapi/binding	51
 internal/httpapi/handlers	49
 internal/recall	49

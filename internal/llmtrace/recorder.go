@@ -157,6 +157,11 @@ func (r *Recorder) RecordModelCall(ctx context.Context, c llm.ModelCallRecord) {
 	r.record(ctx, c.CallRecord, &n, input)
 }
 
+// RecordDecisionCall buffers the row of a request to the decision model.
+func (r *Recorder) RecordDecisionCall(ctx context.Context, c llm.CallRecord, request any) {
+	r.record(ctx, c, nil, request)
+}
+
 func nonZero(n int64) *int64 {
 	if n == 0 {
 		return nil

@@ -16,6 +16,7 @@ func (s *Server) llmTrace() *llmtrace.Recorder {
 	if s.trace == nil {
 		e := s.d.Engine
 		s.trace = llmtrace.NewRecorder(&e.Config.Static, func() *pool.Pool { return e.Pool }, e.Names, e.Clock)
+		e.Decision.SetRecorder(s.trace)
 		s.drains = append(s.drains, s.trace.FlushOnShutdown)
 	}
 	return s.trace
@@ -52,7 +53,7 @@ func (s *Server) crossEncoder() (*rerank.CrossEncoder, error) {
 		if ce == nil {
 			c := s.d.Engine.Config
 			var err error
-			if ce, err = rerank.FromConfig(&c.Static, c.Bank.EnableReranking); err != nil {
+			if ce, err = rerank.ForRecall(&c.Static, c.Bank.EnableReranking, s.d.Engine.Decision.Recall); err != nil {
 				return nil, err
 			}
 		}

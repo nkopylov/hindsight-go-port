@@ -2,9 +2,12 @@ package pipeline
 
 import (
 	"context"
+	"encoding/json"
+	"log/slog"
 	"slices"
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
+	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/recall"
 	"github.com/nkopylov/hindsight-go-port/internal/recall/budget"
@@ -21,6 +24,7 @@ type Enrichment interface {
 	RecallObservationSources(ctx context.Context, c *tx.Conn, observationIDs []string) ([]budget.ObservationSources, error)
 	RecallSourceFacts(ctx context.Context, c *tx.Conn, bankID string, unitIDs []string) (map[string]*recall.RetrievalResult, error)
 	RecallEntityMap(ctx context.Context, c *tx.Conn, unitIDs []string) (map[string][]pg.RecallEntity, error)
+	UnitEmbeddings(ctx context.Context, c *tx.Conn, bankID string, unitIDs []string) ([]pg.Record, error)
 }
 
 // EntityState is one entry of the response's entities map.
@@ -29,13 +33,41 @@ type EntityState struct {
 	CanonicalName string
 }
 
-func (s *Service) withConn(ctx context.Context, fn func(c *tx.Conn) error) error {
-	c, err := s.d.Pool.AcquireWithRetry(ctx, 0)
+func withConn(ctx context.Context, p *pool.Pool, fn func(c *tx.Conn) error) error {
+	c, err := p.AcquireWithRetry(ctx, 0)
 	if err != nil {
 		return err
 	}
 	defer c.Release()
 	return fn(c.Conn)
+}
+
+// embeddings are the stored embeddings of ids; nil, when there are none or the read fails, makes dedup compare every pair.
+func (s *Service) embeddings(ctx context.Context, bankID string, ids []string) map[string][]float32 {
+	var rows []pg.Record
+	err := withConn(ctx, s.d.Pool, func(c *tx.Conn) (err error) {
+		rows, err = s.d.Enrich.UnitEmbeddings(ctx, c, bankID, ids)
+		return err
+	})
+	out := make(map[string][]float32, len(rows))
+	for _, r := range rows {
+		id, _ := r.Get("id").(string)
+		if text, ok := r.Get("embedding").(string); ok && err == nil {
+			var v []float32
+			err = json.Unmarshal([]byte(text), &v)
+			out[id] = v
+		}
+	}
+	if err != nil {
+		if ctx.Err() == nil {
+			slog.WarnContext(ctx, "recall dedup: embeddings unavailable, asking every pair", "error", err)
+		}
+		return nil
+	}
+	if len(out) == 0 {
+		return nil
+	}
+	return out
 }
 
 func isRawType(ft string) bool { return ft == "world" || ft == "experience" }
@@ -63,7 +95,7 @@ func (s *Service) preferObservations(ctx context.Context, st settings, scored []
 	}
 	if !carried {
 		var byID map[string][]string
-		if err := s.withConn(ctx, func(c *tx.Conn) error {
+		if err := withConn(ctx, s.d.Pool, func(c *tx.Conn) error {
 			var err error
 			byID, err = s.d.Enrich.RecallObservationSourceIDs(ctx, c, st.req.BankID, ids)
 			return err
@@ -102,7 +134,7 @@ func (s *Service) chunks(ctx context.Context, st settings, top []*recall.ScoredR
 	plan := budget.PlanChunks(top)
 	var byObs []budget.ObservationChunks
 	if len(plan.ObservationIDs) > 0 {
-		if err := s.withConn(ctx, func(c *tx.Conn) error {
+		if err := withConn(ctx, s.d.ReadPool, func(c *tx.Conn) error {
 			var err error
 			byObs, err = s.d.Enrich.RecallObservationChunkIDs(ctx, c, plan.ObservationIDs)
 			return err
@@ -115,7 +147,7 @@ func (s *Service) chunks(ctx context.Context, st settings, top []*recall.ScoredR
 		return nil, 0, nil
 	}
 	var lookup map[string]pg.RecallChunk
-	if err := s.withConn(ctx, func(c *tx.Conn) error {
+	if err := withConn(ctx, s.d.ReadPool, func(c *tx.Conn) error {
 		var err error
 		lookup, err = s.d.Enrich.RecallChunks(ctx, c, ids)
 		return err
@@ -158,7 +190,7 @@ func (s *Service) visibleDocuments(ctx context.Context, req Request, order []str
 		}
 	}
 	var docTags map[string][]string
-	if err := s.withConn(ctx, func(c *tx.Conn) error {
+	if err := withConn(ctx, s.d.Pool, func(c *tx.Conn) error {
 		var err error
 		docTags, err = s.d.Enrich.RecallDocumentsTags(ctx, c, req.BankID, docIDs,
 			pg.RecallFilter{Tags: req.Tags, TagsMatch: req.TagsMatch, TagGroups: req.TagGroups})
@@ -195,7 +227,7 @@ func (s *Service) sourceFacts(ctx context.Context, st settings, top []*recall.Sc
 	if len(observations) == 0 {
 		return nil
 	}
-	return s.withConn(ctx, func(c *tx.Conn) error {
+	return withConn(ctx, s.d.ReadPool, func(c *tx.Conn) error {
 		var byObs []budget.ObservationSources
 		carried := true
 		ids := make([]string, len(observations))
@@ -271,7 +303,7 @@ func (s *Service) entities(ctx context.Context, top []*recall.ScoredResult, out 
 		ids[i] = sr.ID()
 	}
 	var byUnit map[string][]pg.RecallEntity
-	if err := s.withConn(ctx, func(c *tx.Conn) error {
+	if err := withConn(ctx, s.d.ReadPool, func(c *tx.Conn) error {
 		var err error
 		byUnit, err = s.d.Enrich.RecallEntityMap(ctx, c, ids)
 		return err

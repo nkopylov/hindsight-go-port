@@ -44,6 +44,8 @@ type Options struct {
 	DefaultHeaders [][2]string
 	// OpencodeDomains are the hosts besides opencode.ai that get the x-opencode-session header.
 	OpencodeDomains []string
+
+	federation *federation // gives the credentials when there is no APIKey
 }
 
 // OptionsFromConfig reads the process-wide LLM settings.
@@ -55,10 +57,17 @@ func OptionsFromConfig(c *config.StaticConfig) (Options, error) {
 	if c.LLMBaseURL != nil {
 		o.BaseURL = *c.LLMBaseURL
 	}
-	if o.APIKey == "" {
-		return o, fmt.Errorf("HINDSIGHT_API_LLM_API_KEY environment variable is required for provider '%s'", provider)
-	}
 	var err error
+	if o.APIKey == "" {
+		if os.Getenv(envFederationRule) == "" {
+			return o, fmt.Errorf("HINDSIGHT_API_LLM_API_KEY environment variable is required for provider '%s'", provider)
+		}
+		if o.APIKey = cmp.Or(os.Getenv("ANTHROPIC_API_KEY"), os.Getenv("ANTHROPIC_AUTH_TOKEN")); o.APIKey != "" {
+			slog.Warn("ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN is set and used instead of " + envFederationRule + "; unset it to use the federation.")
+		} else if o.federation, err = newFederation(apiBase(o.BaseURL)); err != nil {
+			return o, err
+		}
+	}
 	if o.ExtraBody, err = openaicompat.JSONObject(c.LLMExtraBody); err != nil {
 		return o, err
 	}
@@ -102,7 +111,7 @@ func New(o Options) *LLM {
 }
 
 func (l *LLM) endpoint() string {
-	base := cmp.Or(l.opts.BaseURL, os.Getenv("ANTHROPIC_BASE_URL"), defaultBaseURL)
+	base := apiBase(l.opts.BaseURL)
 	if !strings.HasSuffix(base, "/") {
 		base += "/"
 	}

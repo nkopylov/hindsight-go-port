@@ -8,7 +8,9 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"maps"
 	"math/rand/v2"
+	"os"
 	"reflect"
 	"slices"
 	"sort"
@@ -29,6 +31,19 @@ type pyConfig struct {
 	Sides        map[string]map[string]Value `json:"sides"`
 	Configurable []string                    `json:"configurable"`
 	Credential   []string                    `json:"credential"`
+
+	DecisionModels map[string]*struct {
+		Provider         string  `json:"provider"`
+		APIKey           string  `json:"api_key"`
+		Model            string  `json:"model"`
+		BaseURL          string  `json:"base_url"`
+		Timeout          float64 `json:"timeout"`
+		MaxConcurrent    int     `json:"max_concurrent"`
+		MaxRequestTokens *int    `json:"max_request_tokens"`
+		MaxQuestions     *int    `json:"max_questions"`
+		Tokenizer        *string `json:"tokenizer"`
+		Vision           bool    `json:"vision"`
+	} `json:"decision_models"`
 }
 
 func startOracle(t *testing.T) *oracle.Pool {
@@ -263,8 +278,8 @@ func TestOracleRefusals(t *testing.T) {
 		{"HINDSIGHT_API_HTTP_EXTENSION=mypkg.http:Ext"},
 		{"HINDSIGHT_API_EXTERNALLY_OWNED_ROUTINES=mental_models_with_cron"},
 		{"HINDSIGHT_API_KB_STORE_EXTENSION=mypkg.kb:Store"},
+		{"HINDSIGHT_API_DATABASE_CONNECT_HOOK=mypkg.db:connect"},
 		{`HINDSIGHT_API_KB_INGEST_STRATEGIES={"split": {".zip": "mypkg.kb:Split"}}`},
-		{"HINDSIGHT_API_LLM_PROVIDER=anthropic", "HINDSIGHT_API_LLM_API_KEY=", "ANTHROPIC_FEDERATION_RULE_ID=fdrl_1"},
 	} {
 		env := with(prodEnv, extra...)
 		py, err := pyFromEnv(t, o, env)
@@ -372,8 +387,9 @@ func TestOracleRerankerMembers(t *testing.T) {
 	r := rand.New(rand.NewPCG(20261212, 1))
 	suffixes := []string{"MAX_TOKENS_PER_CANDIDATE", "LITELLM_MAX_TOKENS_PER_DOC", "COHERE_MAX_CONCURRENT",
 		"TEI_URL", "TEI_BATCH_SIZE", "TEI_MAX_CONCURRENT", "TEI_HTTP_TIMEOUT", "OPENROUTER_EXTRA_BODY", "OPENROUTER_EXTRA_BODY",
-		"NVIDIA_BATCH_SIZE", "NVIDIA_MAX_CONCURRENT", "ALIBABA_INSTRUCT", "GOOGLE_PROJECT_ID", "GOOGLE_SERVICE_ACCOUNT_KEY", "LITELLM_API_BASE"}
-	for _, p := range []string{"COHERE", "OPENROUTER", "ZEROENTROPY", "SILICONFLOW", "NVIDIA", "ALIBABA", "GOOGLE", "LITELLM", "HINDSIGHT"} {
+		"NVIDIA_BATCH_SIZE", "NVIDIA_MAX_CONCURRENT", "ALIBABA_INSTRUCT", "GOOGLE_PROJECT_ID", "GOOGLE_SERVICE_ACCOUNT_KEY", "LITELLM_API_BASE",
+		"TYPESAFE_MAX_CONCURRENT", "TYPESAFE_PRUNE_CANDIDATES"}
+	for _, p := range []string{"COHERE", "OPENROUTER", "ZEROENTROPY", "SILICONFLOW", "NVIDIA", "ALIBABA", "GOOGLE", "LITELLM", "HINDSIGHT", "TYPESAFE"} {
 		suffixes = append(suffixes, p+"_API_KEY", p+"_MODEL", p+"_BASE_URL", p+"_TIMEOUT")
 	}
 	accepted := 0
@@ -414,6 +430,71 @@ func TestOracleRerankerMembers(t *testing.T) {
 		}
 	}
 	t.Logf("reranker members: %d of 1500 environments accepted", accepted)
+}
+
+// TestOracleDecisionModels draws the decision settings, shared and per operation, and compares each operation's setup.
+func TestOracleDecisionModels(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	o := startOracle(t)
+	r := rand.New(rand.NewPCG(20261224, 1))
+	values := map[string][]string{
+		"PROVIDER": {"typesafe", "hindsight", "cloudflare", "openai", "Gemini", "none", "", "acme"},
+		"API_KEY":  {"k", "k2", "k3", ""}, "MODEL": {"m", ""},
+		"BASE_URL": {"https://inference.hindsight.ai/", "http://127.0.0.1:1", ""},
+		"TIMEOUT":  {"5", "0", "2.5", ""}, "MAX_CONCURRENT": {"1", "0", "8", ""}, "MAX_REQUEST_TOKENS": {"999", "0", "5000", ""},
+		"MAX_QUESTIONS": {"0", "12", ""}, "TOKENIZER": {"jev", "qwen3.5", "hs-decide-1-flash", "nope", "o200k_harmony", ""}, "VISION": {"true", "no"},
+	}
+	own := []string{"PROVIDER", "API_KEY", "MODEL", "BASE_URL"}
+	names := slices.Sorted(maps.Keys(values))
+	set, refused := 0, 0
+	for i := range 3000 {
+		env := []string{"HINDSIGHT_API_LLM_API_KEY=llm-key", "HINDSIGHT_API_LLM_PROVIDER=" + []string{"openai", "gemini"}[r.IntN(2)],
+			"HOME=" + os.Getenv("HOME")}
+		add := func(prefix, name string) {
+			env = append(env, "HINDSIGHT_API_"+prefix+"DECISION_MODEL_"+name+"="+values[name][r.IntN(len(values[name]))])
+		}
+		if r.IntN(4) > 0 {
+			add("", "PROVIDER")
+			add("", "API_KEY")
+		}
+		for range r.IntN(3) {
+			add("", names[r.IntN(len(names))])
+		}
+		for range r.IntN(4) {
+			add([]string{"RECALL_", "REFLECT_", "CONSOLIDATION_"}[r.IntN(3)], own[r.IntN(len(own))])
+		}
+		py, perr := pyFromEnv(t, o, env)
+		c, gerr := Parse(env)
+		if perr != nil || gerr != nil {
+			refused++
+			var oe *oracle.Error
+			if perr == nil || gerr == nil || errors.As(perr, &oe) && oe.Msg != gerr.Error() {
+				t.Errorf("case %d %v:\npython %v\ngo     %v", i, env, perr, gerr)
+			}
+			continue
+		}
+		for _, op := range pyDecisionModelOperations {
+			g, err := c.Static.DecisionModel(op)
+			if err != nil {
+				t.Fatal(err)
+			}
+			w := py.DecisionModels[op]
+			if w == nil || g == nil {
+				if (w == nil) != (g == nil) {
+					t.Errorf("case %d %v: %s: python %+v, go %+v", i, env, op, w, g)
+				}
+				continue
+			}
+			set++
+			want := DecisionModel{Provider: w.Provider, APIKey: w.APIKey, Model: w.Model, BaseURL: w.BaseURL, Timeout: w.Timeout,
+				MaxConcurrent: w.MaxConcurrent, MaxRequestTokens: w.MaxRequestTokens, MaxQuestions: w.MaxQuestions,
+				Tokenizer: orStr(w.Tokenizer, ""), Vision: w.Vision}
+			if !reflect.DeepEqual(*g, want) {
+				t.Errorf("case %d %v: %s:\npython %+v\ngo     %+v", i, env, op, want, *g)
+			}
+		}
+	}
+	t.Logf("%d setups compared, %d environments refused", set, refused)
 }
 
 // TestOracleRandomEnv sets random values on random variables and compares accept/reject and values.

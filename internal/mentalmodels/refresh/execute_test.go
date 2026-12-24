@@ -17,6 +17,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/reflect"
+	pgstore "github.com/nkopylov/hindsight-go-port/internal/store/pg"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 )
 
@@ -56,6 +57,7 @@ type fakeStore struct {
 	newest     *time.Time
 	floor      *time.Time
 	siblings   int64
+	memories   []pgstore.StoredMemory
 	calls      []string
 	newestSeen []NewestQuery
 }
@@ -97,6 +99,11 @@ func (s *fakeStore) NewestMemoryUpdatedAt(_ context.Context, _ string, q NewestQ
 	s.calls = append(s.calls, "newest")
 	s.newestSeen = append(s.newestSeen, q)
 	return s.newest, nil
+}
+
+func (s *fakeStore) MemoriesUpdatedBetween(_ context.Context, _ string, _ NewestQuery, limit int) ([]pgstore.StoredMemory, error) {
+	s.calls = append(s.calls, "listed")
+	return s.memories[:min(limit, len(s.memories))], nil
 }
 
 func (s *fakeStore) CountSiblingDocuments(context.Context, string, rt.Scope) (int64, error) {
@@ -162,6 +169,8 @@ type scenario struct {
 	enableObs bool
 	bankTZ    string
 	opLLMErr  error
+	gate      *Gate
+	gateOff   bool
 	ctx       context.Context
 }
 
@@ -256,8 +265,9 @@ func (s *scenario) run(t *testing.T) (*Run, error) {
 	deps := Deps{
 		Store:   s.store,
 		Reflect: s.reflect,
+		Gate:    s.gate,
 		BankConfig: func(context.Context, string) (BankConfig, error) {
-			return BankConfig{EnableObservations: s.enableObs, Timezone: s.bankTZ}, nil
+			return BankConfig{EnableObservations: s.enableObs, Timezone: s.bankTZ, GateDelta: !s.gateOff}, nil
 		},
 		OpLLM: func(context.Context) (doc.Caller, error) {
 			if s.opLLMErr != nil {

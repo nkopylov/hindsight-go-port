@@ -164,17 +164,17 @@ func userContent(m llm.Message) *pyjson.OrderedMap {
 }
 
 // buildBody is the request of one call; with schemaInPrompt the response schema goes into the
-// system instruction instead of the generation config.
-func (l *LLM) buildBody(ctx context.Context, p llm.CallParams, schemaInPrompt bool) (*pyjson.OrderedMap, error) {
-	system := ""
+// system instruction instead of the generation config, and cached names the content that replaces it.
+func (l *LLM) buildBody(ctx context.Context, p llm.CallParams, schemaInPrompt bool, cached string) (*pyjson.OrderedMap, error) {
+	system := systemText(p.Messages)
+	if cached != "" {
+		system = ""
+	}
 	var contents []any
 	for _, m := range p.Messages {
-		switch {
-		case m.Role == "system" && system != "":
-			system += "\n\n" + m.Content
-		case m.Role == "system":
-			system = m.Content
-		case m.Role == "assistant":
+		switch m.Role {
+		case "system":
+		case "assistant":
 			contents = append(contents, textContent("model", m.Content))
 		default:
 			contents = append(contents, userContent(m))
@@ -223,7 +223,7 @@ func (l *LLM) buildBody(ctx context.Context, p llm.CallParams, schemaInPrompt bo
 
 	body := pyjson.NewOrderedMap()
 	body.Set("contents", contents)
-	if system == "" && len(config) == 0 && safety == nil && !tier {
+	if system == "" && cached == "" && len(config) == 0 && safety == nil && !tier {
 		return body, nil
 	}
 	if system != "" {
@@ -235,6 +235,9 @@ func (l *LLM) buildBody(ctx context.Context, p llm.CallParams, schemaInPrompt bo
 			return nil, err
 		}
 		body.Set("safetySettings", list)
+	}
+	if cached != "" {
+		body.Set("cachedContent", cached)
 	}
 	gen := pyjson.NewOrderedMap()
 	for _, s := range settings {

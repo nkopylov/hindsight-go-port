@@ -19,6 +19,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/operations"
 	"github.com/nkopylov/hindsight-go-port/internal/tags"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // The bounds of the INT priority column.
@@ -132,7 +133,7 @@ func scopedClause(sql string) string {
 
 // List is a page of the bank's directives, highest priority first, then newest, then by id.
 func (s *Service) List(ctx context.Context, rc *engine.RequestContext, bankID string, o ListOptions) (*Page, error) {
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, plugin.ListDirectives)
 	if err != nil {
 		return nil, err
 	}
@@ -254,7 +255,7 @@ func (s *Service) Get(ctx context.Context, rc *engine.RequestContext, bankID, di
 	if err != nil {
 		return nil, err
 	}
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, plugin.GetDirective)
 	if err != nil {
 		return nil, err
 	}
@@ -282,7 +283,7 @@ func (s *Service) Create(ctx context.Context, rc *engine.RequestContext, bankID 
 	if err := CheckPriority(in.Priority); err != nil {
 		return nil, err
 	}
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, plugin.CreateDirective)
 	if err != nil {
 		return nil, err
 	}
@@ -322,7 +323,7 @@ func (s *Service) Update(ctx context.Context, rc *engine.RequestContext, bankID,
 	if err != nil {
 		return nil, err
 	}
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, plugin.UpdateDirective)
 	if err != nil {
 		return nil, err
 	}
@@ -386,7 +387,7 @@ func (s *Service) Delete(ctx context.Context, rc *engine.RequestContext, bankID,
 	if err != nil {
 		return false, err
 	}
-	ctx, scope, err := s.e.Scoped(ctx, rc)
+	ctx, scope, err := s.e.Scoped(ctx, rc, bankID, plugin.DeleteDirective)
 	if err != nil {
 		return false, err
 	}

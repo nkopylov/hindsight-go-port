@@ -33,6 +33,7 @@ func (e *BankRestoreRefusedError) PyClass() string { return "BankRestoreRefusedE
 
 // BankResult is what restoring a bank wrote.
 type BankResult struct {
+	units                                       map[string][]string
 	BankID                                      string
 	Documents, Facts, Observations, Attachments int
 	Operations, QueueRows, Invalidated          int
@@ -269,6 +270,7 @@ func (r *restore) data(models []*pyjson.OrderedMap, pages []*page, attachments [
 		return err
 	}
 	res.Documents, res.Facts, res.Observations = docs.Documents, docs.Facts, docs.Observations
+	res.units = docs.units
 	units := docs.unitIDs
 	for _, m := range models {
 		remapEvidence(m, units)

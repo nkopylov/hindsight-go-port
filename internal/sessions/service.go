@@ -26,6 +26,8 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/retain/entry"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/pipeline"
 	"github.com/nkopylov/hindsight-go-port/internal/tasks"
+	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // The session service's limits (engine/sessions/service.py).
@@ -508,11 +510,12 @@ type appended struct {
 	turnsSinceSave int64
 	out            []apiresp.SessionThought
 	checking       bool
+	stored         []*Turn
 }
 
 // Append is append: store the new messages as turns, follow them with the watcher, hand back thoughts.
 func (s *Service) Append(ctx context.Context, rc *engine.RequestContext, bankID, sessionID string, req AppendRequest) (*AppendResult, error) {
-	ctx, err := s.e.BankWide(ctx, rc, "use sessions")
+	ctx, err := s.e.BankWide(ctx, rc, "use sessions", bankID, plugin.AppendSession)
 	if err != nil {
 		return nil, err
 	}
@@ -545,6 +548,7 @@ func (s *Service) Append(ctx context.Context, rc *engine.RequestContext, bankID,
 	if err != nil {
 		return nil, err
 	}
+	s.tellAppended(ctx, rc, bankID, sessionID, done.stored)
 	moment := done.fresh > 0 && done.settings.Thoughts && done.pending
 	unsaved := done.lastSeq - done.savedSeq
 	due := s.saveDue(done.turnsSinceSave, unsaved)
@@ -552,6 +556,34 @@ func (s *Service) Append(ctx context.Context, rc *engine.RequestContext, bankID,
 		s.queueSync(ctx, bankID, sessionID, moment || (done.settings.Document && due))
 	}
 	return &AppendResult{Thoughts: done.out, Checking: done.checking}, nil
+}
+
+// tellAppended tells the operation validator what the new turns weigh.
+func (s *Service) tellAppended(ctx context.Context, rc *engine.RequestContext, bankID, sessionID string, turns []*Turn) {
+	if len(turns) == 0 {
+		return
+	}
+	s.e.Tell(ctx, "on_session_turns_appended", func(v plugin.OperationValidator) error {
+		enc, err := tokenizer.Get(s.e.Config.Static.TokenizerEncoding)
+		if err != nil {
+			return err
+		}
+		n := 0
+		for _, t := range turns {
+			n += enc.Count(t.Content)
+			for _, c := range t.ToolCalls {
+				args, ok := c.Arguments.(string)
+				if !ok {
+					if args, err = pyjson.Dumps(c.Arguments, pyjson.Options{}); err != nil {
+						return err
+					}
+				}
+				n += enc.Count(c.Name + args)
+			}
+		}
+		return v.OnSessionTurnsAppended(ctx, &plugin.SessionTurns{By: engine.Actor(ctx, rc), Bank: bankID, Session: sessionID,
+			Turns: len(turns), Tokens: n, FromSeq: turns[0].Seq, ToSeq: turns[len(turns)-1].Seq})
+	})
 }
 
 func (s *Service) write(ctx context.Context, c *tx.Conn, bankID, sessionID string, req AppendRequest, initial Settings,
@@ -731,7 +763,7 @@ func (s *Service) write(ctx context.Context, c *tx.Conn, bankID, sessionID strin
 			return nil, err
 		}
 	}
-	return &appended{fresh: len(fresh), turns: len(turns), settings: settings, pending: state.Pending != nil,
+	return &appended{fresh: len(fresh), turns: len(turns), stored: turns, settings: settings, pending: state.Pending != nil,
 		lastSeq: lastSeq, savedSeq: savedSeq, turnsSinceSave: turnsSinceSave, out: out,
 		checking: settings.Thoughts && s.checking(state.Pending != nil, checkingSince)}, nil
 }

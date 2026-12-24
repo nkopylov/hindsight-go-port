@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"slices"
 	"strconv"
 	"time"
@@ -21,12 +22,13 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/reflect"
 	"github.com/nkopylov/hindsight-go-port/internal/reflect/tools"
+	pgstore "github.com/nkopylov/hindsight-go-port/internal/store/pg"
 	"github.com/nkopylov/hindsight-go-port/internal/tags"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 )
 
 // LegacyPendingPlaceholder is the body older versions stored on a page before its first refresh.
-const LegacyPendingPlaceholder = "Generating content..."
+const LegacyPendingPlaceholder = mentalmodels.LegacyPendingPlaceholder
 
 const (
 	defaultBudget         = "mid"
@@ -82,6 +84,8 @@ type Store interface {
 	// it cannot tell. It is read before NewestMemoryUpdatedAt.
 	OpenWritesFloor(ctx context.Context) *time.Time
 	NewestMemoryUpdatedAt(ctx context.Context, bankID string, q NewestQuery) (*time.Time, error)
+	// MemoriesUpdatedBetween are the memories NewestMemoryUpdatedAt looks at, oldest first.
+	MemoriesUpdatedBetween(ctx context.Context, bankID string, q NewestQuery, limit int) ([]pgstore.StoredMemory, error)
 	// CountSiblingDocuments counts the other refreshed models in scope, excluding
 	// scope.ExcludeMentalModelIDs.
 	CountSiblingDocuments(ctx context.Context, bankID string, scope refreshtypes.Scope) (int64, error)
@@ -97,14 +101,18 @@ type BankConfig struct {
 	EnableObservations bool
 	// Timezone is default_timezone, the zone the delta prompt shows fact dates in; "" is UTC.
 	Timezone string
+	// GateDelta is mental_model_delta_use_decision_model.
+	GateDelta bool
 }
 
 // Deps are the ports a refresh runs over.
 type Deps struct {
 	Store   Store
 	Reflect Reflector
-	// BankConfig resolves the bank's config; called only when the stored document cites facts or a
-	// delta edit is asked for.
+	// Gate is nil without a decision model.
+	Gate *Gate
+	// BankConfig resolves the bank's config; called only when the stored document cites facts, a
+	// delta edit is asked for or there is a Gate.
 	BankConfig func(ctx context.Context, bankID string) (BankConfig, error)
 	// OpLLM is the LLM of the delta and retraction calls, asked for at most once per run.
 	OpLLM func(ctx context.Context) (doc.Caller, error)
@@ -274,30 +282,27 @@ func parseTrigger(trig *pyjson.OrderedMap, forced refreshtypes.RefreshMode) (tri
 	return o, nil
 }
 
-// serializeBasedOn is the reflect result's evidence as the stored based_on payload: per fact type,
-// {id, text, type, context} entries, every type the result reports.
-func serializeBasedOn(b reflect.BasedOn) *pyjson.OrderedMap {
+func factEntry(f reflect.Fact, factType string) *pyjson.OrderedMap {
 	opt := func(s *string) any {
 		if s == nil {
 			return nil
 		}
 		return *s
 	}
-	entry := func(id, text, factType string, context *string) *pyjson.OrderedMap {
-		m := pyjson.NewOrderedMap()
-		m.Set("id", id)
-		m.Set("text", text)
-		m.Set("type", factType)
-		m.Set("context", opt(context))
-		return m
-	}
-	factEntry := func(f reflect.Fact, factType string) *pyjson.OrderedMap {
-		m := entry(f.ID, f.Text, factType, f.Context)
-		m.Set("occurred_start", opt(f.OccurredStart))
-		m.Set("occurred_end", opt(f.OccurredEnd))
-		m.Set("mentioned_at", opt(f.MentionedAt))
-		return m
-	}
+	m := pyjson.NewOrderedMap()
+	m.Set("id", f.ID)
+	m.Set("text", f.Text)
+	m.Set("type", factType)
+	m.Set("context", opt(f.Context))
+	m.Set("occurred_start", opt(f.OccurredStart))
+	m.Set("occurred_end", opt(f.OccurredEnd))
+	m.Set("mentioned_at", opt(f.MentionedAt))
+	return m
+}
+
+// serializeBasedOn is the reflect result's evidence as the stored based_on payload: per fact type,
+// {id, text, type, context} entries, every type the result reports.
+func serializeBasedOn(b reflect.BasedOn) *pyjson.OrderedMap {
 	out := pyjson.NewOrderedMap()
 	for _, kv := range []struct {
 		key   string
@@ -312,7 +317,12 @@ func serializeBasedOn(b reflect.BasedOn) *pyjson.OrderedMap {
 	}
 	dirs := make([]any, 0, len(b.Directives))
 	for _, d := range b.Directives {
-		dirs = append(dirs, entry(d.ID, d.Content, "directives", nil))
+		m := pyjson.NewOrderedMap()
+		m.Set("id", d.ID)
+		m.Set("text", d.Content)
+		m.Set("type", "directives")
+		m.Set("context", nil)
+		dirs = append(dirs, m)
 	}
 	out.Set("directives", dirs)
 	return out
@@ -547,8 +557,9 @@ func ExecuteRefresh(ctx context.Context, deps Deps, mm Model, p Params) (*Run, e
 		return nil, err
 	}
 	floor := deps.Store.OpenWritesFloor(ctx)
-	newest, err := deps.Store.NewestMemoryUpdatedAt(ctx, p.BankID, NewestQuery{Until: *cutoff, Since: createdAfter,
-		FactTypes: opts.factTypes, Tags: tf.Tags, TagsMatch: tags.Match(tf.TagsMatch), TagGroups: tf.TagGroups})
+	inScope := NewestQuery{Until: *cutoff, Since: createdAfter,
+		FactTypes: opts.factTypes, Tags: tf.Tags, TagsMatch: tags.Match(tf.TagsMatch), TagGroups: tf.TagGroups}
+	newest, err := deps.Store.NewestMemoryUpdatedAt(ctx, p.BankID, inScope)
 	if err != nil {
 		return nil, err
 	}
@@ -576,7 +587,17 @@ func ExecuteRefresh(ctx context.Context, deps Deps, mm Model, p Params) (*Run, e
 
 	result := &reflect.ReflectResult{}
 	basedOn := pyjson.NewOrderedMap()
-	if hasSources {
+	var gate *gated
+	if createdAfter != nil && newestInScope != nil {
+		if gate, err = gateDelta(ctx, deps, p, mm.SourceQuery, currentContent, inScope); err != nil {
+			return nil, err
+		}
+	}
+	if gate != nil {
+		slog.InfoContext(ctx, fmt.Sprintf("[MENTAL_MODELS] Refresh for %s: delta gate kept %d of %d new memories; skipping the reflect loop",
+			mm.ID, gate.kept, sumCounts(gate.listed)))
+		basedOn = gate.basedOn
+	} else if hasSources {
 		if result, err = deps.Reflect.Reflect(ctx, req); err != nil {
 			return nil, err
 		}
@@ -586,6 +607,9 @@ func ExecuteRefresh(ctx context.Context, deps Deps, mm Model, p Params) (*Run, e
 	retrieved, err := CountRetrievedFacts(result.ToolTrace)
 	if err != nil {
 		return nil, err
+	}
+	if gate != nil {
+		retrieved = gate.listed
 	}
 	used := pyjson.NewOrderedMap()
 	var supporting []any
@@ -609,6 +633,12 @@ func ExecuteRefresh(ctx context.Context, deps Deps, mm Model, p Params) (*Run, e
 	if !hasSources {
 		payload.Set("reflect_skipped", "no_sources_in_scope")
 	}
+	if gate != nil {
+		counts := pyjson.NewOrderedMap()
+		counts.Set("memories", sumCounts(gate.listed))
+		counts.Set("kept", gate.kept)
+		payload.Set("delta_gate", counts)
+	}
 
 	var warnings []string
 	retrievedTotal, usedTotal := sumCounts(retrieved), sumCounts(used)
@@ -631,7 +661,7 @@ func ExecuteRefresh(ctx context.Context, deps Deps, mm Model, p Params) (*Run, e
 	case retrievedTotal == 0:
 		warnings = append(warnings, "Retrieval returned no facts at all. Check the resolved scope and the time window — "+
 			"in delta mode nothing created after the last refresh is in range.")
-	case usedTotal == 0:
+	case usedTotal == 0 && gate == nil:
 		warnings = append(warnings, fmt.Sprintf("Retrieval returned %d fact(s) but the reflect agent used none of them, ", retrievedTotal)+
 			"so the document was written from an empty evidence set. The source query may not match "+
 			"what the retrieved memories are about.")
@@ -842,7 +872,7 @@ func ExecuteRefresh(ctx context.Context, deps Deps, mm Model, p Params) (*Run, e
 		}
 		return finish(effective, modeFallback, currentContent, nil, deltaOps, refreshtypes.OutcomeContentPreservedNoNewFacts), nil
 	}
-	if pyfmt.Strip(finalContent) == "" && !writeEmpty {
+	if pyfmt.Strip(finalContent) == "" && gate == nil && !writeEmpty {
 		warnings = append(warnings, "The refresh produced empty content, which usually means an upstream LLM failure. "+
 			"A real refresh would preserve the existing content and fail.")
 		return finish(effective, modeFallback, finalContent, nil, deltaOps, refreshtypes.OutcomeRefreshFailedEmptyCandidate), nil

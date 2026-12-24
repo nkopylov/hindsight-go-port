@@ -1,5 +1,5 @@
 // Package cloudlogin signs in to Hindsight Cloud and stores the API key that the "hindsight" providers use
-// (remote.CloudKey reads it).
+// (cloudkey.OrSaved reads it).
 package cloudlogin
 
 import (

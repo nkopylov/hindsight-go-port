@@ -135,8 +135,16 @@ func (s *PGStore) NewestMemoryUpdatedAt(ctx context.Context, bankID string, q Ne
 		return nil, err
 	}
 	defer c.Release()
-	return s.Store.NewestMemoryUpdatedAt(ctx, c.Conn, bankID, pgstore.RefreshScope{Until: q.Until, Since: q.Since,
-		FactTypes: q.FactTypes, Tags: q.Tags, TagsMatch: q.TagsMatch, TagGroups: q.TagGroups})
+	return s.Store.NewestMemoryUpdatedAt(ctx, c.Conn, bankID, pgstore.RefreshScope(q))
+}
+
+func (s *PGStore) MemoriesUpdatedBetween(ctx context.Context, bankID string, q NewestQuery, limit int) ([]pgstore.StoredMemory, error) {
+	c, err := s.acquire(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer c.Release()
+	return s.Store.MemoriesUpdatedBetween(ctx, c.Conn, bankID, pgstore.RefreshScope(q), limit)
 }
 
 func (s *PGStore) CountSiblingDocuments(ctx context.Context, bankID string, scope refreshtypes.Scope) (int64, error) {

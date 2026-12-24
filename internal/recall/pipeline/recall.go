@@ -38,6 +38,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/temporal"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 	"github.com/nkopylov/hindsight-go-port/internal/tracing"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // ValidFactTypes are the fact types a recall may ask for, sorted.
@@ -84,6 +85,9 @@ type Request struct {
 	CreatedAfter, CreatedBefore *time.Time
 	// Reranking "" is cross_encoder.
 	Reranking string
+	// Prune and Dedup make a decision model drop the candidates that would not help, or that repeat a better one;
+	// nil takes the bank's setting.
+	Prune, Dedup *bool
 
 	IncludeEntities    bool
 	MaxEntityTokens    int
@@ -153,11 +157,14 @@ type Banks interface {
 type Deps struct {
 	Static *config.StaticConfig
 	Clock  clock.Clock
-	Scoped func(ctx context.Context, rc *engine.RequestContext) (context.Context, engine.Scope, error)
+	Scoped func(ctx context.Context, rc *engine.RequestContext, bank string, op engine.Op) (context.Context, engine.Scope, error)
+	// Engine runs the hooks of the operation validator; nil runs none.
+	Engine *engine.Engine
 	Banks  Banks
 	// BankConfig is the bank's resolved public configuration.
 	BankConfig func(ctx context.Context, bankID string) (*pyjson.OrderedMap, error)
 	Pool       *pool.Pool
+	ReadPool   *pool.Pool // a replica may lag behind Pool; nil: Pool
 	Memories   recall.Memories
 	Graph      recall.GraphRetriever
 	EmbedQuery func(ctx context.Context, query string) ([]float64, error)
@@ -179,6 +186,9 @@ type Service struct {
 }
 
 func New(d Deps) *Service {
+	if d.ReadPool == nil {
+		d.ReadPool = d.Pool
+	}
 	return &Service{d: d, sem: make(chan struct{}, max(d.Static.RecallMaxConcurrent, 1)), sleep: sleepCtx}
 }
 
@@ -327,13 +337,12 @@ func (s *Service) Recall(ctx context.Context, req Request) (result *Result, err 
 	m := metrics.Default()
 	started := clock.MonoNow()
 	defer func() { m.RecordRecallPhase(ctx, "recall_async_body", clock.Since(started), true) }()
-	ctx, scope, err := s.d.Scoped(ctx, req.RC)
+	ctx, scope, err := s.d.Scoped(ctx, req.RC, req.BankID, engine.OwnHook)
 	if err != nil {
 		return nil, err
 	}
 	m.RecordRecallPhase(ctx, "engine_auth", clock.Since(started), false)
 	req.Query = TruncateQuery(llm.SanitizeText(req.Query), s.d.Static.RecallMaxQueryTokens, s.d.Encoding)
-	req.TagGroups = scope.Narrow(req.TagGroups)
 	factTypes, err := FactTypes(req.FactTypes)
 	if err != nil {
 		return nil, err
@@ -350,9 +359,20 @@ func (s *Service) Recall(ctx context.Context, req Request) (result *Result, err 
 			"its scores are rank positions within each result set, so a floor would keep a fixed share of results regardless "+
 			"of relevance. Use min_scores.final, or a pointwise reranker.", p)}
 	}
+	ask := &plugin.RecallRequest{By: engine.Actor(ctx, req.RC), Bank: req.BankID, Query: req.Query, Budget: req.Budget, MaxTokens: req.MaxTokens,
+		MaxEntityTokens: req.MaxEntityTokens, MaxChunkTokens: req.MaxChunkTokens, Trace: req.Trace, Entities: req.IncludeEntities,
+		Chunks: req.IncludeChunks, FactTypes: slices.Clone(factTypes), QueryTime: req.QuestionDate, Tags: req.Tags,
+		TagsMatch: string(req.TagsMatch), TagGroups: req.TagGroups}
+	validateStart := clock.MonoNow()
+	if err := s.d.Engine.Ask(ctx, "recall", func(v plugin.OperationValidator) error { return v.ValidateRecall(ctx, ask) }); err != nil {
+		return nil, err
+	}
+	m.RecordRecallPhase(ctx, "validate_pre", clock.Since(validateStart), false)
+	req.Tags, req.TagsMatch, req.TagGroups = ask.Tags, tags.Match(ask.TagsMatch), scope.Narrow(ask.TagGroups)
 	if err := s.d.Banks.RequireBankExists(ctx, req.BankID); err != nil {
 		return nil, err
 	}
+	defer func() { s.tell(ctx, ask, result, err) }()
 	if len(pyre.TokenizeQuery(req.Query)) == 0 {
 		return &Result{NoTypes: true}, nil
 	}
@@ -384,6 +404,12 @@ func (s *Service) Recall(ctx context.Context, req Request) (result *Result, err 
 	if req.PreferObservations == nil {
 		v := configBool(cfg, "recall_prefer_observations", false)
 		st.req.PreferObservations = &v
+	}
+	if req.Prune == nil {
+		st.req.Prune = new(configBool(cfg, "recall_decision_model_prune", false))
+	}
+	if req.Dedup == nil {
+		st.req.Dedup = new(configBool(cfg, "recall_decision_model_dedup", false))
 	}
 	ctx = llm.OperationRun(ctx, &req.BankID, "recall")
 	st.recallID = trace.RecallID(req.BankID, s.d.Clock.Now(), ids.NewHex())
@@ -458,6 +484,21 @@ func (s *Service) Recall(ctx context.Context, req Request) (result *Result, err 
 		}
 	}
 	return res, nil
+}
+
+func (s *Service) tell(ctx context.Context, ask *plugin.RecallRequest, res *Result, err error) {
+	if ctx.Err() != nil {
+		return
+	}
+	s.d.Engine.Tell(ctx, "recall", func(v plugin.OperationValidator) error {
+		r := &plugin.RecallResult{Request: ask, Err: err}
+		if res != nil {
+			for _, f := range res.Facts {
+				r.Memories = append(r.Memories, plugin.RecalledMemory{ID: f.ID, Text: f.Text, FactType: f.FactType})
+			}
+		}
+		return v.OnRecallComplete(ctx, r)
+	})
 }
 
 // temporalWindow is the temporal arm's window: none when the bank disables the arm, the given
@@ -598,7 +639,7 @@ func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) 
 		span.SetStr("hindsight.fact_types", strings.Join(st.factTypes, ","))
 		span.SetInt("hindsight.thinking_budget", int64(st.thinkingBudget))
 	}
-	arms, err := recall.RetrieveAll(ctx, s.d.Memories, s.d.Pool, recall.ConnectionBudget(req.ConnectionBudget, cfg.RecallConnectionBudget), cfg, q, graph)
+	arms, err := recall.RetrieveAll(ctx, s.d.Memories, s.d.ReadPool, recall.ConnectionBudget(req.ConnectionBudget, cfg.RecallConnectionBudget), cfg, q, graph)
 	span.End()
 	if err != nil {
 		return nil, err
@@ -660,7 +701,10 @@ func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) 
 	var scored []*recall.ScoredResult
 	served := ""
 	if st.reranking == CrossEncoder {
-		r, err := s.d.Reranker.Rerank(ctx, req.Query, merged)
+		r, err := s.d.Reranker.Rerank(ctx, req.Query, merged, rerank.Options{Now: now, Prune: *req.Prune, Dedup: *req.Dedup,
+			Embeddings: func(ctx context.Context, ids []string) map[string][]float32 {
+				return s.embeddings(ctx, req.BankID, ids)
+			}})
 		if err != nil {
 			endRerankSpan(span, 0, trimmed.Dropped)
 			return nil, err
@@ -693,6 +737,7 @@ func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) 
 	mark = clock.MonoNow()
 	switch {
 	case len(scored) == 0:
+	case st.reranking == CrossEncoder && served == rerank.DecisionProvider: // its order is final
 	case st.reranking == Interleave:
 		for _, sr := range scored {
 			sr.Weight = sr.Candidate.RRFScore

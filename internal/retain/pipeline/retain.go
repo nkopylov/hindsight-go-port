@@ -448,7 +448,8 @@ func (p *Pipeline) extractChunk(ctx context.Context, s *stream, req Request, x *
 	c.Content, c.EventDate = text, eventDate
 	meta := pyjson.NewOrderedMap()
 	meta.Set("document_id", s.docID)
-	ext, err := embed.ExtractAndEmbed(llm.WithCallMetadata(ctx, meta), x, p.Embedder, []extract.Content{c.Extract()}, req.FactTypeOverride)
+	ext, err := embed.ExtractAndEmbed(llm.WithCallMetadata(ctx, meta), x, p.Embedder, []extract.Content{c.Extract()}, req.FactTypeOverride,
+		p.review(req, s.docID))
 	if err != nil {
 		return extracted{}, err
 	}

@@ -97,7 +97,7 @@ func TestLocalTimeoutKeepsWhatIsScored(t *testing.T) {
 	if !errors.As(err, &te) || len(te.Scores) != len(pairs) || !strings.Contains(err.Error(), "exhausted its 1e-09s budget after scoring") {
 		t.Fatalf("error %v", err)
 	}
-	res, err := ce.Rerank(t.Context(), "q", []*recall.MergedCandidate{{Retrieval: &recall.RetrievalResult{Text: "a"}}, {Retrieval: &recall.RetrievalResult{Text: "b"}}})
+	res, err := ce.Rerank(t.Context(), "q", []*recall.MergedCandidate{{Retrieval: &recall.RetrievalResult{Text: "a"}}, {Retrieval: &recall.RetrievalResult{Text: "b"}}}, Options{})
 	if err != nil || len(res.Results) != 2 || res.Results[0].Candidate.Retrieval.Text != "a" {
 		t.Errorf("rerank without scores: %+v, %v", res, err)
 	}

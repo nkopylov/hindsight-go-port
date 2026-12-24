@@ -28,6 +28,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kb"
+	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kbstore"
 	knowledge "github.com/nkopylov/hindsight-go-port/internal/knowledge/service"
 	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	"github.com/nkopylov/hindsight-go-port/internal/operations"
@@ -48,6 +49,20 @@ type webhookRig struct {
 	pool *pool.Pool
 	emb  *embeddings.Client
 	base string
+	eng  *engine.Engine
+}
+
+type kbEmbedder struct{}
+
+func (kbEmbedder) Provider() string                       { return "stub" }
+func (kbEmbedder) Model() string                          { return "stub" }
+func (kbEmbedder) Modalities() map[kb.Modality]bool       { return map[kb.Modality]bool{"text": true} }
+func (kbEmbedder) Dimension(context.Context) (int, error) { return 4, nil }
+func (kbEmbedder) EmbedDocuments(context.Context, []kb.Input) ([][]float64, error) {
+	return nil, errors.New("not here")
+}
+func (kbEmbedder) EmbedQuery(context.Context, kb.QueryInput) ([]float64, error) {
+	return []float64{1, 0, 0, 0}, nil
 }
 
 func newWebhookRig(t *testing.T, url string, extraEnv ...string) *webhookRig {
@@ -78,15 +93,15 @@ func newWebhookRig(t *testing.T, url string, extraEnv ...string) *webhookRig {
 	eng := engine.New(cfg, p, auth, clock.Real{})
 	s, err := New(Deps{Engine: eng, Config: cfg, Metrics: metrics.New(), Started: clock.MonoNow(), Embeddings: emb,
 		NewKnowledge: func(b *banks.Service, _ *operations.Service) *knowledge.Service {
-			return knowledge.New(knowledge.Deps{Engine: eng, Banks: b,
-				Embedder: func() (kb.Embedder, error) { return nil, errors.New("no knowledge embedder here") }})
+			return knowledge.New(knowledge.Deps{Engine: eng, Banks: b, Store: kbstore.New(eng.Pool, eng.Names, 0),
+				Embedder: func() (kb.Embedder, error) { return kbEmbedder{}, nil }})
 		}})
 	if err != nil {
 		t.Fatal(err)
 	}
 	srv := httptest.NewServer(s.Handler())
 	t.Cleanup(srv.Close)
-	return &webhookRig{t: t, pool: p, emb: emb, base: srv.URL}
+	return &webhookRig{t: t, pool: p, emb: emb, base: srv.URL, eng: eng}
 }
 
 func webhookDB(t *testing.T) string {

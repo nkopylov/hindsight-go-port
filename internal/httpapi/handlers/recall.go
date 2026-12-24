@@ -80,11 +80,11 @@ func (s *Server) recallPipeline() (*pipeline.Service, error) {
 	}
 	store := pg.New(e.Names)
 	s.recallSvc = pipeline.New(pipeline.Deps{
-		Static: st, Clock: e.Clock, Scoped: e.Scoped, Banks: s.banks,
+		Static: st, Clock: e.Clock, Scoped: e.Scoped, Engine: e, Banks: s.banks,
 		BankConfig: func(ctx context.Context, bankID string) (*pyjson.OrderedMap, error) {
 			return e.Resolver.BankConfig(ctx, bankID, true)
 		},
-		Pool: e.Pool, Memories: store, Graph: pg.NewLinkExpansion(store, st),
+		Pool: e.Pool, ReadPool: e.ReadPool, Memories: store, Graph: pg.NewLinkExpansion(store, st),
 		EmbedQuery: func(ctx context.Context, q string) ([]float64, error) {
 			v, err := emb.Embed(ctx, []string{q}, embeddings.Query)
 			if err != nil {
@@ -109,6 +109,14 @@ func floatField(m *binding.Model, key string) *float64 {
 	case int64:
 		f := float64(x)
 		return &f
+	}
+	return nil
+}
+
+func boolField(m *binding.Model, key string) *bool {
+	v, _ := m.Fields.Get(key)
+	if b, ok := v.(bool); ok {
+		return &b
 	}
 	return nil
 }
@@ -170,6 +178,9 @@ func (rc *recaller) recall(w http.ResponseWriter, r *http.Request, b *binding.Bo
 	if ms := modelField(m, "min_scores"); ms != nil {
 		req.MinScores = &pipeline.MinScores{Semantic: floatField(ms, "semantic"), Keyword: floatField(ms, "keyword"),
 			Reranker: floatField(ms, "reranker"), Final: floatField(ms, "final")}
+	}
+	if o := modelField(m, "rerank"); o != nil {
+		req.Prune, req.Dedup = boolField(o, "prune"), boolField(o, "dedup")
 	}
 	inc := modelField(m, "include")
 	req.Trace, _ = get("trace").(bool)

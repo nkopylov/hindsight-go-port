@@ -3,12 +3,14 @@ package service
 import (
 	"context"
 	"errors"
+	"slices"
 	"strings"
 	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kb"
 	"github.com/nkopylov/hindsight-go-port/internal/operations"
+	"github.com/nkopylov/hindsight-go-port/plugin"
 )
 
 // derived are the documents an ingestion strategy split out of documentIDs, in their order.
@@ -56,7 +58,7 @@ func (s *Service) deleteTrees(ctx context.Context, bankID string, documentIDs []
 
 // ListDocuments is a page of the bank's documents.
 func (s *Service) ListDocuments(ctx context.Context, rc *engine.RequestContext, bankID string, f kb.DocumentFilter) (kb.DocumentPage, error) {
-	ctx, err := s.openBank(ctx, rc, bankID)
+	ctx, err := s.openBank(ctx, rc, bankID, plugin.ListKnowledgeBankDocuments)
 	if err != nil {
 		return kb.DocumentPage{}, err
 	}
@@ -79,7 +81,7 @@ func documentNotFound(id string) error { return refuse(404, "document '%s' not f
 
 // GetDocument is the document and its passages.
 func (s *Service) GetDocument(ctx context.Context, rc *engine.RequestContext, bankID, documentID string) (kb.Document, []kb.Passage, error) {
-	ctx, err := s.openBank(ctx, rc, bankID)
+	ctx, err := s.openBank(ctx, rc, bankID, plugin.GetKnowledgeBankDocument)
 	if err != nil {
 		return kb.Document{}, nil, err
 	}
@@ -93,7 +95,7 @@ func (s *Service) GetDocument(ctx context.Context, rc *engine.RequestContext, ba
 
 // DeleteDocument deletes the document with those split out of it.
 func (s *Service) DeleteDocument(ctx context.Context, rc *engine.RequestContext, bankID, documentID string) error {
-	ctx, err := s.openBank(ctx, rc, bankID)
+	ctx, err := s.openBank(ctx, rc, bankID, plugin.DeleteKnowledgeBankDocument)
 	if err != nil {
 		return err
 	}
@@ -101,12 +103,26 @@ func (s *Service) DeleteDocument(ctx context.Context, rc *engine.RequestContext,
 	if err != nil {
 		return err
 	}
+	if !slices.ContainsFunc(deleted, func(d kb.Document) bool { return d.ID == documentID }) {
+		return documentNotFound(documentID)
+	}
+	passages, tokens := 0, 0
 	for _, d := range deleted {
-		if d.ID == documentID {
-			return nil
+		if d.PassageCount > 0 { // what was split was counted through its parts
+			passages, tokens = passages+int(d.PassageCount), tokens+d.ContentTokens
 		}
 	}
-	return documentNotFound(documentID)
+	s.tellDeleted(ctx, rc, bankID, passages, tokens)
+	return nil
+}
+
+func (s *Service) tellDeleted(ctx context.Context, rc *engine.RequestContext, bankID string, passages, tokens int) {
+	if passages <= 0 {
+		return
+	}
+	s.Engine.Tell(ctx, "knowledge_bank_delete", func(v plugin.OperationValidator) error {
+		return v.OnKnowledgeBankDeleteComplete(ctx, &plugin.KnowledgeBankDelete{By: actor(ctx, rc), Bank: bankID, Passages: passages, ContentTokens: tokens})
+	})
 }
 
 // OpenedFile is a stored file; Key reads it from Files, within the tenant of Ctx.
@@ -119,7 +135,7 @@ type OpenedFile struct {
 
 // OpenFile is the document's original upload.
 func (s *Service) OpenFile(ctx context.Context, rc *engine.RequestContext, bankID, documentID string) (*OpenedFile, error) {
-	ctx, err := s.openBank(ctx, rc, bankID)
+	ctx, err := s.openBank(ctx, rc, bankID, plugin.GetKnowledgeBankDocument)
 	if err != nil {
 		return nil, err
 	}
@@ -135,7 +151,7 @@ func (s *Service) OpenFile(ctx context.Context, rc *engine.RequestContext, bankI
 
 // OpenPassageMedia is a passage's page image or clip.
 func (s *Service) OpenPassageMedia(ctx context.Context, rc *engine.RequestContext, bankID, documentID string, index int) (*OpenedFile, error) {
-	ctx, err := s.openBank(ctx, rc, bankID)
+	ctx, err := s.openBank(ctx, rc, bankID, plugin.GetKnowledgeBankDocument)
 	if err != nil {
 		return nil, err
 	}
@@ -169,7 +185,7 @@ func mediaContentType(extension string) string {
 
 // ListTags is a page of the bank's document tags; pattern is a wildcard.
 func (s *Service) ListTags(ctx context.Context, rc *engine.RequestContext, bankID string, pattern *string, limit, offset int) (kb.TagPage, error) {
-	ctx, err := s.openBank(ctx, rc, bankID)
+	ctx, err := s.openBank(ctx, rc, bankID, plugin.ListKnowledgeBankTags)
 	if err != nil {
 		return kb.TagPage{}, err
 	}
@@ -178,7 +194,7 @@ func (s *Service) ListTags(ctx context.Context, rc *engine.RequestContext, bankI
 
 // Timeseries counts what was added over the last days, per trunc ("hour" or "day").
 func (s *Service) Timeseries(ctx context.Context, rc *engine.RequestContext, bankID string, days int, trunc string, mediaType *string) ([]kb.TimeBucket, error) {
-	ctx, err := s.openBank(ctx, rc, bankID)
+	ctx, err := s.openBank(ctx, rc, bankID, plugin.GetKnowledgeBank)
 	if err != nil {
 		return nil, err
 	}
@@ -188,44 +204,44 @@ func (s *Service) Timeseries(ctx context.Context, rc *engine.RequestContext, ban
 
 // ListOperations is a page of the bank's background operations and the number matching.
 func (s *Service) ListOperations(ctx context.Context, rc *engine.RequestContext, bankID string, o operations.ListOptions) (int64, []operations.Operation, error) {
-	ctx, err := s.openBankWithoutVectors(ctx, rc, bankID)
+	ctx, err := s.openBankWithoutVectors(ctx, rc, bankID, plugin.ListKnowledgeBankOperations)
 	if err != nil {
 		return 0, nil, err
 	}
-	return s.Operations.List(ctx, rc, bankID, o)
+	return s.Operations.List(engine.Authorized(ctx), rc, bankID, o)
 }
 
 // GetOperation is one operation's state.
 func (s *Service) GetOperation(ctx context.Context, rc *engine.RequestContext, bankID, operationID string, includePayload bool) (*operations.Status, error) {
-	ctx, err := s.openBankWithoutVectors(ctx, rc, bankID)
+	ctx, err := s.openBankWithoutVectors(ctx, rc, bankID, plugin.GetKnowledgeBankOperation)
 	if err != nil {
 		return nil, err
 	}
-	return s.Operations.Get(ctx, rc, bankID, operationID, includePayload)
+	return s.Operations.Get(engine.Authorized(ctx), rc, bankID, operationID, includePayload)
 }
 
 // CancelOperation cancels a pending or running operation and answers what was done.
 func (s *Service) CancelOperation(ctx context.Context, rc *engine.RequestContext, bankID, operationID string) (string, error) {
-	return s.changeOperation(ctx, rc, bankID, operationID, s.Operations.Cancel)
+	return s.changeOperation(ctx, rc, bankID, operationID, plugin.CancelKnowledgeBankOperation, s.Operations.Cancel)
 }
 
 // RetryOperation queues a failed or cancelled operation again.
 func (s *Service) RetryOperation(ctx context.Context, rc *engine.RequestContext, bankID, operationID string) (string, error) {
-	return s.changeOperation(ctx, rc, bankID, operationID, s.Operations.Retry)
+	return s.changeOperation(ctx, rc, bankID, operationID, plugin.RetryKnowledgeBankOperation, s.Operations.Retry)
 }
 
 // DeleteOperation deletes a finished operation's record.
 func (s *Service) DeleteOperation(ctx context.Context, rc *engine.RequestContext, bankID, operationID string) (string, error) {
-	return s.changeOperation(ctx, rc, bankID, operationID, s.Operations.Delete)
+	return s.changeOperation(ctx, rc, bankID, operationID, plugin.DeleteKnowledgeBankOperation, s.Operations.Delete)
 }
 
 func (s *Service) changeOperation(ctx context.Context, rc *engine.RequestContext, bankID, operationID string,
-	change func(ctx context.Context, rc *engine.RequestContext, bankID, operationID string) (string, error)) (string, error) {
-	ctx, err := s.openBankWithoutVectors(ctx, rc, bankID)
+	op plugin.KnowledgeBankWrite, change func(ctx context.Context, rc *engine.RequestContext, bankID, operationID string) (string, error)) (string, error) {
+	ctx, err := s.openBankWithoutVectors(ctx, rc, bankID, op)
 	if err != nil {
 		return "", err
 	}
-	message, err := change(ctx, rc, bankID, operationID)
+	message, err := change(engine.Authorized(ctx), rc, bankID, operationID)
 	var missing *operations.NotFoundError
 	if errors.As(err, &missing) || err != nil && IsValueError(err) {
 		return "", refuse(404, "%s", err)
