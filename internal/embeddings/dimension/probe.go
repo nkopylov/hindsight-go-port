@@ -15,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/azureauth"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 )
 
@@ -156,7 +157,10 @@ func (b *Backend) post(ctx context.Context, body []byte) ([]byte, error) {
 		if err != nil {
 			return nil, err
 		}
-		token := b.APIKey
+		token, err := azureauth.Key(ctx, b.APIKey)
+		if err != nil {
+			return nil, err
+		}
 		if b.Login != nil {
 			token, _ = b.Login.Token()
 		}

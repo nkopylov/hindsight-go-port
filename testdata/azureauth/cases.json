@@ -1,0 +1,633 @@
+{
+ "secret": {
+  "env": {
+   "AZURE_TENANT_ID": "tid",
+   "AZURE_CLIENT_ID": "cid",
+   "AZURE_CLIENT_SECRET": "s&"
+  },
+  "answers": [
+   {
+    "status": 200,
+    "body": {
+     "access_token": "token-1",
+     "expires_in": 3599,
+     "token_type": "Bearer"
+    }
+   }
+  ],
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://login.microsoftonline.com/tid/oauth2/v2.0/token",
+    "headers": {
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "form": {
+     "client_id": "cid",
+     "client_secret": "s&",
+     "grant_type": "client_credentials",
+     "scope": "https://cognitiveservices.azure.com/.default"
+    }
+   }
+  ],
+  "token": "token-1"
+ },
+ "secret-other-cloud": {
+  "env": {
+   "AZURE_TENANT_ID": "tid",
+   "AZURE_CLIENT_ID": "cid",
+   "AZURE_CLIENT_SECRET": "s",
+   "AZURE_AUTHORITY_HOST": "login.microsoftonline.us/"
+  },
+  "answers": [
+   {
+    "status": 200,
+    "body": {
+     "access_token": "token-1",
+     "expires_in": 3599,
+     "token_type": "Bearer"
+    }
+   }
+  ],
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://login.microsoftonline.us/tid/oauth2/v2.0/token",
+    "headers": {
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "form": {
+     "client_id": "cid",
+     "client_secret": "s",
+     "grant_type": "client_credentials",
+     "scope": "https://cognitiveservices.azure.com/.default"
+    }
+   }
+  ],
+  "token": "token-1"
+ },
+ "secret-denied": {
+  "env": {
+   "AZURE_TENANT_ID": "tid",
+   "AZURE_CLIENT_ID": "cid",
+   "AZURE_CLIENT_SECRET": "s"
+  },
+  "answers": [
+   {
+    "status": 401,
+    "body": {
+     "error": "invalid_client",
+     "error_description": "AADSTS7000215: Invalid client secret provided."
+    }
+   }
+  ],
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://login.microsoftonline.com/tid/oauth2/v2.0/token",
+    "headers": {
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "form": {
+     "client_id": "cid",
+     "client_secret": "s",
+     "grant_type": "client_credentials",
+     "scope": "https://cognitiveservices.azure.com/.default"
+    }
+   }
+  ],
+  "error": {
+   "class": "ClientAuthenticationError",
+   "text": "DefaultAzureCredential failed to retrieve a token from the included credentials.\nAttempted credentials:\n\tEnvironmentCredential: Microsoft Entra ID error '(invalid_client) AADSTS7000215: Invalid client secret provided.'\nContent: {\"error\": \"invalid_client\", \"error_description\": \"AADSTS7000215: Invalid client secret provided.\"}\nTo mitigate this issue, please refer to the troubleshooting guidelines here at https://aka.ms/azsdk/python/identity/defaultazurecredential/troubleshoot."
+  }
+ },
+ "secret-before-certificate": {
+  "env": {
+   "AZURE_TENANT_ID": "tid",
+   "AZURE_CLIENT_ID": "cid",
+   "AZURE_CLIENT_SECRET": "s",
+   "AZURE_CLIENT_CERTIFICATE_PATH": "PEM"
+  },
+  "answers": [
+   {
+    "status": 200,
+    "body": {
+     "access_token": "token-1",
+     "expires_in": 3599,
+     "token_type": "Bearer"
+    }
+   }
+  ],
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://login.microsoftonline.com/tid/oauth2/v2.0/token",
+    "headers": {
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "form": {
+     "client_id": "cid",
+     "client_secret": "s",
+     "grant_type": "client_credentials",
+     "scope": "https://cognitiveservices.azure.com/.default"
+    }
+   }
+  ],
+  "token": "token-1"
+ },
+ "certificate": {
+  "env": {
+   "AZURE_TENANT_ID": "tid",
+   "AZURE_CLIENT_ID": "cid",
+   "AZURE_CLIENT_CERTIFICATE_PATH": "PEM"
+  },
+  "answers": [
+   {
+    "status": 200,
+    "body": {
+     "access_token": "token-1",
+     "expires_in": 3599,
+     "token_type": "Bearer"
+    }
+   }
+  ],
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://login.microsoftonline.com/tid/oauth2/v2.0/token",
+    "headers": {
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "form": {
+     "client_assertion": {
+      "header": {
+       "typ": "JWT",
+       "alg": "PS256",
+       "x5t#S256": "THUMBPRINT"
+      },
+      "claims": {
+       "jti": 36,
+       "aud": "https://login.microsoftonline.com/tid/oauth2/v2.0/token",
+       "iss": "cid",
+       "sub": "cid",
+       "life": 1800
+      }
+     },
+     "client_assertion_type": "urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
+     "client_id": "cid",
+     "grant_type": "client_credentials",
+     "scope": "https://cognitiveservices.azure.com/.default"
+    }
+   }
+  ],
+  "token": "token-1"
+ },
+ "certificate-chain": {
+  "env": {
+   "AZURE_TENANT_ID": "tid",
+   "AZURE_CLIENT_ID": "cid",
+   "AZURE_CLIENT_CERTIFICATE_PATH": "PEM",
+   "AZURE_CLIENT_SEND_CERTIFICATE_CHAIN": "true"
+  },
+  "answers": [
+   {
+    "status": 200,
+    "body": {
+     "access_token": "token-1",
+     "expires_in": 3599,
+     "token_type": "Bearer"
+    }
+   }
+  ],
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://login.microsoftonline.com/tid/oauth2/v2.0/token",
+    "headers": {
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "form": {
+     "client_assertion": {
+      "header": {
+       "typ": "JWT",
+       "alg": "PS256",
+       "x5t#S256": "THUMBPRINT"
+      },
+      "claims": {
+       "jti": 36,
+       "aud": "https://login.microsoftonline.com/tid/oauth2/v2.0/token",
+       "iss": "cid",
+       "sub": "cid",
+       "life": 1800
+      }
+     },
+     "client_assertion_type": "urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
+     "client_id": "cid",
+     "grant_type": "client_credentials",
+     "scope": "https://cognitiveservices.azure.com/.default"
+    }
+   }
+  ],
+  "token": "token-1"
+ },
+ "workload": {
+  "env": {
+   "AZURE_TENANT_ID": "tid",
+   "AZURE_CLIENT_ID": "cid",
+   "AZURE_FEDERATED_TOKEN_FILE": "TOKEN"
+  },
+  "answers": [
+   {
+    "status": 200,
+    "body": {
+     "access_token": "token-1",
+     "expires_in": 3599,
+     "token_type": "Bearer"
+    }
+   }
+  ],
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://login.microsoftonline.com/tid/oauth2/v2.0/token",
+    "headers": {
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "form": {
+     "client_assertion": "jwt-k8s",
+     "client_assertion_type": "urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
+     "client_id": "cid",
+     "grant_type": "client_credentials",
+     "scope": "https://cognitiveservices.azure.com/.default"
+    }
+   }
+  ],
+  "token": "token-1"
+ },
+ "workload-denied": {
+  "env": {
+   "AZURE_TENANT_ID": "tid",
+   "AZURE_CLIENT_ID": "cid",
+   "AZURE_FEDERATED_TOKEN_FILE": "TOKEN"
+  },
+  "answers": [
+   {
+    "status": 400,
+    "body": {
+     "error": "invalid_client",
+     "error_description": "AADSTS7000215: Invalid client secret provided."
+    }
+   }
+  ],
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://login.microsoftonline.com/tid/oauth2/v2.0/token",
+    "headers": {
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "form": {
+     "client_assertion": "jwt-k8s",
+     "client_assertion_type": "urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
+     "client_id": "cid",
+     "grant_type": "client_credentials",
+     "scope": "https://cognitiveservices.azure.com/.default"
+    }
+   }
+  ],
+  "error": {
+   "class": "ClientAuthenticationError",
+   "text": "DefaultAzureCredential failed to retrieve a token from the included credentials.\nAttempted credentials:\n\tEnvironmentCredential: EnvironmentCredential authentication unavailable. Environment variables are not fully configured.\nVisit https://aka.ms/azsdk/python/identity/environmentcredential/troubleshoot to troubleshoot this issue.\n\tWorkloadIdentityCredential: Microsoft Entra ID error '(invalid_client) AADSTS7000215: Invalid client secret provided.'\nContent: {\"error\": \"invalid_client\", \"error_description\": \"AADSTS7000215: Invalid client secret provided.\"}\nTo mitigate this issue, please refer to the troubleshooting guidelines here at https://aka.ms/azsdk/python/identity/defaultazurecredential/troubleshoot."
+  }
+ },
+ "app-service": {
+  "env": {
+   "IDENTITY_ENDPOINT": "http://127.0.0.1:41/msi/token",
+   "IDENTITY_HEADER": "h"
+  },
+  "answers": [
+   {
+    "status": 200,
+    "body": {
+     "access_token": "token-1",
+     "expires_in": "3599",
+     "expires_on": "4102444800",
+     "resource": "https://cognitiveservices.azure.com",
+     "token_type": "Bearer"
+    }
+   }
+  ],
+  "requests": [
+   {
+    "method": "GET",
+    "url": "http://127.0.0.1:41/msi/token?api-version=2019-08-01&resource=https://cognitiveservices.azure.com",
+    "headers": {
+     "x-identity-header": "h"
+    }
+   }
+  ],
+  "token": "token-1"
+ },
+ "app-service-client": {
+  "env": {
+   "IDENTITY_ENDPOINT": "http://127.0.0.1:41/msi/token",
+   "IDENTITY_HEADER": "h",
+   "AZURE_CLIENT_ID": "cid"
+  },
+  "answers": [
+   {
+    "status": 200,
+    "body": {
+     "access_token": "token-1",
+     "expires_in": "3599",
+     "expires_on": "4102444800",
+     "resource": "https://cognitiveservices.azure.com",
+     "token_type": "Bearer"
+    }
+   }
+  ],
+  "requests": [
+   {
+    "method": "GET",
+    "url": "http://127.0.0.1:41/msi/token?api-version=2019-08-01&resource=https://cognitiveservices.azure.com&client_id=cid",
+    "headers": {
+     "x-identity-header": "h"
+    }
+   }
+  ],
+  "token": "token-1"
+ },
+ "imds": {
+  "env": {},
+  "answers": [
+   {
+    "status": 400,
+    "body": {
+     "error": "bad_request_102"
+    }
+   },
+   {
+    "status": 200,
+    "body": {
+     "access_token": "token-1",
+     "expires_in": "3599",
+     "expires_on": "4102444800",
+     "resource": "https://cognitiveservices.azure.com",
+     "token_type": "Bearer"
+    }
+   }
+  ],
+  "requests": [
+   {
+    "method": "GET",
+    "url": "http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&resource=https://cognitiveservices.azure.com",
+    "headers": {}
+   },
+   {
+    "method": "GET",
+    "url": "http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&resource=https://cognitiveservices.azure.com",
+    "headers": {
+     "metadata": "true"
+    }
+   }
+  ],
+  "token": "token-1"
+ },
+ "imds-client": {
+  "env": {
+   "AZURE_CLIENT_ID": "cid"
+  },
+  "answers": [
+   {
+    "status": 400,
+    "body": {
+     "error": "bad_request_102"
+    }
+   },
+   {
+    "status": 200,
+    "body": {
+     "access_token": "token-1",
+     "expires_in": "3599",
+     "expires_on": "4102444800",
+     "resource": "https://cognitiveservices.azure.com",
+     "token_type": "Bearer"
+    }
+   }
+  ],
+  "requests": [
+   {
+    "method": "GET",
+    "url": "http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&resource=https://cognitiveservices.azure.com&client_id=cid",
+    "headers": {}
+   },
+   {
+    "method": "GET",
+    "url": "http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&resource=https://cognitiveservices.azure.com&client_id=cid",
+    "headers": {
+     "metadata": "true"
+    }
+   }
+  ],
+  "token": "token-1"
+ },
+ "imds-only": {
+  "env": {
+   "AZURE_TOKEN_CREDENTIALS": "ManagedIdentityCredential"
+  },
+  "answers": [
+   {
+    "status": 200,
+    "body": {
+     "access_token": "token-1",
+     "expires_in": "3599",
+     "expires_on": "4102444800",
+     "resource": "https://cognitiveservices.azure.com",
+     "token_type": "Bearer"
+    }
+   }
+  ],
+  "requests": [
+   {
+    "method": "GET",
+    "url": "http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&resource=https://cognitiveservices.azure.com",
+    "headers": {
+     "metadata": "true"
+    }
+   }
+  ],
+  "token": "token-1"
+ },
+ "imds-host": {
+  "env": {
+   "AZURE_POD_IDENTITY_AUTHORITY_HOST": "http://10.0.0.1/"
+  },
+  "answers": [
+   {
+    "status": 200,
+    "body": {
+     "access_token": "token-1",
+     "expires_in": "3599",
+     "expires_on": "4102444800",
+     "resource": "https://cognitiveservices.azure.com",
+     "token_type": "Bearer"
+    }
+   }
+  ],
+  "requests": [
+   {
+    "method": "GET",
+    "url": "http://10.0.0.1/metadata/identity/oauth2/token?api-version=2018-02-01&resource=https://cognitiveservices.azure.com",
+    "headers": {
+     "metadata": "true"
+    }
+   }
+  ],
+  "token": "token-1"
+ },
+ "imds-no-identity": {
+  "env": {
+   "AZURE_TOKEN_CREDENTIALS": "prod"
+  },
+  "answers": [
+   {
+    "status": 400,
+    "body": {}
+   },
+   {
+    "status": 400,
+    "body": {
+     "error": "invalid_request",
+     "error_description": "Identity not found"
+    }
+   }
+  ],
+  "requests": [
+   {
+    "method": "GET",
+    "url": "http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&resource=https://cognitiveservices.azure.com",
+    "headers": {}
+   },
+   {
+    "method": "GET",
+    "url": "http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&resource=https://cognitiveservices.azure.com",
+    "headers": {
+     "metadata": "true"
+    }
+   }
+  ],
+  "error": {
+   "class": "ClientAuthenticationError",
+   "text": "DefaultAzureCredential failed to retrieve a token from the included credentials.\nAttempted credentials:\n\tEnvironmentCredential: EnvironmentCredential authentication unavailable. Environment variables are not fully configured.\nVisit https://aka.ms/azsdk/python/identity/environmentcredential/troubleshoot to troubleshoot this issue.\n\tWorkloadIdentityCredential: WorkloadIdentityCredential authentication unavailable. The workload options are not fully configured. See the troubleshooting guide for more information: https://aka.ms/azsdk/python/identity/workloadidentitycredential/troubleshoot. Missing required arguments: 'tenant_id', 'client_id', 'token_file_path'.\n\tManagedIdentityCredential: ManagedIdentityCredential authentication unavailable. The requested identity has not been assigned to this resource. Error: Unexpected response \"{'error': 'invalid_request', 'error_description': 'Identity not found'}\"\nTo mitigate this issue, please refer to the troubleshooting guidelines here at https://aka.ms/azsdk/python/identity/defaultazurecredential/troubleshoot."
+  }
+ },
+ "nothing": {
+  "env": {
+   "AZURE_TOKEN_CREDENTIALS": "prod"
+  },
+  "answers": [
+   null
+  ],
+  "requests": [
+   {
+    "method": "GET",
+    "url": "http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&resource=https://cognitiveservices.azure.com",
+    "headers": {}
+   }
+  ],
+  "error": {
+   "class": "ClientAuthenticationError",
+   "text": "DefaultAzureCredential failed to retrieve a token from the included credentials.\nAttempted credentials:\n\tEnvironmentCredential: EnvironmentCredential authentication unavailable. Environment variables are not fully configured.\nVisit https://aka.ms/azsdk/python/identity/environmentcredential/troubleshoot to troubleshoot this issue.\n\tWorkloadIdentityCredential: WorkloadIdentityCredential authentication unavailable. The workload options are not fully configured. See the troubleshooting guide for more information: https://aka.ms/azsdk/python/identity/workloadidentitycredential/troubleshoot. Missing required arguments: 'tenant_id', 'client_id', 'token_file_path'.\n\tManagedIdentityCredential: ManagedIdentityCredential authentication unavailable, no response from the IMDS endpoint.\nTo mitigate this issue, please refer to the troubleshooting guidelines here at https://aka.ms/azsdk/python/identity/defaultazurecredential/troubleshoot."
+  }
+ },
+ "az": {
+  "env": {},
+  "answers": [
+   null
+  ],
+  "az": [
+   0,
+   "{\"accessToken\": \"token-az\", \"expiresOn\": \"2100-01-01 00:00:00.000000\", \"expires_on\": 4102444800}",
+   ""
+  ],
+  "requests": [
+   {
+    "method": "GET",
+    "url": "http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&resource=https://cognitiveservices.azure.com",
+    "headers": {}
+   }
+  ],
+  "token": "token-az",
+  "az_call": "account get-access-token --output json --resource https://cognitiveservices.azure.com|/bin|true"
+ },
+ "az-old": {
+  "env": {
+   "AZURE_TOKEN_CREDENTIALS": "dev"
+  },
+  "answers": [],
+  "az": [
+   0,
+   "{\"accessToken\": \"token-az\", \"expiresOn\": \"2100-01-01 00:00:00.000000\"}",
+   ""
+  ],
+  "requests": [],
+  "token": "token-az",
+  "az_call": "account get-access-token --output json --resource https://cognitiveservices.azure.com|/bin|true"
+ },
+ "az-logged-out": {
+  "env": {
+   "AZURE_TOKEN_CREDENTIALS": "AzureCliCredential"
+  },
+  "answers": [],
+  "az": [
+   1,
+   "",
+   "ERROR: Please run 'az login' to setup account."
+  ],
+  "requests": [],
+  "error": {
+   "class": "ClientAuthenticationError",
+   "text": "DefaultAzureCredential failed to retrieve a token from the included credentials.\nAttempted credentials:\n\tAzureCliCredential: Please run 'az login' to set up an account\nTo mitigate this issue, please refer to the troubleshooting guidelines here at https://aka.ms/azsdk/python/identity/defaultazurecredential/troubleshoot."
+  },
+  "az_call": "account get-access-token --output json --resource https://cognitiveservices.azure.com|/bin|true"
+ },
+ "az-fails": {
+  "env": {
+   "AZURE_TOKEN_CREDENTIALS": "AzureCliCredential"
+  },
+  "answers": [],
+  "az": [
+   1,
+   "",
+   "ERROR: AADSTS50173: expired, az login"
+  ],
+  "requests": [],
+  "error": {
+   "class": "ClientAuthenticationError",
+   "text": "DefaultAzureCredential failed to retrieve a token from the included credentials.\nAttempted credentials:\n\tAzureCliCredential: ERROR: AADSTS50173: expired, az login\nTo mitigate this issue, please refer to the troubleshooting guidelines here at https://aka.ms/azsdk/python/identity/defaultazurecredential/troubleshoot."
+  },
+  "az_call": "account get-access-token --output json --resource https://cognitiveservices.azure.com|/bin|true"
+ },
+ "az-missing": {
+  "env": {
+   "AZURE_TOKEN_CREDENTIALS": "AzureCliCredential"
+  },
+  "answers": [],
+  "requests": [],
+  "error": {
+   "class": "ClientAuthenticationError",
+   "text": "DefaultAzureCredential failed to retrieve a token from the included credentials.\nAttempted credentials:\n\tAzureCliCredential: Azure CLI not found on path\nTo mitigate this issue, please refer to the troubleshooting guidelines here at https://aka.ms/azsdk/python/identity/defaultazurecredential/troubleshoot."
+  }
+ },
+ "bad-choice": {
+  "env": {
+   "AZURE_TOKEN_CREDENTIALS": "zz"
+  },
+  "answers": [],
+  "requests": [],
+  "error": {
+   "class": "ValueError",
+   "text": "Invalid value for AZURE_TOKEN_CREDENTIALS: zz. Valid values are: dev, prod, azureclicredential, azuredeveloperclicredential, azurepowershellcredential, environmentcredential, managedidentitycredential, visualstudiocodecredential, workloadidentitycredential."
+  }
+ }
+}

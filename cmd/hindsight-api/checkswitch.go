@@ -84,11 +84,6 @@ func (r *switchReport) settings(environ []string, stderr io.Writer) {
 	for _, w := range ignoredSettings(environ) {
 		r.loses("%s", w)
 	}
-	for _, kv := range environ {
-		if k, v, _ := strings.Cut(kv, "="); strings.HasPrefix(k, "HINDSIGHT_API_") && strings.HasSuffix(k, "_API_KEY") && v == "azure-entra" {
-			r.stops("%s=azure-entra: there is no Entra sign-in; set a real key", k)
-		}
-	}
 	if r.stop+r.lose == before {
 		r.ok("every setting is supported")
 	}

@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/azureauth"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/markitdown"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
@@ -118,10 +119,19 @@ func (o *ocr) read(ctx context.Context, mime string, image []byte) (string, erro
 	}}}}); err != nil {
 		return "", err
 	}
+	header := o.header
+	if header.Get("Authorization") == "Bearer "+azureauth.APIKey {
+		token, err := azureauth.Key(ctx, azureauth.APIKey)
+		if err != nil {
+			return "", err
+		}
+		header = header.Clone()
+		header.Set("Authorization", "Bearer "+token)
+	}
 	var data []byte
 	var err error
 	for attempt := range ocrAttempts {
-		data, err = remote.Post(ctx, o.hc, o.url, o.header, body.Bytes(), ocrTimeout)
+		data, err = remote.Post(ctx, o.hc, o.url, header, body.Bytes(), ocrTimeout)
 		if err == nil || !remote.IsTransient(err) || attempt == ocrAttempts-1 {
 			break
 		}

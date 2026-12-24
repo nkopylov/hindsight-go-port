@@ -8,7 +8,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"log/slog"
 	"net/http"
 	"net/url"
 	"os"
@@ -21,6 +20,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/llm/openaicompat"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
+	"github.com/nkopylov/hindsight-go-port/internal/tokencache"
 )
 
 const (
@@ -75,18 +75,7 @@ var federations sync.Map
 type federation struct {
 	federationSettings
 	client *http.Client
-
-	mu      sync.Mutex
-	token   string
-	expires time.Time
-	failed  time.Time
-	running *exchange
-}
-
-type exchange struct {
-	done  chan struct{}
-	token string
-	err   error
+	tokens tokencache.Cache
 }
 
 // newFederation reads the ANTHROPIC_ variables of the federation; base is the address of the API.
@@ -114,8 +103,10 @@ func newFederation(base string) (*federation, error) {
 		return nil, errors.New("base_url must use https (got " + pyval.Repr(strings.TrimRight(base, "/")) + "); the token-exchange endpoint " +
 			"carries secret material and cannot be used over cleartext HTTP.")
 	}
-	shared, _ := federations.LoadOrStore(f, &federation{federationSettings: f, client: &http.Client{Timeout: exchangeTimeout,
-		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}})
+	own := &federation{federationSettings: f, client: &http.Client{Timeout: exchangeTimeout,
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
+	own.tokens.Fetch, own.tokens.Pause = own.fetch, refreshPause
+	shared, _ := federations.LoadOrStore(f, own)
 	return shared.(*federation), nil
 }
 
@@ -124,7 +115,7 @@ func (f *federation) authorize(r *http.Request) error {
 	if f == nil || r.Header.Get("Authorization") != "" || r.Header.Get("X-Api-Key") != "" {
 		return nil
 	}
-	token, err := f.get(r.Context())
+	token, err := f.tokens.Get(r.Context())
 	if err != nil {
 		return err
 	}
@@ -141,51 +132,14 @@ func (f *federation) authorize(r *http.Request) error {
 	return nil
 }
 
-// get is a token that is still good. The exchange does not end with the call that began it: others may wait for it.
-func (f *federation) get(ctx context.Context) (string, error) {
-	f.mu.Lock()
-	now := clock.Real{}.Now()
-	token, left := f.token, f.expires.Sub(now)
-	usable := token != "" && left > refreshNow
-	if usable && (left > refreshEarly || f.running != nil || now.Sub(f.failed) < refreshPause) {
-		f.mu.Unlock()
-		return token, nil
-	}
-	x := f.running
-	if x == nil {
-		x = &exchange{done: make(chan struct{})}
-		f.running = x
-		go f.run(context.WithoutCancel(ctx), x)
-	}
-	f.mu.Unlock()
-	select {
-	case <-ctx.Done():
-		return "", ctx.Err()
-	case <-x.done:
-	}
-	if x.err != nil && usable {
-		slog.WarnContext(ctx, fmt.Sprintf("Advisory token refresh failed (%ds remaining); serving cached token: %s", int(left.Seconds()), x.err))
-		return token, nil
-	}
-	return x.token, x.err
-}
-
-func (f *federation) run(ctx context.Context, x *exchange) {
+func (f *federation) fetch(ctx context.Context) (tokencache.Token, error) {
 	token, life, err := f.exchange(ctx)
 	var ie *identityError
 	if errors.As(err, &ie) && ie.status == http.StatusUnauthorized {
 		token, life, err = f.exchange(ctx)
 	}
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	now := clock.Real{}.Now()
-	if x.token, x.err = token, err; err != nil {
-		f.failed = now
-	} else {
-		f.token, f.expires = token, now.Add(life)
-	}
-	f.running = nil
-	close(x.done)
+	end := clock.Real{}.Now().Add(life)
+	return tokencache.Token{Value: token, Renew: end.Add(-refreshEarly), Expires: end.Add(-refreshNow)}, err
 }
 
 func (f *federation) assertion() (string, error) {

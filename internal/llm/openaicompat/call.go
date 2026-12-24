@@ -16,6 +16,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/azureauth"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
@@ -164,6 +165,10 @@ func (l *LLM) send(ctx context.Context, req request, payload []byte, token strin
 }
 
 func (l *LLM) newRequest(ctx context.Context, method, path, contentType, token string, payload []byte) (*http.Request, error) {
+	token, err := azureauth.Key(ctx, token)
+	if err != nil {
+		return nil, err
+	}
 	hr, err := http.NewRequestWithContext(ctx, method, l.endpoint(path), bytes.NewReader(payload))
 	if err != nil {
 		return nil, err

@@ -27,6 +27,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/azureauth"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 )
 
@@ -359,8 +360,7 @@ func (a *Azure) login(authority, tenant, client, secret, file string) func(conte
 			if err != nil {
 				return nil, err
 			}
-			form.Set("client_assertion_type", "urn:ietf:params:oauth:client-assertion-type:jwt-bearer")
-			form.Set("client_assertion", strings.TrimSpace(string(assertion)))
+			azureauth.ClientAssertion(form, strings.TrimSpace(string(assertion)))
 		}
 		return &request{method: http.MethodPost, base: strings.TrimRight(authority, "/") + "/" + tenant + "/oauth2/v2.0/token", body: []byte(form.Encode()),
 			header: http.Header{"Content-Type": {"application/x-www-form-urlencoded"}}}, nil
