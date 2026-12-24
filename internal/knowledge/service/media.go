@@ -51,7 +51,13 @@ func split(ctx context.Context, cfg *config.StaticConfig, kind Kind, src media.S
 		drafts, err := media.SplitImage(src, cfg.KBMaxImageMegapixels)
 		return listedDrafts(drafts), err
 	case media.KindAudio, media.KindVideo:
-		return nil, media.ErrAudioVideo
+		window := s.AudioWindowSeconds
+		if kind == media.KindVideo {
+			window = s.VideoWindowSeconds
+		}
+		next, stop := iter.Pull2(media.SplitAV(ctx, src.Path, kind, media.AVOptions{WindowSeconds: window, OverlapSeconds: s.MediaOverlapSeconds,
+			MaxSeconds: s.MaxMediaSeconds, MaxVideoWorkSeconds: float64(cfg.KBMaxVideoWorkSeconds)}))
+		return &pulledDrafts{next, stop}, nil
 	}
 	text, err := media.ReadText(ctx, src, filename)
 	if err != nil {

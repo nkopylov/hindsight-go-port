@@ -23,6 +23,7 @@ What is missing today: [Differences from Hindsight](README.md#differences-from-h
 
 - [x] LLM chains: move to the next model when one fails, share the load, or choose by metadata.
 - [x] LLM providers: `openai-responses`, Fireworks, Vertex AI and Bedrock. Not yet tried on the live services.
+- [x] Audio and video in knowledge banks, cut by the `ffmpeg` installed on the server.
 - [x] The hosted embeddings and rerankers that were missing, such as Cohere and Gemini embeddings. Not yet tried on the
       live services either.
 
@@ -67,7 +68,6 @@ database password rotation, Entra sign-in, and Windows.
 - Oracle.
 - Extensions and validators written in Python: a Go program cannot load them.
 - LiteLLM inside the server. Its proxy works today through the `openai` provider and a base URL.
-- Audio and video in knowledge banks.
 - Databases from before Hindsight 1.3.0. Start Hindsight 1.3.0 on them once, then switch.
 
 ## All the time

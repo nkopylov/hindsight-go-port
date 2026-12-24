@@ -138,6 +138,7 @@ func TestCheckSwitchDatabase(t *testing.T) {
 
 func TestCheckSwitchKnowledge(t *testing.T) {
 	conn, check := switchDB(t)
+	t.Setenv("PATH", t.TempDir()) // no ffmpeg
 	exec := func(sql string) {
 		t.Helper()
 		if _, err := conn.Exec(context.Background(), sql); err != nil {
@@ -166,7 +167,7 @@ func TestCheckSwitchKnowledge(t *testing.T) {
 		{"text provider", "", []string{"HINDSIGHT_API_KB_EMBEDDINGS_PROVIDER=text"}, 0, "have 3 dimensions, and openai text-embedding-3-small makes 1536"},
 		{"local", "", nil, 0, "banks filled with local need to be ingested again"},
 		{"off", "", []string{"HINDSIGHT_API_ENABLE_KB=false"}, 0, "HINDSIGHT_API_ENABLE_KB=false"},
-		{"audio", "", dims("3"), 0, "LOSE  audio and video in knowledge banks (1 documents): what is stored stays searchable, but new files are refused"},
+		{"audio", "", dims("3"), 0, "LOSE  audio and video in knowledge banks (1 documents): what is stored stays searchable, but new files are refused until ffmpeg and ffprobe are on the PATH"},
 		{"strategies", "", append(dims("3"), `HINDSIGHT_API_KB_INGEST_STRATEGIES={"a": "m:C"}`), 1, "STOP  "},
 		{"store", "", append(dims("3"), "HINDSIGHT_API_KB_STORE_EXTENSION=m:C"), 1, "STOP  "},
 		{"waiting audio", "UPDATE kb_documents SET status = 'pending'", dims("3"), 1, "STOP  audio or video files wait to be ingested (1)"},

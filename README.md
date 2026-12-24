@@ -64,7 +64,8 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
   routes answer 404, or what Hindsight answers with the feature switched off ([`docs/routes.tsv`](docs/routes.tsv)).
 - **Knowledge banks need one setting.** Hindsight's default embedder for them, EmbeddingGemma 2, runs only in Python.
   Set `HINDSIGHT_API_KB_EMBEDDINGS_PROVIDER` to `text` (the embeddings your memory banks use; text only) or to `openai`,
-  `gemini`, `vertex`, `voyage` or `cohere` ([how](docs/getting-started.md#knowledge-banks)). Audio and video are refused.
+  `gemini`, `vertex`, `voyage` or `cohere` ([how](docs/getting-started.md#knowledge-banks)). Audio and video need
+  `ffmpeg` on the server, which the images do not contain ([how to add it](docs/getting-started.md#audio-and-video)).
 - **Subscriptions instead of an API key** (Codex, ChatGPT, xAI, Nous, Claude Code, Cursor, Antigravity, GitHub Copilot)
   work as in Hindsight, and so do the risks: some sign in under the name of the vendor's own program, which the vendor may
   not allow ([read this first](docs/getting-started.md#subscriptions)). Claude and Codex were tried with

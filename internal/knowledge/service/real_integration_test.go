@@ -14,6 +14,9 @@ import (
 	"image/png"
 	"math"
 	"net/http/httptest"
+	"os"
+	"os/exec"
+	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
@@ -25,6 +28,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kb"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/kbstore"
+	"github.com/nkopylov/hindsight-go-port/internal/knowledge/media"
 	"github.com/nkopylov/hindsight-go-port/internal/knowledge/service"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 )
@@ -85,6 +89,8 @@ func (e *axisEmbedder) EmbedDocuments(_ context.Context, items []kb.Input) ([][]
 		v := make([]float64, 768)
 		if in.Modality == kb.Text {
 			addText(v, *in.Text)
+		} else if in.Modality != kb.Image {
+			addText(v, string(in.Modality))
 		} else if err := addPicture(v, in.Data); err != nil {
 			return nil, err
 		}
@@ -102,6 +108,9 @@ func (e *axisEmbedder) EmbedQuery(_ context.Context, q kb.QueryInput) ([]float64
 		if err := addPicture(v, q.Image); err != nil {
 			return nil, err
 		}
+	}
+	if q.Video != nil {
+		addText(v, "video")
 	}
 	return normed(v), nil
 }
@@ -420,6 +429,62 @@ func TestRealIngestOutcomes(t *testing.T) {
 	same(t, "files left", a.column("SELECT storage_key FROM "+table("file_storage")+" WHERE storage_key LIKE '%' || $1 || '%'", a.bank), []string(nil))
 	a.refused("POST", "/"+a.bank+"/search", `{"query":"red"}`, 404, "not found")
 	a.refused("POST", "/missing-"+ids.NewUUID().String()+"/search", `{"query":"red"}`, 404, "not found")
+}
+
+func clip(t *testing.T, name string, args ...string) string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), name)
+	if out, err := exec.Command("ffmpeg", append(append([]string{"-nostdin", "-v", "error"}, args...), path)...).CombinedOutput(); err != nil {
+		t.Fatalf("ffmpeg: %v\n%s", err, out)
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(data)
+}
+
+// Upstream test_audio_and_video_passages_carry_their_time_ranges_and_clips.
+func TestRealAudioAndVideo(t *testing.T) {
+	if !media.HasFFmpeg() {
+		t.Skip("ffmpeg is not installed")
+	}
+	a, e := newRealAPI(t, "HINDSIGHT_API_KB_MAX_MEDIA_SECONDS=200")
+	t.Setenv("TMPDIR", t.TempDir())
+	picture := func(seconds string) []string {
+		return []string{"-f", "lavfi", "-i", "testsrc2=s=160x120:r=5:d=" + seconds, "-f", "lavfi", "-i", "sine=r=16000:d=" + seconds}
+	}
+	err := a.send202(`{"files":[{"document_id":"talk","tags":["t"]},{"document_id":"demo"},{"document_id":"long"}]}`,
+		upload{"talk.m4a", "audio/mp4", clip(t, "talk.m4a", "-f", "lavfi", "-i", "sine=r=16000:d=130")},
+		upload{"demo.mp4", "video/mp4", clip(t, "demo.mp4", picture("6")...)},
+		upload{"long.mp3", "audio/mpeg", clip(t, "long.m4a", "-f", "lavfi", "-i", "sine=r=16000:d=201")})
+	if err == nil || !strings.Contains(err.Error(), "documents failed; 'long': media is 201s long; the limit is 200s") {
+		t.Errorf("batch error %v", err)
+	}
+	talk := a.ok("GET", "/"+a.bank+"/documents/talk", "")
+	same(t, "talk", pick(talk, "status", "media_type"), []any{"ready", "audio"})
+	same(t, "windows", values(talk["passages"], "start_ms"), []any{0.0, 55000.0, 110000.0})
+	for _, in := range e.calls {
+		if in.Modality == kb.Audio {
+			same(t, "embedded", []any{in.MIME, *in.Title, in.Tags}, []any{"audio/mp4", "talk", []string{"t"}})
+		}
+	}
+	hit := a.search(map[string]any{"query": "video"})["results"].([]any)[0].(map[string]any)
+	same(t, "hit", pick(hit, "document_id", "media_type", "start_ms"), []any{"demo", "video", 0.0})
+	path := hit["passage_url"].(string)
+	w := a.send(httptest.NewRequest("GET", path[strings.LastIndex(path, "/v1/"):], nil))
+	if w.Code != 200 || w.Header().Get("Content-Type") != "video/mp4" || w.Body.Len() < 1000 {
+		t.Errorf("clip %s: %d %s, %d bytes", path, w.Code, w.Header().Get("Content-Type"), w.Body.Len())
+	}
+	query := base64.StdEncoding.EncodeToString([]byte(clip(t, "q.mp4", picture("3")...)))
+	for _, body := range []map[string]any{{"query_video": query}, {"query_video": query, "query": "video"}} {
+		if top := a.search(body)["results"].([]any)[0].(map[string]any); top["document_id"] != "demo" {
+			t.Errorf("a search by a video finds %v", top["document_id"])
+		}
+	}
+	if left, _ := filepath.Glob(filepath.Join(os.TempDir(), "hs-kb-*")); len(left) > 0 {
+		t.Errorf("temporary files are left: %v", left)
+	}
 }
 
 // Upstream test_tags_the_server_keeps_out_of_embeddings_still_filter and test_keywords_match_rare_words_in_every_language.
