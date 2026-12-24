@@ -181,7 +181,7 @@ is missing here.
 
 ## Status
 
-v0.10.0 (December 2026) follows Hindsight 1.4.1. Before each release the port is checked against the Python original:
+v0.10.1 (December 2026) follows Hindsight 1.4.1. Before each release the port is checked against the Python original:
 the same requests to both servers, the same scenarios with recorded model answers, and upstream's own system tests and
 SDK test suites. Of the 572 system tests of 1.4.1, the 522 that do not need a missing feature all pass
 ([report](docs/reports/systest-1.4.1.md)); the SDK suites were last run with 1.3.3. One small production
