@@ -21,7 +21,7 @@ type RenameOptions struct {
 	From, To string
 	DryRun   bool
 	// Bucket has the files of the bank; nil means the database has them.
-	Bucket *filestore.S3
+	Bucket *filestore.Bucket
 	// FilesLost accepts attachments and knowledge-bank files without bytes in the database.
 	FilesLost bool
 	// MinRows is HINDSIGHT_API_VECTOR_INDEX_MIN_ROWS.

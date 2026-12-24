@@ -191,7 +191,7 @@ func TestS3Refused(t *testing.T) {
 			return true
 		}
 		err := s.Put(t.Context(), "k", nil)
-		var refused *S3Error
+		var refused *BucketError
 		if !errors.As(err, &refused) || refused.Status != status || !strings.HasPrefix(err.Error(), want) || len(f.Requests()) != 1 {
 			t.Errorf("%d: %v after %d requests", status, err, len(f.Requests()))
 		}

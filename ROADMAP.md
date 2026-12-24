@@ -50,12 +50,16 @@ What is missing today: [Differences from Hindsight](README.md#differences-from-h
 - [x] Files in S3 and compatible stores. Not yet tried on AWS.
 - [x] Retain through the Batch API of OpenAI, Groq, Anthropic, Gemini and Fireworks. Not yet tried on the live services.
 - [x] Providers that sign in with a subscription: Codex, ChatGPT, xAI, Nous, Claude Code, Cursor, Antigravity and GitHub
-      Copilot. Not yet tried with real accounts.
+      Copilot. Claude and Codex were tried with real accounts, the others not yet.
+
+## Next release
+
+- [x] Files in Google Cloud Storage and Azure Blob Storage. Not yet tried on the live services.
 
 ## When someone asks
 
 The port and the Python server side by side on one database, the decision model, `llamacpp`,
-other Postgres extensions, Google and Azure file storage, a read replica,
+other Postgres extensions, a read replica,
 database password rotation, Entra sign-in, and Windows.
 
 ## Not planned

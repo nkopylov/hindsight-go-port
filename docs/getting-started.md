@@ -233,7 +233,8 @@ Read this first:
   program can use it instead of the subscription. Hindsight does the same. Remove the variable if you do not want this.
 - **Keep the login file writable.** Refresh tokens work once, so the server must be able to store the next one.
 - **The Docker images contain none of the vendors' programs.** Add the one you need to an image of your own.
-- **None of the eight was tried with a real account.** They were compared with Hindsight on recorded requests.
+- **Two of the eight were tried with a real account:** `claude-code` and `openai-codex`, with one retain, recall and reflect each.
+  The others were compared with Hindsight on recorded requests only.
 
 ### Batch API
 
@@ -442,9 +443,13 @@ only. Audio, video, HEIC and AVIF are refused. **Memory:** a PDF of 200 pages ta
 Over MCP, `http://localhost:8888/mcp/kb/handbook/` has the tools of one knowledge bank. A memory bank can be linked to
 knowledge banks; its `reflect` then searches them too.
 
-## Files in S3
+## Files in S3, Google Cloud Storage or Azure
 
-Uploaded files are kept in Postgres. To keep them in S3 or a compatible store:
+Uploaded files are kept in Postgres. Files already there are not moved when you change this.
+
+### S3
+
+Or a compatible store:
 
 ```sh
 HINDSIGHT_API_FILE_STORAGE_TYPE=s3
@@ -457,8 +462,43 @@ HINDSIGHT_API_FILE_STORAGE_S3_SECRET_ACCESS_KEY=...
 ```
 
 Without the two keys, the server uses the `AWS_...` variables, web identity, or the role of the container or machine, but
-not `~/.aws`. Files already in Postgres are not moved. Tested with SeaweedFS, not with AWS. Google Cloud Storage and
-Azure are not supported.
+not `~/.aws`. Tested with SeaweedFS, not with AWS.
+
+### Google Cloud Storage
+
+```sh
+HINDSIGHT_API_FILE_STORAGE_TYPE=gcs
+HINDSIGHT_API_FILE_STORAGE_GCS_BUCKET=my-bucket
+# the content of a service account's key file
+HINDSIGHT_API_FILE_STORAGE_GCS_SERVICE_ACCOUNT_KEY='{"type": "service_account", ...}'
+```
+
+Without the key, the server uses Google's Application Default Credentials: the file in `GOOGLE_APPLICATION_CREDENTIALS`,
+`gcloud auth application-default login`, workload identity, or the service account of the machine. Exports need a
+service account, to sign their download links. If its key is not on the machine, Google signs them, and the account needs the role
+*Service Account Token Creator* on itself.
+
+### Azure Blob Storage
+
+```sh
+HINDSIGHT_API_FILE_STORAGE_TYPE=azure
+HINDSIGHT_API_FILE_STORAGE_AZURE_CONTAINER=my-container
+HINDSIGHT_API_FILE_STORAGE_AZURE_ACCOUNT_NAME=myaccount
+HINDSIGHT_API_FILE_STORAGE_AZURE_ACCOUNT_KEY=...
+```
+
+Without the key, the server uses the first of these that is set, else the managed identity of the machine:
+
+| Sign-in | Variables |
+|---|---|
+| Workload identity | `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_FEDERATED_TOKEN_FILE` |
+| Client secret | `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_CLIENT_SECRET` |
+| Shared access signature | `AZURE_STORAGE_SAS_TOKEN`. Exports fail with it: it cannot sign their download links |
+
+`AZURE_CREDENTIAL_TYPE` chooses one of them. The login of the Azure CLI is not used. An identity needs the role
+*Storage Blob Data Contributor*, and *Storage Blob Delegator* for download links.
+
+Google Cloud Storage and Azure were tested against fake servers and Hindsight's own client, not against the live services.
 
 ## Tracing
 

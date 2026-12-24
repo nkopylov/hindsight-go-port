@@ -1,4 +1,4 @@
-// Package filestore keeps the files of the banks: in Postgres or in S3, in the layout of Hindsight's
+// Package filestore keeps the files of the banks: in Postgres, S3, Google Cloud Storage or Azure, in the layout of Hindsight's
 // engine/storage.
 package filestore
 
@@ -52,46 +52,59 @@ type Store interface {
 	DownloadURL(ctx context.Context, key string) (string, error)
 }
 
-// Open returns the store the settings and the AWS_ variables of the process ask for. If there is none, every call on
-// it fails with the reason; Check tells it before.
+// Open returns the store the settings and the variables of the process ask for. If there is none, every call on it
+// fails with the reason; Check tells it before.
 func Open(cfg *config.StaticConfig, p *pool.Pool, names fq.Names) Store {
 	db := New(p, names, time.Duration(cfg.DBPoolSlowAcquireThresholdSeconds*float64(time.Second)))
-	switch cfg.FileStorageType {
-	case "native":
-	case "s3":
-		s, warnings, err := newS3(cfg, os.Environ())
-		for _, w := range warnings {
-			slog.Warn(w)
-		}
-		if err == nil {
-			slog.Info(fmt.Sprintf("Initialized S3 file storage: bucket=%s, region=%s, endpoint=%s", s.bucket, s.region, s.endpoint))
-			return s
-		}
-		db.unusable = err
-	case "gcs", "azure":
-		db.unusable = fmt.Errorf("file storage %q is not supported by this server: only native (Postgres) and s3 are", cfg.FileStorageType)
-	default:
-		db.unusable = unknownType(cfg.FileStorageType)
+	b, warnings, err := newBucket(cfg, os.Environ())
+	for _, w := range warnings {
+		slog.Warn(w)
 	}
+	if b != nil {
+		slog.Info(fmt.Sprintf("Initialized %s file storage: bucket=%s, endpoint=%s", b.Storage, b.name, b.endpoint))
+		return b
+	}
+	db.unusable = err
 	return db
 }
 
-// OpenS3 returns the bucket the settings and the AWS_ variables in environ name. It sends no request.
-func OpenS3(cfg *config.StaticConfig, environ []string) (*S3, error) {
-	s, _, err := newS3(cfg, environ)
-	return s, err
+func newBucket(cfg *config.StaticConfig, environ []string) (*Bucket, []string, error) {
+	switch cfg.FileStorageType {
+	case "native":
+		return nil, nil, nil
+	case "s3":
+		if s, warnings, err := newS3(cfg, environ); err != nil {
+			return nil, warnings, err
+		} else {
+			return &s.Bucket, warnings, nil
+		}
+	case "gcs":
+		if g, warnings, err := newGCS(cfg, environ); err != nil {
+			return nil, warnings, err
+		} else {
+			return &g.Bucket, warnings, nil
+		}
+	case "azure":
+		if a, warnings, err := newAzure(cfg, environ); err != nil {
+			return nil, warnings, err
+		} else {
+			return &a.Bucket, warnings, nil
+		}
+	}
+	return nil, nil, unknownType(cfg.FileStorageType)
 }
 
-// Check is why the server cannot start with these settings, and a warning for each AWS_ variable that has no effect.
+// OpenBucket returns the bucket the settings and the variables in environ name, nil if the files are in Postgres. It
+// sends no request.
+func OpenBucket(cfg *config.StaticConfig, environ []string) (*Bucket, error) {
+	b, _, err := newBucket(cfg, environ)
+	return b, err
+}
+
+// Check is why the server cannot start with these settings, and a warning for each variable that has no effect.
 func Check(cfg *config.StaticConfig, environ []string) (warnings []string, err error) {
-	switch cfg.FileStorageType {
-	case "native", "gcs", "azure":
-		return nil, nil
-	case "s3":
-		_, warnings, err = newS3(cfg, environ)
-		return warnings, err
-	}
-	return nil, unknownType(cfg.FileStorageType)
+	_, warnings, err = newBucket(cfg, environ)
+	return warnings, err
 }
 
 func unknownType(t string) error {

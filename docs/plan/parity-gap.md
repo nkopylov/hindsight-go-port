@@ -45,9 +45,9 @@ done here before, low means a dependency or a quality question is open.
 | Export, import, clone | ≈6,500 / 9 / 115 | done in 0.7.0 (DV-63) | – | – |
 | Attachments and images to the model | ≈2,300 / 30 / 262 (with conversion) | done in 0.7.0 | – | – |
 | File upload and conversion | ≈1,900 (tests above) | done in 0.7.0 (DV-64) | – | – |
-| S3, GCS, Azure file storage | in the two rows above | Postgres, and S3 since 0.9.0 (DV-FS1). Left: Google Cloud Storage and Azure, about 400 and 500 lines | 1.5–2.5 | medium |
+| S3, GCS, Azure file storage | in the two rows above | done: Postgres, S3 since 0.9.0 (DV-FS1), Google Cloud Storage and Azure after it (DV-FS3). Not tried on the live services | 0 | medium |
 | LLM failover chains | 402 / 4 / 99 | done on 2026-12-22 for the providers the port has, with the Batch API since 0.9.0 (DV-58) | – | – |
-| Missing LLM providers | see below | 3 names and `module:Class`; the subscription ones done in 0.9.0, checked against recorded requests, not real accounts (DV-80, DV-OA1) | 1–2, or skip | mixed |
+| Missing LLM providers | see below | 3 names and `module:Class`; the subscription ones done in 0.9.0, checked against recorded requests; Claude and Codex also with real accounts (DV-80, DV-OA1) | 1–2, or skip | mixed |
 | Metrics | 1,424 / 7 / 75 | done in 0.5.0; what is left out describes Python or features not ported (DV-MT1) | – | – |
 | OpenTelemetry tracing | 737 / 7 / 61 | done in 0.9.0 (DV-51) | – | – |
 | JSON logs | ≈40 | done in 0.5.0 (DV-MT3) | – | – |

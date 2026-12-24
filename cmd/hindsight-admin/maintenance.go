@@ -108,21 +108,14 @@ func (c *cli) schemas(cfg *config.Config, a args) ([]string, error) {
 
 // fileStorage is the bucket of the stored files, nil if they are in the database, and refuses files elsewhere. lost: the
 // operator says they are in the database, so a file without bytes is lost.
-func (c *cli) fileStorage(cfg *config.Config, command string) (bucket *filestore.S3, lost bool, err error) {
+func (c *cli) fileStorage(cfg *config.Config, command string) (bucket *filestore.Bucket, lost bool, err error) {
 	s := &cfg.Static
 	if s.FileStorageExtension != nil && *s.FileStorageExtension != "" {
-		return nil, false, fmt.Errorf("%s handles files stored in PostgreSQL or S3 only, and HINDSIGHT_API_FILE_STORAGE_EXTENSION is set; "+
+		return nil, false, fmt.Errorf("%s does not know where the files are, because HINDSIGHT_API_FILE_STORAGE_EXTENSION is set; "+
 			"run this command with Hindsight's own hindsight-admin. Nothing was changed", command)
 	}
-	switch s.FileStorageType {
-	case "native":
-		return nil, slices.Contains(c.environ, envFileStorageType+"=native"), nil
-	case "s3":
-		bucket, err = filestore.OpenS3(s, c.environ)
-		return bucket, false, err
-	}
-	return nil, false, fmt.Errorf("%s handles files stored in PostgreSQL or S3 only, and %s=%s; "+
-		"run this command with Hindsight's own hindsight-admin. Nothing was changed", command, envFileStorageType, s.FileStorageType)
+	bucket, err = filestore.OpenBucket(s, c.environ)
+	return bucket, bucket == nil && slices.Contains(c.environ, envFileStorageType+"=native"), err
 }
 
 func (c *cli) runDBMigration(ctx context.Context, a args) error {

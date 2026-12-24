@@ -329,13 +329,13 @@ func TestDBRenameBankFiles(t *testing.T) {
 }
 
 // bucket is the client of an S3 server with the settings hindsight-admin reads.
-func bucket(t *testing.T, srv *s3test.Server) *filestore.S3 {
+func bucket(t *testing.T, srv *s3test.Server) *filestore.Bucket {
 	t.Helper()
 	cfg, err := config.Load(append(srv.Environ(), "HINDSIGHT_API_LLM_PROVIDER=mock"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, err := filestore.OpenS3(&cfg.Static, nil)
+	b, err := filestore.OpenBucket(&cfg.Static, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

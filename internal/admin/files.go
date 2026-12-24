@@ -36,9 +36,9 @@ type FilesElsewhereError struct {
 }
 
 func (e *FilesElsewhereError) Error() string {
-	return fmt.Sprintf("%d stored file(s) are not in this database (the first: %s). If they are in S3, set "+
-		"HINDSIGHT_API_FILE_STORAGE_TYPE=s3 and its settings; if they are in GCS or Azure, run this command with Hindsight's "+
-		"own hindsight-admin. Nothing was changed. If their bytes are lost, "+
+	return fmt.Sprintf("%d stored file(s) are not in this database (the first: %s). If they are in S3, "+
+		"Google Cloud Storage or Azure, set HINDSIGHT_API_FILE_STORAGE_TYPE to s3, gcs or azure and the settings of the bucket. "+
+		"Nothing was changed. If their bytes are lost, "+
 		"set HINDSIGHT_API_FILE_STORAGE_TYPE=native to go on without them", e.Files, e.First)
 }
 
@@ -88,7 +88,7 @@ func refuseMissing(refs []fileRef) error {
 // rows at them and deletes what is left under the old prefix (export and import archives). A row
 // whose file has no bytes keeps its key and is returned in lost. bankID is the id the rows have now.
 // Files in bucket, if it is not nil, are only copied: the caller deletes the old ones after the commit.
-func moveBankFiles(ctx context.Context, c *tx.Conn, bucket *filestore.S3, schema, bankID, oldPrefix, newPrefix string) (moved int64, lost []string, err error) {
+func moveBankFiles(ctx context.Context, c *tx.Conn, bucket *filestore.Bucket, schema, bankID, oldPrefix, newPrefix string) (moved int64, lost []string, err error) {
 	refs, err := bankFileRefs(ctx, c, schema, bankID, oldPrefix)
 	if err != nil {
 		return 0, nil, err

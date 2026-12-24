@@ -13,6 +13,7 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/db/dbtest"
 	"github.com/nkopylov/hindsight-go-port/internal/db/schema"
+	"github.com/nkopylov/hindsight-go-port/internal/filestore/azuretest"
 	"github.com/nkopylov/hindsight-go-port/internal/filestore/s3test"
 )
 
@@ -87,8 +88,6 @@ func TestCheckSwitchDatabase(t *testing.T) {
 	want(code, out, 1, "STOP  tasks wait in the queue that would fail here: knowledge_ingest (1), vector_index_maintenance (1). Let Hindsight finish them", "solve the 1 STOP")
 	exec(`DELETE FROM async_operations`)
 
-	code, out = check("HINDSIGHT_API_FILE_STORAGE_TYPE=azure")
-	want(code, out, 0, `LOSE  files in "azure" storage (0 attachments and documents)`)
 	bucket := s3test.New(t)
 	code, out = check(bucket.Environ()...)
 	want(code, out, 0, "ok    files are kept in S3; there is none yet to try the bucket with")
@@ -101,6 +100,18 @@ func TestCheckSwitchDatabase(t *testing.T) {
 	bucket.Before = func(w http.ResponseWriter, _ *http.Request) bool { w.WriteHeader(http.StatusForbidden); return true }
 	code, out = check(bucket.Environ()...)
 	want(code, out, 1, "STOP  the S3 bucket with 1 attachments and documents cannot be read: The operation lacked the necessary privileges")
+	azure := azuretest.New(t)
+	code, out = check(azure.Environ()...)
+	want(code, out, 0, "the file k is not in the bucket. Files stored before the change to Azure stay in Postgres")
+	azure.Put("k", "x")
+	code, out = check(azure.Environ()...)
+	want(code, out, 0, "ok    the Azure bucket with 1 attachments and documents can be read")
+	gcs := s3test.New(t)
+	gcs.Put("k", "x")
+	code, out = check(gcs.GCSEnviron(s3test.ServiceAccount(t))...)
+	want(code, out, 0, "ok    the Google Cloud Storage bucket with 1 attachments and documents can be read")
+	code, out = check("HINDSIGHT_API_FILE_STORAGE_TYPE=azure")
+	want(code, out, 1, "HINDSIGHT_API_FILE_STORAGE_AZURE_CONTAINER is required for Azure storage")
 	code, out = check("HINDSIGHT_API_FILE_STORAGE_TYPE=s3")
 	want(code, out, 1, "HINDSIGHT_API_FILE_STORAGE_S3_BUCKET is required for S3 storage")
 	exec(`DELETE FROM attachments`)
