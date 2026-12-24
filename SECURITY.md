@@ -31,4 +31,4 @@ which are meant to run on a developer's machine against test data.
   embedding providers. Choose those providers with that in mind.
 - The API is open by default, as in the original. On a server reachable from a network you do not
   control, set `HINDSIGHT_API_TENANT_EXTENSION=hindsight_api.extensions.builtin.tenant:ApiKeyTenantExtension`
-  and `HINDSIGHT_API_TENANT_API_KEY`.
+  and `HINDSIGHT_API_TENANT_API_KEY`, or give [each user a key](docs/getting-started.md#a-key-per-user).

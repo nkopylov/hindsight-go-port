@@ -1,7 +1,7 @@
 # What is left to full parity
 
-**Where it stands on 2026-12-24, with v0.10.0.** Tiers 0, 1 and 2 of the recommendation below are done, and from tier 3 the Batch
-API, the subscriptions, S3, Google Cloud Storage and Azure, and knowledge banks with audio and video. Every HTTP route of
+**Where it stands on 2026-12-24, with v0.11.0.** Tiers 0, 1 and 2 of the recommendation below are done, and from tier 3 the Batch
+API, the subscriptions, S3, Google Cloud Storage and Azure, knowledge banks with audio and video, and Hindsight's three ready extensions. Every HTTP route of
 Hindsight 1.4.1 is there except the 5 that Hindsight itself has removed, and 14 of 15 task types run. What is left:
 
 | Left | Effort, ad |

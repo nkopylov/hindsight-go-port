@@ -412,7 +412,7 @@ HINDSIGHT_API_LLM_STRATEGY={"mode": "failover"}
 
 ### A model or key per bank
 
-Hindsight's `bank-llm-routing` extension is built in: it picks the model, or only the key, of each call by its bank and
+From v0.11.0 on. Hindsight's `bank-llm-routing` extension is built in: it picks the model, or only the key, of each call by its bank and
 operation. With an LLM gateway in front, a key per bank shows what each project spends.
 
 ```sh
@@ -621,7 +621,7 @@ open.
 
 ### A key per user
 
-With one key everybody sees every bank. To separate people, give each of them a key of their own instead:
+From v0.11.0 on. With one key everybody sees every bank. To separate people, give each of them a key of their own instead:
 
 ```sh
 HINDSIGHT_API_TENANT_EXTENSION=hindsight_ext_static_keys_tenant:StaticKeysTenantExtension
@@ -635,6 +635,7 @@ A user can have several keys.
 - **Existing banks stay in the old schema**, `public`, and no user sees them. Export a bank before the change and import it
   with the user's key.
 - **Give the server and every separate worker the same settings.** A worker without them leaves the users' work undone.
+- The web UI sends one key, so it shows the banks of one user.
 - To add or remove a user, change the setting and restart. The schema of a removed user stays in the database.
 - User names are not case-sensitive, and `-` counts as `_`. Keys must be ASCII and contain no comma.
   `HINDSIGHT_API_TENANT_SCHEMA_PREFIX` changes `user`.
@@ -643,7 +644,7 @@ A user can have several keys.
 
 ### Sign in with Supabase
 
-If your application already has users in [Supabase](https://supabase.com) Auth, they can use Hindsight with the token they
+From v0.11.0 on. If your application already has users in [Supabase](https://supabase.com) Auth, they can use Hindsight with the token they
 have:
 
 ```sh
@@ -807,7 +808,7 @@ after a backup:
 - `hindsight-admin run-db-migration` applies the schema changes that the server otherwise applies at startup.
 
 **Upgrade.** The compose file runs the `latest` image unless `HINDSIGHT_VERSION` is set in `.env`. To control
-upgrades, pin a version (`HINDSIGHT_VERSION=0.10.1`). Then back up, change the version, and run
+upgrades, pin a version (`HINDSIGHT_VERSION=0.11.0`). Then back up, change the version, and run
 `docker compose pull && docker compose up -d --wait`. The server applies schema changes at startup. Release
 notes are on the [Releases](https://github.com/nkopylov/hindsight-go-port/releases) page.
 

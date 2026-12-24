@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 2026-12-24, with v0.10.0. This is an order of work, not a promise: there are no dates, and it changes when
+Updated 2026-12-24, with v0.11.0. This is an order of work, not a promise: there are no dates, and it changes when
 users ask for something else.
 
 **The goal is that a Hindsight user can switch to this port without giving anything up.** The port uses the same
@@ -57,7 +57,7 @@ What is missing today: [Differences from Hindsight](README.md#differences-from-h
 - [x] Files in Google Cloud Storage and Azure Blob Storage. Not yet tried on the live services.
 - [x] Audio and video in knowledge banks, cut by the `ffmpeg` installed on the server. Not yet tried with a real embedder.
 
-## 0.11.0: keys per project and per user (in progress)
+## 0.11.0: keys per project and per user (done)
 
 Hindsight ships these as ready extensions. A Go program cannot load their Python classes, so the port has the same
 behaviour inside and takes the same settings.
@@ -65,9 +65,12 @@ behaviour inside and takes the same settings.
 - [x] A model and a key per bank and operation, with the settings of `bank-llm-routing`.
 - [x] The setting that names Hindsight's built-in memory defense no longer stops the start.
 - [x] An API key per user, each with a Postgres schema of their own (`static-keys-tenant`).
-- [ ] Keys that see and write only some tags of a bank. Hindsight has the checks for this but no ready extension, so the
-  settings will be the port's own.
-- [x] Sign-in with Supabase (`supabase-tenant`).
+- [x] Sign-in with Supabase (`supabase-tenant`). Not yet tried on a real project.
+
+## 0.12.0: rights by tags (in progress)
+
+- [ ] Keys that see and write only some tags of a bank, for people who share one. Hindsight has the checks for this but no
+      ready extension, so the setting will be the port's own.
 
 ## When someone asks
 
@@ -79,7 +82,7 @@ replica, database password rotation, Entra sign-in, prompt caching for Gemini, H
 
 - Oracle.
 - Loading extensions and validators written in Python: a Go program cannot. How to add your own code in another way is
-  an open question.
+  an open question; the current idea is Go code that you compile into your own server.
 - LiteLLM inside the server. Its proxy works today through the `openai` provider and a base URL.
 - Databases from before Hindsight 1.3.0. Start Hindsight 1.3.0 on them once, then switch.
 
