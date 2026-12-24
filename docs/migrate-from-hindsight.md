@@ -339,6 +339,7 @@ These are open upstream at 1.4.1; those with a number are reported. The port beh
 | `hindsight-admin reembed`, killed at one point of a second run, later reports `already swapped` and keeps the old vectors ([#7856](https://github.com/hindsightai/hindsight/issues/7856)) | the next run embeds everything |
 | With `gemini-embedding-2` on Vertex AI, a knowledge bank fails on a document of more than one passage ([#7854](https://github.com/hindsightai/hindsight/issues/7854)) | every passage is sent on its own |
 | With the Batch API, Hindsight remembers one batch per operation: a second document can get the facts of the first, a restart can lose facts of a long document, and a retry after a failed batch always fails ([#7749](https://github.com/hindsightai/hindsight/issues/7749)) | every batch is remembered by its texts |
+| With the Batch API of OpenAI and a `gpt-5` or `gpt-6` model, which includes the default model, every request is refused because of its temperature | the temperature is left out, as in ordinary calls |
 
 Data that Hindsight already stored this way is not repaired. Hindsight before 1.4.1 also lost most facts of a text over
 10,000 tokens sent with `async: true` and no `document_id` ([#7782](https://github.com/hindsightai/hindsight/issues/7782)). If you have sent long texts without a `document_id`,

@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"mime/multipart"
 	"net"
 	"net/http"
@@ -40,6 +41,9 @@ func (l *LLM) BatchServiceTier() string {
 	}
 	return *l.opts.OpenAIServiceTier
 }
+
+// BatchDropsTemperature is that a batch leaves the temperature out, as a live call does: the model refuses it.
+func (l *LLM) BatchDropsTemperature() bool { return l.isReasoningModel() }
 
 // SubmitBatch implements llm.Batcher: the requests are uploaded as a JSONL file.
 func (l *LLM) SubmitBatch(ctx context.Context, requests []llm.BatchRequest) (string, error) {
@@ -82,8 +86,8 @@ func (l *LLM) BatchStatus(ctx context.Context, id string) (llm.BatchStatus, erro
 		Completed: intOf(get(counts, "completed")), Error: batchErrors(get(batch, "errors"))}, nil
 }
 
-// BatchResults implements llm.Batcher: the lines of the output file. Requests that failed are in another
-// file, which the original does not read, so they are missing here.
+// BatchResults implements llm.Batcher: the lines of the output file, and those of the error file for the requests that
+// failed. A batch in which none succeeded is an error.
 func (l *LLM) BatchResults(ctx context.Context, id string) ([]llm.BatchResult, error) {
 	if l.opts.Provider == "fireworks" {
 		return l.fireworksResults(ctx, id)
@@ -95,11 +99,26 @@ func (l *LLM) BatchResults(ctx context.Context, id string) ([]llm.BatchResult, e
 	if s := pyStr(get(batch, "status")); s != "completed" {
 		return nil, PyError("ValueError", fmt.Sprintf("Batch %s is not completed yet (status: %s)", id, s))
 	}
+	var failed []llm.BatchResult
+	if file, _ := get(batch, "error_file_id").(string); file != "" {
+		if failed, err = l.batchFile(ctx, file); err != nil {
+			slog.WarnContext(ctx, fmt.Sprintf("Batch %s: the error file cannot be read: %v", id, err))
+		}
+	}
 	file, _ := get(batch, "output_file_id").(string)
 	if file == "" {
-		return nil, PyError("ValueError", fmt.Sprintf("Batch %s has no output file", id))
+		reason := ""
+		if len(failed) > 0 {
+			reason = fmt.Sprintf(": %s: %s", failed[0].CustomID, failed[0].Error)
+		}
+		return nil, PyError("ValueError", fmt.Sprintf("Batch %s has no output file%s", id, reason))
 	}
-	data, err := l.batchExchange(ctx, http.MethodGet, "files/"+file+"/content", "", nil)
+	results, err := l.batchFile(ctx, file)
+	return append(results, failed...), err
+}
+
+func (l *LLM) batchFile(ctx context.Context, id string) ([]llm.BatchResult, error) {
+	data, err := l.batchExchange(ctx, http.MethodGet, "files/"+id+"/content", "", nil)
 	if err != nil {
 		return nil, err
 	}
