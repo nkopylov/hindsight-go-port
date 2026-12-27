@@ -48,6 +48,7 @@ func (s *Store) recallParallel(ctx context.Context, conns recall.Conns, st *conf
 		})
 	}
 	g.Go(func() (err error) {
+		q := q // the other arms read theirs meanwhile
 		if q.LateWindow != nil {
 			q.TemporalWindow = q.LateWindow()
 		}
