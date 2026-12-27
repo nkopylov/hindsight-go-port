@@ -425,6 +425,8 @@ type armsRun struct {
 	goGrph []graphCall
 	goSQL  []string
 	err    error
+	// parallel asks for the parallel arms, with the window handed over late.
+	parallel bool
 }
 
 func armsWindow(t *testing.T, w []string) *temporal.Window {
@@ -496,6 +498,10 @@ func runGoArms(t *testing.T, s *Store, p *pool.Pool, run *armsRun, log *graphSQL
 	}
 	if v, ok := a["min_keyword"].(*float64); ok {
 		q.MinKeyword = v
+	}
+	if run.parallel {
+		window := q.TemporalWindow
+		q.Parallel, q.TemporalWindow, q.LateWindow = true, nil, func() *temporal.Window { return window }
 	}
 	graph := &recordingGraph{}
 	if a["graph"] == "link_expansion" {

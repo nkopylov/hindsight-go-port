@@ -151,7 +151,7 @@ func (s *Store) SemanticBM25SQL(ctx context.Context, q SemanticBM25Query) (State
 	args := []any{q.QueryEmbedding, q.BankID}
 	if q.BM25 {
 		for i, ft := range q.FactTypes {
-			arms = append(arms, bm25Arm(table, ft, i, q.BM25Language, q.MinKeyword, tagsClause, groupsClause, window))
+			arms = append(arms, bm25Arm(table, ft, i, 2, q.BM25Language, q.MinKeyword, tagsClause, groupsClause, window))
 		}
 		args = append(args, q.Limit, q.BM25Text)
 	}
@@ -179,21 +179,23 @@ func semanticArm(table, factType string, fetch int, minSimilarity float64, tagsC
 		" ORDER BY similarity DESC)"
 }
 
-func bm25Arm(table, factType string, index int, language string, minScore float64, tagsClause, groupsClause, extra string) string {
-	score := "ts_rank_cd(search_vector, to_tsquery('" + language + "', $4))"
+// bm25Arm reads the bank, the limit and the tsquery text from placeholder first on.
+func bm25Arm(table, factType string, index, first int, language string, minScore float64, tagsClause, groupsClause, extra string) string {
+	query := fmt.Sprintf("to_tsquery('%s', $%d)", language, first+2)
+	score := "ts_rank_cd(search_vector, " + query + ")"
 	arm := "(SELECT " + recallCols + "," +
 		"        NULL::float AS similarity," +
 		"        " + score + " AS bm25_score," +
 		"        'bm25' AS source" +
 		" FROM " + table +
-		" WHERE bank_id = $2" +
+		fmt.Sprintf(" WHERE bank_id = $%d", first) +
 		"   AND fact_type = '" + factType + "'" +
-		"   AND search_vector @@ to_tsquery('" + language + "', $4)" +
+		"   AND search_vector @@ " + query +
 		"   " + tagsClause +
 		"   " + groupsClause +
 		"   " + extra +
 		" ORDER BY " + score + " DESC, id" +
-		" LIMIT $3)"
+		fmt.Sprintf(" LIMIT $%d)", first+1)
 	if minScore <= 0 {
 		return arm
 	}
@@ -320,14 +322,7 @@ func (s *Store) searchSemanticBM25(ctx context.Context, c *tx.Conn, st *config.S
 		out[ft] = &semanticBM25{}
 	}
 	tokens := BM25Tokens(q.QueryText, q.EnableTextSearch)
-	semMin := st.SemanticMinSimilarity
-	if q.MinSemantic != nil {
-		semMin = *q.MinSemantic
-	}
-	bm25Min := st.Bm25MinScore
-	if q.MinKeyword != nil {
-		bm25Min = *q.MinKeyword
-	}
+	semMin, bm25Min := minScores(st, q)
 	threshold := GraphSeedThreshold(seedMin, semMin)
 	fetch := SemanticFetch(q.Limit, threshold)
 	sq := SemanticBM25Query{
@@ -372,27 +367,44 @@ func (s *Store) searchSemanticBM25(ctx context.Context, c *tx.Conn, st *config.S
 		}
 	}
 	for ft, group := range out {
-		cands := candidates[ft]
-		slices.SortStableFunc(cands, recall.CompareTieKey)
-		slices.SortStableFunc(cands, func(a, b *recall.RetrievalResult) int { return cmp.Compare(*b.Similarity, *a.Similarity) })
-		group.Semantic = append(group.Semantic, pyHead(cands, q.Limit)...)
-		if threshold == nil {
-			continue
-		}
-		group.SeedsSet = true
-		group.Seeds = []*recall.RetrievalResult{}
-		for _, cand := range cands {
-			if cand.Similarity != nil && *cand.Similarity >= *threshold {
-				group.Seeds = append(group.Seeds, cand)
-			}
-		}
-		group.Seeds = pyHead(group.Seeds, GraphSeedLimit)
+		group.setDense(candidates[ft], q.Limit, threshold)
 	}
 	return out, nil
 }
 
+// minScores are the floors of the dense and the keyword arm: the request's when set, else the configured ones.
+func minScores(st *config.StaticConfig, q recall.UnifiedQuery) (semantic, keyword float64) {
+	semantic, keyword = st.SemanticMinSimilarity, st.Bm25MinScore
+	if q.MinSemantic != nil {
+		semantic = *q.MinSemantic
+	}
+	if q.MinKeyword != nil {
+		keyword = *q.MinKeyword
+	}
+	return semantic, keyword
+}
+
+// setDense takes one fact type's dense rows: the first limit are its candidates, and those that reach
+// threshold (nil: the graph arm finds its own) seed the graph arm.
+func (g *semanticBM25) setDense(cands []*recall.RetrievalResult, limit int, threshold *float64) {
+	slices.SortStableFunc(cands, recall.CompareTieKey)
+	slices.SortStableFunc(cands, func(a, b *recall.RetrievalResult) int { return cmp.Compare(*b.Similarity, *a.Similarity) })
+	g.Semantic = append(g.Semantic, pyHead(cands, limit)...)
+	if threshold == nil {
+		return
+	}
+	g.SeedsSet = true
+	g.Seeds = []*recall.RetrievalResult{}
+	for _, cand := range cands {
+		if cand.Similarity != nil && *cand.Similarity >= *threshold {
+			g.Seeds = append(g.Seeds, cand)
+		}
+	}
+	g.Seeds = pyHead(g.Seeds, GraphSeedLimit)
+}
+
 // RecallUnified runs every recall arm: the dense + keyword UNION first, then, in parallel on conns,
-// the temporal arm and the graph arm once per fact type.
+// the temporal arm and the graph arm once per fact type. With q.Parallel see recallParallel.
 func (s *Store) RecallUnified(ctx context.Context, conns recall.Conns, st *config.StaticConfig, q recall.UnifiedQuery, graph recall.GraphRetriever) (map[string]*recall.Arms, error) {
 	var seedMin *float64
 	if q.EnableGraph {
@@ -400,6 +412,12 @@ func (s *Store) RecallUnified(ctx context.Context, conns recall.Conns, st *confi
 			return nil, errors.New("store/pg: graph arm on without a graph retriever")
 		}
 		seedMin = &st.GraphSeedMinSimilarity
+	}
+	if q.Parallel && distinct(q.FactTypes) {
+		return s.recallParallel(ctx, conns, st, q, graph, seedMin)
+	}
+	if q.LateWindow != nil {
+		q.TemporalWindow = q.LateWindow()
 	}
 	sem, err := s.dense(ctx, conns, st, q, seedMin)
 	if err != nil {
@@ -419,17 +437,7 @@ func (s *Store) RecallUnified(ctx context.Context, conns recall.Conns, st *confi
 			wg.Add(1)
 			go func() {
 				defer wg.Done()
-				seeds := sem[ft]
-				lists[i], errs[i] = graph.Retrieve(ctx, conns, recall.GraphQuery{
-					QueryEmbedding:   q.QueryEmbedding,
-					QueryText:        q.QueryText,
-					BankID:           q.BankID,
-					FactType:         ft,
-					Budget:           q.Limit,
-					Filter:           q.Filter,
-					Seeds:            seeds.Seeds,
-					SeedsPreselected: seeds.SeedsSet,
-				})
+				lists[i], errs[i] = graph.Retrieve(ctx, conns, graphQuery(q, ft, sem[ft]))
 			}()
 		}
 	}
@@ -455,6 +463,19 @@ func (s *Store) RecallUnified(ctx context.Context, conns recall.Conns, st *confi
 		}
 	}
 	return out, nil
+}
+
+func graphQuery(q recall.UnifiedQuery, factType string, dense *semanticBM25) recall.GraphQuery {
+	return recall.GraphQuery{
+		QueryEmbedding:   q.QueryEmbedding,
+		QueryText:        q.QueryText,
+		BankID:           q.BankID,
+		FactType:         factType,
+		Budget:           q.Limit,
+		Filter:           q.Filter,
+		Seeds:            dense.Seeds,
+		SeedsPreselected: dense.SeedsSet,
+	}
 }
 
 func (s *Store) dense(ctx context.Context, conns recall.Conns, st *config.StaticConfig, q recall.UnifiedQuery, seedMin *float64) (map[string]*semanticBM25, error) {

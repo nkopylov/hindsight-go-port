@@ -72,7 +72,7 @@ done here before, low means a dependency or a quality question is open.
 | Knowledge banks: text, Office, PDF, images | 8,446 + ≈360 shared / 10 / 258 (whole feature) | done in 0.8.0 (DV-66 to DV-69). Left: the `local` embedder (EmbeddingGemma 2) | – | – |
 | – audio and video | (same) | done in 0.10.0 with the `ffmpeg` of the server (DV-KM1) | – | – |
 | Decision model, with the reranker `typesafe` | ≈1,690 / 9 / 202 | done in 0.13.0 (DV-DM1 to DV-DM5); off by default (`none`); only `typesafe` tried live | – | – |
-| Batch API | ≈820 / 8 / 82 | done in 0.9.0 (DV-BA1), checked against a fake provider | – | – |
+| Batch API | ≈820 / 8 / 82 | done in 0.9.0 (DV-BA1), tried live with OpenAI, the others against a fake provider | – | – |
 | Other Postgres extensions | ≈1,160 / 6 / 123 | vchord, pgvectorscale, ScaNN; pg_search, pg_textsearch, pgroonga | 6–10 | medium |
 | Lazy vector indexes | part of the row above | `vector_index_maintenance`; off by default | 1.5–2.5 | medium |
 | Read replica | ≈25 | done in 0.13.0 | – | – |

@@ -167,6 +167,7 @@ type fakeMemories struct {
 func (f *fakeMemories) RecallUnified(_ context.Context, _ recall.Conns, _ *config.StaticConfig, q recall.UnifiedQuery, g recall.GraphRetriever) (map[string]*recall.Arms, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	q.TemporalWindow = q.LateWindow()
 	f.calls = append(f.calls, q)
 	f.graphs = append(f.graphs, g)
 	return f.rows, f.err

@@ -396,7 +396,7 @@ func (s *Store) spreadTemporal(ctx context.Context, c *tx.Conn, q TemporalQuery,
 		if err != nil {
 			return nil, err
 		}
-		neighbors, err := fetchRecall(ctx, c, stmt)
+		neighbors, err := fetchPrepared(ctx, c, stmt)
 		if err != nil {
 			return nil, err
 		}

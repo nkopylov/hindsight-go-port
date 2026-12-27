@@ -15,7 +15,7 @@ What is missing today: [Differences from Hindsight](README.md#differences-from-h
 Of what Hindsight 1.4.1 has on by default, only the built-in embedder of knowledge banks is missing. The [releases](https://github.com/nkopylov/hindsight-go-port/releases)
 say what came when. Next:
 
-- [ ] Try on live services what was only compared with recorded requests: the Batch API, S3, Google Cloud Storage, Azure,
+- [ ] Try on live services what was only compared with recorded requests: the Batch API of providers other than OpenAI, S3, Google Cloud Storage, Azure,
       Bedrock, Vertex AI, Supabase, and the subscriptions other than Claude and Codex. Reports from users help here.
 
 ## When someone asks

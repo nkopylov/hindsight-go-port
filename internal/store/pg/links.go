@@ -1,10 +1,10 @@
 package pg
 
 import (
-	"bytes"
 	"context"
-	"encoding/binary"
+	"fmt"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -152,30 +152,33 @@ func (s *Store) FetchTemporalNeighbors(ctx context.Context, c *tx.Conn, bankID s
 type ANNSeed struct{ UnitID, Embedding, FactType string }
 
 // ANNRows runs the semantic ANN probe in a transaction of its own (a savepoint inside one): the
-// tuning GUCs SET LOCAL, the seeds COPY'd into an ON COMMIT DROP temp table, then one LATERAL
-// nearest-neighbour query per fact type in factTypeOrder. Rows are (from_id, to_id, similarity).
+// tuning GUCs set for the transaction, then one LATERAL nearest-neighbour query per fact type in factTypeOrder. Rows are (from_id, to_id, similarity).
 func (s *Store) ANNRows(ctx context.Context, c *tx.Conn, bankID string, seeds []ANNSeed, factTypeOrder []string, topK int,
 	tuning [][2]string) ([]Record, error) {
 	rows := []Record{}
 	err := c.Transaction(ctx, func(ctx context.Context) error {
-		for _, g := range tuning {
-			if _, err := c.Exec(ctx, "SET LOCAL "+g[0]+" = "+g[1]); err != nil {
+		if len(tuning) > 0 {
+			calls := make([]string, len(tuning))
+			var args []any
+			for i, g := range tuning {
+				calls[i] = fmt.Sprintf("set_config($%d, $%d, true)", 2*i+1, 2*i+2)
+				args = append(args, g[0], g[1])
+			}
+			if _, err := c.Prepared(pgx.QueryExecModeExec).Exec(ctx, "SELECT "+strings.Join(calls, ", "), args...); err != nil {
 				return err
 			}
 		}
-		if _, err := c.Exec(ctx, "CREATE TEMP TABLE _ann_seeds (unit_id text, emb_text text, fact_type text) ON COMMIT DROP"); err != nil {
-			return err
-		}
-		if _, err := c.Raw().PgConn().CopyFrom(ctx, bytes.NewReader(copyBinaryText(seeds)),
-			`COPY "_ann_seeds"("unit_id", "emb_text", "fact_type") FROM STDIN (FORMAT binary) `); err != nil {
-			return err
-		}
 		for _, ft := range factTypeOrder {
+			var ids, embeddings []string
+			for _, sd := range seeds {
+				if sd.FactType == ft {
+					ids, embeddings = append(ids, sd.UnitID), append(embeddings, sd.Embedding)
+				}
+			}
 			r, err := c.Query(ctx, `
                 WITH seeds AS MATERIALIZED (
                     SELECT unit_id, emb_text::vector AS emb
-                    FROM _ann_seeds
-                    WHERE fact_type = $2
+                    FROM unnest($4::text[], $5::text[]) AS seed(unit_id, emb_text)
                 )
                 SELECT s.unit_id       AS from_id,
                        n.id::text      AS to_id,
@@ -191,7 +194,7 @@ func (s *Store) ANNRows(ctx context.Context, c *tx.Conn, bankID string, seeds []
                     ORDER BY distance
                     LIMIT $3
                 ) n
-                `, bankID, ft, topK)
+                `, bankID, ft, topK, ids, embeddings)
 			if err != nil {
 				return err
 			}
@@ -207,20 +210,4 @@ func (s *Store) ANNRows(ctx context.Context, c *tx.Conn, bankID string, seeds []
 		return nil, err
 	}
 	return rows, nil
-}
-
-// copyBinaryText is the binary COPY stream of the seeds' three text columns.
-func copyBinaryText(seeds []ANNSeed) []byte {
-	var b bytes.Buffer
-	b.WriteString("PGCOPY\n\xff\r\n\x00")
-	b.Write(make([]byte, 8))
-	for _, sd := range seeds {
-		_ = binary.Write(&b, binary.BigEndian, int16(3))
-		for _, v := range []string{sd.UnitID, sd.Embedding, sd.FactType} {
-			_ = binary.Write(&b, binary.BigEndian, int32(len(v)))
-			b.WriteString(v)
-		}
-	}
-	_ = binary.Write(&b, binary.BigEndian, int16(-1))
-	return b.Bytes()
 }

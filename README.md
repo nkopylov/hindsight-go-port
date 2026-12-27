@@ -76,8 +76,8 @@ The user-visible ones. Every known difference is in [`docs/deviations.md`](docs/
   ([how](docs/getting-started.md#a-password-that-changes)).
 - **Sign-in without a key** at Azure (`azure-entra`) and Anthropic (Workload Identity Federation) was compared with the
   requests of the vendors' own libraries, not tried on the live services.
-- **The Batch API and files in S3, Google Cloud Storage or Azure** were tested against fake services and one S3-compatible
-  store (SeaweedFS), not against the live services. So was Supabase sign-in.
+- **Files in S3, Google Cloud Storage or Azure** were tested against fake services and one S3-compatible
+  store (SeaweedFS), not against the live services. So was Supabase sign-in. The Batch API was tried live only with OpenAI.
 - **Bedrock, Vertex AI, Fireworks and `openai-responses`** were checked against the requests the original sends, not
   against the live services. [Bedrock differs in some points](docs/migrate-from-hindsight.md#reranker-and-llm).
 - **Embeddings and reranker.** Upstream's default, `local`, works: the same two models run inside the server, on the
