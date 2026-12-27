@@ -122,7 +122,7 @@ func (s *Store) DocumentAttachments(ctx context.Context, c *tx.Conn, bankID stri
 
 // MemoryAttachmentRefs are the attachments the memories were extracted from; a memory with none is left out.
 func (s *Store) MemoryAttachmentRefs(ctx context.Context, c *tx.Conn, bankID string, unitIDs []string) (map[string]AttachmentRef, error) {
-	rows, err := c.Query(ctx, "SELECT id::text AS id, document_id, attachment_ids FROM "+s.Table(ctx, "memory_units")+
+	rows, err := c.Prepared(pgx.QueryExecModeExec).Query(ctx, "SELECT id::text AS id, document_id, attachment_ids FROM "+s.Table(ctx, "memory_units")+
 		" WHERE bank_id = $1 AND id = ANY($2::uuid[])", bankID, unitIDs)
 	if err != nil {
 		return nil, err

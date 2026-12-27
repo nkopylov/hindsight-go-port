@@ -27,7 +27,7 @@ func fetchRecall(ctx context.Context, c *tx.Conn, st Statement) ([]Record, error
 	return CollectRecords(rows)
 }
 
-// fetchPrepared is fetchRecall for a statement whose rows are found by id.
+// fetchPrepared is fetchRecall for a statement that is planned well without its values: rows found by id or by the text index.
 func fetchPrepared(ctx context.Context, c *tx.Conn, st Statement) ([]Record, error) {
 	rows, err := c.Prepared(RecallExecMode).Query(ctx, st.SQL, st.Args...)
 	if err != nil {

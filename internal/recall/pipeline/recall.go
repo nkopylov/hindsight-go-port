@@ -16,7 +16,6 @@ import (
 	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5/pgconn"
-	"golang.org/x/sync/errgroup"
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
@@ -595,21 +594,19 @@ func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) 
 	}
 	var embedding []float64
 	var window *temporal.Window
-	g, gctx := errgroup.WithContext(ctx)
-	g.Go(func() error {
-		if req.QueryEmbedding != nil {
-			embedding = req.QueryEmbedding
-			return nil
-		}
-		var err error
-		embedding, err = s.d.EmbedQuery(gctx, req.Query)
-		return err
-	})
-	g.Go(func() error {
+	windowDone := make(chan struct{})
+	go func() {
+		defer close(windowDone)
 		window = s.temporalWindow(st)
-		return nil
-	})
-	err := g.Wait()
+	}()
+	lateWindow := func() *temporal.Window {
+		<-windowDone
+		return window
+	}
+	var err error
+	if embedding = req.QueryEmbedding; embedding == nil {
+		embedding, err = s.d.EmbedQuery(ctx, req.Query)
+	}
 	span.End()
 	if err != nil {
 		return nil, err
@@ -620,7 +617,7 @@ func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) 
 	extractStart := clock.MonoNow()
 	q := recall.UnifiedQuery{
 		BankID: req.BankID, FactTypes: st.factTypes, QueryEmbedding: pyfmt.ReprFloatList(embedding),
-		QueryText: req.Query, Limit: st.thinkingBudget, TemporalWindow: window,
+		QueryText: req.Query, Limit: st.thinkingBudget, LateWindow: lateWindow,
 		Filter: recall.Filter{Tags: req.Tags, TagsMatch: req.TagsMatch, TagGroups: req.TagGroups,
 			CreatedAfter: req.CreatedAfter, CreatedBefore: req.CreatedBefore},
 		EnableTextSearch: st.enableTextSearch, EnableGraph: st.enableGraph,
@@ -656,7 +653,7 @@ func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) 
 	if storeRecall > 0 {
 		tr.AddPhase("store_recall", storeRecall, "diagnostic", true, "note", "subset of parallel_retrieval")
 	}
-	tr.Arms(st.factTypes, arms.ByType, st.enableTextSearch, st.enableGraph, window)
+	tr.Arms(st.factTypes, arms.ByType, st.enableTextSearch, st.enableGraph, lateWindow())
 	tr.EntryPoints(arms.Semantic)
 	phase("parallel_retrieval", "semantic_count", len(arms.Semantic), "bm25_count", len(arms.BM25),
 		"graph_count", len(arms.Graph), "temporal_count", len(arms.Temporal))

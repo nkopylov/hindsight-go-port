@@ -34,13 +34,17 @@ type UnifiedQuery struct {
 	QueryText      string
 	Limit          int
 	// TemporalWindow is the temporal arm's window; nil runs no temporal arm.
-	TemporalWindow            *temporal.Window
+	TemporalWindow *temporal.Window
+	// LateWindow, when set, waits for the window and replaces TemporalWindow.
+	LateWindow                func() *temporal.Window
 	TemporalSemanticThreshold float64
 	Filter
 	MinSemantic      *float64
 	MinKeyword       *float64
 	EnableTextSearch bool
 	EnableGraph      bool
+	// Parallel runs the arms as statements of their own at the same time: sooner done, but more work for Postgres.
+	Parallel bool
 }
 
 // Arms is one fact type's unfused candidate lists.
@@ -174,10 +178,15 @@ func CombineArms(factTypes []string, byType map[string]*Arms) CombinedArms {
 	return out
 }
 
+// quietConns is how many connections of the pool must be in use for a recall to keep to the UNION. Parallel
+// arms make a lone recall a third faster, but under load they only take processor time from the others.
+const quietConns = 2
+
 // RetrieveAll runs every arm for every fact type on p under a cap of budget connections and
 // combines the results.
 func RetrieveAll(ctx context.Context, m Memories, p *pool.Pool, budget int, st *config.StaticConfig, q UnifiedQuery, graph GraphRetriever) (CombinedArms, error) {
 	q.TemporalSemanticThreshold = st.TemporalSemanticMinSimilarity
+	q.Parallel = budget >= DefaultConnectionBudget && p != nil && p.Stat().AcquiredConns() < quietConns
 	byType, err := m.RecallUnified(ctx, NewBudgetedPool(p, budget), st, q, graph)
 	if err != nil {
 		return CombinedArms{}, err
