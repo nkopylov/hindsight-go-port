@@ -36,6 +36,7 @@ Only in harness/systest: phase4-full.txt
 Only in harness/systest: phase4-prod.txt
 Only in harness/systest: phase4-racy.tsv
 Only in harness/systest: phase4-skip.tsv
+Only in harness/systest: plugins
 Only in harness/systest: scope.lock
 Only in harness/systest: scope.yaml"
 actual=$(diff -rq -x .venv -x __pycache__ -x .pytest_cache "$scratch/tag/hindsight-system-tests" harness/systest | sort || true)

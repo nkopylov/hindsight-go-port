@@ -305,6 +305,14 @@ func TestReportLockedRowSkipsSQL(t *testing.T) {
 	}
 }
 
+func TestNoSQL(t *testing.T) {
+	r := NewReport(ModeSelf, []string{"a", "b"})
+	r.Add(&Row{ID: "x"}, side(baseBody, semantic), side(baseBody, bankRead), nil, Options{NoSQL: true})
+	if r.SQLLogDiff != 0 || r.DifferingRequests != 0 {
+		t.Fatalf("sql diff %d, differing %d", r.SQLLogDiff, r.DifferingRequests)
+	}
+}
+
 func TestCrossPlatformScores(t *testing.T) {
 	mk := func(sem, other string) *Side {
 		return side(`{"results": [{"id": "u1", "scores": {"semantic": ` + sem + `, "keyword": null}, "weight": ` + other + `}]}`)
