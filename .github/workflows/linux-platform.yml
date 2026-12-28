@@ -11,6 +11,8 @@ on:
       - .github/workflows/linux-platform.yml
       - .github/actions/setup-ref/**
       - scripts/harness/linux-platform.sh
+      - scripts/harness/setup-systest.sh
+      - harness/systest/**
 
 permissions:
   contents: read
