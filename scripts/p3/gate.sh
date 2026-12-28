@@ -117,6 +117,10 @@ build() { bin=$(scripts/harness/build.sh); }
 # rows <jq filter on a row>: how many corpus rows the filter keeps
 rows() { jq -c "select($1)" "$queries" | wc -l | tr -d ' '; }
 
+# Python's statements come from the port only without parallel arms, which need a budget of 4 connections
+# (DV-62 (f)). Runs with one_union compare the SQL; runs with --no-sql take the parallel arms.
+one_union=(--set HINDSIGHT_API_RECALL_CONNECTION_BUDGET=3)
+
 # compare <gate> <run> <want requests> <min requests> <recall-compare args...>
 # Checks report.json: every gate counter 0, no moved statistics, no run error, the request count.
 compare() {
@@ -184,7 +188,7 @@ if [ "$target" = family ]; then
 		drop=()
 		[ "$snap" = family-noindex ] && drop=(--drop-vector-indexes)
 		if compare "$g-self" "$prof-self" "$all" "$all" --self --profile "recall-$prof" --snapshot "$snap" ${drop[@]+"${drop[@]}"}; then
-			compare "$g" "$prof" "$all" "$all" --profile "recall-$prof" --snapshot "$snap" ${drop[@]+"${drop[@]}"}
+			compare "$g" "$prof" "$all" "$all" --profile "recall-$prof" --snapshot "$snap" ${drop[@]+"${drop[@]}"} "${one_union[@]}"
 		else
 			record "$g" fail "skipped: python_self_diff run failed"
 		fi
@@ -203,7 +207,7 @@ if [ "$target" = family ]; then
 			selected "$g" || continue
 			drop=()
 			[ "$snap" = family-noindex ] && drop=(--drop-vector-indexes)
-			if compare "$g" "hermes-bytes-$prof" "$n" "$n" --profile "recall-$prof" --snapshot "$snap" ${drop[@]+"${drop[@]}"} --bytes; then
+			if compare "$g" "hermes-bytes-$prof" "$n" "$n" --profile "recall-$prof" --snapshot "$snap" ${drop[@]+"${drop[@]}"} --bytes --no-sql; then
 				got=$(jq '.statuses["404/404"] // 0' "$out/hermes-bytes-$prof/report.json")
 				[ "$got" -eq "$missing" ] || record "$g" fail "404/404 on $got of $missing rows to missing banks"
 			fi
@@ -277,7 +281,9 @@ for p in E1:public-noindex E2:public-hnsw E3:public-noindex E4:public-noindex E5
 	minimum=600
 	[ "$prof" = E1 ] && minimum=3000
 	if compare "$g-self" "$prof-self" "$all" "$minimum" --self --profile "recall-$prof" --snapshot "$snap"; then
-		compare "$g" "$prof" "$all" "$minimum" --profile "recall-$prof" --snapshot "$snap"
+		compare "$g" "$prof" "$all" "$minimum" --profile "recall-$prof" --snapshot "$snap" "${one_union[@]}" &&
+			[ "$prof" = E1 ] &&
+			compare "$g" "$prof-parallel" "$all" "$minimum" --profile "recall-$prof" --snapshot "$snap" --no-sql
 	else
 		record "$g" fail "skipped: python_self_diff run failed"
 	fi
@@ -285,7 +291,7 @@ done
 
 if selected G3-E; then
 	compare G3-E hermes-bytes "$(rows '.profile == "hermes"')" 1 --profile recall-E1 --snapshot public-noindex \
-		--filter profile=hermes --bytes
+		--filter profile=hermes --bytes --no-sql
 	if [ -s "$out/hermes-bytes/report.json" ] &&
 		[ "$(jq '.statuses["404/404"] // 0' "$out/hermes-bytes/report.json")" -eq 0 ]; then
 		record G3-E fail "no 404/404 on a bank that does not exist"

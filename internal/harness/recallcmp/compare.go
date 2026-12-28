@@ -51,6 +51,8 @@ type Options struct {
 	Bytes    bool
 	// CrossPlatform compares scores.* within CrossPlatformTol: the sides ran on different platforms (H-31).
 	CrossPlatform bool
+	// NoSQL leaves the statements out: the port runs the arms of a recall as several statements (DV-62 (f)).
+	NoSQL bool
 }
 
 // Finding is one difference of one request.
@@ -85,7 +87,7 @@ func CompareRequest(a, b *Side, deviated bool, opts Options) []Finding {
 	if a.Resp.Status == b.Resp.Status {
 		out = append(out, compareBodies(a.Resp.Body, b.Resp.Body, opts.Volatile, opts.CrossPlatform)...)
 	}
-	if d := multisetDiff(a.SQL, b.SQL); d != "" {
+	if d := multisetDiff(a.SQL, b.SQL); d != "" && !opts.NoSQL {
 		add(KindSQL, "%s", d)
 	}
 	return out

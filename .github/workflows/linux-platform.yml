@@ -13,6 +13,9 @@ on:
       - scripts/harness/linux-platform.sh
       - scripts/harness/setup-systest.sh
       - harness/systest/**
+      - scripts/p3/gate.sh
+      - internal/harness/recallcmp/**
+      - docs/releases/**
 
 permissions:
   contents: read
